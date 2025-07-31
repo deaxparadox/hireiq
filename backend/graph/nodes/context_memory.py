@@ -1,0 +1,809 @@
+# backend/graph/nodes/context_memory.py
+"""
+Enhanced context management with intelligent state tracking and context pollution prevention
+Implements sophisticated memory management with full observability
+"""
+
+from graph.state import ConversationState, ConversationPhase
+from core.metrics import metrics_collector, track_node_execution
+from middleware.error_handler import get_error_handler
+from typing import Dict, Any, List, Optional, Set
+import logging
+import json
+from datetime import datetime, timedelta
+from copy import deepcopy
+
+# Configure detailed logging
+logger = logging.getLogger(__name__)
+error_handler = get_error_handler("context_memory")
+
+# Context management configuration
+CONTEXT_RETENTION_POLICIES = {
+    "search_context": {
+        "max_age_turns": 10,
+        "max_history_size": 5,
+        "auto_cleanup": True
+    },
+    "user_profile": {
+        "persistent": True,
+        "merge_strategy": "accumulative",
+        "validation": True
+    },
+    "conversation_flow": {
+        "max_turn_history": 20,
+        "phase_transition_tracking": True,
+        "anomaly_detection": True
+    }
+}
+
+# Profile field priorities for conflict resolution
+PROFILE_FIELD_PRIORITIES = {
+    "name": 10,
+    "current_role": 9,
+    "career_goal": 9,
+    "years_experience": 8,
+    "skills": 7,
+    "location": 6,
+    "work_preferences": 5,
+    "company": 4,
+    "education": 3
+}
+
+@track_node_execution("context_memory")
+async def update_context_memory(state: ConversationState) -> ConversationState:
+    """
+    Enhanced context memory management with intelligent state tracking
+    
+    Features:
+    - Intent-based context separation
+    - Intelligent search context management
+    - Profile accumulation with conflict resolution
+    - Conversation flow tracking
+    - Context pollution prevention
+    - Memory optimization
+    - Comprehensive audit trail
+    """
+    thread_id = state.get("thread_id", "unknown")
+
+    # DEBUG: Check if we're being called
+    print(f"🔍 CONTEXT MEMORY DEBUG: Called for thread {thread_id}")
+    print(f"🔍 Current state keys: {list(state.keys())}")
+    
+    
+    logger.info(f"\n{'='*80}")
+    logger.info(f"CONTEXT MEMORY NODE - INTELLIGENT STATE MANAGEMENT")
+    logger.info(f"Thread ID: {thread_id}")
+    logger.info(f"{'='*80}")
+    
+    memory_start_time = datetime.now()
+    
+    try:
+        # Initialize context if needed
+        if not state.get("conversation_context"):
+            state["conversation_context"] = _initialize_conversation_context()
+
+        context = state["conversation_context"]
+        
+        # Gather memory update inputs
+        memory_inputs = _gather_memory_inputs(state)
+        
+        # Log memory inputs
+        _log_memory_inputs(memory_inputs, thread_id)
+        
+        # Update conversation metadata
+        context = _update_conversation_metadata(context, memory_inputs, thread_id)
+        
+        # Update conversation phase
+        new_phase = _determine_conversation_phase(state, context, thread_id)
+        context["conversation_phase"] = _serialize_conversation_phase(new_phase)
+        
+        # Handle search context based on intent
+        context = await _manage_search_context(context, memory_inputs, thread_id)
+        
+        # Update user profile with conflict resolution
+        profile = await _update_user_profile(
+            state.get("profile", {}), memory_inputs, context, thread_id
+        )
+        
+        # Track conversation flow and detect anomalies
+        context = _track_conversation_flow(context, memory_inputs, thread_id)
+        
+        # Optimize and cleanup context
+        context = _optimize_context_memory(context, thread_id)
+        
+        # Calculate memory statistics
+        memory_stats = _calculate_memory_statistics(context, profile, thread_id)
+        
+        # Update state
+        state["conversation_context"] = context
+        state["profile"] = profile
+        state["memory_metadata"] = {
+            "processing_time": (datetime.now() - memory_start_time).total_seconds(),
+            "context_size": len(json.dumps(context)),
+            "profile_size": len(json.dumps(profile)),
+            "statistics": memory_stats,
+            "phase_transition": memory_inputs.get("phase_changed", False),
+            "search_context_updated": memory_inputs.get("search_updated", False)
+        }
+        
+        # Log memory update completion
+        _log_memory_completion(context, profile, memory_stats, thread_id)
+        
+        return state
+        
+    except Exception as e:
+        error_id = error_handler.capture_error(
+            e, 
+            thread_id=thread_id,
+            context={"stage": "context_memory"}
+        )
+        
+        logger.error(f"[{thread_id}] Context memory error: {error_id}")
+        
+        # Minimal state update to prevent total failure
+        context = state.get("conversation_context")
+        if context is None:
+            context = _initialize_conversation_context()
+            state["conversation_context"] = context
+        
+        return state
+
+def _initialize_conversation_context() -> Dict[str, Any]:
+    """Initialize a new conversation context with proper structure"""
+    
+    return {
+        # Basic metadata
+        "turn_count": 0,
+        "conversation_start": datetime.now().isoformat(),
+        "last_update": datetime.now().isoformat(),
+        
+        # Search management
+        "search_history": [],
+        "current_search": None,
+        "shown_companies": [],
+        "shown_company_names": set(),
+        "search_context_age": 0,
+        
+        # Conversation flow
+        "conversation_phase": ConversationPhase.GREETING,
+        "phase_history": [],
+        "intent_sequence": [],
+        "routing_decisions": [],
+        
+        # User interaction tracking
+        "user_engagement": {
+            "questions_asked": 0,
+            "searches_performed": 0,
+            "companies_explored": 0,
+            "profile_fields_shared": 0
+        },
+        
+        # Memory optimization
+        "memory_version": "1.0",
+        "last_cleanup": datetime.now().isoformat(),
+        "context_warnings": []
+    }
+
+
+def _gather_memory_inputs(state: ConversationState) -> Dict[str, Any]:
+    """Gather all inputs needed for memory update - with None safety"""
+    
+    # Safely get state components with defaults
+    extracted = state.get("extracted_fields") or {}
+    normalized = state.get("normalized_fields") or {}
+    metadata = state.get("extraction_metadata") or {}
+    query_results = state.get("query_results") or {}
+    
+    return {
+        # Current turn information
+        "current_message": state.get("current_message") or "",
+        "intent": metadata.get("intent") or "unclear",
+        "confidence": metadata.get("confidence") or 0.0,
+        "extraction_success": metadata.get("success") or False,
+        
+        # Extracted information
+        "extracted_fields": extracted,
+        "normalized_fields": normalized,
+        
+        # Search results
+        "search_performed": bool(query_results.get("companies")),
+        "search_results": query_results.get("companies") or [],
+        "search_success": query_results.get("success") or False,
+        "search_params": query_results.get("search_params") or {},
+        
+        # System state
+        "timestamp": datetime.now().isoformat(),
+        "thread_id": state.get("thread_id") or "unknown"
+    }
+
+def _serialize_conversation_phase(phase):
+    """Convert ConversationPhase to JSON-serializable format"""
+    if hasattr(phase, 'value'):
+        return phase.value
+    return str(phase)
+
+def _update_conversation_metadata(context: Dict[str, Any], inputs: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """Update basic conversation metadata"""
+    # Increment turn count
+    if context is None:
+        context = {}
+    context["turn_count"] = context.get("turn_count", 0) + 1
+    context["last_update"] = inputs["timestamp"]
+    
+    # Track intent sequence
+    intent = inputs["intent"]
+    intent_sequence = context.get("intent_sequence", [])
+    intent_sequence.append({
+        "intent": intent,
+        "turn": context["turn_count"],
+        "confidence": inputs["confidence"],
+        "timestamp": inputs["timestamp"]
+    })
+    
+    # Keep only recent intents
+    context["intent_sequence"] = intent_sequence[-10:]
+
+    return context
+
+
+def _determine_conversation_phase(state: ConversationState, context: Dict[str, Any], thread_id: str) -> ConversationPhase:
+    """Intelligently determine current conversation phase"""
+    
+    current_phase = context.get("conversation_phase", ConversationPhase.GREETING)
+    turn_count = context["turn_count"]
+    intent = state.get("extraction_metadata", {}).get("intent", "unclear")
+    has_profile = len(state.get("profile", {})) > 0
+    has_searched = len(context.get("search_history", [])) > 0
+    shown_companies = len(context.get("shown_companies", []))
+    
+    # Phase determination logic
+    new_phase = current_phase
+    
+    if turn_count <= 1:
+        new_phase = ConversationPhase.GREETING
+    
+    elif intent == "share_info" and not has_profile:
+        new_phase = ConversationPhase.GATHERING_INFO
+    
+    elif intent in ["search_companies", "get_more_results", "refine_search"]:
+        if shown_companies > 0:
+            new_phase = ConversationPhase.EXPLORING_DETAILS
+        else:
+            new_phase = ConversationPhase.SEARCHING
+    
+    elif intent == "explore_company" and shown_companies > 0:
+        new_phase = ConversationPhase.EXPLORING_DETAILS
+    
+    elif has_searched and shown_companies > 0:
+        new_phase = ConversationPhase.EXPLORING_DETAILS
+    
+    elif intent == "ask_question" and has_searched:
+        new_phase = ConversationPhase.FOLLOW_UP
+    
+    # Track phase transitions
+    if new_phase != current_phase:
+        phase_history = context.get("phase_history", [])
+        phase_history.append({
+            "from_phase": current_phase.value if hasattr(current_phase, 'value') else str(current_phase),
+            "to_phase": new_phase.value if hasattr(new_phase, 'value') else str(new_phase),
+            "turn": turn_count,
+            "trigger_intent": intent,
+            "timestamp": datetime.now().isoformat()
+        })
+        context["phase_history"] = phase_history[-5:]  # Keep recent transitions
+        
+        logger.info(f"[{thread_id}] Phase transition: {current_phase} → {new_phase} (triggered by {intent})")
+    
+    return new_phase
+
+# Fix in backend/graph/nodes/context_memory.py
+# Update the _manage_search_context function:
+
+async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """Intelligently manage search context to prevent pollution"""
+    
+    intent = inputs["intent"]
+    extracted = inputs["extracted_fields"]
+    normalized = inputs["normalized_fields"]
+    search_performed = inputs["search_performed"]
+    search_results = inputs["search_results"]
+    current_message = inputs.get("current_message", "").lower()
+
+    # DEBUG: Check what we're working with
+    print(f"🔍 SEARCH CONTEXT DEBUG:")
+    print(f"   Intent: {intent}")
+    print(f"   Extracted: {extracted}")
+    print(f"   Normalized: {normalized}")
+    print(f"   Current context keys: {list(context.keys()) if context else 'None'}")
+    
+    logger.debug(f"[{thread_id}] Managing search context for intent: {intent}")
+    
+    # NEW: Handle "new search" intent specifically
+    if intent == "new_search" or any(phrase in current_message for phrase in ["new search", "start over", "fresh search", "different search"]):
+        # CLEAR ALL PREVIOUS SEARCH CONTEXT
+        logger.info(f"[{thread_id}] NEW SEARCH REQUEST - Clearing all previous search context")
+        
+        print(f"🔍 Clearing previous search context for new search...")
+        
+        # Clear current search and reset state
+        context["current_search"] = None
+        context["shown_companies"] = []
+        context["shown_company_names"] = set()
+        context["search_context_age"] = 0
+        
+        # Add to search history for tracking but mark as cleared
+        search_history = context.get("search_history", [])
+        search_history.append({
+            "search_context": {"cleared": True, "reason": "new_search_requested"},
+            "timestamp": inputs["timestamp"],
+            "turn": context["turn_count"],
+            "results_count": 0
+        })
+        context["search_history"] = search_history[-CONTEXT_RETENTION_POLICIES["search_context"]["max_history_size"]:]
+        
+        print(f"🔍 Search context cleared for new search")
+        
+    elif intent == "search_companies":
+        # NEW SEARCH - Check if this is a context change
+        logger.info(f"[{thread_id}] NEW SEARCH - Analyzing search context")
+        
+        previous_search = context.get("current_search", {})
+        
+        # PROPER FIX: Use state-based context change detection
+        context_changed = _detect_search_context_change(previous_search, normalized, extracted, thread_id)
+        
+        print(f"🔍 Creating new search context...")
+        search_context = _create_search_context(normalized, extracted)
+        print(f"🔍 Created search_context: {search_context}")
+        
+        # Add to search history
+        search_history = context.get("search_history", [])
+        search_history.append({
+            "search_context": search_context.copy(),
+            "timestamp": inputs["timestamp"],
+            "turn": context["turn_count"],
+            "results_count": len(search_results) if search_performed else 0,
+            "context_change": context_changed
+        })
+        print(f"🔍 Search history length: {len(search_history)}")
+        
+        # Keep only recent search history
+        context["search_history"] = search_history[-CONTEXT_RETENTION_POLICIES["search_context"]["max_history_size"]:]
+        context["current_search"] = search_context
+        print(f"🔍 Set current_search: {context['current_search']}")
+        
+        # PROPER FIX: Reset shown companies if context changed
+        if context_changed:
+            logger.info(f"[{thread_id}] Context change detected - Resetting shown companies")
+            print(f"🔍 Resetting shown companies due to context change")
+            context["shown_companies"] = []
+            context["shown_company_names"] = set()
+        else:
+            logger.info(f"[{thread_id}] Same search context - Preserving shown companies")
+            print(f"🔍 Same search context - Preserving {len(context.get('shown_companies', []))} shown companies")
+        
+        context["search_context_age"] = 0
+        
+    elif intent == "get_more_results":
+        # CONTINUATION - Keep existing search context
+        logger.info(f"[{thread_id}] CONTINUATION - Preserving search context")
+        
+        if not context.get("current_search"):
+            logger.warning(f"[{thread_id}] No current search for continuation - creating fallback")
+            context["current_search"] = _create_fallback_search_context()
+        
+        # Age the search context
+        context["search_context_age"] = context.get("search_context_age", 0) + 1
+        
+    elif intent == "refine_search":
+        # REFINEMENT - Merge new criteria with existing
+        logger.info(f"[{thread_id}] REFINEMENT - Merging search criteria")
+        
+        current_search = context.get("current_search", {})
+        if current_search:
+            # Merge with existing search
+            merged_search = _merge_search_criteria(current_search, normalized, extracted)
+            context["current_search"] = merged_search
+            
+            # Reset shown companies for refined search
+            context["shown_companies"] = []
+            context["shown_company_names"] = set()
+            context["search_context_age"] = 0
+        else:
+            # No existing search - treat as new
+            context["current_search"] = _create_search_context(normalized, extracted)
+    
+    elif intent == "explore_company":
+        # COMPANY EXPLORATION - Don't change search context
+        logger.debug(f"[{thread_id}] COMPANY EXPLORATION - Preserving search context")
+        pass
+    
+    # Update shown companies if we have new results
+    if search_performed and search_results:
+        _update_shown_companies(context, search_results, thread_id)
+    
+    # Cleanup old search contexts
+    if context.get("search_context_age", 0) > CONTEXT_RETENTION_POLICIES["search_context"]["max_age_turns"]:
+        logger.info(f"[{thread_id}] Search context aged out - marking for cleanup")
+        context["context_warnings"].append("search_context_aged")
+    
+    return context
+
+def _create_search_context(normalized: Dict, extracted: Dict) -> Dict[str, Any]:
+    """Create a new search context from normalized and extracted fields"""
+    
+    search_context = {}
+    
+    # Prefer normalized over extracted values
+    for field in ["target_industry", "location", "target_company_type", "specific_company", "skills"]:
+        value = normalized.get(field) or extracted.get(field)
+        if value:
+            # Map to search-friendly field names
+            if field == "target_industry":
+                search_context["industry"] = value
+            elif field == "target_company_type":
+                search_context["company_type"] = value
+            elif field == "specific_company":
+                search_context["company_name"] = value
+            else:
+                search_context[field] = value
+    
+    # Add metadata
+    search_context["created_at"] = datetime.now().isoformat()
+    search_context["search_type"] = "user_initiated"
+    
+    return search_context
+
+def _create_fallback_search_context() -> Dict[str, Any]:
+    """Create a fallback search context when none exists"""
+    
+    return {
+        "industry": "Technology",  # Safe default
+        "search_type": "fallback",
+        "created_at": datetime.now().isoformat()
+    }
+
+def _merge_search_criteria(existing: Dict, normalized: Dict, extracted: Dict) -> Dict[str, Any]:
+    """Intelligently merge new search criteria with existing"""
+    
+    merged = existing.copy()
+    
+    # Override with new criteria if provided
+    new_criteria = {
+        "industry": normalized.get("target_industry") or extracted.get("target_industry"),
+        "location": normalized.get("location") or extracted.get("location"),
+        "company_type": normalized.get("target_company_type") or extracted.get("target_company_type"),
+        "company_name": normalized.get("specific_company") or extracted.get("specific_company")
+    }
+    
+    for key, value in new_criteria.items():
+        if value:
+            merged[key] = value
+    
+    # Handle skills specially (merge lists)
+    new_skills = normalized.get("skills") or extracted.get("skills")
+    if new_skills:
+        existing_skills = merged.get("skills", [])
+        if isinstance(existing_skills, list) and isinstance(new_skills, list):
+            merged["skills"] = list(set(existing_skills + new_skills))
+        else:
+            merged["skills"] = new_skills
+    
+    merged["last_updated"] = datetime.now().isoformat()
+    merged["search_type"] = "refined"
+    
+    return merged
+
+def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict, extracted_fields: Dict, thread_id: str) -> bool:
+    """Detect if the new search represents a context change based on normalized field comparison"""
+    
+    if not previous_search:
+        return True  # First search is always a context change
+    
+    # Get the new search criteria (same logic as _create_search_context)
+    new_industry = normalized_fields.get("target_industry") or extracted_fields.get("target_industry")
+    new_location = normalized_fields.get("location") or extracted_fields.get("location")
+    new_company_type = normalized_fields.get("target_company_type") or extracted_fields.get("target_company_type")
+    new_company_name = normalized_fields.get("specific_company") or extracted_fields.get("specific_company")
+    
+    # Compare with previous search context
+    previous_industry = previous_search.get("industry")
+    previous_location = previous_search.get("location")
+    previous_company_type = previous_search.get("company_type")
+    previous_company_name = previous_search.get("company_name")
+    
+    # Context change detection based on normalized field comparison
+    context_changed = False
+    change_reasons = []
+    
+    # Industry change detection
+    if new_industry and previous_industry:
+        if new_industry.lower().strip() != previous_industry.lower().strip():
+            context_changed = True
+            change_reasons.append(f"industry: '{previous_industry}' → '{new_industry}'")
+    elif new_industry != previous_industry:  # One is None, other isn't
+        context_changed = True
+        change_reasons.append(f"industry change: {previous_industry} → {new_industry}")
+    
+    # Location change detection  
+    if new_location and previous_location:
+        if new_location.lower().strip() != previous_location.lower().strip():
+            context_changed = True
+            change_reasons.append(f"location: '{previous_location}' → '{new_location}'")
+    elif new_location != previous_location:
+        context_changed = True
+        change_reasons.append(f"location change: {previous_location} → {new_location}")
+    
+    # Company type change detection
+    if new_company_type and previous_company_type:
+        if new_company_type.lower().strip() != previous_company_type.lower().strip():
+            context_changed = True
+            change_reasons.append(f"company_type: '{previous_company_type}' → '{new_company_type}'")
+    elif new_company_type != previous_company_type:
+        context_changed = True
+        change_reasons.append(f"company_type change: {previous_company_type} → {new_company_type}")
+    
+    # Specific company search change
+    if new_company_name and previous_company_name:
+        if new_company_name.lower().strip() != previous_company_name.lower().strip():
+            context_changed = True
+            change_reasons.append(f"company_name: '{previous_company_name}' → '{new_company_name}'")
+    elif new_company_name != previous_company_name:
+        context_changed = True
+        change_reasons.append(f"company_name change: {previous_company_name} → {new_company_name}")
+    
+    if context_changed:
+        logger.info(f"[{thread_id}] Search context change detected: {', '.join(change_reasons)}")
+    else:
+        logger.info(f"[{thread_id}] No significant search context change detected")
+    
+    return context_changed
+
+
+
+def _update_shown_companies(context: Dict[str, Any], new_companies: List[Dict], thread_id: str):
+    """Update the list of shown companies with deduplication"""
+    
+    shown_companies = context.get("shown_companies", [])
+    shown_names = context.get("shown_company_names", set())
+    
+    # Convert set to actual set if it's been serialized as list
+    if isinstance(shown_names, list):
+        shown_names = set(shown_names)
+    
+    new_count = 0
+    for company in new_companies:
+        name = company.get("name", "").lower()
+        if name and name not in shown_names:
+            shown_companies.append(company)
+            shown_names.add(name)
+            new_count += 1
+    
+    context["shown_companies"] = shown_companies
+    context["shown_company_names"] = shown_names
+    
+    logger.debug(f"[{thread_id}] Updated shown companies: +{new_count} new, {len(shown_companies)} total")
+
+async def _update_user_profile(current_profile: Dict, inputs: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """Update user profile with intelligent conflict resolution"""
+    
+    extracted = inputs["extracted_fields"]
+    normalized = inputs["normalized_fields"]
+    
+    if not extracted and not normalized:
+        return current_profile
+    
+    logger.debug(f"[{thread_id}] Updating user profile with {len(extracted)} extracted + {len(normalized)} normalized fields")
+    
+    updated_profile = current_profile.copy()
+    
+    # Profile fields that should be accumulated (not search criteria)
+    profile_fields = {
+        "current_role": normalized.get("current_role") or extracted.get("current_role"),
+        "career_goal": normalized.get("career_goal") or extracted.get("career_goal"),
+        "years_experience": normalized.get("years_experience") or extracted.get("years_experience"),
+        "company": normalized.get("company") or extracted.get("company"),
+        "education": normalized.get("education") or extracted.get("education"),
+        "work_preferences": normalized.get("work_preferences") or extracted.get("work_preferences"),
+        "name": normalized.get("name") or extracted.get("name")
+    }
+    
+    # Handle skills specially (merge lists)
+    new_skills = normalized.get("skills") or extracted.get("skills")
+    if new_skills:
+        existing_skills = updated_profile.get("skills", [])
+        if isinstance(existing_skills, list) and isinstance(new_skills, list):
+            merged_skills = list(set(existing_skills + new_skills))
+            profile_fields["skills"] = merged_skills
+        else:
+            profile_fields["skills"] = new_skills if isinstance(new_skills, list) else [new_skills]
+    
+    # Update profile with conflict resolution
+    conflicts_resolved = []
+    
+    for field, new_value in profile_fields.items():
+        if not new_value:
+            continue
+            
+        existing_value = updated_profile.get(field)
+        
+        if existing_value and existing_value != new_value:
+            # Conflict resolution based on field priority and confidence
+            field_priority = PROFILE_FIELD_PRIORITIES.get(field, 5)
+            confidence = inputs.get("confidence", 0.5)
+            
+            # Higher priority fields and higher confidence win
+            if field_priority >= 7 and confidence >= 0.8:
+                updated_profile[field] = new_value
+                conflicts_resolved.append(f"{field}: {existing_value} → {new_value}")
+            elif field_priority < 7:
+                # Lower priority - keep existing unless very confident
+                if confidence >= 0.9:
+                    updated_profile[field] = new_value
+                    conflicts_resolved.append(f"{field}: {existing_value} → {new_value}")
+        else:
+            # No conflict - add new value
+            updated_profile[field] = new_value
+    
+    # Add profile update metadata
+    if conflicts_resolved:
+        logger.info(f"[{thread_id}] Profile conflicts resolved: {conflicts_resolved}")
+    
+    # Track profile completeness
+    profile_completeness = len([v for v in updated_profile.values() if v])
+    context["user_engagement"]["profile_completeness"] = profile_completeness
+    
+    return updated_profile
+
+def _track_conversation_flow(context: Dict[str, Any], inputs: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """Track conversation flow and detect anomalies"""
+    
+    intent = inputs["intent"]
+    confidence = inputs["confidence"]
+    turn_count = context["turn_count"]
+    
+    # Track routing decisions
+    routing_decisions = context.get("routing_decisions", [])
+    routing_decisions.append({
+        "turn": turn_count,
+        "intent": intent,
+        "confidence": confidence,
+        "timestamp": inputs["timestamp"]
+    })
+    context["routing_decisions"] = routing_decisions[-10:]  # Keep recent decisions
+    
+    # Anomaly detection
+    anomalies = []
+    
+    # Check for repeated low-confidence extractions
+    recent_confidences = [d["confidence"] for d in routing_decisions[-3:]]
+    if len(recent_confidences) >= 3 and all(c < 0.5 for c in recent_confidences):
+        anomalies.append("repeated_low_confidence")
+    
+    # Check for conversation loops
+    recent_intents = [d["intent"] for d in routing_decisions[-5:]]
+    if len(recent_intents) >= 4 and len(set(recent_intents)) <= 2:
+        anomalies.append("conversation_loop")
+    
+    # Check for excessive clarifications
+    clarification_count = sum(1 for d in routing_decisions[-5:] if d["intent"] == "unclear")
+    if clarification_count >= 3:
+        anomalies.append("excessive_clarifications")
+    
+    if anomalies:
+        context["context_warnings"].extend(anomalies)
+        logger.warning(f"[{thread_id}] Conversation anomalies detected: {anomalies}")
+    
+    return context
+
+def _optimize_context_memory(context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """Optimize context memory by cleaning up old/unnecessary data"""
+    
+    optimizations_applied = []
+    
+    # Convert sets to lists for JSON serialization
+    if isinstance(context.get("shown_company_names"), set):
+        context["shown_company_names"] = list(context["shown_company_names"])
+        optimizations_applied.append("serialized_sets")
+    
+    # Clean up old phase history
+    phase_history = context.get("phase_history", [])
+    if len(phase_history) > 5:
+        context["phase_history"] = phase_history[-5:]
+        optimizations_applied.append("trimmed_phase_history")
+    
+    # Clean up old warnings
+    warnings = context.get("context_warnings", [])
+    if len(warnings) > 10:
+        context["context_warnings"] = warnings[-10:]
+        optimizations_applied.append("trimmed_warnings")
+    
+    # Update cleanup timestamp
+    context["last_cleanup"] = datetime.now().isoformat()
+    
+    if optimizations_applied:
+        logger.debug(f"[{thread_id}] Context optimizations applied: {optimizations_applied}")
+    
+    return context
+
+def _calculate_memory_statistics(context: Dict[str, Any], profile: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """Calculate comprehensive memory statistics"""
+    
+    return {
+        "context_size_bytes": len(json.dumps(context)),
+        "profile_size_bytes": len(json.dumps(profile)),
+        "turn_count": context.get("turn_count", 0),
+        "search_history_size": len(context.get("search_history", [])),
+        "shown_companies_count": len(context.get("shown_companies", [])),
+        "profile_completeness": len([v for v in profile.values() if v]),
+        "conversation_age_turns": context.get("turn_count", 0),
+        "phase_transitions": len(context.get("phase_history", [])),
+        "warnings_count": len(context.get("context_warnings", [])),
+        "memory_health_score": _calculate_memory_health_score(context, profile)
+    }
+
+def _calculate_memory_health_score(context: Dict[str, Any], profile: Dict[str, Any]) -> float:
+    """Calculate overall memory health score"""
+    
+    score = 1.0
+    
+    # Penalize excessive warnings
+    warnings = len(context.get("context_warnings", []))
+    if warnings > 5:
+        score -= 0.1 * (warnings - 5)
+    
+    # Penalize very large context
+    context_size = len(json.dumps(context))
+    if context_size > 10000:  # 10KB threshold
+        score -= 0.2
+    
+    # Bonus for profile completeness
+    profile_fields = len([v for v in profile.values() if v])
+    if profile_fields >= 5:
+        score += 0.1
+    
+    # Penalize conversation loops
+    if "conversation_loop" in context.get("context_warnings", []):
+        score -= 0.3
+    
+    return max(0.0, min(1.0, score))
+
+def _log_memory_inputs(inputs: Dict[str, Any], thread_id: str):
+    """Log memory update inputs"""
+    
+    logger.info(f"[{thread_id}] MEMORY UPDATE INPUTS:")
+    logger.info(f"  Intent: {inputs['intent']} (confidence: {inputs['confidence']:.3f})")
+    logger.info(f"  Extraction Success: {inputs['extraction_success']}")
+    logger.info(f"  Search Performed: {inputs['search_performed']}")
+    
+    if inputs['extracted_fields']:
+        logger.info(f"  Extracted Fields: {list(inputs['extracted_fields'].keys())}")
+    
+    if inputs['search_performed']:
+        logger.info(f"  Search Results: {len(inputs['search_results'])} companies")
+
+def _log_memory_completion(context: Dict[str, Any], profile: Dict[str, Any], stats: Dict[str, Any], thread_id: str):
+    """Log memory update completion"""
+    
+    current_phase = context.get("conversation_phase")
+    phase_name = current_phase.value if hasattr(current_phase, 'value') else str(current_phase)
+    
+    logger.info(f"\n{'='*60}")
+    logger.info(f"CONTEXT MEMORY UPDATE SUMMARY")
+    logger.info(f"Thread ID: {thread_id}")
+    logger.info(f"Turn Count: {stats['turn_count']}")
+    logger.info(f"Conversation Phase: {phase_name}")
+    logger.info(f"Profile Completeness: {stats['profile_completeness']} fields")
+    logger.info(f"Search History: {stats['search_history_size']} searches")
+    logger.info(f"Shown Companies: {stats['shown_companies_count']}")
+    logger.info(f"Memory Health Score: {stats['memory_health_score']:.2f}")
+    
+    if context.get("context_warnings"):
+        logger.warning(f"Context Warnings: {context['context_warnings']}")
+    
+    current_search = context.get("current_search")
+    if current_search:
+        search_criteria = [k for k, v in current_search.items() if v and k != "created_at"]
+        logger.info(f"Current Search Criteria: {search_criteria}")
+    
+    logger.info(f"{'='*60}\n")

@@ -1,0 +1,15 @@
+# kubernetes/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: career-advisor-service
+  namespace: career-advisor
+spec:
+  selector:
+    app: career-advisor-api
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8000
+    protocol: TCP
+  type: ClusterIP

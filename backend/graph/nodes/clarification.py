@@ -1,0 +1,143 @@
+# backend/graph/nodes/clarification.py
+"""
+Enhanced clarification with intelligent question generation
+"""
+
+from graph.state import ConversationState
+from core.llm import llm
+from core.metrics import track_node_execution
+from middleware.error_handler import get_error_handler
+from typing import Dict, List
+import logging
+import json  # Added missing import
+
+logger = logging.getLogger(__name__)
+error_handler = get_error_handler("clarification")
+
+@track_node_execution("clarification")
+async def generate_clarification(state: ConversationState) -> ConversationState:
+    """Generate intelligent clarification questions"""
+    
+    thread_id = state.get("thread_id", "unknown")
+    clarification_type = state.get("clarification_needed", "general")
+    context = state.get("conversation_context", {})
+    profile = state.get("profile", {})
+    
+    logger.info(f"[{thread_id}] Generating clarification: {clarification_type}")
+    
+    try:
+        # Generate context-aware clarification
+        if clarification_type == "new_search_prompt":
+            # NEW: Handle new search requests - don't use old profile data
+            clarification = _generate_new_search_prompt()
+        elif clarification_type == "search_criteria":
+            clarification = await _generate_search_criteria_clarification(context, profile, thread_id)
+        elif clarification_type == "which_company":
+            clarification = _generate_company_clarification(context)
+        elif clarification_type == "understand_intent":
+            clarification = await _generate_intent_clarification(state, thread_id)
+        else:
+            clarification = _generate_general_clarification()
+        
+        state["response"] = clarification
+        state["response_type"] = "clarification"
+        
+        return state
+        
+    except Exception as e:
+        error_id = error_handler.capture_error(e, thread_id=thread_id)
+        logger.error(f"[{thread_id}] Clarification error: {error_id}")
+        
+        # Fallback clarification
+        state["response"] = "What would you like to explore? I can help you find companies and opportunities."
+        state["response_type"] = "clarification"
+        
+        return state
+
+def _generate_new_search_prompt() -> str:
+    """Generate prompt for new search request - DON'T use old profile data"""
+    
+    return (
+        "Perfect! Let's start a fresh search. What are you looking for?\n\n"
+        "You can search by:\n"
+        "• **Industry** → 'FinTech companies' or 'Music Technology'\n"
+        "• **Location** → 'Companies in Amsterdam' or 'Remote opportunities'\n"
+        "• **Company type** → 'Startups' or 'Enterprise companies'\n"
+        "• **Combination** → 'FinTech startups in London'\n\n"
+        "What interests you most?"
+    )
+
+async def _generate_search_criteria_clarification(context: Dict, profile: Dict, thread_id: str) -> str:
+    """Generate search criteria clarification using LLM"""
+    
+    profile_context = json.dumps(profile, indent=2) if profile else "No profile information yet"
+    
+    prompt = f"""Generate a helpful clarification question for a user who wants to search for companies but hasn't provided enough criteria.
+
+USER PROFILE:
+{profile_context}
+
+CONVERSATION CONTEXT:
+- Turn count: {context.get('turn_count', 0)}
+- Previous searches: {len(context.get('search_history', []))}
+
+Generate a question that:
+1. Asks for specific search criteria (industry, location, company type)
+2. Gives concrete examples
+3. Is encouraging and helpful
+4. Takes their profile into account if available
+
+Keep it conversational and action-oriented."""
+
+    try:
+        response = await llm.ainvoke(prompt)
+        return response.content.strip()
+    except:
+        return (
+            "What kind of companies are you looking for? You can tell me:\n"
+            "• An industry (e.g., 'fintech', 'sustainability', 'robotics')\n"
+            "• A location (e.g., 'Amsterdam', 'remote', 'Berlin')\n"
+            "• A company type (e.g., 'startups', 'enterprises')\n"
+            "• Or combine them (e.g., 'AI startups in London')"
+        )
+
+def _generate_company_clarification(context: Dict) -> str:
+    """Generate company-specific clarification"""
+    
+    return (
+        "Which company would you like to know more about?\n"
+        "Just tell me the company name and I'll find information for you."
+    )
+
+async def _generate_intent_clarification(state: ConversationState, thread_id: str) -> str:
+    """Generate intent clarification using LLM"""
+    
+    message = state.get("current_message", "")
+    
+    prompt = f"""The user said: "{message}"
+
+I'm not sure what they want to do. Generate a helpful response that:
+1. Acknowledges their message
+2. Explains what I can help with
+3. Gives specific examples
+4. Asks a clarifying question
+
+Keep it friendly and helpful."""
+
+    try:
+        response = await llm.ainvoke(prompt)
+        return response.content.strip()
+    except:
+        return (
+            "I want to help you find great opportunities! You can:\n"
+            "• Search for companies: 'show me companies in solar energy'\n"
+            "• Explore by location: 'tech companies in Paris'\n"
+            "• Get specific: 'tell me about Tesla'\n"
+            "• Or share your background and I'll guide you\n\n"
+            "What would you like to do?"
+        )
+
+def _generate_general_clarification() -> str:
+    """Generate general clarification"""
+    
+    return "What would you like to explore? I can help you find companies and opportunities."

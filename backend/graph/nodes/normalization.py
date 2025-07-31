@@ -1,0 +1,845 @@
+# backend/graph/nodes/normalization.py
+"""
+Enhanced normalization with comprehensive schema management and validation
+Implements authoritative normalization with full observability
+"""
+
+from graph.state import ConversationState
+from core.llm import llm
+from core.metrics import metrics_collector, track_node_execution
+from middleware.error_handler import get_error_handler
+from typing import Dict, Any, List, Optional, Tuple
+import logging
+import json
+import re
+from datetime import datetime
+
+# Configure detailed logging
+logger = logging.getLogger(__name__)
+error_handler = get_error_handler("normalization")
+
+# Normalization strategies and their priorities
+NORMALIZATION_STRATEGIES = {
+    "schema_exact": {"priority": 1, "confidence": 1.0},
+    "schema_fuzzy": {"priority": 2, "confidence": 0.9},
+    "llm_assisted": {"priority": 3, "confidence": 0.8},
+    "ontology_mapping": {"priority": 4, "confidence": 0.85},
+    "fallback_preservation": {"priority": 5, "confidence": 0.6}
+}
+
+# Field-specific normalization rules
+FIELD_NORMALIZATION_RULES = {
+    "target_industry": {
+        "required": False,
+        "strategies": ["schema_exact", "schema_fuzzy", "llm_assisted", "ontology_mapping"],
+        "validation": "industry_validation",
+        "enhancements": ["add_gics_code", "add_related_industries"]
+    },
+    "location": {
+        "required": False,
+        "strategies": ["schema_exact", "geographic_normalization", "llm_assisted"],
+        "validation": "location_validation",
+        "enhancements": ["add_country_code", "add_region"]
+    },
+    "target_company_type": {
+        "required": False,
+        "strategies": ["enum_normalization", "llm_assisted"],
+        "validation": "company_type_validation",
+        "enhancements": []
+    },
+    "specific_company": {
+        "required": False,
+        "strategies": ["company_name_normalization", "fuzzy_company_match"],
+        "validation": "company_validation",
+        "enhancements": ["add_company_info"]
+    },
+    "skills": {
+        "required": False,
+        "strategies": ["skills_normalization", "llm_assisted"],
+        "validation": "skills_validation",
+        "enhancements": ["add_skill_categories"]
+    }
+}
+
+
+
+def _get_schema_manager():
+    """Get schema manager instance with proper error handling"""
+    try:
+        from ontologies.schema_manager import industry_schema
+        return industry_schema
+    except ImportError:
+        logger.warning("Schema manager not available - using fallback")
+        return None
+
+@track_node_execution("normalization")
+async def normalize_fields(state: ConversationState) -> ConversationState:
+    """
+    Enhanced field normalization with comprehensive schema management
+    
+    Features:
+    - Multi-strategy normalization with fallbacks
+    - Schema-based authoritative mapping
+    - Context-aware normalization
+    - Validation and quality scoring
+    - Enhancement with related data
+    - Comprehensive audit trail
+    """
+    thread_id = state.get("thread_id", "unknown")
+    extracted = state.get("extracted_fields", {})
+    
+    logger.info(f"\n{'='*80}")
+    logger.info(f"NORMALIZATION NODE - AUTHORITATIVE FIELD NORMALIZATION")
+    logger.info(f"Thread ID: {thread_id}")  
+    logger.info(f"Input Fields: {list(extracted.keys())}")
+    logger.info(f"{'='*80}")
+    
+    normalization_start_time = datetime.now()
+    
+    try:
+        if not extracted:
+            logger.info(f"[{thread_id}] No fields to normalize")
+            state["normalized_fields"] = {}
+            state["normalization_metadata"] = {
+                "success": True,
+                "fields_processed": 0,
+                "strategies_used": [],
+                "processing_time": 0.0
+            }
+            return state
+        
+        # Initialize schema manager
+        schema_manager = _get_schema_manager()
+        
+        # Prepare normalization context
+        normalization_context = _prepare_normalization_context(state)
+        
+        # Process each field with comprehensive normalization
+        normalization_results = {}
+        normalization_metadata = {
+            "success": True,
+            "fields_processed": 0,
+            "field_results": {},
+            "strategies_used": set(),
+            "validation_errors": [],
+            "enhancements_applied": [],
+            "processing_time": 0.0
+        }
+        
+        for field_name, field_value in extracted.items():
+            if not field_value:  # Skip empty values
+                continue
+                
+            logger.info(f"[{thread_id}] Normalizing field: {field_name} = '{field_value}'")
+            
+            # Normalize individual field
+            field_result = await _normalize_single_field(
+                field_name, field_value, normalization_context, schema_manager, thread_id
+            )
+            
+            # Store results
+            if field_result["success"]:
+                normalization_results[field_name] = field_result["normalized_value"]
+                normalization_metadata["fields_processed"] += 1
+            
+            # Track metadata
+            normalization_metadata["field_results"][field_name] = field_result
+            normalization_metadata["strategies_used"].update(field_result["strategies_used"])
+            
+            if field_result.get("validation_errors"):
+                normalization_metadata["validation_errors"].extend(field_result["validation_errors"])
+            
+            if field_result.get("enhancements"):
+                normalization_metadata["enhancements_applied"].extend(field_result["enhancements"])
+        
+        # Convert sets to lists for JSON serialization
+        normalization_metadata["strategies_used"] = list(normalization_metadata["strategies_used"])
+        
+        # Calculate processing time
+        processing_time = (datetime.now() - normalization_start_time).total_seconds()
+        normalization_metadata["processing_time"] = processing_time
+        
+        # Update state
+        state["normalized_fields"] = normalization_results
+        state["normalization_metadata"] = normalization_metadata
+        
+        # Log completion
+        _log_normalization_completion(normalization_results, normalization_metadata, thread_id)
+        
+        return state
+        
+    except Exception as e:
+        error_id = error_handler.capture_error(
+            e, 
+            thread_id=thread_id,
+            context={"stage": "normalization_node", "extracted_fields": list(extracted.keys())}
+        )
+        
+        logger.error(f"[{thread_id}] Normalization node error: {error_id}")
+        
+        # Graceful fallback - return original extracted fields
+        state["normalized_fields"] = extracted
+        state["normalization_metadata"] = {
+            "success": False,
+            "error_id": error_id,
+            "fallback_used": True,
+            "fields_processed": len(extracted)
+        }
+        
+        return state
+
+async def _normalize_single_field(field_name: str, field_value: Any, context: Dict, schema_manager, thread_id: str) -> Dict[str, Any]:
+    """Normalize a single field using multiple strategies"""
+    
+    logger.debug(f"[{thread_id}] Processing field: {field_name}")
+    
+    # Get normalization rules for this field
+    field_rules = FIELD_NORMALIZATION_RULES.get(field_name, {
+        "strategies": ["llm_assisted", "fallback_preservation"],
+        "validation": "basic_validation"
+    })
+    
+    result = {
+        "success": False,
+        "original_value": field_value,
+        "normalized_value": field_value,
+        "confidence": 0.0,
+        "strategy_used": None,
+        "strategies_attempted": [],
+        "strategies_used": [],
+        "validation_errors": [],
+        "enhancements": [],
+        "metadata": {}
+    }
+    
+    # Try each normalization strategy in order
+    for strategy_name in field_rules["strategies"]:
+        if strategy_name not in NORMALIZATION_STRATEGIES:
+            continue
+            
+        try:
+            logger.debug(f"[{thread_id}] Trying strategy: {strategy_name} for {field_name}")
+            
+            strategy_result = await _apply_normalization_strategy(
+                strategy_name, field_name, field_value, context, schema_manager, thread_id
+            )
+            
+            result["strategies_attempted"].append(strategy_name)
+            
+            if strategy_result["success"]:
+                result.update({
+                    "success": True,
+                    "normalized_value": strategy_result["normalized_value"],
+                    "confidence": strategy_result["confidence"],
+                    "strategy_used": strategy_name,
+                    "metadata": strategy_result.get("metadata", {})
+                })
+                result["strategies_used"].append(strategy_name)
+                
+                logger.info(f"[{thread_id}] Strategy {strategy_name} succeeded for {field_name}: '{field_value}' → '{strategy_result['normalized_value']}'")
+                break
+                
+        except Exception as e:
+            logger.warning(f"[{thread_id}] Strategy {strategy_name} failed for {field_name}: {e}")
+            continue
+    
+    # Validate normalized result
+    if result["success"]:
+        validation_result = _validate_normalized_field(
+            field_name, result["normalized_value"], field_rules.get("validation"), thread_id
+        )
+        result["validation_errors"] = validation_result["errors"]
+        result["confidence"] *= validation_result["confidence_multiplier"]
+    
+    # Apply enhancements
+    if result["success"] and field_rules.get("enhancements"):
+        enhancements = await _apply_field_enhancements(
+            field_name, result["normalized_value"], field_rules["enhancements"], schema_manager, thread_id
+        )
+        result["enhancements"] = enhancements
+    
+    return result
+
+async def _apply_normalization_strategy(strategy_name: str, field_name: str, field_value: Any, context: Dict, schema_manager, thread_id: str) -> Dict[str, Any]:
+    """Apply a specific normalization strategy"""
+    
+    if strategy_name == "schema_exact":
+        return await _schema_exact_normalization(field_name, field_value, schema_manager, thread_id)
+    
+    elif strategy_name == "schema_fuzzy":
+        return await _schema_fuzzy_normalization(field_name, field_value, schema_manager, thread_id)
+    
+    elif strategy_name == "llm_assisted":
+        return await _llm_assisted_normalization(field_name, field_value, context, thread_id)
+    
+    elif strategy_name == "ontology_mapping":
+        return await _ontology_mapping_normalization(field_name, field_value, thread_id)
+    
+    elif strategy_name == "enum_normalization":
+        return await _enum_normalization(field_name, field_value, thread_id)
+    
+    elif strategy_name == "geographic_normalization":
+        return await _geographic_normalization(field_value, thread_id)
+    
+    elif strategy_name == "company_name_normalization":
+        return await _company_name_normalization(field_value, thread_id)
+    
+    elif strategy_name == "skills_normalization":
+        return await _skills_normalization(field_value, thread_id)
+    
+    elif strategy_name == "fallback_preservation":
+        return await _fallback_preservation(field_value, thread_id)
+    
+    else:
+        raise ValueError(f"Unknown normalization strategy: {strategy_name}")
+
+async def _schema_exact_normalization(field_name: str, field_value: Any, schema_manager, thread_id: str) -> Dict[str, Any]:
+    """Exact schema-based normalization"""
+    
+    try:
+        # Use schema manager for exact normalization
+        if hasattr(schema_manager, 'normalize'):
+            normalization_result = schema_manager.normalize(str(field_value))
+            
+            if normalization_result.confidence >= 0.9:  # High confidence threshold for exact match
+                return {
+                    "success": True,
+                    "normalized_value": normalization_result.normalized,
+                    "confidence": normalization_result.confidence,
+                    "metadata": {
+                        "method": normalization_result.method,
+                        "gics_code": normalization_result.gics_code,
+                        "synonyms": normalization_result.synonyms
+                    }
+                }
+        
+        return {"success": False, "reason": "No exact schema match found"}
+        
+    except Exception as e:
+        logger.debug(f"[{thread_id}] Schema exact normalization failed: {e}")
+        return {"success": False, "reason": str(e)}
+
+async def _schema_fuzzy_normalization(field_name: str, field_value: Any, schema_manager, thread_id: str) -> Dict[str, Any]:
+    """Fuzzy schema-based normalization with over-generalization protection"""
+    
+    try:
+        if hasattr(schema_manager, 'normalize'):
+            normalization_result = schema_manager.normalize(str(field_value))
+            
+            # CRITICAL FIX: Same over-generalization check for fuzzy matching
+            if field_name == "target_industry":
+                original_lower = str(field_value).lower()
+                normalized_lower = normalization_result.normalized.lower()
+                
+                specific_terms = ['fintech', 'healthtech', 'edtech', 'proptech', 'legaltech', 
+                                'insurtech', 'cleantech', 'regtech', 'foodtech', 'agtech']
+                
+                if (any(term in original_lower for term in specific_terms) and 
+                    normalized_lower == 'technology'):
+                    logger.info(f"[{thread_id}] Schema fuzzy over-generalization detected: '{field_value}' → '{normalization_result.normalized}' - Rejecting")
+                    return {"success": False, "reason": "Schema fuzzy over-generalization detected"}
+            
+            if normalization_result.confidence >= 0.7:  # Lower threshold for fuzzy
+                return {
+                    "success": True,
+                    "normalized_value": normalization_result.normalized,
+                    "confidence": normalization_result.confidence,
+                    "metadata": {
+                        "method": normalization_result.method,
+                        "original_confidence": normalization_result.confidence
+                    }
+                }
+        
+        return {"success": False, "reason": "No fuzzy schema match found"}
+        
+    except Exception as e:
+        logger.debug(f"[{thread_id}] Schema fuzzy normalization failed: {e}")
+        return {"success": False, "reason": str(e)}
+
+async def _llm_assisted_normalization(field_name: str, field_value: Any, context: Dict, thread_id: str) -> Dict[str, Any]:
+    """LLM-assisted normalization with context"""
+    
+    try:
+        # Build field-specific prompt
+        if field_name == "target_industry":
+            prompt = _build_industry_normalization_prompt(field_value, context)
+        elif field_name == "location":
+            prompt = _build_location_normalization_prompt(field_value, context)
+        elif field_name == "target_company_type":
+            prompt = _build_company_type_normalization_prompt(field_value, context)
+        else:
+            prompt = _build_generic_normalization_prompt(field_name, field_value, context)
+        
+        response = await llm.ainvoke(prompt)
+        content = response.content.strip()
+        
+        # Parse response
+        json_match = re.search(r'\{.*\}', content, re.DOTALL)
+        if json_match:
+            result = json.loads(json_match.group())
+            
+            return {
+                "success": True,
+                "normalized_value": result.get("normalized", field_value),
+                "confidence": result.get("confidence", 0.8),
+                "metadata": {
+                    "method": "llm_assisted",
+                    "reasoning": result.get("reasoning", ""),
+                    "alternatives": result.get("alternatives", [])
+                }
+            }
+        else:
+            # Try to extract normalized value directly
+            return {
+                "success": True,
+                "normalized_value": content,
+                "confidence": 0.7,
+                "metadata": {"method": "llm_direct_response"}
+            }
+            
+    except Exception as e:
+        logger.debug(f"[{thread_id}] LLM assisted normalization failed: {e}")
+        return {"success": False, "reason": str(e)}
+
+def _build_industry_normalization_prompt(field_value: str, context: Dict) -> str:
+    """Build industry-specific normalization prompt"""
+    
+    return f"""Normalize this industry term to a standard, professional form: "{field_value}"
+
+CRITICAL NORMALIZATION RULES:
+1. PRESERVE SPECIFICITY - Do not over-generalize specific industries
+2. Use full professional names: "fintech" → "Financial Technology" (NOT "Technology")
+3. Use title case consistently
+4. Remove unnecessary words like "industry", "sector", "field"
+5. Keep industry-specific terms specific
+
+SPECIFIC EXAMPLES:
+- "fintech" → "Financial Technology"
+- "healthtech" → "Health Technology" 
+- "edtech" → "Education Technology"
+- "proptech" → "Property Technology"
+- "legaltech" → "Legal Technology"
+- "insurtech" → "Insurance Technology"
+- "cleantech" → "Clean Technology"
+- "agtech" → "Agriculture Technology"
+- "foodtech" → "Food Technology"
+- "regtech" → "Regulatory Technology"
+- "music tech" → "Music Technology"
+- "real estate" → "Real Estate"
+- "manufacturing" → "Manufacturing"
+- "retail" → "Retail"
+- "healthcare" → "Healthcare"
+- "finance" → "Finance"
+- "insurance" → "Insurance"
+- "legal" → "Legal Services"
+- "consulting" → "Consulting"
+- "logistics" → "Logistics"
+
+AVOID OVER-GENERALIZATION:
+- DO NOT convert specific industries to generic "Technology"
+- DO NOT convert "fintech" to "Technology" 
+- DO NOT convert "healthtech" to "Technology"
+- Only use "Technology" for truly generic tech terms
+
+Return JSON with this exact format:
+{{
+    "normalized": "Specific Industry Name",
+    "confidence": 0.0-1.0,
+    "reasoning": "Why this normalization preserves specificity",
+    "alternatives": ["Alternative 1", "Alternative 2"]
+}}
+
+Input: "{field_value}"
+Normalize while preserving industry specificity:"""
+
+async def _schema_exact_normalization(field_name: str, field_value: Any, schema_manager, thread_id: str) -> Dict[str, Any]:
+    """Exact schema-based normalization with specificity preservation"""
+    
+    try:
+        # Use schema manager for exact normalization
+        if hasattr(schema_manager, 'normalize'):
+            normalization_result = schema_manager.normalize(str(field_value))
+            
+            # CRITICAL FIX: Check for over-generalization
+            if field_name == "target_industry":
+                original_lower = str(field_value).lower()
+                normalized_lower = normalization_result.normalized.lower()
+                
+                # Detect over-generalization patterns
+                specific_terms = ['fintech', 'healthtech', 'edtech', 'proptech', 'legaltech', 
+                                'insurtech', 'cleantech', 'regtech', 'foodtech', 'agtech']
+                
+                # If input was specific but result is generic "technology", reject
+                if (any(term in original_lower for term in specific_terms) and 
+                    normalized_lower == 'technology'):
+                    logger.info(f"[{thread_id}] Schema over-generalization detected: '{field_value}' → '{normalization_result.normalized}' - Rejecting")
+                    return {"success": False, "reason": "Schema over-generalization detected"}
+            
+            if normalization_result.confidence >= 0.9:  # High confidence threshold for exact match
+                return {
+                    "success": True,
+                    "normalized_value": normalization_result.normalized,
+                    "confidence": normalization_result.confidence,
+                    "metadata": {
+                        "method": normalization_result.method,
+                        "gics_code": getattr(normalization_result, 'gics_code', None),
+                        "synonyms": getattr(normalization_result, 'synonyms', [])
+                    }
+                }
+        
+        return {"success": False, "reason": "No exact schema match found"}
+        
+    except Exception as e:
+        logger.debug(f"[{thread_id}] Schema exact normalization failed: {e}")
+        return {"success": False, "reason": str(e)}
+
+def _build_location_normalization_prompt(field_value: str, context: Dict) -> str:
+    """Build location-specific normalization prompt"""
+    
+    return f"""Normalize this location to standard format: "{field_value}"
+
+NORMALIZATION RULES:
+1. Use standard city/country names
+2. Expand abbreviations (NYC → New York)
+3. Include country if city is not globally unique
+4. Handle remote/hybrid preferences appropriately
+
+EXAMPLES:
+- "NYC" → "New York"
+- "SF Bay Area" → "San Francisco Bay Area"
+- "Amsterdam" → "Amsterdam, Netherlands"
+- "remote" → "Remote"
+
+Return JSON:
+{{
+    "normalized": "Standard Location",
+    "confidence": 0.0-1.0,
+    "reasoning": "brief explanation"
+}}"""
+
+def _build_company_type_normalization_prompt(field_value: str, context: Dict) -> str:
+    """Build company type normalization prompt"""
+    
+    return f"""Normalize this company type: "{field_value}"
+
+VALID TYPES: startup, scaleup, mid-size, enterprise, public, private
+
+NORMALIZATION RULES:
+- "start-up" → "startup"
+- "scale-up" → "scaleup"
+- "SME", "small-medium" → "mid-size"
+- "large company", "corporation" → "enterprise"
+
+Return JSON:
+{{
+    "normalized": "standard_type",
+    "confidence": 0.0-1.0
+}}"""
+
+def _build_generic_normalization_prompt(field_name: str, field_value: str, context: Dict) -> str:
+    """Build generic normalization prompt"""
+    
+    return f"""Normalize this {field_name} value: "{field_value}"
+
+Make it:
+1. Professional and standard
+2. Clear and unambiguous
+3. Consistent with common usage
+
+Return the normalized value or JSON with normalized field."""
+
+async def _ontology_mapping_normalization(field_name: str, field_value: Any, thread_id: str) -> Dict[str, Any]:
+    """Ontology-based normalization"""
+    
+    try:
+        # Use global ontology for industry mapping
+        if field_name == "target_industry":
+            from ontologies.global_sme_ontology import GlobalSMEOntology
+            ontology = GlobalSMEOntology()
+            
+            if hasattr(ontology, 'normalize_industry'):
+                normalized = ontology.normalize_industry(str(field_value))
+                if normalized != field_value:
+                    return {
+                        "success": True,
+                        "normalized_value": normalized,
+                        "confidence": 0.85,
+                        "metadata": {"method": "ontology_mapping"}
+                    }
+        
+        return {"success": False, "reason": "No ontology mapping available"}
+        
+    except Exception as e:
+        logger.debug(f"[{thread_id}] Ontology mapping failed: {e}")
+        return {"success": False, "reason": str(e)}
+
+async def _enum_normalization(field_name: str, field_value: Any, thread_id: str) -> Dict[str, Any]:
+    """Enumeration-based normalization"""
+    
+    enums = {
+        "target_company_type": {
+            "startup": ["startup", "start-up", "early-stage", "seed", "series-a"],
+            "scaleup": ["scaleup", "scale-up", "growth-stage", "series-b", "series-c"],
+            "mid-size": ["mid-size", "middle", "sme", "medium", "mid-market"],
+            "enterprise": ["enterprise", "large", "corporate", "big-company", "corporation"],
+            "public": ["public", "publicly-traded", "listed"],
+            "private": ["private", "privately-held"]
+        }
+    }
+    
+    if field_name not in enums:
+        return {"success": False, "reason": "No enum mapping for field"}
+    
+    field_value_lower = str(field_value).lower()
+    
+    for canonical, variations in enums[field_name].items():
+        if field_value_lower in variations:
+            return {
+                "success": True,
+                "normalized_value": canonical,
+                "confidence": 0.95,
+                "metadata": {"method": "enum_normalization", "matched_variation": field_value_lower}
+            }
+    
+    return {"success": False, "reason": "No enum match found"}
+
+async def _geographic_normalization(field_value: str, thread_id: str) -> Dict[str, Any]:
+    """Geographic location normalization"""
+    
+    # Simple geographic mappings
+    geo_mappings = {
+        "nyc": "New York",
+        "sf": "San Francisco", 
+        "la": "Los Angeles",
+        "chicago": "Chicago",
+        "boston": "Boston",
+        "london": "London, UK",
+        "paris": "Paris, France",
+        "berlin": "Berlin, Germany",
+        "amsterdam": "Amsterdam, Netherlands",
+        "tokyo": "Tokyo, Japan",
+        "singapore": "Singapore",
+        "sydney": "Sydney, Australia"
+    }
+    
+    field_value_lower = field_value.lower().strip()
+    
+    if field_value_lower in geo_mappings:
+        return {
+            "success": True,
+            "normalized_value": geo_mappings[field_value_lower],
+            "confidence": 0.9,
+            "metadata": {"method": "geographic_mapping"}
+        }
+    
+    # Handle remote/hybrid
+    if any(term in field_value_lower for term in ["remote", "anywhere", "distributed"]):
+        return {
+            "success": True,
+            "normalized_value": "Remote",
+            "confidence": 0.95,
+            "metadata": {"method": "remote_detection"}
+        }
+    
+    return {"success": False, "reason": "No geographic mapping found"}
+
+async def _company_name_normalization(field_value: str, thread_id: str) -> Dict[str, Any]:
+    """Company name normalization"""
+    
+    # Basic company name cleaning
+    normalized = field_value.strip()
+    
+    # Remove common suffixes for search purposes
+    suffixes = [" Inc", " Inc.", " Corporation", " Corp", " Corp.", " Ltd", " Ltd.", " LLC", " Limited"]
+    
+    for suffix in suffixes:
+        if normalized.endswith(suffix):
+            normalized = normalized[:-len(suffix)].strip()
+            break  # Only remove one suffix
+    
+    if normalized != field_value:
+        return {
+            "success": True,
+            "normalized_value": normalized,
+            "confidence": 0.8,
+            "metadata": {"method": "company_name_cleaning", "removed_suffix": True}
+        }
+    
+    return {
+        "success": True,
+        "normalized_value": normalized,
+        "confidence": 0.9,
+        "metadata": {"method": "company_name_preserved"}
+    }
+
+async def _skills_normalization(field_value: Any, thread_id: str) -> Dict[str, Any]:
+    """Skills normalization"""
+    
+    if isinstance(field_value, str):
+        # Split comma-separated skills
+        skills = [skill.strip() for skill in field_value.split(',')]
+    elif isinstance(field_value, list):
+        skills = [str(skill).strip() for skill in field_value]
+    else:
+        skills = [str(field_value)]
+    
+    # Basic skill normalization
+    skill_mappings = {
+        "js": "JavaScript",
+        "ts": "TypeScript", 
+        "py": "Python",
+        "react.js": "React",
+        "node.js": "Node.js",
+        "ml": "Machine Learning",
+        "ai": "Artificial Intelligence"
+    }
+    
+    normalized_skills = []
+    for skill in skills:
+        skill_lower = skill.lower()
+        normalized_skill = skill_mappings.get(skill_lower, skill.title())
+        normalized_skills.append(normalized_skill)
+    
+    return {
+        "success": True,
+        "normalized_value": normalized_skills,
+        "confidence": 0.85,
+        "metadata": {"method": "skills_normalization", "original_count": len(skills)}
+    }
+
+async def _fallback_preservation(field_value: Any, thread_id: str) -> Dict[str, Any]:
+    """Fallback strategy that preserves the original value"""
+    
+    # Clean up the value but preserve its essence
+    if isinstance(field_value, str):
+        normalized = field_value.strip()
+        # Basic cleanup
+        normalized = ' '.join(normalized.split())  # Normalize whitespace
+        if normalized:
+            return {
+                "success": True,
+                "normalized_value": normalized,
+                "confidence": 0.6,
+                "metadata": {"method": "fallback_preservation", "cleaned": normalized != field_value}
+            }
+    
+    return {
+        "success": True,
+        "normalized_value": field_value,
+        "confidence": 0.5,
+        "metadata": {"method": "fallback_unchanged"}
+    }
+
+def _validate_normalized_field(field_name: str, normalized_value: Any, validation_type: str, thread_id: str) -> Dict[str, Any]:
+    """Validate normalized field value"""
+    
+    result = {
+        "errors": [],
+        "confidence_multiplier": 1.0
+    }
+    
+    if not validation_type or validation_type == "basic_validation":
+        # Basic validation - just check if value exists
+        if not normalized_value:
+            result["errors"].append("Empty normalized value")
+            result["confidence_multiplier"] = 0.1
+        return result
+    
+    # Field-specific validation
+    if validation_type == "industry_validation":
+        if isinstance(normalized_value, str) and len(normalized_value) > 2:
+            # Valid industry name
+            result["confidence_multiplier"] = 1.0
+        else:
+            result["errors"].append("Invalid industry format")
+            result["confidence_multiplier"] = 0.5
+    
+    elif validation_type == "location_validation":
+        if isinstance(normalized_value, str) and len(normalized_value) > 1:
+            result["confidence_multiplier"] = 1.0
+        else:
+            result["errors"].append("Invalid location format")
+            result["confidence_multiplier"] = 0.5
+    
+    elif validation_type == "company_type_validation":
+        valid_types = ["startup", "scaleup", "mid-size", "enterprise", "public", "private"]
+        if normalized_value in valid_types:
+            result["confidence_multiplier"] = 1.0
+        else:
+            result["errors"].append(f"Invalid company type: {normalized_value}")
+            result["confidence_multiplier"] = 0.7
+    
+    return result
+
+async def _apply_field_enhancements(field_name: str, normalized_value: Any, enhancements: List[str], schema_manager, thread_id: str) -> List[str]:
+    """Apply enhancements to normalized fields"""
+    
+    applied_enhancements = []
+    
+    for enhancement in enhancements:
+        try:
+            if enhancement == "add_gics_code" and field_name == "target_industry":
+                # Try to add GICS code
+                if hasattr(schema_manager, 'get_gics_code'):
+                    gics_code = schema_manager.get_gics_code(normalized_value)
+                    if gics_code:
+                        applied_enhancements.append(f"gics_code:{gics_code}")
+            
+            elif enhancement == "add_related_industries" and field_name == "target_industry":
+                # Add related industries
+                if hasattr(schema_manager, 'get_related_industries'):
+                    related = schema_manager.get_related_industries(normalized_value)
+                    if related:
+                        applied_enhancements.append(f"related_industries:{','.join(related[:3])}")
+            
+            # Add more enhancements as needed
+            
+        except Exception as e:
+            logger.debug(f"[{thread_id}] Enhancement {enhancement} failed: {e}")
+    
+    return applied_enhancements
+
+def _get_schema_manager():
+    """Get schema manager instance with proper error handling"""
+    try:
+        from ontologies.schema_manager import industry_schema
+        return industry_schema
+    except ImportError as e:
+        logger.warning(f"Schema manager not available: {e}")
+        return None
+
+def _prepare_normalization_context(state: ConversationState) -> Dict[str, Any]:
+    """Prepare context for normalization"""
+    
+    return {
+        "conversation_context": state.get("conversation_context", {}),
+        "user_profile": state.get("profile", {}),
+        "extraction_metadata": state.get("extraction_metadata", {}),
+        "thread_id": state.get("thread_id"),
+        "previous_normalizations": state.get("normalization_metadata", {})
+    }
+
+def _log_normalization_completion(results: Dict, metadata: Dict, thread_id: str):
+    """Log normalization completion with comprehensive details"""
+    
+    logger.info(f"\n{'='*60}")
+    logger.info(f"NORMALIZATION COMPLETION SUMMARY")
+    logger.info(f"Thread ID: {thread_id}")
+    logger.info(f"Fields Processed: {metadata['fields_processed']}")
+    logger.info(f"Processing Time: {metadata['processing_time']:.3f}s")
+    logger.info(f"Strategies Used: {metadata['strategies_used']}")
+    
+    if results:
+        logger.info(f"Normalized Fields:")
+        for field_name, normalized_value in results.items():
+            logger.info(f"  {field_name}: '{normalized_value}'")
+    
+    if metadata["validation_errors"]:
+        logger.warning(f"Validation Errors: {len(metadata['validation_errors'])}")
+        for error in metadata["validation_errors"][:3]:  # Show first 3
+            logger.warning(f"  - {error}")
+    
+    if metadata["enhancements_applied"]:
+        logger.info(f"Enhancements Applied: {len(metadata['enhancements_applied'])}")
+    
+    logger.info(f"{'='*60}\n")

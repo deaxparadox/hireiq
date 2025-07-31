@@ -1,0 +1,92 @@
+# monitoring/grafana-dashboard.json
+{
+  "dashboard": {
+    "id": null,
+    "title": "Career Advisor Bot Monitoring",
+    "tags": ["career-advisor", "api", "chatbot"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Request Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(career_advisor_requests_total[5m])",
+            "legendFormat": "Requests/sec"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Requests per second"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Response Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "career_advisor_response_time_seconds",
+            "legendFormat": "Response Time"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Seconds"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Error Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(career_advisor_errors_total[5m])",
+            "legendFormat": "Errors/sec"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Extraction Success Rate", 
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(career_advisor_extraction_success_total[10m]) / rate(career_advisor_extraction_attempts_total[10m])",
+            "legendFormat": "Success Rate"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Active Conversations",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "career_advisor_active_conversations",
+            "legendFormat": "Active"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Node Performance",
+        "type": "heatmap",
+        "targets": [
+          {
+            "expr": "career_advisor_node_execution_time_seconds",
+            "legendFormat": "{{node_name}}"
+          }
+        ]
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "refresh": "30s"
+  }
+}

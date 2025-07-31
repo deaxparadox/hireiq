@@ -1,0 +1,91 @@
+# requirements.txt (Updated for your project)
+# ========================================
+# Career Advisor Bot - Core Requirements
+# ========================================
+
+# ========================================
+# Core Web Framework
+# ========================================
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# ========================================
+# Data Models & Validation
+# ========================================
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# ========================================
+# LLM & Language Processing
+# ========================================
+# Google Gemini (Updated versions)
+google-generativeai==0.8.5
+langchain-google-genai>=2.0.0
+
+# LangChain & LangGraph (Updated)
+langchain>=0.3.0
+langchain-core>=0.3.0
+langgraph>=0.2.16
+
+# LangSmith for tracing/monitoring
+langsmith>=0.1.0
+
+# ========================================
+# Database & Storage
+# ========================================
+# Supabase for company data
+supabase==2.16.0
+
+# Async SQLite for conversation checkpointing
+aiosqlite==0.19.0
+
+# PostgreSQL support (if needed) - REMOVED: causes compilation errors
+# asyncpg==0.29.0
+
+# ========================================
+# Text Processing & Normalization
+# ========================================
+# For fuzzy matching in schema normalization
+rapidfuzz>=3.5.0
+
+# For semantic matching in schema manager (optional but recommended)
+sentence-transformers>=2.2.0
+
+# Basic array operations
+numpy>=1.24.0
+
+# ========================================
+# HTTP & Networking
+# ========================================
+# Async HTTP client (required for Supabase and external APIs)
+httpx>=0.25.0
+
+# ========================================
+# Utilities
+# ========================================
+# Environment variables
+python-dotenv==1.0.0
+
+# Table formatting for CLI tools
+tabulate==0.9.0
+
+# Click for CLI (schema management)
+click>=8.1.0
+
+# Date/time utilities
+python-dateutil>=2.8.0
+
+# JSON handling improvements
+orjson>=3.9.0
+
+# Additional utilities
+dataclasses-json>=0.6.0
+
+# For testing the integration
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+
+# Optional ML dependencies for enhanced semantic understanding
+scikit-learn>=1.0.0            # Machine learning utilities (optional)
+torch>=1.9.0                   # PyTorch for advanced ML models (optional)

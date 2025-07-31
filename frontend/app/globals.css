@@ -1,0 +1,961 @@
+@import "tailwindcss";
+
+:root {
+  --color-background: #F8FAFC;
+  --color-card: #FFFFFF;
+  --color-border: #E5E7EB;
+  --color-border-light: #F3F4F6;
+  
+  --color-text-primary: #18181B;
+  --color-text-secondary: #6B7280;
+  --color-text-muted: #9CA3AF;
+  --color-text-inverse: #FFFFFF;
+  
+  --color-accent: #6366F1;
+  --color-accent-hover: #4F46E5;
+  --color-accent-light: #E0E7FF;
+  --color-accent-subtle: #F0F2FF;
+  
+  --color-success: #22C55E;
+  --color-success-light: #DCFCE7;
+  --color-error: #EF4444;
+  --color-error-light: #FEE2E2;
+  --color-warning: #F59E0B;
+  --color-warning-light: #FEF3C7;
+}
+
+/* Global font styling - applies to entire project */
+* {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+html {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #18181B;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure all text elements use the system font */
+h1, h2, h3, h4, h5, h6, p, span, div, button, input, textarea, select {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  color: var(--color-text-primary);
+}
+
+/* Specific text size classes */
+.text-xs {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+.text-sm {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+.text-base {
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+}
+
+.text-lg {
+  font-size: 18px !important;
+  line-height: 1.6 !important;
+}
+
+.text-xl {
+  font-size: 20px !important;
+  line-height: 1.6 !important;
+}
+
+.text-2xl {
+  font-size: 24px !important;
+  line-height: 1.5 !important;
+}
+
+.text-3xl {
+  font-size: 30px !important;
+  line-height: 1.4 !important;
+}
+
+/* Override any conflicting styles for form elements */
+input, textarea, select, button {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* Smooth transitions for all elements */
+* {
+  transition-property: background-color, border-color, color, box-shadow, transform, opacity, width, height, top, bottom, left, right;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Message system specific styles */
+.group:hover .group-hover\:opacity-100 {
+  opacity: 1;
+}
+
+/* Action buttons hover states */
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* Focus states for accessibility */
+button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+/* Menu and dropdown shadows */
+.menu-shadow {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Chat input specific styles - FIXED to remove blue box */
+textarea {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+}
+
+textarea::placeholder {
+  color: var(--color-text-muted) !important;
+  opacity: 1;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+textarea:focus::placeholder {
+  opacity: 0.7;
+}
+
+/* REMOVED problematic focus styles that caused blue box */
+textarea:focus {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  ring: none !important;
+}
+
+textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Chat input container focus (for the wrapper, not textarea) */
+.chat-input-large:focus-within {
+  box-shadow: 0 0 0 4px var(--color-accent-light), 0 20px 40px rgba(0, 0, 0, 0.15);
+  border-color: var(--color-accent);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* Selection styling */
+::selection {
+  background: var(--color-accent-light);
+  color: var(--color-text-primary);
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInFromCenter {
+  from {
+    transform: translateY(-50px) scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Utility classes */
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.animate-slide-in-from-center {
+  animation: slideInFromCenter 0.5s ease-out;
+}
+
+.animate-pop-in {
+  animation: popIn 0.2s ease-out;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Message bubble animations */
+.message-bubble {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+/* Hover effects for interactive elements */
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.hover-subtle:hover {
+  background-color: var(--color-border-light);
+}
+
+/* Action button states */
+.action-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.action-button:hover {
+  background-color: var(--color-border-light);
+}
+
+.action-button:active {
+  background-color: var(--color-border);
+}
+
+/* Feedback states for thumbs up/down */
+.feedback-positive {
+  color: var(--color-success) !important;
+}
+
+.feedback-negative {
+  color: var(--color-error) !important;
+}
+
+/* Tooltip styles */
+.tooltip {
+  position: absolute;
+  z-index: 1000;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  body {
+    font-size: 15px; /* Slightly smaller on mobile, but still readable */
+  }
+  
+  /* Adjust message spacing for mobile */
+  .message-container {
+    padding: 1rem;
+  }
+  
+  /* Hide some action buttons on mobile to save space */
+  .mobile-hidden {
+    display: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --color-border: #000000;
+    --color-text-secondary: #000000;
+  }
+}
+
+/* Enhanced backdrop blur effects */
+.backdrop-blur-subtle {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Z-index layers for proper stacking */
+.z-5 { z-index: 5; }
+.z-10 { z-index: 10; }
+.z-20 { z-index: 20; }
+.z-30 { z-index: 30; }
+
+/* Enhanced transitions for Perplexity-style animations */
+.transition-perplexity {
+  transition: all 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Smooth backdrop transitions */
+.backdrop-transition {
+  transition: backdrop-filter 700ms ease-in-out, background-color 700ms ease-in-out;
+}
+
+/* Chat input container states */
+.chat-input-centered {
+  transform: translate(-50%, -50%);
+  transition: all 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.chat-input-bottom {
+  transform: translateY(0);
+  transition: all 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Smooth placeholder transitions */
+textarea::placeholder {
+  transition: opacity 300ms ease-in-out;
+}
+
+/* Reduced motion support for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .transition-perplexity,
+  .backdrop-transition,
+  .chat-input-centered,
+  .chat-input-bottom {
+    transition: none !important;
+  }
+  
+  .animate-fade-in,
+  .animate-fade-in-up,
+  .animate-slide-in-from-center,
+  .animate-pop-in {
+    animation: none !important;
+  }
+}
+
+/* ===== EXTRACTED COMPONENT STYLES ===== */
+
+/* Layout Background */
+.layout-background {
+  background-color: var(--color-background);
+}
+
+/* Sidebar Styles */
+.sidebar-container {
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+}
+
+.sidebar-header-border {
+  border-color: var(--color-border);
+}
+
+.sidebar-accent-icon {
+  color: var(--color-accent);
+}
+
+.sidebar-text-primary {
+  color: var(--color-text-primary);
+}
+
+.sidebar-text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.sidebar-text-muted {
+  color: var(--color-text-muted);
+}
+
+.sidebar-new-chat-button {
+  background-color: var(--color-accent);
+  color: var(--color-card);
+}
+
+.sidebar-new-chat-button:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.sidebar-upload-button {
+  color: var(--color-accent);
+  background-color: var(--color-accent-subtle);
+}
+
+.sidebar-upload-button:hover {
+  background-color: var(--color-accent-light);
+}
+
+/* Chat Input Styles */
+.chat-input-container-large {
+  background-color: var(--color-card);
+  border-radius: 28px;
+  border-color: var(--color-accent-light);
+  min-height: 100px;
+  max-width: 600px;
+  width: 100%;
+}
+
+.chat-input-container-small {
+  background-color: var(--color-card);
+  border-radius: 16px;
+  border-color: var(--color-border);
+  min-height: 56px;
+  max-width: 100%;
+  width: auto;
+}
+
+.chat-input-textarea-large {
+  max-height: 200px;
+}
+
+.chat-input-textarea-small {
+  max-height: 120px;
+}
+
+.chat-input-send-button-active {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.chat-input-send-button-active:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.chat-input-send-button-inactive {
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+/* Message Bubble Styles */
+.message-avatar-user {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.message-avatar-bot {
+  background-color: var(--color-accent-subtle);
+  border-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.message-content-text {
+  color: var(--color-text-primary);
+}
+
+/* Action Bar & Message Actions */
+.action-button-text {
+  color: var(--color-text-secondary);
+}
+
+.action-button-success {
+  color: var(--color-success);
+}
+
+.action-button-error {
+  color: var(--color-error);
+}
+
+.action-button-muted {
+  color: var(--color-text-muted);
+}
+
+/* Typing Indicator */
+.typing-indicator-container {
+  background-color: var(--color-accent-subtle);
+  border-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.typing-indicator-bubble {
+  background-color: var(--color-border-light);
+}
+
+.typing-indicator-dots {
+  background-color: var(--color-text-muted);
+}
+
+.typing-indicator-dot-1 {
+  animation-delay: 0ms;
+}
+
+.typing-indicator-dot-2 {
+  animation-delay: 150ms;
+}
+
+.typing-indicator-dot-3 {
+  animation-delay: 300ms;
+}
+
+/* Breadcrumbs Menu */
+.breadcrumbs-menu-container {
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.breadcrumbs-menu-item {
+  color: var(--color-text-secondary);
+}
+
+.breadcrumbs-menu-item-danger {
+  color: var(--color-error);
+}
+
+/* Chat Interface */
+.chat-messages-container {
+  padding-bottom: 120px;
+}
+
+.chat-input-backdrop {
+  background-color: rgba(248, 250, 252, 0.8);
+  backdrop-filter: blur(8px);
+  margin: -10px;
+}
+
+.chat-profile-indicator {
+  background-color: var(--color-accent-light);
+  border-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.chat-profile-indicator-pulse {
+  background-color: var(--color-accent);
+}
+
+.hint-text {
+  color: var(--color-text-secondary);
+}
+
+/* Loading Spinner */
+.loading-spinner-border {
+  border-color: #d1d5db #d1d5db #d1d5db #2563eb;
+}
+
+/* Message Divider */
+.message-divider {
+  background-color: var(--color-border-light);
+}
+
+/* Copy Tooltip */
+.copy-tooltip {
+  background-color: var(--color-text-primary);
+  color: var(--color-text-inverse);
+}
+
+/* ===== PERPLEXITY-STYLE LANDING PAGE ===== */
+
+/* Landing page container - centers everything perfectly */
+.landing-page-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+/* Prominent heading styling - matches Perplexity/Claude */
+.landing-heading {
+  font-size: 2.5rem; /* 40px */
+  font-weight: 800;
+  color: var(--color-text-primary);
+  text-align: center;
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* Subtitle under heading */
+.landing-subtitle {
+  font-size: 1.125rem; /* 18px */
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin: 0.5rem 0 0 0;
+  line-height: 1.4;
+}
+
+/* Landing content wrapper - groups heading and input */
+.landing-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem; /* 24px gap between heading and input */
+  width: 100%;
+  max-width: 600px;
+}
+
+/* Landing input container */
+.landing-input-container {
+  width: 100%;
+  max-width: 600px;
+}
+
+/* Centered hint text below input */
+.landing-hint {
+  color: var(--color-text-muted);
+  font-size: 0.875rem; /* 14px */
+  text-align: center;
+  margin-top: 0.75rem; /* 12px */
+  line-height: 1.4;
+}
+
+/* Responsive adjustments for landing page */
+@media (max-width: 768px) {
+  .landing-heading {
+    font-size: 2rem; /* 32px on mobile */
+  }
+  
+  .landing-subtitle {
+    font-size: 1rem; /* 16px on mobile */
+  }
+  
+  .landing-page-container {
+    padding: 1rem;
+  }
+  
+  .landing-content {
+    gap: 1.25rem; /* 20px on mobile */
+  }
+}
+
+/* ===== IMPROVED UI COMPONENTS ===== */
+
+/* Sidebar title styling - InterestInk branding */
+.sidebar-title {
+  font-size: 1.5rem; /* 24px */
+  font-weight: 700;
+  color: var(--color-text-primary);
+  text-align: left;
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* Profile dropdown panel */
+.profile-dropdown {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: 280px;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+  padding: 1rem;
+  z-index: 50;
+  margin-left: 0.5rem;
+}
+
+.profile-dropdown-collapsed {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Profile progress section */
+.profile-progress-section {
+  margin-bottom: 1rem;
+}
+
+.profile-progress-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.profile-progress-subtitle {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+/* Horizontal progress bar */
+.progress-bar-container {
+  width: 100%;
+  height: 8px;
+  background-color: var(--color-border-light);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-hover));
+  border-radius: 4px;
+  transition: width 0.3s ease-in-out;
+}
+
+.progress-bar-text {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+
+/* Profile fields list */
+.profile-fields-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.profile-field-item {
+  display: flex;
+  align-items: center;
+  justify-content: between;
+  padding: 0.5rem;
+  background-color: var(--color-background);
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+}
+
+.profile-field-name {
+  color: var(--color-text-secondary);
+  flex: 1;
+}
+
+.profile-field-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-success);
+}
+
+/* Chat input text alignment fixes */
+.chat-input-textarea-aligned {
+  vertical-align: top !important;
+  padding-top: 0.75rem !important;
+  line-height: 1.5 !important;
+}
+
+.chat-input-textarea-aligned::placeholder {
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+/* Upward arrow send button */
+.send-button-upward {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  transition: all 0.2s ease-in-out;
+  transform: rotate(0deg);
+}
+
+.send-button-upward:hover {
+  background-color: var(--color-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.send-button-upward:active {
+  transform: translateY(0);
+}
+
+.send-button-upward-inactive {
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* Arrow up icon styling */
+.arrow-up-icon {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2.5;
+}
+
+/* Profile button with indicator */
+.profile-button-active {
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent-light);
+}
+
+.profile-button-active:hover {
+  background-color: var(--color-accent-light);
+}
+
+/* Responsive profile dropdown */
+@media (max-width: 768px) {
+  .profile-dropdown {
+    width: 260px;
+    margin-left: 0.25rem;
+  }
+  
+  .profile-dropdown-collapsed {
+    left: 120%;
+  }
+}
+
+/* ===== ACCOUNT DROPDOWN MENU ===== */
+
+/* Account dropdown menu - Claude-style */
+.account-dropdown {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: 240px;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+  padding: 0.5rem;
+  z-index: 50;
+  margin-left: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.account-dropdown-collapsed {
+  left: 100%;
+  bottom: 50%;
+  transform: translateY(50%);
+}
+
+/* Account dropdown header */
+.account-dropdown-header {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border-light);
+  margin-bottom: 0.5rem;
+}
+
+.account-dropdown-email {
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.account-dropdown-plan {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account-dropdown-plan-badge {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+/* Account dropdown menu items */
+.account-dropdown-section {
+  margin-bottom: 0.5rem;
+}
+
+.account-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+  text-align: left;
+}
+
+.account-dropdown-item:hover {
+  background-color: var(--color-border-light);
+}
+
+.account-dropdown-item-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-secondary);
+}
+
+.account-dropdown-item-with-arrow {
+  justify-content: space-between;
+}
+
+.account-dropdown-arrow {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* Account dropdown separator */
+.account-dropdown-separator {
+  height: 1px;
+  background-color: var(--color-border-light);
+  margin: 0.5rem 0;
+}
+
+/* Account button styling */
+.account-button {
+  color: var(--color-text-secondary);
+}
+
+.account-button:hover {
+  background-color: var(--color-border-light);
+}
+
+/* Responsive account dropdown */
+@media (max-width: 768px) {
+  .account-dropdown {
+    width: 220px;
+    margin-left: 0.25rem;
+  }
+  
+  .account-dropdown-collapsed {
+    left: 120%;
+  }
+}

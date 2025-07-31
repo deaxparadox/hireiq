@@ -1,0 +1,76 @@
+{
+  "schema_metadata": {
+    "version": "1.0.0",
+    "last_updated": "2025-01-27T12:00:00Z",
+    "total_industries": 1,
+    "description": "Basic industry schema with Music Technology"
+  },
+  "industries": {
+    "technology": {
+      "canonical_name": "Technology",
+      "description": "Technology companies and digital solutions",
+      "synonyms": [
+        "tech",
+        "technology",
+        "digital"
+      ],
+      "subcategories": {
+        "music_technology": {
+          "canonical_name": "Music Technology",
+          "description": "Technology companies focused on music streaming, audio, and entertainment",
+          "synonyms": [
+            "music tech",
+            "audio technology",
+            "music streaming",
+            "entertainment technology"
+          ],
+          "keywords": [
+            "music",
+            "audio",
+            "streaming",
+            "entertainment",
+            "sound"
+          ],
+          "example_phrases": [
+            "music technology companies",
+            "audio streaming platforms",
+            "music tech companies"
+          ],
+          "confidence": 0.95,
+          "gics_code": "50201020"
+        }
+      },
+      "confidence": 0.95
+    }
+  },
+  "cross_sector_themes": {
+    "music_technology": {
+      "canonical_name": "Music Technology",
+      "description": "Companies developing technology for music creation, distribution, and consumption",
+      "synonyms": [
+        "music tech",
+        "audio technology",
+        "music platforms"
+      ],
+      "keywords": [
+        "music",
+        "audio",
+        "streaming",
+        "sound",
+        "entertainment"
+      ],
+      "example_phrases": [
+        "music technology",
+        "audio streaming",
+        "music platforms"
+      ],
+      "confidence": 0.95
+    }
+  },
+  "fallback_mappings": {
+    "specialized_services": {
+      "canonical_name": "Specialized Services",
+      "confidence_threshold": 0.5
+    }
+  }
+}

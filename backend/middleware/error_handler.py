@@ -1,0 +1,212 @@
+# backend/middleware/error_handler.py
+"""
+Enhanced error handling middleware with structured logging and LangSmith integration
+"""
+
+import logging
+import traceback
+import time
+import uuid
+from typing import Dict, Any, Optional
+from datetime import datetime
+from fastapi import Request, Response
+from fastapi.responses import JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
+import json
+
+logger = logging.getLogger(__name__)
+
+class StructuredError:
+    """Structured error for consistent logging"""
+    
+    def __init__(self, 
+                 error_id: str,
+                 error_type: str,
+                 message: str,
+                 node_name: Optional[str] = None,
+                 thread_id: Optional[str] = None,
+                 stack_trace: Optional[str] = None,
+                 context: Optional[Dict[str, Any]] = None):
+        self.error_id = error_id
+        self.error_type = error_type
+        self.message = message
+        self.node_name = node_name
+        self.thread_id = thread_id
+        self.stack_trace = stack_trace
+        self.context = context or {}
+        self.timestamp = datetime.now().isoformat()
+    
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "error_id": self.error_id,
+            "error_type": self.error_type,
+            "message": self.message,
+            "node_name": self.node_name,
+            "thread_id": self.thread_id,
+            "stack_trace": self.stack_trace,
+            "context": self.context,
+            "timestamp": self.timestamp
+        }
+    
+    def to_langsmith_format(self) -> Dict[str, Any]:
+        """Format for LangSmith observability"""
+        return {
+            "run_id": self.error_id,
+            "name": f"error_{self.node_name or 'unknown'}",
+            "run_type": "llm",
+            "start_time": self.timestamp,
+            "end_time": self.timestamp,
+            "error": {
+                "type": self.error_type,
+                "message": self.message,
+                "stack": self.stack_trace
+            },
+            "extra": {
+                "thread_id": self.thread_id,
+                "context": self.context
+            }
+        }
+
+class GlobalErrorHandler:
+    """Global error handler for the application"""
+    
+    def __init__(self):
+        self.errors = {}
+        self.error_counts = {}
+        self.langsmith_errors = []
+    
+    def capture_error(self, 
+                     error: Exception,
+                     node_name: Optional[str] = None,
+                     thread_id: Optional[str] = None,
+                     context: Optional[Dict[str, Any]] = None) -> str:
+        """Capture and log structured error"""
+        
+        error_id = str(uuid.uuid4())
+        error_type = type(error).__name__
+        message = str(error)
+        stack_trace = traceback.format_exc()
+        
+        structured_error = StructuredError(
+            error_id=error_id,
+            error_type=error_type,
+            message=message,
+            node_name=node_name,
+            thread_id=thread_id,
+            stack_trace=stack_trace,
+            context=context
+        )
+        
+        # Store error
+        self.errors[error_id] = structured_error
+        
+        # Track error counts
+        error_key = f"{node_name or 'unknown'}:{error_type}"
+        self.error_counts[error_key] = self.error_counts.get(error_key, 0) + 1
+        
+        # Log error
+        logger.error(f"[ERROR] {error_id} | {node_name or 'UNKNOWN'} | {error_type}: {message}", 
+                    extra={"error_data": structured_error.to_dict()})
+        
+        # Add to LangSmith queue
+        self.langsmith_errors.append(structured_error.to_langsmith_format())
+        
+        return error_id
+    
+    def get_error(self, error_id: str) -> Optional[StructuredError]:
+        """Get error by ID"""
+        return self.errors.get(error_id)
+    
+    def get_error_stats(self) -> Dict[str, Any]:
+        """Get error statistics"""
+        return {
+            "total_errors": len(self.errors),
+            "error_counts": self.error_counts,
+            "recent_errors": [
+                error.to_dict() for error in 
+                sorted(self.errors.values(), 
+                      key=lambda x: x.timestamp, reverse=True)[:10]
+            ]
+        }
+    
+    def get_langsmith_errors(self) -> list:
+        """Get errors formatted for LangSmith"""
+        errors = self.langsmith_errors.copy()
+        self.langsmith_errors.clear()  # Clear after retrieval
+        return errors
+
+# Global instance
+global_error_handler = GlobalErrorHandler()
+
+class ErrorHandlerMiddleware(BaseHTTPMiddleware):
+    """FastAPI middleware for error handling"""
+    
+    async def dispatch(self, request: Request, call_next):
+        start_time = time.time()
+        
+        try:
+            response = await call_next(request)
+            
+            # Log successful requests
+            process_time = time.time() - start_time
+            logger.info(f"[REQUEST] {request.method} {request.url.path} | "
+                       f"Status: {response.status_code} | Time: {process_time:.3f}s")
+            
+            return response
+            
+        except Exception as e:
+            # Capture error
+            error_id = global_error_handler.capture_error(
+                error=e,
+                context={
+                    "method": request.method,
+                    "path": str(request.url.path),
+                    "query_params": dict(request.query_params),
+                    "client_host": request.client.host if request.client else None
+                }
+            )
+            
+            # Return structured error response
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "error": "Internal server error",
+                    "error_id": error_id,
+                    "message": "An error occurred while processing your request"
+                }
+            )
+
+class NodeErrorHandler:
+    """Error handler for workflow nodes"""
+    
+    def __init__(self, node_name: str):
+        self.node_name = node_name
+    
+    def capture_error(self, 
+                     error: Exception,
+                     thread_id: Optional[str] = None,
+                     context: Optional[Dict[str, Any]] = None) -> str:
+        """Capture error for this node"""
+        return global_error_handler.capture_error(
+            error=error,
+            node_name=self.node_name,
+            thread_id=thread_id,
+            context=context
+        )
+    
+    def safe_execute(self, func, *args, **kwargs):
+        """Safely execute a function with error handling"""
+        try:
+            return func(*args, **kwargs)
+        except Exception as e:
+            error_id = self.capture_error(
+                error=e,
+                thread_id=kwargs.get('thread_id'),
+                context={"function": func.__name__, "args_count": len(args)}
+            )
+            logger.error(f"[{self.node_name}] Function {func.__name__} failed with error {error_id}")
+            raise
+
+def get_error_handler(node_name: str) -> NodeErrorHandler:
+    """Get error handler for a specific node"""
+    return NodeErrorHandler(node_name)

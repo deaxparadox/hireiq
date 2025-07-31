@@ -1,0 +1,63 @@
+# Create .gitignore to exclude unnecessary files
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+*.egg-info/
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+career_advisor.db
+
+# Logs
+*.log
+
+# Dependencies
+frontend/package-lock.json
+frontend/yarn.lock
+backend/Pipfile.lock
+
+
+# ML Pipeline
+ml_pipeline/models/*
+!ml_pipeline/models/.gitkeep
+review_batches/*.json
+*.db
+*.pt
+*.bin
+*.pkl
+EOF

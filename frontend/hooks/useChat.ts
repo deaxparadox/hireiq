@@ -1,0 +1,264 @@
+import { useState, useEffect } from 'react';
+
+interface Message {
+  id: number;
+  type: 'user' | 'bot';
+  content: string;
+}
+
+interface Profile {
+  [key: string]: any;
+}
+
+interface ChatState {
+  messages: Message[];
+  isTyping: boolean;
+  isLoading: boolean;
+  profile: Profile;
+  sessionId: string | null;
+  isReturningUser: boolean;
+}
+
+export const useChat = () => {
+  // PRESERVED: All your existing state
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isTyping, setIsTyping] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [profile, setProfile] = useState<Profile>({});
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [isReturningUser, setIsReturningUser] = useState(false);
+  const [checkingExistingSession, setCheckingExistingSession] = useState(false);
+
+  // PRESERVED: Your initialization logic
+  useEffect(() => {
+    if (typeof window !== 'undefined' && localStorage.getItem('career_advisor_session')) {
+      setCheckingExistingSession(true);
+    }
+    initializeConversation();
+  }, []);
+
+  useEffect(() => {
+    if (sessionId && typeof window !== 'undefined') {
+      localStorage.setItem('career_advisor_session', sessionId);
+    }
+  }, [sessionId]);
+
+  // PRESERVED: Your helper functions
+  const filterProfile = (rawProfile: any) => {
+    const filteredProfile: Profile = {};
+    const excludeFields = ['extraction_metadata', 'skills_categorized'];
+    
+    for (const [key, value] of Object.entries(rawProfile)) {
+      if (excludeFields.includes(key)) continue;
+      if (value === null || value === undefined || value === '') continue;
+      if (typeof value === 'object' && !Array.isArray(value)) continue;
+      filteredProfile[key] = value;
+    }
+    
+    return filteredProfile;
+  };
+
+  // PRESERVED: Your complete initializeConversation function
+  const initializeConversation = async () => {
+    try {
+      console.log('Initializing conversation...');
+      
+      let existingSessionId = null;
+      if (typeof window !== 'undefined') {
+        existingSessionId = localStorage.getItem('career_advisor_session');
+      }
+      console.log('Existing session from localStorage:', existingSessionId);
+      
+      const response = await fetch('http://localhost:8000/chat/initialize', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          session_id: existingSessionId
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to initialize conversation');
+      }
+
+      const data = await response.json();
+      console.log('Initialization response:', data);
+      
+      setIsReturningUser(data.is_returning);
+      
+      let greeting = data.message;
+      if (!data.is_returning) {
+        greeting = "I am looking for companies in AI in the Netherlands";
+      }
+      
+      setMessages([{
+        id: 1,
+        type: 'bot',
+        content: greeting
+      }]);
+      
+      setSessionId(data.session_id);
+      
+      if (data.profile && Object.keys(data.profile).length > 0) {
+        setProfile(filterProfile(data.profile));
+      }
+      
+      if (data.is_returning && data.last_interaction) {
+        console.log('Returning user, last seen:', data.last_interaction);
+      }
+      
+    } catch (error) {
+      console.error('Error initializing conversation:', error);
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('career_advisor_session');
+      }
+      setMessages([{
+        id: 1,
+        type: 'bot',
+        content: "I am looking for companies in AI in the Netherlands"
+      }]);
+      const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+      setSessionId(newSessionId);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // PRESERVED: Your complete handleSend function
+  const sendMessage = async (content: string) => {
+    if (!content.trim() || !sessionId) return;
+
+    const userMessage: Message = {
+      id: messages.length + 1,
+      type: 'user',
+      content: content
+    };
+    
+    setMessages(prev => [...prev, userMessage]);
+    setIsTyping(true);
+
+    try {
+      console.log('Sending message with session_id:', sessionId);
+      const response = await fetch('http://localhost:8000/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          content: userMessage.content,
+          session_id: sessionId,
+          timestamp: new Date().toISOString()
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(`Failed to send message: ${response.status} - ${errorData}`);
+      }
+
+      const data = await response.json();
+      console.log('Response from backend:', data);
+
+      const botMessage: Message = {
+        id: messages.length + 2,
+        type: 'bot',
+        content: data.message
+      };
+      
+      setMessages(prev => [...prev, botMessage]);
+      
+      if (data.extracted_fields && Object.keys(data.extracted_fields).length > 0) {
+        console.log('Silently extracted:', data.extracted_fields);
+        const filteredExtracted = filterProfile(data.extracted_fields);
+        setProfile(prev => ({ ...prev, ...filteredExtracted }));
+      }
+      
+    } catch (error) {
+      console.error('Error sending message:', error);
+      const errorMessage: Message = {
+        id: messages.length + 2,
+        type: 'bot',
+        content: `Sorry, I'm having trouble connecting to the server. Error: ${error.message}`
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  // NEW: File upload function for CV/resume
+  const uploadFile = async (file: File) => {
+    if (!sessionId) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('session_id', sessionId);
+
+    try {
+      setIsTyping(true);
+      console.log('Uploading file:', file.name);
+      
+      // Add user message indicating file upload
+      const userMessage: Message = {
+        id: messages.length + 1,
+        type: 'user',
+        content: `📎 Uploaded: ${file.name}`
+      };
+      setMessages(prev => [...prev, userMessage]);
+
+      const response = await fetch('http://localhost:8000/chat/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to upload file');
+      }
+
+      const data = await response.json();
+      console.log('File upload response:', data);
+
+      const botMessage: Message = {
+        id: messages.length + 2,
+        type: 'bot',
+        content: data.message
+      };
+      
+      setMessages(prev => [...prev, botMessage]);
+      
+      if (data.extracted_fields) {
+        const filteredExtracted = filterProfile(data.extracted_fields);
+        setProfile(prev => ({ ...prev, ...filteredExtracted }));
+      }
+
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      const errorMessage: Message = {
+        id: messages.length + 2,
+        type: 'bot',
+        content: `Sorry, I couldn't process your file. Error: ${error.message}`
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  return {
+    // State
+    messages,
+    isTyping,
+    isLoading,
+    profile,
+    sessionId,
+    isReturningUser,
+    checkingExistingSession,
+    
+    // Actions
+    sendMessage,
+    uploadFile,
+    initializeConversation
+  };
+};
