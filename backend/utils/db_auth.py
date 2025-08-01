@@ -1,0 +1,359 @@
+# backend/utils/db_auth.py
+"""
+Database authentication helpers for user management and session association
+"""
+
+import logging
+from typing import Dict, Any, Optional, List
+from datetime import datetime
+from supabase import create_client, Client
+from config.settings import settings
+
+logger = logging.getLogger(__name__)
+
+class DatabaseAuthManager:
+    """Manages authentication-related database operations"""
+    
+    def __init__(self):
+        self.supabase: Optional[Client] = None
+        self._initialize_client()
+    
+    def _initialize_client(self):
+        """Initialize Supabase client"""
+        try:
+            print(f"🔍 DEBUG DB: Initializing Supabase client...")
+            print(f"🔍 DEBUG DB: Supabase URL: {settings.supabase_url[:30]}..." if settings.supabase_url else "None")
+            print(f"🔍 DEBUG DB: Supabase Key: {'✓ Set' if settings.supabase_key else '✗ Missing'}")
+            
+            if settings.supabase_url and settings.supabase_key:
+                self.supabase = create_client(settings.supabase_url, settings.supabase_key)
+                print("✅ DB: Supabase client initialized for auth operations")
+                logger.info("Supabase client initialized for auth operations")
+            else:
+                print("❌ DB: Supabase credentials not available - auth operations will be skipped")
+                logger.warning("Supabase credentials not available - auth operations will be skipped")
+        except Exception as e:
+            print(f"❌ DB: Failed to initialize Supabase client: {e}")
+            logger.error(f"Failed to initialize Supabase client: {e}")
+    
+    async def migrate_anonymous_session(self, thread_id: str, user_id: str) -> bool:
+        """Migrate an anonymous session to an authenticated user"""
+        print(f"🔄 DB: migrate_anonymous_session called: {thread_id} -> {user_id}")
+        
+        if not self.supabase:
+            print(f"❌ DB: Skipping session migration - no Supabase client")
+            logger.warning(f"Skipping session migration - no Supabase client")
+            return False
+        
+        try:
+            print(f"🔄 DB: Migrating session {thread_id} to user {user_id}")
+            logger.info(f"Migrating session {thread_id} to user {user_id}")
+            
+            # Call the database function we created in the migration
+            result = self.supabase.rpc('migrate_anonymous_session', {
+                'p_thread_id': thread_id,
+                'p_user_id': user_id
+            }).execute()
+            
+            print(f"🔍 DB: Migration result: {result.data}")
+            
+            if result.data:
+                print(f"✅ DB: Successfully migrated session {thread_id}")
+                logger.info(f"Successfully migrated session {thread_id}")
+                return True
+            else:
+                print(f"⚠️ DB: Session {thread_id} not found or already associated")
+                logger.warning(f"Session {thread_id} not found or already associated")
+                return False
+                
+        except Exception as e:
+            print(f"❌ DB: Failed to migrate session {thread_id}: {e}")
+            logger.error(f"Failed to migrate session {thread_id}: {e}")
+            return False
+    
+    async def create_user_session(self, thread_id: str, user_id: str) -> bool:
+        """Create a new authenticated user session"""
+        print(f"📝 DB: create_user_session called: {thread_id} for user {user_id}")
+        
+        if not self.supabase:
+            print(f"❌ DB: Skipping session creation - no Supabase client")
+            logger.warning(f"Skipping session creation - no Supabase client")
+            return False
+        
+        try:
+            print(f"📝 DB: Creating session {thread_id} for user {user_id}")
+            logger.info(f"Creating session {thread_id} for user {user_id}")
+            
+            session_data = {
+                'thread_id': thread_id,
+                'user_id': user_id,
+                'is_anonymous': False,
+                'migrated_from_anonymous': False,
+                'started_at': datetime.utcnow().isoformat(),
+                'last_activity': datetime.utcnow().isoformat()
+            }
+            
+            print(f"🔍 DB: Session data: {session_data}")
+            
+            result = self.supabase.table('conversation_sessions').insert(session_data).execute()
+            
+            print(f"🔍 DB: Insert result: {result.data}")
+            
+            if result.data:
+                print(f"✅ DB: Successfully created session {thread_id}")
+                logger.info(f"Successfully created session {thread_id}")
+                return True
+            else:
+                print(f"❌ DB: Failed to create session {thread_id} - no data returned")
+                logger.error(f"Failed to create session {thread_id}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ DB: Failed to create session {thread_id}: {e}")
+            logger.error(f"Failed to create session {thread_id}: {e}")
+            import traceback
+            traceback.print_exc()
+            return False
+    
+    async def get_user_profile(self, user_id: str) -> Optional[Dict[str, Any]]:
+        """Get user profile from database"""
+        print(f"🔍 DB: get_user_profile called for user {user_id}")
+        
+        if not self.supabase:
+            print(f"❌ DB: No Supabase client for profile fetch")
+            return None
+        
+        try:
+            result = self.supabase.table('user_profiles').select('*').eq('user_id', user_id).execute()
+            
+            print(f"🔍 DB: Profile query result: {result.data}")
+            
+            if result.data and len(result.data) > 0:
+                print(f"✅ DB: Found profile for user {user_id}")
+                return result.data[0]
+            else:
+                print(f"⚠️ DB: No profile found for user {user_id}")
+                return None
+                
+        except Exception as e:
+            print(f"❌ DB: Failed to get user profile {user_id}: {e}")
+            logger.error(f"Failed to get user profile {user_id}: {e}")
+            return None
+    
+    async def upsert_user_profile(self, user_id: str, email: str, profile_data: Dict[str, Any]) -> bool:
+        """Create or update user profile using database function"""
+        print(f"🔄 DB: upsert_user_profile called for {email}")
+        print(f"🔍 DB: Profile data keys: {list(profile_data.keys())}")
+        print(f"🔍 DB: Profile data: {profile_data}")
+        
+        if not self.supabase:
+            print(f"❌ DB: Skipping profile sync - no Supabase client")
+            logger.warning(f"Skipping profile sync - no Supabase client")
+            return False
+        
+        try:
+            print(f"🔄 DB: Syncing profile for user {email}")
+            logger.info(f"Syncing profile for user {email}")
+            
+            # Prepare profile data for the database function
+            db_profile_data = {
+                'name': profile_data.get('name'),
+                'current_role': profile_data.get('current_role'),  # Maps to user_role in DB
+                'career_goal': profile_data.get('career_goal'),
+                'years_experience': profile_data.get('years_experience'),
+                'skills': profile_data.get('skills', []),
+                'education': profile_data.get('education'),
+                'location': profile_data.get('location'),
+                'work_preferences': profile_data.get('work_preferences'),
+                'target_industry': profile_data.get('target_industry'),
+                'target_company_type': profile_data.get('target_company_type'),
+                'company': profile_data.get('company')
+            }
+            
+            print(f"🔍 DB: Prepared DB profile data: {db_profile_data}")
+            
+            # Call the database function
+            result = self.supabase.rpc('upsert_user_profile', {
+                'p_user_id': user_id,
+                'p_email': email,
+                'p_profile_data': db_profile_data
+            }).execute()
+            
+            print(f"🔍 DB: Upsert result: {result.data}")
+            
+            if result.data:
+                print(f"✅ DB: Successfully synced profile for {email}")
+                logger.info(f"Successfully synced profile for {email}")
+                return True
+            else:
+                print(f"❌ DB: Failed to sync profile for {email} - no data returned")
+                logger.error(f"Failed to sync profile for {email}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ DB: Failed to sync profile for {email}: {e}")
+            logger.error(f"Failed to sync profile for {email}: {e}")
+            import traceback
+            traceback.print_exc()
+            return False
+    
+    async def get_user_conversations(self, user_id: str, limit: int = 10) -> List[Dict[str, Any]]:
+        """Get user's recent conversations"""
+        print(f"🔍 DB: get_user_conversations called for user {user_id}")
+        
+        if not self.supabase:
+            print(f"❌ DB: No Supabase client for conversations fetch")
+            return []
+        
+        try:
+            result = self.supabase.table('conversation_sessions')\
+                .select('thread_id, started_at, last_activity, total_turns')\
+                .eq('user_id', user_id)\
+                .order('last_activity', desc=True)\
+                .limit(limit)\
+                .execute()
+            
+            print(f"🔍 DB: Conversations result: {result.data}")
+            return result.data if result.data else []
+            
+        except Exception as e:
+            print(f"❌ DB: Failed to get conversations for user {user_id}: {e}")
+            logger.error(f"Failed to get conversations for user {user_id}: {e}")
+            return []
+    
+    async def associate_interaction_with_user(self, thread_id: str, user_id: str) -> bool:
+        """Associate existing interaction logs with a user"""
+        print(f"🔗 DB: associate_interaction_with_user called: {thread_id} -> {user_id}")
+        
+        if not self.supabase:
+            print(f"❌ DB: No Supabase client for interaction association")
+            return False
+        
+        try:
+            # Update interaction logs that don't have a user_id
+            result = self.supabase.table('interaction_logs')\
+                .update({'user_id': user_id})\
+                .eq('thread_id', thread_id)\
+                .is_('user_id', 'null')\
+                .execute()
+            
+            print(f"🔍 DB: Association result: {result.data}")
+            
+            if result.data:
+                print(f"✅ DB: Associated {len(result.data)} interactions with user {user_id}")
+                logger.info(f"Associated {len(result.data)} interactions with user {user_id}")
+                return True
+            else:
+                print(f"⚠️ DB: No unassociated interactions found for thread {thread_id}")
+                logger.info(f"No unassociated interactions found for thread {thread_id}")
+                return True  # Not an error
+                
+        except Exception as e:
+            print(f"❌ DB: Failed to associate interactions: {e}")
+            logger.error(f"Failed to associate interactions: {e}")
+            return False
+    
+    async def create_interaction_log(self, interaction_data: Dict[str, Any]) -> bool:
+        """Create an interaction log entry"""
+        print(f"📝 DB: create_interaction_log called")
+        print(f"🔍 DB: Interaction data: {interaction_data}")
+        
+        if not self.supabase:
+            print(f"❌ DB: No Supabase client for interaction log")
+            return False
+        
+        try:
+            result = self.supabase.table('interaction_logs').insert(interaction_data).execute()
+            
+            print(f"🔍 DB: Interaction log result: {result.data}")
+            
+            if result.data:
+                print(f"✅ DB: Created interaction log")
+                return True
+            else:
+                print(f"❌ DB: Failed to create interaction log")
+                return False
+            
+        except Exception as e:
+            print(f"❌ DB: Failed to create interaction log: {e}")
+            logger.error(f"Failed to create interaction log: {e}")
+            return False
+    
+    async def get_migration_status(self) -> Dict[str, Any]:
+        """Get migration status from the database view"""
+        print(f"🔍 DB: get_migration_status called")
+        
+        if not self.supabase:
+            print(f"❌ DB: No database connection for migration status")
+            return {"error": "No database connection"}
+        
+        try:
+            result = self.supabase.table('migration_status').select('*').execute()
+            
+            print(f"🔍 DB: Migration status result: {result.data}")
+            
+            status = {}
+            for row in result.data:
+                status[row['table_name']] = {
+                    'total_records': row['total_records'],
+                    'records_with_user_id': row['records_with_user_id'],
+                    'anonymous_records': row['anonymous_records']
+                }
+            
+            print(f"✅ DB: Migration status: {status}")
+            return status
+            
+        except Exception as e:
+            print(f"❌ DB: Failed to get migration status: {e}")
+            logger.error(f"Failed to get migration status: {e}")
+            return {"error": str(e)}
+    
+    def is_available(self) -> bool:
+        """Check if database operations are available"""
+        available = self.supabase is not None
+        print(f"🔍 DB: is_available() = {available}")
+        return available
+
+# Global instance
+db_auth_manager = DatabaseAuthManager()
+
+# Convenience functions for use in main.py
+async def migrate_session_to_user(thread_id: str, user_id: str) -> bool:
+    """Migrate anonymous session to authenticated user"""
+    print(f"🔄 MAIN->DB: migrate_session_to_user({thread_id}, {user_id})")
+    return await db_auth_manager.migrate_anonymous_session(thread_id, user_id)
+
+async def create_user_session(thread_id: str, user_id: str) -> bool:
+    """Create a new user session record"""
+    print(f"📝 MAIN->DB: create_user_session({thread_id}, {user_id})")
+    return await db_auth_manager.create_user_session(thread_id, user_id)
+
+async def sync_profile_to_database(user_id: str, email: str, profile_data: Dict[str, Any]) -> bool:
+    """Sync profile data to user_profiles table"""
+    print(f"🔄 MAIN->DB: sync_profile_to_database({user_id}, {email}, {list(profile_data.keys())})")
+    return await db_auth_manager.upsert_user_profile(user_id, email, profile_data)
+
+async def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
+    """Get user profile from database"""
+    print(f"🔍 MAIN->DB: get_user_profile({user_id})")
+    return await db_auth_manager.get_user_profile(user_id)
+
+async def get_user_conversations(user_id: str, limit: int = 10) -> List[Dict[str, Any]]:
+    """Get user's recent conversations"""
+    print(f"🔍 MAIN->DB: get_user_conversations({user_id}, {limit})")
+    return await db_auth_manager.get_user_conversations(user_id, limit)
+
+async def log_user_interaction(thread_id: str, user_id: Optional[str], interaction_data: Dict[str, Any]) -> bool:
+    """Log a user interaction"""
+    print(f"📝 MAIN->DB: log_user_interaction({thread_id}, {user_id})")
+    full_data = {
+        'thread_id': thread_id,
+        'user_id': user_id,
+        'timestamp': datetime.utcnow().isoformat(),
+        **interaction_data
+    }
+    return await db_auth_manager.create_interaction_log(full_data)
+
+def is_database_available() -> bool:
+    """Check if database operations are available"""
+    return db_auth_manager.is_available()

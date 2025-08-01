@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAuth } from './useAuth';
 
 interface Message {
   id: number;
@@ -29,6 +30,9 @@ export const useChat = () => {
   const [isReturningUser, setIsReturningUser] = useState(false);
   const [checkingExistingSession, setCheckingExistingSession] = useState(false);
 
+  // NEW: Get authentication context
+  const { session } = useAuth();
+
   // PRESERVED: Your initialization logic
   useEffect(() => {
     if (typeof window !== 'undefined' && localStorage.getItem('career_advisor_session')) {
@@ -42,6 +46,19 @@ export const useChat = () => {
       localStorage.setItem('career_advisor_session', sessionId);
     }
   }, [sessionId]);
+
+  // NEW: Helper function to get auth headers
+  const getAuthHeaders = () => {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+
+    if (session?.access_token) {
+      headers['Authorization'] = `Bearer ${session.access_token}`;
+    }
+
+    return headers;
+  };
 
   // PRESERVED: Your helper functions
   const filterProfile = (rawProfile: any) => {
@@ -71,9 +88,7 @@ export const useChat = () => {
       
       const response = await fetch('http://localhost:8000/chat/initialize', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           session_id: existingSessionId
         })
@@ -143,9 +158,7 @@ export const useChat = () => {
       console.log('Sending message with session_id:', sessionId);
       const response = await fetch('http://localhost:8000/chat', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           content: userMessage.content,
           session_id: sessionId,
@@ -208,8 +221,15 @@ export const useChat = () => {
       };
       setMessages(prev => [...prev, userMessage]);
 
+      // Create headers for file upload (FormData handles Content-Type)
+      const headers: Record<string, string> = {};
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      }
+
       const response = await fetch('http://localhost:8000/chat/upload', {
         method: 'POST',
+        headers,
         body: formData,
       });
 

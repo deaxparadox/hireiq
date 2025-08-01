@@ -84,6 +84,9 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
 
         context = state["conversation_context"]
         
+        # 🔧 CRITICAL FIX: Ensure context migration for existing contexts
+        context = _ensure_context_migration(context, thread_id)
+        
         # Gather memory update inputs
         memory_inputs = _gather_memory_inputs(state)
         
@@ -147,6 +150,53 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
             state["conversation_context"] = context
         
         return state
+
+def _ensure_context_migration(context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """
+    🔧 CRITICAL FIX: Ensure context has all required keys for backward compatibility
+    This handles contexts created before user_engagement and other keys were added
+    """
+    migration_applied = []
+    
+    # Ensure user_engagement exists (the main fix for KeyError)
+    if "user_engagement" not in context:
+        context["user_engagement"] = {
+            "questions_asked": 0,
+            "searches_performed": 0,
+            "companies_explored": 0,
+            "profile_fields_shared": 0
+        }
+        migration_applied.append("user_engagement")
+    
+    # Ensure other critical keys exist
+    required_keys = {
+        "turn_count": 0,
+        "conversation_start": datetime.now().isoformat(),
+        "last_update": datetime.now().isoformat(),
+        "search_history": [],
+        "current_search": None,
+        "shown_companies": [],
+        "shown_company_names": set(),
+        "search_context_age": 0,
+        "conversation_phase": ConversationPhase.GREETING,
+        "phase_history": [],
+        "intent_sequence": [],
+        "routing_decisions": [],
+        "memory_version": "1.0",
+        "last_cleanup": datetime.now().isoformat(),
+        "context_warnings": []
+    }
+    
+    for key, default_value in required_keys.items():
+        if key not in context:
+            context[key] = default_value
+            migration_applied.append(key)
+    
+    if migration_applied:
+        logger.info(f"[{thread_id}] Context migration applied for keys: {migration_applied}")
+        print(f"🔧 Context migration applied: {migration_applied}")
+    
+    return context
 
 def _initialize_conversation_context() -> Dict[str, Any]:
     """Initialize a new conversation context with proper structure"""

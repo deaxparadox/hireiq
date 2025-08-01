@@ -3,12 +3,16 @@
 import React, { useState } from 'react';
 import Sidebar from '../sidebar/Sidebar';
 import ChatInterface from '../chat/ChatInterface';
+import { useAuth } from '../../hooks/useAuth';
 
 const MainLayout = () => {
   // FIXED: Start with sidebar collapsed (true = collapsed)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [fileUploadTrigger, setFileUploadTrigger] = useState<File | null>(null);
   const [profile, setProfile] = useState<Record<string, any>>({});
+
+  // Get authentication state
+  const { loading: authLoading } = useAuth();
 
   // Handle file upload from sidebar - pass it to ChatInterface
   const handleFileUpload = (file: File) => {
@@ -21,6 +25,18 @@ const MainLayout = () => {
   const handleProfileUpdate = (updatedProfile: Record<string, any>) => {
     setProfile(updatedProfile);
   };
+
+  // Show loading spinner while authentication is initializing
+  if (authLoading) {
+    return (
+      <div className="flex h-screen layout-background items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="auth-spinner" style={{ width: '2rem', height: '2rem' }}></div>
+          <p className="text-sm sidebar-text-secondary">Initializing...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen layout-background">

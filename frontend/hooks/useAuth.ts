@@ -1,0 +1,152 @@
+// hooks/useAuth.ts
+import { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
+import { User, Session, AuthError } from '@supabase/supabase-js'
+
+interface AuthState {
+  user: User | null
+  session: Session | null
+  loading: boolean
+  error: string | null
+}
+
+interface AuthActions {
+  signUp: (email: string, password: string) => Promise<{ error?: AuthError }>
+  signIn: (email: string, password: string) => Promise<{ error?: AuthError }>
+  signOut: () => Promise<{ error?: AuthError }>
+  clearError: () => void
+}
+
+interface UseAuthReturn extends AuthState, AuthActions {}
+
+export const useAuth = (): UseAuthReturn => {
+  const [user, setUser] = useState<User | null>(null)
+  const [session, setSession] = useState<Session | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    // Get initial session
+    const getInitialSession = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        setSession(session)
+        setUser(session?.user ?? null)
+      } catch (err) {
+        console.error('Error getting initial session:', err)
+        setError('Failed to initialize authentication')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    getInitialSession()
+
+    // Listen for auth changes
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('Auth state changed:', event, session?.user?.email)
+      
+      setSession(session)
+      setUser(session?.user ?? null)
+      setLoading(false)
+
+      // Clear any previous errors on successful auth
+      if (event === 'SIGNED_IN') {
+        setError(null)
+      }
+    })
+
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  const signUp = async (email: string, password: string) => {
+    try {
+      setLoading(true)
+      setError(null)
+      
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+      })
+
+      if (error) {
+        setError(error.message)
+        return { error }
+      }
+
+      return {}
+    } catch (err) {
+      const errorMessage = 'An unexpected error occurred during signup'
+      setError(errorMessage)
+      return { error: { message: errorMessage } as AuthError }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const signIn = async (email: string, password: string) => {
+    try {
+      setLoading(true)
+      setError(null)
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
+
+      if (error) {
+        setError(error.message)
+        return { error }
+      }
+
+      return {}
+    } catch (err) {
+      const errorMessage = 'An unexpected error occurred during login'
+      setError(errorMessage)
+      return { error: { message: errorMessage } as AuthError }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const signOut = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+
+      const { error } = await supabase.auth.signOut()
+
+      if (error) {
+        setError(error.message)
+        return { error }
+      }
+
+      return {}
+    } catch (err) {
+      const errorMessage = 'An unexpected error occurred during logout'
+      setError(errorMessage)
+      return { error: { message: errorMessage } as AuthError }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const clearError = () => {
+    setError(null)
+  }
+
+  return {
+    user,
+    session,
+    loading,
+    error,
+    signUp,
+    signIn,
+    signOut,
+    clearError
+  }
+}

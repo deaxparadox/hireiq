@@ -11,6 +11,12 @@ uvicorn[standard]==0.24.0
 python-multipart==0.0.6
 
 # ========================================
+# AUTHENTICATION & JWT (NEW)
+# ========================================
+python-jose[cryptography]==3.3.0
+pyjwt==2.10.1
+
+# ========================================
 # Data Models & Validation
 # ========================================
 pydantic>=2.5.0

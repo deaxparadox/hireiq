@@ -959,3 +959,333 @@ textarea::placeholder {
     left: 120%;
   }
 }
+
+/* ===== ACCOUNT DROPDOWN MENU ===== */
+
+/* Account dropdown menu - Claude-style */
+.account-dropdown {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: 240px;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+  padding: 0.5rem;
+  z-index: 50;
+  margin-left: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.account-dropdown-collapsed {
+  left: 100%;
+  bottom: 50%;
+  transform: translateY(50%);
+}
+
+/* Account dropdown header */
+.account-dropdown-header {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border-light);
+  margin-bottom: 0.5rem;
+}
+
+.account-dropdown-email {
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.account-dropdown-plan {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account-dropdown-plan-badge {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+/* Account dropdown menu items */
+.account-dropdown-section {
+  margin-bottom: 0.5rem;
+}
+
+.account-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+  text-align: left;
+}
+
+.account-dropdown-item:hover {
+  background-color: var(--color-border-light);
+}
+
+.account-dropdown-item-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-secondary);
+}
+
+.account-dropdown-item-with-arrow {
+  justify-content: space-between;
+}
+
+.account-dropdown-arrow {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* Account dropdown separator */
+.account-dropdown-separator {
+  height: 1px;
+  background-color: var(--color-border-light);
+  margin: 0.5rem 0;
+}
+
+/* Account button styling */
+.account-button {
+  color: var(--color-text-secondary);
+}
+
+.account-button:hover {
+  background-color: var(--color-border-light);
+}
+
+/* Responsive account dropdown */
+@media (max-width: 768px) {
+  .account-dropdown {
+    width: 220px;
+    margin-left: 0.25rem;
+  }
+  
+  .account-dropdown-collapsed {
+    left: 120%;
+  }
+}
+
+/* ===== AUTHENTICATION PAGES ===== */
+
+/* Auth page container - centers everything */
+.auth-page-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: var(--color-background);
+}
+
+/* Auth card - main form container */
+.auth-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  padding: 2rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Auth header */
+.auth-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.auth-subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+/* Auth form */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.auth-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.auth-input {
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  color: var(--color-text-primary);
+  background-color: var(--color-card);
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.auth-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Auth button */
+.auth-button {
+  padding: 0.75rem 1rem;
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+}
+
+.auth-button:hover {
+  background-color: var(--color-accent-hover);
+  transform: translateY(-1px);
+}
+
+.auth-button:active {
+  transform: translateY(0);
+}
+
+.auth-button:disabled {
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Auth error message */
+.auth-error {
+  background-color: var(--color-error-light);
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Auth success message */
+.auth-success {
+  background-color: var(--color-success-light);
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Auth links */
+.auth-links {
+  text-align: center;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.auth-link {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color 0.2s ease-in-out;
+}
+
+.auth-link:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+/* Back to chat link */
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: 0.875rem;
+  margin-bottom: 2rem;
+  transition: color 0.2s ease-in-out;
+}
+
+.auth-back-link:hover {
+  color: var(--color-text-primary);
+}
+
+.auth-back-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Loading spinner for auth */
+.auth-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  border-top-color: var(--color-accent);
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive auth design */
+@media (max-width: 768px) {
+  .auth-page-container {
+    padding: 1rem;
+  }
+  
+  .auth-card {
+    padding: 1.5rem;
+    max-width: 100%;
+  }
+  
+  .auth-title {
+    font-size: 1.25rem;
+  }
+}

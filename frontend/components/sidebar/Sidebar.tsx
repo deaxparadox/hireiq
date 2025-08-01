@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from 'react';
+import Link from 'next/link';
 import { 
   PlusIcon, 
   ChatBubbleLeftIcon, 
@@ -18,6 +19,7 @@ import {
   ClipboardDocumentListIcon,
   ChevronRightIcon as ChevronRightSmallIcon
 } from '@heroicons/react/24/outline';
+import { useAuth } from '../../hooks/useAuth';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -30,6 +32,8 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, onFileUpload, pr
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
+  
+  const { user, signOut } = useAuth();
 
   const recentChats = [
     { id: 1, title: "Product Manager roles in Amsterdam", date: "Today" },
@@ -76,10 +80,14 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, onFileUpload, pr
   };
 
   // Account dropdown handlers
-  const handleAccountAction = (action: string) => {
+  const handleAccountAction = async (action: string) => {
     console.log(`Account action: ${action}`);
     setShowAccountDropdown(false);
-    // TODO: Implement actual account actions
+    
+    if (action === 'logout' && user) {
+      await signOut();
+    }
+    // Other actions will be implemented later
   };
 
   return (
@@ -281,29 +289,39 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, onFileUpload, pr
               <div className={`account-dropdown ${collapsed ? 'account-dropdown-collapsed' : ''}`}>
                 {/* Header */}
                 <div className="account-dropdown-header">
-                  <div className="account-dropdown-email">user@example.com</div>
+                  <div className="account-dropdown-email">
+                    {user?.email || 'user@example.com'}
+                  </div>
                   <div className="account-dropdown-plan">
                     Personal
-                    <span className="account-dropdown-plan-badge">Free</span>
+                    <span className="account-dropdown-plan-badge">
+                      {user ? 'Authenticated' : 'Free'}
+                    </span>
                   </div>
                 </div>
 
                 {/* Account Actions */}
                 <div className="account-dropdown-section">
-                  <button
-                    onClick={() => handleAccountAction('login')}
-                    className="account-dropdown-item"
-                  >
-                    <ArrowRightOnRectangleIcon className="account-dropdown-item-icon" />
-                    Log in
-                  </button>
-                  <button
-                    onClick={() => handleAccountAction('signup')}
-                    className="account-dropdown-item"
-                  >
-                    <UserIcon className="account-dropdown-item-icon" />
-                    Sign up
-                  </button>
+                  {!user ? (
+                    <>
+                      <Link href="/auth/login" className="account-dropdown-item">
+                        <ArrowRightOnRectangleIcon className="account-dropdown-item-icon" />
+                        Log in
+                      </Link>
+                      <Link href="/auth/signup" className="account-dropdown-item">
+                        <UserIcon className="account-dropdown-item-icon" />
+                        Sign up
+                      </Link>
+                    </>
+                  ) : (
+                    <button
+                      onClick={() => handleAccountAction('logout')}
+                      className="account-dropdown-item"
+                    >
+                      <ArrowLeftOnRectangleIcon className="account-dropdown-item-icon" />
+                      Log out
+                    </button>
+                  )}
                 </div>
 
                 <div className="account-dropdown-separator"></div>
@@ -353,19 +371,6 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, onFileUpload, pr
                     Upgrade plan
                   </button>
                 </div>
-
-                <div className="account-dropdown-separator"></div>
-
-                {/* Logout */}
-                <div className="account-dropdown-section">
-                  <button
-                    onClick={() => handleAccountAction('logout')}
-                    className="account-dropdown-item"
-                  >
-                    <ArrowLeftOnRectangleIcon className="account-dropdown-item-icon" />
-                    Log out
-                  </button>
-                </div>
               </div>
             )}
           </div>
@@ -387,3 +392,4 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, onFileUpload, pr
 };
 
 export default Sidebar;
+
