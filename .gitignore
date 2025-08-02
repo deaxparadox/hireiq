@@ -58,3 +58,6 @@ venv/
 
 # Supabase (we'll add config later)
 supabase/.temp/
+backend/logs.txt
+backend/*.db-shm
+backend/*.db-wal
