@@ -1,11 +1,12 @@
 # backend/utils/db_auth.py
 """
 Database authentication helpers for user management and session association
+Enhanced with cross-session personalization capabilities
 """
 
 import logging
 from typing import Dict, Any, Optional, List
-from datetime import datetime
+from datetime import datetime, timedelta
 from supabase import create_client, Client
 from config.settings import settings
 
@@ -279,6 +280,165 @@ class DatabaseAuthManager:
             logger.error(f"Failed to create interaction log: {e}")
             return False
     
+    # ============================================
+    # NEW: ENHANCED CROSS-SESSION FUNCTIONS
+    # ============================================
+    
+    async def get_user_interaction_history(self, user_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+        """Get user's recent interaction history across all sessions"""
+        print(f"🔍 DB: get_user_interaction_history called for user {user_id}")
+        
+        if not self.supabase:
+            print(f"❌ DB: No Supabase client for interaction history")
+            return []
+        
+        try:
+            result = self.supabase.table('interaction_logs')\
+                .select('*')\
+                .eq('user_id', user_id)\
+                .order('timestamp', desc=True)\
+                .limit(limit)\
+                .execute()
+            
+            print(f"🔍 DB: Retrieved {len(result.data)} interactions")
+            return result.data if result.data else []
+            
+        except Exception as e:
+            print(f"❌ DB: Failed to get interaction history: {e}")
+            return []
+
+    async def get_user_search_patterns(self, user_id: str, days: int = 30) -> Dict[str, Any]:
+        """Analyze user's search patterns over time"""
+        print(f"🔍 DB: get_user_search_patterns called for user {user_id}")
+        
+        if not self.supabase:
+            return {"error": "No database connection"}
+        
+        try:
+            cutoff_date = (datetime.now() - timedelta(days=days)).isoformat()
+            
+            # Get search-related interactions
+            result = self.supabase.table('interaction_logs')\
+                .select('intent, user_message, companies_returned, timestamp, confidence_score')\
+                .eq('user_id', user_id)\
+                .in_('intent', ['search_companies', 'refine_search', 'get_more_results'])\
+                .gte('timestamp', cutoff_date)\
+                .execute()
+            
+            interactions = result.data if result.data else []
+            
+            # Analyze patterns
+            patterns = {
+                "total_searches": len(interactions),
+                "avg_companies_per_search": sum(i.get('companies_returned', 0) for i in interactions) / max(len(interactions), 1),
+                "search_frequency": len(interactions) / max(days, 1),
+                "avg_confidence": sum(i.get('confidence_score', 0) for i in interactions) / max(len(interactions), 1),
+                "recent_searches": interactions[:10]
+            }
+            
+            print(f"🔍 DB: Analyzed {len(interactions)} search interactions")
+            return patterns
+            
+        except Exception as e:
+            print(f"❌ DB: Failed to analyze search patterns: {e}")
+            return {"error": str(e)}
+    
+    async def get_user_industry_patterns(self, user_id: str, days: int = 30) -> Dict[str, Any]:
+        """Analyze user's industry interest patterns"""
+        print(f"🔍 DB: get_user_industry_patterns called for user {user_id}")
+        
+        if not self.supabase:
+            return {"error": "No database connection"}
+        
+        try:
+            cutoff_date = (datetime.now() - timedelta(days=days)).isoformat()
+            
+            # Get interactions with messages
+            result = self.supabase.table('interaction_logs')\
+                .select('user_message, intent, timestamp')\
+                .eq('user_id', user_id)\
+                .gte('timestamp', cutoff_date)\
+                .execute()
+            
+            interactions = result.data if result.data else []
+            
+            # Simple industry keyword analysis
+            industry_mentions = {}
+            industry_keywords = {
+                'technology': ['tech', 'software', 'engineering', 'it'],
+                'finance': ['fintech', 'banking', 'finance', 'financial'],
+                'healthcare': ['health', 'medical', 'biotech', 'pharma'],
+                'ai': ['ai', 'artificial intelligence', 'machine learning', 'ml'],
+                'design': ['design', 'ux', 'ui', 'creative'],
+                'marketing': ['marketing', 'digital marketing', 'advertising'],
+                'sales': ['sales', 'business development', 'account management']
+            }
+            
+            for interaction in interactions:
+                message = interaction.get('user_message', '').lower()
+                for industry, keywords in industry_keywords.items():
+                    if any(keyword in message for keyword in keywords):
+                        industry_mentions[industry] = industry_mentions.get(industry, 0) + 1
+            
+            # Sort by frequency
+            sorted_industries = sorted(industry_mentions.items(), key=lambda x: x[1], reverse=True)
+            
+            return {
+                "industry_mentions": dict(sorted_industries),
+                "primary_interest": sorted_industries[0][0] if sorted_industries else None,
+                "interest_diversity": len(industry_mentions),
+                "total_interactions": len(interactions)
+            }
+            
+        except Exception as e:
+            print(f"❌ DB: Failed to analyze industry patterns: {e}")
+            return {"error": str(e)}
+    
+    async def get_user_engagement_metrics(self, user_id: str) -> Dict[str, Any]:
+        """Get user engagement patterns and preferences"""
+        print(f"🔍 DB: get_user_engagement_metrics called for user {user_id}")
+        
+        if not self.supabase:
+            return {"error": "No database connection"}
+        
+        try:
+            # Get conversation sessions
+            sessions_result = self.supabase.table('conversation_sessions')\
+                .select('*')\
+                .eq('user_id', user_id)\
+                .execute()
+            
+            sessions = sessions_result.data if sessions_result.data else []
+            
+            # Get interaction logs
+            interactions_result = self.supabase.table('interaction_logs')\
+                .select('*')\
+                .eq('user_id', user_id)\
+                .execute()
+            
+            interactions = interactions_result.data if interactions_result.data else []
+            
+            # Calculate metrics
+            metrics = {
+                "total_sessions": len(sessions),
+                "total_interactions": len(interactions),
+                "avg_session_length": sum(s.get('total_turns', 0) for s in sessions) / max(len(sessions), 1),
+                "successful_searches": sum(1 for i in interactions if i.get('search_performed') and i.get('companies_returned', 0) > 0),
+                "total_searches": sum(1 for i in interactions if i.get('search_performed')),
+                "avg_response_time": sum(i.get('response_time_ms', 0) for i in interactions) / max(len(interactions), 1),
+                "last_activity": max((s.get('last_activity') for s in sessions), default=None)
+            }
+            
+            # Calculate success rates
+            metrics["search_success_rate"] = metrics["successful_searches"] / max(metrics["total_searches"], 1)
+            
+            print(f"🔍 DB: Calculated engagement metrics for user {user_id}")
+            return metrics
+            
+        except Exception as e:
+            print(f"❌ DB: Failed to get engagement metrics: {e}")
+            return {"error": str(e)}
+    
     async def get_migration_status(self) -> Dict[str, Any]:
         """Get migration status from the database view"""
         print(f"🔍 DB: get_migration_status called")
@@ -317,7 +477,10 @@ class DatabaseAuthManager:
 # Global instance
 db_auth_manager = DatabaseAuthManager()
 
-# Convenience functions for use in main.py
+# ============================================
+# CONVENIENCE FUNCTIONS (ENHANCED)
+# ============================================
+
 async def migrate_session_to_user(thread_id: str, user_id: str) -> bool:
     """Migrate anonymous session to authenticated user"""
     print(f"🔄 MAIN->DB: migrate_session_to_user({thread_id}, {user_id})")
@@ -353,6 +516,26 @@ async def log_user_interaction(thread_id: str, user_id: Optional[str], interacti
         **interaction_data
     }
     return await db_auth_manager.create_interaction_log(full_data)
+
+# ============================================
+# NEW: CROSS-SESSION PERSONALIZATION FUNCTIONS
+# ============================================
+
+async def get_user_interaction_history(user_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+    """Get user's interaction history"""
+    return await db_auth_manager.get_user_interaction_history(user_id, limit)
+
+async def get_user_search_patterns(user_id: str, days: int = 30) -> Dict[str, Any]:
+    """Get user's search patterns"""
+    return await db_auth_manager.get_user_search_patterns(user_id, days)
+
+async def get_user_industry_patterns(user_id: str, days: int = 30) -> Dict[str, Any]:
+    """Get user's industry interest patterns"""
+    return await db_auth_manager.get_user_industry_patterns(user_id, days)
+
+async def get_user_engagement_metrics(user_id: str) -> Dict[str, Any]:
+    """Get user engagement patterns"""
+    return await db_auth_manager.get_user_engagement_metrics(user_id)
 
 def is_database_available() -> bool:
     """Check if database operations are available"""

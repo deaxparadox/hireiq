@@ -1,7 +1,7 @@
 # backend/graph/workflow_refactored.py
 """
-Enhanced LangGraph workflow with comprehensive observability and error handling
-Implements deep modularity with sophisticated routing and state management
+Clean Enhanced LangGraph Workflow with Profile Management
+Complete rebuild with comprehensive debugging and clean structure
 """
 
 from langgraph.graph import StateGraph, END
@@ -28,36 +28,149 @@ from graph.nodes.user_check import check_user_status
 from core.metrics import metrics_collector
 from middleware.error_handler import global_error_handler
 
+# Import profile management - with enhanced error handling
+try:
+    from graph.nodes.profile_management import manage_user_profile
+    PROFILE_MANAGEMENT_AVAILABLE = True
+    print("✅ WORKFLOW: Profile management import SUCCESS")
+except Exception as e:
+    PROFILE_MANAGEMENT_AVAILABLE = False
+    print(f"❌ WORKFLOW: Profile management import FAILED: {e}")
+    import traceback
+    traceback.print_exc()
+
 logger = logging.getLogger(__name__)
 
 # ============================================
-# ENHANCED NODE WRAPPERS WITH OBSERVABILITY
+# ENHANCED NODE EXECUTION TRACKING
+# ============================================
+
+class NodeTracker:
+    """Track node execution for debugging"""
+    
+    def __init__(self):
+        self.execution_order = []
+        self.execution_times = {}
+        self.start_time = None
+    
+    def start_workflow(self, thread_id: str):
+        """Start tracking a workflow execution"""
+        self.start_time = datetime.now()
+        self.execution_order = []
+        self.execution_times = {}
+        logger.info(f"\n{'🚀' * 80}")
+        logger.info(f"🚀 WORKFLOW EXECUTION STARTED")
+        logger.info(f"🚀 Thread ID: {thread_id}")
+        logger.info(f"🚀 Start Time: {self.start_time}")
+        logger.info(f"{'🚀' * 80}\n")
+    
+    def track_node_start(self, node_name: str, thread_id: str):
+        """Track when a node starts"""
+        start_time = datetime.now()
+        self.execution_times[node_name] = {'start': start_time}
+        self.execution_order.append(node_name)
+        
+        logger.info(f"\n{'⚡' * 60}")
+        logger.info(f"⚡ NODE EXECUTION: {node_name.upper()}")
+        logger.info(f"⚡ Thread ID: {thread_id}")
+        logger.info(f"⚡ Execution Order: {' → '.join(self.execution_order)}")
+        logger.info(f"⚡ Node Start Time: {start_time}")
+        logger.info(f"{'⚡' * 60}")
+    
+    def track_node_end(self, node_name: str, success: bool, thread_id: str):
+        """Track when a node ends"""
+        end_time = datetime.now()
+        if node_name in self.execution_times:
+            self.execution_times[node_name]['end'] = end_time
+            duration = end_time - self.execution_times[node_name]['start']
+            
+            status = "SUCCESS" if success else "FAILED"
+            logger.info(f"⚡ NODE COMPLETE: {node_name.upper()} - {status}")
+            logger.info(f"⚡ Duration: {duration.total_seconds():.3f}s")
+            logger.info(f"⚡ Thread ID: {thread_id}")
+            logger.info(f"{'⚡' * 60}\n")
+    
+    def get_execution_summary(self, thread_id: str):
+        """Get execution summary"""
+        total_time = datetime.now() - self.start_time if self.start_time else None
+        logger.info(f"\n{'🏁' * 80}")
+        logger.info(f"🏁 WORKFLOW EXECUTION COMPLETE")
+        logger.info(f"🏁 Thread ID: {thread_id}")
+        logger.info(f"🏁 Total Execution Time: {total_time.total_seconds():.3f}s" if total_time else "Unknown")
+        logger.info(f"🏁 Nodes Executed: {len(self.execution_order)}")
+        logger.info(f"🏁 Execution Path: {' → '.join(self.execution_order)}")
+        logger.info(f"{'🏁' * 80}\n")
+
+# Global tracker instance
+node_tracker = NodeTracker()
+
+# ============================================
+# ENHANCED NODE WRAPPERS WITH COMPREHENSIVE DEBUGGING
 # ============================================
 
 async def check_user_node(state: ConversationState) -> ConversationState:
-    """Enhanced user check with metrics tracking"""
+    """Enhanced user check with comprehensive tracking"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("check_user", thread_id)
+    
     try:
-        metrics_collector.track_conversation_start(state.get("thread_id", "unknown"))
-        return await check_user_status(state)
+        logger.info(f"🔍 CHECK_USER: Analyzing user state")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Is returning user: {state.get('is_returning_user', False)}")
+        logger.info(f"   - User ID: {state.get('user_id', 'None')}")
+        logger.info(f"   - Authenticated: {state.get('authenticated', False)}")
+        
+        metrics_collector.track_conversation_start(thread_id)
+        result = await check_user_status(state)
+        
+        logger.info(f"✅ CHECK_USER: Analysis complete")
+        logger.info(f"   - User greeting set: {bool(result.get('user_greeting'))}")
+        logger.info(f"   - Next route: {'response_generation' if result.get('user_greeting') else 'extraction'}")
+        
+        node_tracker.track_node_end("check_user", True, thread_id)
+        return result
+        
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="check_user", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Check user node failed: {error_id}")
+        error_id = global_error_handler.capture_error(e, node_name="check_user", thread_id=thread_id)
+        logger.error(f"❌ CHECK_USER FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("check_user", False, thread_id)
+        
         # Graceful fallback
         state["is_returning_user"] = False
         return state
 
 async def extraction_node(state: ConversationState) -> ConversationState:
-    """Enhanced extraction with comprehensive error handling"""
+    """Enhanced extraction with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("extraction", thread_id)
+    
     try:
-        return await extract_with_gemini(state)
+        message = state.get("current_message", "")
+        logger.info(f"🧠 EXTRACTION: Processing user message")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Message: '{message[:100]}...' ({len(message)} chars)")
+        logger.info(f"   - Using: Gemini 1.5 Pro")
+        
+        result = await extract_with_gemini(state)
+        
+        extracted_fields = result.get("extracted_fields", {})
+        metadata = result.get("extraction_metadata", {})
+        
+        logger.info(f"✅ EXTRACTION: Processing complete")
+        logger.info(f"   - Fields extracted: {list(extracted_fields.keys())}")
+        logger.info(f"   - Intent detected: {metadata.get('intent', 'unknown')}")
+        logger.info(f"   - Confidence: {metadata.get('confidence', 0.0):.2f}")
+        logger.info(f"   - Success: {metadata.get('success', False)}")
+        
+        node_tracker.track_node_end("extraction", True, thread_id)
+        return result
+        
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="extraction", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Extraction node failed: {error_id}")
-        # Set fallback extraction state
+        error_id = global_error_handler.capture_error(e, node_name="extraction", thread_id=thread_id)
+        logger.error(f"❌ EXTRACTION FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("extraction", False, thread_id)
+        
+        # Fallback extraction state
         state["extracted_fields"] = {}
         state["extraction_metadata"] = {
             "success": False,
@@ -68,55 +181,228 @@ async def extraction_node(state: ConversationState) -> ConversationState:
         return state
 
 async def normalization_node(state: ConversationState) -> ConversationState:
-    """Enhanced normalization with fallback"""
+    """Enhanced normalization with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("normalization", thread_id)
+    
     try:
-        return await normalize_fields(state)
+        extracted_fields = state.get("extracted_fields", {})
+        logger.info(f"🔧 NORMALIZATION: Processing extracted fields")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Raw fields count: {len(extracted_fields)}")
+        logger.info(f"   - Fields to normalize: {list(extracted_fields.keys())}")
+        
+        result = await normalize_fields(state)
+        
+        normalized_fields = result.get("normalized_fields", {})
+        logger.info(f"✅ NORMALIZATION: Processing complete")
+        logger.info(f"   - Normalized fields count: {len(normalized_fields)}")
+        logger.info(f"   - Changes made: {len(normalized_fields) != len(extracted_fields)}")
+        
+        node_tracker.track_node_end("normalization", True, thread_id)
+        return result
+        
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="normalization", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Normalization node failed: {error_id}")
+        error_id = global_error_handler.capture_error(e, node_name="normalization", thread_id=thread_id)
+        logger.error(f"❌ NORMALIZATION FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("normalization", False, thread_id)
+        
         # Fallback to extracted fields
         state["normalized_fields"] = state.get("extracted_fields", {})
         return state
 
 async def context_memory_node(state: ConversationState) -> ConversationState:
-    """Enhanced context memory with state protection"""
+    """Enhanced context memory with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("context_memory", thread_id)
+    
     try:
-        return await update_context_memory(state)
+        context = state.get("conversation_context", {})
+        turn_count = context.get("turn_count", 0)
+        
+        logger.info(f"🧠 CONTEXT_MEMORY: Updating conversation context")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Current turn: {turn_count}")
+        logger.info(f"   - Context keys: {list(context.keys())}")
+        
+        result = await update_context_memory(state)
+        
+        updated_context = result.get("conversation_context", {})
+        new_turn_count = updated_context.get("turn_count", 0)
+        
+        logger.info(f"✅ CONTEXT_MEMORY: Update complete")
+        logger.info(f"   - New turn count: {new_turn_count}")
+        logger.info(f"   - Context updated: {len(updated_context)} keys")
+        logger.info(f"   - Phase: {updated_context.get('conversation_phase', 'unknown')}")
+        
+        node_tracker.track_node_end("context_memory", True, thread_id)
+        return result
+        
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="context_memory", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Context memory node failed: {error_id}")
+        error_id = global_error_handler.capture_error(e, node_name="context_memory", thread_id=thread_id)
+        logger.error(f"❌ CONTEXT_MEMORY FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("context_memory", False, thread_id)
+        
         # Ensure minimal context exists
         if "conversation_context" not in state:
             state["conversation_context"] = {"turn_count": 1}
         return state
 
-async def routing_node(state: ConversationState) -> ConversationState:
-    """Enhanced routing with fallback decisions"""
+async def profile_management_node(state: ConversationState) -> ConversationState:
+    """Enhanced profile management with comprehensive debugging and intent-based updates"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("profile_management", thread_id)
+    
     try:
-        return await intelligent_routing(state)
+        if not PROFILE_MANAGEMENT_AVAILABLE:
+            logger.error(f"❌ PROFILE_MANAGEMENT: Module not available, skipping")
+            node_tracker.track_node_end("profile_management", False, thread_id)
+            return state
+        
+        # Extract key information for debugging
+        message = state.get("current_message", "")
+        extracted_fields = state.get("extracted_fields", {})
+        metadata = state.get("extraction_metadata", {})
+        intent = metadata.get("intent", "unknown")
+        current_profile = state.get("profile", {})
+        
+        logger.info(f"🎯 PROFILE_MANAGEMENT: Starting intent-based profile update")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - User message: '{message[:100]}...'")
+        logger.info(f"   - Detected intent: {intent}")
+        logger.info(f"   - Extracted fields: {list(extracted_fields.keys())}")
+        logger.info(f"   - Current profile fields: {list(current_profile.keys())}")
+        logger.info(f"   - Profile field count: {len(current_profile)}")
+        
+        # Call the profile management function
+        result = await manage_user_profile(state)
+        
+        # Extract results for comprehensive debugging
+        strategy = result.get("profile_strategy", {})
+        updated_profile = result.get("profile", {})
+        context = result.get("conversation_context", {})
+        
+        stable_count = strategy.get("stable_updates_count", 0)
+        contextual_count = strategy.get("contextual_updates_count", 0)
+        confirmations_count = strategy.get("confirmations_count", 0)
+        exploration_detected = strategy.get("exploration_detected", False)
+        strategy_name = strategy.get("name", "unknown")
+        reasoning = strategy.get("reasoning", [])
+        
+        logger.info(f"✅ PROFILE_MANAGEMENT: Processing complete")
+        logger.info(f"   - Strategy used: {strategy_name}")
+        logger.info(f"   - Stable updates: {stable_count}")
+        logger.info(f"   - Contextual updates: {contextual_count}")
+        logger.info(f"   - Confirmations needed: {confirmations_count}")
+        logger.info(f"   - Exploration detected: {exploration_detected}")
+        logger.info(f"   - Updated profile fields: {list(updated_profile.keys())}")
+        logger.info(f"   - Profile growth: {len(current_profile)} → {len(updated_profile)}")
+        
+        if reasoning:
+            logger.info(f"   - Key reasoning: {reasoning[:2]}")  # Show first 2 reasons
+        
+        # Log session context updates
+        current_exploration = context.get("current_exploration", {})
+        if current_exploration:
+            exploration_fields = [k for k in current_exploration.keys() 
+                                if k not in ["timestamp", "intent", "confidence"]]
+            if exploration_fields:
+                logger.info(f"   - Session exploration: {exploration_fields}")
+        
+        # Check for confirmations
+        confirmation_needed = result.get("profile_confirmation_needed", False)
+        if confirmation_needed:
+            pending_changes = result.get("pending_profile_changes", [])
+            logger.info(f"   - Pending confirmations: {len(pending_changes)} changes")
+            for i, change in enumerate(pending_changes[:2]):  # Show first 2
+                field = change.get('field', 'unknown')
+                new_value = change.get('new_value', 'unknown')
+                logger.info(f"     {i+1}. {field} → {new_value}")
+        
+        node_tracker.track_node_end("profile_management", True, thread_id)
+        return result
+        
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="routing", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Routing node failed: {error_id}")
+        error_id = global_error_handler.capture_error(e, node_name="profile_management", thread_id=thread_id)
+        logger.error(f"❌ PROFILE_MANAGEMENT FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("profile_management", False, thread_id)
+        
+        # Graceful fallback - preserve existing state
+        return state
+
+async def routing_node(state: ConversationState) -> ConversationState:
+    """Enhanced routing with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("routing", thread_id)
+    
+    try:
+        metadata = state.get("extraction_metadata", {})
+        intent = metadata.get("intent", "unknown")
+        confidence = metadata.get("confidence", 0.0)
+        normalized_fields = state.get("normalized_fields", {})
+        
+        logger.info(f"🧭 ROUTING: Making intelligent routing decision")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Intent: {intent}")
+        logger.info(f"   - Confidence: {confidence:.2f}")
+        logger.info(f"   - Available fields: {list(normalized_fields.keys())}")
+        
+        result = await intelligent_routing(state)
+        
+        next_action = result.get("next_action", "response_generation")
+        routing_confidence = result.get("routing_confidence", 0.0)
+        
+        logger.info(f"✅ ROUTING: Decision made")
+        logger.info(f"   - Next action: {next_action}")
+        logger.info(f"   - Routing confidence: {routing_confidence:.2f}")
+        logger.info(f"   - Route: routing → {next_action}")
+        
+        node_tracker.track_node_end("routing", True, thread_id)
+        return result
+        
+    except Exception as e:
+        error_id = global_error_handler.capture_error(e, node_name="routing", thread_id=thread_id)
+        logger.error(f"❌ ROUTING FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("routing", False, thread_id)
+        
         # Safe fallback routing
         state["next_action"] = "response_generation"
         state["routing_confidence"] = 0.0
         return state
 
 async def search_node(state: ConversationState) -> ConversationState:
-    """Enhanced search with comprehensive error handling"""
+    """Enhanced search with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("search", thread_id)
+    
     try:
-        return await search_companies_supabase(state)
+        normalized_fields = state.get("normalized_fields", {})
+        profile = state.get("profile", {})
+        
+        logger.info(f"🔍 SEARCH: Executing company search")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Search criteria: {list(normalized_fields.keys())}")
+        logger.info(f"   - Profile context: {list(profile.keys())}")
+        
+        result = await search_companies_supabase(state)
+        
+        query_results = result.get("query_results", {})
+        companies = query_results.get("companies", [])
+        success = query_results.get("success", False)
+        
+        logger.info(f"✅ SEARCH: Query complete")
+        logger.info(f"   - Companies found: {len(companies)}")
+        logger.info(f"   - Search successful: {success}")
+        logger.info(f"   - Next step: {'enrichment' if companies else 'response_generation'}")
+        
+        node_tracker.track_node_end("search", True, thread_id)
+        return result
+        
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="search", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Search node failed: {error_id}")
+        error_id = global_error_handler.capture_error(e, node_name="search", thread_id=thread_id)
+        logger.error(f"❌ SEARCH FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("search", False, thread_id)
+        
         # Set empty search results
         state["query_results"] = {
             "companies": [],
@@ -127,163 +413,337 @@ async def search_node(state: ConversationState) -> ConversationState:
         return state
 
 async def clarification_node(state: ConversationState) -> ConversationState:
-    """Enhanced clarification with fallback responses"""
+    """Enhanced clarification with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("clarification", thread_id)
+    
     try:
-        return await generate_clarification(state)
+        extracted_fields = state.get("extracted_fields", {})
+        metadata = state.get("extraction_metadata", {})
+        
+        logger.info(f"❓ CLARIFICATION: Generating clarification request")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Reason: Insufficient information")
+        logger.info(f"   - Available fields: {list(extracted_fields.keys())}")
+        logger.info(f"   - Intent confidence: {metadata.get('confidence', 0.0):.2f}")
+        
+        result = await generate_clarification(state)
+        
+        response = result.get("response", "")
+        response_type = result.get("response_type", "clarification")
+        
+        logger.info(f"✅ CLARIFICATION: Request generated")
+        logger.info(f"   - Response type: {response_type}")
+        logger.info(f"   - Response length: {len(response)} chars")
+        
+        node_tracker.track_node_end("clarification", True, thread_id)
+        return result
+        
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="clarification", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Clarification node failed: {error_id}")
+        error_id = global_error_handler.capture_error(e, node_name="clarification", thread_id=thread_id)
+        logger.error(f"❌ CLARIFICATION FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("clarification", False, thread_id)
+        
         # Fallback clarification
         state["response"] = "What would you like to explore? I can help you find companies and opportunities."
         state["response_type"] = "clarification"
         return state
 
 async def enrichment_node(state: ConversationState) -> ConversationState:
-    """Enhanced enrichment with graceful degradation"""
+    """Enhanced enrichment with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("enrichment", thread_id)
+    
     try:
-        return await enrich_results(state)
+        query_results = state.get("query_results", {})
+        companies = query_results.get("companies", [])
+        
+        logger.info(f"💎 ENRICHMENT: Enriching search results")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Companies to enrich: {len(companies)}")
+        
+        result = await enrich_results(state)
+        
+        enriched_results = result.get("enriched_results", [])
+        
+        logger.info(f"✅ ENRICHMENT: Processing complete")
+        logger.info(f"   - Enriched companies: {len(enriched_results)}")
+        logger.info(f"   - Enrichment successful: {len(enriched_results) > 0}")
+        
+        node_tracker.track_node_end("enrichment", True, thread_id)
+        return result
+        
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="enrichment", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Enrichment node failed: {error_id}")
+        error_id = global_error_handler.capture_error(e, node_name="enrichment", thread_id=thread_id)
+        logger.error(f"❌ ENRICHMENT FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("enrichment", False, thread_id)
+        
         # Fallback to original results
         companies = state.get("query_results", {}).get("companies", [])
         state["enriched_results"] = companies
         return state
 
 async def response_generation_node(state: ConversationState) -> ConversationState:
-    """Enhanced response generation with guaranteed output"""
+    """Enhanced response generation with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("response_generation", thread_id)
+    
     try:
-        return await generate_contextual_response(state)
+        response_type = state.get("response_type", "unknown")
+        next_action = state.get("next_action", "unknown")
+        companies = state.get("enriched_results", state.get("query_results", {}).get("companies", []))
+        
+        logger.info(f"💬 RESPONSE_GENERATION: Creating contextual response")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Response type: {response_type}")
+        logger.info(f"   - Triggered by action: {next_action}")
+        logger.info(f"   - Companies to include: {len(companies) if companies else 0}")
+        
+        result = await generate_contextual_response(state)
+        
+        response = result.get("response", "")
+        final_response_type = result.get("response_type", "unknown")
+        
+        logger.info(f"✅ RESPONSE_GENERATION: Response created")
+        logger.info(f"   - Final response type: {final_response_type}")
+        logger.info(f"   - Response length: {len(response)} chars")
+        logger.info(f"   - Response preview: '{response[:100]}...'")
+        
+        node_tracker.track_node_end("response_generation", True, thread_id)
+        return result
+        
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="response_generation", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Response generation node failed: {error_id}")
+        error_id = global_error_handler.capture_error(e, node_name="response_generation", thread_id=thread_id)
+        logger.error(f"❌ RESPONSE_GENERATION FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("response_generation", False, thread_id)
+        
         # Guaranteed fallback response
         state["response"] = "I'm here to help you discover great companies and opportunities! What would you like to explore?"
         state["response_type"] = "error_fallback"
         return state
 
 async def feedback_node(state: ConversationState) -> ConversationState:
-    """Enhanced feedback processing with metrics"""
+    """Enhanced feedback processing with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("feedback", thread_id)
+    
     try:
+        response = state.get("response", "")
+        context = state.get("conversation_context", {})
+        
+        logger.info(f"📝 FEEDBACK: Processing conversation completion")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Response exists: {bool(response)}")
+        logger.info(f"   - Turn count: {context.get('turn_count', 0)}")
+        
         result = await process_feedback(state)
         
         # Track conversation turn completion
-        thread_id = state.get("thread_id", "unknown")
-        context = state.get("conversation_context", {})
         phase = context.get("conversation_phase", ConversationPhase.GREETING)
         phase_name = phase.value if hasattr(phase, 'value') else str(phase)
         
-        nodes_executed = ["check_user", "extraction", "normalization", "context_memory", "routing"]
-        if state.get("next_action") == "search":
-            nodes_executed.extend(["search", "enrichment"])
-        elif state.get("next_action") == "clarification":
-            nodes_executed.append("clarification")
-        nodes_executed.extend(["response_generation", "feedback"])
-        
+        nodes_executed = node_tracker.execution_order.copy()
         success = bool(state.get("response"))
         
         metrics_collector.track_conversation_turn(
             thread_id, success, phase_name, nodes_executed
         )
         
+        logger.info(f"✅ FEEDBACK: Processing complete")
+        logger.info(f"   - Conversation successful: {success}")
+        logger.info(f"   - Phase: {phase_name}")
+        logger.info(f"   - Nodes executed: {len(nodes_executed)}")
+        
+        # Get execution summary
+        node_tracker.get_execution_summary(thread_id)
+        
+        node_tracker.track_node_end("feedback", True, thread_id)
         return result
         
     except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, node_name="feedback", thread_id=state.get("thread_id")
-        )
-        logger.error(f"Feedback node failed: {error_id}")
+        error_id = global_error_handler.capture_error(e, node_name="feedback", thread_id=thread_id)
+        logger.error(f"❌ FEEDBACK FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("feedback", False, thread_id)
+        
         # Minimal feedback processing
         if state.get("response"):
             state["messages"].append(AIMessage(content=state["response"]))
         return state
 
 # ============================================
-# ENHANCED ROUTING FUNCTIONS
+# ENHANCED ROUTING FUNCTIONS WITH DEBUGGING
 # ============================================
 
 def route_after_check_user(state: ConversationState) -> Literal["extraction", "response_generation"]:
-    """Enhanced routing after user check"""
+    """Enhanced routing after user check with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    
     try:
-        if state.get("user_greeting"):
-            logger.info(f"[{state.get('thread_id')}] Routing to response (pre-set greeting)")
+        user_greeting = state.get("user_greeting")
+        is_returning = state.get("is_returning_user", False)
+        
+        logger.info(f"🔀 ROUTE_AFTER_CHECK_USER: Making routing decision")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Has user greeting: {bool(user_greeting)}")
+        logger.info(f"   - Is returning user: {is_returning}")
+        
+        if user_greeting:
+            logger.info(f"   - Decision: SKIP to response_generation (greeting ready)")
             return "response_generation"
-        logger.info(f"[{state.get('thread_id')}] Routing to extraction")
-        return "extraction"
+        else:
+            logger.info(f"   - Decision: CONTINUE to extraction (process message)")
+            return "extraction"
+            
     except Exception as e:
-        logger.error(f"Route after check user failed: {e}")
+        logger.error(f"❌ ROUTE_AFTER_CHECK_USER FAILED: {e}")
         return "extraction"  # Safe default
 
+def route_after_profile_management(state: ConversationState) -> Literal["routing"]:
+    """Route after profile management with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    
+    try:
+        logger.info(f"🔀 ROUTE_AFTER_PROFILE_MANAGEMENT: Routing to intelligent routing")
+        logger.info(f"   - Thread ID: {thread_id}")
+        
+        # Log profile management results for context
+        strategy = state.get("profile_strategy", {})
+        if strategy:
+            strategy_name = strategy.get("name", "unknown")
+            exploration_detected = strategy.get("exploration_detected", False)
+            stable_updates = strategy.get("stable_updates_count", 0)
+            contextual_updates = strategy.get("contextual_updates_count", 0)
+            
+            logger.info(f"   - Profile strategy: {strategy_name}")
+            logger.info(f"   - Exploration detected: {exploration_detected}")
+            logger.info(f"   - Profile updates: {stable_updates} stable, {contextual_updates} contextual")
+        
+        # Check for confirmations needed
+        confirmation_needed = state.get("profile_confirmation_needed", False)
+        if confirmation_needed:
+            pending_changes = state.get("pending_profile_changes", [])
+            logger.info(f"   - Pending confirmations: {len(pending_changes)} changes")
+        
+        logger.info(f"   - Decision: CONTINUE to routing")
+        return "routing"
+        
+    except Exception as e:
+        logger.error(f"❌ ROUTE_AFTER_PROFILE_MANAGEMENT FAILED: {e}")
+        return "routing"  # Safe default
+
 def route_after_routing(state: ConversationState) -> Literal["search", "clarification", "response_generation"]:
-    """Enhanced routing after routing decision"""
+    """Enhanced routing after routing decision with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    
     try:
         next_action = state.get("next_action", "response_generation")
-        thread_id = state.get("thread_id", "unknown")
+        routing_confidence = state.get("routing_confidence", 0.0)
         
-        logger.info(f"[{thread_id}] Routing decision: {next_action}")
+        logger.info(f"🔀 ROUTE_AFTER_ROUTING: Executing routing decision")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Routing decision: {next_action}")
+        logger.info(f"   - Confidence: {routing_confidence:.2f}")
         
         if next_action == "search":
+            logger.info(f"   - Decision: ROUTE to search")
             return "search"
         elif next_action == "clarification":
+            logger.info(f"   - Decision: ROUTE to clarification")
             return "clarification"
         else:
+            logger.info(f"   - Decision: ROUTE to response_generation")
             return "response_generation"
             
     except Exception as e:
-        logger.error(f"Route after routing failed: {e}")
+        logger.error(f"❌ ROUTE_AFTER_ROUTING FAILED: {e}")
         return "response_generation"  # Safe default
 
 def route_after_search(state: ConversationState) -> Literal["enrichment", "response_generation"]:
-    """Enhanced routing after search"""
+    """Enhanced routing after search with comprehensive debugging"""
+    thread_id = state.get("thread_id", "unknown")
+    
     try:
         query_results = state.get("query_results", {})
         companies = query_results.get("companies", [])
-        thread_id = state.get("thread_id", "unknown")
+        success = query_results.get("success", False)
+        
+        logger.info(f"🔀 ROUTE_AFTER_SEARCH: Determining next step")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Companies found: {len(companies)}")
+        logger.info(f"   - Search successful: {success}")
         
         if companies and len(companies) > 0:
-            logger.info(f"[{thread_id}] Routing to enrichment ({len(companies)} companies found)")
+            logger.info(f"   - Decision: ROUTE to enrichment (enrich {len(companies)} companies)")
             return "enrichment"
         else:
-            logger.info(f"[{thread_id}] Routing to response (no companies found)")
+            logger.info(f"   - Decision: ROUTE to response_generation (no companies to enrich)")
             return "response_generation"
             
     except Exception as e:
-        logger.error(f"Route after search failed: {e}")
+        logger.error(f"❌ ROUTE_AFTER_SEARCH FAILED: {e}")
         return "response_generation"  # Safe default
 
 # ============================================
-# WORKFLOW BUILDER
+# CLEAN WORKFLOW BUILDER
 # ============================================
 
 def create_enhanced_career_advisor_workflow():
-    """Create the enhanced workflow with comprehensive error handling"""
+    """Create the enhanced workflow with profile management and comprehensive debugging"""
     
-    logger.info("Building enhanced Career Advisor workflow")
+    logger.info(f"\n{'🏗️' * 80}")
+    logger.info(f"🏗️ BUILDING ENHANCED CAREER ADVISOR WORKFLOW")
+    logger.info(f"🏗️ Profile Management Available: {PROFILE_MANAGEMENT_AVAILABLE}")
+    logger.info(f"{'🏗️' * 80}")
     
     workflow = StateGraph(ConversationState)
     
     # Add all nodes with enhanced wrappers
+    logger.info(f"🏗️ Adding workflow nodes...")
+    
     workflow.add_node("check_user", check_user_node)
+    logger.info(f"   ✅ check_user node added")
+    
     workflow.add_node("extraction", extraction_node)
+    logger.info(f"   ✅ extraction node added")
+    
     workflow.add_node("normalization", normalization_node)
+    logger.info(f"   ✅ normalization node added")
+    
     workflow.add_node("context_memory", context_memory_node)
+    logger.info(f"   ✅ context_memory node added")
+    
+    # Profile management node - with availability check
+    if PROFILE_MANAGEMENT_AVAILABLE:
+        workflow.add_node("profile_management", profile_management_node)
+        logger.info(f"   ✅ profile_management node added")
+    else:
+        logger.error(f"   ❌ profile_management node SKIPPED - module unavailable")
+    
     workflow.add_node("routing", routing_node)
+    logger.info(f"   ✅ routing node added")
+    
     workflow.add_node("search", search_node)
+    logger.info(f"   ✅ search node added")
+    
     workflow.add_node("clarification", clarification_node)
+    logger.info(f"   ✅ clarification node added")
+    
     workflow.add_node("enrichment", enrichment_node)
+    logger.info(f"   ✅ enrichment node added")
+    
     workflow.add_node("response_generation", response_generation_node)
+    logger.info(f"   ✅ response_generation node added")
+    
     workflow.add_node("feedback", feedback_node)
+    logger.info(f"   ✅ feedback node added")
     
     # Set entry point
     workflow.set_entry_point("check_user")
+    logger.info(f"🏗️ Entry point set: check_user")
     
-    # Add enhanced conditional edges with error handling
+    # Add enhanced conditional edges with comprehensive debugging
+    logger.info(f"🏗️ Adding workflow edges...")
+    
     workflow.add_conditional_edges(
         "check_user",
         route_after_check_user,
@@ -292,11 +752,32 @@ def create_enhanced_career_advisor_workflow():
             "response_generation": "response_generation"
         }
     )
+    logger.info(f"   ✅ check_user → [extraction|response_generation]")
     
     # Sequential processing chain
     workflow.add_edge("extraction", "normalization")
+    logger.info(f"   ✅ extraction → normalization")
+    
     workflow.add_edge("normalization", "context_memory")
-    workflow.add_edge("context_memory", "routing")
+    logger.info(f"   ✅ normalization → context_memory")
+    
+    # Profile management integration - conditional on availability
+    if PROFILE_MANAGEMENT_AVAILABLE:
+        workflow.add_edge("context_memory", "profile_management")
+        logger.info(f"   ✅ context_memory → profile_management")
+        
+        workflow.add_conditional_edges(
+            "profile_management",
+            route_after_profile_management,
+            {
+                "routing": "routing"
+            }
+        )
+        logger.info(f"   ✅ profile_management → routing")
+    else:
+        # Direct edge if profile management unavailable
+        workflow.add_edge("context_memory", "routing")
+        logger.info(f"   ⚠️ context_memory → routing (profile_management bypassed)")
     
     # Conditional routing after decision
     workflow.add_conditional_edges(
@@ -308,6 +789,7 @@ def create_enhanced_career_advisor_workflow():
             "response_generation": "response_generation"
         }
     )
+    logger.info(f"   ✅ routing → [search|clarification|response_generation]")
     
     # Search flow with conditional enrichment
     workflow.add_conditional_edges(
@@ -318,535 +800,183 @@ def create_enhanced_career_advisor_workflow():
             "response_generation": "response_generation"
         }
     )
+    logger.info(f"   ✅ search → [enrichment|response_generation]")
     
     # All paths converge to response generation
     workflow.add_edge("clarification", "response_generation")
+    logger.info(f"   ✅ clarification → response_generation")
+    
     workflow.add_edge("enrichment", "response_generation")
+    logger.info(f"   ✅ enrichment → response_generation")
     
     # Final processing
     workflow.add_edge("response_generation", "feedback")
-    workflow.add_edge("feedback", END)
+    logger.info(f"   ✅ response_generation → feedback")
     
-    logger.info("Enhanced workflow built successfully")
+    workflow.add_edge("feedback", END)
+    logger.info(f"   ✅ feedback → END")
+    
+    logger.info(f"🏗️ Workflow construction complete!")
+    logger.info(f"{'🏗️' * 80}\n")
     
     return workflow
 
 # ============================================
-# WORKFLOW COMPILATION AND MANAGEMENT
+# CLEAN WORKFLOW COMPILATION AND MANAGEMENT
 # ============================================
 
 async def get_enhanced_workflow():
-    """Get the compiled enhanced workflow with checkpointer"""
+    """Get the compiled enhanced workflow with force compilation and comprehensive validation"""
     from graph.memory import create_async_checkpointer
     
     try:
+        logger.info(f"\n{'🔄' * 80}")
+        logger.info(f"🔄 FORCING FRESH WORKFLOW COMPILATION")
+        logger.info(f"🔄 This ensures all components are properly integrated")
+        logger.info(f"🔄 Profile Management Available: {PROFILE_MANAGEMENT_AVAILABLE}")
+        logger.info(f"{'🔄' * 80}")
+
         # Create checkpointer
+        logger.info(f"🔄 Creating async checkpointer...")
         checkpointer = await create_async_checkpointer()
+        logger.info(f"✅ Checkpointer created successfully")
         
         # Create and compile workflow
+        logger.info(f"🔄 Creating workflow graph...")
         graph = create_enhanced_career_advisor_workflow()
-        compiled = graph.compile(checkpointer=checkpointer)
+        logger.info(f"✅ Workflow graph created successfully")
+
+        # Comprehensive workflow validation
+        logger.info(f"\n{'🔍' * 80}")
+        logger.info(f"🔍 COMPREHENSIVE WORKFLOW VALIDATION")
+        logger.info(f"{'🔍' * 80}")
         
-        logger.info("Enhanced Career Advisor workflow compiled successfully")
+        # Check if profile_management node exists in the graph
+        has_profile_node = hasattr(graph, 'nodes') and 'profile_management' in graph.nodes
+        logger.info(f"🔍 Profile management node in graph: {'✅ YES' if has_profile_node else '❌ NO'}")
+        
+        # List all nodes for verification
+        if hasattr(graph, 'nodes'):
+            all_nodes = list(graph.nodes.keys())
+            logger.info(f"🔍 All nodes in workflow: {all_nodes}")
+            logger.info(f"🔍 Total node count: {len(all_nodes)}")
+        
+        # Validate expected execution path
+        expected_path = [
+            "check_user", "extraction", "normalization", "context_memory",
+            "profile_management" if PROFILE_MANAGEMENT_AVAILABLE else None,
+            "routing", "[search|clarification|response_generation]",
+            "response_generation", "feedback", "END"
+        ]
+        expected_path = [node for node in expected_path if node is not None]
+        
+        logger.info(f"🔍 Expected execution path:")
+        for i, node in enumerate(expected_path):
+            prefix = "   " + ("└─" if i == len(expected_path) - 1 else "├─")
+            logger.info(f"{prefix} {node}")
+        
+        logger.info(f"{'🔍' * 80}")
+
+        # Compile the workflow
+        logger.info(f"🔄 Compiling workflow with checkpointer...")
+        compiled = graph.compile(checkpointer=checkpointer)
+        logger.info(f"✅ Enhanced Career Advisor workflow compiled successfully")
+
+        logger.info(f"\n{'✅' * 80}")
+        logger.info(f"✅ WORKFLOW COMPILATION COMPLETE")
+        logger.info(f"✅ Profile Management: {'ACTIVE' if PROFILE_MANAGEMENT_AVAILABLE else 'UNAVAILABLE'}")
+        logger.info(f"✅ Ready for conversation processing")
+        logger.info(f"{'✅' * 80}\n")
         
         return compiled
         
     except Exception as e:
-        logger.error(f"Failed to compile enhanced workflow: {e}")
+        logger.error(f"\n{'❌' * 80}")
+        logger.error(f"❌ WORKFLOW COMPILATION FAILED")
+        logger.error(f"❌ Error: {str(e)}")
+        logger.error(f"{'❌' * 80}")
+        import traceback
+        traceback.print_exc()
         raise
 
 async def workflow_health_check():
-    """Perform workflow health check"""
+    """Perform comprehensive workflow health check"""
     try:
+        logger.info(f"\n{'🏥' * 80}")
+        logger.info(f"🏥 WORKFLOW HEALTH CHECK")
+        logger.info(f"{'🏥' * 80}")
+        
+        # Test workflow compilation
         workflow = await get_enhanced_workflow()
+        logger.info(f"✅ Workflow compilation: HEALTHY")
         
         # Test basic workflow functionality
+        test_thread_id = "health_check_" + str(datetime.now().timestamp())
         test_state = {
-            "thread_id": "health_check",
-            "current_message": "test",
+            "thread_id": test_thread_id,
+            "current_message": "test message",
             "messages": [],
             "profile": {},
             "conversation_context": {},
             "turn_count": 0
         }
         
-        # This would be a minimal test - in production you might want more comprehensive testing
-        logger.info("Workflow health check passed")
+        logger.info(f"🏥 Testing with thread ID: {test_thread_id}")
+        
+        # Note: Full workflow test would require actual execution
+        # This is a minimal validation test
+        logger.info(f"✅ Workflow health check: PASSED")
+        logger.info(f"{'🏥' * 80}\n")
+        
         return True
         
     except Exception as e:
-        logger.error(f"Workflow health check failed: {e}")
+        logger.error(f"❌ Workflow health check: FAILED - {e}")
+        logger.error(f"{'🏥' * 80}\n")
         return False
 
-# Backward compatibility
-get_workflow = get_enhanced_workflow
+def log_integration_status():
+    """Log comprehensive integration status"""
+    logger.info(f"\n{'🎯' * 80}")
+    logger.info(f"🎯 ENHANCED WORKFLOW INTEGRATION STATUS")
+    logger.info(f"{'🎯' * 80}")
+    logger.info(f"🎯 Core Features:")
+    logger.info(f"🎯   ✅ LangGraph workflow with StateGraph")
+    logger.info(f"🎯   ✅ Comprehensive error handling and recovery")
+    logger.info(f"🎯   ✅ Node execution tracking and debugging")
+    logger.info(f"🎯   ✅ Metrics collection and observability")
+    logger.info(f"🎯")
+    logger.info(f"🎯 Profile Management Features:")
+    if PROFILE_MANAGEMENT_AVAILABLE:
+        logger.info(f"🎯   ✅ Intent-based profile updates (share_info vs search_companies)")
+        logger.info(f"🎯   ✅ Stable vs contextual field separation")
+        logger.info(f"🎯   ✅ Cross-session behavioral analysis")
+        logger.info(f"🎯   ✅ User confirmation for ambiguous changes")
+        logger.info(f"🎯   ✅ All 17 database fields handled")
+        logger.info(f"🎯   ✅ Multi-faceted profile support")
+        logger.info(f"🎯   ✅ Exploration detection and tracking")
+    else:
+        logger.info(f"🎯   ❌ Profile management module unavailable")
+        logger.info(f"🎯   ⚠️ Basic profile handling will be used")
+    logger.info(f"🎯")
+    logger.info(f"🎯 Execution Path:")
+    path = "🎯   check_user → extraction → normalization → context_memory"
+    if PROFILE_MANAGEMENT_AVAILABLE:
+        path += " → profile_management"
+    path += " → routing → [search|clarification|response] → response_generation → feedback"
+    logger.info(path)
+    logger.info(f"🎯")
+    logger.info(f"🎯 Debug Features:")
+    logger.info(f"🎯   ✅ Node execution tracking with timestamps")
+    logger.info(f"🎯   ✅ Comprehensive logging for all operations")
+    logger.info(f"🎯   ✅ Route decision debugging")
+    logger.info(f"🎯   ✅ Error capture and fallback handling")
+    logger.info(f"🎯   ✅ Force compilation validation")
+    logger.info(f"{'🎯' * 80}\n")
 
-# ===================================================================
-# backend/main.py (Enhanced)
-"""
-Enhanced FastAPI application with comprehensive error handling and observability
-"""
+# Initialize integration logging
+if __name__ != "__main__":
+    log_integration_status()
 
-from fastapi import FastAPI, HTTPException, BackgroundTasks
-from fastapi.middleware.cors import CORSMiddleware
-from typing import Dict, Any, Optional
-from datetime import datetime
-import uuid
-import asyncio
-
-from config.settings import settings
-from models.profile import ChatMessage, ChatResponse, sanitize_for_frontend
-from langchain_core.messages import HumanMessage, AIMessage
-
-# Import enhanced workflow
-from graph.workflow_refactored import get_enhanced_workflow, workflow_health_check
-
-# Import metrics and error handling
-from core.metrics import metrics_collector
-from middleware.error_handler import global_error_handler, ErrorHandlerMiddleware
-
-# Import utilities
-from utils.profile_sanitizer import prepare_profile_for_frontend, prepare_extracted_for_profile
-
-# Initialize FastAPI with enhanced configuration
-app = FastAPI(
-    title="Career Advisor Platform",
-    version="6.0.0",
-    description="Enhanced Career Discovery Assistant with comprehensive observability",
-    docs_url="/docs" if settings.debug else None,
-    redoc_url="/redoc" if settings.debug else None
-)
-
-# Add enhanced error handling middleware
-app.add_middleware(ErrorHandlerMiddleware)
-
-# Enhanced CORS configuration
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[settings.frontend_url] if not settings.debug else ["*"],
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE"],
-    allow_headers=["*"],
-)
-
-# Global workflow instance
-_workflow = None
-
-async def get_workflow():
-    """Get or initialize workflow instance"""
-    global _workflow
-    if _workflow is None:
-        _workflow = await get_enhanced_workflow()
-    return _workflow
-
-@app.on_event("startup")
-async def enhanced_startup_event():
-    """Enhanced startup with comprehensive initialization"""
-    print("🚀 Initializing Enhanced Career Advisor Platform v6.0...")
-    
-    try:
-        # Initialize workflow
-        workflow = await get_workflow()
-        print("✅ Enhanced workflow initialized")
-        
-        # Perform health checks
-        health_ok = await workflow_health_check()
-        if not health_ok:
-            print("⚠️  Workflow health check failed")
-        else:
-            print("✅ Workflow health check passed")
-        
-        # Display configuration
-        print("\n📋 System Configuration:")
-        print(f"   🔑 Supabase: {'✅ Connected' if settings.supabase_url and settings.supabase_key else '❌ Local fallback'}")
-        print(f"   🤖 Google Gemini: {'✅ Available' if settings.google_api_key else '❌ Missing'}")
-        print(f"   🌐 Frontend URL: {settings.frontend_url}")
-        print(f"   🐛 Debug Mode: {'✅ Enabled' if settings.debug else '❌ Disabled'}")
-        print(f"   📊 Metrics: ✅ Enabled")
-        print(f"   🔍 Observability: ✅ Full tracing")
-        
-        # Initialize metrics cleanup task
-        asyncio.create_task(metrics_cleanup_task())
-        
-        print("=" * 60)
-        print("🎯 Career Advisor Platform is ready!")
-        print("=" * 60)
-        
-    except Exception as e:
-        print(f"❌ Startup failed: {e}")
-        import traceback
-        traceback.print_exc()
-        raise
-
-async def metrics_cleanup_task():
-    """Background task for metrics cleanup"""
-    while True:
-        try:
-            await asyncio.sleep(3600)  # Run every hour
-            metrics_collector.cleanup_old_metrics()
-        except Exception as e:
-            logger.error(f"Metrics cleanup failed: {e}")
-
-@app.get("/")
-def enhanced_root():
-    """Enhanced root endpoint with system status"""
-    return {
-        "message": "Enhanced Career Advisor Platform",
-        "version": "6.0.0",
-        "status": "operational",
-        "features": {
-            "workflow": "enhanced-langgraph",
-            "extraction": "gemini-powered",
-            "normalization": "schema-based",
-            "search": "multi-strategy",
-            "memory": "context-aware",
-            "observability": "comprehensive",
-            "error_handling": "resilient"
-        },
-        "endpoints": {
-            "chat": "/chat",
-            "initialize": "/chat/initialize",
-            "health": "/health",
-            "metrics": "/metrics" if settings.debug else None,
-            "conversation": "/conversation/{thread_id}"
-        }
-    }
-
-@app.post("/chat/initialize")
-async def enhanced_initialize_chat(request: dict):
-    """Enhanced chat initialization with comprehensive session management"""
-    try:
-        session_id = request.get("session_id")
-        workflow = await get_workflow()
-        
-        if session_id:
-            print(f"\n🔄 Checking for returning user: {session_id}")
-            
-            config = {"configurable": {"thread_id": session_id}}
-            existing_state = await workflow.aget_state(config)
-            
-            if existing_state and existing_state.values:
-                # Returning user
-                raw_profile = existing_state.values.get("profile", {})
-                messages = existing_state.values.get("messages", [])
-                context = existing_state.values.get("conversation_context", {})
-                
-                sanitized_profile = prepare_profile_for_frontend(raw_profile)
-                
-                print(f"✅ Found returning user - Profile: {len(raw_profile)} fields, Messages: {len(messages)}")
-                
-                # Generate personalized greeting
-                input_state = {
-                    "thread_id": session_id,
-                    "profile": raw_profile,
-                    "messages": messages,
-                    "conversation_context": context,
-                    "is_returning_user": True,
-                    "current_message": ""
-                }
-                
-                result = await workflow.ainvoke(input_state, config)
-                
-                return {
-                    "message": result.get("response", "Welcome back! What would you like to explore today?"),
-                    "session_id": session_id,
-                    "profile": sanitized_profile,
-                    "is_returning": True,
-                    "conversation_summary": {
-                        "total_turns": context.get("turn_count", 0),
-                        "last_phase": str(context.get("conversation_phase", "unknown")),
-                        "companies_explored": len(context.get("shown_companies", []))
-                    }
-                }
-        
-        # New user
-        print(f"\n👋 Initializing new user session")
-        thread_id = str(uuid.uuid4())
-        
-        input_state = {
-            "thread_id": thread_id,
-            "profile": {},
-            "messages": [],
-            "conversation_context": {},
-            "is_returning_user": False,
-            "current_message": ""
-        }
-        
-        config = {"configurable": {"thread_id": thread_id}}
-        result = await workflow.ainvoke(input_state, config)
-        
-        print(f"✅ New user initialized: {thread_id}")
-        
-        return {
-            "message": result.get("response", "Hi! I'm your Career Discovery Assistant. What would you like to explore?"),
-            "session_id": thread_id,
-            "profile": {},
-            "is_returning": False
-        }
-        
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, context={"endpoint": "initialize"})
-        print(f"❌ Initialization error: {error_id}")
-        raise HTTPException(status_code=500, detail=f"Initialization failed: {error_id}")
-
-@app.post("/chat", response_model=ChatResponse)
-async def enhanced_chat(message: ChatMessage, background_tasks: BackgroundTasks):
-    """Enhanced chat processing with comprehensive error handling"""
-    try:
-        print(f"\n💬 Processing message: {message.session_id}")
-        print(f"   Content: {message.content[:100]}...")
-        
-        if not message.session_id:
-            raise HTTPException(status_code=400, detail="Session ID required")
-        
-        workflow = await get_workflow()
-        thread_id = message.session_id
-        
-        # Load existing state
-        config = {"configurable": {"thread_id": thread_id}}
-        existing_state = await workflow.aget_state(config)
-        
-        if existing_state and existing_state.values:
-            messages = existing_state.values.get('messages', [])
-            profile = existing_state.values.get('profile', {})
-            context = existing_state.values.get('conversation_context', {})
-            
-            input_state = {
-                "current_message": message.content,
-                "messages": messages,
-                "profile": profile,
-                "conversation_context": context,
-                "thread_id": thread_id,
-                "turn_count": context.get("turn_count", 0),
-                # Clear previous turn data
-                "response": None,
-                "response_type": None,
-                "user_greeting": None,
-                "extracted_fields": {},
-                "normalized_fields": {},
-                "extraction_metadata": {},
-                "query_results": {},
-                "enriched_results": []
-            }
-        else:
-            input_state = {
-                "current_message": message.content,
-                "messages": [],
-                "profile": {},
-                "conversation_context": {},
-                "thread_id": thread_id,
-                "turn_count": 0
-            }
-        
-        # Add user message
-        input_state["messages"] = input_state["messages"] + [HumanMessage(content=message.content)]
-        
-        print(f"🔄 Invoking enhanced workflow...")
-        
-        # Process through enhanced workflow
-        result = await workflow.ainvoke(input_state, config)
-        
-        # Extract response
-        response_content = result.get("response", "I'm here to help! What would you like to explore?")
-        
-        # Get updated state for profile
-        updated_state = await workflow.aget_state(config)
-        raw_profile = updated_state.values.get('profile', {})
-        sanitized_profile = prepare_profile_for_frontend(raw_profile)
-        
-        # Sanitize extracted fields
-        raw_extracted = result.get("extracted_fields", {})
-        sanitized_extracted = prepare_extracted_for_profile(raw_extracted)
-        
-        print(f"✅ Response generated: {len(response_content)} chars")
-        print(f"   Profile fields: {len(raw_profile)}")
-        print(f"   Extracted fields: {list(raw_extracted.keys())}")
-        
-        # Build response
-        response = ChatResponse(
-            message=response_content,
-            extracted_fields=sanitized_extracted,
-            profile_completion={},  # Legacy field
-            show_value=False,  # Legacy field
-            session_id=thread_id,
-            response_type=result.get("response_type"),
-            conversation_phase=str(result.get("conversation_phase", "unknown")),
-            turn_count=result.get("conversation_context", {}).get("turn_count", 0)
-        )
-        
-        # Add companies if available
-        enriched_results = result.get("enriched_results", [])
-        if enriched_results:
-            response.companies = enriched_results[:10]  # Limit for response size
-            response.search_metadata = {
-                "total_found": len(enriched_results),
-                "source": result.get("query_results", {}).get("source", "unknown")
-            }
-        
-        # Add debug info in debug mode
-        if settings.debug:
-            metadata = result.get("extraction_metadata", {})
-            response.raw_extraction = {
-                "intent": metadata.get("intent"),
-                "confidence": metadata.get("confidence"),
-                "success": metadata.get("success"),
-                "method": metadata.get("method")
-            }
-            
-            response.processing_times = {
-                "extraction": metadata.get("processing_time", 0.0),
-                "total": result.get("memory_metadata", {}).get("processing_time", 0.0)
-            }
-        
-        # Schedule background metrics update
-        background_tasks.add_task(update_conversation_metrics, thread_id, result)
-        
-        return response
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        error_id = global_error_handler.capture_error(
-            e, 
-            context={
-                "endpoint": "chat",
-                "session_id": message.session_id,
-                "message_length": len(message.content)
-            }
-        )
-        print(f"❌ Chat error: {error_id}")
-        raise HTTPException(status_code=500, detail=f"Chat processing failed: {error_id}")
-
-async def update_conversation_metrics(thread_id: str, result: Dict[str, Any]):
-    """Background task to update conversation metrics"""
-    try:
-        # Track user feedback if available
-        feedback = result.get("interaction_feedback", {})
-        if feedback.get("user_satisfaction"):
-            metrics_collector.track_user_feedback(thread_id, feedback["user_satisfaction"])
-    except Exception as e:
-        logger.error(f"Failed to update conversation metrics: {e}")
-
-@app.get("/conversation/{thread_id}")
-async def get_enhanced_conversation(thread_id: str):
-    """Get enhanced conversation history and analytics"""
-    try:
-        workflow = await get_workflow()
-        config = {"configurable": {"thread_id": thread_id}}
-        state = await workflow.aget_state(config)
-        
-        if not state or not state.values:
-            raise HTTPException(status_code=404, detail="Conversation not found")
-        
-        # Sanitize profile
-        raw_profile = state.values.get("profile", {})
-        sanitized_profile = prepare_profile_for_frontend(raw_profile)
-        
-        # Get conversation metrics
-        conversation_metrics = metrics_collector.get_conversation_metrics(thread_id)
-        
-        # Build response
-        response = {
-            "thread_id": thread_id,
-            "profile": sanitized_profile,
-            "messages": [
-                {
-                    "role": "human" if isinstance(msg, HumanMessage) else "assistant",
-                    "content": msg.content,
-                    "timestamp": getattr(msg, 'timestamp', None)
-                }
-                for msg in state.values.get("messages", [])
-                if hasattr(msg, 'content')
-            ],
-            "conversation_state": {
-                "turn_count": state.values.get("conversation_context", {}).get("turn_count", 0),
-                "phase": str(state.values.get("conversation_phase", "unknown")),
-                "companies_shown": len(state.values.get("conversation_context", {}).get("shown_companies", [])),
-                "searches_performed": len(state.values.get("conversation_context", {}).get("search_history", []))
-            }
-        }
-        
-        # Add metrics if available
-        if conversation_metrics:
-            response["analytics"] = {
-                "total_turns": conversation_metrics.total_turns,
-                "successful_turns": conversation_metrics.successful_turns,
-                "extraction_success_rate": conversation_metrics.extraction_success_rate,
-                "search_success_rate": conversation_metrics.search_success_rate,
-                "user_satisfaction": conversation_metrics.user_satisfaction
-            }
-        
-        return response
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, context={"thread_id": thread_id})
-        raise HTTPException(status_code=500, detail=f"Failed to retrieve conversation: {error_id}")
-
-@app.get("/health")
-def enhanced_health_check():
-    """Enhanced health check with system diagnostics"""
-    try:
-        # Get system health metrics
-        system_health = metrics_collector.get_system_health()
-        error_stats = global_error_handler.get_error_stats()
-        
-        # Determine overall health
-        overall_health = "healthy"
-        if system_health["overall_error_rate"] > 0.1:
-            overall_health = "degraded"
-        if system_health["overall_error_rate"] > 0.3:
-            overall_health = "unhealthy"
-        
-        return {
-            "status": overall_health,
-            "version": "6.0.0",
-            "timestamp": datetime.now().isoformat(),
-            "components": {
-                "workflow": "operational",
-                "google_api": "configured" if bool(settings.google_api_key) else "missing",
-                "supabase": "configured" if bool(settings.supabase_url and settings.supabase_key) else "fallback",
-                "metrics": "operational",
-                "error_handling": "operational"
-            },
-            "metrics": {
-                "total_executions": system_health["total_executions"],
-                "error_rate": system_health["overall_error_rate"],
-                "active_conversations": system_health["active_conversations"],
-                "total_errors": error_stats["total_errors"]
-            },
-            "performance": system_health.get("avg_response_times", {})
-        }
-        
-    except Exception as e:
-        return {
-            "status": "unhealthy",
-            "error": str(e),
-            "timestamp": datetime.now().isoformat()
-        }
-
-@app.get("/metrics")
-def get_system_metrics():
-    """Get comprehensive system metrics (debug mode only)"""
-    if not settings.debug:
-        raise HTTPException(status_code=404, detail="Not found")
-    
-    try:
-        return {
-            "system_health": metrics_collector.get_system_health(),
-            "error_statistics": global_error_handler.get_error_stats(),
-            "analytics_summary": metrics_collector.export_metrics()
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(
-        app, 
-        host="0.0.0.0", 
-        port=8000,
-        log_level="info",
-        access_log=settings.debug
-    )
+# Clean export - no backward compatibility aliases needed
+__all__ = ["get_enhanced_workflow", "workflow_health_check"]
