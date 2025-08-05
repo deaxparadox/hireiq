@@ -1,7 +1,7 @@
 # backend/main.py
 """
 Clean Enhanced FastAPI Career Advisor API
-Complete rebuild with comprehensive debugging and authentication
+Modified: Removed auto-sync, added profile suggestion approval endpoint
 """
 
 import sys
@@ -69,14 +69,19 @@ logger = logging.getLogger(__name__)
 class InitializeRequest(BaseModel):
     session_id: Optional[str] = None
 
+class ApproveSuggestionRequest(BaseModel):
+    session_id: str
+    suggestion_id: str
+    approved: bool
+
 # ============================================
 # FASTAPI APPLICATION SETUP
 # ============================================
 
 app = FastAPI(
     title="Career Advisor API", 
-    version="6.0.0",
-    description="AI-powered career discovery platform with intelligent profile management"
+    version="6.1.0",  # Updated version
+    description="AI-powered career discovery platform with user-approved profile management"
 )
 
 # Add middleware in correct order
@@ -105,8 +110,8 @@ async def startup_event():
     startup_logger = logging.getLogger(__name__)
     
     print(f"\n{'🚀' * 80}")
-    print(f"🚀 INITIALIZING CAREER ADVISOR API v6.0")
-    print(f"🚀 Enhanced Profile Management + Authentication")
+    print(f"🚀 INITIALIZING CAREER ADVISOR API v6.1")
+    print(f"🚀 Enhanced Profile Management + User-Approved Updates")
     print(f"{'🚀' * 80}")
     
     # Show enhanced workflow integration status first
@@ -179,15 +184,16 @@ async def startup_event():
     print(f"   - Authentication: ✅ JWT Validation Enabled")
     print(f"   - Database Auth: {'✅ Supabase Connected' if db_available else '❌ Local Fallback'}")
     print(f"   - Profile Sanitizer: {'✅ Available' if PROFILE_SANITIZER_AVAILABLE else '⚠️ Fallback'}")
-    print(f"   - Workflow: ✅ Enhanced with Profile Management")
+    print(f"   - Workflow: ✅ Enhanced with Pending Suggestions")
     print(f"   - Search: {'✅ Supabase Primary' if settings.supabase_key else '⚠️ Local JSON'}")
+    print(f"   - Profile Updates: ✅ User-Approved Only")
     
     # Enhanced workflow execution verification
     print(f"\n🚀 Enhanced Workflow Execution Verification:")
     try:
         # Test that profile management is properly integrated
         from graph.nodes.profile_management import manage_user_profile
-        print(f"   - Profile Management Node: ✅ Available")
+        print(f"   - Profile Management Node: ✅ Available (Pending Suggestions Mode)")
         
         # Test that enhanced debugging is available
         from graph.workflow_refactored import node_tracker
@@ -205,7 +211,7 @@ async def startup_event():
     
     print(f"\n{'✅' * 80}")
     print(f"✅ CAREER ADVISOR API READY")
-    print(f"✅ Enhanced Profile Management Active")
+    print(f"✅ User-Approved Profile Management Active")
     print(f"✅ All systems operational")
     print(f"{'✅' * 80}\n")
 
@@ -218,7 +224,7 @@ def read_root():
     """API root endpoint with comprehensive status"""
     return {
         "message": "Enhanced Career Advisor API is running!",
-        "version": "6.0.0",
+        "version": "6.1.0",
         "status": "operational",
         "features": {
             "workflow": "enhanced-profile-management",
@@ -227,14 +233,15 @@ def read_root():
             "context": "multi-turn-persistent",
             "memory": "checkpointed",
             "authentication": "jwt-enabled",
-            "profile_management": "intent-based"
+            "profile_management": "user-approved-suggestions"
         },
         "capabilities": [
-            "intelligent-profile-updates",
+            "pending-profile-suggestions",
             "cross-session-personalization", 
             "behavioral-analysis",
             "confirmation-workflows",
-            "multi-faceted-profiles"
+            "multi-faceted-profiles",
+            "user-controlled-updates"
         ]
     }
 
@@ -243,7 +250,7 @@ def health_check():
     """Comprehensive health check endpoint"""
     return {
         "status": "healthy",
-        "version": "6.0.0",
+        "version": "6.1.0",
         "timestamp": datetime.now().isoformat(),
         "configuration": {
             "google_api_configured": bool(settings.google_api_key),
@@ -255,7 +262,8 @@ def health_check():
             "workflow": "enhanced-langgraph",
             "authentication": "jwt-middleware",
             "database": "supabase-postgresql" if is_database_available() else "local-fallback",
-            "extraction": "gemini-1.5-pro"
+            "extraction": "gemini-1.5-pro",
+            "profile_updates": "user-approved-suggestions"
         }
     }
 
@@ -300,11 +308,13 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                 context = existing_state.values.get('conversation_context', {})
                 current_search = context.get('current_search')
                 shown_companies = context.get('shown_companies', [])
+                pending_suggestions = existing_state.values.get('pending_profile_suggestions', [])
                 
                 logger.info(f"🎬 EXISTING STATE LOADED:")
                 logger.info(f"   - Context keys: {list(context.keys())}")
                 logger.info(f"   - Current search exists: {bool(current_search)}")
                 logger.info(f"   - Shown companies: {len(shown_companies)}")
+                logger.info(f"   - Pending suggestions: {len(pending_suggestions)}")
                 logger.info(f"   - Context user ID: {context.get('user_id')}")
                 
                 # Handle authentication state changes
@@ -340,6 +350,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                     "profile": raw_profile,
                     "messages": messages,
                     "conversation_context": context,
+                    "pending_profile_suggestions": pending_suggestions,  # Include suggestions
                     "is_returning_user": True,
                     "current_message": "",  # Empty for initialization
                     "user_id": user_id,
@@ -354,6 +365,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                     "message": result.get("response", "Welcome back! What would you like to explore today?"),
                     "session_id": request.session_id,
                     "profile": sanitized_profile,
+                    "pending_suggestions": pending_suggestions,  # Include suggestions for frontend
                     "is_returning": True,
                     "authenticated": is_auth,
                     "user_email": current_user.email if current_user else None,
@@ -374,6 +386,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                 "user_id": user_id,
                 "authenticated": is_auth
             },
+            "pending_profile_suggestions": [],  # Initialize empty suggestions
             "is_returning_user": False,
             "current_message": "",
             "user_id": user_id,
@@ -395,6 +408,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
             "message": result.get("response", "Hi! I'm your Career Discovery Assistant. I help professionals find amazing opportunities that match their ambitions. Tell me about yourself - what's your current role or what kind of work are you looking for?"),
             "session_id": thread_id,
             "profile": {},
+            "pending_suggestions": [],  # Empty for new users
             "is_returning": False,
             "authenticated": is_auth,
             "user_email": current_user.email if current_user else None
@@ -407,14 +421,14 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
         raise HTTPException(status_code=500, detail=f"Initialization failed: {str(e)}")
 
 # ============================================
-# CHAT PROCESSING WITH COMPREHENSIVE DEBUGGING
+# CHAT PROCESSING WITH COMPREHENSIVE DEBUGGING (MODIFIED: REMOVED AUTO-SYNC)
 # ============================================
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(message: ChatMessage, request: Request):
     """
     Process chat message with enhanced debugging and profile management
-    Supports authentication, session migration, and database synchronization
+    MODIFIED: Removed auto-sync, creates pending suggestions instead
     """
     try:
         # Extract user information with comprehensive debugging
@@ -423,7 +437,7 @@ async def chat(message: ChatMessage, request: Request):
         is_auth = is_authenticated(request)
         
         logger.info(f"\n{'💬' * 80}")
-        logger.info(f"💬 CHAT MESSAGE PROCESSING")
+        logger.info(f"💬 CHAT MESSAGE PROCESSING - PENDING SUGGESTIONS MODE")
         logger.info(f"💬 Session ID: {message.session_id}")
         logger.info(f"💬 Message: '{message.content[:100]}...' ({len(message.content)} chars)")
         logger.info(f"💬 Authenticated: {is_auth}")
@@ -453,10 +467,12 @@ async def chat(message: ChatMessage, request: Request):
             context = existing_state.values.get('conversation_context', {})
             current_search = context.get('current_search')
             shown_companies = context.get('shown_companies', [])
+            pending_suggestions = existing_state.values.get('pending_profile_suggestions', [])
             
             logger.info(f"   - Context keys: {list(context.keys())}")
             logger.info(f"   - Current search: {bool(current_search)}")
             logger.info(f"   - Shown companies: {len(shown_companies)}")
+            logger.info(f"   - Pending suggestions: {len(pending_suggestions)}")
             logger.info(f"   - Turn count: {context.get('turn_count', 0)}")
             
             # Handle session migration for newly authenticated users
@@ -501,6 +517,7 @@ async def chat(message: ChatMessage, request: Request):
                 "messages": messages,
                 "profile": profile,
                 "conversation_context": context,
+                "pending_profile_suggestions": pending_suggestions,  # Include existing suggestions
                 "thread_id": thread_id,
                 "turn_count": context.get("turn_count", 0),
                 "user_id": user_id,
@@ -524,6 +541,7 @@ async def chat(message: ChatMessage, request: Request):
                     "user_id": user_id,
                     "authenticated": is_auth
                 },
+                "pending_profile_suggestions": [],  # Initialize empty
                 "thread_id": thread_id,
                 "turn_count": 0,
                 "user_id": user_id,
@@ -541,6 +559,7 @@ async def chat(message: ChatMessage, request: Request):
         response_content = result.get("response", "I'm having trouble understanding. Could you rephrase that?")
         extracted_fields = result.get("extracted_fields", {})
         extraction_metadata = result.get("extraction_metadata", {})
+        pending_suggestions = result.get("pending_profile_suggestions", [])
         
         logger.info(f"💬 PROCESSING RESULTS:")
         logger.info(f"   - Response generated: {bool(response_content)}")
@@ -549,14 +568,30 @@ async def chat(message: ChatMessage, request: Request):
         logger.info(f"   - Extracted fields: {list(extracted_fields.keys())}")
         logger.info(f"   - Intent: {extraction_metadata.get('intent', 'unknown')}")
         logger.info(f"   - Confidence: {extraction_metadata.get('confidence', 0.0):.2f}")
+        logger.info(f"   - Pending suggestions: {len(pending_suggestions)}")
         
         # Get updated conversation state for profile
         saved_state = await workflow.aget_state(config)
         raw_profile = saved_state.values.get('profile', {})
         
-        logger.info(f"💬 PROFILE UPDATES:")
+        logger.info(f"💬 PROFILE STATUS:")
         logger.info(f"   - Profile fields: {list(raw_profile.keys())}")
         logger.info(f"   - Profile field count: {len(raw_profile)}")
+        logger.info(f"   - NO AUTO-SYNC PERFORMED ✅")
+        
+        # REMOVED: Auto-sync code that was here
+        # if current_user and raw_profile:
+        #     logger.info(f"🔄 CHAT: Syncing profile to database")
+        #     sync_result = await sync_profile_to_database(user_id, current_user.email, raw_profile)
+        #     logger.info(f"   - Profile sync result: {sync_result}")
+        
+        # Log profile suggestions created
+        if pending_suggestions:
+            logger.info(f"💡 CHAT: Created {len(pending_suggestions)} profile suggestions")
+            for i, suggestion in enumerate(pending_suggestions[:3]):  # Show first 3
+                field = suggestion.get('field', 'unknown')
+                suggested_value = suggestion.get('suggested_value', 'unknown')
+                logger.info(f"   {i+1}. {field} → {suggested_value}")
         
         # Sanitize data for frontend
         if PROFILE_SANITIZER_AVAILABLE:
@@ -566,15 +601,7 @@ async def chat(message: ChatMessage, request: Request):
             sanitized_extracted = extracted_fields
             sanitized_profile = raw_profile
         
-        # Database synchronization for authenticated users
-        if current_user and raw_profile:
-            logger.info(f"🔄 CHAT: Syncing profile to database")
-            sync_result = await sync_profile_to_database(user_id, current_user.email, raw_profile)
-            logger.info(f"   - Profile sync result: {sync_result}")
-        elif current_user and not raw_profile:
-            logger.info(f"⚠️ CHAT: No profile data to sync for authenticated user")
-        
-        # Log interaction to database
+        # Log interaction to database (PRESERVED)
         if current_user:
             try:
                 logger.info(f"📝 CHAT: Logging interaction to database")
@@ -604,7 +631,7 @@ async def chat(message: ChatMessage, request: Request):
                 logger.error(f"⚠️ CHAT: Failed to log interaction: {e}")
                 # Don't fail the request if logging fails
         
-        # Create response
+        # Create response with pending suggestions
         response = ChatResponse(
             message=response_content,
             extracted_fields=sanitized_extracted,
@@ -612,6 +639,15 @@ async def chat(message: ChatMessage, request: Request):
             show_value=False,
             session_id=thread_id
         )
+        
+        # Add pending suggestions to response for frontend
+        if hasattr(response, 'pending_suggestions'):
+            response.pending_suggestions = pending_suggestions
+        else:
+            # If response model doesn't have pending_suggestions field, we'll need to update it
+            # For now, log that suggestions are available
+            if pending_suggestions:
+                logger.info(f"💡 CHAT: {len(pending_suggestions)} suggestions ready for frontend")
         
         # Add debug information in debug mode
         if settings.debug:
@@ -622,12 +658,14 @@ async def chat(message: ChatMessage, request: Request):
                 "authenticated": is_auth,
                 "user_id": user_id,
                 "profile_fields": list(raw_profile.keys()),
-                "processing_successful": bool(response_content)
+                "processing_successful": bool(response_content),
+                "suggestions_created": len(pending_suggestions)
             }
         
         logger.info(f"✅ CHAT: Processing complete")
         logger.info(f"   - Session ID: {thread_id}")
         logger.info(f"   - Response delivered: {len(response_content)} chars")
+        logger.info(f"   - Suggestions pending: {len(pending_suggestions)}")
         logger.info(f"{'💬' * 80}\n")
         
         return response
@@ -641,7 +679,136 @@ async def chat(message: ChatMessage, request: Request):
         raise HTTPException(status_code=500, detail=f"Chat processing failed: {str(e)}")
 
 # ============================================
-# CONVERSATION MANAGEMENT ENDPOINTS
+# NEW: PROFILE SUGGESTION APPROVAL ENDPOINT
+# ============================================
+
+@app.post("/profile/approve-suggestion")
+async def approve_profile_suggestion(request_data: ApproveSuggestionRequest, request: Request):
+    """
+    NEW ENDPOINT: Approve or dismiss a profile suggestion
+    Only saves to database when user explicitly approves
+    """
+    try:
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        
+        user_id = current_user.id
+        thread_id = request_data.session_id
+        
+        logger.info(f"\n{'👤' * 80}")
+        logger.info(f"👤 PROFILE SUGGESTION APPROVAL")
+        logger.info(f"👤 User: {current_user.email}")
+        logger.info(f"👤 Session: {thread_id}")
+        logger.info(f"👤 Suggestion ID: {request_data.suggestion_id}")
+        logger.info(f"👤 Approved: {request_data.approved}")
+        logger.info(f"{'👤' * 80}")
+        
+        # Get workflow instance to access conversation state
+        workflow = await get_enhanced_workflow()
+        config = {"configurable": {"thread_id": thread_id}}
+        
+        # Load current conversation state
+        current_state = await workflow.aget_state(config)
+        if not current_state or not current_state.values:
+            logger.error(f"👤 Conversation state not found: {thread_id}")
+            raise HTTPException(status_code=404, detail="Conversation not found")
+        
+        # Get pending suggestions
+        pending_suggestions = current_state.values.get('pending_profile_suggestions', [])
+        
+        # Find the specific suggestion
+        suggestion_to_process = None
+        remaining_suggestions = []
+        
+        for suggestion in pending_suggestions:
+            if suggestion.get('id') == request_data.suggestion_id:
+                suggestion_to_process = suggestion
+            else:
+                remaining_suggestions.append(suggestion)
+        
+        if not suggestion_to_process:
+            logger.error(f"👤 Suggestion not found: {request_data.suggestion_id}")
+            raise HTTPException(status_code=404, detail="Suggestion not found")
+        
+        logger.info(f"👤 Found suggestion: {suggestion_to_process.get('field')} = {suggestion_to_process.get('suggested_value')}")
+        
+        if request_data.approved:
+            # User approved - update profile in database
+            logger.info(f"👤 APPROVED: Updating database")
+            
+            field = suggestion_to_process.get('field')
+            suggested_value = suggestion_to_process.get('suggested_value')
+            
+            # Create profile update data
+            profile_update = {field: suggested_value}
+            
+            # Sync to database
+            sync_result = await sync_profile_to_database(user_id, current_user.email, profile_update)
+            
+            if sync_result:
+                logger.info(f"👤 ✅ Profile updated in database: {field} = {suggested_value}")
+                
+                # Update the conversation state profile as well
+                current_profile = current_state.values.get('profile', {})
+                current_profile[field] = suggested_value
+                
+                # Update the conversation state with new profile and remaining suggestions
+                updated_input = {
+                    **current_state.values,
+                    "profile": current_profile,
+                    "pending_profile_suggestions": remaining_suggestions
+                }
+                
+                # Save updated state back to workflow
+                await workflow.aupdate_state(config, updated_input)
+                
+                logger.info(f"👤 ✅ Conversation state updated")
+                
+                return {
+                    "success": True,
+                    "approved": True,
+                    "field": field,
+                    "value": suggested_value,
+                    "message": f"Profile updated: {field} = {suggested_value}",
+                    "remaining_suggestions": len(remaining_suggestions)
+                }
+            else:
+                logger.error(f"👤 ❌ Failed to update database")
+                raise HTTPException(status_code=500, detail="Failed to update profile in database")
+        
+        else:
+            # User dismissed - just remove suggestion
+            logger.info(f"👤 DISMISSED: Removing suggestion")
+            
+            # Update conversation state to remove the dismissed suggestion
+            updated_input = {
+                **current_state.values,
+                "pending_profile_suggestions": remaining_suggestions
+            }
+            
+            await workflow.aupdate_state(config, updated_input)
+            
+            logger.info(f"👤 ✅ Suggestion dismissed")
+            
+            return {
+                "success": True,
+                "approved": False,
+                "field": suggestion_to_process.get('field'),
+                "message": "Suggestion dismissed",
+                "remaining_suggestions": len(remaining_suggestions)
+            }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ APPROVE_SUGGESTION FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to process suggestion: {str(e)}")
+
+# ============================================
+# CONVERSATION MANAGEMENT ENDPOINTS (PRESERVED)
 # ============================================
 
 @app.get("/conversation/{thread_id}")
@@ -682,14 +849,17 @@ async def get_conversation(thread_id: str, request: Request):
         messages = state.values.get("messages", [])
         turn_count = context.get("turn_count", 0)
         conversation_phase = state.values.get("conversation_phase", "unknown")
+        pending_suggestions = state.values.get("pending_profile_suggestions", [])
         
         logger.info(f"   - Messages: {len(messages)}")
         logger.info(f"   - Turn count: {turn_count}")
         logger.info(f"   - Profile fields: {len(sanitized_profile)}")
+        logger.info(f"   - Pending suggestions: {len(pending_suggestions)}")
         
         return {
             "thread_id": thread_id,
             "profile": sanitized_profile,
+            "pending_suggestions": pending_suggestions,  # Include suggestions
             "messages": [
                 {
                     "role": "human" if isinstance(msg, HumanMessage) else "assistant",
@@ -746,7 +916,7 @@ async def clear_conversation(thread_id: str, request: Request):
         raise HTTPException(status_code=500, detail=f"Failed to clear conversation: {str(e)}")
 
 # ============================================
-# USER PROFILE AND DATA MANAGEMENT
+# USER PROFILE AND DATA MANAGEMENT (PRESERVED)
 # ============================================
 
 @app.get("/user/profile")
@@ -808,8 +978,135 @@ async def get_user_conversations_endpoint(request: Request, limit: int = 10):
         logger.error(f"❌ GET_USER_CONVERSATIONS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get conversations: {str(e)}")
 
+@app.delete("/user/delete-all-data")
+async def delete_all_user_data(request: Request):
+    """
+    GDPR Compliance: Delete all user data
+    Removes: profile, conversations, interactions, behavior analytics
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        user_id = current_user.id
+        email = current_user.email
+        
+        logger.info(f"🗑️ GDPR DELETE: Starting complete data deletion for {email}")
+        
+        deletion_results = {}
+        
+        # Import here to avoid circular dependencies
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=500, detail="Database not available")
+        
+        # Delete from each table
+        tables_to_delete = [
+            "user_profiles",
+            "conversation_sessions", 
+            "interaction_logs",
+            "user_behavior_summary",
+            "user_industry_patterns"
+        ]
+        
+        for table in tables_to_delete:
+            try:
+                # Delete user's data from this table
+                result = db_auth_manager.supabase.table(table).delete().eq("user_id", user_id).execute()
+                
+                deleted_count = len(result.data) if result.data else 0
+                deletion_results[table] = {
+                    "deleted": deleted_count,
+                    "success": True
+                }
+                
+                logger.info(f"   - {table}: {deleted_count} records deleted")
+                
+            except Exception as e:
+                deletion_results[table] = {
+                    "deleted": 0,
+                    "success": False,
+                    "error": str(e)
+                }
+                logger.error(f"   - {table}: deletion failed - {e}")
+        
+        # Calculate total deleted
+        total_deleted = sum(r.get("deleted", 0) for r in deletion_results.values())
+        success_count = sum(1 for r in deletion_results.values() if r.get("success"))
+        
+        logger.info(f"✅ GDPR DELETE: Completed for {email}")
+        logger.info(f"   - Tables processed: {len(tables_to_delete)}")
+        logger.info(f"   - Successful deletions: {success_count}")
+        logger.info(f"   - Total records deleted: {total_deleted}")
+        
+        return {
+            "message": "User data deletion completed",
+            "user_email": email,
+            "deletion_results": deletion_results,
+            "summary": {
+                "tables_processed": len(tables_to_delete),
+                "successful_deletions": success_count,
+                "total_records_deleted": total_deleted,
+                "gdpr_compliant": success_count == len(tables_to_delete)
+            }
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ GDPR DELETE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Data deletion failed: {str(e)}")
+
+@app.get("/user/data-summary")
+async def get_user_data_summary(request: Request):
+    """
+    Show user what data they have before deletion (GDPR transparency)
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        user_id = current_user.id
+        
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=500, detail="Database not available")
+        
+        data_summary = {}
+        
+        # Count records in each table
+        tables_to_check = [
+            "user_profiles",
+            "conversation_sessions",
+            "interaction_logs", 
+            "user_behavior_summary",
+            "user_industry_patterns"
+        ]
+        
+        for table in tables_to_check:
+            try:
+                result = db_auth_manager.supabase.table(table).select("*", count="exact").eq("user_id", user_id).execute()
+                data_summary[table] = result.count or 0
+            except Exception as e:
+                data_summary[table] = f"Error: {str(e)}"
+        
+        return {
+            "user_email": current_user.email,
+            "data_summary": data_summary,
+            "total_records": sum(v for v in data_summary.values() if isinstance(v, int)),
+            "gdpr_note": "You can delete all this data using DELETE /user/delete-all-data"
+        }
+        
+    except Exception as e:
+        logger.error(f"❌ DATA SUMMARY FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get data summary: {str(e)}")
+
 # ============================================
-# ADMINISTRATIVE AND DEBUG ENDPOINTS
+# ADMINISTRATIVE AND DEBUG ENDPOINTS (PRESERVED)
 # ============================================
 
 @app.get("/admin/migration-status")
@@ -882,7 +1179,7 @@ async def test_db_connection():
         }
 
 # ============================================
-# SCHEMA ENDPOINTS (OPTIONAL)
+# SCHEMA ENDPOINTS (OPTIONAL - PRESERVED)
 # ============================================
 
 @app.get("/api/schema/industries")
@@ -926,7 +1223,7 @@ if __name__ == "__main__":
     
     print(f"\n{'🚀' * 60}")
     print(f"🚀 STARTING CAREER ADVISOR API")
-    print(f"🚀 Enhanced Profile Management Enabled")
+    print(f"🚀 User-Approved Profile Management Enabled")
     print(f"🚀 Running on: http://localhost:8000")
     print(f"{'🚀' * 60}\n")
     

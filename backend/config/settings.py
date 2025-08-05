@@ -1,5 +1,3 @@
-# Fix your backend/config/settings.py to properly load .env file:
-
 # backend/config/settings.py
 import os
 from pathlib import Path
@@ -28,8 +26,11 @@ else:
 class Settings(BaseSettings):
     # API Keys
     google_api_key: str = os.getenv("GOOGLE_API_KEY", "")
+    
+    # Supabase Configuration
     supabase_url: str = os.getenv("SUPABASE_URL", "")
-    supabase_key: str = os.getenv("SUPABASE_ANON_KEY", "")
+    supabase_key: str = os.getenv("SUPABASE_ANON_KEY", "")  # Anon key for user operations
+    supabase_service_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")  # Service key for backend operations
     
     # App Settings
     app_name: str = "Career Advisor Platform"
@@ -48,6 +49,16 @@ class Settings(BaseSettings):
     # Database settings for checkpointing (relative to backend directory)
     database_url: Optional[str] = os.getenv("DATABASE_URL", "sqlite:///career_advisor.db")
 
+    @property
+    def backend_database_key(self) -> str:
+        """
+        Return the appropriate key for backend database operations
+        Priority: service_role_key > anon_key
+        """
+        if self.supabase_service_key:
+            return self.supabase_service_key
+        return self.supabase_key
+
     class Config:
         env_file = str(env_path)
         extra = "ignore"
@@ -61,3 +72,8 @@ if not settings.google_api_key:
     
 if not settings.supabase_url or not settings.supabase_key:
     print("WARNING: Supabase credentials not set. Will use local fallback.")
+
+if settings.supabase_service_key:
+    print("✅ Service role key configured - backend will have full database access")
+else:
+    print("⚠️  Service role key not set - using anon key for backend operations")

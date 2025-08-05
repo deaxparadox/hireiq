@@ -1,7 +1,7 @@
 # backend/graph/nodes/search.py
 """
-Enhanced multi-strategy search with comprehensive fallback and observability
-Implements intelligent search strategies with full audit trail and performance tracking
+FIXED: Enhanced multi-strategy search with RLS policy handling and comprehensive debugging
+Addresses: Database connection issues, RLS policy blocks, silent query failures
 """
 
 from graph.state import ConversationState
@@ -55,50 +55,50 @@ _client_initialized = False
 _initialization_error = None
 
 def get_supabase_client() -> Tuple[Optional[Client], Optional[str]]:
-    """Get or create Supabase client with comprehensive error handling"""
+    """Get Supabase client with service role key for backend operations"""
     global _supabase_client, _client_initialized, _initialization_error
     
     if _client_initialized:
         return _supabase_client, _initialization_error
     
     try:
-        url = os.getenv("SUPABASE_URL", "").strip()
-        key = os.getenv("SUPABASE_ANON_KEY", "").strip()
+        from config.settings import settings
+        
+        url = settings.supabase_url.strip()
+        # Use service key for backend operations
+        key = settings.backend_database_key.strip()
+        
+        logger.info(f"🔍 SUPABASE BACKEND CLIENT:")
+        logger.info(f"   - URL configured: {bool(url)}")
+        logger.info(f"   - Key configured: {bool(key)}")
+        logger.info(f"   - Using service role: {bool(settings.supabase_service_key)}")
         
         if not url or not key:
             _initialization_error = "Supabase credentials not configured"
-            logger.warning("Supabase not configured - using local fallback")
+            logger.error(f"❌ {_initialization_error}")
             _client_initialized = True
             return None, _initialization_error
         
         _supabase_client = create_client(url, key)
-        logger.info("Supabase client initialized successfully")
+        logger.info("✅ Supabase backend client initialized")
         _client_initialized = True
         return _supabase_client, None
         
     except Exception as e:
         _initialization_error = f"Failed to initialize Supabase: {str(e)}"
-        logger.error(_initialization_error)
+        logger.error(f"❌ {_initialization_error}")
         _client_initialized = True
         return None, _initialization_error
 
 @track_node_execution("search")
 async def search_companies_supabase(state: ConversationState) -> ConversationState:
     """
-    Enhanced multi-strategy search with comprehensive observability
-    
-    Features:
-    - Multiple search strategies with fallbacks
-    - Performance tracking and optimization
-    - Intelligent query building
-    - Context-aware filtering
-    - Comprehensive error handling
-    - Search result ranking and deduplication
+    FIXED: Enhanced multi-strategy search with RLS policy handling and comprehensive debugging
     """
     thread_id = state.get("thread_id", "unknown")
     
     logger.info(f"\n{'='*80}")
-    logger.info(f"SEARCH NODE - MULTI-STRATEGY SEARCH ENGINE")
+    logger.info(f"SEARCH NODE - FIXED VERSION WITH RLS HANDLING")
     logger.info(f"Thread ID: {thread_id}")
     logger.info(f"{'='*80}")
     
@@ -114,8 +114,13 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         # Build search parameters
         search_params = _build_search_parameters(search_context, thread_id)
         
-        # Execute multi-strategy search
-        search_results = await _execute_multi_strategy_search(search_params, thread_id)
+        # ENHANCED: Test database connection first
+        database_status = await _test_database_connection(thread_id)
+        
+        # Execute multi-strategy search with enhanced error handling
+        search_results = await _execute_multi_strategy_search_fixed(
+            search_params, thread_id, database_status
+        )
         
         # Post-process and rank results
         processed_results = _post_process_search_results(
@@ -158,25 +163,103 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         
         return state
 
+async def _test_database_connection(thread_id: str) -> Dict[str, Any]:
+    """
+    NEW: Test database connection and RLS policies before attempting search
+    """
+    logger.info(f"🔍 [{thread_id}] TESTING DATABASE CONNECTION AND RLS POLICIES")
+    
+    database_status = {
+        "available": False,
+        "client_initialized": False,
+        "companies_table_accessible": False,
+        "rls_policies_working": False,
+        "errors": []
+    }
+    
+    # Test 1: Client initialization
+    supabase_client, client_error = get_supabase_client()
+    
+    if not supabase_client:
+        database_status["errors"].append(f"Client initialization failed: {client_error}")
+        logger.error(f"❌ [{thread_id}] Database client not available: {client_error}")
+        return database_status
+    
+    database_status["client_initialized"] = True
+    logger.info(f"✅ [{thread_id}] Supabase client initialized")
+    
+    # Test 2: Basic companies table access
+    try:
+        logger.info(f"🔍 [{thread_id}] Testing basic SELECT on companies table...")
+        
+        # Try a simple query first
+        test_query = supabase_client.table("companies").select("name").limit(1)
+        result = test_query.execute()
+        
+        if result.data:
+            database_status["companies_table_accessible"] = True
+            database_status["rls_policies_working"] = True
+            logger.info(f"✅ [{thread_id}] Companies table accessible, {len(result.data)} test records found")
+        else:
+            database_status["errors"].append("Companies table returned no data")
+            logger.warning(f"⚠️ [{thread_id}] Companies table accessible but no data returned")
+            database_status["companies_table_accessible"] = True  # Table exists, just empty
+            
+    except Exception as e:
+        error_message = str(e)
+        database_status["errors"].append(f"Companies table access failed: {error_message}")
+        
+        # Check if it's an RLS policy issue
+        if "row-level security policy" in error_message.lower() or "42501" in error_message:
+            logger.error(f"❌ [{thread_id}] RLS POLICY BLOCKING COMPANIES TABLE ACCESS: {error_message}")
+            database_status["rls_issue"] = True
+        else:
+            logger.error(f"❌ [{thread_id}] Companies table access failed: {error_message}")
+    
+    # Test 3: Try to count companies (additional test)
+    if database_status["companies_table_accessible"]:
+        try:
+            count_result = supabase_client.table("companies").select("*", count="exact").execute()
+            total_companies = count_result.count
+            logger.info(f"✅ [{thread_id}] Companies table count: {total_companies}")
+            database_status["total_companies"] = total_companies
+            database_status["available"] = True
+            
+        except Exception as e:
+            logger.warning(f"⚠️ [{thread_id}] Could not count companies: {e}")
+            # Still mark as available if basic access worked
+            database_status["available"] = database_status["companies_table_accessible"]
+    
+    # Summary
+    if database_status["available"]:
+        logger.info(f"✅ [{thread_id}] DATABASE STATUS: READY FOR SEARCH")
+    else:
+        logger.error(f"❌ [{thread_id}] DATABASE STATUS: NOT AVAILABLE")
+        logger.error(f"   Errors: {database_status['errors']}")
+    
+    return database_status
+
 def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
     """Gather comprehensive search context"""
     
     normalized = state.get("normalized_fields", {})
     extracted = state.get("extracted_fields", {})
-    context = state.get("conversation_context", {})  # This contains current_search
+    context = state.get("conversation_context", {})
     metadata = state.get("extraction_metadata", {})
     
     thread_id = state.get("thread_id", "unknown")
     
-    # CRITICAL FIX: Get current_search from conversation_context
+    # Get current_search from conversation_context
     current_search = context.get("current_search")
+    current_exploration = context.get("current_exploration")  # Also check this field
     shown_companies = context.get("shown_companies", [])
     shown_company_names = context.get("shown_company_names", set())
     
     # Debug what we have
-    print(f"🔍 GATHER DEBUG [{thread_id}]: conversation_context keys: {list(context.keys())}")
-    print(f"🔍 GATHER DEBUG [{thread_id}]: current_search from context: {current_search}")
-    print(f"🔍 GATHER DEBUG [{thread_id}]: shown_companies count: {len(shown_companies)}")
+    logger.info(f"🔍 GATHER DEBUG [{thread_id}]: conversation_context keys: {list(context.keys())}")
+    logger.info(f"🔍 GATHER DEBUG [{thread_id}]: current_search: {current_search}")
+    logger.info(f"🔍 GATHER DEBUG [{thread_id}]: current_exploration: {current_exploration}")
+    logger.info(f"🔍 GATHER DEBUG [{thread_id}]: shown_companies count: {len(shown_companies)}")
     
     return {
         # Intent and confidence
@@ -190,8 +273,8 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
         "specific_company": normalized.get("specific_company") or extracted.get("specific_company"),
         "skills": normalized.get("skills") or extracted.get("skills"),
         
-        # CRITICAL FIX: Pass current_search correctly
-        "current_search": current_search,  # This was missing!
+        # Search context - try both possible fields
+        "current_search": current_search or current_exploration,
         "shown_companies": shown_companies,
         "shown_company_names": shown_company_names,
         "conversation_phase": context.get("conversation_phase"),
@@ -217,11 +300,11 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
     
     intent = context["intent"]
     
-    # CRITICAL DEBUG: Check what we actually have
+    # Debug search context
     current_search_exists = bool(context.get("current_search"))
-    print(f"🔍 SEARCH DEBUG [{thread_id}]: Intent={intent}, current_search_exists={current_search_exists}")
+    logger.info(f"🔍 SEARCH DEBUG [{thread_id}]: Intent={intent}, current_search_exists={current_search_exists}")
     if current_search_exists:
-        print(f"🔍 SEARCH DEBUG [{thread_id}]: current_search content={context.get('current_search')}")
+        logger.info(f"🔍 SEARCH DEBUG [{thread_id}]: current_search content={context.get('current_search')}")
     
     # Base parameters
     params = {
@@ -256,17 +339,17 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
         params["filters"] = filters
         
     elif intent == "get_more_results":
-        # CRITICAL FIX: Use the correct field name that we know exists
+        # Use current search criteria
         current_search = context.get("current_search")
         
         if current_search:
-            print(f"🔍 SEARCH DEBUG [{thread_id}]: Found current_search for continuation: {current_search}")
+            logger.info(f"🔍 SEARCH DEBUG [{thread_id}]: Found current_search for continuation: {current_search}")
             
             # Use the current search criteria
             params["filters"] = current_search.copy()
             
             # Remove metadata fields that shouldn't be filters
-            metadata_fields = ["created_at", "search_type", "last_updated"]
+            metadata_fields = ["created_at", "search_type", "last_updated", "timestamp", "intent", "confidence"]
             for meta_key in metadata_fields:
                 params["filters"].pop(meta_key, None)
             
@@ -284,9 +367,7 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
             logger.info(f"[{thread_id}] Continuing search with criteria: {params['filters']}")
             logger.info(f"[{thread_id}] Excluding {len(params['exclusions'])} previously shown companies")
         else:
-            # This should not happen based on our debug logs, but keep as fallback
-            logger.error(f"[{thread_id}] UNEXPECTED: No current search found despite debug showing it exists!")
-            print(f"🔍 SEARCH ERROR [{thread_id}]: current_search missing - context keys: {list(context.keys())}")
+            logger.error(f"[{thread_id}] No current search found for continuation - using fallback")
             params["filters"] = {"industry": "Technology"}
     
     elif intent == "refine_search":
@@ -294,12 +375,12 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
         current_search = context.get("current_search")
         
         if current_search:
-            print(f"🔍 SEARCH DEBUG [{thread_id}]: Found current_search for refinement: {current_search}")
+            logger.info(f"🔍 SEARCH DEBUG [{thread_id}]: Found current_search for refinement: {current_search}")
             
             params["filters"] = current_search.copy()
             
             # Remove metadata fields
-            metadata_fields = ["created_at", "search_type", "last_updated"]
+            metadata_fields = ["created_at", "search_type", "last_updated", "timestamp", "intent", "confidence"]
             for meta_key in metadata_fields:
                 params["filters"].pop(meta_key, None)
             
@@ -339,64 +420,89 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
     
     return params
 
-async def _execute_multi_strategy_search(params: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
-    """Execute search using multiple strategies with fallbacks"""
+async def _execute_multi_strategy_search_fixed(
+    params: Dict[str, Any], 
+    thread_id: str, 
+    database_status: Dict[str, Any]
+) -> Dict[str, Any]:
+    """
+    FIXED: Execute search with enhanced database error handling and RLS policy awareness
+    """
     
-    search_start = time.time()  # ✅ ADD TIMING
-    logger.info(f"[{thread_id}] Executing multi-strategy search")
+    search_start = time.time()
+    logger.info(f"[{thread_id}] Executing FIXED multi-strategy search")
     
     search_results = {
         "companies": [],
         "strategy_results": {},
         "performance_metrics": {},
         "errors": [],
-        "source": "unknown"
+        "source": "unknown",
+        "database_status": database_status
     }
     
-    # Try Supabase first
-    supabase_client, supabase_error = get_supabase_client()
+    # Check database availability first
+    if database_status["available"] and database_status["companies_table_accessible"]:
+        logger.info(f"[{thread_id}] Database available - attempting database search")
+        
+        supabase_client, supabase_error = get_supabase_client()
+        
+        if supabase_client:
+            try:
+                supabase_results = await _search_supabase_multi_strategy_fixed(
+                    supabase_client, params, thread_id
+                )
+                search_results.update(supabase_results)
+                search_results["source"] = "supabase"
+                
+                if search_results["companies"]:
+                    logger.info(f"✅ [{thread_id}] Supabase search successful: {len(search_results['companies'])} results")
+                    search_time = time.time() - search_start
+                    logger.info(f"🔍 SEARCH TIMING: Database search took {search_time:.2f}s")
+                    return search_results
+                else:
+                    logger.warning(f"⚠️ [{thread_id}] Supabase search returned no results - falling back to LLM")
+                
+            except Exception as e:
+                error_msg = f"Supabase search failed: {str(e)}"
+                logger.error(f"❌ [{thread_id}] {error_msg}")
+                search_results["errors"].append(error_msg)
+                
+                # Check if it's an RLS issue
+                if "row-level security policy" in str(e).lower():
+                    logger.error(f"❌ [{thread_id}] RLS POLICY BLOCKING DATABASE SEARCH!")
+                    search_results["rls_issue"] = True
+    else:
+        logger.warning(f"⚠️ [{thread_id}] Database not available - skipping database search")
+        logger.warning(f"   Database status: {database_status}")
     
-    if supabase_client:
-        logger.info(f"[{thread_id}] Using Supabase for search")
-        try:
-            supabase_results = await _search_supabase_multi_strategy(
-                supabase_client, params, thread_id
-            )
-            search_results.update(supabase_results)
-            search_results["source"] = "supabase"
-            
-            if search_results["companies"]:
-                logger.info(f"[{thread_id}] Supabase search successful: {len(search_results['companies'])} results")
-                search_time = time.time() - search_start  # ✅ ADD TIMING
-                print(f"🔍 SEARCH TIMING: Total search took {search_time:.2f}s")  # ✅ ADD TIMING
-                return search_results
-            
-        except Exception as e:
-            error_msg = f"Supabase search failed: {str(e)}"
-            logger.error(f"[{thread_id}] {error_msg}")
-            search_results["errors"].append(error_msg)
-    
-    # Fallback to local search
-    logger.info(f"[{thread_id}] Falling back to local search")
+    # Fallback to local search with LLM generation
+    logger.info(f"[{thread_id}] Using LLM fallback for search")
     try:
         local_results = await _search_local_multi_strategy(params, thread_id)
         search_results.update(local_results)
-        search_results["source"] = "local_fallback"
+        search_results["source"] = "llm_fallback"
         
-        logger.info(f"[{thread_id}] Local search completed: {len(search_results['companies'])} results")
+        logger.info(f"✅ [{thread_id}] LLM fallback search completed: {len(search_results['companies'])} results")
         
     except Exception as e:
-        error_msg = f"Local search failed: {str(e)}"
-        logger.error(f"[{thread_id}] {error_msg}")
+        error_msg = f"LLM fallback search failed: {str(e)}"
+        logger.error(f"❌ [{thread_id}] {error_msg}")
         search_results["errors"].append(error_msg)
     
-    search_time = time.time() - search_start  # ✅ ADD TIMING
-    print(f"🔍 SEARCH TIMING: Total search took {search_time:.2f}s")  # ✅ ADD TIMING
+    search_time = time.time() - search_start
+    logger.info(f"🔍 SEARCH TIMING: Total search took {search_time:.2f}s")
     
     return search_results
 
-async def _search_supabase_multi_strategy(client: Client, params: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
-    """Execute Supabase search with multiple strategies"""
+async def _search_supabase_multi_strategy_fixed(
+    client: Client, 
+    params: Dict[str, Any], 
+    thread_id: str
+) -> Dict[str, Any]:
+    """
+    FIXED: Execute Supabase search with proper RLS handling and exclusion syntax
+    """
     
     strategies = params["search_strategies"]
     filters = params["filters"]
@@ -404,20 +510,24 @@ async def _search_supabase_multi_strategy(client: Client, params: Dict[str, Any]
     strategy_results = {}
     all_companies = []
     
+    logger.info(f"[{thread_id}] Executing Supabase strategies: {strategies}")
+    logger.info(f"[{thread_id}] Filters: {filters}")
+    logger.info(f"[{thread_id}] Exclusions: {params.get('exclusions', [])}")
+    
     for strategy in strategies:
         strategy_start = time.time()
         
         try:
-            logger.debug(f"[{thread_id}] Executing strategy: {strategy}")
+            logger.info(f"🔍 [{thread_id}] Executing strategy: {strategy}")
             
             if strategy == "exact_match":
-                companies = await _supabase_exact_match(client, filters, params)
+                companies = await _supabase_exact_match_fixed(client, filters, params, thread_id)
             elif strategy == "fuzzy_match":
-                companies = await _supabase_fuzzy_match(client, filters, params)
+                companies = await _supabase_fuzzy_match_fixed(client, filters, params, thread_id)
             elif strategy == "semantic_search":
-                companies = await _supabase_semantic_search(client, filters, params)
+                companies = await _supabase_semantic_search_fixed(client, filters, params, thread_id)
             elif strategy == "broad_search":
-                companies = await _supabase_broad_search(client, filters, params)
+                companies = await _supabase_broad_search_fixed(client, filters, params, thread_id)
             else:
                 companies = []
             
@@ -436,7 +546,7 @@ async def _search_supabase_multi_strategy(client: Client, params: Dict[str, Any]
             
             all_companies.extend(companies)
             
-            logger.debug(f"[{thread_id}] Strategy {strategy}: {len(companies)} results in {strategy_time:.3f}s")
+            logger.info(f"✅ [{thread_id}] Strategy {strategy}: {len(companies)} results in {strategy_time:.3f}s")
             
         except Exception as e:
             strategy_time = time.time() - strategy_start
@@ -447,7 +557,11 @@ async def _search_supabase_multi_strategy(client: Client, params: Dict[str, Any]
                 "error": str(e)
             }
             
-            logger.warning(f"[{thread_id}] Strategy {strategy} failed: {e}")
+            # Enhanced error logging
+            if "row-level security policy" in str(e).lower():
+                logger.error(f"❌ [{thread_id}] RLS POLICY ERROR in {strategy}: {e}")
+            else:
+                logger.error(f"❌ [{thread_id}] Strategy {strategy} failed: {e}")
     
     return {
         "companies": all_companies,
@@ -455,169 +569,219 @@ async def _search_supabase_multi_strategy(client: Client, params: Dict[str, Any]
         "performance_metrics": _calculate_performance_metrics(strategy_results)
     }
 
-async def _supabase_exact_match(client: Client, filters: Dict, params: Dict) -> List[Dict]:
-    """Exact match search in Supabase"""
+async def _supabase_exact_match_fixed(
+    client: Client, 
+    filters: Dict, 
+    params: Dict, 
+    thread_id: str
+) -> List[Dict]:
+    """
+    FIXED: Exact match search with proper exclusion handling and RLS error handling
+    """
     
-    query = client.table("companies").select("*")
-    
-    # Apply exclusions FIRST - FIX: Corrected syntax for exclusion logic
-    exclusions = params.get("exclusions", [])
-    if exclusions:
-        logger.info(f"Applying Supabase exclusions: {exclusions}")
-        # Use simple approach - apply multiple NOT LIKE filters
-        for name in exclusions:
-            if name and name.strip():
-                # Clean the name and apply exclusion
-                clean_name = name.strip().replace("'", "''")  # Escape single quotes
-                query = query.filter("name", "not.ilike", f"%{clean_name}%")
-    
-    # Apply exact filters
-    if filters.get("company_name"):
-        query = query.ilike("name", f"%{filters['company_name']}%")
-    
-    if filters.get("location"):
-        query = query.ilike("location", f"%{filters['location']}%")
-    
-    if filters.get("company_type"):
-        query = query.eq("company_type", filters["company_type"])
-    
-    if filters.get("industry"):
-        # Exact industry match
-        query = query.or_(f"industry.ilike.%{filters['industry']}%,product_or_technology_area.ilike.%{filters['industry']}%")
-    
-    # Apply limit and offset
-    limit = params.get("limit", 10)
-    offset = params.get("offset", 0)
-    query = query.limit(limit).offset(offset)
+    logger.info(f"🔍 [{thread_id}] Starting exact match search")
+    logger.info(f"   Filters: {filters}")
     
     try:
+        query = client.table("companies").select("*")
+        
+        # Apply main filters first
+        filters_applied = 0
+        
+        if filters.get("company_name"):
+            query = query.ilike("name", f"%{filters['company_name']}%")
+            filters_applied += 1
+            logger.info(f"   Applied company_name filter: {filters['company_name']}")
+        
+        if filters.get("location"):
+            query = query.ilike("location", f"%{filters['location']}%")
+            filters_applied += 1
+            logger.info(f"   Applied location filter: {filters['location']}")
+        
+        if filters.get("company_type"):
+            query = query.eq("company_type", filters["company_type"])
+            filters_applied += 1
+            logger.info(f"   Applied company_type filter: {filters['company_type']}")
+        
+        if filters.get("industry"):
+            # Try industry match
+            query = query.or_(f"industry.ilike.%{filters['industry']}%,product_or_technology_area.ilike.%{filters['industry']}%")
+            filters_applied += 1
+            logger.info(f"   Applied industry filter: {filters['industry']}")
+        
+        # Apply limit and offset
+        limit = params.get("limit", 10)
+        offset = params.get("offset", 0)
+        query = query.limit(limit).offset(offset)
+        
+        logger.info(f"   Query ready with {filters_applied} filters, limit={limit}, offset={offset}")
+        
+        # Execute the main query
+        logger.info(f"🔍 [{thread_id}] Executing main query...")
         result = query.execute()
         companies = result.data or []
-        logger.info(f"Supabase exact match returned {len(companies)} companies")
+        
+        logger.info(f"✅ [{thread_id}] Main query returned {len(companies)} companies")
+        
+        # Apply exclusions manually (safer than SQL exclusions)
+        exclusions = params.get("exclusions", [])
+        if exclusions and companies:
+            original_count = len(companies)
+            companies = _apply_exclusions_safely(companies, exclusions, thread_id)
+            logger.info(f"   Exclusions applied: {original_count} → {len(companies)} companies")
+        
         return companies
+        
     except Exception as e:
-        logger.error(f"Supabase exact match query failed: {e}")
-        # Fallback: try without complex exclusions
-        simple_query = client.table("companies").select("*").limit(limit)
+        logger.error(f"❌ [{thread_id}] Exact match query failed: {e}")
+        
+        # If main query fails, try a simple fallback
         try:
+            logger.info(f"🔄 [{thread_id}] Trying simple fallback query...")
+            simple_query = client.table("companies").select("*").limit(params.get("limit", 10))
             fallback_result = simple_query.execute()
             companies = fallback_result.data or []
-            # Apply exclusions manually as a safety net
+            
+            # Apply exclusions manually
+            exclusions = params.get("exclusions", [])
             if exclusions:
-                companies = _apply_exclusions_safely(companies, exclusions, "supabase_fallback")
+                companies = _apply_exclusions_safely(companies, exclusions, thread_id)
+            
+            logger.info(f"✅ [{thread_id}] Fallback query returned {len(companies)} companies")
             return companies
-        except:
+            
+        except Exception as fallback_error:
+            logger.error(f"❌ [{thread_id}] Even fallback query failed: {fallback_error}")
             return []
 
-async def _supabase_fuzzy_match(client: Client, filters: Dict, params: Dict) -> List[Dict]:
-    """Fuzzy match search with variations"""
+async def _supabase_fuzzy_match_fixed(
+    client: Client, 
+    filters: Dict, 
+    params: Dict, 
+    thread_id: str
+) -> List[Dict]:
+    """FIXED: Fuzzy match with better error handling"""
     
     companies = []
-    exclusions = params.get("exclusions", [])
     
     if filters.get("industry"):
-        # Generate industry variations using Gemini
-        variations = await _get_industry_variations(filters["industry"])
-        
-        for variation in variations[:3]:  # Limit variations to avoid too many queries
-            query = client.table("companies").select("*")
+        try:
+            # Generate industry variations
+            variations = await _get_industry_variations(filters["industry"])
+            logger.info(f"🔍 [{thread_id}] Fuzzy match with {len(variations)} industry variations")
             
-            # Apply exclusions FIRST - FIX: Corrected syntax
-            if exclusions:
-                for name in exclusions:
-                    if name and name.strip():
-                        clean_name = name.strip().replace("'", "''")
-                        query = query.filter("name", "not.ilike", f"%{clean_name}%")
-            
-            query = query.or_(f"industry.ilike.%{variation}%,product_or_technology_area.ilike.%{variation}%")
-            
-            # Apply other filters
-            if filters.get("location"):
-                query = query.ilike("location", f"%{filters['location']}%")
-            
-            if filters.get("company_type"):
-                query = query.eq("company_type", filters["company_type"])
-            
-            limit = params.get("limit", 10)
-            query = query.limit(limit)
-            
-            result = query.execute()
-            companies.extend(result.data or [])
+            for variation in variations[:3]:  # Limit variations
+                try:
+                    query = client.table("companies").select("*")
+                    query = query.or_(f"industry.ilike.%{variation}%,product_or_technology_area.ilike.%{variation}%")
+                    
+                    # Apply other filters
+                    if filters.get("location"):
+                        query = query.ilike("location", f"%{filters['location']}%")
+                    
+                    if filters.get("company_type"):
+                        query = query.eq("company_type", filters["company_type"])
+                    
+                    limit = params.get("limit", 10)
+                    query = query.limit(limit)
+                    
+                    result = query.execute()
+                    variation_companies = result.data or []
+                    companies.extend(variation_companies)
+                    
+                    logger.info(f"   Variation '{variation}': {len(variation_companies)} companies")
+                    
+                except Exception as e:
+                    logger.warning(f"⚠️ [{thread_id}] Fuzzy variation '{variation}' failed: {e}")
+                    continue
+                    
+        except Exception as e:
+            logger.error(f"❌ [{thread_id}] Fuzzy match failed: {e}")
     
     return companies
 
-async def _supabase_semantic_search(client: Client, filters: Dict, params: Dict) -> List[Dict]:
-    """Semantic search using enhanced keywords"""
+async def _supabase_semantic_search_fixed(
+    client: Client, 
+    filters: Dict, 
+    params: Dict, 
+    thread_id: str
+) -> List[Dict]:
+    """FIXED: Semantic search with better error handling"""
     
     if not filters.get("industry"):
         return []
     
-    # Generate semantic keywords
-    semantic_keywords = await _generate_semantic_keywords(filters["industry"])
-    exclusions = params.get("exclusions", [])
-    
-    query = client.table("companies").select("*")
-    
-    # Apply exclusions FIRST - FIX: Corrected syntax
-    if exclusions:
-        for name in exclusions:
-            if name and name.strip():
-                clean_name = name.strip().replace("'", "''")
-                query = query.filter("name", "not.ilike", f"%{clean_name}%")
-    
-    # Build OR condition with semantic keywords
-    or_conditions = []
-    for keyword in semantic_keywords[:5]:  # Limit keywords
-        or_conditions.append(f"industry.ilike.%{keyword}%")
-        or_conditions.append(f"product_or_technology_area.ilike.%{keyword}%")
-        or_conditions.append(f"description.ilike.%{keyword}%")
-    
-    if or_conditions:
-        query = query.or_(",".join(or_conditions))
-    
-    # Apply other filters
-    if filters.get("location"):
-        query = query.ilike("location", f"%{filters['location']}%")
-    
-    if filters.get("company_type"):
-        query = query.eq("company_type", filters["company_type"])
-    
-    limit = params.get("limit", 10)
-    query = query.limit(limit)
-    
-    result = query.execute()
-    
-    return result.data or []
+    try:
+        # Generate semantic keywords
+        semantic_keywords = await _generate_semantic_keywords(filters["industry"])
+        logger.info(f"🔍 [{thread_id}] Semantic search with {len(semantic_keywords)} keywords")
+        
+        query = client.table("companies").select("*")
+        
+        # Build OR condition with semantic keywords
+        or_conditions = []
+        for keyword in semantic_keywords[:5]:  # Limit keywords
+            or_conditions.append(f"industry.ilike.%{keyword}%")
+            or_conditions.append(f"product_or_technology_area.ilike.%{keyword}%")
+            or_conditions.append(f"description.ilike.%{keyword}%")
+        
+        if or_conditions:
+            query = query.or_(",".join(or_conditions))
+        
+        # Apply other filters
+        if filters.get("location"):
+            query = query.ilike("location", f"%{filters['location']}%")
+        
+        if filters.get("company_type"):
+            query = query.eq("company_type", filters["company_type"])
+        
+        limit = params.get("limit", 10)
+        query = query.limit(limit)
+        
+        result = query.execute()
+        companies = result.data or []
+        
+        logger.info(f"✅ [{thread_id}] Semantic search returned {len(companies)} companies")
+        return companies
+        
+    except Exception as e:
+        logger.error(f"❌ [{thread_id}] Semantic search failed: {e}")
+        return []
 
-async def _supabase_broad_search(client: Client, filters: Dict, params: Dict) -> List[Dict]:
-    """Broad search when specific criteria don't yield results"""
+async def _supabase_broad_search_fixed(
+    client: Client, 
+    filters: Dict, 
+    params: Dict, 
+    thread_id: str
+) -> List[Dict]:
+    """FIXED: Broad search with better error handling"""
     
-    query = client.table("companies").select("*")
-    exclusions = params.get("exclusions", [])
-    
-    # Apply exclusions FIRST - FIX: Corrected syntax
-    if exclusions:
-        for name in exclusions:
-            if name and name.strip():
-                clean_name = name.strip().replace("'", "''")
-                query = query.filter("name", "not.ilike", f"%{clean_name}%")
-    
-    # Very broad criteria
-    if filters.get("location"):
-        query = query.ilike("location", f"%{filters['location']}%")
-    elif filters.get("company_type"):
-        query = query.eq("company_type", filters["company_type"])
-    else:
-        # Default to technology companies
-        query = query.or_("industry.ilike.%Technology%,industry.ilike.%Software%")
-    
-    limit = params.get("limit", 15)  # Slightly more for broad search
-    query = query.limit(limit)
-    
-    result = query.execute()
-    
-    return result.data or []
+    try:
+        query = client.table("companies").select("*")
+        
+        # Very broad criteria
+        if filters.get("location"):
+            query = query.ilike("location", f"%{filters['location']}%")
+        elif filters.get("company_type"):
+            query = query.eq("company_type", filters["company_type"])
+        else:
+            # Default to technology companies
+            query = query.or_("industry.ilike.%Technology%,industry.ilike.%Software%")
+        
+        limit = params.get("limit", 15)  # Slightly more for broad search
+        query = query.limit(limit)
+        
+        result = query.execute()
+        companies = result.data or []
+        
+        logger.info(f"✅ [{thread_id}] Broad search returned {len(companies)} companies")
+        return companies
+        
+    except Exception as e:
+        logger.error(f"❌ [{thread_id}] Broad search failed: {e}")
+        return []
 
+# PRESERVED: All other functions remain the same
 async def _search_local_multi_strategy(params: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
     """Enhanced fallback search with LLM-powered company generation"""
     
@@ -761,8 +925,11 @@ Return ONLY a JSON array of 8-10 keywords: ["keyword1", "keyword2", ...]"""
             keywords = json.loads(json_match.group())
             return keywords[:10]
             
-    except Exception as e:
+    except Exception as e:  # FIX: Make sure this line has proper colon
         logger.warning(f"Failed to generate semantic keywords: {e}")
+    
+    # Simple fallback
+    return [industry, f"{industry} technology", f"{industry} solutions"]
     
     # Simple fallback
     return [industry, f"{industry} technology", f"{industry} solutions"]
@@ -1059,7 +1226,8 @@ def _update_state_with_search_results(state: ConversationState, results: Dict, p
         "success": results.get("success", False),
         "performance_metrics": results.get("performance_metrics", {}),
         "processing_info": results.get("processing_info", {}),
-        "strategy_results": results.get("strategy_results", {})
+        "strategy_results": results.get("strategy_results", {}),
+        "database_status": results.get("database_status", {})  # Include database status
     }
     
     # Add error information if present
@@ -1084,12 +1252,20 @@ def _log_search_completion(results: Dict, search_time: float, thread_id: str):
     """Log search completion with performance metrics"""
     
     logger.info(f"\n{'='*60}")
-    logger.info(f"SEARCH COMPLETION SUMMARY")
+    logger.info(f"SEARCH COMPLETION SUMMARY - FIXED VERSION")
     logger.info(f"Thread ID: {thread_id}")
     logger.info(f"Success: {results.get('success', False)}")
     logger.info(f"Companies Found: {len(results.get('companies', []))}")
     logger.info(f"Total Search Time: {search_time:.3f}s")
     logger.info(f"Source: {results.get('source', 'unknown')}")
+    
+    # Database status summary
+    db_status = results.get("database_status", {})
+    if db_status:
+        logger.info(f"Database Available: {db_status.get('available', False)}")
+        logger.info(f"RLS Policies Working: {db_status.get('rls_policies_working', False)}")
+        if db_status.get("errors"):
+            logger.warning(f"Database Errors: {db_status['errors']}")
     
     performance = results.get("performance_metrics", {})
     if performance:

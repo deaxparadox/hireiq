@@ -26,6 +26,9 @@ class ConversationState(TypedDict):
     profile: Dict[str, Any]
     profile_completion: Dict[str, int]
     
+    # NEW: Pending profile suggestions (not auto-saved)
+    pending_profile_suggestions: List[Dict[str, Any]]
+    
     # Extraction results
     extracted_fields: Dict[str, Any]
     normalized_fields: Dict[str, Any]
