@@ -659,6 +659,47 @@ async def log_user_interaction(thread_id: str, user_id: Optional[str], interacti
     }
     return await db_auth_manager.create_interaction_log(full_data)
 
+
+# Add this function to db_auth.py (around line 450, after the convenience functions)
+
+def calculate_profile_completion(profile_data: Dict[str, Any]) -> float:
+    """
+    Calculate profile completion percentage based on 27 fields
+    This ensures consistency with frontend calculation
+    """
+    # All 27 fields that count toward completion
+    ALL_PROFILE_FIELDS = [
+        # Essential (12)
+        'current_role', 'current_company', 'target_industry', 'target_company',
+        'work_preferences', 'target_company_type', 'target_role', 'career_goal',
+        'years_experience', 'skills', 'education', 'location',
+        
+        # Soft Skills (4)
+        'communication_style', 'teamwork_leadership', 'adaptability_creativity',
+        'personality_type',
+        
+        # Extended (11)
+        'name', 'project_experience', 'certifications', 'languages',
+        'interests_hobbies', 'achievements', 'portfolio_links', 'published_works',
+        'references', 'motivation_drivers', 'problem_solving_approach'
+    ]
+    
+    filled_count = 0
+    for field in ALL_PROFILE_FIELDS:
+        value = profile_data.get(field)
+        if value is not None and value != '':
+            if isinstance(value, list):
+                if len(value) > 0:
+                    filled_count += 1
+            else:
+                filled_count += 1
+    
+    percentage = round((filled_count / len(ALL_PROFILE_FIELDS)) * 100, 1)
+    
+    print(f"📊 Profile completion: {filled_count}/{len(ALL_PROFILE_FIELDS)} = {percentage}%")
+    
+    return percentage
+
 # ============================================
 # CROSS-SESSION PERSONALIZATION FUNCTIONS (PRESERVED)
 # ============================================

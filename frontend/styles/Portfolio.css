@@ -1,0 +1,292 @@
+/* frontend/styles/Portfolio.css */
+
+/* ========== PORTFOLIO CONTAINER ========== */
+.portfolio-container {
+  padding: 0;
+  max-width: 100%;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.portfolio-header {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #E5E7EB;
+  margin-bottom: 1.5rem;
+}
+
+.portfolio-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.portfolio-header-left {
+  flex: 1;
+}
+
+.portfolio-header-right {
+  text-align: right;
+}
+
+.portfolio-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.portfolio-subtitle {
+  font-size: 0.875rem;
+  color: #6B7280;
+  margin-top: 0.25rem;
+}
+
+.portfolio-completion {
+  font-size: 0.875rem;
+  color: #6B7280;
+  margin: 0;
+}
+
+.portfolio-fields {
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  margin-top: 0.25rem;
+}
+
+/* ========== PORTFOLIO SECTIONS ========== */
+.portfolio-section {
+  background: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #E5E7EB;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  transition: all 0.2s ease;
+}
+
+.portfolio-section:hover {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+/* ========== LOADING STATES ========== */
+.portfolio-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  min-height: 400px;
+}
+
+.portfolio-loading-content {
+  text-align: center;
+}
+
+.portfolio-loading-spinner {
+  width: 3rem;
+  height: 3rem;
+  border: 3px solid #E5E7EB;
+  border-top-color: #6366F1;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+.portfolio-loading-text {
+  font-size: 1rem;
+  color: #6B7280;
+  margin: 0.5rem 0;
+}
+
+.portfolio-loading-subtext {
+  font-size: 0.875rem;
+  color: #9CA3AF;
+}
+
+/* ========== ERROR STATES ========== */
+.portfolio-error {
+  background-color: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.portfolio-error-text {
+  color: #991B1B;
+  margin-bottom: 1rem;
+}
+
+.portfolio-error-retry {
+  padding: 0.5rem 1rem;
+  background-color: #EF4444;
+  color: white;
+  border: none;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.portfolio-error-retry:hover {
+  background-color: #DC2626;
+}
+
+/* ========== EMPTY STATES ========== */
+.portfolio-empty {
+  text-align: center;
+  padding: 3rem;
+  background-color: #F9FAFB;
+  border-radius: 0.75rem;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.portfolio-empty-icon {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 1rem;
+  color: #D1D5DB;
+}
+
+.portfolio-empty-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #6B7280;
+  margin: 0 0 0.5rem;
+}
+
+.portfolio-empty-text {
+  font-size: 1rem;
+  color: #6B7280;
+  margin: 0.5rem 0;
+}
+
+.portfolio-empty-text strong {
+  color: #111827;
+  font-weight: 600;
+}
+
+.portfolio-empty-hint {
+  font-size: 0.875rem;
+  color: #9CA3AF;
+  margin-top: 0.5rem;
+}
+
+/* ========== DEBUG SECTION ========== */
+.portfolio-debug {
+  margin-top: 2rem;
+  padding: 1rem;
+  background-color: #F3F4F6;
+  border-radius: 0.5rem;
+}
+
+.portfolio-debug-summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #6B7280;
+  font-weight: 500;
+}
+
+.portfolio-debug-content {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: white;
+  border: 1px solid #E5E7EB;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  overflow-x: auto;
+}
+
+/* ========== TEMPLATE SPECIFIC ========== */
+.engineer-portfolio,
+.designer-portfolio,
+.manager-portfolio,
+.dynamic-portfolio {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Badge styles */
+.skill-badge,
+.cert-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0.25rem;
+}
+
+.skill-badge {
+  background-color: #DBEAFE;
+  color: #1E40AF;
+}
+
+.cert-badge {
+  background-color: #D1FAE5;
+  color: #065F46;
+}
+
+/* Field display */
+.field-item {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #F3F4F6;
+}
+
+.field-item:last-child {
+  border-bottom: none;
+}
+
+.field-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6B7280;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.field-value {
+  font-size: 1rem;
+  color: #111827;
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========== RESPONSIVE DESIGN ========== */
+@media (max-width: 768px) {
+  .portfolio-header-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .portfolio-header-right {
+    text-align: left;
+    margin-top: 1rem;
+  }
+  
+  .portfolio-section {
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  .portfolio-empty {
+    padding: 2rem 1rem;
+  }
+}

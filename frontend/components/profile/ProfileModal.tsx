@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+// frontend/components/profile/ProfileModal.tsx
+
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   XMarkIcon, 
   UserCircleIcon, 
@@ -11,6 +13,7 @@ import {
   ArrowPathIcon
 } from '@heroicons/react/24/outline';
 import '../../styles/ProfileModal.css';
+import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -22,7 +25,21 @@ interface ProfileModalProps {
   userToken?: string;
 }
 
-// Field categorization as per requirements
+// All 27 fields for accurate completion calculation
+const ALL_PROFILE_FIELDS = [
+  // Essential (12)
+  'current_role', 'current_company', 'target_industry', 'target_company',
+  'work_preferences', 'target_company_type', 'target_role', 'career_goal',
+  'years_experience', 'skills', 'education', 'location',
+  // Soft Skills (4)
+  'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type',
+  // Extended (11)
+  'name', 'project_experience', 'certifications', 'languages',
+  'interests_hobbies', 'achievements', 'portfolio_links', 'published_works',
+  'references', 'motivation_drivers', 'problem_solving_approach'
+];
+
+// Field categorization for UI display
 const PROFILE_FIELDS = {
   essential: {
     title: "Essential Information",
@@ -53,28 +70,44 @@ const PROFILE_FIELDS = {
   extended: {
     title: "Extended Information",
     fields: [
+      { key: 'name', label: 'Name', type: 'text' },
       { key: 'project_experience', label: 'Project Experience', type: 'textarea' },
       { key: 'certifications', label: 'Certifications', type: 'text', hint: 'Comma-separated list' },
       { key: 'languages', label: 'Languages', type: 'text', hint: 'Comma-separated list' },
       { key: 'interests_hobbies', label: 'Interests & Hobbies', type: 'text' },
-      { key: 'achievements', label: 'Achievements', type: 'textarea' }
+      { key: 'achievements', label: 'Achievements', type: 'textarea' },
+      { key: 'portfolio_links', label: 'Portfolio Links', type: 'text', hint: 'Comma-separated URLs' },
+      { key: 'published_works', label: 'Published Works', type: 'text' },
+      { key: 'references', label: 'References', type: 'textarea' },
+      { key: 'motivation_drivers', label: 'Motivation Drivers', type: 'text' },
+      { key: 'problem_solving_approach', label: 'Problem Solving Approach', type: 'text' }
     ]
   }
 };
 
-// Helper function to format suggestion values for display
+// Helper function to calculate profile completion consistently
+const calculateProfileCompletion = (profile: Record<string, any>): number => {
+  const filledFields = ALL_PROFILE_FIELDS.filter(field => {
+    const value = profile[field];
+    if (!value) return false;
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === 'string') return value.trim().length > 0;
+    return true;
+  });
+  
+  const percentage = Math.round((filledFields.length / ALL_PROFILE_FIELDS.length) * 100);
+  console.log(`📊 Profile completion: ${filledFields.length}/${ALL_PROFILE_FIELDS.length} = ${percentage}%`);
+  return percentage;
+};
+
+// Helper function to format suggestion values
 const cleanSuggestionValue = (value: any, fieldKey: string): string => {
-  // For arrays, join with comma
   if (Array.isArray(value)) {
     return value.join(', ');
   }
-  
-  // For strings, return as-is
   if (typeof value === 'string') {
     return value;
   }
-  
-  // For other types, convert to string
   return String(value || '');
 };
 
@@ -90,13 +123,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [activeTab, setActiveTab] = useState<'fields' | 'present'>('fields');
   const [activeSection, setActiveSection] = useState<'essential' | 'softSkills' | 'extended'>('essential');
   const [profileData, setProfileData] = useState<Record<string, any>>({});
-  const [dynamicProfile, setDynamicProfile] = useState<string>('');
-  const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [localSuggestions, setLocalSuggestions] = useState<any[]>([]);
-  const [profileCoherenceWarning, setProfileCoherenceWarning] = useState<string>('');
+  const [profileCompletion, setProfileCompletion] = useState(0);
+  
+  // Cache for portfolio data
+  const [cachedPortfolioData, setCachedPortfolioData] = useState<any>(null);
+  const portfolioGeneratedRef = useRef(false);
+  const lastProfileHashRef = useRef<string>('');
 
-  // Initialize profile data with what's passed from parent - no fetching here
+  // Initialize data when modal opens or props change
   useEffect(() => {
     console.log('📋 ProfileModal received:', {
       currentProfile,
@@ -104,60 +140,28 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       sessionId
     });
     
-    // Just use what parent provides - parent is responsible for fetching
     setProfileData(currentProfile || {});
     setLocalSuggestions(pendingSuggestions || []);
     
-    // Check profile coherence
-    checkProfileCoherence(currentProfile || {}, pendingSuggestions || []);
+    // Calculate completion
+    const completion = calculateProfileCompletion(currentProfile || {});
+    setProfileCompletion(completion);
   }, [currentProfile, pendingSuggestions]);
-  
-  // REMOVED the fetching useEffect - parent handles this now
 
-  // Check if profile data is coherent
-  const checkProfileCoherence = (profile: Record<string, any>, suggestions: any[]) => {
-    const warnings: string[] = [];
-    
-    // Create a preview of what the profile would look like with suggestions
-    const previewProfile = { ...profile };
-    suggestions.forEach(s => {
-      previewProfile[s.field] = s.suggested_value;
-    });
-    
-    // Check for mismatches
-    if (previewProfile.current_company && previewProfile.target_industry) {
-      // Tech companies shouldn't be in welding industry, etc.
-      const techCompanies = ['google', 'microsoft', 'facebook', 'amazon', 'apple'];
-      const isTechCompany = techCompanies.some(c => 
-        previewProfile.current_company?.toLowerCase().includes(c)
-      );
+  // Track profile changes for portfolio regeneration
+  useEffect(() => {
+    const profileHash = JSON.stringify(profileData);
+    if (profileHash !== lastProfileHashRef.current) {
+      console.log('📝 Profile data changed, clearing portfolio cache');
+      setCachedPortfolioData(null);
+      portfolioGeneratedRef.current = false;
+      lastProfileHashRef.current = profileHash;
       
-      if (isTechCompany && previewProfile.target_industry?.toLowerCase().includes('weld')) {
-        warnings.push('Target industry seems misaligned with current company');
-      }
+      // Recalculate completion
+      const completion = calculateProfileCompletion(profileData);
+      setProfileCompletion(completion);
     }
-    
-    if (previewProfile.current_role && previewProfile.career_goal) {
-      // Check if career goal is a step backward
-      const seniorityLevels = ['junior', 'mid', 'senior', 'lead', 'principal', 'director', 'vp'];
-      const currentLevel = seniorityLevels.findIndex(l => 
-        previewProfile.current_role?.toLowerCase().includes(l)
-      );
-      const targetLevel = seniorityLevels.findIndex(l => 
-        previewProfile.career_goal?.toLowerCase().includes(l)
-      );
-      
-      if (currentLevel > targetLevel && currentLevel !== -1 && targetLevel !== -1) {
-        warnings.push('Career goal appears to be a step backward from current role');
-      }
-    }
-    
-    if (warnings.length > 0) {
-      setProfileCoherenceWarning(warnings.join('. '));
-    } else {
-      setProfileCoherenceWarning('');
-    }
-  };
+  }, [profileData]);
 
   // Count suggestions per section
   const getSectionSuggestionCount = (sectionKey: string) => {
@@ -176,21 +180,23 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }));
   };
 
-  // Accept a suggestion - DO NOT update profile data until backend confirms
+  // Accept a suggestion
   const acceptSuggestion = async (suggestion: any) => {
     console.log('✅ Accepting suggestion:', suggestion);
     
     const fieldKey = suggestion.field;
+    const value = cleanSuggestionValue(suggestion.suggested_value, fieldKey);
+    
+    // Update profile data immediately
+    setProfileData(prev => ({
+      ...prev,
+      [fieldKey]: value
+    }));
     
     // Remove from suggestions list
-    setLocalSuggestions(prev => {
-      const updated = prev.filter(s => s.id !== suggestion.id);
-      // Recheck coherence with updated suggestions
-      checkProfileCoherence(profileData, updated);
-      return updated;
-    });
+    setLocalSuggestions(prev => prev.filter(s => s.id !== suggestion.id));
     
-    // Call API to approve suggestion if user is authenticated
+    // Call API if authenticated
     if (userToken) {
       try {
         const response = await fetch('http://localhost:8000/profile/approve-suggestion', {
@@ -208,42 +214,26 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         
         if (response.ok) {
           console.log('✅ Suggestion approved in backend');
-          
-          // ONLY NOW update the profile data after backend confirms
-          const value = cleanSuggestionValue(suggestion.suggested_value, fieldKey);
-          setProfileData(prev => ({
-            ...prev,
-            [fieldKey]: value
-          }));
         } else {
-          // If backend fails, restore the suggestion
-          console.error('❌ Backend failed to approve suggestion');
-          setLocalSuggestions(prev => [...prev, suggestion]);
+          console.error('⚠️ Backend failed to approve suggestion');
         }
       } catch (error) {
         console.error('Failed to approve suggestion:', error);
-        // Restore suggestion on error
-        setLocalSuggestions(prev => [...prev, suggestion]);
       }
     }
   };
 
-  // Reject a suggestion - Keep profile data unchanged
+  // Reject a suggestion
   const rejectSuggestion = async (suggestion: any) => {
     console.log('❌ Rejecting suggestion:', suggestion);
     
     // Remove from suggestions list
-    setLocalSuggestions(prev => {
-      const updated = prev.filter(s => s.id !== suggestion.id);
-      // Recheck coherence with updated suggestions
-      checkProfileCoherence(profileData, updated);
-      return updated;
-    });
+    setLocalSuggestions(prev => prev.filter(s => s.id !== suggestion.id));
     
-    // Call API to reject suggestion if user is authenticated
+    // Call API if authenticated
     if (userToken) {
       try {
-        const response = await fetch('http://localhost:8000/profile/approve-suggestion', {
+        await fetch('http://localhost:8000/profile/approve-suggestion', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -255,104 +245,60 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             approved: false
           })
         });
-        
-        if (response.ok) {
-          console.log('✅ Suggestion rejected in backend');
-        }
       } catch (error) {
         console.error('Failed to reject suggestion:', error);
       }
     }
   };
 
-  // Accept all suggestions - DO NOT update immediately
+  // Accept all suggestions
   const acceptAllSuggestions = async () => {
     console.log('✅ Accepting all suggestions');
     
-    if (!userToken) {
-      console.warn('Cannot accept suggestions without authentication');
-      return;
-    }
-    
-    // Store suggestions to process
-    const suggestionsToProcess = [...localSuggestions];
-    
-    // Clear suggestions from UI optimistically
-    setLocalSuggestions([]);
-    
-    // Process each suggestion through the backend
     const updatedFields: Record<string, any> = {};
     
-    for (const suggestion of suggestionsToProcess) {
-      try {
-        const response = await fetch('http://localhost:8000/profile/approve-suggestion', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${userToken}`
-          },
-          body: JSON.stringify({
-            session_id: sessionId,
-            suggestion_id: suggestion.id,
-            approved: true
-          })
-        });
-        
-        if (response.ok) {
-          const value = cleanSuggestionValue(suggestion.suggested_value, suggestion.field);
-          updatedFields[suggestion.field] = value;
+    // Apply all suggestions to profile
+    for (const suggestion of localSuggestions) {
+      const value = cleanSuggestionValue(suggestion.suggested_value, suggestion.field);
+      updatedFields[suggestion.field] = value;
+      
+      // Call API if authenticated
+      if (userToken) {
+        try {
+          await fetch('http://localhost:8000/profile/approve-suggestion', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${userToken}`
+            },
+            body: JSON.stringify({
+              session_id: sessionId,
+              suggestion_id: suggestion.id,
+              approved: true
+            })
+          });
+        } catch (error) {
+          console.error(`Failed to approve suggestion ${suggestion.id}:`, error);
         }
-      } catch (error) {
-        console.error(`Failed to approve suggestion ${suggestion.id}:`, error);
       }
     }
     
-    // Update profile data with all successfully approved suggestions
-    if (Object.keys(updatedFields).length > 0) {
-      setProfileData(prev => ({
-        ...prev,
-        ...updatedFields
-      }));
-      console.log('✅ Profile updated with approved suggestions:', updatedFields);
-    }
+    // Update profile data
+    setProfileData(prev => ({
+      ...prev,
+      ...updatedFields
+    }));
     
-    // Clear coherence warning since user accepted all
-    setProfileCoherenceWarning('');
+    // Clear suggestions
+    setLocalSuggestions([]);
+    
+    console.log('✅ All suggestions accepted');
   };
 
-  // Generate dynamic profile
-  const generateDynamicProfile = async (switchToPresent = true) => {
-    console.log('🎨 Generating dynamic profile with data:', profileData);
-    setIsGenerating(true);
-    
-    try {
-      const response = await fetch('http://localhost:8000/profile/generate-dynamic', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(userToken && { 'Authorization': `Bearer ${userToken}` })
-        },
-        body: JSON.stringify({
-          profile: profileData,
-          session_id: sessionId
-        })
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        console.log('✅ Dynamic profile generated');
-        setDynamicProfile(data.dynamic_profile);
-        
-        // Only switch to Present tab if requested
-        if (switchToPresent) {
-          setActiveTab('present');
-        }
-      }
-    } catch (error) {
-      console.error('Failed to generate dynamic profile:', error);
-    } finally {
-      setIsGenerating(false);
-    }
+  // Decline all suggestions
+  const declineAllSuggestions = () => {
+    console.log('❌ Declining all suggestions');
+    setLocalSuggestions([]);
   };
 
   // Save profile
@@ -361,11 +307,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     setIsSaving(true);
     
     try {
-      // First, save to database if user is authenticated
       if (userToken) {
-        console.log('📡 Saving profile to database...');
-        
-        // Save profile to database
         const saveResponse = await fetch('http://localhost:8000/user/profile', {
           method: 'PUT',
           headers: {
@@ -379,38 +321,28 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         });
         
         if (!saveResponse.ok) {
-          console.error('❌ Failed to save profile to database');
+          console.error('❌ Failed to save profile');
           alert('Failed to save profile. Please try again.');
-          setIsSaving(false);
           return;
         }
         
         console.log('✅ Profile saved to database');
         
-        // Clear all pending suggestions after successful save
+        // Clear suggestions after save
         setLocalSuggestions([]);
-        console.log('🧹 Cleared pending suggestions after save');
         
-        // Notify parent with the saved profile data
+        // Notify parent
         if (onProfileUpdate) {
           onProfileUpdate(profileData);
         }
         
-        // Show success message
         alert('Profile saved successfully!');
       } else {
-        // For unauthenticated users, just update local state
         console.log('⚠️ User not authenticated - saving locally only');
+        if (onProfileUpdate) {
+          onProfileUpdate(profileData);
+        }
       }
-      
-      // Notify parent component of the update
-      if (onProfileUpdate) {
-        onProfileUpdate(profileData);
-      }
-      
-      // Generate dynamic profile and switch to Present tab
-      await generateDynamicProfile(true);
-      
     } catch (error) {
       console.error('❌ Error saving profile:', error);
       alert('An error occurred while saving. Please try again.');
@@ -419,19 +351,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
   };
 
-  // Calculate profile completion
-  const calculateCompletion = () => {
-    const allFields = [
-      ...PROFILE_FIELDS.essential.fields,
-      ...PROFILE_FIELDS.softSkills.fields,
-      ...PROFILE_FIELDS.extended.fields
-    ];
-    
-    const filledFields = allFields.filter(field => 
-      profileData[field.key] && profileData[field.key].toString().trim()
-    );
-    
-    return Math.round((filledFields.length / allFields.length) * 100);
+  // Handle portfolio data generation callback
+  const handlePortfolioGenerated = (data: any) => {
+    console.log('🎨 Portfolio generated and cached');
+    setCachedPortfolioData(data);
+    portfolioGeneratedRef.current = true;
   };
 
   if (!isOpen) return null;
@@ -466,26 +390,34 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           </button>
         </div>
 
-        {/* Profile Completion */}
-        <div className="profile-completion">
-          <div className="completion-title">Profile Completion</div>
-          <div className="completion-percentages">
-            <span className="overall-percentage">{calculateCompletion()}% Complete</span>
-          </div>
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: `${calculateCompletion()}%` }} />
-          </div>
-        </div>
-
-        {/* Profile Coherence Warning */}
-        {profileCoherenceWarning && (
-          <div className="coherence-warning">
-            <ExclamationTriangleIcon className="warning-icon" />
-            <div className="warning-content">
-              <div className="warning-title">Profile Coherence Check</div>
-              <div className="warning-message">{profileCoherenceWarning}</div>
-              <div className="warning-hint">
-                Review suggestions carefully to ensure your profile remains consistent.
+        {/* Profile Completion - Only show in Fields tab */}
+        {activeTab === 'fields' && (
+          <div className="profile-completion">
+            <div className="completion-title">Profile Completion</div>
+            <div className="completion-percentages">
+              <span className="overall-percentage">{profileCompletion}% Complete</span>
+            </div>
+            <div className="progress-bar">
+              <div className="progress-fill" style={{ width: `${profileCompletion}%` }} />
+            </div>
+            <div className="completion-bars">
+              <div className="completion-section">
+                <span className="section-label">Essential</span>
+                <div className="progress-bar">
+                  <div className="progress-fill" style={{ width: `${profileCompletion}%` }} />
+                </div>
+              </div>
+              <div className="completion-section">
+                <span className="section-label">Soft Skills</span>
+                <div className="progress-bar">
+                  <div className="progress-fill" style={{ width: `${profileCompletion}%` }} />
+                </div>
+              </div>
+              <div className="completion-section">
+                <span className="section-label">Extended</span>
+                <div className="progress-bar">
+                  <div className="progress-fill" style={{ width: `${profileCompletion}%` }} />
+                </div>
               </div>
             </div>
           </div>
@@ -506,11 +438,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   <CheckIcon className="btn-icon-small" />
                   Accept All
                 </button>
-                <button className="btn-decline-all" onClick={() => {
-                  console.log('❌ Declining all suggestions');
-                  setLocalSuggestions([]);
-                  setProfileCoherenceWarning('');
-                }}>
+                <button className="btn-decline-all" onClick={declineAllSuggestions}>
                   <XMarkIcon className="btn-icon-small" />
                   Decline All
                 </button>
@@ -518,48 +446,33 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
             
             <div className="suggestions-list">
-              {localSuggestions.map((suggestion) => {
-                const currentValue = profileData[suggestion.field];
-                const suggestedValue = cleanSuggestionValue(suggestion.suggested_value, suggestion.field);
-                
-                return (
-                  <div key={suggestion.id} className="suggestion-item">
-                    <div className="suggestion-content">
-                      <div className="suggestion-field-info">
-                        <span className="suggestion-field">{suggestion.field}:</span>
-                        <div className="suggestion-values">
-                          {currentValue && (
-                            <span className="current-value">
-                              Current: {Array.isArray(currentValue) ? currentValue.join(', ') : currentValue}
-                            </span>
-                          )}
-                          <span className="suggestion-arrow">→</span>
-                          <span className="suggested-value">
-                            New: {suggestedValue}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="suggestion-actions">
-                      <button
-                        className="suggestion-btn-accept"
-                        onClick={() => acceptSuggestion(suggestion)}
-                        title="Accept suggestion"
-                      >
-                        <CheckIcon className="btn-icon-small" />
-                      </button>
-                      <button
-                        className="suggestion-btn-reject"
-                        onClick={() => rejectSuggestion(suggestion)}
-                        title="Reject suggestion"
-                      >
-                        <XCircleIcon className="btn-icon-small" />
-                      </button>
-                    </div>
+              {localSuggestions.map((suggestion) => (
+                <div key={suggestion.id} className="suggestion-item">
+                  <div className="suggestion-content">
+                    <span className="suggestion-field">{suggestion.field}:</span>
+                    <span className="suggestion-value">
+                      {cleanSuggestionValue(suggestion.suggested_value, suggestion.field)}
+                    </span>
                   </div>
-                );
-              })}
+                  
+                  <div className="suggestion-actions">
+                    <button
+                      className="suggestion-btn-accept"
+                      onClick={() => acceptSuggestion(suggestion)}
+                      title="Accept suggestion"
+                    >
+                      <CheckIcon className="btn-icon-small" />
+                    </button>
+                    <button
+                      className="suggestion-btn-reject"
+                      onClick={() => rejectSuggestion(suggestion)}
+                      title="Reject suggestion"
+                    >
+                      <XCircleIcon className="btn-icon-small" />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -613,7 +526,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               
               <div className="fields-container">
                 {PROFILE_FIELDS[activeSection].fields.map((field) => {
-                  // Check if there's a suggestion for this field
                   const suggestion = localSuggestions.find(s => s.field === field.key);
                   
                   return (
@@ -628,7 +540,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                           className={`field-input field-textarea ${suggestion ? 'has-suggestion' : ''}`}
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder=""
+                          placeholder={suggestion ? `Suggestion: ${cleanSuggestionValue(suggestion.suggested_value, field.key)}` : ''}
                         />
                       ) : (
                         <input
@@ -636,7 +548,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                           className={`field-input ${suggestion ? 'has-suggestion' : ''}`}
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder=""
+                          placeholder={suggestion ? `Suggestion: ${cleanSuggestionValue(suggestion.suggested_value, field.key)}` : ''}
                         />
                       )}
                       
@@ -650,113 +562,27 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
           ) : (
             <div className="present-view">
-              <div className="present-header">
-                <h3 className="present-title">Your Professional Narrative</h3>
-                <p className="present-subtitle">
-                  AI-generated professional profile based on your information
-                </p>
-              </div>
-              
-              {/* Profile Summary for Coherence Check */}
-              <div className="profile-summary">
-                <h4 className="summary-title">Current Profile Overview</h4>
-                <div className="summary-grid">
-                  <div className="summary-item">
-                    <span className="summary-label">Current:</span>
-                    <span className="summary-value">
-                      {profileData.current_role || 'Not specified'} at {profileData.current_company || 'Not specified'}
-                    </span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="summary-label">Target:</span>
-                    <span className="summary-value">
-                      {profileData.career_goal || 'Not specified'} in {profileData.target_industry || 'Not specified'}
-                    </span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="summary-label">Experience:</span>
-                    <span className="summary-value">
-                      {profileData.years_experience ? `${profileData.years_experience} years` : 'Not specified'}
-                    </span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="summary-label">Location:</span>
-                    <span className="summary-value">
-                      {profileData.location || 'Not specified'}
-                    </span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="summary-label">Work Style:</span>
-                    <span className="summary-value">
-                      {profileData.work_preferences || 'Not specified'}
-                    </span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="summary-label">Key Skills:</span>
-                    <span className="summary-value">
-                      {Array.isArray(profileData.skills) && profileData.skills.length > 0 
-                        ? profileData.skills.slice(0, 3).join(', ') 
-                        : 'Not specified'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              
-              {dynamicProfile ? (
-                <div className="dynamic-profile-content">
-                  {dynamicProfile.split('\n\n').map((paragraph, index) => (
-                    <p key={index} className="profile-paragraph">
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
-              ) : (
-                <div className="generate-profile-prompt">
-                  <SparklesIcon className="large-icon" />
-                  <p>Generate your professional narrative from your profile data</p>
-                  <button
-                    className="generate-btn"
-                    onClick={() => generateDynamicProfile(true)}
-                    disabled={isGenerating || calculateCompletion() < 20}
-                  >
-                    {isGenerating ? 'Generating...' : 'Generate Profile'}
-                  </button>
-                  {calculateCompletion() < 20 && (
-                    <p className="field-hint">
-                      Please fill at least 20% of your profile to generate a narrative
-                    </p>
-                  )}
-                </div>
-              )}
+              <PortfolioRenderer
+                profileData={profileData}
+                sessionId={sessionId}
+                userToken={userToken}
+                cachedData={cachedPortfolioData}
+                onDataGenerated={handlePortfolioGenerated}
+                profileCompletion={profileCompletion}
+                onError={(error) => {
+                  console.error('Portfolio generation error:', error);
+                }}
+              />
             </div>
           )}
         </div>
 
         {/* Footer */}
         <div className="modal-footer">
-          <div className="footer-left">
-            {profileCoherenceWarning && (
-              <button 
-                className="btn-refresh"
-                onClick={() => {
-                  if (confirm('This will clear all pending suggestions and reload your profile. Continue?')) {
-                    setLocalSuggestions([]);
-                    setProfileCoherenceWarning('');
-                    // Optionally refresh from database
-                    setProfileData(currentProfile);
-                  }
-                }}
-                title="Refresh profile to resolve coherence issues"
-              >
-                <ArrowPathIcon className="btn-icon-small" />
-                Refresh Profile
-              </button>
-            )}
-          </div>
-          <div className="footer-right">
-            <button className="btn-cancel" onClick={onClose}>
-              Cancel
-            </button>
+          <button className="btn-cancel" onClick={onClose}>
+            Cancel
+          </button>
+          {activeTab === 'fields' && (
             <button
               className="btn-save"
               onClick={handleSave}
@@ -764,7 +590,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             >
               {isSaving ? 'Saving...' : 'Save Profile'}
             </button>
-          </div>
+          )}
         </div>
       </div>
     </div>
