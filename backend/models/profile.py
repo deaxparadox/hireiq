@@ -222,6 +222,12 @@ class ChatResponse(BaseModel):
     show_value: bool = Field(default=False)  # Compatibility
     session_id: str = Field(...)
     
+    # ADDED: Pending suggestions field for user approval workflow
+    pending_suggestions: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="List of pending profile suggestions awaiting user approval"
+    )
+    
     # Enhanced response metadata
     response_type: Optional[str] = None
     response_metadata: Optional[Dict[str, Any]] = None

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import Sidebar from '../sidebar/Sidebar';
 import ChatInterface from '../chat/ChatInterface';
 import { useAuth } from '../../hooks/useAuth';
@@ -10,6 +10,7 @@ const MainLayout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [fileUploadTrigger, setFileUploadTrigger] = useState<File | null>(null);
   const [profile, setProfile] = useState<Record<string, any>>({});
+  const [sessionId, setSessionId] = useState<string>('');  // ADDED: sessionId state
 
   // Get authentication state
   const { loading: authLoading } = useAuth();
@@ -25,6 +26,12 @@ const MainLayout = () => {
   const handleProfileUpdate = (updatedProfile: Record<string, any>) => {
     setProfile(updatedProfile);
   };
+
+  // ADDED: Handle sessionId updates from ChatInterface
+  const handleSessionIdUpdate = useCallback((newSessionId: string) => {
+    console.log('🔑 MainLayout: SessionId updated:', newSessionId);
+    setSessionId(newSessionId);
+  }, []);
 
   // Show loading spinner while authentication is initializing
   if (authLoading) {
@@ -46,6 +53,8 @@ const MainLayout = () => {
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
         onFileUpload={handleFileUpload}
         profile={profile}
+        sessionId={sessionId}  // ADDED: pass sessionId
+        onProfileUpdate={handleProfileUpdate}  // ADDED: pass profile update handler
       />
       
       {/* Main Chat Area */}
@@ -56,6 +65,7 @@ const MainLayout = () => {
           fileUploadTrigger={fileUploadTrigger}
           sidebarCollapsed={sidebarCollapsed}
           onProfileUpdate={handleProfileUpdate}
+          onSessionIdUpdate={handleSessionIdUpdate}  // ADDED: pass sessionId update handler
         />
       </div>
     </div>

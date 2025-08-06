@@ -573,17 +573,12 @@ async def chat(message: ChatMessage, request: Request):
         # Get updated conversation state for profile
         saved_state = await workflow.aget_state(config)
         raw_profile = saved_state.values.get('profile', {})
+        pending_suggestions = saved_state.values.get('pending_profile_suggestions', []) 
         
         logger.info(f"💬 PROFILE STATUS:")
         logger.info(f"   - Profile fields: {list(raw_profile.keys())}")
         logger.info(f"   - Profile field count: {len(raw_profile)}")
         logger.info(f"   - NO AUTO-SYNC PERFORMED ✅")
-        
-        # REMOVED: Auto-sync code that was here
-        # if current_user and raw_profile:
-        #     logger.info(f"🔄 CHAT: Syncing profile to database")
-        #     sync_result = await sync_profile_to_database(user_id, current_user.email, raw_profile)
-        #     logger.info(f"   - Profile sync result: {sync_result}")
         
         # Log profile suggestions created
         if pending_suggestions:
@@ -631,23 +626,15 @@ async def chat(message: ChatMessage, request: Request):
                 logger.error(f"⚠️ CHAT: Failed to log interaction: {e}")
                 # Don't fail the request if logging fails
         
-        # Create response with pending suggestions
+        # Create response with pending suggestions - NOW INCLUDING THEM
         response = ChatResponse(
             message=response_content,
             extracted_fields=sanitized_extracted,
             profile_completion={},
             show_value=False,
-            session_id=thread_id
+            session_id=thread_id,
+            pending_suggestions=pending_suggestions  # ADDED: Include suggestions in response
         )
-        
-        # Add pending suggestions to response for frontend
-        if hasattr(response, 'pending_suggestions'):
-            response.pending_suggestions = pending_suggestions
-        else:
-            # If response model doesn't have pending_suggestions field, we'll need to update it
-            # For now, log that suggestions are available
-            if pending_suggestions:
-                logger.info(f"💡 CHAT: {len(pending_suggestions)} suggestions ready for frontend")
         
         # Add debug information in debug mode
         if settings.debug:
@@ -659,7 +646,8 @@ async def chat(message: ChatMessage, request: Request):
                 "user_id": user_id,
                 "profile_fields": list(raw_profile.keys()),
                 "processing_successful": bool(response_content),
-                "suggestions_created": len(pending_suggestions)
+                "suggestions_created": len(pending_suggestions),
+                "pending_suggestions_count": len(pending_suggestions)
             }
         
         logger.info(f"✅ CHAT: Processing complete")
@@ -808,6 +796,240 @@ async def approve_profile_suggestion(request_data: ApproveSuggestionRequest, req
         raise HTTPException(status_code=500, detail=f"Failed to process suggestion: {str(e)}")
 
 # ============================================
+# ADDED: DYNAMIC PROFILE GENERATION ENDPOINT
+# ============================================
+
+@app.post("/profile/generate-dynamic")
+async def generate_dynamic_profile(request: Request):
+    """
+    Generate a dynamic professional profile narrative using LLM
+    Takes the user's profile data and creates a compelling professional summary
+    """
+    try:
+        # Parse request body
+        body = await request.json()
+        profile_data = body.get("profile", {})
+        session_id = body.get("session_id")
+        
+        # Get current user if authenticated
+        current_user = get_current_user(request)
+        user_id = current_user.id if current_user else None
+        
+        logger.info(f"\n{'🎨' * 80}")
+        logger.info(f"🎨 DYNAMIC PROFILE GENERATION")
+        logger.info(f"🎨 Session: {session_id}")
+        logger.info(f"🎨 Profile fields provided: {len(profile_data)}")
+        logger.info(f"🎨 Fields received: {list(profile_data.keys())}")
+        if user_id:
+            logger.info(f"🎨 User: {current_user.email}")
+        logger.info(f"{'🎨' * 80}")
+        
+        # Validate that we have enough data to generate a profile
+        if len(profile_data) < 3:
+            logger.warning(f"🎨 Insufficient profile data: only {len(profile_data)} fields")
+            raise HTTPException(status_code=400, detail="Insufficient profile data to generate summary")
+        
+        # Extract ALL 27 fields for comprehensive profile generation
+        # Essential Info (9 fields)
+        name = profile_data.get("name", "Professional")
+        email = profile_data.get("email", "")
+        current_role = profile_data.get("current_role", "")
+        career_goal = profile_data.get("career_goal", "")
+        years_experience = profile_data.get("years_experience", "")
+        current_company = profile_data.get("current_company", "")
+        location = profile_data.get("location", "")
+        work_preferences = profile_data.get("work_preferences", "")
+        education = profile_data.get("education", "")
+        
+        # Soft Skills (6 fields)
+        communication_style = profile_data.get("communication_style", "")
+        teamwork_leadership = profile_data.get("teamwork_leadership", "")
+        personality_type = profile_data.get("personality_type", "")
+        problem_solving_approach = profile_data.get("problem_solving_approach", "")
+        work_style = profile_data.get("work_style", "")
+        motivation_drivers = profile_data.get("motivation_drivers", "")
+        
+        # Extended Profile (12 fields)
+        skills = profile_data.get("skills", [])
+        project_experience = profile_data.get("project_experience", "")
+        certifications = profile_data.get("certifications", [])
+        languages = profile_data.get("languages", [])
+        target_industry = profile_data.get("target_industry", "")
+        target_company_type = profile_data.get("target_company_type", "")
+        target_company = profile_data.get("target_company", "")
+        interests_hobbies = profile_data.get("interests_hobbies", "")
+        achievements = profile_data.get("achievements", "")
+        portfolio_links = profile_data.get("portfolio_links", [])
+        published_works = profile_data.get("published_works", "")
+        references = profile_data.get("references", "")
+        
+        # Build comprehensive prompt with all available data
+        prompt = f"""Generate a compelling professional profile narrative for this person. Create a 3-4 paragraph summary that weaves together all available information naturally.
+
+ESSENTIAL INFORMATION:
+- Name: {name}
+- Current Role: {current_role}
+- Current Company: {current_company}
+- Career Goal: {career_goal}
+- Years of Experience: {years_experience}
+- Location: {location}
+- Work Preference: {work_preferences}
+- Education: {education}
+
+TECHNICAL EXPERTISE & SKILLS:
+- Core Skills: {', '.join(skills) if isinstance(skills, list) else skills}
+- Certifications: {', '.join(certifications) if isinstance(certifications, list) else certifications}
+- Languages: {', '.join(languages) if isinstance(languages, list) else languages}
+
+PROFESSIONAL EXPERIENCE:
+- Key Projects: {project_experience}
+- Achievements: {achievements}
+- Published Works: {published_works}
+- Portfolio: {', '.join(portfolio_links) if isinstance(portfolio_links, list) else portfolio_links}
+
+TARGET & PREFERENCES:
+- Target Industry: {target_industry}
+- Target Company Type: {target_company_type}
+- Target Companies: {target_company}
+
+SOFT SKILLS & PERSONALITY:
+- Communication Style: {communication_style}
+- Teamwork & Leadership: {teamwork_leadership}
+- Personality Type: {personality_type}
+- Problem-Solving Approach: {problem_solving_approach}
+- Work Style: {work_style}
+- Motivation Drivers: {motivation_drivers}
+
+PERSONAL INTERESTS:
+- Interests & Hobbies: {interests_hobbies}
+- References Available: {references}
+
+INSTRUCTIONS:
+1. Write in third person
+2. Start with a strong opening that captures their professional identity
+3. Integrate the information naturally - don't just list facts
+4. Highlight unique combinations of skills and experiences
+5. Include career aspirations and target preferences naturally
+6. Mention soft skills and work style where relevant
+7. Keep it professional yet personable
+8. Make it 3-4 paragraphs, concise but comprehensive
+9. Only include information that was actually provided (non-empty fields)
+
+Generate the profile narrative now:"""
+        
+        # Generate the dynamic profile using Gemini
+        try:
+            from core.llm import llm
+            
+            logger.info(f"🎨 Sending comprehensive profile to Gemini for generation...")
+            logger.info(f"🎨 Using {len([v for v in profile_data.values() if v])} non-empty fields")
+            
+            response = await llm.ainvoke(prompt)
+            dynamic_profile = response.content
+            
+            logger.info(f"🎨 Generated profile: {len(dynamic_profile)} characters")
+            
+            # Clean up the response
+            dynamic_profile = dynamic_profile.strip()
+            
+            # Remove any markdown formatting that might have been added
+            dynamic_profile = dynamic_profile.replace("**", "").replace("*", "")
+            
+            # Log which fields were used
+            used_fields = [k for k, v in profile_data.items() if v]
+            logger.info(f"🎨 Profile generated using fields: {used_fields}")
+            
+            return {
+                "success": True,
+                "dynamic_profile": dynamic_profile,
+                "generated_at": datetime.now().isoformat(),
+                "fields_used": len(used_fields),
+                "total_fields": 27
+            }
+            
+        except Exception as llm_error:
+            logger.error(f"🎨 LLM generation failed: {llm_error}")
+            
+            # Enhanced fallback to template-based generation using more fields
+            fallback_parts = []
+            
+            # Opening with name and role
+            if current_role:
+                if years_experience:
+                    fallback_parts.append(f"{name} is an experienced {current_role} with {years_experience} years of professional experience")
+                else:
+                    fallback_parts.append(f"{name} is a dedicated {current_role}")
+                    
+                if current_company:
+                    fallback_parts[-1] += f" at {current_company}"
+                fallback_parts[-1] += "."
+            else:
+                fallback_parts.append(f"{name} is a driven professional.")
+            
+            # Skills and expertise
+            if skills:
+                skills_text = ', '.join(skills[:5]) if isinstance(skills, list) else str(skills)
+                fallback_parts.append(f"Core competencies include {skills_text}.")
+            
+            # Education and certifications
+            if education:
+                fallback_parts.append(f"Educational background includes {education}.")
+            if certifications:
+                cert_text = ', '.join(certifications[:3]) if isinstance(certifications, list) else str(certifications)
+                fallback_parts.append(f"Holds certifications in {cert_text}.")
+            
+            # Location and work preferences
+            if location and work_preferences:
+                fallback_parts.append(f"Based in {location} and open to {work_preferences} opportunities.")
+            elif location:
+                fallback_parts.append(f"Currently based in {location}.")
+            
+            # Career goals and target
+            if career_goal:
+                fallback_parts.append(f"Seeking opportunities in {career_goal}")
+                if target_industry:
+                    fallback_parts[-1] = fallback_parts[-1][:-1] + f" within the {target_industry} industry."
+                else:
+                    fallback_parts[-1] += "."
+            elif target_industry:
+                fallback_parts.append(f"Interested in opportunities within the {target_industry} industry.")
+            
+            # Soft skills paragraph if available
+            soft_skills_parts = []
+            if communication_style:
+                soft_skills_parts.append(f"{communication_style} communication style")
+            if teamwork_leadership:
+                soft_skills_parts.append(f"demonstrated {teamwork_leadership}")
+            if problem_solving_approach:
+                soft_skills_parts.append(f"{problem_solving_approach} approach to problem-solving")
+            
+            if soft_skills_parts:
+                fallback_parts.append(f"Brings {', '.join(soft_skills_parts)} to the workplace.")
+            
+            # Achievements if available
+            if achievements:
+                fallback_parts.append(f"Key achievements include {achievements[:200]}...")
+            
+            fallback_profile = " ".join(fallback_parts)
+            
+            return {
+                "success": True,
+                "dynamic_profile": fallback_profile,
+                "generated_at": datetime.now().isoformat(),
+                "fallback_used": True,
+                "fields_used": len([k for k, v in profile_data.items() if v]),
+                "total_fields": 27
+            }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ GENERATE_DYNAMIC_PROFILE FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to generate profile: {str(e)}")
+
+# ============================================
 # CONVERSATION MANAGEMENT ENDPOINTS (PRESERVED)
 # ============================================
 
@@ -951,6 +1173,93 @@ async def get_user_profile_endpoint(request: Request):
     except Exception as e:
         logger.error(f"❌ GET_USER_PROFILE FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get profile: {str(e)}")
+
+
+@app.put("/user/profile")
+async def update_user_profile_endpoint(request: Request):
+    """
+    Update authenticated user's profile in database
+    This endpoint saves all accepted profile fields to the user_profiles table
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        # Parse request body
+        body = await request.json()
+        session_id = body.get("session_id")
+        profile_data = body.get("profile_data", {})
+        
+        logger.info(f"👤 UPDATE_USER_PROFILE: {current_user.email}")
+        logger.info(f"   - Session: {session_id}")
+        logger.info(f"   - Fields to update: {len(profile_data)}")
+        logger.info(f"   - Field keys: {list(profile_data.keys())}")
+        
+        # Clean profile data - remove empty values
+        cleaned_profile = {}
+        for key, value in profile_data.items():
+            if value is not None and value != "" and value != []:
+                # ADD THIS: Handle array fields
+                if key in ['skills', 'languages', 'certifications', 'portfolio_links'] and isinstance(value, str):
+                    # Convert comma-separated string to array
+                    cleaned_profile[key] = [item.strip() for item in value.split(',') if item.strip()]
+                else:
+                    cleaned_profile[key] = value
+        
+        logger.info(f"   - Cleaned fields: {len(cleaned_profile)}")
+        
+        # Save to database using existing function
+        save_result = await sync_profile_to_database(
+            current_user.id, 
+            current_user.email, 
+            cleaned_profile
+        )
+        
+        if save_result:
+            logger.info(f"✅ Profile updated successfully for {current_user.email}")
+            
+            # Also update the conversation state if session_id provided
+            if session_id:
+                try:
+                    workflow = await get_enhanced_workflow()
+                    config = {"configurable": {"thread_id": session_id}}
+                    
+                    # Get current state
+                    current_state = await workflow.aget_state(config)
+                    if current_state and current_state.values:
+                        # Update profile in conversation state
+                        updated_state = {
+                            **current_state.values,
+                            "profile": cleaned_profile,
+                            "pending_profile_suggestions": []  # Clear suggestions after save
+                        }
+                        
+                        # Save updated state
+                        await workflow.aupdate_state(config, updated_state)
+                        logger.info(f"✅ Conversation state updated, suggestions cleared")
+                        
+                except Exception as e:
+                    logger.warning(f"⚠️ Could not update conversation state: {e}")
+                    # Don't fail the request if state update fails
+            
+            return {
+                "success": True,
+                "message": "Profile updated successfully",
+                "profile": cleaned_profile,
+                "fields_updated": len(cleaned_profile)
+            }
+        else:
+            logger.error(f"❌ Failed to save profile for {current_user.email}")
+            raise HTTPException(status_code=500, detail="Failed to save profile to database")
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ UPDATE_USER_PROFILE FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to update profile: {str(e)}")
 
 @app.get("/user/conversations")
 async def get_user_conversations_endpoint(request: Request, limit: int = 10):

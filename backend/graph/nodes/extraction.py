@@ -2,6 +2,7 @@
 """
 Enhanced Gemini-based extraction with comprehensive logging, metrics, and error handling
 EXPANDED: Now capable of extracting all 27 profile fields from user conversation
+FIXED: Clean verbose LLM responses before passing to profile management
 """
 
 from graph.state import ConversationState
@@ -25,11 +26,136 @@ CONFIDENCE_THRESHOLDS = {
     "low": 0.45
 }
 
+def clean_llm_response_value(value: Any, field_name: str) -> Any:
+    """
+    ENHANCED: More aggressive cleaning of verbose LLM responses
+    This ensures only clean data is passed to profile management
+    """
+    
+    # If it's already a clean list, clean each item
+    if isinstance(value, list):
+        clean_items = []
+        for item in value:
+            if item:
+                clean_item = str(item).strip()
+                # Remove verbose patterns
+                if '**Normalized Value:**' in clean_item or '**' in clean_item:
+                    # Try to extract value between quotes
+                    import re
+                    quotes_match = re.search(r'"([^"]+)"', clean_item)
+                    if quotes_match:
+                        clean_item = quotes_match.group(1)
+                    else:
+                        # Remove all markdown and verbose text
+                        clean_item = re.sub(r'\*\*[^*]+\*\*', '', clean_item)
+                        clean_item = re.sub(r'Normalized Value:', '', clean_item)
+                        clean_item = clean_item.replace('**', '').replace('*', '').strip()
+                
+                # Additional cleaning
+                clean_item = clean_item.strip('"\'').strip()
+                
+                # Skip items that are just verbose markers
+                if clean_item and clean_item.lower() not in ['normalized value', 'parse the input', 'to normalize']:
+                    clean_items.append(clean_item)
+        
+        return clean_items if clean_items else []
+    
+    # If it's a string, check if it needs cleaning
+    if isinstance(value, str):
+        # Debug log to see what we're cleaning
+        logger.debug(f"Cleaning {field_name}: {value[:100]}...")
+        
+        # First handle verbose patterns
+        if '**Normalized Value:**' in value:
+            # Try to extract value between quotes
+            import re
+            quotes_match = re.search(r'"([^"]+)"', value)
+            if quotes_match:
+                return quotes_match.group(1).strip()
+            
+            # Otherwise extract after the marker
+            parts = value.split('**Normalized Value:**')
+            if len(parts) > 1:
+                clean_value = parts[1].strip()
+                # Remove quotes and markdown
+                clean_value = clean_value.strip('"\'').replace('**', '').strip()
+                if clean_value:
+                    return clean_value
+        
+        # Check for other verbose indicators
+        verbose_indicators = [
+            'To normalize', 'Parse the input', 'we\'ll follow',
+            '**Parse', '1.', '2.', '3.', 'Normalized Value',
+            'Convert the string', 'Clean individual', 'Sort the',
+            'Format the output', 'Arrange them', 'Ensure consistent'
+        ]
+        
+        has_verbose = any(indicator in value for indicator in verbose_indicators)
+        
+        if has_verbose:
+            logger.info(f"Detected verbose response for {field_name}, extracting clean value")
+            
+            # For skills/languages/certifications - extract the actual values
+            if field_name in ['skills', 'languages', 'certifications', 'portfolio_links']:
+                # First, try to extract JSON array if present
+                json_matches = re.findall(r'\[[\s\S]*?\]', value)
+                for match in json_matches:
+                    try:
+                        parsed = json.loads(match)
+                        if isinstance(parsed, list) and len(parsed) > 0:
+                            # Clean each item
+                            clean_items = []
+                            for item in parsed:
+                                clean_item = str(item).replace('**', '').strip()
+                                if clean_item:
+                                    clean_items.append(clean_item)
+                            if clean_items:
+                                logger.info(f"Extracted JSON array for {field_name}: {clean_items}")
+                                return clean_items
+                    except:
+                        continue
+                
+                # If no JSON found, extract comma-separated values before verbose text
+                clean_match = re.match(r'^([^*\n]+?)(?:\s*\*\*|\s*To\s+|\s*Parse\s+|\s*1\.|\s*we\'ll|\n|$)', value)
+                if clean_match:
+                    values_str = clean_match.group(1).strip()
+                    # Remove trailing punctuation
+                    values_str = re.sub(r'[,.\s]+$', '', values_str)
+                    
+                    # Split by comma and clean each item
+                    values = [v.strip().strip('"\'') for v in values_str.split(',') if v.strip()]
+                    if values:
+                        logger.info(f"Extracted comma-separated values for {field_name}: {values}")
+                        return values
+            
+            # For non-array fields, extract the clean value before verbose text
+            else:
+                # Try to get text before any verbose marker
+                for indicator in verbose_indicators:
+                    idx = value.find(indicator)
+                    if idx > 0:
+                        clean_value = value[:idx].strip()
+                        # Remove trailing punctuation and markdown
+                        clean_value = re.sub(r'[,.\s*]+$', '', clean_value)
+                        if clean_value:
+                            logger.info(f"Extracted clean value for {field_name}: {clean_value}")
+                            return clean_value
+        
+        # Final cleanup for any remaining markdown
+        value = value.replace('**', '').replace('*', '').strip()
+        
+        # If no verbose text detected or cleaning failed, return trimmed value
+        return value.strip()
+    
+    # For other types, return as-is
+    return value
+
 @track_node_execution("extraction")
 async def extract_with_gemini(state: ConversationState) -> ConversationState:
     """
     Enhanced Gemini-based extraction with full observability
     EXPANDED: Now extracts all 27 profile fields from conversation
+    FIXED: Cleans verbose LLM responses before passing to profile management
     
     Features (PRESERVED):
     - Comprehensive input/output logging
@@ -148,7 +274,7 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
 async def _perform_primary_extraction(message: str, context: str, thread_id: str) -> Dict[str, Any]:
     """
     ENHANCED: Perform primary Gemini extraction with expanded 27-field capability
-    PRESERVED: All existing logic and error handling
+    FIXED: Clean verbose LLM responses before returning
     """
     
     logger.info(f"[{thread_id}] Starting primary extraction - 27-field capability")
@@ -204,20 +330,24 @@ JSON ONLY:
         if missing_fields:
             raise ValueError(f"Missing required fields: {missing_fields}")
         
-        # Clean and validate entities (ENHANCED)
+        # Clean and validate entities (ENHANCED WITH CLEANING)
         entities = result.get("entities", {})
         cleaned_entities = {}
         
-        # Clean entities - remove null values and empty strings
+        # FIXED: Clean verbose LLM responses before storing
         for k, v in entities.items():
             if v is not None and v != "" and v != []:
-                # Special handling for arrays
-                if isinstance(v, list):
-                    cleaned_list = [item for item in v if item and item.strip()]
-                    if cleaned_list:
-                        cleaned_entities[k] = cleaned_list
-                else:
-                    cleaned_entities[k] = v
+                # Clean the value using our new function
+                cleaned_value = clean_llm_response_value(v, k)
+                
+                # Only add if we have a clean, non-empty value
+                if cleaned_value:
+                    if isinstance(cleaned_value, list) and len(cleaned_value) > 0:
+                        cleaned_entities[k] = cleaned_value
+                    elif isinstance(cleaned_value, str) and cleaned_value.strip():
+                        cleaned_entities[k] = cleaned_value
+                    else:
+                        cleaned_entities[k] = cleaned_value
         
         # Map to standard field names (ENHANCED)
         mapped_fields = _map_entities_to_standard_fields(cleaned_entities, result["intent"])
@@ -227,7 +357,7 @@ JSON ONLY:
             "intent": result["intent"],
             "confidence": float(result["confidence"]),
             "extracted_fields": mapped_fields,
-            "raw_entities": cleaned_entities,
+            "raw_entities": cleaned_entities,  # Now contains clean values
             "reasoning": result.get("reasoning", ""),
             "context_used": result.get("context_used", []),
             "ambiguities": result.get("ambiguities", []),
@@ -236,6 +366,15 @@ JSON ONLY:
         }
         
         logger.info(f"[{thread_id}] Primary extraction successful - Intent: {result['intent']}, Confidence: {result['confidence']:.3f}, Fields: {len(mapped_fields)}")
+        
+        # Log cleaned fields for debugging
+        if mapped_fields:
+            logger.info(f"[{thread_id}] Cleaned extracted fields:")
+            for field, value in mapped_fields.items():
+                if isinstance(value, list):
+                    logger.info(f"  - {field}: {value} (list with {len(value)} items)")
+                else:
+                    logger.info(f"  - {field}: {value}")
         
         return extraction_result
         
@@ -359,21 +498,9 @@ def _map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
         # Use mapping if available, otherwise keep original key (for exact DB matches)
         mapped_key = field_mappings.get(entity_key, entity_key)
         
-        # Special handling for array fields (PRESERVED)
-        array_fields = ["skills", "languages", "portfolio_links"]
-        if mapped_key in array_fields:
-            if isinstance(entity_value, str):
-                # Split string into array if needed
-                if mapped_key == "skills":
-                    mapped[mapped_key] = [skill.strip() for skill in entity_value.split(",")]
-                elif mapped_key == "languages":
-                    mapped[mapped_key] = [lang.strip() for lang in entity_value.split(",")]
-                else:
-                    mapped[mapped_key] = [entity_value]
-            elif isinstance(entity_value, list):
-                mapped[mapped_key] = entity_value
-        else:
-            mapped[mapped_key] = entity_value
+        # The value is already cleaned by clean_llm_response_value
+        # Just assign it directly
+        mapped[mapped_key] = entity_value
     
     return mapped
 

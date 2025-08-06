@@ -220,11 +220,16 @@ def _create_suggestions_for_all_fields(
 ) -> ConversationState:
     """
     NEW: Create pending suggestions for all extracted fields
-    This is the core simplification - no complex field categorization
+    ENHANCED: Prevent duplicate suggestions for the same field
     """
     
     # Get existing suggestions (preserve across turns)
     pending_suggestions = state.get("pending_profile_suggestions", [])
+    
+    # Create a set of fields that already have suggestions
+    existing_suggestion_fields = set()
+    for suggestion in pending_suggestions:
+        existing_suggestion_fields.add(suggestion.get('field'))
     
     # Create suggestions for all extracted fields
     suggestions_created = 0
@@ -235,6 +240,11 @@ def _create_suggestions_for_all_fields(
         current_profile = state.get("profile", {})
         
         for field, value in strategy.suggestions_to_create.items():
+            # ENHANCED: Skip if we already have a suggestion for this field
+            if field in existing_suggestion_fields:
+                logger.info(f"[{thread_id}] Skipping duplicate suggestion for {field} - already exists")
+                continue
+                
             current_value = current_profile.get(field)
             
             # Handle array fields (skills, languages, portfolio_links)

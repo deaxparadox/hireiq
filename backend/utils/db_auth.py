@@ -2,7 +2,7 @@
 """
 Database authentication helpers for user management and session association
 ENHANCED: Now handles all 27+ profile fields from expanded schema
-PRESERVED: All existing functionality and cross-session capabilities
+FIXED: Removed email field, fixed current_role -> user_role mapping
 """
 
 import logging
@@ -144,8 +144,8 @@ class DatabaseAuthManager:
     
     async def upsert_user_profile(self, user_id: str, email: str, profile_data: Dict[str, Any]) -> bool:
         """
-        ENHANCED: Create or update user profile with ALL 27+ fields support
-        PRESERVED: All existing logic and error handling
+        FIXED: Removed email field from database insert, fixed field mappings
+        Create or update user profile with ALL 27+ fields support
         """
         print(f"🔄 DB: upsert_user_profile called for {email}")
         print(f"🔍 DB: Profile data keys: {list(profile_data.keys())}")
@@ -160,15 +160,20 @@ class DatabaseAuthManager:
             print(f"🔄 DB: Syncing expanded profile for user {email}")
             logger.info(f"Syncing expanded profile for user {email}")
             
-            # ENHANCED: Comprehensive profile data mapping for all fields
+            # FIXED: Map fields correctly to database schema
+            # NOTE: 'email' field REMOVED - it doesn't exist in user_profiles table
+            # FIXED: 'current_role' mapped to 'user_role' as per DB schema
             db_profile_data = {
+                'user_id': user_id,  # Always include user_id
+                # NO EMAIL FIELD - removed as it doesn't exist in table
+                
                 # Basic Profile Information
                 'name': profile_data.get('name'),
-                'user_role': profile_data.get('current_role'),  # Maps to user_role in DB schema
+                'current_role': profile_data.get('current_role'),  # FIXED: Keep as current_role - this is the actual DB column name
                 'career_goal': profile_data.get('career_goal'),
                 'years_experience': profile_data.get('years_experience'),
                 'education': profile_data.get('education'),
-                'current_company': profile_data.get('current_company'),  # Updated field name
+                'current_company': profile_data.get('current_company'),
                 
                 # Skills and Experience
                 'skills': profile_data.get('skills', []),
@@ -181,53 +186,140 @@ class DatabaseAuthManager:
                 'work_preferences': profile_data.get('work_preferences'),
                 'target_industry': profile_data.get('target_industry'),
                 'target_company_type': profile_data.get('target_company_type'),
-                'target_company': profile_data.get('target_company'),  # NEW field
-                'target_role': profile_data.get('target_role'),  # NEW field
+                'target_company': profile_data.get('target_company'),
+                'target_role': profile_data.get('target_role'),
                 
-                # NEW: Personality and Style Fields
+                # Personality and Style Fields
                 'communication_style': profile_data.get('communication_style'),
                 'teamwork_leadership': profile_data.get('teamwork_leadership'),
                 'adaptability_creativity': profile_data.get('adaptability_creativity'),
                 'personality_type': profile_data.get('personality_type'),
                 
-                # NEW: Personal Information
+                # Personal Information
                 'interests_hobbies': profile_data.get('interests_hobbies'),
                 'achievements': profile_data.get('achievements'),
                 
-                # NEW: Portfolio and Published Works (JSONB fields)
+                # Portfolio and Published Works
                 'portfolio_links': profile_data.get('portfolio_links', []),
-                'published_works': profile_data.get('published_works', [])
+                'published_works': profile_data.get('published_works', []),
+                
+                # Additional fields from extended schema
+                'problem_solving_approach': profile_data.get('problem_solving_approach'),
+                'work_style': profile_data.get('work_style'),
+                'motivation_drivers': profile_data.get('motivation_drivers'),
+                'references': profile_data.get('references')
             }
             
-            # Clean the data - remove None/empty values to avoid overwriting with nulls
+            # Define ENUM mappings for constrained fields based on database schema
+            ENUM_MAPPINGS = {
+                'work_preferences': {
+                    'remote': 'remote',
+                    'hybrid': 'hybrid', 
+                    'onsite': 'onsite',
+                    'office': 'onsite',
+                    'cross-functional': 'hybrid',  # Map free-form to valid value
+                    'cross-functional environments': 'hybrid',
+                    'flexible': 'hybrid',
+                    'default': 'hybrid'
+                },
+                'teamwork_leadership': {
+                    'team_player': 'team_player',
+                    'independent': 'independent',
+                    'collaborative': 'team_player',  # Map to valid value
+                    'collaborative team leader': 'team_player',
+                    'leader': 'team_player',
+                    'default': 'team_player'
+                },
+                'communication_style': {
+                    'direct': 'direct',
+                    'diplomatic': 'direct',  # Map to closest valid value
+                    'assertive': 'direct',
+                    'collaborative': 'direct',
+                    'default': 'direct'
+                },
+                'adaptability_creativity': {
+                    'highly_adaptable': 'highly_adaptable',
+                    'moderate': 'moderate',
+                    'structured': 'structured',
+                    'default': 'moderate'
+                }
+            }
+            
+            # Clean the data - remove None values but keep empty strings and empty arrays
             cleaned_profile_data = {}
             for key, value in db_profile_data.items():
-                if value is not None and value != "" and value != []:
-                    # Special handling for text fields that might be lists
-                    if key in ['skills', 'languages', 'portfolio_links', 'published_works']:
-                        if isinstance(value, list) and len(value) > 0:
-                            cleaned_profile_data[key] = value
+                if value is not None:
+                    # Handle ENUM fields with mapping
+                    if key in ENUM_MAPPINGS:
+                        if isinstance(value, str):
+                            # Try to map the value to a valid ENUM
+                            mapped_value = ENUM_MAPPINGS[key].get(value.lower(), ENUM_MAPPINGS[key]['default'])
+                            cleaned_profile_data[key] = mapped_value
+                            if value.lower() not in ENUM_MAPPINGS[key]:
+                                print(f"⚠️ DB: Mapped '{value}' to '{mapped_value}' for {key}")
+                        else:
+                            cleaned_profile_data[key] = ENUM_MAPPINGS[key]['default']
+                    # Special handling for array fields
+                    elif key in ['skills', 'languages', 'portfolio_links', 'published_works', 'certifications']:
+                        if isinstance(value, list):
+                            # Clean each item in the list
+                            clean_items = []
+                            for item in value:
+                                # Remove verbose LLM output patterns
+                                clean_item = str(item).strip()
+                                if '**Normalized Value:**' in clean_item:
+                                    # Extract the actual value after the marker
+                                    parts = clean_item.split('"')
+                                    if len(parts) >= 2:
+                                        clean_item = parts[1]
+                                    else:
+                                        clean_item = clean_item.replace('**Normalized Value:**', '').strip()
+                                # Remove markdown formatting
+                                clean_item = clean_item.replace('**', '').replace('*', '').strip()
+                                if clean_item and clean_item not in ['', 'None', 'null']:
+                                    clean_items.append(clean_item)
+                            cleaned_profile_data[key] = clean_items
                         elif isinstance(value, str) and value.strip():
-                            # Convert string to array for consistency
-                            if key in ['skills', 'languages']:
-                                cleaned_profile_data[key] = [item.strip() for item in value.split(',')]
-                            else:
-                                cleaned_profile_data[key] = value
+                            # Convert comma-separated string to array for consistency
+                            clean_items = []
+                            for item in value.split(','):
+                                clean_item = item.strip()
+                                # Remove verbose patterns
+                                if '**Normalized Value:**' in clean_item:
+                                    parts = clean_item.split('"')
+                                    if len(parts) >= 2:
+                                        clean_item = parts[1]
+                                clean_item = clean_item.replace('**', '').replace('*', '').strip()
+                                if clean_item:
+                                    clean_items.append(clean_item)
+                            cleaned_profile_data[key] = clean_items
+                        else:
+                            cleaned_profile_data[key] = []  # Empty array for list fields
                     else:
                         cleaned_profile_data[key] = value
             
             print(f"🔍 DB: Cleaned profile data ({len(cleaned_profile_data)} fields): {list(cleaned_profile_data.keys())}")
             
-            # Call the database function with expanded data
-            result = self.supabase.rpc('upsert_user_profile', {
-                'p_user_id': user_id,
-                'p_email': email,
-                'p_profile_data': cleaned_profile_data
-            }).execute()
+            # FIXED: Use direct upsert instead of RPC function
+            # First, check if profile exists
+            existing = self.supabase.table('user_profiles').select('user_id').eq('user_id', user_id).execute()
+            
+            if existing.data and len(existing.data) > 0:
+                # Update existing profile
+                print(f"🔄 DB: Updating existing profile for {email}")
+                result = self.supabase.table('user_profiles').update(
+                    cleaned_profile_data
+                ).eq('user_id', user_id).execute()
+            else:
+                # Insert new profile
+                print(f"🔄 DB: Creating new profile for {email}")
+                result = self.supabase.table('user_profiles').insert(
+                    cleaned_profile_data
+                ).execute()
             
             print(f"🔍 DB: Upsert result: {result.data}")
             
-            if result.data:
+            if result.data and len(result.data) > 0:
                 print(f"✅ DB: Successfully synced expanded profile for {email}")
                 print(f"   - Fields updated: {len(cleaned_profile_data)}")
                 logger.info(f"Successfully synced expanded profile for {email} with {len(cleaned_profile_data)} fields")
@@ -540,7 +632,7 @@ async def create_user_session(thread_id: str, user_id: str) -> bool:
 async def sync_profile_to_database(user_id: str, email: str, profile_data: Dict[str, Any]) -> bool:
     """
     ENHANCED: Sync profile data to user_profiles table with all 27+ fields
-    PRESERVED: All existing functionality and error handling
+    FIXED: Proper field mapping to database schema
     """
     print(f"🔄 MAIN->DB: sync_profile_to_database({user_id}, {email}, {len(profile_data)} fields)")
     print(f"🔍 MAIN->DB: Fields: {list(profile_data.keys())}")

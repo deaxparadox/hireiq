@@ -12,12 +12,14 @@ interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
   sidebarCollapsed: boolean;
   onProfileUpdate?: (profile: Record<string, any>) => void;
+  onSessionIdUpdate?: (sessionId: string) => void;  // ADDED: sessionId callback prop
 }
 
 const ChatInterface: React.FC<ChatInterfaceProps> = ({ 
   fileUploadTrigger, 
   sidebarCollapsed, 
-  onProfileUpdate 
+  onProfileUpdate,
+  onSessionIdUpdate  // ADDED: receive the callback
 }) => {
   const {
     messages,
@@ -54,6 +56,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       onProfileUpdate(profile);
     }
   }, [profile, onProfileUpdate]);
+
+  // ADDED: Pass sessionId updates to parent
+  useEffect(() => {
+    if (onSessionIdUpdate && sessionId) {
+      console.log('🔄 ChatInterface: Sending sessionId to parent:', sessionId);
+      onSessionIdUpdate(sessionId);
+    }
+  }, [sessionId, onSessionIdUpdate]);
 
   // Handle file upload from sidebar
   useEffect(() => {
