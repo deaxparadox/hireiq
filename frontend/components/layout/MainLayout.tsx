@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import Sidebar from '../sidebar/Sidebar';
 import ChatInterface from '../chat/ChatInterface';
-import CompaniesPanel from '../companies/CompaniesPanel';  // NEW: Import CompaniesPanel
+import CompaniesPanel from '../companies/CompaniesPanel';
 import { useAuth } from '../../hooks/useAuth';
 
 const MainLayout = () => {
@@ -11,12 +11,11 @@ const MainLayout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [fileUploadTrigger, setFileUploadTrigger] = useState<File | null>(null);
   const [profile, setProfile] = useState<Record<string, any>>({});
-  const [sessionId, setSessionId] = useState<string>('');  // ADDED: sessionId state
+  const [sessionId, setSessionId] = useState<string>('');
 
-  // NEW: Panel state
+  // Panel state
   const [isPanelOpen, setIsPanelOpen] = useState(false);
-  const [panelCompanies, setPanelCompanies] = useState<any[]>([]);
-  const [isNewSearch, setIsNewSearch] = useState(true);
+  const [panelData, setPanelData] = useState<any>(null);
 
   // Get authentication state
   const { loading: authLoading } = useAuth();
@@ -33,25 +32,32 @@ const MainLayout = () => {
     setProfile(updatedProfile);
   };
 
-  // ADDED: Handle sessionId updates from ChatInterface
+  // Handle sessionId updates from ChatInterface
   const handleSessionIdUpdate = useCallback((newSessionId: string) => {
     console.log('🔑 MainLayout: SessionId updated:', newSessionId);
     setSessionId(newSessionId);
   }, []);
 
-  // NEW: Handle panel data from ChatInterface
-  const handlePanelData = useCallback((panelData: {
-    isOpen: boolean;
-    companies?: any[];
-    isNewSearch?: boolean;
-  }) => {
-    console.log('📊 MainLayout: Panel data received:', panelData);
-    setIsPanelOpen(panelData.isOpen);
-    if (panelData.companies) {
-      setPanelCompanies(panelData.companies);
-    }
-    if (panelData.isNewSearch !== undefined) {
-      setIsNewSearch(panelData.isNewSearch);
+  // Handle panel data from ChatInterface
+  const handlePanelData = useCallback((newPanelData: any) => {
+    console.log('📊 MainLayout: Panel data received:', newPanelData);
+    
+    // If it's the old format with isOpen property
+    if ('isOpen' in newPanelData) {
+      setIsPanelOpen(newPanelData.isOpen);
+      if (newPanelData.companies) {
+        setPanelData({
+          action: 'show_companies',
+          companies: newPanelData.companies,
+          isNewSearch: newPanelData.isNewSearch ?? true,
+          totalShown: newPanelData.companies.length
+        });
+      }
+    } 
+    // New format with action property
+    else if (newPanelData && newPanelData.action === 'show_companies') {
+      setPanelData(newPanelData);
+      setIsPanelOpen(true);
     }
   }, []);
 
@@ -75,31 +81,47 @@ const MainLayout = () => {
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
         onFileUpload={handleFileUpload}
         profile={profile}
-        sessionId={sessionId}  // ADDED: pass sessionId
-        onProfileUpdate={handleProfileUpdate}  // ADDED: pass profile update handler
+        sessionId={sessionId}
+        onProfileUpdate={handleProfileUpdate}
       />
       
-      {/* Main Chat Area */}
-      <div className={`flex-1 transition-all duration-300 ${
+      {/* Main Content Area - Flex container for chat and panel */}
+      <div className={`flex flex-1 transition-all duration-300 ${
         sidebarCollapsed ? 'ml-16' : 'ml-64'
       }`}>
-        <ChatInterface 
-          fileUploadTrigger={fileUploadTrigger}
-          sidebarCollapsed={sidebarCollapsed}
-          onProfileUpdate={handleProfileUpdate}
-          onSessionIdUpdate={handleSessionIdUpdate}  // ADDED: pass sessionId update handler
-          onPanelData={handlePanelData}  // NEW: pass panel data handler
-          isPanelOpen={isPanelOpen}  // NEW: pass panel state
-        />
-      </div>
+        {/* Chat Container - Shrinks when panel opens */}
+        <div className={`
+          flex-1 flex flex-col bg-white transition-all duration-300
+          ${isPanelOpen ? 'border-r border-gray-200' : ''}
+        `}>
+          {/* Chat has its own scrollable area */}
+          <ChatInterface 
+            fileUploadTrigger={fileUploadTrigger}
+            sidebarCollapsed={sidebarCollapsed}
+            onProfileUpdate={handleProfileUpdate}
+            onSessionIdUpdate={handleSessionIdUpdate}
+            onPanelData={handlePanelData}
+            isPanelOpen={isPanelOpen}
+          />
+        </div>
 
-      {/* NEW: Companies Panel */}
-      <CompaniesPanel
-        isOpen={isPanelOpen}
-        onClose={() => setIsPanelOpen(false)}
-        companies={panelCompanies}
-        isNewSearch={isNewSearch}
-      />
+        {/* Companies Panel Container - Slides in from right */}
+        <div className={`
+          transition-all duration-300 ease-in-out overflow-hidden
+          ${isPanelOpen ? 'w-[450px]' : 'w-0'}
+        `}>
+          {isPanelOpen && panelData && (
+            <CompaniesPanel
+              isOpen={isPanelOpen}
+              onClose={() => {
+                setIsPanelOpen(false);
+                setPanelData(null);
+              }}
+              panelData={panelData}
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 };

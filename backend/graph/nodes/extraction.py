@@ -210,6 +210,9 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             extraction_results = await _perform_primary_extraction(
                 message, extraction_context, thread_id
             )
+
+            # ADD THIS DEBUG LINE:
+            logger.error(f"[DEBUG] Extraction results: {extraction_results}")
             
             # Track extraction success (PRESERVED)
             metrics_collector.track_extraction_success(
@@ -271,120 +274,56 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
         
         return state
 
-async def _perform_primary_extraction(message: str, context: str, thread_id: str) -> Dict[str, Any]:
+async def _perform_primary_extraction_with_context_fix(message: str, context: str, thread_id: str) -> Dict[str, Any]:
     """
-    ENHANCED: Perform primary Gemini extraction with expanded 27-field capability
-    FIXED: Clean verbose LLM responses before returning
+    Enhanced extraction with context-aware intent detection
     """
+    # First, get the base extraction (existing code)
+    extraction_result = await _perform_primary_extraction(message, context, thread_id)
     
-    logger.info(f"[{thread_id}] Starting primary extraction - 27-field capability")
-    
-    # OPTIMIZED: Concise prompt for fast extraction while maintaining 27-field capability
-    prompt = f"""Extract career information from user message. Be fast and accurate.
-
-CONTEXT: {context[:200]}...
-MESSAGE: "{message}"
-
-INTENT OPTIONS: search_companies, get_more_results, share_info, ask_question, explore_company, greeting
-
-EXTRACT ALL IDENTIFIABLE FIELDS:
-• current_role, career_goal, years_experience, education, current_company
-• skills (array), certifications, languages (array), project_experience  
-• location, work_preferences, target_industry, target_company_type, target_company
-• communication_style, teamwork_leadership, personality_type
-• interests_hobbies, achievements, portfolio_links (array), published_works
-
-RULES:
-- "I am/work as" → current_role + current_company
-- "want to/looking for" → career_goal + target_company  
-- Industry mentions → target_industry
-- Only extract what you clearly identify
-- Skills/languages as arrays
-- Numbers for years_experience
-
-JSON ONLY:
-{{
-    "intent": "detected_intent",
-    "confidence": 0.0-1.0,
-    "entities": {{
-        "field_name": "value_or_null"
-    }}
-}}"""
-
+    # Parse conversation context for intent refinement
     try:
-        response = await llm.ainvoke(prompt)
-        content = response.content
+        import json
+        context_lines = context.split('\n')
+        conversation_context = {}
         
-        logger.debug(f"[{thread_id}] Raw Gemini response: {content[:200]}...")
+        for line in context_lines:
+            if "CURRENT SEARCH:" in line:
+                idx = line.index("CURRENT SEARCH:")
+                search_json = line[idx + len("CURRENT SEARCH:"):].strip()
+                if search_json and search_json != "None":
+                    conversation_context["current_search"] = json.loads(search_json)
+            elif "shown_companies" in line:
+                # Extract shown companies count or list if available
+                pass
         
-        # Extract and parse JSON (PRESERVED)
-        json_match = re.search(r'\{.*\}', content, re.DOTALL)
-        if not json_match:
-            raise ValueError("No JSON found in Gemini response")
+        # Refine intent with context
+        context_intent = _detect_intent_with_context(
+            message, 
+            conversation_context,
+            extraction_result.get("extracted_fields", {})
+        )
         
-        result = json.loads(json_match.group())
+        # Override intent if context provides better understanding
+        if context_intent["intent"] and context_intent["confidence"] > extraction_result["confidence"]:
+            logger.info(f"[{thread_id}] Context-aware intent override: {extraction_result['intent']} → {context_intent['intent']}")
+            extraction_result["intent"] = context_intent["intent"]
+            extraction_result["confidence"] = context_intent["confidence"]
+            extraction_result["context_aware"] = True
+            
+            if context_intent.get("needs_clarification"):
+                extraction_result["needs_clarification"] = True
+                extraction_result["clarification_context"] = {
+                    "reason": context_intent.get("clarification_reason"),
+                    "current": context_intent.get("current_context"),
+                    "new": context_intent.get("new_context")
+                }
         
-        # Validate required fields (PRESERVED)
-        required_fields = ["intent", "confidence", "entities"]
-        missing_fields = [f for f in required_fields if f not in result]
-        if missing_fields:
-            raise ValueError(f"Missing required fields: {missing_fields}")
-        
-        # Clean and validate entities (ENHANCED WITH CLEANING)
-        entities = result.get("entities", {})
-        cleaned_entities = {}
-        
-        # FIXED: Clean verbose LLM responses before storing
-        for k, v in entities.items():
-            if v is not None and v != "" and v != []:
-                # Clean the value using our new function
-                cleaned_value = clean_llm_response_value(v, k)
-                
-                # Only add if we have a clean, non-empty value
-                if cleaned_value:
-                    if isinstance(cleaned_value, list) and len(cleaned_value) > 0:
-                        cleaned_entities[k] = cleaned_value
-                    elif isinstance(cleaned_value, str) and cleaned_value.strip():
-                        cleaned_entities[k] = cleaned_value
-                    else:
-                        cleaned_entities[k] = cleaned_value
-        
-        # Map to standard field names (ENHANCED)
-        mapped_fields = _map_entities_to_standard_fields(cleaned_entities, result["intent"])
-        
-        extraction_result = {
-            "success": True,
-            "intent": result["intent"],
-            "confidence": float(result["confidence"]),
-            "extracted_fields": mapped_fields,
-            "raw_entities": cleaned_entities,  # Now contains clean values
-            "reasoning": result.get("reasoning", ""),
-            "context_used": result.get("context_used", []),
-            "ambiguities": result.get("ambiguities", []),
-            "gemini_calls": 1,
-            "validation_errors": []
-        }
-        
-        logger.info(f"[{thread_id}] Primary extraction successful - Intent: {result['intent']}, Confidence: {result['confidence']:.3f}, Fields: {len(mapped_fields)}")
-        
-        # Log cleaned fields for debugging
-        if mapped_fields:
-            logger.info(f"[{thread_id}] Cleaned extracted fields:")
-            for field, value in mapped_fields.items():
-                if isinstance(value, list):
-                    logger.info(f"  - {field}: {value} (list with {len(value)} items)")
-                else:
-                    logger.info(f"  - {field}: {value}")
-        
-        return extraction_result
-        
-    except json.JSONDecodeError as e:
-        logger.error(f"[{thread_id}] JSON parsing failed: {e}")
-        raise ValueError(f"Invalid JSON from Gemini: {e}")
-    
     except Exception as e:
-        logger.error(f"[{thread_id}] Primary extraction error: {e}")
-        raise
+        logger.warning(f"[{thread_id}] Context-aware intent detection failed: {e}")
+        # Fall back to original extraction
+    
+    return extraction_result
 
 async def _perform_fallback_extraction(message: str, thread_id: str) -> Dict[str, Any]:
     """Perform simple fallback extraction when primary method fails (PRESERVED)"""
@@ -456,6 +395,178 @@ def _build_extraction_context(messages: List, profile: Dict, context: Dict) -> s
     context_parts.append(f"\nCONVERSATION PHASE: {phase}")
     
     return "\n".join(context_parts)
+
+# Add this function to extraction.py after _build_extraction_context (around line 350)
+
+async def _perform_primary_extraction(message: str, context: str, thread_id: str) -> Dict[str, Any]:
+    """
+    Perform primary Gemini extraction with expanded 27-field capability
+    """
+    
+    logger.info(f"[{thread_id}] Starting primary extraction")
+    
+    # Build the extraction prompt
+    prompt = f"""Extract career information from the user message. Be fast and accurate.
+
+CONTEXT: {context[:500]}
+MESSAGE: "{message}"
+
+IMPORTANT EXTRACTION RULES:
+- "Show me companies in X" → extract X as target_industry
+- "companies in Y" (where Y is a location) → extract Y as location  
+- "AI" or "artificial intelligence" → target_industry: "AI"
+- "Netherlands" or "Amsterdam" → location: "Netherlands" or "Amsterdam"
+
+INTENT OPTIONS: search_companies, get_more_results, share_info, ask_question, explore_company, greeting
+
+EXTRACT ALL IDENTIFIABLE FIELDS:
+• target_industry (AI, ML, fintech, biotech, technology, etc.)
+• location (cities, countries, regions)
+• target_company_type (startup, enterprise, scaleup, etc.)
+• current_role, career_goal, years_experience
+• skills (as array), education, current_company
+
+Return ONLY valid JSON:
+{{
+    "intent": "detected_intent",
+    "confidence": 0.0-1.0,
+    "entities": {{
+        "field_name": "value or null"
+    }}
+}}
+
+Example for "Show me companies in AI":
+{{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{
+        "target_industry": "AI"
+    }}
+}}"""
+
+    try:
+        response = await llm.ainvoke(prompt)
+        content = response.content
+        
+        logger.debug(f"[{thread_id}] Raw Gemini response: {content[:500]}...")
+        
+        # Extract JSON from response
+        json_match = re.search(r'\{.*\}', content, re.DOTALL)
+        if not json_match:
+            raise ValueError("No JSON found in Gemini response")
+        
+        result = json.loads(json_match.group())
+        
+        # Validate required fields
+        if "intent" not in result or "entities" not in result:
+            raise ValueError("Missing required fields in response")
+        
+        # Clean entities
+        entities = result.get("entities", {})
+        cleaned_entities = {}
+        
+        for k, v in entities.items():
+            if v is not None and v != "" and v != []:
+                cleaned_value = clean_llm_response_value(v, k)
+                if cleaned_value:
+                    cleaned_entities[k] = cleaned_value
+        
+        # Map to standard field names
+        mapped_fields = _map_entities_to_standard_fields(cleaned_entities, result["intent"])
+        
+        extraction_result = {
+            "success": True,
+            "intent": result["intent"],
+            "confidence": float(result.get("confidence", 0.5)),
+            "extracted_fields": mapped_fields,
+            "raw_entities": cleaned_entities,
+            "gemini_calls": 1,
+            "validation_errors": []
+        }
+        
+        logger.info(f"[{thread_id}] Extraction successful - Intent: {result['intent']}, Fields: {list(mapped_fields.keys())}")
+        
+        return extraction_result
+        
+    except Exception as e:
+        logger.error(f"[{thread_id}] Primary extraction error: {e}")
+        raise
+
+def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Detect intent considering conversation context to resolve ambiguities
+    Returns intent and confidence, with possible clarification needed
+    """
+    message_lower = message.lower()
+    current_search = context.get("current_search")
+    shown_companies = context.get("shown_companies", [])
+    
+    # Pattern matching
+    more_patterns = ["show me more", "more companies", "continue", "next", "additional", "keep going"]
+    new_search_patterns = ["new search", "start over", "different", "instead", "forget", "actually"]
+    explore_patterns = ["tell me about", "tell me more about", "details about", "information about", "what about"]
+    
+    # Check for explicit patterns first
+    if any(pattern in message_lower for pattern in more_patterns):
+        if current_search and shown_companies:
+            return {"intent": "get_more_results", "confidence": 0.95, "needs_clarification": False}
+        else:
+            return {"intent": "search_companies", "confidence": 0.6, "needs_clarification": True, 
+                   "clarification_reason": "no_previous_search"}
+    
+    if any(pattern in message_lower for pattern in new_search_patterns):
+        return {"intent": "new_search", "confidence": 0.9, "needs_clarification": False}
+    
+    if any(pattern in message_lower for pattern in explore_patterns):
+        # Check if it's about a specific company
+        for company in shown_companies[-10:]:  # Check recent companies
+            if company.get("name", "").lower() in message_lower:
+                return {"intent": "explore_company", "confidence": 0.95, "needs_clarification": False}
+        
+        return {"intent": "explore_company", "confidence": 0.7, "needs_clarification": False}
+    
+    # Now check for ambiguous cases
+    if current_search and extracted_entities:
+        # We have both existing search and new entities - this is ambiguous
+        current_industry = current_search.get("industry")
+        current_location = current_search.get("location")
+        
+        new_industry = extracted_entities.get("target_industry")
+        new_location = extracted_entities.get("location")
+        
+        # Different patterns of ambiguity
+        if current_industry and new_location and not new_industry:
+            # User said location after industry search - ambiguous
+            return {
+                "intent": "ambiguous_refinement",
+                "confidence": 0.5,
+                "needs_clarification": True,
+                "clarification_reason": "location_after_industry",
+                "current_context": {"industry": current_industry},
+                "new_context": {"location": new_location}
+            }
+        
+        if current_location and new_industry and not new_location:
+            # User said industry after location search - ambiguous  
+            return {
+                "intent": "ambiguous_refinement", 
+                "confidence": 0.5,
+                "needs_clarification": True,
+                "clarification_reason": "industry_after_location",
+                "current_context": {"location": current_location},
+                "new_context": {"industry": new_industry}
+            }
+        
+        if new_industry and current_industry and new_industry != current_industry:
+            # Clear context switch
+            return {"intent": "new_search", "confidence": 0.85, "needs_clarification": False}
+        
+        if new_location and current_location and new_location == current_location:
+            # Same location - likely refinement
+            return {"intent": "refine_search", "confidence": 0.8, "needs_clarification": False}
+    
+    # Default to extracted intent
+    return {"intent": None, "confidence": 0.0, "needs_clarification": False}
 
 def _map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
     """

@@ -43,6 +43,16 @@ RESPONSE_STRATEGIES = {
         "template": "helpful_error",
         "use_llm": False,
         "include_alternatives": True
+    },
+    "company_exploration": {
+        "template": "company_exploration",
+        "use_llm": True,
+        "include_career_insights": True
+    },
+    "general_helpful": {
+        "template": "general_helpful",
+        "use_llm": True,
+        "include_guidance": True
     }
 }
 
@@ -86,6 +96,7 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         
         if state.get("response"):
             logger.info(f"[{thread_id}] Response already set by previous node")
+            _check_and_add_panel_data(state, thread_id)
             _log_response_metrics(state, response_start_time, thread_id)
             return state
         
@@ -111,11 +122,8 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         # Update state with response
         _update_state_with_response(state, validated_response, response_strategy, thread_id)
         
-        # NEW: Add panel_data if companies are present
-        panel_data = _extract_companies_for_panel(state)
-        if panel_data:
-            state["panel_data"] = panel_data
-            logger.info(f"[{thread_id}] Added panel_data with {len(panel_data['companies'])} companies")
+        # CRITICAL FIX: Always check and add panel_data when companies exist
+        _check_and_add_panel_data(state, thread_id)
         
         # Log response completion
         _log_response_completion(validated_response, response_start_time, thread_id)
@@ -138,6 +146,79 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         
         return state
 
+def _check_and_add_panel_data(state: ConversationState, thread_id: str):
+    """
+    FIXED: Always update panel_data when new companies are available
+    For continuations, this will replace the old panel_data with new companies
+    """
+    
+    # Get current companies from the search
+    enriched_results = state.get("enriched_results", [])
+    query_results = state.get("query_results", {})
+    companies_from_query = query_results.get("companies", [])
+    
+    # Use enriched_results first, fall back to query_results if needed
+    companies_to_display = enriched_results or companies_from_query
+    
+    if companies_to_display:
+        context = state.get("conversation_context", {})
+        metadata = state.get("extraction_metadata", {})
+        
+        # Get search context for proper tracking
+        search_context = context.get("search_context", {})
+        shown_companies = search_context.get("shown_companies", [])
+        
+        # Determine if this is a continuation
+        intent = metadata.get("intent", "")
+        is_continuation = intent in ["get_more_results", "refine_search"]
+        
+        # Check if we already have panel_data (for logging)
+        existing_panel_data = state.get("panel_data")
+        if existing_panel_data:
+            logger.info(f"[{thread_id}] Updating existing panel_data with new companies")
+        
+        # ALWAYS create/update panel data when we have companies
+        panel_data = {
+            "action": "show_companies",
+            "companies": companies_to_display[:10],  # The NEW companies
+            "isNewSearch": not is_continuation,
+            "totalShown": len(shown_companies),  # Total from context
+            "previouslyShown": shown_companies if is_continuation else [],
+            "searchContext": {
+                "intent": intent,
+                "continuation": is_continuation,
+                "total_available": len(companies_to_display)
+            }
+        }
+        
+        # For continuations, we might want to include both old and new
+        if is_continuation and existing_panel_data:
+            # Get the previously shown companies from the existing panel
+            old_companies = existing_panel_data.get("companies", [])
+            
+            # Option 1: Replace with new companies only (current behavior you want)
+            panel_data["companies"] = companies_to_display[:10]
+            panel_data["newCompaniesCount"] = len(companies_to_display[:10])
+            panel_data["previousCompaniesCount"] = len(old_companies)
+            
+            # Option 2: Append new to old (if you want cumulative display)
+            # panel_data["companies"] = old_companies + companies_to_display[:10]
+        
+        state["panel_data"] = panel_data
+        
+        logger.info(f"[{thread_id}] ✅ PANEL DATA {'UPDATED' if existing_panel_data else 'CREATED'}:")
+        logger.info(f"  - Companies to display: {len(panel_data['companies'])}")
+        logger.info(f"  - Is continuation: {is_continuation}")
+        logger.info(f"  - Total shown so far: {len(shown_companies)}")
+        logger.info(f"  - Intent: {intent}")
+        
+        # Log first company name for debugging
+        if panel_data['companies']:
+            first_company = panel_data['companies'][0].get('name', 'Unknown')
+            logger.info(f"  - First company in panel: {first_company}")
+    else:
+        logger.info(f"[{thread_id}] No companies found for panel display")
+
 def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     """Gather comprehensive context for response generation"""
     
@@ -148,21 +229,30 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     profile = state.get("profile", {})
     routing_decision = state.get("routing_decision", {})
     
-    # FIX: Get previously shown companies for continuation display
-    shown_companies = context.get("shown_companies", [])
-    is_continuation = metadata.get("intent") == "get_more_results"
+    # Get search context for better continuation handling
+    search_context = context.get("search_context", {})
+    shown_companies = search_context.get("shown_companies", [])
+    current_criteria = search_context.get("current_criteria", {})
+    
+    # Check multiple sources for companies
+    companies_from_query = query_results.get("companies", [])
+    companies_to_use = enriched_results or companies_from_query
+    
+    # Determine intent and continuation status
+    intent = metadata.get("intent", "unclear")
+    is_continuation = intent in ["get_more_results", "refine_search"]
     
     return {
         # Results information
-        "has_companies": bool(enriched_results),
-        "company_count": len(enriched_results),
-        "companies": enriched_results,
+        "has_companies": bool(companies_to_use),
+        "company_count": len(companies_to_use),
+        "companies": companies_to_use,
         "search_success": query_results.get("success", False),
         "search_source": query_results.get("source", "unknown"),
         "search_performance": query_results.get("performance_metrics", {}),
         
         # Intent and extraction
-        "intent": metadata.get("intent", "unclear"),
+        "intent": intent,
         "confidence": metadata.get("confidence", 0.0),
         "extraction_success": metadata.get("success", False),
         "reasoning": metadata.get("reasoning", ""),
@@ -171,10 +261,11 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         "conversation_phase": context.get("conversation_phase", ConversationPhase.GREETING),
         "turn_count": context.get("turn_count", 0),
         "shown_companies_total": len(shown_companies),
-        "previously_shown_companies": shown_companies,  # FIX: Pass actual companies
+        "previously_shown_companies": shown_companies,
         "is_continuation": is_continuation,
-        "is_refinement": metadata.get("intent") == "refine_search",
+        "is_refinement": intent == "refine_search",
         "previous_searches": len(context.get("search_history", [])),
+        "current_search_criteria": current_criteria,
         
         # User profile for personalization
         "user_profile": profile,
@@ -204,42 +295,43 @@ def _determine_response_strategy(context: Dict[str, Any], thread_id: str) -> Dic
     has_companies = context["has_companies"]
     company_count = context["company_count"]
     response_type_hint = context.get("response_type_hint")
+    is_continuation = context["is_continuation"]
     
-    # Strategy selection logic
-    if response_type_hint == "greeting":
+    # Log strategy determination context
+    logger.info(f"[{thread_id}] Strategy context:")
+    logger.info(f"  - Intent: {intent}")
+    logger.info(f"  - Has companies: {has_companies} (count: {company_count})")
+    logger.info(f"  - Is continuation: {is_continuation}")
+    logger.info(f"  - Response hint: {response_type_hint}")
+    
+    # Strategy selection logic - PRIORITIZE companies_found when we have companies
+    if has_companies and company_count > 0:
+        # We have companies - always use companies_found strategy
+        strategy_name = "companies_found"
+    elif response_type_hint == "greeting":
         strategy_name = "greeting"
     elif response_type_hint == "acknowledge_and_guide":
         strategy_name = "acknowledge_info"
-    elif response_type_hint == "company_exploration":  # ✅ NEW: From routing fix
+    elif response_type_hint == "company_exploration":
         strategy_name = "company_exploration"
-    elif intent == "explore_company":  # ✅ NEW: Handle explore_company intent specifically
+    elif intent == "explore_company":
         strategy_name = "company_exploration"
     elif intent == "share_info":
         strategy_name = "acknowledge_info"
     elif intent in ["search_companies", "get_more_results", "refine_search"] and not has_companies:
         strategy_name = "no_results"
-    elif has_companies and company_count > 0:  # ✅ FIXED: Now comes AFTER intent checks
-        strategy_name = "companies_found"
     else:
         strategy_name = "general_helpful"
-
-    # Get base strategy configuration - ✅ NEW: Add company_exploration strategy
-    if strategy_name == "company_exploration":
-        base_strategy = {
-            "template": "company_exploration",
-            "use_llm": True,
-            "include_career_insights": True
-        }
-    else:
-        base_strategy = RESPONSE_STRATEGIES.get(strategy_name, RESPONSE_STRATEGIES["companies_found"])
     
+    # Get base strategy configuration
+    base_strategy = RESPONSE_STRATEGIES.get(strategy_name, RESPONSE_STRATEGIES["general_helpful"])
     
     # Customize strategy based on context
     strategy = base_strategy.copy()
     strategy["name"] = strategy_name
     
     # Context-specific adjustments
-    if context["is_continuation"] and not has_companies:
+    if is_continuation and not has_companies:
         strategy["template"] = "no_more_results"
         strategy["include_alternatives"] = True
     
@@ -294,7 +386,7 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         prompt = _build_no_results_prompt(context)
     elif strategy_name == "acknowledge_info":
         prompt = _build_acknowledge_info_prompt(context)
-    elif strategy_name == "company_exploration":  # ✅ NEW: Handle company exploration
+    elif strategy_name == "company_exploration":
         prompt = _build_company_exploration_prompt(context)
     else:
         prompt = _build_general_prompt(strategy, context)
@@ -315,21 +407,23 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         return _generate_template_response(strategy, context, thread_id)
 
 def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
-    """Build prompt for companies found response - MODIFIED for panel display"""
+    """Build prompt for companies found response - ENHANCED for better continuations"""
     
-    companies = context["companies"][:5]
+    companies = context.get("companies", [])
     intent = context["intent"]
     user_message = context["current_message"]
     profile = context["user_profile"]
     is_continuation = context.get("is_continuation", False)
     shown_companies_total = context.get("shown_companies_total", 0)
-    
-    # NEW: Since companies will be in panel, don't format them for chat
     company_count = len(companies)
+    
+    # If no companies, shouldn't be using this prompt
+    if company_count == 0:
+        return _build_no_results_prompt(context)
     
     if is_continuation and shown_companies_total > 0:
         # CONTINUATION PROMPT - for "show me more"
-        prompt = f"""You are a career advisor. The user asked for more companies after you already showed them some. Generate a continuation response.
+        prompt = f"""You are a career advisor. The user asked for more companies after you already showed them {shown_companies_total} companies. Generate a continuation response.
 
 USER'S MESSAGE: "{user_message}"
 PREVIOUSLY SHOWN: {shown_companies_total} companies
@@ -339,9 +433,9 @@ USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
 
 CONTINUATION RESPONSE GUIDELINES:
 1. Acknowledge they want more companies
-2. Mention you found {company_count} additional companies
+2. Mention you found {company_count} additional companies matching their criteria
 3. DO NOT list the companies (they will appear in a side panel)
-4. Provide guidance on next steps
+4. Suggest they can ask for even more or refine their search
 5. Keep it concise and conversational
 
 Write a helpful continuation response (keep it under 100 words):"""
@@ -359,7 +453,7 @@ RESPONSE GUIDELINES:
 1. Brief, engaging introduction about finding {company_count} companies
 2. DO NOT list the companies (they will appear in a side panel)
 3. Mention the companies match their interests/profile
-4. Suggest what they can do next
+4. Suggest what they can do next (ask for more, refine search, explore specific companies)
 5. Keep tone friendly and professional
 
 Write a response (keep it under 150 words):"""
@@ -372,8 +466,28 @@ def _build_no_results_prompt(context: Dict[str, Any]) -> str:
     intent = context["intent"]
     user_message = context["current_message"]
     search_attempted = context.get("search_success", False)
+    is_continuation = context.get("is_continuation", False)
+    shown_previously = context.get("shown_companies_total", 0)
     
-    prompt = f"""You are a career advisor. The user searched for companies but no results were found. Generate a helpful, encouraging response.
+    if is_continuation and shown_previously > 0:
+        prompt = f"""You are a career advisor. The user asked for more companies but no additional results were found.
+
+USER'S MESSAGE: "{user_message}"
+PREVIOUSLY SHOWN: {shown_previously} companies
+SITUATION: No additional companies found matching the current criteria
+
+RESPONSE GUIDELINES:
+1. Acknowledge you've shown all available companies for this search
+2. Suggest they could:
+   - Try a different industry or location
+   - Broaden their search criteria
+   - Explore the companies already shown in more detail
+3. Keep the tone positive and helpful
+4. Avoid apologizing excessively
+
+Write a helpful response that guides them to next steps:"""
+    else:
+        prompt = f"""You are a career advisor. The user searched for companies but no results were found. Generate a helpful, encouraging response.
 
 USER'S MESSAGE: "{user_message}"
 INTENT: {intent}
@@ -416,48 +530,6 @@ Write a warm, engaging response that moves the conversation forward:"""
 
     return prompt
 
-def _build_general_prompt(strategy: Dict[str, Any], context: Dict[str, Any]) -> str:
-    """Build general prompt for other response types"""
-    
-    user_message = context["current_message"]
-    intent = context["intent"]
-    
-    prompt = f"""You are a career advisor helping someone discover companies and opportunities.
-
-USER'S MESSAGE: "{user_message}"
-INTENT: {intent}
-
-Generate a helpful, conversational response that:
-1. Addresses their message directly
-2. Provides clear guidance on what they can do
-3. Keeps the conversation moving forward
-4. Maintains an encouraging, professional tone
-
-Write a helpful response:"""
-
-    return prompt
-
-def _generate_template_response(strategy: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> str:
-    """Generate response using templates (fallback)"""
-    
-    strategy_name = strategy["name"]
-    
-    templates = {
-        "greeting": "Hi! I'm your Career Discovery Assistant. I help professionals find amazing opportunities that match their ambitions. What would you like to explore today?",
-        
-        "acknowledge_info": "Thanks for sharing that information! What kind of companies or opportunities would you like to explore?",
-        
-        "no_results": "I didn't find specific matches for that search, but let's try a different approach! You could search by industry, location, or company type. What interests you most?",
-        
-        "error_fallback": "I'm having a bit of trouble right now, but I'm here to help! Try asking me about companies in a specific industry or location."
-    }
-    
-    response = templates.get(strategy_name, templates["error_fallback"])
-    
-    logger.debug(f"[{thread_id}] Using template response for {strategy_name}")
-    
-    return response
-
 def _build_company_exploration_prompt(context: Dict[str, Any]) -> str:
     """Build prompt for company exploration/career insights"""
     
@@ -465,7 +537,6 @@ def _build_company_exploration_prompt(context: Dict[str, Any]) -> str:
     profile = context["user_profile"]
     
     # Extract company name from the message
-    # This is a simple extraction - could be enhanced
     message_lower = user_message.lower()
     company_mentioned = ""
     
@@ -501,62 +572,71 @@ Write a comprehensive yet engaging career-focused response about this company:""
 
     return prompt
 
+def _build_general_prompt(strategy: Dict[str, Any], context: Dict[str, Any]) -> str:
+    """Build general prompt for other response types"""
+    
+    user_message = context["current_message"]
+    intent = context["intent"]
+    
+    prompt = f"""You are a career advisor helping someone discover companies and opportunities.
+
+USER'S MESSAGE: "{user_message}"
+INTENT: {intent}
+
+Generate a helpful, conversational response that:
+1. Addresses their message directly
+2. Provides clear guidance on what they can do
+3. Keeps the conversation moving forward
+4. Maintains an encouraging, professional tone
+
+Write a helpful response:"""
+
+    return prompt
+
+def _generate_template_response(strategy: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> str:
+    """Generate response using templates (fallback)"""
+    
+    strategy_name = strategy["name"]
+    
+    templates = {
+        "greeting": "Hi! I'm your Career Discovery Assistant. I help professionals find amazing opportunities that match their ambitions. What would you like to explore today?",
+        
+        "acknowledge_info": "Thanks for sharing that information! What kind of companies or opportunities would you like to explore?",
+        
+        "no_results": "I didn't find specific matches for that search, but let's try a different approach! You could search by industry, location, or company type. What interests you most?",
+        
+        "companies_found": f"I found {context.get('company_count', 'several')} companies that match your interests! They're displayed in the panel on the right. Would you like to see more companies or refine your search?",
+        
+        "error_fallback": "I'm having a bit of trouble right now, but I'm here to help! Try asking me about companies in a specific industry or location.",
+        
+        "general_helpful": "I'm here to help you discover great companies and opportunities! Tell me what you're looking for - industry, location, company type, or share your interests."
+    }
+    
+    response = templates.get(strategy_name, templates["general_helpful"])
+    
+    logger.debug(f"[{thread_id}] Using template response for {strategy_name}")
+    
+    return response
+
 def _enhance_response_with_strategy(response_text: str, strategy: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> str:
-    """Add strategy-specific enhancements to the response - MODIFIED for panel display"""
+    """Add strategy-specific enhancements to the response"""
     
     enhanced = response_text
     
-    # MODIFIED: Don't add companies to chat response if they'll be in panel
-    # Only add action suggestions
-    
+    # Add action suggestions if specified
     if strategy.get("include_actions"):
         actions = _generate_action_suggestions(context)
         enhanced += f"\n\n{actions}"
     
+    # Add profile building suggestion if needed
+    if strategy.get("suggest_profile_building") and context["profile_completeness"] < 5:
+        enhanced += "\n\n💡 **Tip**: The more you tell me about your experience and goals, the better I can match you with opportunities!"
+    
+    # Add conversation reset option if long conversation
+    if strategy.get("include_conversation_reset"):
+        enhanced += "\n\n🔄 Feel free to start fresh with a new search if you'd like to explore something different!"
+    
     return enhanced
-
-def _format_companies_display(companies: List[Dict], start_number: int = 1) -> str:
-    """Format companies for display in response"""
-    
-    if not companies:
-        return ""
-    
-    display_parts = []
-    
-    for i, company in enumerate(companies):
-        name = company.get("name", "Unknown Company")
-        industry = company.get("industry", "")
-        location = company.get("location", "")
-        
-        # Use start_number for proper numbering
-        display_number = start_number + i
-        
-        entry = f"**{display_number}. {name}**"
-        
-        details = []
-        if industry:
-            details.append(industry)
-        if location:
-            details.append(location)
-        
-        if details:
-            entry += f" - {' | '.join(details)}"
-        
-        # Add description if available
-        description = company.get("description", "")
-        if description:
-            if len(description) > 100:
-                description = description[:97] + "..."
-            entry += f"\n   {description}"
-        
-        # Add match reasons if available
-        match_reasons = company.get("match_reasons", [])
-        if match_reasons:
-            entry += f"\n   💡 *{match_reasons[0]}*"
-        
-        display_parts.append(entry)
-    
-    return "\n\n".join(display_parts)
 
 def _generate_action_suggestions(context: Dict[str, Any]) -> str:
     """Generate contextual action suggestions"""
@@ -564,22 +644,33 @@ def _generate_action_suggestions(context: Dict[str, Any]) -> str:
     suggestions = []
     is_continuation = context.get("is_continuation", False)
     has_companies = context["has_companies"]
+    company_count = context.get("company_count", 0)
     
     if has_companies:
-        suggestions.extend([
-            "• **See more** → Say 'show me more' for additional companies",
-            "• **Narrow down** → Add location or company type", 
-            "• **Learn about specific company** → Ask about any company in the panel",
-            "• **Save favorites** → Click the star icon next to companies you like"
-        ])
+        if is_continuation:
+            suggestions.extend([
+                "• **See even more** → Say 'show me more' for additional companies",
+                "• **Change search** → Try a different industry or location",
+                "• **Learn about a company** → Ask about any company in the panel"
+            ])
+        else:
+            suggestions.extend([
+                "• **See more** → Say 'show me more' for additional companies",
+                "• **Narrow down** → Add location or company type", 
+                "• **Learn about specific company** → Ask about any company in the panel",
+                "• **Save favorites** → Click the star icon next to companies you like"
+            ])
     else:
         suggestions.extend([
             "• **Try different search** → Change industry or location",
             "• **Broaden search** → Use general terms like 'tech companies'",
-            "• **Get suggestions** → Tell me about your interests"
+            "• **Get suggestions** → Tell me about your interests and experience"
         ])
     
-    return "💡 **What would you like to do?**\n" + "\n".join(suggestions)
+    if suggestions:
+        return "💡 **What would you like to do?**\n" + "\n".join(suggestions)
+    
+    return ""
 
 def _validate_and_enhance_response(response_result: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
     """Validate response quality and apply enhancements"""
@@ -594,11 +685,10 @@ def _validate_and_enhance_response(response_result: Dict[str, Any], context: Dic
         quality_issues.append("too_short")
     elif len(response_text) > QUALITY_THRESHOLDS["max_length"]:
         quality_issues.append("too_long")
-        # Truncate if too long
-        #response_text = response_text[:QUALITY_THRESHOLDS["max_length"]] + "..."
+        # Note: Not truncating to preserve complete response
     
     # Helpfulness check (basic)
-    helpfulness_indicators = ["you can", "try", "search", "explore", "find", "discover"]
+    helpfulness_indicators = ["you can", "try", "search", "explore", "find", "discover", "ask", "tell me"]
     helpfulness_score = sum(1 for indicator in helpfulness_indicators if indicator in response_text.lower()) / len(helpfulness_indicators)
     
     if helpfulness_score < QUALITY_THRESHOLDS["min_helpfulness_score"]:
@@ -614,7 +704,7 @@ def _validate_and_enhance_response(response_result: Dict[str, Any], context: Dic
         "quality_issues": quality_issues,
         "helpfulness_score": helpfulness_score,
         "final_length": len(response_text),
-        "validation_passed": len([q for q in quality_issues if q != "too_long"]) == 0  # Allow too_long to pass
+        "validation_passed": len([q for q in quality_issues if q != "too_long"]) == 0
     })
     
     if quality_issues:
@@ -634,35 +724,14 @@ def _update_state_with_response(state: ConversationState, response_result: Dict[
         "quality_issues": response_result["quality_issues"],
         "word_count": response_result["word_count"],
         "char_count": response_result["char_count"],
-        "validation_passed": response_result["validation_passed"]
-    }
-
-def _extract_companies_for_panel(state: ConversationState) -> Optional[Dict[str, Any]]:
-    """
-    NEW FUNCTION: Extract companies data for panel display if companies are present.
-    Returns panel_data structure or None.
-    """
-    enriched_results = state.get("enriched_results", [])
-    context = state.get("conversation_context", {})
-    metadata = state.get("extraction_metadata", {})
-    
-    if not enriched_results:
-        return None
-    
-    # Determine if this is a continuation
-    is_continuation = metadata.get("intent") == "get_more_results"
-    shown_companies = context.get("shown_companies", [])
-    
-    # Create panel data structure
-    panel_data = {
-        "action": "show_companies",
-        "companies": enriched_results[:10],  # Send up to 10 companies
-        "isNewSearch": not is_continuation,
-        "totalShown": len(shown_companies) + len(enriched_results[:5]),
-        "previouslyShown": shown_companies if is_continuation else []
+        "validation_passed": response_result["validation_passed"],
+        "timestamp": datetime.now().isoformat()
     }
     
-    return panel_data
+    logger.info(f"[{thread_id}] Response updated in state:")
+    logger.info(f"  - Strategy: {strategy['name']}")
+    logger.info(f"  - Length: {response_result['word_count']} words")
+    logger.info(f"  - Quality: {response_result['quality_score']:.2f}")
 
 def _generate_fallback_response(state: ConversationState, error_id: str) -> str:
     """Generate a graceful fallback response in case of errors"""
@@ -682,6 +751,7 @@ def _log_response_context(context: Dict[str, Any], thread_id: str):
     logger.info(f"  Search Success: {context['search_success']}")
     logger.info(f"  Turn Count: {context['turn_count']}")
     logger.info(f"  Is Continuation: {context['is_continuation']}")
+    logger.info(f"  Previously Shown: {context['shown_companies_total']}")
     logger.info(f"  Profile Completeness: {context['profile_completeness']} fields")
     logger.info(f"  Response Type Hint: {context.get('response_type_hint', 'None')}")
 
@@ -711,6 +781,10 @@ def _log_response_metrics(state: ConversationState, start_time: datetime, thread
     generation_time = (datetime.now() - start_time).total_seconds()
     response_type = state.get("response_type", "unknown")
     response_length = len(state.get("response", ""))
+    has_panel_data = "panel_data" in state
     
-    logger.info(f"[{thread_id}] Pre-set response used: {response_type} | "
-               f"Length: {response_length} chars | Time: {generation_time:.3f}s")
+    logger.info(f"[{thread_id}] Response metrics:")
+    logger.info(f"  - Type: {response_type}")
+    logger.info(f"  - Length: {response_length} chars")
+    logger.info(f"  - Panel data: {has_panel_data}")
+    logger.info(f"  - Time: {generation_time:.3f}s")

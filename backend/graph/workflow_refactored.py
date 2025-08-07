@@ -18,6 +18,7 @@ from graph.nodes.normalization import normalize_fields
 from graph.nodes.context_memory import update_context_memory
 from graph.nodes.routing import intelligent_routing
 from graph.nodes.search import search_companies_supabase
+from graph.nodes.post_search_context import update_search_context_after_search
 from graph.nodes.clarification import generate_clarification
 from graph.nodes.enrichment import enrich_results
 from graph.nodes.response import generate_contextual_response
@@ -412,6 +413,32 @@ async def search_node(state: ConversationState) -> ConversationState:
         }
         return state
 
+async def post_search_context_node(state: ConversationState) -> ConversationState:
+    """Post-search context update node"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("post_search_context", thread_id)
+    
+    try:
+        logger.info(f"📝 POST_SEARCH_CONTEXT: Updating shown companies")
+        logger.info(f"   - Thread ID: {thread_id}")
+        
+        result = await update_search_context_after_search(state)
+        
+        context = result.get("conversation_context", {})
+        shown_count = len(context.get("shown_companies", []))
+        
+        logger.info(f"✅ POST_SEARCH_CONTEXT: Update complete")
+        logger.info(f"   - Total shown companies: {shown_count}")
+        
+        node_tracker.track_node_end("post_search_context", True, thread_id)
+        return result
+        
+    except Exception as e:
+        error_id = global_error_handler.capture_error(e, node_name="post_search_context", thread_id=thread_id)
+        logger.error(f"❌ POST_SEARCH_CONTEXT FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("post_search_context", False, thread_id)
+        return state
+
 async def clarification_node(state: ConversationState) -> ConversationState:
     """Enhanced clarification with comprehensive debugging"""
     thread_id = state.get("thread_id", "unknown")
@@ -724,6 +751,9 @@ def create_enhanced_career_advisor_workflow():
     
     workflow.add_node("search", search_node)
     logger.info(f"   ✅ search node added")
+
+    workflow.add_node("post_search_context", post_search_context_node)
+    logger.info(f"   ✅ post_search_context node added")
     
     workflow.add_node("clarification", clarification_node)
     logger.info(f"   ✅ clarification node added")
@@ -790,17 +820,19 @@ def create_enhanced_career_advisor_workflow():
         }
     )
     logger.info(f"   ✅ routing → [search|clarification|response_generation]")
+
+    workflow.add_edge("search", "post_search_context")
+    logger.info(f"   ✅ search → post_search_context")
     
-    # Search flow with conditional enrichment
     workflow.add_conditional_edges(
-        "search",
-        route_after_search,
+        "post_search_context",
+        route_after_search,  # This function can stay the same
         {
             "enrichment": "enrichment",
             "response_generation": "response_generation"
         }
     )
-    logger.info(f"   ✅ search → [enrichment|response_generation]")
+    logger.info(f"   ✅ post_search_context → [enrichment|response_generation]")
     
     # All paths converge to response generation
     workflow.add_edge("clarification", "response_generation")

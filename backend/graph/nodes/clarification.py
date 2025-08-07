@@ -1,6 +1,6 @@
 # backend/graph/nodes/clarification.py
 """
-Enhanced clarification with intelligent question generation
+Enhanced clarification with intelligent question generation and context-aware ambiguity resolution
 """
 
 from graph.state import ConversationState
@@ -9,16 +9,24 @@ from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from typing import Dict, List
 import logging
-import json  # Added missing import
+import json
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("clarification")
 
 @track_node_execution("clarification")
 async def generate_clarification(state: ConversationState) -> ConversationState:
-    """Generate intelligent clarification questions"""
+    """Generate intelligent clarification questions - main entry point"""
     
     thread_id = state.get("thread_id", "unknown")
+    metadata = state.get("extraction_metadata", {})
+    
+    # Check for context-aware clarification needs
+    if metadata.get("needs_clarification"):
+        return await generate_contextual_clarification(state)
+    
+    # Original clarification logic
     clarification_type = state.get("clarification_needed", "general")
     context = state.get("conversation_context", {})
     profile = state.get("profile", {})
@@ -28,7 +36,6 @@ async def generate_clarification(state: ConversationState) -> ConversationState:
     try:
         # Generate context-aware clarification
         if clarification_type == "new_search_prompt":
-            # NEW: Handle new search requests - don't use old profile data
             clarification = _generate_new_search_prompt()
         elif clarification_type == "search_criteria":
             clarification = await _generate_search_criteria_clarification(context, profile, thread_id)
@@ -53,6 +60,109 @@ async def generate_clarification(state: ConversationState) -> ConversationState:
         state["response_type"] = "clarification"
         
         return state
+
+async def generate_contextual_clarification(state: ConversationState) -> ConversationState:
+    """
+    Generate smart clarifications for ambiguous intents - NEW FUNCTION
+    This handles the context-aware clarifications when intent is ambiguous
+    """
+    thread_id = state.get("thread_id", "unknown")
+    metadata = state.get("extraction_metadata", {})
+    context = state.get("conversation_context", {})
+    
+    logger.info(f"[{thread_id}] Generating contextual clarification")
+    
+    # Get clarification context from extraction
+    needs_clarification = metadata.get("needs_clarification", False)
+    clarification_context = metadata.get("clarification_context", {})
+    
+    if needs_clarification and clarification_context:
+        reason = clarification_context.get("reason")
+        current = clarification_context.get("current", {})
+        new_context = clarification_context.get("new", {})
+        
+        if reason == "location_after_industry":
+            # User mentioned location after industry search
+            industry = current.get("industry", "companies")
+            location = new_context.get("location", "that location")
+            
+            clarification = f"""I see you're interested in {location}. Would you like to:
+
+1. See **{industry} companies** specifically in {location}
+2. See **all types of companies** in {location} (new search)
+
+Just let me know which you prefer, or tell me more about what you're looking for!"""
+            
+        elif reason == "industry_after_location":
+            # User mentioned industry after location search
+            location = current.get("location", "that location")  
+            industry = new_context.get("industry", "that industry")
+            
+            clarification = f"""I notice you mentioned {industry}. Would you like to:
+
+1. See **{industry} companies** in {location} (refining current search)
+2. See **{industry} companies** anywhere (new search)
+
+Which would be more helpful?"""
+            
+        elif reason == "no_previous_search":
+            # User said "show me more" without previous search
+            clarification = """I'd be happy to show you more companies! However, I don't have a previous search to continue from. 
+
+Could you tell me what type of companies you're interested in? For example:
+- An industry (like "AI companies" or "fintech startups")
+- A location (like "companies in Amsterdam")
+- A company type (like "scale-ups" or "remote-first companies")"""
+            
+        else:
+            # Generic ambiguity
+            clarification = """I want to make sure I understand what you're looking for. Could you clarify:
+
+Are you looking to:
+- Continue exploring the same type of companies?
+- Refine your current search with additional criteria?
+- Start a completely new search?
+
+Just let me know what would be most helpful!"""
+        
+        state["response"] = clarification
+        state["response_type"] = "clarification"
+        state["clarification_metadata"] = {
+            "reason": reason,
+            "generated_at": datetime.now().isoformat(),
+            "context": clarification_context
+        }
+        
+        logger.info(f"[{thread_id}] Generated clarification for reason: {reason}")
+        
+    else:
+        # Fall back to standard clarification generation
+        return await generate_clarification(state)
+    
+    return state
+
+def should_request_clarification(state: ConversationState) -> bool:
+    """
+    Determine if clarification should be requested based on extraction metadata
+    Helper function for routing decisions
+    """
+    metadata = state.get("extraction_metadata", {})
+    
+    # Check for explicit clarification need
+    if metadata.get("needs_clarification"):
+        return True
+    
+    # Check for ambiguous intent
+    intent = metadata.get("intent", "")
+    if intent == "ambiguous_refinement":
+        return True
+    
+    # Check for very low confidence
+    confidence = metadata.get("confidence", 0.0)
+    if confidence < 0.4 and intent != "greeting":
+        return True
+    
+    return False
 
 def _generate_new_search_prompt() -> str:
     """Generate prompt for new search request - DON'T use old profile data"""
