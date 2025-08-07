@@ -11,6 +11,26 @@ interface Profile {
   [key: string]: any;
 }
 
+// NEW: Company interface
+interface Company {
+  name: string;
+  industry: string;
+  location?: string;
+  company_type?: string;
+  description?: string;
+  website?: string;
+  employee_count?: string;
+}
+
+// NEW: Panel data interface
+interface PanelData {
+  action: 'show_companies';
+  companies: Company[];
+  isNewSearch?: boolean;
+  totalShown?: number;
+  previouslyShown?: Company[];
+}
+
 interface ChatState {
   messages: Message[];
   isTyping: boolean;
@@ -18,6 +38,10 @@ interface ChatState {
   profile: Profile;
   sessionId: string | null;
   isReturningUser: boolean;
+  // NEW: Panel state
+  isPanelOpen: boolean;
+  panelCompanies: Company[];
+  isNewSearch: boolean;
 }
 
 export const useChat = () => {
@@ -29,6 +53,11 @@ export const useChat = () => {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isReturningUser, setIsReturningUser] = useState(false);
   const [checkingExistingSession, setCheckingExistingSession] = useState(false);
+
+  // NEW: Panel state
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [panelCompanies, setPanelCompanies] = useState<Company[]>([]);
+  const [isNewSearch, setIsNewSearch] = useState(true);
 
   // NEW: Get authentication context
   const { session } = useAuth();
@@ -141,7 +170,7 @@ export const useChat = () => {
     }
   };
 
-  // PRESERVED: Your complete handleSend function
+  // MODIFIED: Your sendMessage function with panel_data detection
   const sendMessage = async (content: string) => {
     if (!content.trim() || !sessionId) return;
 
@@ -173,6 +202,19 @@ export const useChat = () => {
 
       const data = await response.json();
       console.log('Response from backend:', data);
+
+      // NEW: Check for panel_data in response
+      if (data.panel_data && data.panel_data.action === 'show_companies') {
+        console.log('🎯 Panel data detected:', data.panel_data);
+        
+        // Open panel with companies
+        setPanelCompanies(data.panel_data.companies);
+        setIsNewSearch(data.panel_data.isNewSearch ?? true);
+        setIsPanelOpen(true);
+        
+        // Log panel state
+        console.log('📊 Panel opened with', data.panel_data.companies.length, 'companies');
+      }
 
       const botMessage: Message = {
         id: messages.length + 2,
@@ -275,6 +317,12 @@ export const useChat = () => {
     sessionId,
     isReturningUser,
     checkingExistingSession,
+    
+    // NEW: Panel state
+    isPanelOpen,
+    setIsPanelOpen,
+    panelCompanies,
+    isNewSearch,
     
     // Actions
     sendMessage,

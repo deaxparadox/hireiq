@@ -434,7 +434,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
 async def chat(message: ChatMessage, request: Request):
     """
     Process chat message with enhanced debugging and profile management
-    MODIFIED: Removed auto-sync, creates pending suggestions instead
+    MODIFIED: Includes panel_data for company display in side panel
     """
     try:
         # Extract user information with comprehensive debugging
@@ -565,7 +565,64 @@ async def chat(message: ChatMessage, request: Request):
         response_content = result.get("response", "I'm having trouble understanding. Could you rephrase that?")
         extracted_fields = result.get("extracted_fields", {})
         extraction_metadata = result.get("extraction_metadata", {})
-        pending_suggestions = result.get("pending_profile_suggestions", [])
+        
+        # Get updated conversation state - THIS IS WHERE PANEL_DATA SHOULD BE
+        saved_state = await workflow.aget_state(config)
+        
+        # DEBUG: See EVERYTHING in saved_state
+        logger.info(f"🔍 DEBUG - Saved state keys: {list(saved_state.values.keys()) if saved_state and saved_state.values else 'No state'}")
+        
+        # DEBUG: Check specifically for panel_data and company-related keys
+        if saved_state and saved_state.values:
+            # Look for panel_data
+            if 'panel_data' in saved_state.values:
+                logger.info(f"🔍 DEBUG - panel_data FOUND in saved_state!")
+                logger.info(f"🔍 DEBUG - panel_data content: {saved_state.values['panel_data']}")
+            else:
+                logger.info(f"🔍 DEBUG - panel_data NOT in saved_state")
+            
+            # Look for enriched_results (where companies are)
+            if 'enriched_results' in saved_state.values:
+                enriched = saved_state.values['enriched_results']
+                logger.info(f"🔍 DEBUG - enriched_results found with {len(enriched) if enriched else 0} companies")
+                if enriched and len(enriched) > 0:
+                    logger.info(f"🔍 DEBUG - First company: {enriched[0].get('name', 'Unknown')}")
+            
+            # Look for query_results
+            if 'query_results' in saved_state.values:
+                query = saved_state.values['query_results']
+                companies = query.get('companies', []) if query else []
+                logger.info(f"🔍 DEBUG - query_results found with {len(companies)} companies")
+        
+        # Get profile and suggestions from saved state
+        raw_profile = saved_state.values.get('profile', {})
+        pending_suggestions = saved_state.values.get('pending_profile_suggestions', [])
+        
+        # TRY TO GET PANEL_DATA
+        panel_data = None
+        
+        # Method 1: Direct from saved_state
+        if saved_state and saved_state.values and 'panel_data' in saved_state.values:
+            panel_data = saved_state.values.get('panel_data')
+            logger.info(f"💬 Panel data retrieved from saved_state")
+        
+        # Method 2: If no panel_data but we have enriched_results, create it
+        if not panel_data and saved_state and saved_state.values:
+            enriched_results = saved_state.values.get('enriched_results', [])
+            if enriched_results and len(enriched_results) > 0:
+                logger.info(f"💬 Creating panel_data from enriched_results ({len(enriched_results)} companies)")
+                
+                # Get conversation context to check if this is a continuation
+                context = saved_state.values.get('conversation_context', {})
+                intent = extraction_metadata.get("intent", "")
+                
+                panel_data = {
+                    "action": "show_companies",
+                    "companies": enriched_results[:10],  # Take up to 10 companies
+                    "isNewSearch": intent != "get_more_results",
+                    "totalShown": len(enriched_results)
+                }
+                logger.info(f"💬 Panel data created from enriched_results")
         
         logger.info(f"💬 PROCESSING RESULTS:")
         logger.info(f"   - Response generated: {bool(response_content)}")
@@ -576,10 +633,13 @@ async def chat(message: ChatMessage, request: Request):
         logger.info(f"   - Confidence: {extraction_metadata.get('confidence', 0.0):.2f}")
         logger.info(f"   - Pending suggestions: {len(pending_suggestions)}")
         
-        # Get updated conversation state for profile
-        saved_state = await workflow.aget_state(config)
-        raw_profile = saved_state.values.get('profile', {})
-        pending_suggestions = saved_state.values.get('pending_profile_suggestions', []) 
+        # Log panel_data status
+        if panel_data:
+            logger.info(f"   - Panel data: YES - action={panel_data.get('action', 'unknown')}")
+            logger.info(f"   - Companies in panel: {len(panel_data.get('companies', []))}")
+            logger.info(f"   - Is new search: {panel_data.get('isNewSearch', True)}")
+        else:
+            logger.info(f"   - Panel data: NO")
         
         logger.info(f"💬 PROFILE STATUS:")
         logger.info(f"   - Profile fields: {list(raw_profile.keys())}")
@@ -632,14 +692,15 @@ async def chat(message: ChatMessage, request: Request):
                 logger.error(f"⚠️ CHAT: Failed to log interaction: {e}")
                 # Don't fail the request if logging fails
         
-        # Create response with pending suggestions - NOW INCLUDING THEM
+        # Create response with pending suggestions AND panel_data
         response = ChatResponse(
             message=response_content,
             extracted_fields=sanitized_extracted,
             profile_completion={},
             show_value=False,
             session_id=thread_id,
-            pending_suggestions=pending_suggestions  # ADDED: Include suggestions in response
+            pending_suggestions=pending_suggestions,
+            panel_data=panel_data  # Include panel_data in response
         )
         
         # Add debug information in debug mode
@@ -653,13 +714,18 @@ async def chat(message: ChatMessage, request: Request):
                 "profile_fields": list(raw_profile.keys()),
                 "processing_successful": bool(response_content),
                 "suggestions_created": len(pending_suggestions),
-                "pending_suggestions_count": len(pending_suggestions)
+                "pending_suggestions_count": len(pending_suggestions),
+                "has_panel_data": bool(panel_data),
+                "panel_companies_count": len(panel_data.get('companies', [])) if panel_data else 0
             }
         
         logger.info(f"✅ CHAT: Processing complete")
         logger.info(f"   - Session ID: {thread_id}")
         logger.info(f"   - Response delivered: {len(response_content)} chars")
         logger.info(f"   - Suggestions pending: {len(pending_suggestions)}")
+        logger.info(f"   - Panel data included: {bool(panel_data)}")
+        if panel_data:
+            logger.info(f"   - Companies for panel: {len(panel_data.get('companies', []))}")
         logger.info(f"{'💬' * 80}\n")
         
         return response
@@ -671,7 +737,6 @@ async def chat(message: ChatMessage, request: Request):
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Chat processing failed: {str(e)}")
-
 # ============================================
 # NEW: PROFILE SUGGESTION APPROVAL ENDPOINT
 # ============================================

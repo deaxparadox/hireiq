@@ -228,6 +228,12 @@ class ChatResponse(BaseModel):
         description="List of pending profile suggestions awaiting user approval"
     )
     
+    # NEW: Panel data for company display
+    panel_data: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description="Data for side panel display (companies, etc.)"
+    )
+    
     # Enhanced response metadata
     response_type: Optional[str] = None
     response_metadata: Optional[Dict[str, Any]] = None

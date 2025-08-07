@@ -111,6 +111,12 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         # Update state with response
         _update_state_with_response(state, validated_response, response_strategy, thread_id)
         
+        # NEW: Add panel_data if companies are present
+        panel_data = _extract_companies_for_panel(state)
+        if panel_data:
+            state["panel_data"] = panel_data
+            logger.info(f"[{thread_id}] Added panel_data with {len(panel_data['companies'])} companies")
+        
         # Log response completion
         _log_response_completion(validated_response, response_start_time, thread_id)
         
@@ -309,7 +315,7 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         return _generate_template_response(strategy, context, thread_id)
 
 def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
-    """Build prompt for companies found response"""
+    """Build prompt for companies found response - MODIFIED for panel display"""
     
     companies = context["companies"][:5]
     intent = context["intent"]
@@ -318,19 +324,8 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
     is_continuation = context.get("is_continuation", False)
     shown_companies_total = context.get("shown_companies_total", 0)
     
-    # Format companies for prompt
-    companies_info = []
-    for i, company in enumerate(companies, 1):
-        info = f"{i}. **{company.get('name', 'Unknown')}**"
-        if company.get('industry'):
-            info += f" - {company['industry']}"
-        if company.get('location'):
-            info += f" ({company['location']})"
-        if company.get('description'):
-            info += f"\n   {company['description'][:100]}..."
-        companies_info.append(info)
-    
-    companies_text = "\n".join(companies_info)
+    # NEW: Since companies will be in panel, don't format them for chat
+    company_count = len(companies)
     
     if is_continuation and shown_companies_total > 0:
         # CONTINUATION PROMPT - for "show me more"
@@ -338,20 +333,16 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
 
 USER'S MESSAGE: "{user_message}"
 PREVIOUSLY SHOWN: {shown_companies_total} companies
-
-NEW COMPANIES FOUND:
-{companies_text}
+NEW COMPANIES FOUND: {company_count} additional companies
 
 USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
 
 CONTINUATION RESPONSE GUIDELINES:
-1. Start by acknowledging they want more companies beyond what you showed
-2. Present these as NEW/ADDITIONAL options
-3. Keep it concise - focus on the new companies
-4. End with engagement question
-5. Don't repeat info about previously shown companies
-
-IMPORTANT: The system will automatically display both new and previous companies in a structured format after your response, so focus on the conversational introduction.
+1. Acknowledge they want more companies
+2. Mention you found {company_count} additional companies
+3. DO NOT list the companies (they will appear in a side panel)
+4. Provide guidance on next steps
+5. Keep it concise and conversational
 
 Write a helpful continuation response (keep it under 100 words):"""
 
@@ -360,16 +351,16 @@ Write a helpful continuation response (keep it under 100 words):"""
         prompt = f"""You are a career advisor helping someone discover companies. Generate a natural response.
 
 USER'S MESSAGE: "{user_message}"
-COMPANIES FOUND: {companies_text}
+COMPANIES FOUND: {company_count} companies matching their interests
+
 USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
 
 RESPONSE GUIDELINES:
-1. Brief, engaging introduction about the results
-2. Present companies naturally
-3. End with clear next steps
-4. Keep tone friendly and professional
-
-The system will display companies in structured format after your response.
+1. Brief, engaging introduction about finding {company_count} companies
+2. DO NOT list the companies (they will appear in a side panel)
+3. Mention the companies match their interests/profile
+4. Suggest what they can do next
+5. Keep tone friendly and professional
 
 Write a response (keep it under 150 words):"""
 
@@ -510,49 +501,14 @@ Write a comprehensive yet engaging career-focused response about this company:""
 
     return prompt
 
-
-# Update the _enhance_response_with_strategy function to add safety checks:
-
 def _enhance_response_with_strategy(response_text: str, strategy: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> str:
-    """Add strategy-specific enhancements to the response"""
+    """Add strategy-specific enhancements to the response - MODIFIED for panel display"""
     
     enhanced = response_text
     
-    # Add companies display if needed
-    if strategy["name"] == "companies_found" and context["has_companies"]:
-        is_continuation = context.get("is_continuation", False)
-        
-        if is_continuation:
-            # For continuation: show new companies + previously shown companies
-            new_companies = context["companies"][:5]  # New companies from this search
-            shown_companies_total = context.get("shown_companies_total", 0)
-            
-            if new_companies:
-                # Display new companies
-                enhanced += f"\n\n**🆕 Additional Companies:**\n"
-                enhanced += _format_companies_display(new_companies, start_number=shown_companies_total + 1)
-                
-                # FIX: Show actual previously shown companies
-                if shown_companies_total > 0:
-                    # Get the actual previously shown companies from conversation context
-                    # We need to access the state to get the shown_companies list
-                    enhanced += f"\n\n**📋 Previously Shown:**\n"
-                    enhanced += f"*Here are the {shown_companies_total} companies from your earlier search:*\n"
-                    
-                    # This is a bit tricky - we need to get shown_companies from context
-                    # For now, let's add a parameter to pass them in
-                    previously_shown = context.get("previously_shown_companies", [])
-                    if previously_shown:
-                        enhanced += _format_companies_display(previously_shown, start_number=1)
-                    else:
-                        enhanced += "*Companies from your previous search (details preserved in conversation history)*"
-        else:
-            # New search: show companies normally
-            companies_to_display = context["companies"][:5]
-            if companies_to_display:
-                enhanced += f"\n\n{_format_companies_display(companies_to_display)}"
+    # MODIFIED: Don't add companies to chat response if they'll be in panel
+    # Only add action suggestions
     
-    # Add action suggestions
     if strategy.get("include_actions"):
         actions = _generate_action_suggestions(context)
         enhanced += f"\n\n{actions}"
@@ -610,31 +566,18 @@ def _generate_action_suggestions(context: Dict[str, Any]) -> str:
     has_companies = context["has_companies"]
     
     if has_companies:
-        if is_continuation:
-            # FIX: Different suggestions for continuation
-            suggestions.extend([
-                "• **Keep exploring** → Say 'show me more' for additional companies",
-                "• **Change focus** → Try a different industry or location",
-                "• **Get specific** → Ask about any company above",
-                "• **Start fresh search** → Tell me what else you're looking for"
-            ])
-        else:
-            # Original suggestions for new searches
-            suggestions.extend([
-                "• **See more** → Say 'show me more'",
-                "• **Narrow down** → Add location or company type", 
-                "• **Learn about specific company** → Ask about any company above"
-            ])
+        suggestions.extend([
+            "• **See more** → Say 'show me more' for additional companies",
+            "• **Narrow down** → Add location or company type", 
+            "• **Learn about specific company** → Ask about any company in the panel",
+            "• **Save favorites** → Click the star icon next to companies you like"
+        ])
     else:
         suggestions.extend([
             "• **Try different search** → Change industry or location",
             "• **Broaden search** → Use general terms like 'tech companies'",
             "• **Get suggestions** → Tell me about your interests"
         ])
-    
-    # Always add new search option (but phrase it differently for continuations)
-    if not is_continuation:
-        suggestions.append("• **New search** → Tell me what else you're looking for")
     
     return "💡 **What would you like to do?**\n" + "\n".join(suggestions)
 
@@ -693,6 +636,33 @@ def _update_state_with_response(state: ConversationState, response_result: Dict[
         "char_count": response_result["char_count"],
         "validation_passed": response_result["validation_passed"]
     }
+
+def _extract_companies_for_panel(state: ConversationState) -> Optional[Dict[str, Any]]:
+    """
+    NEW FUNCTION: Extract companies data for panel display if companies are present.
+    Returns panel_data structure or None.
+    """
+    enriched_results = state.get("enriched_results", [])
+    context = state.get("conversation_context", {})
+    metadata = state.get("extraction_metadata", {})
+    
+    if not enriched_results:
+        return None
+    
+    # Determine if this is a continuation
+    is_continuation = metadata.get("intent") == "get_more_results"
+    shown_companies = context.get("shown_companies", [])
+    
+    # Create panel data structure
+    panel_data = {
+        "action": "show_companies",
+        "companies": enriched_results[:10],  # Send up to 10 companies
+        "isNewSearch": not is_continuation,
+        "totalShown": len(shown_companies) + len(enriched_results[:5]),
+        "previouslyShown": shown_companies if is_continuation else []
+    }
+    
+    return panel_data
 
 def _generate_fallback_response(state: ConversationState, error_id: str) -> str:
     """Generate a graceful fallback response in case of errors"""

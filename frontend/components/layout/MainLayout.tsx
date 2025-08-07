@@ -3,6 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import Sidebar from '../sidebar/Sidebar';
 import ChatInterface from '../chat/ChatInterface';
+import CompaniesPanel from '../companies/CompaniesPanel';  // NEW: Import CompaniesPanel
 import { useAuth } from '../../hooks/useAuth';
 
 const MainLayout = () => {
@@ -11,6 +12,11 @@ const MainLayout = () => {
   const [fileUploadTrigger, setFileUploadTrigger] = useState<File | null>(null);
   const [profile, setProfile] = useState<Record<string, any>>({});
   const [sessionId, setSessionId] = useState<string>('');  // ADDED: sessionId state
+
+  // NEW: Panel state
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [panelCompanies, setPanelCompanies] = useState<any[]>([]);
+  const [isNewSearch, setIsNewSearch] = useState(true);
 
   // Get authentication state
   const { loading: authLoading } = useAuth();
@@ -31,6 +37,22 @@ const MainLayout = () => {
   const handleSessionIdUpdate = useCallback((newSessionId: string) => {
     console.log('🔑 MainLayout: SessionId updated:', newSessionId);
     setSessionId(newSessionId);
+  }, []);
+
+  // NEW: Handle panel data from ChatInterface
+  const handlePanelData = useCallback((panelData: {
+    isOpen: boolean;
+    companies?: any[];
+    isNewSearch?: boolean;
+  }) => {
+    console.log('📊 MainLayout: Panel data received:', panelData);
+    setIsPanelOpen(panelData.isOpen);
+    if (panelData.companies) {
+      setPanelCompanies(panelData.companies);
+    }
+    if (panelData.isNewSearch !== undefined) {
+      setIsNewSearch(panelData.isNewSearch);
+    }
   }, []);
 
   // Show loading spinner while authentication is initializing
@@ -66,8 +88,18 @@ const MainLayout = () => {
           sidebarCollapsed={sidebarCollapsed}
           onProfileUpdate={handleProfileUpdate}
           onSessionIdUpdate={handleSessionIdUpdate}  // ADDED: pass sessionId update handler
+          onPanelData={handlePanelData}  // NEW: pass panel data handler
+          isPanelOpen={isPanelOpen}  // NEW: pass panel state
         />
       </div>
+
+      {/* NEW: Companies Panel */}
+      <CompaniesPanel
+        isOpen={isPanelOpen}
+        onClose={() => setIsPanelOpen(false)}
+        companies={panelCompanies}
+        isNewSearch={isNewSearch}
+      />
     </div>
   );
 };

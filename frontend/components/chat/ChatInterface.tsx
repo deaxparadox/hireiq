@@ -12,14 +12,18 @@ interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
   sidebarCollapsed: boolean;
   onProfileUpdate?: (profile: Record<string, any>) => void;
-  onSessionIdUpdate?: (sessionId: string) => void;  // ADDED: sessionId callback prop
+  onSessionIdUpdate?: (sessionId: string) => void;
+  onPanelData?: (data: { isOpen: boolean; companies?: any[]; isNewSearch?: boolean }) => void;  // NEW: Panel data callback
+  isPanelOpen?: boolean;  // NEW: Panel state from parent
 }
 
 const ChatInterface: React.FC<ChatInterfaceProps> = ({ 
   fileUploadTrigger, 
   sidebarCollapsed, 
   onProfileUpdate,
-  onSessionIdUpdate  // ADDED: receive the callback
+  onSessionIdUpdate,
+  onPanelData,  // NEW: Receive panel data callback
+  isPanelOpen = false  // NEW: Receive panel state
 }) => {
   const {
     messages,
@@ -28,6 +32,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     profile,
     sessionId,
     isReturningUser,
+    
+    // NEW: Panel state from useChat hook
+    isPanelOpen: panelOpen,
+    setIsPanelOpen,
+    panelCompanies,
+    isNewSearch,
+    
     sendMessage,
     uploadFile
   } = useChat();
@@ -57,13 +68,28 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }
   }, [profile, onProfileUpdate]);
 
-  // ADDED: Pass sessionId updates to parent
+  // Pass sessionId updates to parent
   useEffect(() => {
     if (onSessionIdUpdate && sessionId) {
       console.log('🔄 ChatInterface: Sending sessionId to parent:', sessionId);
       onSessionIdUpdate(sessionId);
     }
   }, [sessionId, onSessionIdUpdate]);
+
+  // NEW: Pass panel data to parent when it changes
+  useEffect(() => {
+    if (onPanelData) {
+      onPanelData({
+        isOpen: panelOpen,
+        companies: panelCompanies,
+        isNewSearch: isNewSearch
+      });
+      console.log('🎯 ChatInterface: Panel data sent to parent', {
+        isOpen: panelOpen,
+        companiesCount: panelCompanies.length
+      });
+    }
+  }, [panelOpen, panelCompanies, isNewSearch, onPanelData]);
 
   // Handle file upload from sidebar
   useEffect(() => {
@@ -121,6 +147,21 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   return (
     <div className="flex-1 flex flex-col h-screen relative layout-background">
+      
+      {/* NEW: Panel Toggle Button - Show when companies are available */}
+      {hasMessages && panelCompanies.length > 0 && (
+        <div className="absolute top-4 right-4 z-30">
+          <button
+            onClick={() => setIsPanelOpen(!panelOpen)}
+            className="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors flex items-center gap-2 shadow-sm"
+          >
+            <span>{panelOpen ? 'Hide' : 'Show'} Companies</span>
+            <span className="bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs font-medium">
+              {panelCompanies.length}
+            </span>
+          </button>
+        </div>
+      )}
       
       {/* Chat Messages Area - Only visible when there are messages */}
       {hasMessages && (
