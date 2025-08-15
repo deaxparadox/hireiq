@@ -9,95 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-#### Profile Saving Database Error Fix
-- **Profile saving database error** (2025-08-15 14:36 PST): Fixed critical issue where profile updates were failing with `'APIResponse[TypeVar]' object has no attribute 'status_code'` error
-  - **Problem**: Supabase Python client v2.16.0 changed response object structure, removing `status_code` attribute
-  - **Root cause**: Code in `backend/utils/db_auth.py` was attempting to access non-existent `status_code` attribute on Supabase API responses
-  - **Solution**: Removed problematic error handling code that tried to access `result.status_code`, replaced with proper data validation using `result.data`
-  - **Impact**: Profile saving now works correctly, pending suggestions can be accepted and saved to database
-  - **Testing**: Verified with direct database function test - profile sync successful for user `rrsn2006@gmail.com`
-  - **Note**: No authentication bypass was implemented - authentication middleware remains intact and functional
-
----
-
-#### JSON Unicode Encoding Error Fix
-- **JSON Unicode "no low surrogate" error** (2025-08-15 22:00 PST): Fixed critical 400 error that was preventing chat functionality with malformed Unicode characters
-  - **Problem**: API was returning `400 {"type":"error","error":{"type":"invalid_request_error","message":"The request body is not valid JSON: no low surrogate in string: line 1 column 688561 (char 688560)"}}`
-  - **Root cause**: Large JSON payloads (~700KB) with invalid UTF-16 surrogate pairs were causing JSON parsing failures at character position 688560
-  - **Solution**: Implemented comprehensive Unicode validation and request size limits:
-    - Added request size middleware with 50MB limit to prevent oversized payloads
-    - Added Unicode character validation in chat endpoints to catch malformed encoding
-    - Created JSON sanitization utility to clean problematic characters from responses
-    - Enhanced error handling for UnicodeDecodeError and surrogate pair issues
-  - **Files modified**: 
-    - `backend/main.py` - Added middleware and validation functions
-    - **Impact**: Chat API now handles large profiles and special characters gracefully, preventing JSON parsing crashes
-  - **Testing**: Verified with various Unicode scenarios:
-    - ✅ Normal messages work correctly (Status 200)
-    - ✅ Oversized messages properly rejected (Status 422 via Pydantic 5000 char limit)
-    - ✅ Invalid Unicode characters handled gracefully (Status 400 with clear error message)
-    - ✅ Server stability maintained under problematic input conditions
-  - **Note**: Existing ChatMessage model 5000-character limit was already providing first line of defense
-
----
-
-#### Frontend Portfolio Template Array Validation Fix
-- **React Runtime Error "profileData.skills.map is not a function"** (2025-08-15 22:10 PST): Fixed critical frontend error preventing portfolio component rendering
-  - **Problem**: ManagerTemplate component was crashing with runtime error when `profileData.skills`, `profileData.certifications`, or `profileData.languages` were not arrays
-  - **Root cause**: Code was calling `.map()` method on properties that could be undefined, null, or non-array values without proper type checking
-  - **Solution**: Added comprehensive array validation before calling `.map()` methods:
-    - `profileData.skills` → `Array.isArray(profileData.skills) && profileData.skills.length > 0`
-    - `profileData.certifications` → `Array.isArray(profileData.certifications) && profileData.certifications.length > 0`
-    - `profileData.languages` → `Array.isArray(profileData.languages)` with fallback display
-  - **Files modified**: 
-    - `frontend/components/portfolio/templates/ManagerTemplate.tsx` - Added array validation checks
-  - **Impact**: Portfolio template rendering now handles missing or malformed profile data gracefully without crashing
-  - **Testing**: Verified frontend starts successfully on `http://localhost:3000` without runtime errors
-  - **Note**: Other templates (EngineerTemplate, DynamicTemplate) already had proper array handling and were not affected
-
----
-
-#### Backend Company Search Duplicate Results Fix
-- **Company search returning duplicate results in panel** (2025-08-15 22:20 PST): Fixed backend search logic that was showing duplicate companies when only unique companies exist in database
-  - **Problem**: When searching for "AI companies", system reported finding "4 AI companies" but only 2 unique companies (DeepMind, OpenAI) existed in database - each company appeared twice in the results panel
-  - **Root cause**: Multiple search strategies (`exact_match` and `fuzzy_match`) were both finding the same companies and combining results without proper deduplication
-    - `exact_match` strategy found: DeepMind, OpenAI
-    - `fuzzy_match` strategy found: DeepMind, OpenAI (same companies)
-    - `all_companies.extend(companies)` combined both results = 4 duplicates
-    - Original deduplication logic was too simple and missed subtle data differences between strategies
-  - **Solution**: Enhanced search deduplication and strategy optimization:
-    - Improved `_deduplicate_companies()` function with aggressive company name normalization (removes "Inc.", "Corp.", "Ltd.", etc.)
-    - Changed default search strategies from `["exact_match", "fuzzy_match"]` to `["exact_match"]` only to prevent redundant searches
-    - Added debug logging for duplicate detection
-  - **Files modified**: 
-    - `backend/graph/nodes/search.py` - Enhanced deduplication logic and reduced default strategies
-  - **Impact**: Search results now correctly show actual number of unique companies, eliminating confusion between reported count and displayed results
-  - **Testing**: Verified "Show me AI companies" query now returns exactly 2 companies instead of 4, with correct response text saying "couple of exciting AI companies"
-  - **Note**: Advanced users can still specify multiple strategies explicitly if needed for broader search coverage
-
----
-
-#### Search Logic DB-First Priority Enhancement
-- **Inconsistent database vs LLM company ordering** (2025-08-15 23:50 PST): Enhanced search logic to guarantee database companies always appear before LLM-generated companies
-  - **Problem**: Different search phrases ("Show me AI companies" vs "List me all AI companies") could potentially show inconsistent ordering between database and LLM companies
-  - **Root cause**: While existing logic was correct, it lacked explicit validation and could be susceptible to edge cases in complex search scenarios
-  - **Solution**: Enhanced the search combination logic with explicit guarantees and validation:
-    - Added explicit `db_companies + llm_companies` ordering (database companies positions 0 through db_count-1)
-    - Implemented runtime validation to detect any DB-first ordering violations
-    - Enhanced logging to show exact company ordering in search results
-    - Verified search behavior: DB companies → LLM supplementation → total 10 companies
-  - **Files modified**: 
-    - `backend/graph/nodes/search.py` - Enhanced DB-first combination logic with validation
-  - **Impact**: Search results now guaranteed to show database companies first, followed by LLM-generated companies for consistent user experience
-  - **Testing**: Verified behavior for different scenarios:
-    - ✅ 2 AI companies in DB: DeepMind, OpenAI (positions 0-1) + 8 LLM companies (positions 2-9)
-    - ✅ 7 tech companies in DB: Database companies (positions 0-6) + 3 LLM companies (positions 7-9)
-    - ✅ 0 companies in DB: 10 LLM companies (fallback mode)
-    - ✅ Show more with 17 companies: First 10 from DB, then continuation shows remaining 7 DB + 3 LLM
-  - **Note**: System now provides consistent search behavior regardless of search phrase variations
-
----
-
 #### "Show More" Intent Detection and Context Memory Fix
 - **"Show more" functionality not working for continuation requests** (2025-08-15 23:15 PST): Fixed critical issue where "show me more companies" was being treated as a new search instead of a continuation
   - **Problem**: When users requested "show me more companies", the system was detecting intent as `search_companies` instead of `get_more_results`, causing context memory to reset shown companies and generate duplicate results
@@ -139,6 +50,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - ✅ Response text: "Great! I've found 10 exciting AI companies..."
     - ✅ No duplicate company names between database and LLM results
   - **Note**: System now works as originally intended - database provides real companies when available, LLM fills gaps to reach target of 10 companies per search
+
+---
+
+#### Backend Company Search Duplicate Results Fix
+- **Company search returning duplicate results in panel** (2025-08-15 22:20 PST): Fixed backend search logic that was showing duplicate companies when only unique companies exist in database
+  - **Problem**: When searching for "AI companies", system reported finding "4 AI companies" but only 2 unique companies (DeepMind, OpenAI) existed in database - each company appeared twice in the results panel
+  - **Root cause**: Multiple search strategies (`exact_match` and `fuzzy_match`) were both finding the same companies and combining results without proper deduplication
+    - `exact_match` strategy found: DeepMind, OpenAI
+    - `fuzzy_match` strategy found: DeepMind, OpenAI (same companies)
+    - `all_companies.extend(companies)` combined both results = 4 duplicates
+    - Original deduplication logic was too simple and missed subtle data differences between strategies
+  - **Solution**: Enhanced search deduplication and strategy optimization:
+    - Improved `_deduplicate_companies()` function with aggressive company name normalization (removes "Inc.", "Corp.", "Ltd.", etc.)
+    - Changed default search strategies from `["exact_match", "fuzzy_match"]` to `["exact_match"]` only to prevent redundant searches
+    - Added debug logging for duplicate detection
+  - **Files modified**: 
+    - `backend/graph/nodes/search.py` - Enhanced deduplication logic and reduced default strategies
+  - **Impact**: Search results now correctly show actual number of unique companies, eliminating confusion between reported count and displayed results
+  - **Testing**: Verified "Show me AI companies" query now returns exactly 2 companies instead of 4, with correct response text saying "couple of exciting AI companies"
+  - **Note**: Advanced users can still specify multiple strategies explicitly if needed for broader search coverage
+
+---
+
+#### Frontend Portfolio Template Array Validation Fix
+- **React Runtime Error "profileData.skills.map is not a function"** (2025-08-15 22:10 PST): Fixed critical frontend error preventing portfolio component rendering
+  - **Problem**: ManagerTemplate component was crashing with runtime error when `profileData.skills`, `profileData.certifications`, or `profileData.languages` were not arrays
+  - **Root cause**: Code was calling `.map()` method on properties that could be undefined, null, or non-array values without proper type checking
+  - **Solution**: Added comprehensive array validation before calling `.map()` methods:
+    - `profileData.skills` → `Array.isArray(profileData.skills) && profileData.skills.length > 0`
+    - `profileData.certifications` → `Array.isArray(profileData.certifications) && profileData.certifications.length > 0`
+    - `profileData.languages` → `Array.isArray(profileData.languages)` with fallback display
+  - **Files modified**: 
+    - `frontend/components/portfolio/templates/ManagerTemplate.tsx` - Added array validation checks
+  - **Impact**: Portfolio template rendering now handles missing or malformed profile data gracefully without crashing
+  - **Testing**: Verified frontend starts successfully on `http://localhost:3000` without runtime errors
+  - **Note**: Other templates (EngineerTemplate, DynamicTemplate) already had proper array handling and were not affected
+
+---
+
+#### JSON Unicode Encoding Error Fix
+- **JSON Unicode "no low surrogate" error** (2025-08-15 22:00 PST): Fixed critical 400 error that was preventing chat functionality with malformed Unicode characters
+  - **Problem**: API was returning `400 {"type":"error","error":{"type":"invalid_request_error","message":"The request body is not valid JSON: no low surrogate in string: line 1 column 688561 (char 688560)"}}`
+  - **Root cause**: Large JSON payloads (~700KB) with invalid UTF-16 surrogate pairs were causing JSON parsing failures at character position 688560
+  - **Solution**: Implemented comprehensive Unicode validation and request size limits:
+    - Added request size middleware with 50MB limit to prevent oversized payloads
+    - Added Unicode character validation in chat endpoints to catch malformed encoding
+    - Created JSON sanitization utility to clean problematic characters from responses
+    - Enhanced error handling for UnicodeDecodeError and surrogate pair issues
+  - **Files modified**: 
+    - `backend/main.py` - Added middleware and validation functions
+    - **Impact**: Chat API now handles large profiles and special characters gracefully, preventing JSON parsing crashes
+  - **Testing**: Verified with various Unicode scenarios:
+    - ✅ Normal messages work correctly (Status 200)
+    - ✅ Oversized messages properly rejected (Status 422 via Pydantic 5000 char limit)
+    - ✅ Invalid Unicode characters handled gracefully (Status 400 with clear error message)
+    - ✅ Server stability maintained under problematic input conditions
+  - **Note**: Existing ChatMessage model 5000-character limit was already providing first line of defense
+
+---
+
+#### Profile Saving Database Error Fix
+- **Profile saving database error** (2025-08-15 14:36 PST): Fixed critical issue where profile updates were failing with `'APIResponse[TypeVar]' object has no attribute 'status_code'` error
+  - **Problem**: Supabase Python client v2.16.0 changed response object structure, removing `status_code` attribute
+  - **Root cause**: Code in `backend/utils/db_auth.py` was attempting to access non-existent `status_code` attribute on Supabase API responses
+  - **Solution**: Removed problematic error handling code that tried to access `result.status_code`, replaced with proper data validation using `result.data`
+  - **Impact**: Profile saving now works correctly, pending suggestions can be accepted and saved to database
+  - **Testing**: Verified with direct database function test - profile sync successful for user `rrsn2006@gmail.com`
+  - **Note**: No authentication bypass was implemented - authentication middleware remains intact and functional
 
 ### Added
 - CHANGELOG.md file for tracking project changes
