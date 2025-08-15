@@ -164,9 +164,8 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         context = state.get("conversation_context", {})
         metadata = state.get("extraction_metadata", {})
         
-        # Get search context for proper tracking
-        search_context = context.get("search_context", {})
-        shown_companies = search_context.get("shown_companies", [])
+        # Get shown companies from correct context location (FIXED)
+        shown_companies = context.get("shown_companies", [])
         
         # Determine if this is a continuation
         intent = metadata.get("intent", "")

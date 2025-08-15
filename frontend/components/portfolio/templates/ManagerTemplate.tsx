@@ -98,7 +98,7 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
             <h3 className="text-lg font-semibold text-gray-900">Core Competencies</h3>
           </div>
           
-          {profileData.skills && profileData.skills.length > 0 ? (
+          {Array.isArray(profileData.skills) && profileData.skills.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {profileData.skills.map((skill: string, idx: number) => (
                 <span 
@@ -117,7 +117,7 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
             </div>
           )}
           
-          {profileData.certifications && profileData.certifications.length > 0 && (
+          {Array.isArray(profileData.certifications) && profileData.certifications.length > 0 && (
             <div className="mt-4 pt-4 border-t">
               <label className="text-sm font-medium text-gray-600 block mb-2">Certifications</label>
               <div className="flex flex-wrap gap-2">
@@ -209,9 +209,9 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
               <div>
                 <label className="text-sm font-medium text-gray-600">Languages</label>
                 <div className="flex flex-wrap gap-2 mt-1">
-                  {profileData.languages.map((lang: string, idx: number) => (
+                  {Array.isArray(profileData.languages) ? profileData.languages.map((lang: string, idx: number) => (
                     <span key={idx} className="text-gray-700">{lang}</span>
-                  ))}
+                  )) : <span className="text-gray-700">English</span>}
                 </div>
               </div>
             )}

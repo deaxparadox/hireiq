@@ -211,8 +211,16 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                 message, extraction_context, thread_id
             )
 
-            # ADD THIS DEBUG LINE:
-            logger.error(f"[DEBUG] Extraction results: {extraction_results}")
+            # CRITICAL FIX: Check for continuation patterns BEFORE finalizing LLM extraction
+            pattern_based_intent = _detect_intent_with_patterns(message, context, {})
+            logger.info(f"[{thread_id}] Pattern-based intent detection: {pattern_based_intent}")
+            
+            # Override LLM intent with pattern-based intent if it's get_more_results
+            if (pattern_based_intent.get("intent") == "get_more_results" and 
+                pattern_based_intent.get("confidence", 0) > 0.8):
+                logger.info(f"[{thread_id}] Overriding LLM intent '{extraction_results.get('intent')}' with pattern-based 'get_more_results'")
+                extraction_results["intent"] = "get_more_results"
+                extraction_results["confidence"] = pattern_based_intent.get("confidence", 0.9)
             
             # Track extraction success (PRESERVED)
             metrics_collector.track_extraction_success(
@@ -491,6 +499,53 @@ Example for "Show me companies in AI":
     except Exception as e:
         logger.error(f"[{thread_id}] Primary extraction error: {e}")
         raise
+
+def _detect_intent_with_patterns(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Pattern-based intent detection for continuation phrases
+    Returns intent and confidence based on simple pattern matching
+    """
+    message_lower = message.lower().strip()
+    
+    # Define continuation patterns with high confidence
+    continuation_patterns = [
+        "show me more", "show more", "more companies", "get more", "see more",
+        "continue", "next", "additional", "keep going", "show additional",
+        "more results", "give me more", "find more", "list more"
+    ]
+    
+    # Check for exact matches first (highest confidence)
+    for pattern in continuation_patterns:
+        if pattern in message_lower:
+            return {
+                "intent": "get_more_results",
+                "confidence": 0.95,
+                "pattern_matched": pattern,
+                "detection_method": "exact_pattern"
+            }
+    
+    # Check for partial matches with slightly lower confidence
+    continuation_words = ["more", "continue", "next", "additional"]
+    company_words = ["companies", "results", "options", "choices"]
+    
+    has_continuation = any(word in message_lower for word in continuation_words)
+    has_company_context = any(word in message_lower for word in company_words)
+    
+    if has_continuation and has_company_context:
+        return {
+            "intent": "get_more_results", 
+            "confidence": 0.85,
+            "pattern_matched": "continuation + company context",
+            "detection_method": "contextual_pattern"
+        }
+    
+    # No pattern detected
+    return {
+        "intent": None,
+        "confidence": 0.0,
+        "pattern_matched": None,
+        "detection_method": "no_pattern"
+    }
 
 def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:
     """

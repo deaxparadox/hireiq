@@ -221,13 +221,17 @@ async def _execute_multi_strategy_search_simplified(
                 
                 logger.info(f"✅ [{thread_id}] Database search: {len(db_companies)} companies after filtering")
                 
-                # If database returned companies, use them
-                if db_companies:
+                # Check if we need LLM supplementation
+                if len(db_companies) < MAX_COMPANIES_PER_SEARCH:
+                    logger.info(f"[{thread_id}] Database returned {len(db_companies)} companies, need {MAX_COMPANIES_PER_SEARCH - len(db_companies)} more from LLM")
+                    # Store partial results for supplementation
+                    search_results["partial_db_results"] = db_companies
+                    search_results["companies"] = db_companies  # Keep partial results in companies array
+                else:
+                    logger.info(f"[{thread_id}] Database returned sufficient companies ({len(db_companies)})")
                     search_time = time.time() - search_start
                     logger.info(f"🔍 [{thread_id}] Database search successful in {search_time:.2f}s")
                     return search_results
-                else:
-                    logger.info(f"[{thread_id}] Database returned 0 companies, trying LLM fallback")
                 
             except Exception as e:
                 error_msg = f"Supabase search failed: {str(e)}"
@@ -236,38 +240,62 @@ async def _execute_multi_strategy_search_simplified(
     else:
         logger.warning(f"⚠️ [{thread_id}] Database not available")
     
-    # STEP 2: If database returned 0 or failed, use LLM fallback
-    if not search_results["companies"]:
-        logger.info(f"[{thread_id}] 🤖 Using LLM fallback for search")
+    # STEP 2: LLM supplementation logic
+    db_companies = search_results.get("companies", [])
+    current_count = len(db_companies)
+    needed_count = MAX_COMPANIES_PER_SEARCH - current_count
+    
+    if needed_count > 0:
+        if current_count == 0:
+            logger.info(f"[{thread_id}] 🤖 Using LLM fallback (no database results)")
+        else:
+            logger.info(f"[{thread_id}] 🤖 Using LLM supplementation ({current_count} DB + {needed_count} LLM = {MAX_COMPANIES_PER_SEARCH} total)")
         
         try:
             # Get search criteria for LLM
             industry = params.get("filters", {}).get("industry", "Technology")
             location = params.get("filters", {}).get("location")
-            limit = min(params.get("limit", 10), MAX_COMPANIES_PER_SEARCH)
             
-            # Generate companies via LLM
+            # Build exclusions from database companies to prevent duplicates
+            combined_exclusions = list(exclusions)  # Start with original exclusions
+            for company in db_companies:
+                if company.get("name"):
+                    combined_exclusions.append(company["name"])
+            
+            # Generate companies via LLM (only the needed amount)
             llm_companies = await _llm_generate_companies(
                 industry=industry,
                 location=location,
-                limit=limit,
-                exclusions=exclusions,
+                limit=needed_count,  # Only generate what we need
+                exclusions=combined_exclusions,  # Exclude database companies
                 thread_id=thread_id
             )
             
             if llm_companies:
-                # Apply exclusions to be safe
-                llm_companies = _apply_exclusions(llm_companies, exclusions, thread_id)
+                # Apply exclusions to be extra safe
+                llm_companies = _apply_exclusions(llm_companies, combined_exclusions, thread_id)
                 
-                search_results["companies"] = llm_companies
-                search_results["source"] = "llm_fallback"
+                # Combine database + LLM results (DB first, then LLM)
+                combined_companies = db_companies + llm_companies[:needed_count]
                 
-                logger.info(f"✅ [{thread_id}] LLM generated {len(llm_companies)} companies")
+                search_results["companies"] = combined_companies
+                search_results["source"] = "hybrid_db_llm" if db_companies else "llm_fallback"
+                
+                logger.info(f"✅ [{thread_id}] Combined results: {len(db_companies)} DB + {len(llm_companies)} LLM = {len(combined_companies)} total")
+            else:
+                # LLM failed, just use database results
+                search_results["companies"] = db_companies
+                search_results["source"] = "supabase_partial"
+                logger.warning(f"[{thread_id}] LLM supplementation failed, using {len(db_companies)} database companies only")
         
         except Exception as e:
             error_msg = f"LLM fallback failed: {str(e)}"
             logger.error(f"❌ [{thread_id}] {error_msg}")
             search_results["errors"].append(error_msg)
+    else:
+        # We already have enough companies from the database
+        logger.info(f"[{thread_id}] ✅ Using {current_count} database companies (no supplementation needed)")
+        search_results["source"] = "supabase"
     
     search_time = time.time() - search_start
     logger.info(f"🔍 [{thread_id}] Total search time: {search_time:.2f}s")
@@ -284,7 +312,7 @@ async def _search_supabase_multi_strategy(
     Execute Supabase search with multiple strategies
     """
     
-    strategies = params.get("search_strategies", ["exact_match", "fuzzy_match"])
+    strategies = params.get("search_strategies", ["exact_match"])
     filters = params.get("filters", {})
     limit = min(params.get("limit", 10), MAX_COMPANIES_PER_SEARCH)
     offset = params.get("offset", 0)
@@ -649,25 +677,63 @@ def _apply_exclusions(
     return filtered
 
 def _deduplicate_companies(companies: List[Dict], thread_id: str) -> List[Dict]:
-    """Remove duplicate companies based on name"""
+    """Remove duplicate companies based on aggressive name normalization"""
     
     if not companies:
         return []
     
     seen_names = set()
     deduplicated = []
+    duplicates_found = []
     
     for company in companies:
-        name = company.get("name", "").lower().strip()
+        name = company.get("name", "").strip()
         if not name:
             continue
         
-        if name not in seen_names:
-            seen_names.add(name)
+        # Aggressive name normalization to catch subtle differences
+        normalized_name = _normalize_company_name(name)
+        
+        if normalized_name not in seen_names:
+            seen_names.add(normalized_name)
             deduplicated.append(company)
+        else:
+            duplicates_found.append(name)
+            logger.debug(f"[{thread_id}] Duplicate detected: '{name}' → normalized: '{normalized_name}'")
+    
+    if duplicates_found:
+        logger.info(f"[{thread_id}] Deduplication removed {len(duplicates_found)} duplicates: {duplicates_found}")
     
     logger.info(f"[{thread_id}] Deduplication: {len(companies)} → {len(deduplicated)}")
     return deduplicated
+
+def _normalize_company_name(name: str) -> str:
+    """Aggressively normalize company name for duplicate detection"""
+    
+    # Convert to lowercase
+    normalized = name.lower().strip()
+    
+    # Remove common company suffixes
+    suffixes = [
+        "inc", "inc.", "corp", "corp.", "ltd", "ltd.", "llc", "llc.",
+        "company", "co", "co.", "corporation", "incorporated", "limited",
+        "technologies", "tech", "systems", "solutions", "services",
+        "group", "holdings", "enterprises", "international", "intl"
+    ]
+    
+    for suffix in suffixes:
+        # Remove suffix if it appears at the end
+        if normalized.endswith(f" {suffix}"):
+            normalized = normalized[:-len(f" {suffix}")]
+        elif normalized.endswith(suffix) and len(normalized) > len(suffix):
+            normalized = normalized[:-len(suffix)]
+    
+    # Remove extra whitespace and punctuation
+    import re
+    normalized = re.sub(r'[^a-z0-9\s]', '', normalized)
+    normalized = re.sub(r'\s+', ' ', normalized).strip()
+    
+    return normalized
 
 def _post_process_search_results(
     results: Dict,
@@ -848,7 +914,7 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
         "limit": MAX_COMPANIES_PER_SEARCH,
         "offset": 0,
         "filters": {},
-        "search_strategies": ["exact_match", "fuzzy_match"],
+        "search_strategies": ["exact_match"],
         "ranking_factors": {
             "relevance_weight": 0.4,
             "recency_weight": 0.2,
