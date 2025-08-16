@@ -303,18 +303,17 @@ def _determine_response_strategy(context: Dict[str, Any], thread_id: str) -> Dic
     logger.info(f"  - Is continuation: {is_continuation}")
     logger.info(f"  - Response hint: {response_type_hint}")
     
-    # Strategy selection logic - PRIORITIZE companies_found when we have companies
-    if has_companies and company_count > 0:
-        # We have companies - always use companies_found strategy
-        strategy_name = "companies_found"
+    # Strategy selection logic - FIXED: Check intent first, then companies
+    if intent == "explore_company" or response_type_hint == "company_exploration":
+        # FIXED: Company exploration takes priority over having companies
+        strategy_name = "company_exploration"
     elif response_type_hint == "greeting":
         strategy_name = "greeting"
     elif response_type_hint == "acknowledge_and_guide":
         strategy_name = "acknowledge_info"
-    elif response_type_hint == "company_exploration":
-        strategy_name = "company_exploration"
-    elif intent == "explore_company":
-        strategy_name = "company_exploration"
+    elif has_companies and company_count > 0:
+        # We have companies and it's not exploration - use companies_found strategy
+        strategy_name = "companies_found"
     elif intent == "share_info":
         strategy_name = "acknowledge_info"
     elif intent in ["search_companies", "get_more_results", "refine_search"] and not has_companies:
@@ -534,37 +533,64 @@ def _build_company_exploration_prompt(context: Dict[str, Any]) -> str:
     
     user_message = context["current_message"]
     profile = context["user_profile"]
+    extracted_fields = context.get("extracted_fields", {})
+    # FIXED: Get shown companies from conversation context (not direct context)
+    shown_companies = context.get("previously_shown_companies", [])
     
-    # Extract company name from the message
-    message_lower = user_message.lower()
-    company_mentioned = ""
+    # Get company name from extracted fields first, fallback to message parsing
+    company_mentioned = extracted_fields.get("specific_company", "")
     
-    # Try to extract company name from common patterns
-    if "about " in message_lower:
-        company_mentioned = user_message.split("about ")[-1].strip()
-    elif "google" in message_lower:
-        company_mentioned = "Google AI" if "ai" in message_lower else "Google"
-    else:
-        company_mentioned = user_message
+    if not company_mentioned:
+        # Fallback: Extract company name from the message
+        message_lower = user_message.lower()
+        if "about " in message_lower:
+            company_mentioned = user_message.split("about ")[-1].strip()
+        elif "google" in message_lower:
+            company_mentioned = "Google AI" if "ai" in message_lower else "Google"
+        else:
+            company_mentioned = user_message
     
-    prompt = f"""You are a career advisor. The user wants to learn more about a specific company from a career perspective. Provide career-focused insights about the company.
+    # Try to find additional company details from shown companies
+    company_details = None
+    if shown_companies:
+        for company in shown_companies:
+            if company.get("name", "").lower() == company_mentioned.lower():
+                company_details = company
+                break
+    
+    # Build context section
+    company_context = f"COMPANY OF INTEREST: {company_mentioned}"
+    if company_details:
+        company_context += f"""
+AVAILABLE COMPANY DATA:
+- Name: {company_details.get('name', 'N/A')}
+- Industry: {company_details.get('industry', 'N/A')}
+- Location: {company_details.get('location', 'N/A')}
+- Company Type: {company_details.get('company_type', 'N/A')}
+- Size: {company_details.get('size', 'N/A')}
+- Description: {company_details.get('description', 'N/A')}
+- Website: {company_details.get('website', 'N/A')}"""
+
+    prompt = f"""You are a career advisor. The user wants to learn more about a specific company from a career perspective. This company was previously shown to them in search results, so provide detailed career-focused insights.
 
 USER'S REQUEST: "{user_message}"
-COMPANY OF INTEREST: {company_mentioned}
+{company_context}
 USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
 
 PROVIDE CAREER-FOCUSED INFORMATION ABOUT THIS COMPANY:
-1. **Company overview** - What they do and their mission
+1. **Company overview** - What they do and their mission (use available data if provided)
 2. **Career opportunities** - Types of roles they typically hire for
 3. **Company culture** - Work environment and values
-4. **Growth potential** - Career development opportunities
-5. **How to apply** - General guidance on getting hired there
+4. **Growth potential** - Career development opportunities  
+5. **Why it might be a good fit** - Based on user's profile and the company's characteristics
+6. **How to apply** - Specific guidance on getting hired there
 
 RESPONSE GUIDELINES:
+- Use the available company data to provide specific insights
 - Focus on career aspects, not just general company info
-- Keep it informative but conversational
-- Include actionable advice
-- If you don't have specific info about this company, provide general guidance about researching similar companies
+- Keep it informative but conversational and personal
+- Include actionable advice based on user's background
+- If this matches their profile/interests, explain why
 - End with a question to keep the conversation going
 
 Write a comprehensive yet engaging career-focused response about this company:"""

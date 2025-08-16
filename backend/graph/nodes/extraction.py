@@ -440,6 +440,13 @@ EDUCATIONAL BACKGROUND QUERIES:
 - If someone mentions studying a field, capture it as education
 - If they want companies in that field, also set as target_industry
 
+GREETING DETECTION (PRIORITY RULE):
+- Messages that START with greetings should be classified as "greeting" even if they mention job search
+- "Hi, I'm looking for..." → greeting (not search_companies)
+- "Hello! Can you help..." → greeting (not search_companies)
+- "Hey there, I want..." → greeting (not search_companies)
+- Look for: Hi, Hello, Hey, Good morning/afternoon, Greetings at the START
+
 INTENT OPTIONS: search_companies, get_more_results, share_info, ask_question, explore_company, greeting
 
 EXTRACT ALL IDENTIFIABLE FIELDS:
@@ -486,6 +493,20 @@ EXAMPLES:
         "target_industry": "technology",
         "education": "physics"
     }}
+}}
+
+"Hi, I'm looking for a new job":
+{{
+    "intent": "greeting",
+    "confidence": 0.9,
+    "entities": {{}}
+}}
+
+"Hello! Can you help me find my next career opportunity?":
+{{
+    "intent": "greeting", 
+    "confidence": 0.9,
+    "entities": {{}}
 }}"""
 
     try:
@@ -699,13 +720,14 @@ def _map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
         "work_preference": "work_preferences",           # "remote work" → work_preferences
         "remote_preference": "work_preferences",         # "remote preference" → work_preferences
         
-        # Company field disambiguation (FIXED - no more specific_company)
+        # Company field disambiguation - context dependent
         "company_name": "target_company",                # "I want to work at Google" → target_company
-        "company": "target_company",                     # Generic "company" → target_company (search context)
+        "target_company_name": "specific_company",       # "Tell me about X" → specific_company (exploration context)
         
-        # Context-dependent role mapping (kept minimal)
+        # Context-dependent mappings
         "role": "current_role" if intent == "share_info" else "career_goal",
         "job_title": "current_role" if intent == "share_info" else "career_goal",
+        "target_company": "specific_company" if intent == "explore_company" else "target_company",
         
         # Target role clarification  
         "target_role": "career_goal",                    # "target_role" → career_goal (DB field name)

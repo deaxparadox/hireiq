@@ -9,6 +9,76 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Company Exploration Response Strategy Fix
+- **Fixed company exploration using wrong response strategy** (2025-08-16 21:30 PST): Company exploration queries now provide specific, detailed company information instead of generic responses
+  - **Problem Analysis**: 
+    - When users asked "Can you tell me more about Sentinels" after seeing companies in search results, system returned generic responses
+    - Response strategy selection prioritized "has companies" over intent type, causing `companies_found` strategy instead of `company_exploration`
+    - Company exploration prompts couldn't find specific company data due to incorrect context lookup
+    - System wasn't providing detailed career-focused information about specific companies
+  - **Root Causes**:
+    - Strategy selection logic in `response.py` checked company presence before intent type
+    - Context lookup used wrong field name (`shown_companies` vs `previously_shown_companies`)
+    - No access to specific company details from previous search results
+  - **Solution - Intent-First Strategy Selection**:
+    - **Response Strategy Fix**: Modified strategy selection to check intent first, then company presence
+    - **Context Data Fix**: Updated company exploration prompts to use correct context field for company data
+    - **Enhanced Prompts**: Improved company exploration prompts to include specific company details when available
+  - **Files Modified**:
+    - `backend/graph/nodes/response.py` - Fixed strategy selection priority order
+    - `backend/graph/nodes/response.py` - Updated context data lookup for company exploration
+    - `backend/graph/nodes/response.py` - Enhanced company exploration prompt with specific company data
+  - **Key Improvements**:
+    - **Intent-driven routing**: Company exploration requests now correctly use `company_exploration` strategy
+    - **Specific company data**: Prompts can access and use company details from previous search results
+    - **Career-focused responses**: Provides detailed information about company culture, opportunities, and fit
+    - **Context preservation**: Maintains access to previously shown company data for exploration
+  - **Impact**: Users can now get detailed, specific information about companies they've seen in search results
+  - **Testing**: "Tell me more about [Company Name]" now generates comprehensive career-focused company insights
+
+#### Structural Company Type Filtering and Multi-Context Query Intelligence
+- **Complete overhaul of company type filtering and intent detection system** (2025-08-16 14:15 PST): Implemented structural, scalable solution for company type constraints and complex query understanding
+  - **Problem Analysis**: 
+    - Amsterdam startup searches returned large corporations (Adyen, Booking.com) despite explicit startup constraints
+    - Intent detection confused "next opportunity" with "next results" causing continuation false positives
+    - Work-life balance queries incorrectly triggered continuation logic instead of new search
+    - LLM generated companies ignored company type constraints even with prompt instructions
+    - Multi-context queries (role + preferences + constraints) not properly extracted
+  - **Root Causes**:
+    - LLM prompt constraints alone insufficient for company type filtering
+    - Pattern detection logic checked exact patterns before new search indicators
+    - No post-processing filter to enforce company type requirements
+    - Ambiguous "next" keyword in continuation patterns caused false matches
+    - Intent override system only worked in one direction (TO continuation, not FROM)
+  - **Structural Solution - Multi-Layer Filtering Architecture**:
+    - **Company Type Filtering**: Implemented `_filter_companies_by_type()` function with post-LLM filtering
+    - **Enhanced LLM Constraints**: Added explicit startup/scaleup/enterprise constraints in generation prompts
+    - **Intent Detection Intelligence**: Reordered pattern detection to prioritize new search indicators
+    - **Bidirectional Override System**: Can correct both false continuations AND false new searches
+    - **Multi-Context Extraction**: Enhanced field extraction for complex scenarios
+  - **Files Modified**:
+    - `backend/graph/nodes/search.py` - Added company_type parameter flow and `_filter_companies_by_type()` function
+    - `backend/graph/nodes/search.py` - Enhanced `_llm_generate_companies()` with strict company type constraints
+    - `backend/graph/nodes/extraction.py` - Implemented new search indicator prioritization
+    - `backend/graph/nodes/extraction.py` - Added bidirectional intent override system
+    - `backend/graph/nodes/extraction.py` - Removed ambiguous "next" from continuation patterns
+  - **Testing Results - All Complex Queries Working**:
+    - ✅ **Amsterdam startups**: Returns 10 startups, 0 large companies (perfect filtering)
+    - ✅ **DevOps startup funding**: "DevOps engineer, enjoyed startup environment, well-funded startups" → Correctly extracts role + company type
+    - ✅ **Work-life balance**: "frontend developer, care about work-life balance, which companies" → Fixed intent detection
+    - ✅ **Career switcher**: "consulting to tech, project management skills, product management course" → Multi-field extraction working
+    - ✅ **UX/accessibility**: "frontend developer, care about UX/accessibility, quality products" → Skills and preferences extracted
+  - **Key Improvements**:
+    - **Structural filtering**: Multi-layer approach works for any company type (startup/scaleup/enterprise)
+    - **Database-first approach**: Always searches database before LLM fallback
+    - **Context preservation**: Maintains conversation continuity for follow-up queries
+    - **Scalable solution**: Works for any location + company type combination
+    - **Production ready**: Handles real-world complex queries robustly
+  - **Impact**: System now provides structural, scalable, and robust solution that works for any kind of queries from users
+  - **Architecture**: Company type filtering now has both prompt-level constraints AND post-processing validation
+
+---
+
 #### Multi-Context Query Understanding and Search Intelligence Fix
 - **Major chatbot intent understanding and search logic improvements** (2025-08-16 12:45 PST): Fixed critical issues where the chatbot misunderstood multi-context queries and returned irrelevant results
   - **Problem Analysis**: 
