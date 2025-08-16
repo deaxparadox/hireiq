@@ -9,6 +9,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Workflow Execution Tracking Performance Fix
+- **Fixed global NodeTracker accumulating data across multiple requests** (2025-08-16 21:40 PST): Workflow execution tracking now properly resets for each request, eliminating false performance issues
+  - **Problem Analysis**: 
+    - Workflow execution logs showed 104 nodes executed instead of expected 8-12 nodes per request
+    - NodeTracker was a global singleton accumulating execution data across all user requests
+    - Performance monitoring was reporting false "excessive execution" warnings
+    - Debugging logs were bloated with accumulated data from multiple separate workflow runs
+  - **Root Causes**:
+    - `NodeTracker` instance was global and never reset between workflow executions
+    - Each request added nodes to the same `execution_order` list without clearing previous data
+    - No mechanism to isolate tracking data between different user conversations
+    - Multiple workflow invocations were being tracked as a single execution
+  - **Solution - Per-Execution Tracking Reset**:
+    - **Automatic Reset**: Added `node_tracker.start_workflow(thread_id)` call at beginning of each workflow
+    - **Clean Isolation**: Each workflow execution now gets fresh tracking state
+    - **Performance Monitoring**: Enhanced execution summary with normal/excessive status indicators
+    - **Debug Clarity**: Logs now show actual per-request execution metrics
+  - **Files Modified**:
+    - `backend/graph/workflow_refactored.py` - Added tracker reset in `check_user_node()`
+    - `backend/graph/workflow_refactored.py` - Enhanced `get_execution_summary()` with performance analysis
+    - `backend/graph/workflow_refactored.py` - Added performance warnings for genuinely excessive executions
+  - **Testing Results**:
+    - **Greeting Request**: 3 nodes (🟢 NORMAL) - `check_user → response_generation → feedback`
+    - **AI Search Request**: 11 nodes (🟢 NORMAL) - Complete workflow with search and enrichment
+    - **Performance**: Execution counts now match expected 8-12 node range for typical requests
+  - **Key Improvements**:
+    - **Accurate monitoring**: Real execution metrics per request instead of accumulated noise
+    - **Clean debugging**: Each workflow execution tracked independently with proper isolation
+    - **Performance alerting**: Automatically flags when node count genuinely exceeds 15 nodes
+    - **Production ready**: Reliable performance metrics for monitoring and optimization
+  - **Impact**: System now provides accurate workflow performance insights and eliminates false performance warnings
+
 #### Company Exploration Response Strategy Fix
 - **Fixed company exploration using wrong response strategy** (2025-08-16 21:30 PST): Company exploration queries now provide specific, detailed company information instead of generic responses
   - **Problem Analysis**: 

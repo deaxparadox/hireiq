@@ -55,7 +55,7 @@ class NodeTracker:
         self.start_time = None
     
     def start_workflow(self, thread_id: str):
-        """Start tracking a workflow execution"""
+        """Start tracking a workflow execution - FIXED: Always reset for new execution"""
         self.start_time = datetime.now()
         self.execution_order = []
         self.execution_times = {}
@@ -92,14 +92,25 @@ class NodeTracker:
             logger.info(f"{'⚡' * 60}\n")
     
     def get_execution_summary(self, thread_id: str):
-        """Get execution summary"""
+        """Get execution summary with performance analysis"""
         total_time = datetime.now() - self.start_time if self.start_time else None
+        node_count = len(self.execution_order)
+        
+        # Performance analysis
+        performance_status = "🟢 NORMAL" if node_count <= 15 else "🔴 EXCESSIVE"
+        expected_range = "8-12 nodes"
+        
         logger.info(f"\n{'🏁' * 80}")
         logger.info(f"🏁 WORKFLOW EXECUTION COMPLETE")
         logger.info(f"🏁 Thread ID: {thread_id}")
         logger.info(f"🏁 Total Execution Time: {total_time.total_seconds():.3f}s" if total_time else "Unknown")
-        logger.info(f"🏁 Nodes Executed: {len(self.execution_order)}")
+        logger.info(f"🏁 Nodes Executed: {node_count} ({performance_status}) - Expected: {expected_range}")
         logger.info(f"🏁 Execution Path: {' → '.join(self.execution_order)}")
+        
+        if node_count > 15:
+            logger.warning(f"🚨 PERFORMANCE WARNING: {node_count} nodes executed (expected {expected_range})")
+            logger.warning(f"🚨 This may indicate workflow loops or multiple executions being tracked")
+        
         logger.info(f"{'🏁' * 80}\n")
 
 # Global tracker instance
@@ -112,6 +123,9 @@ node_tracker = NodeTracker()
 async def check_user_node(state: ConversationState) -> ConversationState:
     """Enhanced user check with comprehensive tracking"""
     thread_id = state.get("thread_id", "unknown")
+    
+    # CRITICAL FIX: Reset tracker for each new workflow execution
+    node_tracker.start_workflow(thread_id)
     node_tracker.track_node_start("check_user", thread_id)
     
     try:
