@@ -253,8 +253,13 @@ async def _execute_multi_strategy_search_simplified(
         
         try:
             # Get search criteria for LLM
-            industry = params.get("filters", {}).get("industry", "Technology")
-            location = params.get("filters", {}).get("location")
+            filters = params.get("filters", {})
+            industry = filters.get("industry", "Technology")
+            location = filters.get("location")
+            company_type_param = filters.get("company_type")
+            
+            logger.info(f"[{thread_id}] 🔍 LLM supplementation params: industry={industry}, location={location}, company_type={company_type_param}")
+            logger.info(f"[{thread_id}] 🔍 Full search filters: {filters}")
             
             # Build exclusions from database companies to prevent duplicates
             combined_exclusions = list(exclusions)  # Start with original exclusions
@@ -266,6 +271,7 @@ async def _execute_multi_strategy_search_simplified(
             llm_companies = await _llm_generate_companies(
                 industry=industry,
                 location=location,
+                company_type=company_type_param,
                 limit=needed_count,  # Only generate what we need
                 exclusions=combined_exclusions,  # Exclude database companies
                 thread_id=thread_id
@@ -274,6 +280,10 @@ async def _execute_multi_strategy_search_simplified(
             if llm_companies:
                 # Apply exclusions to be extra safe
                 llm_companies = _apply_exclusions(llm_companies, combined_exclusions, thread_id)
+                
+                # STRUCTURAL FIX: Post-filter LLM results to match company type constraint
+                if company_type_param:
+                    llm_companies = _filter_companies_by_type(llm_companies, company_type_param, thread_id)
                 
                 # Combine database + LLM results (DB first, then LLM)
                 combined_companies = db_companies + llm_companies[:needed_count]
@@ -561,6 +571,7 @@ async def _supabase_broad_search(
 async def _llm_generate_companies(
     industry: str, 
     location: Optional[str] = None,
+    company_type: Optional[str] = None,
     limit: int = 10,
     exclusions: List[str] = None,
     thread_id: str = "unknown"
@@ -569,7 +580,7 @@ async def _llm_generate_companies(
     Generate companies via LLM when database has no results
     """
     
-    logger.info(f"[{thread_id}] 🤖 LLM generating {limit} companies for {industry}")
+    logger.info(f"[{thread_id}] 🤖 LLM generating {limit} companies for {industry}, location={location}, company_type={company_type}")
     
     # Build exclusion text
     exclusions_text = ""
@@ -580,7 +591,28 @@ async def _llm_generate_companies(
     if location and location.lower() not in ["remote", "any", "anywhere"]:
         location_text = f" in {location}"
     
-    prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.
+    # Company type filtering
+    company_size_text = ""
+    if company_type:
+        if company_type.lower() in ["startup", "startups"]:
+            company_size_text = "\n6. ⚠️ CRITICAL: ONLY include STARTUPS and early-stage companies. DO NOT include any large corporations, public companies, or established companies like Adyen, Booking.com, TomTom, etc."
+        elif company_type.lower() in ["scaleup", "scaleups"]:
+            company_size_text = "\n6. IMPORTANT: ONLY include scale-up companies (fast-growing, beyond startup stage)"
+        elif company_type.lower() in ["enterprise", "large"]:
+            company_size_text = "\n6. IMPORTANT: ONLY include large enterprises and established corporations"
+    else:
+        company_size_text = "\n6. Mix of company sizes (startups, scale-ups, enterprises)"
+    
+    # Build primary constraint text based on company type
+    primary_constraint = ""
+    if company_type and company_type.lower() in ["startup", "startups"]:
+        primary_constraint = f"\n\n🚨 CRITICAL CONSTRAINT: ONLY STARTUPS ALLOWED 🚨\nDO NOT include any large corporations, public companies, or established companies.\nONLY include early-stage startups and very small companies.\nADYEN, BOOKING.COM, TOMTOM, ELASTIC = FORBIDDEN (these are large companies)"
+    elif company_type and company_type.lower() in ["scaleup", "scaleups"]:
+        primary_constraint = f"\n\n🚨 CRITICAL CONSTRAINT: ONLY SCALEUPS ALLOWED 🚨\nDO NOT include large corporations or early startups.\nONLY include fast-growing companies in scaling phase."
+    elif company_type and company_type.lower() in ["enterprise", "large"]:
+        primary_constraint = f"\n\n🚨 CRITICAL CONSTRAINT: ONLY LARGE COMPANIES ALLOWED 🚨\nDO NOT include startups or small companies.\nONLY include established corporations and enterprises."
+
+    prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.{primary_constraint}
 
 Requirements:
 1. MUST be real, currently operating companies
@@ -589,16 +621,16 @@ Requirements:
    - Hire people with that background
    - Work in that field
    - Are known for that specialization
-4. Mix of company sizes (startups, scale-ups, enterprises)
+4. STRICTLY respect the company size/type constraint above
 5. Diverse locations if no location specified{exclusions_text}
 
 For each company provide:
 {{
-  "name": "Exact Company Name",
+  "name": "Exact Company Name", 
   "industry": "{industry}",
   "location": "City, Country",
   "company_type": "private" or "public",
-  "size": "startup" or "scaleup" or "medium" or "large",
+  "size": "{company_type if company_type else 'startup'}",
   "description": "Brief 1-2 sentence description",
   "website": "https://company.com"
 }}
@@ -635,6 +667,58 @@ Return ONLY a JSON array of {limit} companies."""
         logger.error(f"❌ [{thread_id}] LLM generation failed: {e}")
     
     return []
+
+def _filter_companies_by_type(
+    companies: List[Dict], 
+    target_company_type: str,
+    thread_id: str
+) -> List[Dict]:
+    """
+    STRUCTURAL FIX: Filter companies to match the target company type constraint
+    This ensures LLM-generated companies respect size/type requirements
+    """
+    
+    if not companies or not target_company_type:
+        return companies
+    
+    target_type = target_company_type.lower().strip()
+    filtered_companies = []
+    
+    logger.info(f"[{thread_id}] 🔧 Filtering {len(companies)} companies for type '{target_type}'")
+    
+    for company in companies:
+        company_size = company.get("size", "").lower().strip()
+        company_type = company.get("company_type", "").lower().strip()
+        
+        # Define matching criteria for different target types
+        matches_criteria = False
+        
+        if target_type in ["startup", "startups"]:
+            # For startups: size should be "startup" and company_type should NOT be "public"
+            matches_criteria = (
+                company_size in ["startup", "early-stage", "small"] or
+                (company_type in ["private"] and company_size not in ["large", "enterprise"])
+            ) and company_type != "public"
+            
+        elif target_type in ["scaleup", "scaleups"]:
+            # For scaleups: size should be "scaleup" or equivalent
+            matches_criteria = company_size in ["scaleup", "scale-up", "scaling", "medium"]
+            
+        elif target_type in ["enterprise", "large", "corporation"]:
+            # For large companies: size should be "large" or company_type "public"
+            matches_criteria = (
+                company_size in ["large", "enterprise", "big"] or
+                company_type == "public"
+            )
+        
+        if matches_criteria:
+            filtered_companies.append(company)
+            logger.debug(f"[{thread_id}] ✅ Kept {company.get('name')}: size={company_size}, type={company_type}")
+        else:
+            logger.debug(f"[{thread_id}] ❌ Filtered out {company.get('name')}: size={company_size}, type={company_type} (doesn't match '{target_type}')")
+    
+    logger.info(f"[{thread_id}] 🔧 Company type filtering: {len(companies)} → {len(filtered_companies)} companies")
+    return filtered_companies
 
 def _apply_exclusions(
     companies: List[Dict], 
@@ -884,14 +968,20 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
     shown_companies = context.get("shown_companies", [])
     shown_company_names = context.get("shown_company_names", set())
     
-    logger.info(f"🔍 CONTEXT [{thread_id}]: shown_companies={len(shown_companies)}")
+    # DEBUGGING: Trace company_type field flow
+    normalized_company_type = normalized.get("target_company_type")
+    extracted_company_type = extracted.get("target_company_type")
+    final_company_type = normalized_company_type or extracted_company_type
     
-    return {
+    logger.info(f"🔍 CONTEXT [{thread_id}]: shown_companies={len(shown_companies)}")
+    logger.info(f"🔍 COMPANY_TYPE FLOW [{thread_id}]: normalized='{normalized_company_type}', extracted='{extracted_company_type}', final='{final_company_type}'")
+    
+    search_context = {
         "intent": metadata.get("intent", "search_companies"),
         "confidence": metadata.get("confidence", 0.5),
         "target_industry": normalized.get("target_industry") or extracted.get("target_industry"),
         "location": normalized.get("location") or extracted.get("location"),
-        "company_type": normalized.get("target_company_type") or extracted.get("target_company_type"),
+        "company_type": final_company_type,
         "specific_company": normalized.get("specific_company") or extracted.get("specific_company"),
         "skills": normalized.get("skills") or extracted.get("skills"),
         "education": normalized.get("education") or extracted.get("education"),
@@ -907,6 +997,10 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
         "thread_id": state.get("thread_id"),
         "timestamp": datetime.now().isoformat()
     }
+    
+    logger.info(f"🔍 SEARCH_CONTEXT [{thread_id}]: company_type='{search_context.get('company_type')}', location='{search_context.get('location')}'")
+    
+    return search_context
 
 def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
     """Build comprehensive search parameters based on context"""
@@ -968,12 +1062,20 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
             # This handles queries like "companies if I studied product design"
             filters["industry"] = context["education"]
             logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
+        elif context.get("location") and context.get("company_type"):
+            # For location + company type queries without industry, use Technology as default
+            # This improves database search results for queries like "startups in Amsterdam"
+            filters["industry"] = "Technology"
+            logger.info(f"[{thread_id}] Using Technology as default industry for location + company_type query")
         
         if context.get("location"):
             filters["location"] = context["location"]
         
         if context.get("company_type"):
             filters["company_type"] = context["company_type"]
+            logger.info(f"[{thread_id}] ✅ Added company_type filter: '{context['company_type']}'")
+        else:
+            logger.warning(f"[{thread_id}] ❌ No company_type in context: {list(context.keys())}")
         
         params["filters"] = filters
     

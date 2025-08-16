@@ -215,12 +215,20 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             pattern_based_intent = _detect_intent_with_patterns(message, context, {})
             logger.info(f"[{thread_id}] Pattern-based intent detection: {pattern_based_intent}")
             
-            # Override LLM intent with pattern-based intent if it's get_more_results
+            # Override LLM intent with pattern-based intent 
             if (pattern_based_intent.get("intent") == "get_more_results" and 
                 pattern_based_intent.get("confidence", 0) > 0.8):
                 logger.info(f"[{thread_id}] Overriding LLM intent '{extraction_results.get('intent')}' with pattern-based 'get_more_results'")
                 extraction_results["intent"] = "get_more_results"
                 extraction_results["confidence"] = pattern_based_intent.get("confidence", 0.9)
+            
+            # ALSO: Override incorrect get_more_results when it's clearly a new search
+            elif (extraction_results.get("intent") == "get_more_results" and 
+                  pattern_based_intent.get("intent") is None and
+                  pattern_based_intent.get("detection_method") == "no_pattern"):
+                logger.info(f"[{thread_id}] LLM incorrectly detected 'get_more_results' but no continuation patterns found - reverting to 'search_companies'")
+                extraction_results["intent"] = "search_companies"
+                extraction_results["confidence"] = min(extraction_results.get("confidence", 0.5), 0.8)
             
             # Track extraction success (PRESERVED)
             metrics_collector.track_extraction_success(
@@ -535,14 +543,30 @@ def _detect_intent_with_patterns(message: str, context: Dict[str, Any], extracte
     """
     message_lower = message.lower().strip()
     
+    # FIRST: Check if it's clearly a new search (takes priority)
+    new_search_indicators = [
+        "which companies", "what companies", "find companies", "show companies",
+        "looking for", "i'm a", "i am a", "i need", "can you", "help me find"
+    ]
+    
+    has_new_search_indicator = any(indicator in message_lower for indicator in new_search_indicators)
+    
+    if has_new_search_indicator:
+        return {
+            "intent": None,  # Let LLM handle it, but don't override with continuation
+            "confidence": 0.0,
+            "pattern_matched": None,
+            "detection_method": "new_search_detected"
+        }
+    
     # Define continuation patterns with high confidence
     continuation_patterns = [
         "show me more", "show more", "more companies", "get more", "see more",
-        "continue", "next", "additional", "keep going", "show additional",
+        "continue", "keep going", "show additional",
         "more results", "give me more", "find more", "list more"
     ]
     
-    # Check for exact matches first (highest confidence)
+    # Check for exact matches first (highest confidence) 
     for pattern in continuation_patterns:
         if pattern in message_lower:
             return {
@@ -553,7 +577,7 @@ def _detect_intent_with_patterns(message: str, context: Dict[str, Any], extracte
             }
     
     # Check for partial matches with slightly lower confidence
-    continuation_words = ["more", "continue", "next", "additional"]
+    continuation_words = ["more", "continue", "additional"]  # Removed "next" as it's too ambiguous
     company_words = ["companies", "results", "options", "choices"]
     
     has_continuation = any(word in message_lower for word in continuation_words)
