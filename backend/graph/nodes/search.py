@@ -580,13 +580,17 @@ async def _llm_generate_companies(
     if location and location.lower() not in ["remote", "any", "anywhere"]:
         location_text = f" in {location}"
     
-    prompt = f"""Generate {limit} real companies in the {industry} industry{location_text}.
+    prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.
 
 Requirements:
 1. MUST be real, currently operating companies
-2. MUST actually work in {industry} (not just generic tech companies)
-3. Mix of company sizes (startups, scale-ups, enterprises)
-4. Diverse locations if no location specified{exclusions_text}
+2. MUST be specifically relevant to {industry} field/industry (not random companies)
+3. If {industry} is an academic field (like "product design", "physics", "engineering"), find companies that:
+   - Hire people with that background
+   - Work in that field
+   - Are known for that specialization
+4. Mix of company sizes (startups, scale-ups, enterprises)
+5. Diverse locations if no location specified{exclusions_text}
 
 For each company provide:
 {{
@@ -890,6 +894,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
         "company_type": normalized.get("target_company_type") or extracted.get("target_company_type"),
         "specific_company": normalized.get("specific_company") or extracted.get("specific_company"),
         "skills": normalized.get("skills") or extracted.get("skills"),
+        "education": normalized.get("education") or extracted.get("education"),
         "current_search": current_search or current_exploration,
         "shown_companies": shown_companies,
         "shown_company_names": shown_company_names,
@@ -955,8 +960,14 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
         # New search
         filters = {}
         
+        # Primary industry/field detection
         if context.get("target_industry"):
             filters["industry"] = context["target_industry"]
+        elif context.get("education"):
+            # Use education as industry when no explicit industry mentioned
+            # This handles queries like "companies if I studied product design"
+            filters["industry"] = context["education"]
+            logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
         
         if context.get("location"):
             filters["location"] = context["location"]

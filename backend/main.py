@@ -1370,11 +1370,15 @@ async def normalize_term(term: str):
 
 if __name__ == "__main__":
     import uvicorn
+    import os
+    
+    # Get port from environment variable or default to 8000
+    port = int(os.getenv("PORT", 8000))
     
     print(f"\n{'🚀' * 60}")
     print(f"🚀 STARTING CAREER ADVISOR API")
     print(f"🚀 User-Approved Profile Management Enabled")
-    print(f"🚀 Running on: http://localhost:8000")
+    print(f"🚀 Running on: http://localhost:{port}")
     print(f"{'🚀' * 60}\n")
     
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=port)

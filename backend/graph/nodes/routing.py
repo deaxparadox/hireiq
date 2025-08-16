@@ -277,7 +277,10 @@ def _check_routing_requirements(requirements: List[str], context: Dict[str, Any]
                 normalized.get("target_industry") or extracted.get("target_industry"),
                 normalized.get("location") or extracted.get("location"),
                 normalized.get("target_company_type") or extracted.get("target_company_type"),
-                normalized.get("specific_company") or extracted.get("specific_company")
+                normalized.get("specific_company") or extracted.get("specific_company"),
+                normalized.get("education") or extracted.get("education"),
+                normalized.get("skills") or extracted.get("skills"),
+                normalized.get("career_goal") or extracted.get("career_goal")
             ]
             
             met = any(criteria)

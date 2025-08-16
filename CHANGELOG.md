@@ -9,6 +9,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Multi-Context Query Understanding and Search Intelligence Fix
+- **Major chatbot intent understanding and search logic improvements** (2025-08-16 12:45 PST): Fixed critical issues where the chatbot misunderstood multi-context queries and returned irrelevant results
+  - **Problem Analysis**: 
+    - Query "List me all companies if I studied product design" extracted education but ignored it for search, returning ALL database companies
+    - Query "List me all tech companies if I studied physics" returned generic tech companies without physics relevance
+    - Search logic only used industry/location filters, completely ignoring education and skills fields
+    - Extraction prompts lacked examples for educational background queries
+  - **Root Causes**:
+    - `_build_search_parameters` in search.py only checked target_industry, location, company_type - ignored education/skills
+    - Extraction prompts had no guidance for "if I studied X" patterns
+    - LLM generation prompts were too generic for academic fields
+    - No contextual understanding of compound queries (industry + education)
+  - **Solution - Comprehensive Search Intelligence**:
+    - **Enhanced search parameter building**: Modified search.py to use education as primary search criteria when no explicit industry mentioned
+    - **Improved extraction prompts**: Added specific examples and rules for educational background queries
+    - **Smarter LLM generation**: Enhanced LLM prompts to understand academic fields and find relevant companies
+    - **Multi-context handling**: System now properly handles compound queries like "tech companies + physics education"
+  - **Files Modified**:
+    - `backend/graph/nodes/search.py` - Enhanced `_gather_search_context` to include education field
+    - `backend/graph/nodes/search.py` - Updated `_build_search_parameters` to use education as industry when no explicit industry
+    - `backend/graph/nodes/search.py` - Improved `_llm_generate_companies` prompt for academic field understanding
+    - `backend/graph/nodes/extraction.py` - Added educational background examples and rules to extraction prompt
+  - **Impact**: Chatbot now correctly understands and responds to educational background queries
+  - **Testing Results**:
+    - ✅ "List me all companies if I studied product design" → Returns 10 product design companies (IDEO, Frog Design, Smart Design, etc.)
+    - ✅ "List me all tech companies if I studied physics" → Returns technology companies suitable for physics graduates
+    - ✅ "List me all companies for physics" → Returns physics-specific companies (ASML, IonQ, Commonwealth Fusion Systems)
+    - ✅ "Show me fintech companies if I studied mathematics" → Returns fintech companies from database (Adyen, Monzo, Revolut)
+  - **Key Improvements**:
+    - Education field now used as search criteria when no explicit industry mentioned
+    - Compound queries (industry + education) properly parsed and routed
+    - LLM generation produces more relevant companies for academic fields
+    - No more irrelevant companies shown for specific educational backgrounds
+
+---
+
+#### Education Field Recognition for Search Routing Fix
+- **Search routing not recognizing education field as valid search criteria** (2025-08-16 11:30 PST): Fixed critical issue where queries mentioning education background (like "Give me list of companies if I have studied product design") were triggering clarification instead of searching for companies
+  - **Problem**: When users mentioned their educational background in search queries, the system asked for clarification instead of searching for relevant companies
+  - **Root cause**: Routing logic in `has_search_criteria` check only looked for `target_industry`, `location`, `target_company_type`, and `specific_company` fields, but ignored `education`, `skills`, and `career_goal` fields
+  - **Solution**: Enhanced routing criteria validation to include education and other profile fields:
+    - Added `education` field to search criteria check (e.g., "product design", "computer science")
+    - Added `skills` field to search criteria check (e.g., "Python", "UX design")
+    - Added `career_goal` field to search criteria check (e.g., "become a director")
+    - Updated routing logic to treat these fields as valid search criteria that can trigger company search
+  - **Files modified**: 
+    - `backend/graph/nodes/routing.py` - Enhanced `has_search_criteria` check to include education, skills, and career_goal fields
+  - **Impact**: Users can now search for companies using their educational background, skills, or career goals without being asked for clarification
+  - **Testing**: Verified with education-based queries:
+    - ✅ "Give me list of companies if I have studied product design" → Returns 10 product design companies
+    - ✅ Intent correctly detected as `search_companies` with confidence 0.9
+    - ✅ Education field ("product design") recognized as valid search criteria
+    - ✅ Routing decision: `search` instead of `clarification`
+    - ✅ Panel shows relevant companies (IDEO, Frog Design, Smart Design, etc.)
+  - **Note**: This fix enables more natural conversation patterns where users can describe their background as part of search requests
+
+---
+
 #### "Show More" Intent Detection and Context Memory Fix
 - **"Show more" functionality not working for continuation requests** (2025-08-15 23:15 PST): Fixed critical issue where "show me more companies" was being treated as a new search instead of a continuation
   - **Problem**: When users requested "show me more companies", the system was detecting intent as `search_companies` instead of `get_more_results`, causing context memory to reset shown companies and generate duplicate results

@@ -425,6 +425,13 @@ IMPORTANT EXTRACTION RULES:
 - "AI" or "artificial intelligence" → target_industry: "AI"
 - "Netherlands" or "Amsterdam" → location: "Netherlands" or "Amsterdam"
 
+EDUCATIONAL BACKGROUND QUERIES:
+- "companies if I studied X" → extract X as education field
+- "tech companies if I studied physics" → target_industry: "technology", education: "physics"  
+- "companies for physics" → target_industry: "physics"
+- If someone mentions studying a field, capture it as education
+- If they want companies in that field, also set as target_industry
+
 INTENT OPTIONS: search_companies, get_more_results, share_info, ask_question, explore_company, greeting
 
 EXTRACT ALL IDENTIFIABLE FIELDS:
@@ -443,12 +450,33 @@ Return ONLY valid JSON:
     }}
 }}
 
-Example for "Show me companies in AI":
+EXAMPLES:
+
+"Show me companies in AI":
 {{
     "intent": "search_companies",
     "confidence": 0.9,
     "entities": {{
         "target_industry": "AI"
+    }}
+}}
+
+"List me all companies if I studied product design":
+{{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{
+        "education": "product design"
+    }}
+}}
+
+"Show me tech companies if I studied physics":
+{{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{
+        "target_industry": "technology",
+        "education": "physics"
     }}
 }}"""
 
