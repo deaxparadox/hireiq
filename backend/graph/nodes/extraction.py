@@ -440,14 +440,23 @@ EDUCATIONAL BACKGROUND QUERIES:
 - If someone mentions studying a field, capture it as education
 - If they want companies in that field, also set as target_industry
 
-GREETING DETECTION (PRIORITY RULE):
-- Messages that START with greetings should be classified as "greeting" even if they mention job search
-- "Hi, I'm looking for..." → greeting (not search_companies)
-- "Hello! Can you help..." → greeting (not search_companies)
-- "Hey there, I want..." → greeting (not search_companies)
-- Look for: Hi, Hello, Hey, Good morning/afternoon, Greetings at the START
+CONVERSATION FLOW DETECTION (PRIORITY RULE):
+- Messages that START with greetings should be classified as "conversation_flow"
+- "Hi, I'm looking for..." → conversation_flow (greeting)
+- "Hello! Can you help..." → conversation_flow (greeting)
+- "Hey there, I want..." → conversation_flow (greeting)
+- "Thanks!" → conversation_flow (acknowledgment)
+- "Actually, I meant Berlin not Amsterdam" → conversation_flow (correction)
+- Look for: Hi, Hello, Hey, Good morning/afternoon, Greetings, Thanks, Actually at the START
 
-INTENT OPTIONS: search_companies, get_more_results, share_info, ask_question, explore_company, greeting
+INTENT OPTIONS: search_companies, get_more_results, share_info, ask_information, conversation_flow
+
+INTENT CLASSIFICATION RULES:
+• search_companies: User wants to find companies/opportunities ("show me", "find", "what companies")
+• get_more_results: User wants more/different results from current search ("show me more", "other options")
+• share_info: User is providing information about themselves ("I have", "I graduated", "Currently working")
+• ask_information: User is asking ANY question about anything ("What's", "How much", "Tell me about")
+• conversation_flow: Greetings, thanks, corrections, conversation mechanics
 
 EXTRACT ALL IDENTIFIABLE FIELDS:
 • target_industry (AI, ML, fintech, biotech, technology, etc.)
@@ -497,14 +506,40 @@ EXAMPLES:
 
 "Hi, I'm looking for a new job":
 {{
-    "intent": "greeting",
+    "intent": "conversation_flow",
     "confidence": 0.9,
     "entities": {{}}
 }}
 
 "Hello! Can you help me find my next career opportunity?":
 {{
-    "intent": "greeting", 
+    "intent": "conversation_flow", 
+    "confidence": 0.9,
+    "entities": {{}}
+}}
+
+"What's Google's engineering culture like?":
+{{
+    "intent": "ask_information",
+    "confidence": 0.9,
+    "entities": {{
+        "specific_company": "Google"
+    }}
+}}
+
+"I have 5 years of Python experience":
+{{
+    "intent": "share_info",
+    "confidence": 0.9,
+    "entities": {{
+        "years_experience": 5,
+        "skills": ["Python"]
+    }}
+}}
+
+"Show me more companies":
+{{
+    "intent": "get_more_results",
     "confidence": 0.9,
     "entities": {{}}
 }}"""
@@ -649,9 +684,9 @@ def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted
         # Check if it's about a specific company
         for company in shown_companies[-10:]:  # Check recent companies
             if company.get("name", "").lower() in message_lower:
-                return {"intent": "explore_company", "confidence": 0.95, "needs_clarification": False}
+                return {"intent": "ask_information", "confidence": 0.95, "needs_clarification": False}
         
-        return {"intent": "explore_company", "confidence": 0.7, "needs_clarification": False}
+        return {"intent": "ask_information", "confidence": 0.7, "needs_clarification": False}
     
     # Now check for ambiguous cases
     if current_search and extracted_entities:
@@ -727,7 +762,7 @@ def _map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
         # Context-dependent mappings
         "role": "current_role" if intent == "share_info" else "career_goal",
         "job_title": "current_role" if intent == "share_info" else "career_goal",
-        "target_company": "specific_company" if intent == "explore_company" else "target_company",
+        "target_company": "specific_company" if intent == "ask_information" else "target_company",
         
         # Target role clarification  
         "target_role": "career_goal",                    # "target_role" → career_goal (DB field name)

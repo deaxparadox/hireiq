@@ -303,20 +303,20 @@ def _determine_response_strategy(context: Dict[str, Any], thread_id: str) -> Dic
     logger.info(f"  - Is continuation: {is_continuation}")
     logger.info(f"  - Response hint: {response_type_hint}")
     
-    # Strategy selection logic - FIXED: Check intent first, then companies
-    if intent == "explore_company" or response_type_hint == "company_exploration":
-        # FIXED: Company exploration takes priority over having companies
-        strategy_name = "company_exploration"
-    elif response_type_hint == "greeting":
+    # Simplified strategy selection logic for 5-intent system
+    if intent == "ask_information" or response_type_hint == "answer_question":
+        # Handle any information request (replaces explore_company + ask_question)
+        strategy_name = "company_exploration" if response_type_hint == "company_exploration" else "general_helpful"
+    elif intent == "conversation_flow" or response_type_hint == "conversation_flow":
         strategy_name = "greeting"
     elif response_type_hint == "acknowledge_and_guide":
         strategy_name = "acknowledge_info"
     elif has_companies and company_count > 0:
-        # We have companies and it's not exploration - use companies_found strategy
+        # We have companies - use companies_found strategy
         strategy_name = "companies_found"
     elif intent == "share_info":
         strategy_name = "acknowledge_info"
-    elif intent in ["search_companies", "get_more_results", "refine_search"] and not has_companies:
+    elif intent in ["search_companies", "get_more_results"] and not has_companies:
         strategy_name = "no_results"
     else:
         strategy_name = "general_helpful"

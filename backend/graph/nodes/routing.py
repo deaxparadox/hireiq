@@ -50,27 +50,20 @@ INTENT_ROUTING_RULES = {
         "fallback_route": "clarification",
         "clarification_type": "refinement_criteria"
     },
-    "explore_company": {
-        "primary_route": "response_generation",
-        "requirements": ["has_specific_company"],
-        "fallback_route": "clarification",
-        "clarification_type": "which_company",
-        "response_type": "company_exploration"
-    },
     "share_info": {
         "primary_route": "response_generation",
         "requirements": [],
         "response_type": "acknowledge_and_guide"
     },
-    "ask_question": {
+    "ask_information": {
         "primary_route": "response_generation",
         "requirements": [],
         "response_type": "answer_question"
     },
-    "greeting": {
+    "conversation_flow": {
         "primary_route": "response_generation",
         "requirements": [],
-        "response_type": "greeting"
+        "response_type": "conversation_flow"
     },
     "unclear": {
         "primary_route": "clarification",
