@@ -414,16 +414,49 @@ async def _supabase_exact_match(
     offset: int,
     thread_id: str
 ) -> List[Dict]:
-    """Exact match search with filters"""
+    """Enhanced exact match search with multi-field coverage and dual term search"""
     
-    logger.info(f"🔍 [{thread_id}] Exact match search with offset={offset}, limit={limit}")
+    logger.info(f"🔍 [{thread_id}] Enhanced exact match search with offset={offset}, limit={limit}")
+    logger.info(f"🔍 [{thread_id}] Filters: {filters}")
     
     try:
         query = client.table("companies").select("*")
         
-        # Apply filters
+        # Enhanced industry search across multiple fields
         if filters.get("industry"):
-            query = query.or_(f"industry.ilike.%{filters['industry']}%,product_or_technology_area.ilike.%{filters['industry']}%")
+            industry_term = filters['industry']
+            
+            # Get original extracted term if available for dual search
+            original_term = filters.get("original_industry", industry_term)
+            
+            logger.info(f"🔍 [{thread_id}] Searching for industry: '{industry_term}' (original: '{original_term}')")
+            
+            # Build comprehensive multi-field OR query
+            # Search across: industry, product_or_technology_area, description, name, and tags
+            industry_conditions = []
+            
+            # Traditional fields (case-insensitive)
+            for field in ["industry", "product_or_technology_area", "description", "name"]:
+                # Search for both normalized and original terms
+                industry_conditions.append(f"{field}.ilike.%{industry_term}%")
+                if original_term != industry_term:
+                    industry_conditions.append(f"{field}.ilike.%{original_term}%")
+            
+            # Special handling for tags array field (PostgreSQL array contains)
+            # Convert search terms to lowercase for tag search
+            tag_term_normalized = industry_term.lower()
+            tag_term_original = original_term.lower()
+            
+            # Use cs (contains) operator for array search
+            industry_conditions.append(f"tags.cs.{{{tag_term_normalized}}}")
+            if tag_term_original != tag_term_normalized:
+                industry_conditions.append(f"tags.cs.{{{tag_term_original}}}")
+            
+            # Combine all conditions with OR
+            combined_industry_query = ",".join(industry_conditions)
+            logger.info(f"🔍 [{thread_id}] Multi-field industry query: {combined_industry_query}")
+            
+            query = query.or_(combined_industry_query)
         
         if filters.get("location"):
             query = query.ilike("location", f"%{filters['location']}%")
@@ -440,11 +473,11 @@ async def _supabase_exact_match(
         result = query.execute()
         companies = result.data or []
         
-        logger.info(f"✅ [{thread_id}] Exact match returned {len(companies)} companies")
+        logger.info(f"✅ [{thread_id}] Enhanced exact match returned {len(companies)} companies")
         return companies
         
     except Exception as e:
-        logger.error(f"❌ [{thread_id}] Exact match failed: {e}")
+        logger.error(f"❌ [{thread_id}] Enhanced exact match failed: {e}")
         return []
 
 async def _supabase_fuzzy_match(
@@ -985,6 +1018,10 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
         "specific_company": normalized.get("specific_company") or extracted.get("specific_company"),
         "skills": normalized.get("skills") or extracted.get("skills"),
         "education": normalized.get("education") or extracted.get("education"),
+        # Add original extracted terms for dual search
+        "original_target_industry": extracted.get("target_industry"),
+        "original_location": extracted.get("location"),
+        "original_education": extracted.get("education"),
         "current_search": current_search or current_exploration,
         "shown_companies": shown_companies,
         "shown_company_names": shown_company_names,
@@ -1054,13 +1091,19 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
         # New search
         filters = {}
         
-        # Primary industry/field detection
+        # Primary industry/field detection with original term support
         if context.get("target_industry"):
             filters["industry"] = context["target_industry"]
+            # Add original extracted term for dual search
+            if context.get("original_target_industry") and context["original_target_industry"] != context["target_industry"]:
+                filters["original_industry"] = context["original_target_industry"]
+                logger.info(f"[{thread_id}] Dual industry search: normalized='{context['target_industry']}', original='{context['original_target_industry']}'")
         elif context.get("education"):
             # Use education as industry when no explicit industry mentioned
             # This handles queries like "companies if I studied product design"
             filters["industry"] = context["education"]
+            if context.get("original_education") and context["original_education"] != context["education"]:
+                filters["original_industry"] = context["original_education"]
             logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
         elif context.get("location") and context.get("company_type"):
             # For location + company type queries without industry, use Technology as default

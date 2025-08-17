@@ -9,6 +9,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Database Search Multi-Field Enhancement for AI Company Discovery
+- **Enhanced database search to find AI companies across multiple fields** (2025-08-17 15:30 PST): Fixed critical issue where "show me companies in AI" returned 0 database results and immediately fell back to LLM generation instead of finding existing AI companies
+  - **Problem Analysis**: 
+    - Database contained AI companies (DeepMind, OpenAI) with "Artificial Intelligence" industry and "AI research" descriptions
+    - Search only covered 2 fields (`industry`, `product_or_technology_area`) and missed valuable data in other fields
+    - Normalized "AI" to "Artificial Intelligence Technology" but database had "Artificial Intelligence"
+    - Array fields like `tags` containing "ai" were not searchable due to incorrect PostgreSQL syntax
+    - Database-first principle was violated - system immediately used LLM instead of finding existing companies
+  - **Root Causes**:
+    - Limited field coverage in `_supabase_exact_match()` function
+    - Only searched with normalized terms, ignored original user input terms
+    - Incorrect array field syntax for PostgreSQL `tags` column search
+    - No dual-term search capability to catch both normalized and original terms
+  - **Solution - Comprehensive Multi-Field Database Search**:
+    - **Enhanced field coverage**: Expanded search from 2 fields to 5 fields (industry, product_or_technology_area, description, name, tags)
+    - **Dual-term search**: Search using both normalized term ("Artificial Intelligence") AND original term ("AI")
+    - **Fixed PostgreSQL array syntax**: Use `tags.cs.{term}` for proper array contains search
+    - **Multi-field OR query**: Comprehensive search across all relevant company data fields
+  - **Files Modified**:
+    - `backend/graph/nodes/search.py` - Enhanced `_supabase_exact_match()` with multi-field search capability
+    - `backend/graph/nodes/search.py` - Added original term extraction and dual-term search support
+    - `backend/graph/nodes/search.py` - Fixed PostgreSQL array search syntax for tags field
+    - `backend/graph/nodes/search.py` - Updated search context gathering to include original extracted terms
+  - **Testing Results**:
+    - **Database Query**: Now finds 2 AI companies (DeepMind, OpenAI) from database before LLM
+    - **Multi-field Coverage**: DeepMind found via industry="Artificial Intelligence", OpenAI found via name="OpenAI" and description="AI research"
+    - **Array Search**: Both companies found via tags containing "ai" using proper PostgreSQL array syntax
+    - **Database-First**: Search source now shows "hybrid_db_llm" (2 DB + 8 LLM = 10 total) instead of "llm_fallback"
+  - **Key Improvements**:
+    - **Database utilization**: AI searches now find real companies from database instead of generating all from LLM
+    - **Comprehensive coverage**: Searches across industry, description, name, tags, and product areas
+    - **Dual-term intelligence**: Handles both user input ("AI") and normalized terms ("Artificial Intelligence")
+    - **Array field support**: Proper PostgreSQL syntax for searching array fields like tags
+    - **Performance**: Faster results by leveraging existing database content before LLM supplementation
+  - **Impact**: Database-first search principle now working correctly for AI and other industry queries, finding real companies before LLM generation
+
+---
+
 #### Workflow Execution Tracking Performance Fix
 - **Fixed global NodeTracker accumulating data across multiple requests** (2025-08-16 21:40 PST): Workflow execution tracking now properly resets for each request, eliminating false performance issues
   - **Problem Analysis**: 
