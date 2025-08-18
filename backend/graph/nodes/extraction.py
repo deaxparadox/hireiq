@@ -451,12 +451,28 @@ CONVERSATION FLOW DETECTION (PRIORITY RULE):
 
 INTENT OPTIONS: search_companies, get_more_results, share_info, ask_information, conversation_flow
 
-INTENT CLASSIFICATION RULES:
-• search_companies: User wants to find companies/opportunities ("show me", "find", "what companies")
-• get_more_results: User wants more/different results from current search ("show me more", "other options")
-• share_info: User is providing information about themselves ("I have", "I graduated", "Currently working")
-• ask_information: User is asking ANY question about anything ("What's", "How much", "Tell me about")
+INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES):
+• search_companies: User wants to find companies/opportunities
+  - "show me", "find", "what companies", "looking for", "interested in"
+  - COMPOUND QUERIES: "I'm a PM but want to join startup" → search_companies (action intent priority)
+  - "My background is X, looking for Y companies" → search_companies (action intent priority)
+  
+• get_more_results: User wants more/different results from current search
+  - "show me more", "other options", "additional companies", "what else"
+  
+• share_info: User is providing information about themselves WITHOUT requesting action
+  - "I have", "I graduated", "Currently working", "My background", "I'm fluent in"
+  - NOT when combined with action request like "looking for" or "want to join"
+  
+• ask_information: User is asking questions or requesting specific help
+  - Questions: "What's", "How much", "Tell me about", "Can you explain"
+  - Portfolio requests: "create a portfolio", "help me create", "generate a portfolio"
+  - Profile requests: "show my profile", "what do you know about me", "what information do you have"
+  - Help requests: "how can you help", "what should I do"
+  - Profile checks: "make sure you have my information", "before we continue"
+  
 • conversation_flow: Greetings, thanks, corrections, conversation mechanics
+  - "Hi", "Hello", "Thanks", "Actually I meant", "Sorry"
 
 EXTRACT ALL IDENTIFIABLE FIELDS:
 • target_industry (AI, ML, fintech, biotech, technology, etc.)
@@ -474,28 +490,65 @@ Return ONLY valid JSON:
     }}
 }}
 
-EXAMPLES:
+EXAMPLES (INCLUDING COMPLEX COMPOUND QUERIES):
 
-"Show me companies in AI":
-{{
+Simple search:
+"Show me companies in AI" → {{
     "intent": "search_companies",
     "confidence": 0.9,
-    "entities": {{
-        "target_industry": "AI"
-    }}
+    "entities": {{ "target_industry": "AI" }}
 }}
 
-"List me all companies if I studied product design":
-{{
+Compound query with context + search (ACTION INTENT PRIORITY):
+"Currently a senior product manager but want to join a Series B startup" → {{
+    "intent": "search_companies", 
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Product Manager", "company_type": "Series B startup" }}
+}}
+
+Complex search with background context:
+"My background is data science with Python, looking for climate tech companies" → {{
     "intent": "search_companies",
     "confidence": 0.9,
-    "entities": {{
-        "education": "product design"
-    }}
+    "entities": {{ "current_role": "Data Scientist", "skills": ["Python"], "target_industry": "climate tech" }}
 }}
 
-"Show me tech companies if I studied physics":
-{{
+Portfolio creation request:
+"I need a portfolio for product management roles" → {{
+    "intent": "ask_information",
+    "confidence": 0.9,
+    "entities": {{ "career_goal": "product management" }}
+}}
+
+Profile check requests:
+"What information do you have about me so far?" → {{
+    "intent": "ask_information",
+    "confidence": 0.9,
+    "entities": {{}}
+}}
+
+"Before we continue searching, I want to make sure you have my information correct" → {{
+    "intent": "ask_information",
+    "confidence": 0.9,
+    "entities": {{}}
+}}
+
+Preference update:
+"Actually, I'd be willing to relocate to Berlin too" → {{
+    "intent": "share_info",
+    "confidence": 0.9,
+    "entities": {{ "location": "Berlin" }}
+}}
+
+Help request with context:
+"I have 10 years experience but feel stuck, how can you help me identify companies?" → {{
+    "intent": "ask_information",
+    "confidence": 0.9, 
+    "entities": {{ "years_experience": "10" }}
+}}
+
+Education-based search:
+"Show me tech companies if I studied physics" → {{
     "intent": "search_companies",
     "confidence": 0.9,
     "entities": {{
