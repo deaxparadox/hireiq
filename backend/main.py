@@ -368,7 +368,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                 logger.info(f"✅ INIT: Returning user greeting generated")
                 
                 return {
-                    "message": result.get("response", "Welcome back! What would you like to explore today?"),
+                    "message": result.get("response", "Welcome back! 🎯 Ready to continue your career discovery journey?\n\n💡 **Here's what I can help you with today:**\n• Find more companies that match your interests\n• Explore different industries or locations  \n• Update your profile with new skills or preferences\n• Get insights about specific companies\n• Generate a portfolio for applications\n\nWhat would you like to explore?"),
                     "session_id": request.session_id,
                     "profile": sanitized_profile,
                     "pending_suggestions": pending_suggestions,  # Include suggestions for frontend
@@ -411,7 +411,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
         logger.info(f"✅ INIT: New user conversation initialized")
         
         return {
-            "message": result.get("response", "Hi! I'm your Career Discovery Assistant. I help professionals find amazing opportunities that match their ambitions. Tell me about yourself - what's your current role or what kind of work are you looking for?"),
+            "message": result.get("response", "Hi! I'm your Career Discovery Assistant 🚀 I help professionals discover amazing companies that match their skills, interests, and career goals.\n\nWhether you're exploring new opportunities, making a career change, or searching for your perfect company match, I can help you find relevant companies, understand industry trends, and connect your background to exciting opportunities.\n\n💡 **Tell me about yourself:**\n• Your current role and experience\n• Industries or company types you're interested in\n• Your location preferences\n• What you're looking for in your next opportunity\n\nWhat would you like to explore?"),
             "session_id": thread_id,
             "profile": {},
             "pending_suggestions": [],  # Empty for new users

@@ -219,7 +219,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               
               {/* Centered hint text */}
               <div className="landing-hint">
-                Hint: I am looking for AI companies in The Netherlands
+                💡 Try: "I'm a frontend developer interested in fintech startups" or "Show me companies in Amsterdam"
               </div>
             </div>
           </div>

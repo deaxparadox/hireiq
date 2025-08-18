@@ -34,6 +34,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 4. Update CHANGELOG.md when making changes
 5. Update relevant CLAUDE.md files if adding new patterns
 
+Critical Rules : Code Review & Improvement 1. Do not delete or shorten functions unless explicitly requested. 2. Never make structural changes without explaining the reason for each change first. 3. For every change, add a short comment explaining why you did it. 4. Make only the specific, targeted changes I request—do not refactor unrelated code. 5. If uncertain about a section, ask for clarification before changing it
+
 ## 📚 Documentation Index
 
 This project has comprehensive module-specific documentation to help you understand each component:

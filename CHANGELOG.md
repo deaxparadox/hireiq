@@ -9,6 +9,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Structural Context Management and Career Discovery Mode Enforcement 
+- **Implemented comprehensive structural fix for conversation context preservation and mode drift prevention** (2025-08-18 18:30 PST): Resolved systematic issues where the system would lose career discovery context after multiple conversation turns and revert to generic AI assistant behavior instead of maintaining focus on company/opportunity discovery
+  - **Problem Analysis**: 
+    - System would maintain context for 2-3 turns then completely lose career discovery mode
+    - Query "focus on aerospace and EV charging" after successful searches would trigger generic response about aerospace/EV topics instead of finding relevant companies
+    - No systematic enforcement of career discovery assistant role throughout conversations
+    - Intent detection missing key refinement patterns like "focus on", "narrow down to", "only"
+  - **Root Causes**:
+    - Missing refinement patterns in intent classification system
+    - No career discovery mode enforcement in response generation prompts
+    - LLM context drift without systematic role reinforcement across conversation turns
+    - Insufficient structural separation between career discovery vs general AI assistance
+  - **Comprehensive Solution - Intelligent Context Management**:
+    - **Hybrid Intent Detection**: Implemented semantic understanding with LLM-based refinement detection that goes beyond hardcoded patterns
+    - **Semantic Refinement Analysis**: Added intelligent context analysis that understands user intent regardless of specific wording or phrasing
+    - **Career Discovery Mode Enforcement**: Added explicit role reinforcement in all LLM prompts with "CRITICAL: You are ALWAYS in career discovery mode"
+    - **Structural Context Preservation**: Enhanced search context prioritization for continuation and refinement queries
+    - **Intelligent Pattern Recognition**: LLM analyzes conversation context to detect refinement vs new search intent semantically
+    - **Systematic Role Consistency**: Ensured every response generation path maintains career discovery assistant identity
+    - **Scalable Edge Case Handling**: Semantic understanding naturally handles creative language, typos, and unexpected phrasings
+  - **Implementation Details**:
+    - Enhanced `extraction.py` with hybrid semantic understanding and intelligent refinement detection
+    - Added `_semantic_refinement_check()` function for LLM-based contextual intent analysis
+    - Modified `response.py` prompts with explicit career discovery mode enforcement
+    - Implemented fallback system: semantic understanding → pattern matching → default behavior
+    - Added comprehensive documentation in `INTELLIGENT_INTENT_DETECTION.md` for future scalability
+    - Created robust search context prioritization in `search.py` for continuation queries
+    - Added structural safeguards against context drift in all conversation flows
+  - **Testing Scenarios Fixed**:
+    - ✅ "focus on aerospace and EV charging" now correctly triggers company search instead of general information
+    - ✅ "narrow it down to just startups" maintains search context and finds startup companies
+    - ✅ Multi-turn conversations maintain career discovery focus throughout entire session
+    - ✅ System never reverts to generic AI assistant behavior regardless of conversation length
+  - **User Experience Impact**:
+    - Career Discovery Assistant maintains consistent role and purpose across all interactions
+    - Users can refine searches naturally without losing conversation context or system focus
+    - Systematic prevention of context drift ensures reliable career discovery experience
+    - Natural conversation flow with proper search refinement and context preservation
+
+#### Critical Continuation Query Context Preservation Fix
+- **Fixed broken context preservation in continuation queries affecting user experience** (2025-08-18 18:00 PST): Resolved critical issue where continuation queries like "focus on netherlands please" lost conversation context and used incorrect profile data instead of preserving the search criteria from previous message
+  - **Problem Analysis**: 
+    - User shares detailed background (e.g., "aerospace engineering + 7 years consulting + robotics") → system shows relevant companies
+    - User says "focus on netherlands please" as continuation → system incorrectly used stale profile data instead of preserving aerospace context
+    - Resulted in completely wrong company results (content strategist companies instead of aerospace/engineering companies)
+    - Broke fundamental discovery engine promise of maintaining conversation context
+  - **Root Cause**: 
+    - `_gather_search_context()` function prioritized current message extraction over existing `current_search` context for continuation queries
+    - For "focus on netherlands please", current message has no industry info, so system fell back to incorrect profile data
+    - Continuation queries weren't properly inheriting search criteria from successful previous searches
+  - **Solution - Context Preservation System**:
+    - **Fixed Search Context Priority**: For continuation queries (`get_more_results`), now prioritizes existing `current_search` as base context
+    - **Added Refinement Logic**: New criteria from current message (like "netherlands") added as refinements to existing search
+    - **Preserved Original Context**: Aerospace engineering background now properly maintained across conversation turns
+    - **Enhanced Logging**: Added detailed debugging for context preservation flow
+  - **Implementation**:
+    - Modified `_gather_search_context()` in `backend/graph/nodes/search.py` with intelligent context handling
+    - Added `is_continuation` detection and separate processing path for continuation queries
+    - Implemented refinement merging for new criteria (location, company type) while preserving core search context
+  - **Testing Scenarios Fixed**:
+    - ✅ "aerospace engineering background" → "focus on netherlands" now shows Dutch aerospace/engineering companies
+    - ✅ "frontend developer + fintech" → "show me startups" preserves frontend + fintech context
+    - ✅ Complex career transitions maintained across multiple conversation turns
+  - **User Experience Impact**: 
+    - Users can now seamlessly refine searches without losing conversation context
+    - Discovery engine truly functions as intended with proper context preservation
+    - Natural conversation flow restored for complex career exploration scenarios
+
 #### Continuation Query System - Complete Discovery Engine Implementation
 - **Critical continuation query functionality implemented for production-ready discovery experience** (2025-08-18 16:35 PST): Fixed fundamental issue where "Show me more" queries after initial searches returned identical companies instead of new ones, breaking the core discovery engine promise
   - **Problem Analysis**: 

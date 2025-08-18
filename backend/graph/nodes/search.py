@@ -1043,31 +1043,84 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
     logger.info(f"🔍 CONTEXT [{thread_id}]: shown_companies={len(shown_companies)}")
     logger.info(f"🔍 COMPANY_TYPE FLOW [{thread_id}]: normalized='{normalized_company_type}', extracted='{extracted_company_type}', final='{final_company_type}'")
     
-    search_context = {
-        "intent": metadata.get("intent", "search_companies"),
-        "confidence": metadata.get("confidence", 0.5),
-        "target_industry": normalized.get("target_industry") or extracted.get("target_industry"),
-        "location": normalized.get("location") or extracted.get("location"),
-        "company_type": final_company_type,
-        "specific_company": normalized.get("specific_company") or extracted.get("specific_company"),
-        "skills": normalized.get("skills") or extracted.get("skills"),
-        "education": normalized.get("education") or extracted.get("education"),
-        # Add original extracted terms for dual search
-        "original_target_industry": extracted.get("target_industry"),
-        "original_location": extracted.get("location"),
-        "original_education": extracted.get("education"),
-        "current_search": current_search or current_exploration,
-        "shown_companies": shown_companies,
-        "shown_company_names": shown_company_names,
-        "conversation_phase": context.get("conversation_phase"),
-        "turn_count": context.get("turn_count", 0),
-        "is_continuation": metadata.get("intent") == "get_more_results",
-        "is_refinement": metadata.get("intent") == "refine_search",
-        "is_specific_company": metadata.get("intent") == "explore_company",
-        "user_profile": state.get("profile", {}),
-        "thread_id": state.get("thread_id"),
-        "timestamp": datetime.now().isoformat()
-    }
+    # CRITICAL FIX: For continuation queries, prioritize current_search over current message extraction
+    intent = metadata.get("intent", "search_companies")
+    is_continuation = intent == "get_more_results"
+    
+    if is_continuation and current_search:
+        # For continuations, use existing search criteria as base
+        logger.info(f"🔧 CONTINUATION FIX [{thread_id}]: Using current_search as base: {current_search}")
+        
+        search_context = {
+            "intent": intent,
+            "confidence": metadata.get("confidence", 0.5),
+            # Use current_search as primary source for continuation queries
+            "target_industry": current_search.get("target_industry"),
+            "location": current_search.get("location"),
+            "company_type": current_search.get("company_type"),
+            "specific_company": current_search.get("specific_company"),
+            "skills": current_search.get("skills"),
+            "education": current_search.get("education"),
+            # Add original extracted terms for dual search
+            "original_target_industry": current_search.get("original_target_industry"),
+            "original_location": current_search.get("original_location"),
+            "original_education": current_search.get("original_education"),
+            "current_search": current_search,
+            "shown_companies": shown_companies,
+            "shown_company_names": shown_company_names,
+            "conversation_phase": context.get("conversation_phase"),
+            "turn_count": context.get("turn_count", 0),
+            "is_continuation": True,
+            "is_refinement": metadata.get("intent") == "refine_search",
+            "is_specific_company": metadata.get("intent") == "explore_company",
+            "user_profile": state.get("profile", {}),
+            "thread_id": state.get("thread_id"),
+            "timestamp": datetime.now().isoformat()
+        }
+        
+        # Apply any new refinements from current message
+        refinements_applied = []
+        if normalized.get("location") or extracted.get("location"):
+            new_location = normalized.get("location") or extracted.get("location")
+            if new_location != search_context.get("location"):
+                search_context["location"] = new_location
+                refinements_applied.append(f"location: {new_location}")
+        
+        if normalized.get("target_company_type") or extracted.get("target_company_type"):
+            new_company_type = normalized.get("target_company_type") or extracted.get("target_company_type")
+            if new_company_type != search_context.get("company_type"):
+                search_context["company_type"] = new_company_type
+                refinements_applied.append(f"company_type: {new_company_type}")
+        
+        if refinements_applied:
+            logger.info(f"🔧 CONTINUATION REFINEMENTS [{thread_id}]: {refinements_applied}")
+    else:
+        # For new searches, use current message extraction as normal
+        search_context = {
+            "intent": intent,
+            "confidence": metadata.get("confidence", 0.5),
+            "target_industry": normalized.get("target_industry") or extracted.get("target_industry"),
+            "location": normalized.get("location") or extracted.get("location"),
+            "company_type": final_company_type,
+            "specific_company": normalized.get("specific_company") or extracted.get("specific_company"),
+            "skills": normalized.get("skills") or extracted.get("skills"),
+            "education": normalized.get("education") or extracted.get("education"),
+            # Add original extracted terms for dual search
+            "original_target_industry": extracted.get("target_industry"),
+            "original_location": extracted.get("location"),
+            "original_education": extracted.get("education"),
+            "current_search": current_search or current_exploration,
+            "shown_companies": shown_companies,
+            "shown_company_names": shown_company_names,
+            "conversation_phase": context.get("conversation_phase"),
+            "turn_count": context.get("turn_count", 0),
+            "is_continuation": False,
+            "is_refinement": metadata.get("intent") == "refine_search",
+            "is_specific_company": metadata.get("intent") == "explore_company",
+            "user_profile": state.get("profile", {}),
+            "thread_id": state.get("thread_id"),
+            "timestamp": datetime.now().isoformat()
+        }
     
     logger.info(f"🔍 SEARCH_CONTEXT [{thread_id}]: company_type='{search_context.get('company_type')}', location='{search_context.get('location')}'")
     

@@ -134,7 +134,7 @@ export const useChat = () => {
       
       let greeting = data.message;
       if (!data.is_returning) {
-        greeting = "I am looking for companies in AI in the Netherlands";
+        greeting = "Hi! I'm your Career Discovery Assistant 🚀 I help professionals find amazing companies that match their skills, interests, and ambitions. Tell me about your experience or what kind of opportunities you're exploring!";
       }
       
       setMessages([{
@@ -161,7 +161,7 @@ export const useChat = () => {
       setMessages([{
         id: 1,
         type: 'bot',
-        content: "I am looking for companies in AI in the Netherlands"
+        content: "Hi! I'm your Career Discovery Assistant 🚀 I help professionals find amazing companies that match their skills, interests, and ambitions. Tell me about your experience or what kind of opportunities you're exploring!"
       }]);
       const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
       setSessionId(newSessionId);

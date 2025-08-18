@@ -458,6 +458,8 @@ INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES):
   - COMPOUND QUERIES: "I'm a PM but want to join startup" → search_companies (action intent priority)
   - "My background is X, looking for Y companies" → search_companies (action intent priority)
   - CRITICAL: If user provides background AND expresses search intent, prioritize the search action
+  - REFINEMENT PATTERNS: "focus on", "narrow down to", "specifically in", "only", "just", "limit to"
+  - MULTI-INDUSTRY REFINEMENT: "focus on aerospace and EV", "only fintech and AI", "specifically robotics and automotive"
   
 • get_more_results: User wants more/different results from current search
   - "show me more", "other options", "additional companies", "what else"
@@ -514,6 +516,23 @@ Complex search with background context:
     "intent": "search_companies",
     "confidence": 0.9,
     "entities": {{ "current_role": "Data Scientist", "skills": ["Python"], "target_industry": "climate tech" }}
+}}
+
+Search refinement patterns:
+"Can you only focus on aerospace and EV charging" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "target_industry": "aerospace and EV charging" }}
+}}
+"Focus on fintech companies only" → {{
+    "intent": "search_companies", 
+    "confidence": 0.9,
+    "entities": {{ "target_industry": "fintech" }}
+}}
+"Narrow it down to just startups" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "target_company_type": "startup" }}
 }}
 Background + search intent patterns (ALWAYS search_companies):
 "I'm a software engineer with 6 years of experience and I'm starting to look for new opportunities in the Amsterdam tech scene" → {{
@@ -753,6 +772,8 @@ def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted
     new_search_patterns = ["new search", "start over", "different", "instead", "forget", "actually",
                            "fresh search", "different companies", "different search", "clear search", 
                            "show me different", "something different", "change that to", "never mind"]
+    refinement_patterns = ["focus on", "narrow down to", "specifically in", "only", "just", "limit to", 
+                          "can you only", "narrow it down", "specifically", "just focus on", "concentrate on"]
     explore_patterns = ["tell me about", "tell me more about", "details about", "information about", "what about"]
     
     # Check for explicit patterns first
@@ -762,6 +783,16 @@ def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted
         else:
             return {"intent": "search_companies", "confidence": 0.6, "needs_clarification": True, 
                    "clarification_reason": "no_previous_search"}
+    
+    # HYBRID APPROACH: Try semantic understanding first, fall back to patterns
+    if any(pattern in message_lower for pattern in refinement_patterns):
+        return await _semantic_refinement_check(message, context, extracted_entities)
+    
+    # Also try semantic understanding for potential refinements not caught by patterns
+    if (current_search or shown_companies) and extracted_entities:
+        semantic_result = await _semantic_refinement_check(message, context, extracted_entities)
+        if semantic_result["confidence"] > 0.7:
+            return semantic_result
     
     if any(pattern in message_lower for pattern in new_search_patterns):
         return {"intent": "new_search", "confidence": 0.9, "needs_clarification": False}
@@ -816,6 +847,66 @@ def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted
     
     # Default to extracted intent
     return {"intent": None, "confidence": 0.0, "needs_clarification": False}
+
+async def _semantic_refinement_check(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    INTELLIGENT: Use LLM to understand refinement intent semantically
+    This goes beyond hardcoded patterns to understand user intent contextually
+    """
+    from core.llm import llm
+    
+    current_search = context.get("current_search", {})
+    shown_companies = context.get("shown_companies", [])
+    
+    try:
+        prompt = f"""Analyze this user message in a career discovery conversation context.
+
+USER MESSAGE: "{message}"
+
+CONTEXT:
+- Previous search criteria: {json.dumps(current_search, indent=2) if current_search else "None"}
+- Companies already shown: {len(shown_companies)} companies
+- New entities extracted: {json.dumps(extracted_entities, indent=2) if extracted_entities else "None"}
+
+QUESTION: Is the user trying to REFINE their current search, or start a COMPLETELY NEW search?
+
+REFINEMENT indicators:
+- Wants to narrow down existing results ("focus on", "only show", "prefer")
+- Adding constraints to current search ("but smaller", "more established") 
+- Expressing dissatisfaction with current results ("these are too big")
+- Building on previous search with additional criteria
+
+NEW SEARCH indicators:
+- Completely different industry/role ("actually, let me try finance")
+- Starting over ("forget that, show me...")
+- No connection to previous search context
+
+Respond ONLY with JSON:
+{{"intent": "search_companies", "confidence": 0.0-1.0, "is_refinement": true/false, "reasoning": "brief explanation"}}"""
+
+        response = await llm.ainvoke(prompt)
+        result = json.loads(response.content.strip())
+        
+        # Enhanced confidence based on context
+        if current_search or shown_companies:
+            result["confidence"] = min(result["confidence"] + 0.1, 1.0)
+        
+        return {
+            "intent": result["intent"],
+            "confidence": result["confidence"], 
+            "needs_clarification": False,
+            "semantic_analysis": result,
+            "method": "semantic_understanding"
+        }
+        
+    except Exception as e:
+        logger.warning(f"Semantic refinement check failed: {e}, falling back to pattern-based")
+        
+        # Fallback to pattern-based logic
+        if current_search or shown_companies:
+            return {"intent": "search_companies", "confidence": 0.8, "needs_clarification": False}
+        else:
+            return {"intent": "search_companies", "confidence": 0.6, "needs_clarification": False}
 
 def _map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
     """
