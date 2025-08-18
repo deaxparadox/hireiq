@@ -454,14 +454,17 @@ INTENT OPTIONS: search_companies, get_more_results, share_info, ask_information,
 INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES):
 • search_companies: User wants to find companies/opportunities
   - "show me", "find", "what companies", "looking for", "interested in"
+  - "starting to look for", "looking for opportunities", "want to explore", "want to find"
   - COMPOUND QUERIES: "I'm a PM but want to join startup" → search_companies (action intent priority)
   - "My background is X, looking for Y companies" → search_companies (action intent priority)
+  - CRITICAL: If user provides background AND expresses search intent, prioritize the search action
   
 • get_more_results: User wants more/different results from current search
   - "show me more", "other options", "additional companies", "what else"
   
-• share_info: User is providing information about themselves WITHOUT requesting action
+• share_info: User is providing information about themselves WITHOUT requesting any action
   - "I have", "I graduated", "Currently working", "My background", "I'm fluent in"
+  - ONLY when there is NO action request (no "looking for", "want to", "need to find", etc.)
   - NOT when combined with action request like "looking for" or "want to join"
   
 • ask_information: User is asking questions or requesting specific help
@@ -512,6 +515,17 @@ Complex search with background context:
     "confidence": 0.9,
     "entities": {{ "current_role": "Data Scientist", "skills": ["Python"], "target_industry": "climate tech" }}
 }}
+Background + search intent patterns (ALWAYS search_companies):
+"I'm a software engineer with 6 years of experience and I'm starting to look for new opportunities in the Amsterdam tech scene" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Software Engineer", "years_experience": "6", "location": "Amsterdam", "target_industry": "tech" }}
+}}
+"I'm a product manager with 5 years experience and looking for fintech startups" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Product Manager", "years_experience": "5", "target_industry": "fintech", "company_type": "startup" }}
+}}
 
 Portfolio creation request:
 "I need a portfolio for product management roles" → {{
@@ -531,6 +545,23 @@ Profile check requests:
     "intent": "ask_information",
     "confidence": 0.9,
     "entities": {{}}
+}}
+
+NEGATIVE EXAMPLES FOR share_info (NO action request):
+"I'm a software engineer with 6 years of experience" → {{
+    "intent": "share_info",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Software Engineer", "years_experience": "6" }}
+}}
+"My background is in data science and machine learning" → {{
+    "intent": "share_info", 
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Data Scientist", "skills": ["machine learning"] }}
+}}
+"I graduated from Stanford with a computer science degree" → {{
+    "intent": "share_info",
+    "confidence": 0.9,
+    "entities": {{ "education": "Computer Science" }}
 }}
 
 Preference update:
@@ -719,7 +750,9 @@ def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted
     
     # Pattern matching
     more_patterns = ["show me more", "more companies", "continue", "next", "additional", "keep going"]
-    new_search_patterns = ["new search", "start over", "different", "instead", "forget", "actually"]
+    new_search_patterns = ["new search", "start over", "different", "instead", "forget", "actually",
+                           "fresh search", "different companies", "different search", "clear search", 
+                           "show me different", "something different", "change that to", "never mind"]
     explore_patterns = ["tell me about", "tell me more about", "details about", "information about", "what about"]
     
     # Check for explicit patterns first

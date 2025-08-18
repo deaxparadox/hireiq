@@ -209,9 +209,18 @@ def _perform_routing_analysis(context: Dict[str, Any], thread_id: str) -> Dict[s
     # Determine confidence factors
     confidence_factors = _calculate_confidence_factors(context, thread_id)
     
-    # Make routing decision
-    if requirements_met["all_met"] and confidence >= ROUTING_THRESHOLDS["minimum_confidence"]:
-        # Primary route
+    # Make routing decision with special handling for continuation queries
+    if intent == "get_more_results" and requirements_met["all_met"]:
+        # SPECIAL: For continuation queries, if requirements are met, always use primary route
+        # Don't let low confidence block valid continuations when context exists
+        route = routing_rule["primary_route"]
+        reason = "continuation_requirements_met"
+        route_confidence = max(0.8, confidence)  # Boost confidence for valid continuations
+        
+        logger.info(f"[{thread_id}] Continuation route selected: {route} (confidence boosted to {route_confidence:.2f})")
+        
+    elif requirements_met["all_met"] and confidence >= ROUTING_THRESHOLDS["minimum_confidence"]:
+        # Primary route for other intents
         route = routing_rule["primary_route"]
         reason = "primary_route_requirements_met"
         route_confidence = min(confidence * confidence_factors["overall"], 1.0)
@@ -221,7 +230,10 @@ def _perform_routing_analysis(context: Dict[str, Any], thread_id: str) -> Dict[s
     else:
         # Fallback route
         route = routing_rule.get("fallback_route", "clarification")
-        reason = f"requirements_not_met: {requirements_met['missing']}"
+        if not requirements_met["all_met"]:
+            reason = f"requirements_not_met: {requirements_met['missing']}"
+        else:
+            reason = f"confidence_too_low: {confidence:.2f} < {ROUTING_THRESHOLDS['minimum_confidence']}"
         route_confidence = 0.7  # Standard fallback confidence
         
         logger.warning(f"[{thread_id}] Fallback route selected: {route} | Reason: {reason}")

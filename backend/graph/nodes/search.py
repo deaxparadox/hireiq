@@ -117,7 +117,7 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         _log_search_context(search_context, thread_id)
         
         # Build search parameters
-        search_params = _build_search_parameters(search_context, thread_id)
+        search_params = _build_search_parameters(search_context, state, thread_id)
         
         # Test database connection first
         database_status = await _test_database_connection(thread_id)
@@ -868,11 +868,36 @@ def _post_process_search_results(
     
     logger.info(f"[{thread_id}] Post-processing {len(companies)} companies")
     
+    # Check for exhaustion (no more companies available)
+    is_continuation = context.get("is_continuation", False)
+    shown_companies_count = len(context.get("shown_companies", []))
+    is_exhausted = False
+    exhaustion_message = None
+    
+    if is_continuation and len(companies) == 0:
+        # No new companies found for continuation
+        is_exhausted = True
+        total_shown = shown_companies_count
+        if total_shown == 0:
+            exhaustion_message = "No companies found matching your criteria."
+        elif total_shown < 5:
+            exhaustion_message = f"I've shown all {total_shown} companies matching your criteria. Would you like to broaden your search?"
+        else:
+            exhaustion_message = f"I've shown all {total_shown} companies matching your criteria. Would you like to:\n- Broaden your search criteria?\n- Try different filters?\n- Explore the companies shown in more detail?"
+        
+        logger.info(f"[{thread_id}] EXHAUSTION DETECTED: No more companies for continuation (shown: {total_shown})")
+    
+    elif is_continuation and len(companies) < MAX_COMPANIES_PER_SEARCH // 2:
+        # Getting close to exhaustion
+        logger.info(f"[{thread_id}] NEAR EXHAUSTION: Only {len(companies)} new companies found")
+    
     if not companies:
         return {
             "success": False,
             "companies": [],
             "total_count": 0,
+            "is_exhausted": is_exhausted,
+            "exhaustion_message": exhaustion_message,
             "processing_info": {
                 "original_count": 0,
                 "final_count": 0
@@ -902,10 +927,19 @@ def _post_process_search_results(
     
     logger.info(f"[{thread_id}] Final processed: {len(companies)} companies")
     
+    # Check for near exhaustion with successful results
+    near_exhaustion_message = None
+    if is_continuation and len(companies) < MAX_COMPANIES_PER_SEARCH // 2 and len(companies) > 0:
+        total_shown_after = shown_companies_count + len(companies)
+        near_exhaustion_message = f"Here are {len(companies)} more companies. Note that we're reaching the end of available matches for your criteria."
+        logger.info(f"[{thread_id}] NEAR EXHAUSTION WARNING: Only {len(companies)} new companies, total will be {total_shown_after}")
+    
     return {
         "success": True,
         "companies": companies,
         "total_count": len(companies),
+        "is_exhausted": False,  # Not exhausted if we have companies
+        "exhaustion_message": near_exhaustion_message,
         "processing_info": processing_info,
         "performance_metrics": results.get("performance_metrics", {}),
         "source": results.get("source", "unknown")
@@ -1039,7 +1073,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
     
     return search_context
 
-def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+def _build_search_parameters(context: Dict[str, Any], state: ConversationState, thread_id: str) -> Dict[str, Any]:
     """Build comprehensive search parameters based on context"""
     
     logger.info(f"[{thread_id}] Building search parameters")
@@ -1062,14 +1096,35 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
     
     # Handle different intents
     if intent == "get_more_results":
-        # Continuation - use existing search criteria
+        # Continuation - use existing search criteria with optional refinement
         current_search = context.get("current_search")
         
         if current_search:
+            # Start with existing search criteria
             params["filters"] = {
                 k: v for k, v in current_search.items()
                 if k not in ["created_at", "timestamp", "intent", "confidence"]
             }
+            
+            # ENHANCEMENT: Merge any new refinement criteria from current message
+            normalized = state.get("normalized_fields", {})
+            extracted = state.get("extracted_fields", {})
+            
+            # Add any new criteria as refinements
+            refinements_added = []
+            for field in ["target_company_type", "location", "skills", "work_preferences"]:
+                new_value = normalized.get(field) or extracted.get(field)
+                if new_value and new_value != params["filters"].get(field.replace("target_", "")):
+                    if field == "target_company_type":
+                        params["filters"]["company_type"] = new_value
+                    elif field == "work_preferences":
+                        params["filters"]["remote_friendly"] = "remote" in new_value.lower()
+                    else:
+                        params["filters"][field.replace("target_", "")] = new_value
+                    refinements_added.append(f"{field}: {new_value}")
+            
+            if refinements_added:
+                logger.info(f"[{thread_id}] Continuation with refinements: {refinements_added}")
             
             # Set offset based on shown companies
             params["offset"] = len(context.get("shown_companies", []))
@@ -1087,7 +1142,7 @@ def _build_search_parameters(context: Dict[str, Any], thread_id: str) -> Dict[st
             # Fallback if no current search
             params["filters"] = {"industry": "Technology"}
     
-    elif intent == "search_companies":
+    elif intent in ["search_companies", "new_search"]:
         # New search
         filters = {}
         
