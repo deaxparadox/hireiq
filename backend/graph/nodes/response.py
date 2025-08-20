@@ -549,7 +549,7 @@ def _build_company_exploration_prompt(context: Dict[str, Any]) -> str:
     shown_companies = context.get("previously_shown_companies", [])
     
     # Get company name from extracted fields first, fallback to message parsing
-    company_mentioned = extracted_fields.get("specific_company", "")
+    company_mentioned = extracted_fields.get("company", "")
     
     if not company_mentioned:
         # Fallback: Extract company name from the message

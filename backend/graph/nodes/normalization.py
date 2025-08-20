@@ -47,7 +47,7 @@ FIELD_NORMALIZATION_RULES = {
         "validation": "company_type_validation",
         "enhancements": []
     },
-    "specific_company": {
+    "company": {
         "required": False,
         "strategies": ["company_name_normalization", "fuzzy_company_match"],
         "validation": "company_validation",

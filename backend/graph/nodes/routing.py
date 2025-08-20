@@ -163,7 +163,7 @@ def _gather_routing_context(state: ConversationState) -> Dict[str, Any]:
         "extracted_fields": extracted,
         "normalized_fields": normalized,
         "has_search_criteria": _has_search_criteria(extracted, normalized),
-        "has_specific_company": _has_specific_company(extracted, normalized),
+        "has_company": _has_company(extracted, normalized),
         "has_refinement_criteria": _has_refinement_criteria(extracted, normalized),
         
         # Conversation context - FIX THIS LINE:
@@ -282,7 +282,7 @@ def _check_routing_requirements(requirements: List[str], context: Dict[str, Any]
                 normalized.get("target_industry") or extracted.get("target_industry"),
                 normalized.get("location") or extracted.get("location"),
                 normalized.get("target_company_type") or extracted.get("target_company_type"),
-                normalized.get("specific_company") or extracted.get("specific_company"),
+                normalized.get("company") or extracted.get("company"),
                 normalized.get("education") or extracted.get("education"),
                 normalized.get("skills") or extracted.get("skills"),
                 normalized.get("career_goal") or extracted.get("career_goal")
@@ -296,11 +296,11 @@ def _check_routing_requirements(requirements: List[str], context: Dict[str, Any]
             details["has_current_search"] = bool(context.get("current_search"))
             details["search_history_count"] = len(context.get("search_history", []))
             
-        elif requirement == "has_specific_company":
+        elif requirement == "has_company":
             extracted = context["extracted_fields"]
             normalized = context["normalized_fields"]
-            met = bool(normalized.get("specific_company") or extracted.get("specific_company"))
-            details["company_mentioned"] = normalized.get("specific_company") or extracted.get("specific_company")
+            met = bool(normalized.get("company") or extracted.get("company"))
+            details["company_mentioned"] = normalized.get("company") or extracted.get("company")
             
         elif requirement == "has_refinement_criteria":
             # Check if we have new criteria that differ from previous search
@@ -461,13 +461,13 @@ def _has_search_criteria(extracted: Dict, normalized: Dict) -> bool:
         normalized.get("target_industry") or extracted.get("target_industry"),
         normalized.get("location") or extracted.get("location"),
         normalized.get("target_company_type") or extracted.get("target_company_type"),
-        normalized.get("specific_company") or extracted.get("specific_company")
+        normalized.get("company") or extracted.get("company")
     ]
     return any(criteria)
 
-def _has_specific_company(extracted: Dict, normalized: Dict) -> bool:
-    """Check if a specific company was mentioned"""
-    return bool(normalized.get("specific_company") or extracted.get("specific_company"))
+def _has_company(extracted: Dict, normalized: Dict) -> bool:
+    """Check if a company was mentioned"""
+    return bool(normalized.get("company") or extracted.get("company"))
 
 def _has_refinement_criteria(extracted: Dict, normalized: Dict) -> bool:
     """Check if refinement criteria are present"""

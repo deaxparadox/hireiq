@@ -485,7 +485,7 @@ def _create_search_context(normalized: Dict, extracted: Dict) -> Dict[str, Any]:
     search_context = {}
     
     # Prefer normalized over extracted values
-    for field in ["target_industry", "location", "target_company_type", "specific_company", "skills"]:
+    for field in ["target_industry", "location", "target_company_type", "company", "skills"]:
         value = normalized.get(field) or extracted.get(field)
         if value:
             # Map to search-friendly field names
@@ -493,7 +493,7 @@ def _create_search_context(normalized: Dict, extracted: Dict) -> Dict[str, Any]:
                 search_context["industry"] = value
             elif field == "target_company_type":
                 search_context["company_type"] = value
-            elif field == "specific_company":
+            elif field == "company":
                 search_context["company_name"] = value
             else:
                 search_context[field] = value
@@ -523,7 +523,7 @@ def _merge_search_criteria(existing: Dict, normalized: Dict, extracted: Dict) ->
         "industry": normalized.get("target_industry") or extracted.get("target_industry"),
         "location": normalized.get("location") or extracted.get("location"),
         "company_type": normalized.get("target_company_type") or extracted.get("target_company_type"),
-        "company_name": normalized.get("specific_company") or extracted.get("specific_company")
+        "company_name": normalized.get("company") or extracted.get("company")
     }
     
     for key, value in new_criteria.items():
@@ -554,7 +554,7 @@ def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict
     new_industry = normalized_fields.get("target_industry") or extracted_fields.get("target_industry")
     new_location = normalized_fields.get("location") or extracted_fields.get("location")
     new_company_type = normalized_fields.get("target_company_type") or extracted_fields.get("target_company_type")
-    new_company_name = normalized_fields.get("specific_company") or extracted_fields.get("specific_company")
+    new_company_name = normalized_fields.get("company") or extracted_fields.get("company")
     
     # Compare with previous search context
     previous_industry = previous_search.get("industry")

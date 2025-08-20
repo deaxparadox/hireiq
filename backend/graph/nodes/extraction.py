@@ -626,7 +626,7 @@ Education-based search:
     "intent": "ask_information",
     "confidence": 0.9,
     "entities": {{
-        "specific_company": "Google"
+        "company": "Google"
     }}
 }}
 
@@ -918,7 +918,7 @@ def _map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
     3. Company field clarification: "company" → target_company (most common case)
     
     REMOVED: Pointless 1:1 mappings like "current_role": "current_role"
-    FIXED: Removed non-existent "specific_company" field  
+    FIXED: Renamed "specific_company" field to "company"  
     """
     
     mapped = {}
@@ -934,12 +934,12 @@ def _map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
         
         # Company field disambiguation - context dependent
         "company_name": "target_company",                # "I want to work at Google" → target_company
-        "target_company_name": "specific_company",       # "Tell me about X" → specific_company (exploration context)
+        "target_company_name": "company",       # "Tell me about X" → company (exploration context)
         
         # Context-dependent mappings
         "role": "current_role" if intent == "share_info" else "career_goal",
         "job_title": "current_role" if intent == "share_info" else "career_goal",
-        "target_company": "specific_company" if intent == "ask_information" else "target_company",
+        "target_company": "company" if intent == "ask_information" else "target_company",
         
         # Target role clarification  
         "target_role": "career_goal",                    # "target_role" → career_goal (DB field name)

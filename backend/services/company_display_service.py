@@ -375,9 +375,9 @@ def prepare_extracted_for_profile(extracted: Dict[str, Any]) -> Dict[str, Any]:
     
     # Safe extracted fields
     safe_fields = {
-        'target_industry', 'location', 'target_company_type', 'specific_company',
+        'target_industry', 'location', 'target_company_type', 'company',
         'current_role', 'career_goal', 'skills', 'years_experience',
-        'work_preferences', 'company', 'education'
+        'work_preferences', 'education'
     }
     
     for field, value in extracted.items():

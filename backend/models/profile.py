@@ -401,7 +401,7 @@ def validate_extraction_fields(fields: Dict[str, Any]) -> Dict[str, Any]:
         'target_industry': lambda x: isinstance(x, str) and len(x) > 1,
         'location': lambda x: isinstance(x, str) and len(x) > 1,
         'target_company_type': lambda x: x in [t.value for t in CompanyType],
-        'specific_company': lambda x: isinstance(x, str) and len(x) > 1,
+        'company': lambda x: isinstance(x, str) and len(x) > 1,
         'current_role': lambda x: isinstance(x, str) and len(x) > 1,
         'career_goal': lambda x: isinstance(x, str) and len(x) > 1,
         'years_experience': lambda x: isinstance(x, (int, float)) and 0 <= x <= 50,

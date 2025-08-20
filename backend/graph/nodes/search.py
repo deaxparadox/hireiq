@@ -1058,7 +1058,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "target_industry": current_search.get("target_industry"),
             "location": current_search.get("location"),
             "company_type": current_search.get("company_type"),
-            "specific_company": current_search.get("specific_company"),
+            "company": current_search.get("company"),
             "skills": current_search.get("skills"),
             "education": current_search.get("education"),
             # Add original extracted terms for dual search
@@ -1072,7 +1072,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "turn_count": context.get("turn_count", 0),
             "is_continuation": True,
             "is_refinement": metadata.get("intent") == "refine_search",
-            "is_specific_company": metadata.get("intent") == "explore_company",
+            "is_company_exploration": metadata.get("intent") == "explore_company",
             "user_profile": state.get("profile", {}),
             "thread_id": state.get("thread_id"),
             "timestamp": datetime.now().isoformat()
@@ -1102,7 +1102,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "target_industry": normalized.get("target_industry") or extracted.get("target_industry"),
             "location": normalized.get("location") or extracted.get("location"),
             "company_type": final_company_type,
-            "specific_company": normalized.get("specific_company") or extracted.get("specific_company"),
+            "company": normalized.get("company") or extracted.get("company"),
             "skills": normalized.get("skills") or extracted.get("skills"),
             "education": normalized.get("education") or extracted.get("education"),
             # Add original extracted terms for dual search
@@ -1116,7 +1116,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "turn_count": context.get("turn_count", 0),
             "is_continuation": False,
             "is_refinement": metadata.get("intent") == "refine_search",
-            "is_specific_company": metadata.get("intent") == "explore_company",
+            "is_company_exploration": metadata.get("intent") == "explore_company",
             "user_profile": state.get("profile", {}),
             "thread_id": state.get("thread_id"),
             "timestamp": datetime.now().isoformat()
