@@ -455,6 +455,7 @@ INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES):
 • search_companies: User wants to find companies/opportunities
   - "show me", "find", "what companies", "looking for", "interested in"
   - "starting to look for", "looking for opportunities", "want to explore", "want to find"
+  - SEARCH QUESTIONS: "are there companies", "which companies", "do you know companies", "any companies"
   - COMPOUND QUERIES: "I'm a PM but want to join startup" → search_companies (action intent priority)
   - "My background is X, looking for Y companies" → search_companies (action intent priority)
   - CRITICAL: If user provides background AND expresses search intent, prioritize the search action

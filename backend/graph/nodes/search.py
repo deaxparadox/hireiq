@@ -1179,8 +1179,9 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             if refinements_added:
                 logger.info(f"[{thread_id}] Continuation with refinements: {refinements_added}")
             
-            # Set offset based on shown companies
-            params["offset"] = len(context.get("shown_companies", []))
+            # STRUCTURAL FIX: Use exclusions instead of offset for continuation queries
+            # Offset causes 0 results when total available companies < offset value
+            params["offset"] = 0  # Always start from 0, rely on exclusions
             
             # Build exclusions from shown companies
             shown_names = []
