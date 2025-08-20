@@ -9,6 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### System Stability and Performance Restoration
+- **Reverted to stable commit 6573a54 and applied targeted field rename fix** (2025-08-20 12:33 PST): Restored system reliability after performance optimization attempts caused functionality regressions
+  - **Problem**: Performance optimization changes in commit d6adc12 broke core functionality - complex queries were being misclassified as simple searches, causing incorrect routing and responses
+  - **Solution**: 
+    - Reverted to proven stable commit 6573a54 (feat: Comprehensive greeting system overhaul)
+    - Selectively applied only the critical `specific_company` → `company` field rename fix from d6adc12
+    - Maintained data model consistency while preserving functional stability
+  - **Files Updated**: 8 files across nodes (context_memory.py, routing.py, search.py), models (profile.py), and services
+  - **Impact**: System now maintains both data consistency and functional reliability
+
+#### Critical Async/Await Syntax Error Resolution
+- **Fixed `'await' outside async function` error in extraction.py** (2025-08-20 12:35 PST): Resolved syntax error preventing server startup
+  - **Problem**: `_detect_intent_with_context` function was not defined as async but contained await calls
+  - **Solution**: Made function async and added proper await to function call
+  - **Location**: `backend/graph/nodes/extraction.py:469` 
+  - **Impact**: Server now starts successfully and processes all conversation flows
+
+#### Performance Testing and Validation
+- **Comprehensive testing with complex conversation examples** (2025-08-20 12:37 PST): Validated system performance with realistic user scenarios
+  - **Test Coverage**: 
+    - Multi-field extraction (fintech + location + experience + career goals)
+    - Complex company search with hybrid database + LLM results
+    - Conversation continuation and context preservation
+    - Profile suggestions and pending approval workflow
+  - **Performance**: 40-50 second response times for complex processing (acceptable for sophisticated workflows)
+  - **Results**: All complex conversation flows working correctly with proper intent detection and field extraction
+
 #### Structural Context Management and Career Discovery Mode Enforcement 
 - **Implemented comprehensive structural fix for conversation context preservation and mode drift prevention** (2025-08-18 18:30 PST): Resolved systematic issues where the system would lose career discovery context after multiple conversation turns and revert to generic AI assistant behavior instead of maintaining focus on company/opportunity discovery
   - **Problem Analysis**: 
