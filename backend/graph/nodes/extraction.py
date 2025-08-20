@@ -314,7 +314,7 @@ async def _perform_primary_extraction_with_context_fix(message: str, context: st
                 pass
         
         # Refine intent with context
-        context_intent = _detect_intent_with_context(
+        context_intent = await _detect_intent_with_context(
             message, 
             conversation_context,
             extraction_result.get("extracted_fields", {})
@@ -758,7 +758,7 @@ def _detect_intent_with_patterns(message: str, context: Dict[str, Any], extracte
         "detection_method": "no_pattern"
     }
 
-def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:
+async def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:
     """
     Detect intent considering conversation context to resolve ambiguities
     Returns intent and confidence, with possible clarification needed
