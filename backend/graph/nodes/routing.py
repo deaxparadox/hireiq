@@ -158,6 +158,7 @@ def _gather_routing_context(state: ConversationState) -> Dict[str, Any]:
         "extraction_success": metadata.get("success", False),
         "reasoning": metadata.get("reasoning", ""),
         "ambiguities": metadata.get("ambiguities", []),
+        "extraction_metadata": metadata,  # Pass full metadata for pattern detection
         
         # Entity information
         "extracted_fields": extracted,
@@ -182,6 +183,7 @@ def _gather_routing_context(state: ConversationState) -> Dict[str, Any]:
         
         # System state
         "thread_id": state.get("thread_id"),
+        "current_message": current_message,  # Add current message for pattern analysis
         "timestamp": datetime.now().isoformat()
     }
 
@@ -209,15 +211,29 @@ def _perform_routing_analysis(context: Dict[str, Any], thread_id: str) -> Dict[s
     # Determine confidence factors
     confidence_factors = _calculate_confidence_factors(context, thread_id)
     
-    # Make routing decision with special handling for continuation queries
+    # ENHANCED: Special handling for different search types
     if intent == "get_more_results" and requirements_met["all_met"]:
-        # SPECIAL: For continuation queries, if requirements are met, always use primary route
+        # CONTINUATION: For continuation queries, if requirements are met, always use primary route
         # Don't let low confidence block valid continuations when context exists
         route = routing_rule["primary_route"]
         reason = "continuation_requirements_met"
         route_confidence = max(0.8, confidence)  # Boost confidence for valid continuations
         
         logger.info(f"[{thread_id}] Continuation route selected: {route} (confidence boosted to {route_confidence:.2f})")
+        
+    elif (intent == "search_companies" and 
+          context.get("has_previous_search", False) and 
+          _is_search_refinement(context, thread_id)):
+        # REFINEMENT: This is a refinement of existing search, not a new search
+        route = "search"
+        reason = "search_refinement_detected"
+        route_confidence = max(0.8, confidence)  # Boost confidence for valid refinements
+        
+        # Set refinement flag in state for downstream processing
+        state["is_refinement"] = True
+        state["refinement_type"] = "filter_existing_results"
+        
+        logger.info(f"[{thread_id}] Search refinement route selected: {route} (confidence boosted to {route_confidence:.2f})")
         
     elif requirements_met["all_met"] and confidence >= ROUTING_THRESHOLDS["minimum_confidence"]:
         # Primary route for other intents
@@ -473,6 +489,61 @@ def _has_refinement_criteria(extracted: Dict, normalized: Dict) -> bool:
     """Check if refinement criteria are present"""
     # For now, same as search criteria - could be more sophisticated
     return _has_search_criteria(extracted, normalized)
+
+def _is_search_refinement(context: Dict[str, Any], thread_id: str) -> bool:
+    """
+    Detect if this is a search refinement based on patterns and context
+    """
+    current_message = context.get("current_message", "").lower()
+    
+    # Get pattern detection results from extraction metadata if available
+    extraction_metadata = context.get("extraction_metadata", {})
+    pattern_result = extraction_metadata.get("pattern_detection")
+    
+    # Check if pattern detection marked this as refinement
+    if pattern_result and pattern_result.get("is_refinement"):
+        logger.info(f"[{thread_id}] Pattern detection marked as refinement: {pattern_result.get('pattern_matched')}")
+        return True
+    
+    # Fallback: Check for refinement patterns manually
+    refinement_patterns = [
+        "filter", "just", "only", "narrow", "focus on", "limit to", "specifically",
+        "just the", "only the", "filter for", "narrow down to", "concentrate on",
+        "just show", "only show", "filter to", "restrict to", "prefer"
+    ]
+    
+    location_refinement_patterns = [
+        "in amsterdam", "in london", "in berlin", "in paris", "in toronto",
+        "amsterdam location", "london location", "berlin location"
+    ]
+    
+    has_refinement_pattern = any(pattern in current_message for pattern in refinement_patterns)
+    has_location_refinement = any(pattern in current_message for pattern in location_refinement_patterns)
+    
+    if has_refinement_pattern or has_location_refinement:
+        logger.info(f"[{thread_id}] Manual pattern detection found refinement indicators")
+        return True
+    
+    # Also check if user has new criteria but previous search exists
+    # This handles cases where LLM detected refinement intent but patterns didn't catch it
+    has_search_criteria = context.get("has_search_criteria", False)
+    has_previous_search = context.get("has_previous_search", False)
+    shown_companies = context.get("shown_companies", 0)
+    
+    if has_search_criteria and has_previous_search and shown_companies > 0:
+        # Additional semantic check - if new criteria is location-only with existing industry search
+        extracted = context.get("extracted_fields", {})
+        normalized = context.get("normalized_fields", {})
+        
+        new_location = normalized.get("location") or extracted.get("location")
+        new_industry = normalized.get("target_industry") or extracted.get("target_industry")
+        
+        # If only location is specified and we have previous search context, likely refinement
+        if new_location and not new_industry:
+            logger.info(f"[{thread_id}] Location-only criteria with existing search context - treating as refinement")
+            return True
+    
+    return False
 
 def _log_routing_context(context: Dict[str, Any], thread_id: str):
     """Log comprehensive routing context"""

@@ -26,6 +26,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Search Refinement Context Detection
+- **Fixed context loss when users refine search results with location filters** (2025-08-21): Resolved issue where refinement queries created new searches instead of filtering existing results
+  - **Problem**: When users searched for AI companies then said "Filter just for the Amsterdam location", the system would incorrectly start a new search for all Amsterdam companies instead of filtering the existing AI companies to show only those in Amsterdam
+  - **Solution**: 
+    - Enhanced pattern detection in `extraction.py` to recognize refinement patterns ("filter", "just", "only", etc.)
+    - Improved routing logic in `routing.py` to detect search refinements vs new searches
+    - Modified context preservation to maintain search criteria across conversation turns
+    - Added `_is_search_refinement()` function to identify when users are refining existing searches
+  - **Files Updated**: 
+    - `backend/graph/nodes/extraction.py` - Added refinement pattern detection
+    - `backend/graph/nodes/routing.py` - Added refinement routing logic
+    - `backend/graph/nodes/response.py` - Improved hint clarity (removed markdown formatting)
+  - **Impact**: Users can now naturally refine their search results by adding location, industry, or other filters without losing their original search context
+
 #### System Stability and Performance Restoration
 - **Reverted to stable commit 6573a54 and applied targeted field rename fix** (2025-08-20 12:33 PST): Restored system reliability after performance optimization attempts caused functionality regressions
   - **Problem**: Performance optimization changes in commit d6adc12 broke core functionality - complex queries were being misclassified as simple searches, causing incorrect routing and responses

@@ -451,16 +451,19 @@ CONVERSATION FLOW DETECTION (PRIORITY RULE):
 
 INTENT OPTIONS: search_companies, get_more_results, share_info, ask_information, conversation_flow
 
-INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES):
-• search_companies: User wants to find companies/opportunities
-  - "show me", "find", "what companies", "looking for", "interested in"
+INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES AND REFINEMENTS):
+• search_companies: User wants to find companies/opportunities OR refine existing search
+  - NEW SEARCH: "show me", "find", "what companies", "looking for", "interested in"
   - "starting to look for", "looking for opportunities", "want to explore", "want to find"
   - SEARCH QUESTIONS: "are there companies", "which companies", "do you know companies", "any companies"
   - COMPOUND QUERIES: "I'm a PM but want to join startup" → search_companies (action intent priority)
   - "My background is X, looking for Y companies" → search_companies (action intent priority)
   - CRITICAL: If user provides background AND expresses search intent, prioritize the search action
-  - REFINEMENT PATTERNS: "focus on", "narrow down to", "specifically in", "only", "just", "limit to"
+  - REFINEMENT PATTERNS (HIGHEST PRIORITY when context exists): "filter", "just", "only", "narrow", "focus on", "limit to", "specifically"
+  - "filter for", "just the", "only the", "narrow down to", "concentrate on", "restrict to", "prefer"
+  - LOCATION REFINEMENTS: "just for Amsterdam", "only in Berlin", "filter for London location"
   - MULTI-INDUSTRY REFINEMENT: "focus on aerospace and EV", "only fintech and AI", "specifically robotics and automotive"
+  - EXAMPLES: "Filter just for the Amsterdam location" → search_companies (refinement)
   
 • get_more_results: User wants more/different results from current search
   - "show me more", "other options", "additional companies", "what else"
@@ -519,7 +522,12 @@ Complex search with background context:
     "entities": {{ "current_role": "Data Scientist", "skills": ["Python"], "target_industry": "climate tech" }}
 }}
 
-Search refinement patterns:
+Search refinement patterns (when user has existing search results):
+"Filter just for the Amsterdam location" → {{
+    "intent": "search_companies",
+    "confidence": 0.95,
+    "entities": {{ "location": "Amsterdam" }}
+}}
 "Can you only focus on aerospace and EV charging" → {{
     "intent": "search_companies",
     "confidence": 0.9,
@@ -534,6 +542,11 @@ Search refinement patterns:
     "intent": "search_companies",
     "confidence": 0.9,
     "entities": {{ "target_company_type": "startup" }}
+}}
+"Just show me the ones in London" → {{
+    "intent": "search_companies",
+    "confidence": 0.95,
+    "entities": {{ "location": "London" }}
 }}
 Background + search intent patterns (ALWAYS search_companies):
 "I'm a software engineer with 6 years of experience and I'm starting to look for new opportunities in the Amsterdam tech scene" → {{
@@ -698,15 +711,53 @@ Education-based search:
 
 def _detect_intent_with_patterns(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Pattern-based intent detection for continuation phrases
-    Returns intent and confidence based on simple pattern matching
+    Pattern-based intent detection for continuation phrases and refinements
+    Returns intent and confidence based on pattern matching
+    
+    TODO: Replace pattern-based detection with semantic LLM understanding
+    Current implementation relies on hardcoded patterns which won't scale to all user phrasings
+    Future improvement: Use LLM to understand intent based on full conversation context
+    This would handle variations like "What about Amsterdam?", "Amsterdam would be good", etc.
     """
     message_lower = message.lower().strip()
     
-    # FIRST: Check if it's clearly a new search (takes priority)
+    # Get context information to understand what's already been searched
+    search_context = context.get("search_context", {})
+    shown_companies = search_context.get("shown_companies", [])
+    current_criteria = search_context.get("current_criteria", {})
+    
+    # FIRST: Check for refinement patterns (highest priority when context exists)
+    if shown_companies or current_criteria:
+        refinement_patterns = [
+            "filter", "just", "only", "narrow", "focus on", "limit to", "specifically",
+            "just the", "only the", "filter for", "narrow down to", "concentrate on",
+            "just show", "only show", "filter to", "restrict to", "prefer"
+        ]
+        
+        location_refinement_patterns = [
+            "in amsterdam", "in london", "in berlin", "in paris", "in toronto",
+            "amsterdam location", "london location", "berlin location"
+        ]
+        
+        # Check for refinement patterns
+        has_refinement_pattern = any(pattern in message_lower for pattern in refinement_patterns)
+        has_location_refinement = any(pattern in message_lower for pattern in location_refinement_patterns)
+        
+        if has_refinement_pattern or has_location_refinement:
+            # This is likely a refinement of existing search
+            return {
+                "intent": "search_companies",  # Will be handled as refinement in routing
+                "confidence": 0.95,
+                "pattern_matched": "refinement_detected",
+                "detection_method": "refinement_pattern",
+                "is_refinement": True
+            }
+    
+    # SECOND: Check if it's clearly a new search (takes priority over other patterns)
     new_search_indicators = [
         "which companies", "what companies", "find companies", "show companies",
-        "looking for", "i'm a", "i am a", "i need", "can you", "help me find"
+        "looking for", "i'm a", "i am a", "i need", "can you", "help me find",
+        "start over", "new search", "different companies", "forget that"
     ]
     
     has_new_search_indicator = any(indicator in message_lower for indicator in new_search_indicators)
@@ -719,7 +770,7 @@ def _detect_intent_with_patterns(message: str, context: Dict[str, Any], extracte
             "detection_method": "new_search_detected"
         }
     
-    # Define continuation patterns with high confidence
+    # THIRD: Define continuation patterns with high confidence
     continuation_patterns = [
         "show me more", "show more", "more companies", "get more", "see more",
         "continue", "keep going", "show additional",

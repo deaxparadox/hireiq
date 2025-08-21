@@ -666,7 +666,7 @@ def _enhance_response_with_strategy(response_text: str, strategy: Dict[str, Any]
     
     # Add profile building suggestion if needed
     if strategy.get("suggest_profile_building") and context["profile_completeness"] < 5:
-        enhanced += "\n\n💡 **Tip**: The more you tell me about your experience and goals, the better I can match you with opportunities!"
+        enhanced += "\n\n💡 Tip: The more you tell me about your experience and goals, the better I can match you with opportunities!"
     
     # Add conversation reset option if long conversation
     if strategy.get("include_conversation_reset"):
@@ -675,36 +675,39 @@ def _enhance_response_with_strategy(response_text: str, strategy: Dict[str, Any]
     return enhanced
 
 def _generate_action_suggestions(context: Dict[str, Any]) -> str:
-    """Generate contextual action suggestions"""
+    """Generate contextual action suggestions with clear, actionable hints"""
     
     suggestions = []
     is_continuation = context.get("is_continuation", False)
     has_companies = context["has_companies"]
-    company_count = context.get("company_count", 0)
+    companies = context.get("companies", [])
     
     if has_companies:
+        # Get first company name for specific example
+        first_company_name = companies[0].get("name", "Stripe") if companies else "Stripe"
+        
         if is_continuation:
             suggestions.extend([
-                "• **See even more** → Say 'show me more' for additional companies",
-                "• **Change search** → Try a different industry or location",
-                "• **Learn about a company** → Ask about any company in the panel"
+                '• "show me more" - for additional companies',
+                '• "companies in London" - to filter by location',
+                f'• "tell me about {first_company_name}" - to learn about a specific company'
             ])
         else:
             suggestions.extend([
-                "• **See more** → Say 'show me more' for additional companies",
-                "• **Narrow down** → Add location or company type", 
-                "• **Learn about specific company** → Ask about any company in the panel",
-                "• **Save favorites** → Click the star icon next to companies you like"
+                '• "show me more" - for additional companies',
+                '• "companies in Amsterdam" - to filter by location',
+                f'• "tell me about {first_company_name}" - to learn about a specific company',
+                '• "fintech startups" - to refine company type'
             ])
     else:
         suggestions.extend([
-            "• **Try different search** → Change industry or location",
-            "• **Broaden search** → Use general terms like 'tech companies'",
-            "• **Get suggestions** → Tell me about your interests and experience"
+            '• "tech companies in Berlin" - try a specific location',
+            '• "fintech companies" - try a broader industry term',
+            '• "I am a software engineer" - tell me about your background'
         ])
     
     if suggestions:
-        return "💡 **What would you like to do?**\n" + "\n".join(suggestions)
+        return "💡 What to try next:\n" + "\n".join(suggestions)
     
     return ""
 
