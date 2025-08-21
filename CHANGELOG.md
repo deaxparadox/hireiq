@@ -26,6 +26,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Critical Context Refinement Bug Resolution
+- **Fixed critical context refinement bug affecting search result filtering** (2025-08-21 16:30 PST): Resolved major issue where refinement commands created new searches instead of filtering existing results
+  - **Problem**: Users saying "filter for Amsterdam location" or "filter companies that are medium size" would trigger completely new searches, losing previous context (fintech industry, etc.)
+  - **Root Cause**: Context change detection in `context_memory.py` was treating `None` values as actual changes, causing false positives for context changes
+  - **Solution**: 
+    - **Fixed Change Detection Logic**: Modified `_detect_search_context_change()` to only trigger on actual value changes, not `None` → existing value transitions
+    - **Implemented Context Merging**: Updated `_create_search_context()` to merge with previous context instead of replacing it entirely
+    - **Added Company Size Support**: Extended field mapping to support `company_size` filters with proper mapping to `company_type`
+    - **Enhanced Logging**: Added debug logging to track when context is preserved vs changed
+  - **Before Fix**: "filter for Amsterdam" → creates new search, loses fintech context
+  - **After Fix**: "filter for Amsterdam" → "I've updated your search to focus on companies in Amsterdam" (preserves fintech + adds location)
+  - **Files Updated**: `backend/graph/nodes/context_memory.py` (lines 569-619, context detection + merging logic)
+  - **Testing**: Comprehensive test suite added with 4 test files covering API integration, context flows, memory persistence, and edge cases
+  - **Impact**: Search refinements now work as users expect - filtering existing results rather than starting fresh searches
+
 #### Search Refinement Context Detection
 - **Fixed context loss when users refine search results with location filters** (2025-08-21): Resolved issue where refinement queries created new searches instead of filtering existing results
   - **Problem**: When users searched for AI companies then said "Filter just for the Amsterdam location", the system would incorrectly start a new search for all Amsterdam companies instead of filtering the existing AI companies to show only those in Amsterdam

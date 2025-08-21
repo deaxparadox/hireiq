@@ -403,7 +403,8 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         context_changed = _detect_search_context_change(previous_search, normalized, extracted, thread_id)
         
         print(f"🔍 Creating new search context...")
-        search_context = _create_search_context(normalized, extracted)
+        # FIXED: Pass previous context to merge instead of replace
+        search_context = _create_search_context(normalized, extracted, previous_search)
         print(f"🔍 Created search_context: {search_context}")
         
         # Add to search history
@@ -460,7 +461,7 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             context["shown_company_names"] = set()
             context["search_context_age"] = 0
         else:
-            # No existing search - treat as new
+            # No existing search - treat as new (no previous context to merge)
             context["current_search"] = _create_search_context(normalized, extracted)
     
     elif intent == "explore_company":
@@ -479,13 +480,14 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
     
     return context
 
-def _create_search_context(normalized: Dict, extracted: Dict) -> Dict[str, Any]:
-    """Create a new search context from normalized and extracted fields"""
+def _create_search_context(normalized: Dict, extracted: Dict, previous_context: Dict = None) -> Dict[str, Any]:
+    """Create a new search context from normalized and extracted fields, merging with previous context"""
     
-    search_context = {}
+    # Start with previous context if available, otherwise empty
+    search_context = previous_context.copy() if previous_context else {}
     
-    # Prefer normalized over extracted values
-    for field in ["target_industry", "location", "target_company_type", "company", "skills"]:
+    # Add/update with new values - now includes company_size support
+    for field in ["target_industry", "location", "target_company_type", "company", "skills", "company_size"]:
         value = normalized.get(field) or extracted.get(field)
         if value:
             # Map to search-friendly field names
@@ -495,12 +497,18 @@ def _create_search_context(normalized: Dict, extracted: Dict) -> Dict[str, Any]:
                 search_context["company_type"] = value
             elif field == "company":
                 search_context["company_name"] = value
+            elif field == "company_size":
+                # Map company_size to company_type for filtering
+                search_context["company_type"] = value
+                search_context["size_filter"] = value  # Also keep original for reference
             else:
                 search_context[field] = value
     
-    # Add metadata
-    search_context["created_at"] = datetime.now().isoformat()
-    search_context["search_type"] = "user_initiated"
+    # Update metadata (preserve created_at if it exists)
+    if "created_at" not in search_context:
+        search_context["created_at"] = datetime.now().isoformat()
+    search_context["last_updated"] = datetime.now().isoformat()
+    search_context["search_type"] = "user_initiated" if not previous_context else "refined"
     
     return search_context
 
@@ -566,41 +574,57 @@ def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict
     context_changed = False
     change_reasons = []
     
-    # Industry change detection
+    # Industry change detection - FIXED: Only trigger on actual value changes, not None
     if new_industry and previous_industry:
         if new_industry.lower().strip() != previous_industry.lower().strip():
             context_changed = True
             change_reasons.append(f"industry: '{previous_industry}' → '{new_industry}'")
-    elif new_industry != previous_industry:  # One is None, other isn't
+    elif new_industry and not previous_industry:
+        # NEW industry specified where there was none before
         context_changed = True
-        change_reasons.append(f"industry change: {previous_industry} → {new_industry}")
+        change_reasons.append(f"industry added: None → '{new_industry}'")
+    elif previous_industry and not new_industry:
+        # This is NOT a context change - it means "keep existing industry"
+        logger.debug(f"[{thread_id}] Industry not mentioned - keeping existing: '{previous_industry}'")
     
-    # Location change detection  
+    # Location change detection - FIXED: Only trigger on actual value changes, not None  
     if new_location and previous_location:
         if new_location.lower().strip() != previous_location.lower().strip():
             context_changed = True
             change_reasons.append(f"location: '{previous_location}' → '{new_location}'")
-    elif new_location != previous_location:
+    elif new_location and not previous_location:
+        # NEW location specified where there was none before
         context_changed = True
-        change_reasons.append(f"location change: {previous_location} → {new_location}")
+        change_reasons.append(f"location added: None → '{new_location}'")
+    elif previous_location and not new_location:
+        # This is NOT a context change - it means "keep existing location"
+        logger.debug(f"[{thread_id}] Location not mentioned - keeping existing: '{previous_location}'")
     
-    # Company type change detection
+    # Company type change detection - FIXED: Only trigger on actual value changes, not None
     if new_company_type and previous_company_type:
         if new_company_type.lower().strip() != previous_company_type.lower().strip():
             context_changed = True
             change_reasons.append(f"company_type: '{previous_company_type}' → '{new_company_type}'")
-    elif new_company_type != previous_company_type:
+    elif new_company_type and not previous_company_type:
+        # NEW company type specified where there was none before
         context_changed = True
-        change_reasons.append(f"company_type change: {previous_company_type} → {new_company_type}")
+        change_reasons.append(f"company_type added: None → '{new_company_type}'")
+    elif previous_company_type and not new_company_type:
+        # This is NOT a context change - it means "keep existing company type"
+        logger.debug(f"[{thread_id}] Company type not mentioned - keeping existing: '{previous_company_type}'")
     
-    # Specific company search change
+    # Specific company search change - FIXED: Only trigger on actual value changes, not None
     if new_company_name and previous_company_name:
         if new_company_name.lower().strip() != previous_company_name.lower().strip():
             context_changed = True
             change_reasons.append(f"company_name: '{previous_company_name}' → '{new_company_name}'")
-    elif new_company_name != previous_company_name:
+    elif new_company_name and not previous_company_name:
+        # NEW company name specified where there was none before
         context_changed = True
-        change_reasons.append(f"company_name change: {previous_company_name} → {new_company_name}")
+        change_reasons.append(f"company_name added: None → '{new_company_name}'")
+    elif previous_company_name and not new_company_name:
+        # This is NOT a context change - it means "keep existing company name"
+        logger.debug(f"[{thread_id}] Company name not mentioned - keeping existing: '{previous_company_name}'")
     
     if context_changed:
         logger.info(f"[{thread_id}] Search context change detected: {', '.join(change_reasons)}")
