@@ -211,24 +211,8 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                 message, extraction_context, thread_id
             )
 
-            # CRITICAL FIX: Check for continuation patterns BEFORE finalizing LLM extraction
-            pattern_based_intent = _detect_intent_with_patterns(message, context, {})
-            logger.info(f"[{thread_id}] Pattern-based intent detection: {pattern_based_intent}")
-            
-            # Override LLM intent with pattern-based intent 
-            if (pattern_based_intent.get("intent") == "get_more_results" and 
-                pattern_based_intent.get("confidence", 0) > 0.8):
-                logger.info(f"[{thread_id}] Overriding LLM intent '{extraction_results.get('intent')}' with pattern-based 'get_more_results'")
-                extraction_results["intent"] = "get_more_results"
-                extraction_results["confidence"] = pattern_based_intent.get("confidence", 0.9)
-            
-            # ALSO: Override incorrect get_more_results when it's clearly a new search
-            elif (extraction_results.get("intent") == "get_more_results" and 
-                  pattern_based_intent.get("intent") is None and
-                  pattern_based_intent.get("detection_method") == "no_pattern"):
-                logger.info(f"[{thread_id}] LLM incorrectly detected 'get_more_results' but no continuation patterns found - reverting to 'search_companies'")
-                extraction_results["intent"] = "search_companies"
-                extraction_results["confidence"] = min(extraction_results.get("confidence", 0.5), 0.8)
+            # Trust the LLM intent detection - no pattern override needed
+            logger.info(f"[{thread_id}] LLM intent detection: {extraction_results.get('intent')} (confidence: {extraction_results.get('confidence'):.2f})")
             
             # Track extraction success (PRESERVED)
             metrics_collector.track_extraction_success(
@@ -709,106 +693,6 @@ Education-based search:
         logger.error(f"[{thread_id}] Primary extraction error: {e}")
         raise
 
-def _detect_intent_with_patterns(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Pattern-based intent detection for continuation phrases and refinements
-    Returns intent and confidence based on pattern matching
-    
-    TODO: Replace pattern-based detection with semantic LLM understanding
-    Current implementation relies on hardcoded patterns which won't scale to all user phrasings
-    Future improvement: Use LLM to understand intent based on full conversation context
-    This would handle variations like "What about Amsterdam?", "Amsterdam would be good", etc.
-    """
-    message_lower = message.lower().strip()
-    
-    # Get context information to understand what's already been searched
-    search_context = context.get("search_context", {})
-    shown_companies = search_context.get("shown_companies", [])
-    current_criteria = search_context.get("current_criteria", {})
-    
-    # FIRST: Check for refinement patterns (highest priority when context exists)
-    if shown_companies or current_criteria:
-        refinement_patterns = [
-            "filter", "just", "only", "narrow", "focus on", "limit to", "specifically",
-            "just the", "only the", "filter for", "narrow down to", "concentrate on",
-            "just show", "only show", "filter to", "restrict to", "prefer"
-        ]
-        
-        location_refinement_patterns = [
-            "in amsterdam", "in london", "in berlin", "in paris", "in toronto",
-            "amsterdam location", "london location", "berlin location"
-        ]
-        
-        # Check for refinement patterns
-        has_refinement_pattern = any(pattern in message_lower for pattern in refinement_patterns)
-        has_location_refinement = any(pattern in message_lower for pattern in location_refinement_patterns)
-        
-        if has_refinement_pattern or has_location_refinement:
-            # This is likely a refinement of existing search
-            return {
-                "intent": "search_companies",  # Will be handled as refinement in routing
-                "confidence": 0.95,
-                "pattern_matched": "refinement_detected",
-                "detection_method": "refinement_pattern",
-                "is_refinement": True
-            }
-    
-    # SECOND: Check if it's clearly a new search (takes priority over other patterns)
-    new_search_indicators = [
-        "which companies", "what companies", "find companies", "show companies",
-        "looking for", "i'm a", "i am a", "i need", "can you", "help me find",
-        "start over", "new search", "different companies", "forget that"
-    ]
-    
-    has_new_search_indicator = any(indicator in message_lower for indicator in new_search_indicators)
-    
-    if has_new_search_indicator:
-        return {
-            "intent": None,  # Let LLM handle it, but don't override with continuation
-            "confidence": 0.0,
-            "pattern_matched": None,
-            "detection_method": "new_search_detected"
-        }
-    
-    # THIRD: Define continuation patterns with high confidence
-    continuation_patterns = [
-        "show me more", "show more", "more companies", "get more", "see more",
-        "continue", "keep going", "show additional",
-        "more results", "give me more", "find more", "list more"
-    ]
-    
-    # Check for exact matches first (highest confidence) 
-    for pattern in continuation_patterns:
-        if pattern in message_lower:
-            return {
-                "intent": "get_more_results",
-                "confidence": 0.95,
-                "pattern_matched": pattern,
-                "detection_method": "exact_pattern"
-            }
-    
-    # Check for partial matches with slightly lower confidence
-    continuation_words = ["more", "continue", "additional"]  # Removed "next" as it's too ambiguous
-    company_words = ["companies", "results", "options", "choices"]
-    
-    has_continuation = any(word in message_lower for word in continuation_words)
-    has_company_context = any(word in message_lower for word in company_words)
-    
-    if has_continuation and has_company_context:
-        return {
-            "intent": "get_more_results", 
-            "confidence": 0.85,
-            "pattern_matched": "continuation + company context",
-            "detection_method": "contextual_pattern"
-        }
-    
-    # No pattern detected
-    return {
-        "intent": None,
-        "confidence": 0.0,
-        "pattern_matched": None,
-        "detection_method": "no_pattern"
-    }
 
 async def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:
     """
