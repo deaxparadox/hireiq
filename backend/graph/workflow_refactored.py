@@ -433,8 +433,12 @@ async def post_search_context_node(state: ConversationState) -> ConversationStat
     node_tracker.track_node_start("post_search_context", thread_id)
     
     try:
+        # Workflow validation - check previous step
+        search_completed = state.get("search_completed", False)
         logger.info(f"📝 POST_SEARCH_CONTEXT: Updating shown companies")
         logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Search completed: {search_completed}")
+        logger.info(f"   - Previous workflow step: {state.get('workflow_step', 'unknown')}")
         
         result = await update_search_context_after_search(state)
         
@@ -443,6 +447,7 @@ async def post_search_context_node(state: ConversationState) -> ConversationStat
         
         logger.info(f"✅ POST_SEARCH_CONTEXT: Update complete")
         logger.info(f"   - Total shown companies: {shown_count}")
+        logger.info(f"   - New workflow step: {result.get('workflow_step', 'unknown')}")
         
         node_tracker.track_node_end("post_search_context", True, thread_id)
         return result
@@ -496,11 +501,15 @@ async def enrichment_node(state: ConversationState) -> ConversationState:
     node_tracker.track_node_start("enrichment", thread_id)
     
     try:
+        # Workflow validation - check previous step
+        post_search_completed = state.get("post_search_context_completed", False)
         query_results = state.get("query_results", {})
         companies = query_results.get("companies", [])
         
-        logger.info(f"💎 ENRICHMENT: Enriching search results")
+        logger.info(f"💎 ENRICHMENT: Enriching search results (FORCED EXECUTION)")
         logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Post-search context completed: {post_search_completed}")
+        logger.info(f"   - Previous workflow step: {state.get('workflow_step', 'unknown')}")
         logger.info(f"   - Companies to enrich: {len(companies)}")
         
         result = await enrich_results(state)
@@ -509,7 +518,14 @@ async def enrichment_node(state: ConversationState) -> ConversationState:
         
         logger.info(f"✅ ENRICHMENT: Processing complete")
         logger.info(f"   - Enriched companies: {len(enriched_results)}")
-        logger.info(f"   - Enrichment successful: {len(enriched_results) > 0}")
+        logger.info(f"   - Enhanced match reasons added: {len(enriched_results) > 0}")
+        logger.info(f"   - New workflow step: {result.get('workflow_step', 'unknown')}")
+        
+        # Log sample enhanced match reasons for verification
+        if enriched_results:
+            first_company = enriched_results[0]
+            match_reasons = first_company.get("match_reasons", [])
+            logger.info(f"   - Sample match reasons ({first_company.get('name', 'Unknown')}): {match_reasons[:2]}")
         
         node_tracker.track_node_end("enrichment", True, thread_id)
         return result
@@ -699,30 +715,9 @@ def route_after_routing(state: ConversationState) -> Literal["search", "clarific
         logger.error(f"❌ ROUTE_AFTER_ROUTING FAILED: {e}")
         return "response_generation"  # Safe default
 
-def route_after_search(state: ConversationState) -> Literal["enrichment", "response_generation"]:
-    """Enhanced routing after search with comprehensive debugging"""
-    thread_id = state.get("thread_id", "unknown")
-    
-    try:
-        query_results = state.get("query_results", {})
-        companies = query_results.get("companies", [])
-        success = query_results.get("success", False)
-        
-        logger.info(f"🔀 ROUTE_AFTER_SEARCH: Determining next step")
-        logger.info(f"   - Thread ID: {thread_id}")
-        logger.info(f"   - Companies found: {len(companies)}")
-        logger.info(f"   - Search successful: {success}")
-        
-        if companies and len(companies) > 0:
-            logger.info(f"   - Decision: ROUTE to enrichment (enrich {len(companies)} companies)")
-            return "enrichment"
-        else:
-            logger.info(f"   - Decision: ROUTE to response_generation (no companies to enrich)")
-            return "response_generation"
-            
-    except Exception as e:
-        logger.error(f"❌ ROUTE_AFTER_SEARCH FAILED: {e}")
-        return "response_generation"  # Safe default
+# REMOVED: route_after_post_search_context function
+# No longer needed since we're forcing enrichment to always run
+# This ensures enhanced match reasons are always generated for search results
 
 # ============================================
 # CLEAN WORKFLOW BUILDER
@@ -838,15 +833,10 @@ def create_enhanced_career_advisor_workflow():
     workflow.add_edge("search", "post_search_context")
     logger.info(f"   ✅ search → post_search_context")
     
-    workflow.add_conditional_edges(
-        "post_search_context",
-        route_after_search,  # This function can stay the same
-        {
-            "enrichment": "enrichment",
-            "response_generation": "response_generation"
-        }
-    )
-    logger.info(f"   ✅ post_search_context → [enrichment|response_generation]")
+    # STRUCTURAL FIX: Force enrichment to always run after search
+    # This ensures enhanced match reasons are always generated
+    workflow.add_edge("post_search_context", "enrichment")
+    logger.info(f"   ✅ post_search_context → enrichment (FORCED)")
     
     # All paths converge to response generation
     workflow.add_edge("clarification", "response_generation")

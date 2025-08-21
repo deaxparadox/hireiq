@@ -17,6 +17,7 @@ async def update_search_context_after_search(state: ConversationState) -> Conver
     This fixes the "show me more" repetition issue
     """
     thread_id = state.get("thread_id", "unknown")
+    logger.info(f"🚀🚀🚀 POST-SEARCH CONTEXT NODE CALLED: Thread {thread_id}")
     logger.info(f"[{thread_id}] POST-SEARCH CONTEXT: Updating shown companies")
     
     # Get search results
@@ -78,5 +79,9 @@ async def update_search_context_after_search(state: ConversationState) -> Conver
     
     # Update state
     state["conversation_context"] = context
+    
+    # Add workflow state marker
+    state["post_search_context_completed"] = True
+    state["workflow_step"] = "post_search_context_complete"
     
     return state

@@ -208,7 +208,8 @@ async def startup_event():
         # Test expected execution path
         expected_nodes = [
             "check_user", "extraction", "normalization", "context_memory", 
-            "profile_management", "routing", "response_generation", "feedback"
+            "profile_management", "routing", "search", "post_search_context", 
+            "enrichment", "response_generation", "feedback"
         ]
         print(f"   - Expected Execution Path: ✅ {' → '.join(expected_nodes)}")
         
@@ -611,6 +612,12 @@ async def chat(message: ChatMessage, request: Request):
             enriched_results = saved_state.values.get('enriched_results', [])
             if enriched_results and len(enriched_results) > 0:
                 logger.info(f"💬 Creating panel_data from enriched_results ({len(enriched_results)} companies)")
+                
+                # DEBUG: Log sample match reasons from enriched_results
+                if enriched_results:
+                    first_company = enriched_results[0]
+                    sample_match_reasons = first_company.get("match_reasons", [])
+                    logger.info(f"💬 Sample enriched match reasons: {sample_match_reasons}")
                 
                 # Get conversation context to check if this is a continuation
                 context = saved_state.values.get('conversation_context', {})

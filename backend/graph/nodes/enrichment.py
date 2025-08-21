@@ -22,11 +22,18 @@ async def enrich_results(state: ConversationState) -> ConversationState:
     search_params = state.get("query_results", {}).get("search_params", {})
     profile = state.get("profile", {})
     
+    logger.info(f"🔥🔥🔥 ENRICHMENT NODE CALLED: Thread {thread_id}")
     logger.info(f"[{thread_id}] Enriching {len(companies)} companies")
+    logger.info(f"[{thread_id}] Profile keys: {list(profile.keys()) if profile else 'Empty'}")
+    logger.info(f"[{thread_id}] Search params: {search_params}")
     
     try:
         if not companies:
             state["enriched_results"] = []
+            # Add workflow state marker even for empty results
+            state["enrichment_completed"] = True
+            state["workflow_step"] = "enrichment_complete_empty"
+            logger.info(f"[{thread_id}] Enrichment complete - no companies to enrich")
             return state
         
         enriched = []
@@ -34,9 +41,21 @@ async def enrich_results(state: ConversationState) -> ConversationState:
         for company in companies:
             enriched_company = company.copy()
             
+            # DEBUG: Verify company doesn't already have match reasons
+            existing_match_reasons = company.get("match_reasons")
+            company_name = company.get("name", "Unknown")
+            if existing_match_reasons:
+                logger.warning(f"[{thread_id}] ⚠️ Company {company_name} already has match reasons: {existing_match_reasons}")
+            else:
+                logger.info(f"[{thread_id}] ✅ Company {company_name} ready for enrichment (no existing match_reasons)")
+            
             # Add match reasons
             match_reasons = _generate_match_reasons(company, search_params, profile)
             enriched_company["match_reasons"] = match_reasons
+            
+            # DEBUG: Log enhanced match reasons for verification
+            company_name = company.get("name", "Unknown")
+            logger.info(f"[{thread_id}] ✨ ENHANCED MATCH REASONS for {company_name}: {match_reasons}")
             
             # Calculate relevance score
             relevance_score = _calculate_relevance_score(company, search_params, profile)
@@ -53,6 +72,10 @@ async def enrich_results(state: ConversationState) -> ConversationState:
         
         state["enriched_results"] = enriched
         
+        # Add workflow state marker
+        state["enrichment_completed"] = True
+        state["workflow_step"] = "enrichment_complete"
+        
         logger.info(f"[{thread_id}] Enrichment complete - top relevance: {enriched[0].get('relevance_score', 0):.2f}")
         
         return state
@@ -66,35 +89,250 @@ async def enrich_results(state: ConversationState) -> ConversationState:
         return state
 
 def _generate_match_reasons(company: Dict, search_params: Dict, profile: Dict) -> List[str]:
-    """Generate reasons why this company matches"""
+    """Generate intelligent, specific reasons why this company matches the user"""
     
     reasons = []
     filters = search_params.get("filters", {})
     
-    # Industry match
-    if filters.get("industry") and company.get("industry"):
-        if filters["industry"].lower() in company["industry"].lower():
-            reasons.append(f"Matches your interest in {filters['industry']}")
+    # Skills-based matching (highest priority)
+    skill_reasons = _analyze_skill_match(company, profile)
+    reasons.extend(skill_reasons)
     
-    # Location match
-    if filters.get("location") and company.get("location"):
-        if filters["location"].lower() in company["location"].lower():
-            reasons.append(f"Located in {filters['location']}")
+    # Career progression matching
+    career_reasons = _analyze_career_progression(company, profile)
+    reasons.extend(career_reasons)
     
-    # Company type match
-    if filters.get("company_type") and company.get("company_type"):
-        if filters["company_type"] == company["company_type"]:
-            reasons.append(f"{company['company_type'].title()} company as preferred")
+    # Company culture and stage fit
+    culture_reasons = _analyze_company_culture_fit(company, profile, filters)
+    reasons.extend(culture_reasons)
     
-    # Skills match
-    if profile.get("skills") and company.get("required_skills"):
-        matching_skills = set(profile["skills"]) & set(company.get("required_skills", []))
-        if matching_skills:
-            reasons.append(f"Matches your skills: {', '.join(list(matching_skills)[:3])}")
+    # Industry and domain alignment
+    domain_reasons = _analyze_domain_alignment(company, profile, filters)
+    reasons.extend(domain_reasons)
     
-    # Default reason
+    # Growth opportunity indicators
+    growth_reasons = _analyze_growth_opportunities(company, profile)
+    reasons.extend(growth_reasons)
+    
+    # Limit to top 3 most relevant reasons
+    if len(reasons) > 3:
+        reasons = reasons[:3]
+    
+    # Fallback if no specific reasons found
     if not reasons:
-        reasons.append("Relevant opportunity in your field")
+        reasons = _generate_fallback_reasons(company, filters)
+    
+    return reasons
+
+def _analyze_skill_match(company: Dict, profile: Dict) -> List[str]:
+    """Analyze and describe skill matching"""
+    reasons = []
+    
+    user_skills = profile.get("skills", [])
+    company_skills = company.get("required_skills", [])
+    
+    if user_skills and company_skills:
+        # Convert to lowercase for comparison
+        user_skills_lower = [skill.lower() for skill in user_skills]
+        company_skills_lower = [skill.lower() for skill in company_skills]
+        
+        matching_skills = []
+        for user_skill in user_skills:
+            for company_skill in company_skills:
+                if user_skill.lower() == company_skill.lower():
+                    matching_skills.append(user_skill)
+                    break
+        
+        if matching_skills:
+            skill_count = len(matching_skills)
+            total_required = len(company_skills)
+            
+            if skill_count >= 3:
+                reasons.append(f"✅ Strong skill match: Your {', '.join(matching_skills[:3])} experience directly aligns with their tech requirements")
+            elif skill_count == 2:
+                reasons.append(f"✅ Good skill match: Your {' and '.join(matching_skills)} skills match {skill_count} of their key requirements")
+            elif skill_count == 1:
+                reasons.append(f"✅ Skill match: Your {matching_skills[0]} expertise is one of their core requirements")
+        
+        # Check for complementary skills
+        tech_domains = {
+            'frontend': ['react', 'vue', 'angular', 'javascript', 'typescript', 'html', 'css'],
+            'backend': ['python', 'java', 'node.js', 'go', 'ruby', 'php', 'scala'],
+            'data': ['sql', 'python', 'r', 'pandas', 'numpy', 'machine learning', 'data science'],
+            'cloud': ['aws', 'azure', 'gcp', 'docker', 'kubernetes'],
+            'mobile': ['swift', 'kotlin', 'react native', 'flutter']
+        }
+        
+        user_domains = set()
+        company_domains = set()
+        
+        for skill in user_skills_lower:
+            for domain, domain_skills in tech_domains.items():
+                if any(domain_skill in skill for domain_skill in domain_skills):
+                    user_domains.add(domain)
+        
+        for skill in company_skills_lower:
+            for domain, domain_skills in tech_domains.items():
+                if any(domain_skill in skill for domain_skill in domain_skills):
+                    company_domains.add(domain)
+        
+        complementary_domains = user_domains & company_domains
+        if complementary_domains and not matching_skills:
+            domain_name = list(complementary_domains)[0]
+            reasons.append(f"🎯 Domain alignment: Your {domain_name} expertise complements their technology focus")
+    
+    return reasons
+
+def _analyze_career_progression(company: Dict, profile: Dict) -> List[str]:
+    """Analyze career progression fit"""
+    reasons = []
+    
+    current_role = profile.get("current_role", "").lower()
+    target_role = profile.get("target_role", "").lower()
+    career_goal = profile.get("career_goal", "").lower()
+    years_exp = profile.get("years_experience")
+    company_type = company.get("company_type", "")
+    
+    # Role progression analysis
+    if current_role and ("senior" in current_role or "lead" in current_role):
+        if company_type in ["startup", "scaleup"]:
+            reasons.append(f"📈 Career advancement: {company_type.title()} environment ideal for senior professionals seeking leadership opportunities")
+    
+    elif years_exp:
+        if 2 <= years_exp <= 4 and company_type == "scaleup":
+            reasons.append(f"📈 Perfect timing: Your {years_exp} years of experience aligns with scaleup growth phase")
+        elif years_exp >= 5 and company_type == "startup":
+            reasons.append(f"📈 Senior opportunity: Your {years_exp}+ years of experience valued in startup environment")
+    
+    # Career goal alignment
+    if career_goal:
+        if "impact" in career_goal and company_type in ["startup", "scaleup"]:
+            reasons.append(f"🎯 Mission alignment: Early-stage company where you can create significant impact")
+        elif "scale" in career_goal or "growth" in career_goal:
+            if company_type == "scaleup":
+                reasons.append(f"🎯 Growth opportunity: Scaling company matches your interest in building and growing products")
+    
+    return reasons
+
+def _analyze_company_culture_fit(company: Dict, profile: Dict, filters: Dict) -> List[str]:
+    """Analyze company culture and work preference fit"""
+    reasons = []
+    
+    work_preferences = profile.get("work_preferences", [])
+    company_location = company.get("location", "").lower()
+    company_size = company.get("size", "").lower()
+    company_type = company.get("company_type", "")
+    
+    # Remote work preferences
+    if "remote" in work_preferences or "flexible" in work_preferences:
+        if "remote" in company_location or company_location == "remote":
+            reasons.append(f"🏠 Work flexibility: Remote-first culture matches your location preferences")
+    
+    # Company size preferences
+    if company_size:
+        if "small" in company_size or company_type == "startup":
+            reasons.append(f"🤝 Team impact: Small team environment where you can make direct contributions")
+        elif "large" in company_size or company_type == "enterprise":
+            reasons.append(f"🏢 Scale opportunity: Large organization offering structured career growth")
+    
+    # Company stage alignment
+    target_company_type = profile.get("target_company_type", "")
+    if target_company_type and target_company_type == company_type:
+        stage_benefits = {
+            "startup": "high-impact early-stage experience",
+            "scaleup": "proven product-market fit with growth potential", 
+            "enterprise": "established resources and career development programs"
+        }
+        benefit = stage_benefits.get(company_type, "company stage alignment")
+        reasons.append(f"🎯 Stage fit: {company_type.title()} stage offers {benefit}")
+    
+    return reasons
+
+def _analyze_domain_alignment(company: Dict, profile: Dict, filters: Dict) -> List[str]:
+    """Analyze industry and domain alignment"""
+    reasons = []
+    
+    target_industry = profile.get("target_industry", "").lower()
+    company_industry = company.get("industry", "").lower()
+    product_area = company.get("product_or_technology_area", "").lower()
+    
+    # Specific industry expertise
+    if target_industry and company_industry:
+        if target_industry in company_industry or company_industry in target_industry:
+            # Make it more specific than just "matches your interest"
+            specific_alignments = {
+                "fintech": "financial technology expertise",
+                "healthtech": "healthcare technology experience",
+                "edtech": "education technology background",
+                "clean technology": "sustainability and climate tech focus",
+                "artificial intelligence": "AI and machine learning specialization"
+            }
+            
+            alignment_desc = specific_alignments.get(target_industry, f"{target_industry} industry knowledge")
+            reasons.append(f"🎯 Domain expertise: Your {alignment_desc} directly applies to their business")
+    
+    # Product/technology area alignment
+    if product_area:
+        career_goal = profile.get("career_goal", "").lower()
+        if career_goal:
+            # Look for keyword matches between career goal and product area
+            career_keywords = career_goal.split()
+            product_keywords = product_area.split()
+            
+            matches = set(career_keywords) & set(product_keywords)
+            if matches and len(matches) > 0:
+                reasons.append(f"🔧 Product focus: Building {product_area} aligns with your career interests")
+    
+    return reasons
+
+def _analyze_growth_opportunities(company: Dict, profile: Dict) -> List[str]:
+    """Analyze growth and learning opportunities"""
+    reasons = []
+    
+    founded = company.get("founded")
+    company_type = company.get("company_type")
+    tags = company.get("tags", [])
+    
+    # Company age and growth stage
+    if founded:
+        current_year = 2025  # Update as needed
+        company_age = current_year - founded
+        
+        if company_age <= 3 and company_type in ["startup", "scaleup"]:
+            reasons.append(f"🚀 High growth phase: Founded in {founded}, company is in rapid expansion stage")
+        elif 3 < company_age <= 7 and company_type == "scaleup":
+            reasons.append(f"⚡ Proven growth: {company_age}-year track record with continued scaling opportunities")
+    
+    # Tags-based opportunities
+    if tags:
+        growth_indicators = ["expanding", "hiring", "series-b", "series-c", "funding", "international"]
+        relevant_tags = [tag for tag in tags if any(indicator in tag.lower() for indicator in growth_indicators)]
+        
+        if relevant_tags:
+            reasons.append(f"📊 Expansion opportunity: Company growth indicators suggest strong career development potential")
+    
+    return reasons
+
+def _generate_fallback_reasons(company: Dict, filters: Dict) -> List[str]:
+    """Generate fallback reasons when specific matching fails"""
+    reasons = []
+    
+    # Use search context for more specific fallbacks
+    if filters.get("industry"):
+        industry = filters["industry"]
+        reasons.append(f"Industry match: Active in {industry} sector as you requested")
+    
+    if filters.get("location"):
+        location = filters["location"]
+        reasons.append(f"Location preference: Based in {location} region")
+    
+    if filters.get("company_type"):
+        comp_type = filters["company_type"]
+        reasons.append(f"Company stage: {comp_type.title()} organization matching your preferences")
+    
+    # Final fallback
+    if not reasons:
+        reasons.append("Relevant opportunity: Company profile aligns with your search criteria")
     
     return reasons
 

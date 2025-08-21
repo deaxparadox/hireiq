@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+#### Enhanced Match Reasons System
+- **Implemented sophisticated contextual match reasons for company recommendations** (2025-08-21 11:50 PST): Major upgrade from basic to intelligent matching explanations
+  - **Problem**: Users received generic match reasons like "Matches your interest in Financial Technology" without understanding why specific companies were recommended
+  - **Solution**: 
+    - **Forced Enrichment Execution**: Modified workflow to ensure enrichment node always runs after search (search → post_search_context → enrichment → response_generation)
+    - **LLM Interference Prevention**: Added prompt instructions and defensive removal of LLM-generated basic match reasons to ensure enrichment can add sophisticated ones
+    - **Enhanced Match Logic**: Implemented skill-based, career progression, company culture, domain alignment, and growth opportunity matching
+  - **Match Reason Examples**: 
+    - "✅ Strong skill match: Your Python, React, AWS experience directly aligns with their tech requirements"
+    - "📈 Career advancement: Scaleup environment ideal for senior professionals seeking leadership opportunities"
+    - "🎯 Domain expertise: Your fintech industry knowledge directly applies to their business"
+    - "Company stage: Startup organization matching your preferences"
+  - **Files Updated**: `workflow_refactored.py` (forced enrichment), `search.py` (LLM prompt + removal logic), `enrichment.py` (debug logging), `main.py` (panel data verification)
+  - **Impact**: Users now receive meaningful, contextual explanations for company recommendations instead of generic reasons
+
 ### Fixed
 
 #### System Stability and Performance Restoration

@@ -94,11 +94,16 @@ class CompanyDisplayService:
             truncated_desc = self._truncate_text(description, config.max_description_length)
             company_text += f"\n   {truncated_desc}"
         
-        # Add match reasons if available
+        # Add match reasons if available (show top 2-3 reasons)
         if config.show_match_reasons:
             match_reasons = company.get("match_reasons", [])
             if match_reasons:
-                company_text += f"\n   💡 *{match_reasons[0]}*"
+                # Show up to 2 match reasons in compact format
+                for i, reason in enumerate(match_reasons[:2]):
+                    if i == 0:
+                        company_text += f"\n   {reason}"
+                    else:
+                        company_text += f"\n   {reason}"
         
         # Add insights if available
         if config.show_insights:
@@ -158,11 +163,14 @@ class CompanyDisplayService:
             description = self._truncate_text(company["description"], config.max_description_length)
             company_text += f"\n**About:** {description}\n"
         
-        # Add match information
+        # Add match information with better formatting
         if config.show_match_reasons:
             match_reasons = company.get("match_reasons", [])
             if match_reasons:
-                company_text += f"\n**Why it matches:** {', '.join(match_reasons[:2])}\n"
+                company_text += f"\n**Why it matches:**\n"
+                # Show up to 3 reasons, one per line
+                for reason in match_reasons[:3]:
+                    company_text += f"• {reason}\n"
         
         # Add insights
         if config.show_insights:
