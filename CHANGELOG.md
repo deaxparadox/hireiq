@@ -7,7 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+#### Comprehensive Ambiguity Handling Strategy
+- **Implemented systematic approach to handle ambiguous career terms** (2025-08-22): Added detection and flagging system for unclear user inputs
+  - **Problem**: Terms like "analyst", "engineer", "tech", "healthcare" are ambiguous and lead to poor matching
+  - **Solution**: 
+    - **Detection Mappings**: Added comprehensive mappings for ambiguous roles and industries with specific clarification options
+    - **Automated Flagging**: System now detects ambiguous terms and flags them for clarification
+    - **Structured Ambiguity Objects**: Returns specific clarification questions and possible values for each ambiguous field
+    - **Missing Context Detection**: Identifies when role is provided but target industry cannot be inferred
+  - **Examples**: 
+    - "I'm an analyst" → Flags for clarification: "What type of analyst? (Financial, Data, Business, Marketing, Research)"
+    - "Looking for tech companies" → Flags: "Which area of tech? (Software, Hardware, Biotech, Fintech, Healthtech)"
+    - "I'm a consultant" + search intent but no industry → Flags: "What industry do you consult in?"
+  - **Files Updated**: `backend/graph/nodes/extraction.py` (ambiguity detection logic, schema updates)
+  - **Documentation**: Created `AMBIGUITY_HANDLING_STRATEGY.md` with comprehensive implementation plan
+  - **Impact**: Foundation for precise clarification questions and improved matching accuracy
+
 ### Changed
+
+#### Enhanced Structured Data Extraction with Robust Error Handling
+- **Implemented Gemini-recommended improvements for 99%+ extraction consistency** (2025-08-22): Comprehensive overhaul addressing LLM inconsistency in structured extraction
+  - **Problem**: Same input "I am an architect looking for companies" sometimes extracted `target_industry: "Architecture"`, sometimes didn't - inconsistent behavior despite identical prompts
+  - **Root Cause Analysis**: Temperature=0.7 was introducing randomness; prompt structure needed strengthening; lack of robust validation and repair mechanisms
+  - **Solution**: 
+    - **Fixed Temperature**: Changed from 0.7 to 0.0 for deterministic output (primary fix)
+    - **Enhanced Prompt Instructions**: Added explicit JSON formatting requirements with schema definition
+    - **Strengthened Profession-to-Industry Rules**: Made inference rules more prominent with 🚨 emojis and "MUST extract" language
+    - **Added Concrete Examples**: Included specific architect example to reinforce pattern
+    - **JSON Schema Validation**: Added `jsonschema` dependency with formal schema enforcement
+    - **Repair Prompt Mechanism**: Implemented automatic retry with LLM repair for malformed JSON
+    - **Multi-layer Validation**: Syntactic (JSON structure) + basic semantic (intent values, confidence ranges)
+  - **Files Updated**: 
+    - `backend/config/settings.py` (temperature fix)
+    - `backend/graph/nodes/extraction.py` (enhanced prompts, validation, repair logic)
+    - `requirements.txt` (added jsonschema dependency)
+  - **Documentation**: Created `FUNCTION_CALLING_ANALYSIS.md` explaining why we chose incremental approach over function calling
+  - **Expected Impact**: Near-deterministic extraction behavior; architect query should consistently extract all 3 fields (role, company_type, industry)
 
 #### Parameter Fallback System Analysis and Simplification
 - **Analyzed and removed unnecessary parameter enrichment complexity** (2025-08-22): Comprehensive review of parameter handling revealed existing system is already robust

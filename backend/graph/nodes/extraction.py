@@ -15,9 +15,71 @@ import logging
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 
+try:
+    import jsonschema
+    from jsonschema import validate, ValidationError
+    JSONSCHEMA_AVAILABLE = True
+except ImportError:
+    JSONSCHEMA_AVAILABLE = False
+    logger.warning("jsonschema not available - install with 'pip install jsonschema' for enhanced validation")
+
 # Configure detailed logging
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("extraction")
+
+# Ambiguity detection mappings
+AMBIGUOUS_ROLES = {
+    "analyst": ["Financial Analyst", "Data Analyst", "Business Analyst", "Marketing Analyst", "Research Analyst"],
+    "engineer": ["Software Engineer", "Mechanical Engineer", "Civil Engineer", "Chemical Engineer", "Electrical Engineer"],
+    "manager": ["Product Manager", "Project Manager", "Sales Manager", "Operations Manager", "Marketing Manager"],
+    "consultant": ["Management Consultant", "IT Consultant", "Financial Consultant", "Strategy Consultant"],
+    "designer": ["UX Designer", "Graphic Designer", "Industrial Designer", "Fashion Designer", "Interior Designer"],
+    "developer": ["Software Developer", "Web Developer", "Mobile Developer", "Full Stack Developer"],
+    "specialist": ["Marketing Specialist", "HR Specialist", "IT Specialist", "Communications Specialist"]
+}
+
+AMBIGUOUS_INDUSTRIES = {
+    "tech": ["Software", "Hardware", "Biotechnology", "Fintech", "Healthtech", "EdTech"],
+    "healthcare": ["Pharmaceuticals", "Medical Devices", "Digital Health", "Hospitals", "Biotechnology"],
+    "finance": ["Banking", "Investment Banking", "Insurance", "Fintech", "Asset Management"],
+    "consulting": ["Management Consulting", "IT Consulting", "Strategy Consulting", "Financial Consulting"],
+    "media": ["Digital Media", "Traditional Media", "Social Media", "Advertising", "Publishing"]
+}
+
+# JSON Schema for extraction validation
+EXTRACTION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "intent": {
+            "type": "string",
+            "enum": ["search_companies", "get_more_results", "share_info", "ask_information", "conversation_flow"]
+        },
+        "confidence": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+        },
+        "entities": {
+            "type": "object",
+            "properties": {
+                "target_industry": {"type": ["string", "null"]},
+                "location": {"type": ["string", "null"]},
+                "target_company_type": {"type": ["string", "null"]},
+                "current_role": {"type": ["string", "null"]},
+                "career_goal": {"type": ["string", "null"]},
+                "years_experience": {"type": ["string", "null"]},
+                "skills": {"type": ["array", "null"], "items": {"type": "string"}},
+                "education": {"type": ["string", "null"]},
+                "current_company": {"type": ["string", "null"]},
+                "company": {"type": ["string", "null"]},
+                "ambiguities": {"type": ["array", "null"], "items": {"type": "object"}}
+            },
+            "additionalProperties": False
+        }
+    },
+    "required": ["intent", "confidence", "entities"],
+    "additionalProperties": False
+}
 
 # Extraction confidence thresholds (PRESERVED)
 CONFIDENCE_THRESHOLDS = {
@@ -479,22 +541,40 @@ CRITICAL: SEPARATE COMPANY SIZE FROM OTHER ATTRIBUTES
 • If user says "early stage startups in biotech" → target_company_type: "startup", target_industry: "biotech"  
 • Extract ONLY the size/stage for target_company_type, put other attributes in appropriate fields
 
-PROFESSION-TO-INDUSTRY INFERENCE (CRITICAL FOR SEARCH):
-When user mentions their profession and is looking for companies, ALWAYS infer target_industry:
-• "I am an architect" + search intent → current_role: "architect" AND target_industry: "Architecture"
-• "I'm a doctor" + search intent → current_role: "doctor" AND target_industry: "Healthcare"  
-• "I'm a lawyer" + search intent → current_role: "lawyer" AND target_industry: "Legal Services"
-• "I'm a teacher" + search intent → current_role: "teacher" AND target_industry: "Education"
-• "I'm an engineer" + search intent → current_role: "engineer" AND target_industry: "Engineering"
+🚨 PROFESSION-TO-INDUSTRY INFERENCE (CRITICAL - NEVER MISS THIS):
+When user mentions their profession and ANY search intent, ALWAYS extract BOTH current_role AND target_industry:
+• "I am an architect" + ANY search phrase → MUST extract current_role: "architect" AND target_industry: "Architecture"
+• "I'm a doctor" + ANY search phrase → MUST extract current_role: "doctor" AND target_industry: "Healthcare"  
+• "I'm a lawyer" + ANY search phrase → MUST extract current_role: "lawyer" AND target_industry: "Legal Services"
+• "I'm a teacher" + ANY search phrase → MUST extract current_role: "teacher" AND target_industry: "Education"
+• "I'm an engineer" + ANY search phrase → MUST extract current_role: "engineer" AND target_industry: "Engineering"
 
-Return ONLY valid JSON:
+⚠️ REMINDER: If someone says "I am an [PROFESSION]" and mentions looking for companies, you MUST extract target_industry!
+
+REQUIRED JSON SCHEMA (STRICT FORMAT):
 {{
-    "intent": "detected_intent",
-    "confidence": 0.0-1.0,
+    "intent": "string (one of: search_companies, get_more_results, share_info, ask_information, conversation_flow)",
+    "confidence": "number (0.0-1.0)",
     "entities": {{
-        "field_name": "value or null"
+        "target_industry": "string or null (REQUIRED if profession mentioned + search intent)",
+        "location": "string or null",
+        "target_company_type": "string or null (size/stage only: startup, scaleup, mid-sized, large, enterprise)",
+        "current_role": "string or null",
+        "career_goal": "string or null",
+        "years_experience": "string or null",
+        "skills": "array of strings or null",
+        "education": "string or null",
+        "current_company": "string or null",
+        "company": "string or null (specific company mentioned)"
     }}
 }}
+
+🚨 CRITICAL OUTPUT REQUIREMENTS:
+- RETURN ONLY VALID JSON - NO MARKDOWN, NO EXPLANATIONS, NO EXTRA TEXT
+- Ensure the JSON is perfectly formatted and parsable
+- Do NOT wrap in ```json``` code blocks
+- Do NOT add any text before or after the JSON
+- Validate that all brackets, braces, and quotes are properly closed
 
 EXAMPLES (INCLUDING COMPLEX COMPOUND QUERIES):
 
@@ -555,6 +635,11 @@ Background + search intent patterns (ALWAYS search_companies):
     "intent": "search_companies",
     "confidence": 0.9,
     "entities": {{ "current_role": "Product Manager", "years_experience": "5", "target_industry": "fintech", "company_type": "startup" }}
+}}
+"I am an architect and looking for mid sized firms with global clients" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Architect", "target_company_type": "mid-sized", "target_industry": "Architecture" }}
 }}
 
 Portfolio creation request:
@@ -664,16 +749,8 @@ Education-based search:
         
         logger.debug(f"[{thread_id}] Raw Gemini response: {content[:500]}...")
         
-        # Extract JSON from response
-        json_match = re.search(r'\{.*\}', content, re.DOTALL)
-        if not json_match:
-            raise ValueError("No JSON found in Gemini response")
-        
-        result = json.loads(json_match.group())
-        
-        # Validate required fields
-        if "intent" not in result or "entities" not in result:
-            raise ValueError("Missing required fields in response")
+        # Enhanced JSON parsing with robust error handling
+        result = await _parse_and_validate_json(content, thread_id, message)
         
         # Clean entities
         entities = result.get("entities", {})
@@ -700,11 +777,171 @@ Education-based search:
         
         logger.info(f"[{thread_id}] Extraction successful - Intent: {result['intent']}, Fields: {list(mapped_fields.keys())}")
         
+        # Detect and flag ambiguities
+        ambiguities = _detect_ambiguities(mapped_fields, thread_id)
+        if ambiguities:
+            extraction_result["ambiguities"] = ambiguities
+            extraction_result["needs_clarification"] = True
+            logger.info(f"[{thread_id}] Detected {len(ambiguities)} ambiguities: {[a['field'] for a in ambiguities]}")
+        
         return extraction_result
         
     except Exception as e:
         logger.error(f"[{thread_id}] Primary extraction error: {e}")
         raise
+
+
+async def _parse_and_validate_json(content: str, thread_id: str, original_message: str, max_retries: int = 2) -> Dict[str, Any]:
+    """
+    Parse and validate JSON with schema validation and repair prompts
+    Implements Gemini's recommendation for robust error handling
+    """
+    
+    for attempt in range(max_retries + 1):
+        try:
+            # Extract JSON from response
+            json_match = re.search(r'\{.*\}', content, re.DOTALL)
+            if not json_match:
+                raise ValueError("No JSON found in response")
+            
+            json_str = json_match.group()
+            result = json.loads(json_str)
+            
+            # Schema validation if available
+            if JSONSCHEMA_AVAILABLE:
+                try:
+                    validate(instance=result, schema=EXTRACTION_SCHEMA)
+                    logger.debug(f"[{thread_id}] JSON schema validation passed")
+                except ValidationError as ve:
+                    logger.warning(f"[{thread_id}] Schema validation failed: {ve.message}")
+                    # Continue anyway - log but don't fail on schema issues
+            
+            # Basic required field validation
+            if "intent" not in result or "entities" not in result:
+                raise ValueError("Missing required fields: intent or entities")
+            
+            # Validate intent value
+            valid_intents = ["search_companies", "get_more_results", "share_info", "ask_information", "conversation_flow"]
+            if result["intent"] not in valid_intents:
+                raise ValueError(f"Invalid intent '{result['intent']}', must be one of: {valid_intents}")
+            
+            # Validate confidence is a number
+            confidence = result.get("confidence", 0.5)
+            if not isinstance(confidence, (int, float)) or not (0.0 <= confidence <= 1.0):
+                logger.warning(f"[{thread_id}] Invalid confidence value {confidence}, defaulting to 0.5")
+                result["confidence"] = 0.5
+            
+            logger.debug(f"[{thread_id}] JSON parsing and validation successful")
+            return result
+            
+        except (json.JSONDecodeError, ValueError) as e:
+            logger.warning(f"[{thread_id}] JSON parsing failed (attempt {attempt + 1}/{max_retries + 1}): {e}")
+            
+            if attempt < max_retries:
+                # Try repair prompt
+                logger.info(f"[{thread_id}] Attempting JSON repair with LLM")
+                content = await _repair_json_with_llm(content, str(e), thread_id, original_message)
+            else:
+                # Final attempt failed - raise the error
+                raise ValueError(f"Failed to parse valid JSON after {max_retries + 1} attempts: {e}")
+    
+    raise ValueError("Unexpected error in JSON parsing")
+
+
+async def _repair_json_with_llm(malformed_content: str, error_message: str, thread_id: str, original_message: str) -> str:
+    """
+    Send malformed JSON back to LLM with repair instructions
+    Implements Gemini's 'repair prompt' recommendation
+    """
+    
+    repair_prompt = f"""The following JSON response is malformed and needs to be fixed:
+
+MALFORMED JSON:
+{malformed_content}
+
+ERROR MESSAGE:
+{error_message}
+
+ORIGINAL USER MESSAGE:
+{original_message}
+
+Please fix the JSON to be valid and parsable. The JSON must follow this exact schema:
+{{
+    "intent": "one of: search_companies, get_more_results, share_info, ask_information, conversation_flow",
+    "confidence": "number between 0.0 and 1.0",
+    "entities": {{
+        "target_industry": "string or null",
+        "location": "string or null", 
+        "target_company_type": "string or null",
+        "current_role": "string or null",
+        "career_goal": "string or null",
+        "years_experience": "string or null",
+        "skills": "array of strings or null",
+        "education": "string or null",
+        "current_company": "string or null",
+        "company": "string or null"
+    }}
+}}
+
+Return ONLY the corrected JSON - no explanations or extra text."""
+
+    try:
+        response = await llm.ainvoke(repair_prompt)
+        logger.info(f"[{thread_id}] JSON repair attempt completed")
+        return response.content
+    except Exception as e:
+        logger.error(f"[{thread_id}] JSON repair failed: {e}")
+        return malformed_content  # Return original if repair fails
+
+
+def _detect_ambiguities(extracted_fields: Dict[str, Any], thread_id: str) -> List[Dict[str, Any]]:
+    """
+    Detect ambiguous terms in extracted fields and suggest clarifications
+    Returns list of ambiguity objects for downstream handling
+    """
+    ambiguities = []
+    
+    # Check role ambiguity
+    current_role = extracted_fields.get("current_role", "")
+    if current_role and isinstance(current_role, str):
+        role_lower = current_role.lower().strip()
+        if role_lower in AMBIGUOUS_ROLES:
+            ambiguities.append({
+                "field": "current_role",
+                "ambiguous_value": current_role,
+                "possible_values": AMBIGUOUS_ROLES[role_lower],
+                "clarification_needed": f"What type of {role_lower} are you?",
+                "strategy": "role_disambiguation"
+            })
+    
+    # Check industry ambiguity
+    target_industry = extracted_fields.get("target_industry", "")
+    if target_industry and isinstance(target_industry, str):
+        industry_lower = target_industry.lower().strip()
+        if industry_lower in AMBIGUOUS_INDUSTRIES:
+            ambiguities.append({
+                "field": "target_industry", 
+                "ambiguous_value": target_industry,
+                "possible_values": AMBIGUOUS_INDUSTRIES[industry_lower],
+                "clarification_needed": f"Which specific area of {industry_lower}?",
+                "strategy": "industry_disambiguation"
+            })
+    
+    # Check for missing context (role without industry inference)
+    if current_role and not target_industry and extracted_fields.get("intent") == "search_companies":
+        # This might indicate a profession that we couldn't map to industry
+        ambiguities.append({
+            "field": "target_industry",
+            "ambiguous_value": None,
+            "context": f"Role '{current_role}' mentioned but no industry inferred",
+            "clarification_needed": f"What industry are you looking for companies in as a {current_role}?",
+            "strategy": "missing_industry_inference"
+        })
+    
+    if ambiguities:
+        logger.debug(f"[{thread_id}] Detected ambiguities: {[a['field'] + ':' + str(a['ambiguous_value']) for a in ambiguities]}")
+    
+    return ambiguities
 
 
 async def _detect_intent_with_context(message: str, context: Dict[str, Any], extracted_entities: Dict[str, Any]) -> Dict[str, Any]:

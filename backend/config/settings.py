@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     
     # Model Settings
     llm_model: str = "gemini-2.5-flash-lite"
-    temperature: float = 0.7
+    temperature: float = 0.0  # Set to 0 for deterministic structured extraction
     
     # Session Settings
     session_timeout_minutes: int = 30
