@@ -28,19 +28,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Search Refinement Context Loss After Successful Searches
 - **Fixed critical context loss when refining searches after successful results** (2025-08-22): Resolved bug where search refinements would lose industry context and return generic companies
-  - **Problem**: "I am an architect" → "show me companies in Asia" → "Netherlands" would lose Architecture context and show tech companies instead of architecture firms
-  - **Root Cause**: Clarification detection logic only detected refinements after clarification routes, not after successful search routes
+  - **Problem**: User reported "Filter them for netherlands" would lose Architecture context and return tech companies instead of Architecture companies in Netherlands
+  - **Root Cause**: Search refinement detection only worked after clarification routes, not after successful search routes
   - **Solution**: 
-    - **Enhanced Refinement Detection**: Expanded context preservation to detect refinements after both clarification AND search routes
-    - **Comprehensive Context Merging**: Search refinements now properly merge with existing context to preserve industry/role information
-    - **Consistent Context Flow**: Architecture context preserved through: search → refinement → refinement → refinement
+    - **Expanded Detection**: Fixed refinement detection to work after BOTH clarification AND search routes: `(last_route == "clarification" or last_route == "search")`
+    - **Context Preservation**: Refinements now properly preserve and merge with existing search context
+    - **Industry Context Maintained**: Location refinements maintain professional context (Architecture, Social Impact, etc.)
   - **Files Updated**: 
-    - `backend/graph/nodes/context_memory.py` (enhanced refinement detection logic)
+    - `backend/graph/nodes/context_memory.py` (refinement detection expansion)
   - **Test Results**: 
-    - ✅ "I am an architect" → "show me companies in Asia" → **Architecture companies in Asia**
-    - ✅ "Netherlands" → **Architecture companies in Netherlands** (context preserved, not generic tech companies)
-    - ✅ "Utrecht" → **Architecture companies in Utrecht** (context continues to be preserved)
-  - **Impact**: Users can now refine successful search results without losing their professional context
+    - ✅ "I am an architect looking for mid sized firms" → Architecture companies
+    - ✅ "50-200 employees, Asia" → Architecture companies in Asia
+    - ✅ "Netherlands" → **Architecture companies in Netherlands** (was: generic tech companies)
+    - ✅ "Utrecht only" → Architecture companies in Utrecht
+  - **Impact**: Context preservation works consistently across all conversation turns
+
+#### Search Execution Context Prioritization Bug  
+- **Fixed critical bug where search execution ignored properly merged context** (2025-08-22): Resolved fundamental issue where search node ignored context preservation and used wrong industry filters
+  - **Problem**: Context memory correctly created merged context `{'industry': 'Social Impact', 'location': 'Netherlands'}`, but search execution returned technology companies instead of social impact companies
+  - **Root Cause**: Search node's `_gather_search_context()` function prioritized current message extraction over existing merged context from `current_search`
+  - **Discovery Process**:
+    - ✅ Routing consistency - searches route to search (fixed)
+    - ✅ Context preservation - refinements detected and merged (fixed)  
+    - ❌ **Search execution** - ignored merged context and used wrong filters (core issue)
+  - **Solution**:
+    - **Search Context Prioritization**: Modified `_gather_search_context()` to prioritize `current_search` context over current message extraction
+    - **Filter Building Fix**: Updated `_build_search_parameters()` to use merged context when available: `current_search.get("industry")` before `normalized.get("target_industry")`
+    - **Comprehensive Logging**: Added detailed debug logs to trace context flow through search execution
+  - **Files Updated**: 
+    - `backend/graph/nodes/search.py` (search context gathering, filter building)
+  - **Test Results**: 
+    - ✅ "I am PM looking for strategic opportunities in a company that adds value to society" → Social Impact companies
+    - ✅ "Filter them for netherlands" → **Social Impact companies in Netherlands** (was: tech companies)
+    - ✅ Context properly flows: extraction → normalization → context_memory (merge) → search (use merged context)
+    - ✅ Match reasons show both: "Industry match: Active in Social Impact sector" + "Location preference: Based in Netherlands region"
+  - **Impact**: Search results now correctly respect the full conversation context, maintaining industry/professional context through all refinements
 
 #### Context Preservation During Clarification Responses
 - **Fixed critical context loss issue in clarification workflows** (2025-08-22): Resolved problem where conversation context was lost when users responded to clarification requests

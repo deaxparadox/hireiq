@@ -1125,32 +1125,67 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
         if refinements_applied:
             logger.info(f"🔧 CONTINUATION REFINEMENTS [{thread_id}]: {refinements_applied}")
     else:
-        # For new searches, use current message extraction as normal
-        search_context = {
-            "intent": intent,
-            "confidence": metadata.get("confidence", 0.5),
-            "target_industry": normalized.get("target_industry") or extracted.get("target_industry"),
-            "location": normalized.get("location") or extracted.get("location"),
-            "company_type": final_company_type,
-            "company": normalized.get("company") or extracted.get("company"),
-            "skills": normalized.get("skills") or extracted.get("skills"),
-            "education": normalized.get("education") or extracted.get("education"),
-            # Add original extracted terms for dual search
-            "original_target_industry": extracted.get("target_industry"),
-            "original_location": extracted.get("location"),
-            "original_education": extracted.get("education"),
-            "current_search": current_search or current_exploration,
-            "shown_companies": shown_companies,
-            "shown_company_names": shown_company_names,
-            "conversation_phase": context.get("conversation_phase"),
-            "turn_count": context.get("turn_count", 0),
-            "is_continuation": False,
-            "is_refinement": metadata.get("intent") == "refine_search",
-            "is_company_exploration": metadata.get("intent") == "explore_company",
-            "user_profile": state.get("profile", {}),
-            "thread_id": state.get("thread_id"),
-            "timestamp": datetime.now().isoformat()
-        }
+        # CRITICAL FIX: For any search, prioritize current_search context if it exists (from refinements)
+        # Only use direct extraction for completely new searches
+        if current_search:
+            logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using current_search as primary source (search refinement context)")
+            
+            search_context = {
+                "intent": intent,
+                "confidence": metadata.get("confidence", 0.5),
+                # FIXED: Prioritize current_search context over current message extraction
+                "target_industry": current_search.get("industry") or normalized.get("target_industry") or extracted.get("target_industry"),
+                "location": current_search.get("location") or normalized.get("location") or extracted.get("location"),
+                "company_type": current_search.get("company_type") or final_company_type,
+                "company": current_search.get("company_name") or normalized.get("company") or extracted.get("company"),
+                "skills": current_search.get("skills") or normalized.get("skills") or extracted.get("skills"),
+                "education": current_search.get("education") or normalized.get("education") or extracted.get("education"),
+                # Add original extracted terms for dual search
+                "original_target_industry": extracted.get("target_industry"),
+                "original_location": extracted.get("location"),
+                "original_education": extracted.get("education"),
+                "current_search": current_search,
+                "shown_companies": shown_companies,
+                "shown_company_names": shown_company_names,
+                "conversation_phase": context.get("conversation_phase"),
+                "turn_count": context.get("turn_count", 0),
+                "is_continuation": False,
+                "is_refinement": metadata.get("intent") == "refine_search",
+                "is_company_exploration": metadata.get("intent") == "explore_company",
+                "user_profile": state.get("profile", {}),
+                "thread_id": state.get("thread_id"),
+                "timestamp": datetime.now().isoformat()
+            }
+            logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using merged context - industry='{search_context.get('target_industry')}', location='{search_context.get('location')}'")
+        else:
+            # For completely new searches, use current message extraction as normal
+            logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: No current_search context, using direct extraction")
+            
+            search_context = {
+                "intent": intent,
+                "confidence": metadata.get("confidence", 0.5),
+                "target_industry": normalized.get("target_industry") or extracted.get("target_industry"),
+                "location": normalized.get("location") or extracted.get("location"),
+                "company_type": final_company_type,
+                "company": normalized.get("company") or extracted.get("company"),
+                "skills": normalized.get("skills") or extracted.get("skills"),
+                "education": normalized.get("education") or extracted.get("education"),
+                # Add original extracted terms for dual search
+                "original_target_industry": extracted.get("target_industry"),
+                "original_location": extracted.get("location"),
+                "original_education": extracted.get("education"),
+                "current_search": current_search or current_exploration,
+                "shown_companies": shown_companies,
+                "shown_company_names": shown_company_names,
+                "conversation_phase": context.get("conversation_phase"),
+                "turn_count": context.get("turn_count", 0),
+                "is_continuation": False,
+                "is_refinement": metadata.get("intent") == "refine_search",
+                "is_company_exploration": metadata.get("intent") == "explore_company",
+                "user_profile": state.get("profile", {}),
+                "thread_id": state.get("thread_id"),
+                "timestamp": datetime.now().isoformat()
+            }
     
     logger.info(f"🔍 SEARCH_CONTEXT [{thread_id}]: company_type='{search_context.get('company_type')}', location='{search_context.get('location')}'")
     
@@ -1227,39 +1262,78 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             params["filters"] = {"industry": "Technology"}
     
     elif intent in ["search_companies", "new_search"]:
-        # New search
-        filters = {}
+        # CRITICAL FIX: Also prioritize current_search context in filter building
+        current_search = context.get("current_search")
         
-        # Primary industry/field detection with original term support
-        if context.get("target_industry"):
-            filters["industry"] = context["target_industry"]
+        if current_search:
+            # FIXED: Use current_search context (which contains merged data) for refined searches
+            logger.info(f"🔧 FILTER FIX [{thread_id}]: Using current_search context for search filters")
+            
+            filters = {}
+            
+            # Prioritize current_search fields (which contain the merged context)
+            if current_search.get("industry"):
+                filters["industry"] = current_search["industry"]
+                logger.info(f"🔧 FILTER FIX [{thread_id}]: Using merged industry: '{current_search['industry']}'")
+            elif context.get("target_industry"):
+                filters["industry"] = context["target_industry"]
+            elif context.get("education"):
+                filters["industry"] = context["education"]
+                logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
+            
+            if current_search.get("location") or context.get("location"):
+                filters["location"] = current_search.get("location") or context["location"]
+                logger.info(f"🔧 FILTER FIX [{thread_id}]: Using location: '{filters['location']}'")
+            
+            if current_search.get("company_type") or context.get("company_type"):
+                filters["company_type"] = current_search.get("company_type") or context["company_type"]
+                logger.info(f"🔧 FILTER FIX [{thread_id}]: Using company_type: '{filters['company_type']}'")
+            
+            if current_search.get("company_name") or context.get("company"):
+                filters["company_name"] = current_search.get("company_name") or context["company"]
+            
             # Add original extracted term for dual search
-            if context.get("original_target_industry") and context["original_target_industry"] != context["target_industry"]:
+            if context.get("original_target_industry") and context["original_target_industry"] != filters.get("industry"):
                 filters["original_industry"] = context["original_target_industry"]
-                logger.info(f"[{thread_id}] Dual industry search: normalized='{context['target_industry']}', original='{context['original_target_industry']}'")
-        elif context.get("education"):
-            # Use education as industry when no explicit industry mentioned
-            # This handles queries like "companies if I studied product design"
-            filters["industry"] = context["education"]
-            if context.get("original_education") and context["original_education"] != context["education"]:
-                filters["original_industry"] = context["original_education"]
-            logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
-        elif context.get("location") and context.get("company_type"):
-            # For location + company type queries without industry, use Technology as default
-            # This improves database search results for queries like "startups in Amsterdam"
-            filters["industry"] = "Technology"
-            logger.info(f"[{thread_id}] Using Technology as default industry for location + company_type query")
-        
-        if context.get("location"):
-            filters["location"] = context["location"]
-        
-        if context.get("company_type"):
-            filters["company_type"] = context["company_type"]
-            logger.info(f"[{thread_id}] ✅ Added company_type filter: '{context['company_type']}'")
+                logger.info(f"[{thread_id}] Dual industry search: merged='{filters.get('industry')}', original='{context['original_target_industry']}'")
+            
+            params["filters"] = filters
         else:
-            logger.warning(f"[{thread_id}] ❌ No company_type in context: {list(context.keys())}")
-        
-        params["filters"] = filters
+            # New search without existing context
+            logger.info(f"🔧 FILTER FIX [{thread_id}]: No current_search context, using direct extraction")
+            
+            filters = {}
+            
+            # Primary industry/field detection with original term support
+            if context.get("target_industry"):
+                filters["industry"] = context["target_industry"]
+                # Add original extracted term for dual search
+                if context.get("original_target_industry") and context["original_target_industry"] != context["target_industry"]:
+                    filters["original_industry"] = context["original_target_industry"]
+                    logger.info(f"[{thread_id}] Dual industry search: normalized='{context['target_industry']}', original='{context['original_target_industry']}'")
+            elif context.get("education"):
+                # Use education as industry when no explicit industry mentioned
+                # This handles queries like "companies if I studied product design"
+                filters["industry"] = context["education"]
+                if context.get("original_education") and context["original_education"] != context["education"]:
+                    filters["original_industry"] = context["original_education"]
+                logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
+            elif context.get("location") and context.get("company_type"):
+                # For location + company type queries without industry, use Technology as default
+                # This improves database search results for queries like "startups in Amsterdam"
+                filters["industry"] = "Technology"
+                logger.info(f"[{thread_id}] Using Technology as default industry for location + company_type query")
+            
+            if context.get("location"):
+                filters["location"] = context["location"]
+            
+            if context.get("company_type"):
+                filters["company_type"] = context["company_type"]
+                logger.info(f"[{thread_id}] ✅ Added company_type filter: '{context['company_type']}'")
+            else:
+                logger.warning(f"[{thread_id}] ❌ No company_type in context: {list(context.keys())}")
+            
+            params["filters"] = filters
     
     # Clean empty filters
     params["filters"] = {k: v for k, v in params["filters"].items() if v}
