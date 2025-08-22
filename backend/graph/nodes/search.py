@@ -757,6 +757,13 @@ def _filter_companies_by_type(
             # For scaleups: size should be "scaleup" or equivalent
             matches_criteria = company_size in ["scaleup", "scale-up", "scaling", "medium"]
             
+        elif target_type in ["mid-sized", "mid", "medium", "middle"]:
+            # For mid-sized companies: size should be "mid-sized", "medium", etc.
+            matches_criteria = company_size in [
+                "mid-sized", "mid", "medium", "middle", "mid-size",
+                "established", "regional"
+            ]
+            
         elif target_type in ["enterprise", "large", "corporation"]:
             # For large companies: size should be "large" or company_type "public"
             matches_criteria = (

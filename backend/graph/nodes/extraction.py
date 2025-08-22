@@ -15,6 +15,10 @@ import logging
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 
+# Configure detailed logging
+logger = logging.getLogger(__name__)
+error_handler = get_error_handler("extraction")
+
 try:
     import jsonschema
     from jsonschema import validate, ValidationError
@@ -22,10 +26,6 @@ try:
 except ImportError:
     JSONSCHEMA_AVAILABLE = False
     logger.warning("jsonschema not available - install with 'pip install jsonschema' for enhanced validation")
-
-# Configure detailed logging
-logger = logging.getLogger(__name__)
-error_handler = get_error_handler("extraction")
 
 # Ambiguity detection mappings
 AMBIGUOUS_ROLES = {

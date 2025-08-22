@@ -394,46 +394,103 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         print(f"🔍 Search context cleared for new search")
         
     elif intent == "search_companies":
-        # NEW SEARCH - Check if this is a context change
-        logger.info(f"[{thread_id}] NEW SEARCH - Analyzing search context")
-        
+        # CHECK FOR CLARIFICATION RESPONSE - If user is responding to previous clarification, treat as refinement
         previous_search = context.get("current_search", {})
+        last_routing_decision = context.get("last_routing_decision", {})
         
-        # PROPER FIX: Use state-based context change detection
-        context_changed = _detect_search_context_change(previous_search, normalized, extracted, thread_id)
+        # CONTEXT PRESERVATION FIX: Detect clarification response pattern
+        debug_info = f"""
+🔍 CLARIFICATION DEBUG - Thread: {thread_id}
+🔍 previous_search: {previous_search}
+🔍 last_routing_decision: {last_routing_decision}  
+🔍 extracted: {extracted}
+🔍 len(extracted): {len(extracted)}
+🔍 extracted.get('target_industry'): {extracted.get('target_industry')}
+"""
+        print(debug_info)
+        logger.info(debug_info)
         
-        print(f"🔍 Creating new search context...")
-        # FIXED: Pass previous context to merge instead of replace
-        search_context = _create_search_context(normalized, extracted, previous_search)
-        print(f"🔍 Created search_context: {search_context}")
+        # Write to file for debugging
+        try:
+            with open("/tmp/clarification_debug.log", "a") as f:
+                f.write(debug_info + "\n")
+        except:
+            pass
         
-        # Add to search history
-        search_history = context.get("search_history", [])
-        search_history.append({
-            "search_context": search_context.copy(),
-            "timestamp": inputs["timestamp"],
-            "turn": context["turn_count"],
-            "results_count": len(search_results) if search_performed else 0,
-            "context_change": context_changed
-        })
-        print(f"🔍 Search history length: {len(search_history)}")
+        is_clarification_response = (
+            previous_search and  # Has previous search context
+            last_routing_decision.get("route") == "clarification" and  # Last action was clarification
+            len(extracted) <= 3 and  # Current message has few fields (location, size, etc.)
+            not extracted.get("target_industry") and  # No new industry specified (preserve existing)
+            (extracted.get("location") or extracted.get("target_company_type") or 
+             extracted.get("company_size") or extracted.get("skills"))  # Has refinement criteria
+        )
         
-        # Keep only recent search history
-        context["search_history"] = search_history[-CONTEXT_RETENTION_POLICIES["search_context"]["max_history_size"]:]
-        context["current_search"] = search_context
-        print(f"🔍 Set current_search: {context['current_search']}")
+        result_info = f"🔍 is_clarification_response: {is_clarification_response}"
+        print(result_info)
+        logger.info(result_info)
         
-        # PROPER FIX: Reset shown companies if context changed
-        if context_changed:
-            logger.info(f"[{thread_id}] Context change detected - Resetting shown companies")
-            print(f"🔍 Resetting shown companies due to context change")
+        try:
+            with open("/tmp/clarification_debug.log", "a") as f:
+                f.write(result_info + "\n\n")
+        except:
+            pass
+        
+        if is_clarification_response:
+            # CLARIFICATION RESPONSE - Merge with existing context to preserve industry/role
+            logger.info(f"[{thread_id}] CLARIFICATION RESPONSE DETECTED - Merging with existing search context")
+            logger.info(f"[{thread_id}] Previous search context: {previous_search}")
+            logger.info(f"[{thread_id}] New criteria from user: {extracted}")
+            
+            # Merge with existing search (preserves architecture context)
+            merged_search = _merge_search_criteria(previous_search, normalized, extracted)
+            context["current_search"] = merged_search
+            
+            # Reset shown companies for refined search
             context["shown_companies"] = []
             context["shown_company_names"] = set()
+            context["search_context_age"] = 0
+            
+            logger.info(f"[{thread_id}] Merged search context: {merged_search}")
         else:
-            logger.info(f"[{thread_id}] Same search context - Preserving shown companies")
-            print(f"🔍 Same search context - Preserving {len(context.get('shown_companies', []))} shown companies")
-        
-        context["search_context_age"] = 0
+            # NEW SEARCH - Check if this is a context change
+            logger.info(f"[{thread_id}] NEW SEARCH - Analyzing search context")
+            
+            # PROPER FIX: Use state-based context change detection
+            context_changed = _detect_search_context_change(previous_search, normalized, extracted, thread_id)
+            
+            print(f"🔍 Creating new search context...")
+            # FIXED: Pass previous context to merge instead of replace
+            search_context = _create_search_context(normalized, extracted, previous_search)
+            print(f"🔍 Created search_context: {search_context}")
+            
+            # Add to search history
+            search_history = context.get("search_history", [])
+            search_history.append({
+                "search_context": search_context.copy(),
+                "timestamp": inputs["timestamp"],
+                "turn": context["turn_count"],
+                "results_count": len(search_results) if search_performed else 0,
+                "context_change": context_changed
+            })
+            print(f"🔍 Search history length: {len(search_history)}")
+            
+            # Keep only recent search history
+            context["search_history"] = search_history[-CONTEXT_RETENTION_POLICIES["search_context"]["max_history_size"]:]
+            context["current_search"] = search_context
+            print(f"🔍 Set current_search: {context['current_search']}")
+            
+            # PROPER FIX: Reset shown companies if context changed
+            if context_changed:
+                logger.info(f"[{thread_id}] Context change detected - Resetting shown companies")
+                print(f"🔍 Resetting shown companies due to context change")
+                context["shown_companies"] = []
+                context["shown_company_names"] = set()
+            else:
+                logger.info(f"[{thread_id}] Same search context - Preserving shown companies")
+                print(f"🔍 Same search context - Preserving {len(context.get('shown_companies', []))} shown companies")
+            
+            context["search_context_age"] = 0
         
     elif intent == "get_more_results":
         # CONTINUATION - Keep existing search context
