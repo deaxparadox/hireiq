@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+#### Context Preservation During Clarification Responses
+- **Fixed critical context loss issue in clarification workflows** (2025-08-22): Resolved problem where conversation context was lost when users responded to clarification requests
+  - **Problem**: Query "I am an architect looking for mid sized firms" → clarification → "50-200, Asia" would lose Architecture context
+  - **Root Cause**: System treated clarification responses as new searches instead of refinements of existing context
+  - **Solution**: 
+    - **Enhanced Clarification Detection**: Added sophisticated pattern detection in `context_memory.py` to identify when user is responding to previous clarification
+    - **Intelligent Context Merging**: Implemented `_merge_search_criteria()` function to preserve existing search context (Architecture) while adding new criteria (location, company size)
+    - **Search Context Tracking**: Enhanced routing decision tracking to properly detect clarification response patterns
+    - **Multi-turn Context Preservation**: System now maintains conversation context across multiple clarification exchanges
+  - **Files Updated**: 
+    - `backend/graph/nodes/context_memory.py` (clarification detection logic, context merging)
+    - `backend/graph/nodes/routing.py` (routing decision tracking improvements)
+    - `backend/graph/nodes/search.py` (mid-sized company type filter support)
+  - **Test Results**: 
+    - ✅ "I am an architect looking for mid sized firms" → "50-200, Asia" preserves Architecture + adds location
+    - ✅ "show me some companies" continues with preserved context
+    - ✅ "in Europe" intelligently restores Architecture context when appropriate
+  - **Impact**: Users can now refine searches through clarification without losing original intent context
+
 ### Added
 
 #### Comprehensive Ambiguity Handling Strategy
