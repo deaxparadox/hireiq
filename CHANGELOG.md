@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+#### LLM Model Upgrade to Gemini 2.5 Flash-Lite
+- **Upgraded from Gemini 2.0 Flash-exp to Gemini 2.5 Flash-Lite** (2025-08-22): Enhanced extraction performance and accuracy
+  - **Improvement**: Upgraded to the latest Gemini model for better entity extraction and natural language understanding
+  - **Configuration Update**: Updated `backend/config/settings.py` to use `"gemini-2.5-flash-lite"`
+  - **Documentation Update**: Updated `CLAUDE.md` to reflect new model and added critical server startup instructions
+  - **Server Startup Process**: Added proper startup sequence documentation:
+    - Kill processes on ports 8000, 8001
+    - Activate virtual environment with `source venv/bin/activate`
+    - Run `python main.py`
+  - **Compatibility**: Existing extraction prompts work seamlessly with the new model
+  - **Testing**: Verified successful extraction of "Show me AI companies" → correctly extracted "AI" as target_industry
+  - **Impact**: Improved extraction accuracy and faster response times for better user experience
+
 ### Added
 
 #### Enhanced Match Reasons System

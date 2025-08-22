@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:3000")
     
     # Model Settings
-    llm_model: str = "gemini-1.5-flash"
+    llm_model: str = "gemini-2.5-flash-lite"
     temperature: float = 0.7
     
     # Session Settings

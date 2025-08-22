@@ -78,7 +78,7 @@ This is a sophisticated career advisor bot built with LangGraph, Google Gemini L
 - **Backend**: Python FastAPI application with LangGraph workflow engine
 - **Frontend**: Next.js 15 React application with TypeScript and Tailwind CSS
 - **Database**: Supabase PostgreSQL with local SQLite fallback for conversation state
-- **LLM**: Google Gemini 1.5 Pro for entity extraction and natural language understanding
+- **LLM**: Google Gemini 2.5 Flash-Lite for entity extraction and natural language understanding
 - **Workflow**: LangGraph StateGraph with 10+ specialized nodes for conversation processing
 
 ### Key Architecture Files
@@ -93,11 +93,26 @@ This is a sophisticated career advisor bot built with LangGraph, Google Gemini L
 
 ### Backend Development
 
-Start the development server:
+**CRITICAL: Proper Server Startup Process (ALWAYS FOLLOW THIS SEQUENCE):**
+
 ```bash
+# 1. Kill any processes on ports 8000, 8001
+lsof -ti:8000 | xargs kill -9 2>/dev/null || true
+lsof -ti:8001 | xargs kill -9 2>/dev/null || true
+
+# 2. Navigate to backend directory
 cd backend
+
+# 3. Activate virtual environment (REQUIRED)
+source venv/bin/activate
+
+# 4. Start the development server
 python main.py
-# OR using make
+```
+
+Alternative using make:
+```bash
+# After killing ports and activating venv
 make dev
 ```
 
