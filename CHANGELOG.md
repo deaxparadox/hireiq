@@ -9,6 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Routing Decision Consistency for Search Queries
+- **Fixed inconsistent routing behavior causing unpredictable user experience** (2025-08-22): Resolved critical bug where identical search queries would sometimes route to search and sometimes to clarification
+  - **Problem**: User reported "sometimes it goes to search and sometimes it goes to clarification" for the same type of input
+  - **Root Cause**: Missing conditional logic for handling `search_companies` intent when no previous search context exists (new searches)
+  - **Solution**: 
+    - **Complete Conditional Coverage**: Added missing `elif intent == "search_companies":` clause to handle new searches
+    - **Consistent Search Routing**: New searches with valid criteria now always route to search, not clarification
+    - **Confidence Boosting**: Applied same confidence boost (0.8) for new searches as for continuation searches
+    - **Clear Routing Logic**: Established explicit flow: refinement searches → search with existing context, new searches → search with criteria
+  - **Files Updated**: 
+    - `backend/graph/nodes/routing.py` (routing logic completion, new search handling)
+  - **Test Results**: 
+    - ✅ "I am an architect looking for mid sized firms" → now consistently routes to **search** (was: random clarification)
+    - ✅ "50-200 employees, Asia" → routes to **search** (context preserved)
+    - ✅ "Netherlands" → routes to **search** (context preserved)
+  - **Impact**: Users now experience predictable, consistent routing behavior for all search queries
+
+#### Search Refinement Context Loss After Successful Searches
+- **Fixed critical context loss when refining searches after successful results** (2025-08-22): Resolved bug where search refinements would lose industry context and return generic companies
+  - **Problem**: "I am an architect" → "show me companies in Asia" → "Netherlands" would lose Architecture context and show tech companies instead of architecture firms
+  - **Root Cause**: Clarification detection logic only detected refinements after clarification routes, not after successful search routes
+  - **Solution**: 
+    - **Enhanced Refinement Detection**: Expanded context preservation to detect refinements after both clarification AND search routes
+    - **Comprehensive Context Merging**: Search refinements now properly merge with existing context to preserve industry/role information
+    - **Consistent Context Flow**: Architecture context preserved through: search → refinement → refinement → refinement
+  - **Files Updated**: 
+    - `backend/graph/nodes/context_memory.py` (enhanced refinement detection logic)
+  - **Test Results**: 
+    - ✅ "I am an architect" → "show me companies in Asia" → **Architecture companies in Asia**
+    - ✅ "Netherlands" → **Architecture companies in Netherlands** (context preserved, not generic tech companies)
+    - ✅ "Utrecht" → **Architecture companies in Utrecht** (context continues to be preserved)
+  - **Impact**: Users can now refine successful search results without losing their professional context
+
 #### Context Preservation During Clarification Responses
 - **Fixed critical context loss issue in clarification workflows** (2025-08-22): Resolved problem where conversation context was lost when users responded to clarification requests
   - **Problem**: Query "I am an architect looking for mid sized firms" → clarification → "50-200, Asia" would lose Architecture context

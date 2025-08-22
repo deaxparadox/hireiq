@@ -141,6 +141,9 @@ def _gather_routing_context(state: ConversationState) -> Dict[str, Any]:
     normalized = state.get("normalized_fields", {})
     context = state.get("conversation_context", {})
     profile = state.get("profile", {})
+    
+    # Calculate has_previous_search based on current context
+    thread_id = state.get("thread_id", "unknown")
 
     # Check if this is a "new search" request
     current_message = state.get("current_message", "").lower()
@@ -175,6 +178,9 @@ def _gather_routing_context(state: ConversationState) -> Dict[str, Any]:
         "has_previous_search": bool(context.get("current_search")) or len(context.get("search_history", [])) > 0,
         "shown_companies": len(context.get("shown_companies", [])),
         "previous_intent": context.get("last_intent"),
+        
+        # ENHANCED DEBUG: Add detailed context info for debugging
+        "conversation_context": context,  # Pass full conversation context for debugging
         
         # User profile
         "profile_completeness": len(profile),
@@ -229,6 +235,21 @@ def _perform_routing_analysis(context: Dict[str, Any], thread_id: str) -> Dict[s
         route_confidence = max(0.8, confidence)  # Boost confidence when context exists
         
         logger.info(f"[{thread_id}] Search with existing context route selected: {route} (confidence boosted to {route_confidence:.2f})")
+        
+    # FIXED: Handle new search companies intent when no previous search exists
+    elif intent == "search_companies":
+        # This handles the case where we have a search intent but no previous search context
+        # (e.g., first search in a conversation)
+        if requirements_met["all_met"]:
+            route = "search"
+            reason = "new_search_with_criteria"
+            route_confidence = max(0.8, confidence)  # Boost confidence for valid searches
+            logger.info(f"[{thread_id}] New search route selected: {route} (confidence: {route_confidence:.2f})")
+        else:
+            route = routing_rule.get("fallback_route", "clarification")
+            reason = f"requirements_not_met: {requirements_met['missing']}"
+            route_confidence = 0.7
+            logger.warning(f"[{thread_id}] Clarification needed - missing: {requirements_met['missing']}")
         
     elif requirements_met["all_met"] and confidence >= ROUTING_THRESHOLDS["minimum_confidence"]:
         # Primary route for other intents
@@ -312,8 +333,8 @@ def _check_routing_requirements(requirements: List[str], context: Dict[str, Any]
             
         elif requirement == "has_previous_search":
             met = context.get("has_previous_search", False)
-            details["has_current_search"] = bool(context.get("current_search"))
-            details["search_history_count"] = len(context.get("search_history", []))
+            details["has_current_search"] = bool(context.get("conversation_context", {}).get("current_search"))
+            details["search_history_count"] = len(context.get("conversation_context", {}).get("search_history", []))
             
         elif requirement == "has_company":
             extracted = context["extracted_fields"]

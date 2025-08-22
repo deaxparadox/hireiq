@@ -398,9 +398,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         previous_search = context.get("current_search", {})
         last_routing_decision = context.get("last_routing_decision", {})
         
-        # CONTEXT PRESERVATION FIX: Detect clarification response pattern
+        # ENHANCED CONTEXT PRESERVATION: Detect both clarification responses AND search refinements
         debug_info = f"""
-🔍 CLARIFICATION DEBUG - Thread: {thread_id}
+🔍 REFINEMENT DEBUG - Thread: {thread_id}
 🔍 previous_search: {previous_search}
 🔍 last_routing_decision: {last_routing_decision}  
 🔍 extracted: {extracted}
@@ -410,35 +410,24 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         print(debug_info)
         logger.info(debug_info)
         
-        # Write to file for debugging
-        try:
-            with open("/tmp/clarification_debug.log", "a") as f:
-                f.write(debug_info + "\n")
-        except:
-            pass
-        
-        is_clarification_response = (
+        # FIXED: Detect refinements after BOTH clarification AND successful search
+        last_route = last_routing_decision.get("route")
+        is_search_refinement = (
             previous_search and  # Has previous search context
-            last_routing_decision.get("route") == "clarification" and  # Last action was clarification
+            (last_route == "clarification" or last_route == "search") and  # FIXED: Allow refinements after search too
             len(extracted) <= 3 and  # Current message has few fields (location, size, etc.)
             not extracted.get("target_industry") and  # No new industry specified (preserve existing)
             (extracted.get("location") or extracted.get("target_company_type") or 
              extracted.get("company_size") or extracted.get("skills"))  # Has refinement criteria
         )
         
-        result_info = f"🔍 is_clarification_response: {is_clarification_response}"
+        result_info = f"🔍 is_search_refinement: {is_search_refinement}"
         print(result_info)
         logger.info(result_info)
         
-        try:
-            with open("/tmp/clarification_debug.log", "a") as f:
-                f.write(result_info + "\n\n")
-        except:
-            pass
-        
-        if is_clarification_response:
-            # CLARIFICATION RESPONSE - Merge with existing context to preserve industry/role
-            logger.info(f"[{thread_id}] CLARIFICATION RESPONSE DETECTED - Merging with existing search context")
+        if is_search_refinement:
+            # SEARCH REFINEMENT - Merge with existing context to preserve industry/role
+            logger.info(f"[{thread_id}] SEARCH REFINEMENT DETECTED - Merging with existing search context")
             logger.info(f"[{thread_id}] Previous search context: {previous_search}")
             logger.info(f"[{thread_id}] New criteria from user: {extracted}")
             
