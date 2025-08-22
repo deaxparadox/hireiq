@@ -289,6 +289,11 @@ def _check_routing_requirements(requirements: List[str], context: Dict[str, Any]
             extracted = context["extracted_fields"]
             normalized = context["normalized_fields"]
             
+            # DEBUG: Log what we're checking
+            logger.info(f"🔍 [DEBUG] Checking search criteria for thread {thread_id}")
+            logger.info(f"🔍 [DEBUG] extracted_fields: {extracted}")
+            logger.info(f"🔍 [DEBUG] normalized_fields: {normalized}")
+            
             criteria = [
                 normalized.get("target_industry") or extracted.get("target_industry"),
                 normalized.get("location") or extracted.get("location"),
@@ -299,7 +304,10 @@ def _check_routing_requirements(requirements: List[str], context: Dict[str, Any]
                 normalized.get("career_goal") or extracted.get("career_goal")
             ]
             
+            logger.info(f"🔍 [DEBUG] criteria values: {criteria}")
             met = any(criteria)
+            logger.info(f"🔍 [DEBUG] any(criteria) result: {met}")
+            
             details["available_criteria"] = [c for c in criteria if c]
             
         elif requirement == "has_previous_search":

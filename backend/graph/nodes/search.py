@@ -628,26 +628,31 @@ async def _llm_generate_companies(
     if location and location.lower() not in ["remote", "any", "anywhere"]:
         location_text = f" in {location}"
     
-    # Company type filtering
-    company_size_text = ""
-    if company_type:
-        if company_type.lower() in ["startup", "startups"]:
-            company_size_text = "\n6. ⚠️ CRITICAL: ONLY include STARTUPS and early-stage companies. DO NOT include any large corporations, public companies, or established companies like Adyen, Booking.com, TomTom, etc."
-        elif company_type.lower() in ["scaleup", "scaleups"]:
-            company_size_text = "\n6. IMPORTANT: ONLY include scale-up companies (fast-growing, beyond startup stage)"
-        elif company_type.lower() in ["enterprise", "large"]:
-            company_size_text = "\n6. IMPORTANT: ONLY include large enterprises and established corporations"
-    else:
-        company_size_text = "\n6. Mix of company sizes (startups, scale-ups, enterprises)"
-    
-    # Build primary constraint text based on company type
+    # Build primary constraint text - HANDLE ALL COMPANY TYPES ROBUSTLY
     primary_constraint = ""
-    if company_type and company_type.lower() in ["startup", "startups"]:
-        primary_constraint = f"\n\n🚨 CRITICAL CONSTRAINT: ONLY STARTUPS ALLOWED 🚨\nDO NOT include any large corporations, public companies, or established companies.\nONLY include early-stage startups and very small companies.\nADYEN, BOOKING.COM, TOMTOM, ELASTIC = FORBIDDEN (these are large companies)"
-    elif company_type and company_type.lower() in ["scaleup", "scaleups"]:
-        primary_constraint = f"\n\n🚨 CRITICAL CONSTRAINT: ONLY SCALEUPS ALLOWED 🚨\nDO NOT include large corporations or early startups.\nONLY include fast-growing companies in scaling phase."
-    elif company_type and company_type.lower() in ["enterprise", "large"]:
-        primary_constraint = f"\n\n🚨 CRITICAL CONSTRAINT: ONLY LARGE COMPANIES ALLOWED 🚨\nDO NOT include startups or small companies.\nONLY include established corporations and enterprises."
+    if company_type:
+        company_type_lower = company_type.lower()
+        
+        if "startup" in company_type_lower or "early" in company_type_lower:
+            primary_constraint = f"\n\n🚨 CONSTRAINT: ONLY STARTUPS/EARLY-STAGE COMPANIES 🚨\nInclude: Early-stage companies, startups, small innovative firms\nExclude: Large corporations, public companies, established enterprises"
+            
+        elif "scaleup" in company_type_lower or "scale-up" in company_type_lower:
+            primary_constraint = f"\n\n🚨 CONSTRAINT: ONLY SCALEUPS 🚨\nInclude: Fast-growing companies beyond startup stage but not yet enterprise\nExclude: Early startups and large established companies"
+            
+        elif "large" in company_type_lower or "enterprise" in company_type_lower or "corporation" in company_type_lower:
+            primary_constraint = f"\n\n🚨 CONSTRAINT: ONLY LARGE COMPANIES 🚨\nInclude: Established corporations, large enterprises, public companies\nExclude: Startups and small companies"
+            
+        elif "mid" in company_type_lower or "medium" in company_type_lower or "middle" in company_type_lower:
+            primary_constraint = f"\n\n🚨 CONSTRAINT: ONLY MID-SIZED COMPANIES 🚨\nInclude: Medium-sized companies, established firms that are not huge corporations\nExclude: Early startups and massive enterprises\nFocus on: Professional services, specialized firms, regional leaders"
+            
+        elif "small" in company_type_lower or "boutique" in company_type_lower:
+            primary_constraint = f"\n\n🚨 CONSTRAINT: ONLY SMALL COMPANIES 🚨\nInclude: Small established firms, boutique companies, specialized small businesses\nExclude: Large corporations and enterprises"
+            
+        else:
+            # FALLBACK: Handle any unknown company type gracefully
+            primary_constraint = f"\n\n📋 CONSTRAINT: FOCUS ON {company_type.upper()} COMPANIES\nPrioritize companies that match the '{company_type}' description\nUse best judgment to interpret the company type requirement"
+    else:
+        primary_constraint = "\n\n📋 Mix of company sizes welcome (startups to enterprises)"
 
     prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.{primary_constraint}
 

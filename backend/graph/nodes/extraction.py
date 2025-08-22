@@ -469,10 +469,23 @@ INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES AND REFINEMENTS):
 
 EXTRACT ALL IDENTIFIABLE FIELDS:
 • target_industry (AI, ML, fintech, biotech, technology, etc.)
-• location (cities, countries, regions)
-• target_company_type (startup, enterprise, scaleup, etc.)
+• location (cities, countries, regions)  
+• target_company_type (startup, enterprise, scaleup, mid-sized, large, etc.) - ONLY company SIZE
 • current_role, career_goal, years_experience
 • skills (as array), education, current_company
+
+CRITICAL: SEPARATE COMPANY SIZE FROM OTHER ATTRIBUTES
+• If user says "mid sized firms with global clients" → target_company_type: "mid-sized" (size only)
+• If user says "early stage startups in biotech" → target_company_type: "startup", target_industry: "biotech"  
+• Extract ONLY the size/stage for target_company_type, put other attributes in appropriate fields
+
+PROFESSION-TO-INDUSTRY INFERENCE (CRITICAL FOR SEARCH):
+When user mentions their profession and is looking for companies, ALWAYS infer target_industry:
+• "I am an architect" + search intent → current_role: "architect" AND target_industry: "Architecture"
+• "I'm a doctor" + search intent → current_role: "doctor" AND target_industry: "Healthcare"  
+• "I'm a lawyer" + search intent → current_role: "lawyer" AND target_industry: "Legal Services"
+• "I'm a teacher" + search intent → current_role: "teacher" AND target_industry: "Education"
+• "I'm an engineer" + search intent → current_role: "engineer" AND target_industry: "Engineering"
 
 Return ONLY valid JSON:
 {{
