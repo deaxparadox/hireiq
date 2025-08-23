@@ -36,7 +36,9 @@ class IndustrySchemaManager:
     def __init__(self, schema_path: str = "ontologies/industry_schema.json"):
         self.schema_path = Path(schema_path)
         self.schema = {}
+        self.comprehensive_taxonomy = {}
         self._load_schema()
+        self._load_comprehensive_taxonomy()
     
     def _load_schema(self):
         """Load schema from file"""
@@ -57,6 +59,21 @@ class IndustrySchemaManager:
         self._load_schema()
         return True
     
+    def _load_comprehensive_taxonomy(self):
+        """Load comprehensive industry taxonomy with fallback"""
+        try:
+            comprehensive_path = Path("ontologies/industry_taxonomy_comprehensive.json")
+            if comprehensive_path.exists():
+                with open(comprehensive_path, 'r', encoding='utf-8') as f:
+                    self.comprehensive_taxonomy = json.load(f)
+                logger.info(f"✅ Loaded comprehensive industry taxonomy: {len(self.comprehensive_taxonomy.get('industries', {}))} industries")
+            else:
+                logger.warning(f"⚠️ Comprehensive taxonomy not found: {comprehensive_path}")
+                self.comprehensive_taxonomy = {}
+        except Exception as e:
+            logger.error(f"❌ Failed to load comprehensive taxonomy: {e}")
+            self.comprehensive_taxonomy = {}
+    
     def _create_default_schema(self):
         """Create default schema"""
         return {
@@ -69,7 +86,7 @@ class IndustrySchemaManager:
         }
     
     def normalize(self, term: str) -> NormalizationResult:
-        """Normalize an industry term"""
+        """Normalize an industry term with comprehensive taxonomy and fallback"""
         if not term:
             return NormalizationResult(
                 normalized=term,
@@ -80,51 +97,295 @@ class IndustrySchemaManager:
         
         term_lower = term.lower().strip()
         
-        # Check for Music Technology specifically
+        try:
+            # LEVEL 1: Try comprehensive taxonomy first
+            result = self._normalize_comprehensive(term_lower, term)
+            if result.confidence >= 0.8:
+                return result
+            
+            # LEVEL 2: Try basic schema mappings
+            result = self._normalize_basic_schema(term_lower, term)
+            if result.confidence >= 0.7:
+                return result
+                
+            # LEVEL 3: Try hardcoded legacy mappings (backward compatibility)
+            result = self._normalize_legacy_hardcoded(term_lower, term)
+            if result.confidence >= 0.6:
+                return result
+            
+            # LEVEL 4: Final fallback
+            return self._normalize_fallback(term)
+            
+        except Exception as e:
+            logger.error(f"❌ Error during normalization of '{term}': {e}")
+            return self._normalize_fallback(term)
+    
+    def _normalize_comprehensive(self, term_lower: str, original_term: str) -> NormalizationResult:
+        """Normalize using comprehensive taxonomy"""
+        if not self.comprehensive_taxonomy:
+            return NormalizationResult(normalized="", original=original_term, confidence=0.0, method='comprehensive_unavailable')
+        
+        industries = self.comprehensive_taxonomy.get('industries', {})
+        
+        # Direct exact match
+        for industry_key, industry_data in industries.items():
+            canonical_name = industry_data.get('canonical_name', '')
+            if canonical_name.lower() == term_lower:
+                return NormalizationResult(
+                    normalized=canonical_name,
+                    original=original_term,
+                    confidence=0.95,
+                    method='comprehensive_exact',
+                    gics_code=industry_data.get('naics_codes', [None])[0],
+                    synonyms=industry_data.get('synonyms', [])
+                )
+        
+        # Synonym matching
+        for industry_key, industry_data in industries.items():
+            synonyms = industry_data.get('synonyms', [])
+            if any(syn.lower() == term_lower for syn in synonyms):
+                return NormalizationResult(
+                    normalized=industry_data.get('canonical_name', ''),
+                    original=original_term,
+                    confidence=0.90,
+                    method='comprehensive_synonym',
+                    gics_code=industry_data.get('naics_codes', [None])[0],
+                    synonyms=synonyms
+                )
+        
+        # Subcategory matching
+        for industry_key, industry_data in industries.items():
+            subcategories = industry_data.get('subcategories', {})
+            for subcat_key, subcat_data in subcategories.items():
+                subcat_name = subcat_data.get('canonical_name', '')
+                if subcat_name.lower() == term_lower:
+                    return NormalizationResult(
+                        normalized=subcat_name,
+                        original=original_term,
+                        confidence=0.92,
+                        method='comprehensive_subcategory',
+                        parent_category=industry_data.get('canonical_name', ''),
+                        gics_code=subcat_data.get('naics_codes', [None])[0],
+                        synonyms=subcat_data.get('synonyms', [])
+                    )
+                
+                # Check subcategory synonyms
+                subcat_synonyms = subcat_data.get('synonyms', [])
+                if any(syn.lower() == term_lower for syn in subcat_synonyms):
+                    return NormalizationResult(
+                        normalized=subcat_name,
+                        original=original_term,
+                        confidence=0.88,
+                        method='comprehensive_subcategory_synonym',
+                        parent_category=industry_data.get('canonical_name', ''),
+                        gics_code=subcat_data.get('naics_codes', [None])[0],
+                        synonyms=subcat_synonyms
+                    )
+        
+        # Keyword fuzzy matching
+        for industry_key, industry_data in industries.items():
+            subcategories = industry_data.get('subcategories', {})
+            for subcat_key, subcat_data in subcategories.items():
+                keywords = subcat_data.get('keywords', [])
+                if any(keyword.lower() in term_lower for keyword in keywords if len(keyword) > 2):
+                    return NormalizationResult(
+                        normalized=subcat_data.get('canonical_name', ''),
+                        original=original_term,
+                        confidence=0.75,
+                        method='comprehensive_keyword_match',
+                        parent_category=industry_data.get('canonical_name', ''),
+                        synonyms=subcat_data.get('synonyms', [])
+                    )
+        
+        return NormalizationResult(normalized="", original=original_term, confidence=0.0, method='comprehensive_no_match')
+    
+    def _normalize_basic_schema(self, term_lower: str, original_term: str) -> NormalizationResult:
+        """Normalize using basic schema (existing industry_schema.json)"""
+        industries = self.schema.get('industries', {})
+        
+        for industry_key, industry_data in industries.items():
+            canonical_name = industry_data.get('canonical_name', '')
+            if canonical_name.lower() == term_lower:
+                return NormalizationResult(
+                    normalized=canonical_name,
+                    original=original_term,
+                    confidence=0.85,
+                    method='basic_schema_exact'
+                )
+            
+            synonyms = industry_data.get('synonyms', [])
+            if any(syn.lower() == term_lower for syn in synonyms):
+                return NormalizationResult(
+                    normalized=canonical_name,
+                    original=original_term,
+                    confidence=0.80,
+                    method='basic_schema_synonym',
+                    synonyms=synonyms
+                )
+        
+        return NormalizationResult(normalized="", original=original_term, confidence=0.0, method='basic_schema_no_match')
+    
+    def _normalize_legacy_hardcoded(self, term_lower: str, original_term: str) -> NormalizationResult:
+        """Legacy hardcoded rules for backward compatibility"""
+        
+        # Check for Music Technology specifically (legacy support)
         if any(keyword in term_lower for keyword in ['music tech', 'music technology', 'audio']):
             return NormalizationResult(
                 normalized="Music Technology",
-                original=term,
+                original=original_term,
                 confidence=0.95,
-                method='exact',
+                method='legacy_music_tech',
                 gics_code="50201020"
             )
         
-        # Basic technology mapping
+        # Check for civil engineering + government (fix the tech bias issue)
+        if any(keyword in term_lower for keyword in ['civil engineering', 'civil', 'infrastructure']):
+            if any(keyword in term_lower for keyword in ['government', 'public', 'municipal', 'federal']):
+                return NormalizationResult(
+                    normalized="Government & Public Administration",
+                    original=original_term,
+                    confidence=0.90,
+                    method='legacy_civil_gov',
+                    parent_category="Construction & Infrastructure"
+                )
+            else:
+                return NormalizationResult(
+                    normalized="Construction & Infrastructure",
+                    original=original_term,
+                    confidence=0.85,
+                    method='legacy_civil_engineering'
+                )
+        
+        # Basic technology mapping (last resort)
         if any(keyword in term_lower for keyword in ['tech', 'technology', 'software']):
             return NormalizationResult(
-                normalized="Technology", 
-                original=term,
-                confidence=0.8,
-                method='fuzzy'
+                normalized="Technology & Software", 
+                original=original_term,
+                confidence=0.70,
+                method='legacy_tech_fallback'
             )
         
-        # Return as-is with lower confidence
+        return NormalizationResult(normalized="", original=original_term, confidence=0.0, method='legacy_no_match')
+    
+    def _normalize_fallback(self, original_term: str) -> NormalizationResult:
+        """Final fallback - return as-is with low confidence"""
         return NormalizationResult(
-            normalized=term.title(),
-            original=term,
-            confidence=0.6,
-            method='fallback'
+            normalized=original_term.title(),
+            original=original_term,
+            confidence=0.5,
+            method='final_fallback'
         )
     
     def get_gics_code(self, canonical_name: str) -> Optional[str]:
-        """Get GICS code for canonical industry name"""
-        if canonical_name == "Music Technology":
-            return "50201020"
-        return None
+        """Get GICS code for canonical industry name with comprehensive taxonomy support"""
+        try:
+            # Try comprehensive taxonomy first
+            if self.comprehensive_taxonomy:
+                industries = self.comprehensive_taxonomy.get('industries', {})
+                for industry_data in industries.values():
+                    if industry_data.get('canonical_name', '') == canonical_name:
+                        naics_codes = industry_data.get('naics_codes', [])
+                        return naics_codes[0] if naics_codes else None
+                    
+                    # Check subcategories
+                    subcategories = industry_data.get('subcategories', {})
+                    for subcat_data in subcategories.values():
+                        if subcat_data.get('canonical_name', '') == canonical_name:
+                            naics_codes = subcat_data.get('naics_codes', [])
+                            return naics_codes[0] if naics_codes else None
+            
+            # Fallback to legacy mapping
+            if canonical_name == "Music Technology":
+                return "50201020"
+            return None
+            
+        except Exception as e:
+            logger.error(f"❌ Error getting GICS code for '{canonical_name}': {e}")
+            return None
     
     def get_all_industries(self) -> list:
-        """Get all canonical industry names"""
-        industries = []
-        for industry_data in self.schema.get('industries', {}).values():
-            if 'canonical_name' in industry_data:
-                industries.append(industry_data['canonical_name'])
-        return sorted(industries)
+        """Get all canonical industry names from comprehensive taxonomy and basic schema"""
+        industries = set()
+        
+        try:
+            # From comprehensive taxonomy
+            if self.comprehensive_taxonomy:
+                comp_industries = self.comprehensive_taxonomy.get('industries', {})
+                for industry_data in comp_industries.values():
+                    if 'canonical_name' in industry_data:
+                        industries.add(industry_data['canonical_name'])
+                    
+                    # Add subcategories
+                    subcategories = industry_data.get('subcategories', {})
+                    for subcat_data in subcategories.values():
+                        if 'canonical_name' in subcat_data:
+                            industries.add(subcat_data['canonical_name'])
+            
+            # From basic schema (fallback)
+            for industry_data in self.schema.get('industries', {}).values():
+                if 'canonical_name' in industry_data:
+                    industries.add(industry_data['canonical_name'])
+            
+            return sorted(list(industries))
+            
+        except Exception as e:
+            logger.error(f"❌ Error getting all industries: {e}")
+            return ["Technology", "Government & Public Administration", "Construction & Infrastructure"]  # Basic fallback
     
     def get_related_industries(self, industry_name: str, limit: int = 5) -> list:
-        """Get related industries"""
-        # Simple implementation - return empty for now
-        return []
+        """Get related industries using comprehensive taxonomy"""
+        try:
+            related = []
+            
+            if not self.comprehensive_taxonomy:
+                return []
+            
+            industries = self.comprehensive_taxonomy.get('industries', {})
+            
+            # Find the industry and get related ones from same sector
+            target_industry = None
+            target_parent = None
+            
+            for industry_key, industry_data in industries.items():
+                if industry_data.get('canonical_name', '') == industry_name:
+                    target_industry = industry_key
+                    break
+                    
+                # Check subcategories
+                subcategories = industry_data.get('subcategories', {})
+                for subcat_key, subcat_data in subcategories.items():
+                    if subcat_data.get('canonical_name', '') == industry_name:
+                        target_parent = industry_key
+                        break
+            
+            # Get related industries from same parent category
+            if target_industry:
+                # Get other industries in same category
+                industry_data = industries.get(target_industry, {})
+                subcategories = industry_data.get('subcategories', {})
+                for subcat_data in subcategories.values():
+                    subcat_name = subcat_data.get('canonical_name', '')
+                    if subcat_name != industry_name and subcat_name:
+                        related.append(subcat_name)
+                        if len(related) >= limit:
+                            break
+                            
+            elif target_parent:
+                # Get other subcategories from same parent
+                parent_data = industries.get(target_parent, {})
+                subcategories = parent_data.get('subcategories', {})
+                for subcat_data in subcategories.values():
+                    subcat_name = subcat_data.get('canonical_name', '')
+                    if subcat_name != industry_name and subcat_name:
+                        related.append(subcat_name)
+                        if len(related) >= limit:
+                            break
+            
+            return related[:limit]
+            
+        except Exception as e:
+            logger.error(f"❌ Error getting related industries for '{industry_name}': {e}")
+            return []
 
     def get_analytics_summary(self) -> Dict[str, Any]:
         """Get analytics summary for monitoring"""

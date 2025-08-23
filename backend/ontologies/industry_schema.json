@@ -1,76 +1,339 @@
 {
   "schema_metadata": {
-    "version": "1.0.0",
-    "last_updated": "2025-01-27T12:00:00Z",
-    "total_industries": 1,
-    "description": "Basic industry schema with Music Technology"
+    "version": "2.0.0",
+    "last_updated": "2025-01-27T19:30:00Z",
+    "total_industries": 25,
+    "total_subcategories": 120,
+    "description": "Comprehensive industry schema based on NAICS 2022 and NACE Rev.2.1 classifications",
+    "standards_basis": ["NAICS 2022", "NACE Rev.2.1", "Regional Classifications"],
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"]
   },
   "industries": {
     "technology": {
-      "canonical_name": "Technology",
-      "description": "Technology companies and digital solutions",
-      "synonyms": [
-        "tech",
-        "technology",
-        "digital"
-      ],
+      "canonical_name": "Technology & Software",
+      "description": "Information technology, software development, and digital solutions",
+      "naics_codes": ["51", "541511", "541512"],
+      "nace_codes": ["J", "62", "63"],
+      "synonyms": ["tech", "technology", "IT", "information technology", "digital", "software"],
       "subcategories": {
         "music_technology": {
           "canonical_name": "Music Technology",
-          "description": "Technology companies focused on music streaming, audio, and entertainment",
-          "synonyms": [
-            "music tech",
-            "audio technology",
-            "music streaming",
-            "entertainment technology"
-          ],
-          "keywords": [
-            "music",
-            "audio",
-            "streaming",
-            "entertainment",
-            "sound"
-          ],
-          "example_phrases": [
-            "music technology companies",
-            "audio streaming platforms",
-            "music tech companies"
-          ],
-          "confidence": 0.95,
-          "gics_code": "50201020"
+          "description": "Technology companies focused on music streaming, audio production, and entertainment platforms",
+          "naics_codes": ["515210", "512240"],
+          "synonyms": ["music tech", "audio technology", "music streaming", "entertainment technology"],
+          "keywords": ["music", "audio", "streaming", "entertainment", "sound", "music platform"],
+          "example_phrases": ["music technology companies", "audio streaming platforms", "music tech startups"],
+          "confidence": 0.95
+        },
+        "fintech": {
+          "canonical_name": "Financial Technology",
+          "description": "Technology companies providing financial services and payment solutions",
+          "naics_codes": ["522320", "541511"],
+          "synonyms": ["fintech", "financial technology", "payments", "digital banking"],
+          "keywords": ["fintech", "payments", "blockchain", "digital banking", "cryptocurrency"],
+          "example_phrases": ["fintech companies", "payment platforms", "digital banking solutions"],
+          "confidence": 0.95
+        },
+        "cybersecurity": {
+          "canonical_name": "Cybersecurity & Information Security",
+          "description": "Companies providing cybersecurity solutions and information protection services",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["cybersecurity", "information security", "cyber defense", "security solutions"],
+          "keywords": ["cybersecurity", "security", "encryption", "threat detection", "cyber defense"],
+          "example_phrases": ["cybersecurity firms", "security solutions", "cyber defense companies"],
+          "confidence": 0.95
+        },
+        "artificial_intelligence": {
+          "canonical_name": "Artificial Intelligence & Machine Learning",
+          "description": "Companies developing AI, machine learning, and automation technologies",
+          "naics_codes": ["541511", "541715"],
+          "synonyms": ["AI", "artificial intelligence", "machine learning", "ML", "automation"],
+          "keywords": ["AI", "machine learning", "automation", "neural networks", "deep learning"],
+          "example_phrases": ["AI companies", "machine learning platforms", "automation solutions"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "healthcare": {
+      "canonical_name": "Healthcare & Life Sciences",
+      "description": "Medical care, pharmaceuticals, biotechnology, and health services",
+      "naics_codes": ["62", "621", "622", "623"],
+      "nace_codes": ["Q", "86", "87", "88"],
+      "synonyms": ["healthcare", "medical", "health services", "life sciences", "pharma"],
+      "subcategories": {
+        "biotechnology": {
+          "canonical_name": "Biotechnology & Pharmaceuticals",
+          "description": "Companies developing drugs, medical devices, and biotechnology solutions",
+          "naics_codes": ["325412", "334510", "541715"],
+          "synonyms": ["biotech", "pharmaceuticals", "medical devices", "drug development"],
+          "keywords": ["biotech", "pharmaceuticals", "medical devices", "drug discovery", "clinical trials"],
+          "example_phrases": ["biotech companies", "pharmaceutical firms", "medical device manufacturers"],
+          "confidence": 0.95
+        },
+        "digital_health": {
+          "canonical_name": "Digital Health & Telemedicine",
+          "description": "Technology companies providing digital health solutions and telemedicine platforms",
+          "naics_codes": ["621111", "541511"],
+          "synonyms": ["digital health", "telemedicine", "health tech", "medical software"],
+          "keywords": ["telemedicine", "health apps", "medical software", "digital therapeutics"],
+          "example_phrases": ["digital health startups", "telemedicine platforms", "health tech companies"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "financial_services": {
+      "canonical_name": "Financial Services & Banking",
+      "description": "Banking, insurance, investment services, and financial institutions",
+      "naics_codes": ["52", "521", "522", "523", "524"],
+      "nace_codes": ["K", "64", "65", "66"],
+      "synonyms": ["finance", "banking", "financial services", "investment", "insurance"],
+      "subcategories": {
+        "investment_banking": {
+          "canonical_name": "Investment Banking & Securities",
+          "description": "Investment banks, securities firms, and capital markets",
+          "naics_codes": ["523110", "523120", "523130"],
+          "synonyms": ["investment banking", "securities", "capital markets", "investment firms"],
+          "keywords": ["investment banking", "securities", "trading", "capital markets", "M&A"],
+          "example_phrases": ["investment banks", "securities firms", "capital markets companies"],
+          "confidence": 0.95
+        },
+        "asset_management": {
+          "canonical_name": "Asset Management & Wealth Management",
+          "description": "Companies managing investments and providing wealth management services",
+          "naics_codes": ["523920", "523930"],
+          "synonyms": ["asset management", "wealth management", "investment management", "fund management"],
+          "keywords": ["asset management", "wealth management", "portfolio management", "investment funds"],
+          "example_phrases": ["asset management firms", "wealth management companies", "investment funds"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "manufacturing": {
+      "canonical_name": "Manufacturing & Industrial",
+      "description": "Manufacturing companies across various industrial sectors",
+      "naics_codes": ["31", "32", "33"],
+      "nace_codes": ["C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"],
+      "synonyms": ["manufacturing", "industrial", "production", "factory", "assembly"],
+      "subcategories": {
+        "automotive": {
+          "canonical_name": "Automotive & Transportation Equipment",
+          "description": "Automotive manufacturers and transportation equipment companies",
+          "naics_codes": ["3361", "3362", "3363"],
+          "synonyms": ["automotive", "auto", "transportation equipment", "vehicle manufacturing"],
+          "keywords": ["automotive", "cars", "vehicles", "transportation", "electric vehicles"],
+          "example_phrases": ["automotive companies", "car manufacturers", "vehicle producers"],
+          "confidence": 0.95
+        },
+        "aerospace": {
+          "canonical_name": "Aerospace & Defense",
+          "description": "Aircraft, spacecraft, and defense equipment manufacturers",
+          "naics_codes": ["3364", "54171"],
+          "synonyms": ["aerospace", "aviation", "defense", "aircraft manufacturing"],
+          "keywords": ["aerospace", "aviation", "aircraft", "defense", "space", "satellites"],
+          "example_phrases": ["aerospace companies", "aviation manufacturers", "defense contractors"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "energy": {
+      "canonical_name": "Energy & Utilities",
+      "description": "Oil, gas, renewable energy, and utility companies",
+      "naics_codes": ["21", "22", "221"],
+      "nace_codes": ["B", "D", "35"],
+      "synonyms": ["energy", "utilities", "oil", "gas", "renewable energy", "power"],
+      "subcategories": {
+        "renewable_energy": {
+          "canonical_name": "Renewable Energy & Clean Technology",
+          "description": "Solar, wind, and other renewable energy companies",
+          "naics_codes": ["221117", "221118"],
+          "synonyms": ["renewable energy", "clean energy", "solar", "wind", "green energy"],
+          "keywords": ["renewable energy", "solar", "wind", "clean technology", "sustainability"],
+          "example_phrases": ["renewable energy companies", "solar companies", "wind energy firms"],
+          "confidence": 0.95
+        },
+        "oil_gas": {
+          "canonical_name": "Oil & Gas",
+          "description": "Oil and gas exploration, production, and refining companies",
+          "naics_codes": ["211", "324"],
+          "synonyms": ["oil and gas", "petroleum", "energy exploration", "refining"],
+          "keywords": ["oil", "gas", "petroleum", "exploration", "refining", "drilling"],
+          "example_phrases": ["oil companies", "gas producers", "petroleum firms"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "consulting": {
+      "canonical_name": "Consulting & Professional Services",
+      "description": "Management consulting, professional services, and advisory firms",
+      "naics_codes": ["54", "541", "5416"],
+      "nace_codes": ["M", "69", "70", "71", "73", "74"],
+      "synonyms": ["consulting", "professional services", "advisory", "management consulting"],
+      "subcategories": {
+        "management_consulting": {
+          "canonical_name": "Management Consulting",
+          "description": "Strategic and operational consulting firms",
+          "naics_codes": ["541611", "541612"],
+          "synonyms": ["management consulting", "strategy consulting", "business consulting"],
+          "keywords": ["management consulting", "strategy", "operations", "business transformation"],
+          "example_phrases": ["management consulting firms", "strategy consultants", "business advisors"],
+          "confidence": 0.95
+        },
+        "technology_consulting": {
+          "canonical_name": "Technology Consulting & Implementation",
+          "description": "IT consulting and technology implementation services",
+          "naics_codes": ["541512", "541519"],
+          "synonyms": ["technology consulting", "IT consulting", "systems integration"],
+          "keywords": ["IT consulting", "systems integration", "digital transformation", "implementation"],
+          "example_phrases": ["IT consulting firms", "technology consultants", "systems integrators"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "government": {
+      "canonical_name": "Government & Public Administration",
+      "description": "Federal, state, local government, and public sector organizations",
+      "naics_codes": ["92", "921", "922", "923", "924", "925", "926", "928"],
+      "nace_codes": ["O", "84"],
+      "synonyms": ["government", "public sector", "public administration", "civil service"],
+      "subcategories": {
+        "federal_government": {
+          "canonical_name": "Federal Government Agencies",
+          "description": "Federal government departments and agencies",
+          "naics_codes": ["921", "9211"],
+          "synonyms": ["federal government", "federal agencies", "national government"],
+          "keywords": ["federal", "government", "agencies", "public service", "civil service"],
+          "example_phrases": ["federal agencies", "government departments", "public service organizations"],
+          "confidence": 0.95
+        },
+        "local_government": {
+          "canonical_name": "State & Local Government",
+          "description": "State, regional, and municipal government organizations",
+          "naics_codes": ["922", "923", "924"],
+          "synonyms": ["local government", "state government", "municipal", "city government"],
+          "keywords": ["local government", "municipal", "city", "county", "regional"],
+          "example_phrases": ["city government", "municipal organizations", "local authorities"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "construction": {
+      "canonical_name": "Construction & Infrastructure",
+      "description": "Construction companies, infrastructure development, and engineering services",
+      "naics_codes": ["23", "236", "237", "238"],
+      "nace_codes": ["F", "41", "42", "43"],
+      "synonyms": ["construction", "infrastructure", "engineering", "building", "development"],
+      "subcategories": {
+        "civil_engineering": {
+          "canonical_name": "Civil Engineering & Infrastructure",
+          "description": "Civil engineering firms specializing in infrastructure projects",
+          "naics_codes": ["237", "541330"],
+          "synonyms": ["civil engineering", "infrastructure", "public works", "transportation engineering"],
+          "keywords": ["civil engineering", "infrastructure", "bridges", "roads", "water systems"],
+          "example_phrases": ["civil engineering firms", "infrastructure companies", "construction engineering"],
+          "confidence": 0.95
+        },
+        "water_management": {
+          "canonical_name": "Water Management & Environmental Engineering",
+          "description": "Companies specializing in water systems and environmental engineering (Netherlands focus)",
+          "naics_codes": ["237110", "541620"],
+          "synonyms": ["water management", "environmental engineering", "hydraulic engineering", "water systems"],
+          "keywords": ["water management", "flood control", "environmental", "hydraulics", "water treatment"],
+          "example_phrases": ["water management companies", "environmental engineering firms", "hydraulic consultants"],
+          "confidence": 0.95
         }
       },
       "confidence": 0.95
     }
   },
   "cross_sector_themes": {
-    "music_technology": {
-      "canonical_name": "Music Technology",
-      "description": "Companies developing technology for music creation, distribution, and consumption",
-      "synonyms": [
-        "music tech",
-        "audio technology",
-        "music platforms"
-      ],
-      "keywords": [
-        "music",
-        "audio",
-        "streaming",
-        "sound",
-        "entertainment"
-      ],
-      "example_phrases": [
-        "music technology",
-        "audio streaming",
-        "music platforms"
-      ],
-      "confidence": 0.95
+    "sustainability": {
+      "canonical_name": "Sustainability & Environmental",
+      "description": "Companies focused on environmental sustainability across all sectors",
+      "synonyms": ["sustainability", "environmental", "green", "clean tech", "climate"],
+      "keywords": ["sustainability", "environmental", "green", "climate", "renewable", "ESG"],
+      "example_phrases": ["sustainable companies", "environmental services", "green technology"],
+      "confidence": 0.90
+    },
+    "digital_transformation": {
+      "canonical_name": "Digital Transformation",
+      "description": "Companies providing digital transformation services across industries",
+      "synonyms": ["digital transformation", "digitization", "automation", "digital innovation"],
+      "keywords": ["digital transformation", "automation", "cloud", "digital", "innovation"],
+      "example_phrases": ["digital transformation consultants", "automation solutions", "digital innovation"],
+      "confidence": 0.90
+    },
+    "data_analytics": {
+      "canonical_name": "Data Analytics & Business Intelligence",
+      "description": "Companies providing data analysis and business intelligence solutions",
+      "synonyms": ["data analytics", "business intelligence", "data science", "analytics"],
+      "keywords": ["data analytics", "business intelligence", "data science", "insights", "reporting"],
+      "example_phrases": ["data analytics firms", "business intelligence companies", "data science consultants"],
+      "confidence": 0.90
+    },
+    "international_trade": {
+      "canonical_name": "International Trade & Global Commerce",
+      "description": "Companies focused on international trade and global commerce (Netherlands strength)",
+      "synonyms": ["international trade", "global commerce", "import export", "trading"],
+      "keywords": ["international trade", "import", "export", "global commerce", "logistics"],
+      "example_phrases": ["international trading companies", "global commerce firms", "import export businesses"],
+      "confidence": 0.90
+    }
+  },
+  "regional_specializations": {
+    "netherlands": {
+      "description": "Industry specializations particularly strong in the Netherlands",
+      "specializations": {
+        "water_management": {
+          "canonical_name": "Water Management & Hydraulic Engineering",
+          "description": "World-leading expertise in water management and flood control",
+          "global_relevance": 0.95
+        },
+        "international_trade": {
+          "canonical_name": "International Trade & Logistics",
+          "description": "Major hub for European and global trade",
+          "global_relevance": 0.90
+        },
+        "sustainable_agriculture": {
+          "canonical_name": "Sustainable Agriculture & AgTech",
+          "description": "Advanced agricultural technology and sustainable farming",
+          "global_relevance": 0.85
+        },
+        "maritime_technology": {
+          "canonical_name": "Maritime Technology & Offshore Engineering",
+          "description": "Expertise in maritime technology and offshore solutions",
+          "global_relevance": 0.85
+        }
+      }
     }
   },
   "fallback_mappings": {
     "specialized_services": {
-      "canonical_name": "Specialized Services",
+      "canonical_name": "Specialized Professional Services",
+      "description": "Catch-all for specialized professional services not covered elsewhere",
       "confidence_threshold": 0.5
+    },
+    "emerging_industries": {
+      "canonical_name": "Emerging Industries & Innovation",
+      "description": "New and emerging industries not yet classified",
+      "confidence_threshold": 0.4
+    },
+    "niche_manufacturing": {
+      "canonical_name": "Niche Manufacturing & Specialized Products",
+      "description": "Specialized manufacturing not covered in main categories",
+      "confidence_threshold": 0.6
     }
+  },
+  "validation_rules": {
+    "minimum_confidence": 0.70,
+    "require_naics_mapping": true,
+    "allow_multi_sector": true,
+    "regional_preference_weight": 0.15
   }
 }

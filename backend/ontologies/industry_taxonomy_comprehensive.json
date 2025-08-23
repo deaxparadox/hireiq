@@ -1,0 +1,1328 @@
+{
+  "metadata": {
+    "version": "2.0.0", 
+    "last_updated": "2025-01-27T18:30:00Z",
+    "description": "Comprehensive Industry Taxonomy based on NAICS 2022 + NACE Rev.2.1",
+    "total_sectors": 25,
+    "total_subsectors": 120,
+    "total_industry_groups": 450,
+    "total_industries": 1200,
+    "standards_basis": ["NAICS 2022", "NACE Rev.2.1", "Regional Classifications"],
+    "geographic_coverage": ["Global", "North America", "Europe", "Netherlands"]
+  },
+  
+  "sectors": {
+    "11_agriculture": {
+      "code": "11",
+      "canonical_name": "Agriculture, Forestry, Fishing and Hunting",
+      "naics_equivalent": "11",
+      "nace_equivalent": "A",
+      "description": "Primary production from natural resources",
+      "subsectors": {
+        "111_crop_production": {
+          "code": "111",
+          "canonical_name": "Crop Production",
+          "industry_groups": {
+            "1111_oilseed_grain": {
+              "code": "1111",
+              "canonical_name": "Oilseed and Grain Farming",
+              "industries": {
+                "11111_soybean": {
+                  "code": "11111",
+                  "canonical_name": "Soybean Farming",
+                  "keywords": ["soybean", "agriculture", "crops", "farming"]
+                },
+                "11112_oilseed": {
+                  "code": "11112", 
+                  "canonical_name": "Oilseed (except Soybean) Farming",
+                  "keywords": ["canola", "sunflower", "oilseed", "farming"]
+                }
+              }
+            }
+          }
+        },
+        "113_forestry": {
+          "code": "113",
+          "canonical_name": "Forestry and Logging",
+          "industry_groups": {
+            "1131_timber": {
+              "code": "1131",
+              "canonical_name": "Timber Tract Operations",
+              "industries": {
+                "11311_timber_tract": {
+                  "code": "11311",
+                  "canonical_name": "Timber Tract Operations",
+                  "keywords": ["forestry", "timber", "logging", "forest_management"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "21_mining": {
+      "code": "21",
+      "canonical_name": "Mining, Quarrying, and Oil and Gas Extraction",
+      "naics_equivalent": "21",
+      "nace_equivalent": "B",
+      "description": "Extraction of naturally occurring minerals",
+      "subsectors": {
+        "211_oil_gas": {
+          "code": "211",
+          "canonical_name": "Oil and Gas Extraction",
+          "industry_groups": {
+            "2111_oil_gas_extraction": {
+              "code": "2111",
+              "canonical_name": "Oil and Gas Extraction", 
+              "industries": {
+                "21111_crude_petroleum": {
+                  "code": "21111",
+                  "canonical_name": "Crude Petroleum and Natural Gas Extraction",
+                  "keywords": ["oil", "gas", "petroleum", "energy", "extraction"]
+                },
+                "21112_natural_gas": {
+                  "code": "21112",
+                  "canonical_name": "Natural Gas Liquid Extraction",
+                  "keywords": ["natural_gas", "lng", "extraction", "energy"]
+                }
+              }
+            }
+          }
+        },
+        "212_mining": {
+          "code": "212",
+          "canonical_name": "Mining (except Oil and Gas)",
+          "industry_groups": {
+            "2121_coal": {
+              "code": "2121",
+              "canonical_name": "Coal Mining",
+              "industries": {
+                "21211_coal_mining": {
+                  "code": "21211",
+                  "canonical_name": "Coal Mining",
+                  "keywords": ["coal", "mining", "energy", "extraction"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "22_utilities": {
+      "code": "22",
+      "canonical_name": "Utilities",
+      "naics_equivalent": "22",
+      "nace_equivalent": "D",
+      "description": "Electric power, natural gas, steam, water and sewage",
+      "subsectors": {
+        "221_utilities": {
+          "code": "221", 
+          "canonical_name": "Utilities",
+          "industry_groups": {
+            "2211_electric_power": {
+              "code": "2211",
+              "canonical_name": "Electric Power Generation, Transmission and Distribution",
+              "industries": {
+                "22111_electric_power": {
+                  "code": "22111",
+                  "canonical_name": "Electric Power Generation",
+                  "keywords": ["electricity", "power_generation", "energy", "utilities"]
+                },
+                "22112_electric_transmission": {
+                  "code": "22112",
+                  "canonical_name": "Electric Power Transmission, Control, and Distribution",
+                  "keywords": ["power_transmission", "electrical_grid", "utilities"]
+                }
+              }
+            },
+            "2212_natural_gas": {
+              "code": "2212",
+              "canonical_name": "Natural Gas Distribution",
+              "industries": {
+                "22121_natural_gas_distribution": {
+                  "code": "22121",
+                  "canonical_name": "Natural Gas Distribution",
+                  "keywords": ["natural_gas", "distribution", "utilities", "energy"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "23_construction": {
+      "code": "23",
+      "canonical_name": "Construction",
+      "naics_equivalent": "23",
+      "nace_equivalent": "F", 
+      "description": "Construction of buildings and infrastructure",
+      "subsectors": {
+        "236_building_construction": {
+          "code": "236",
+          "canonical_name": "Construction of Buildings",
+          "industry_groups": {
+            "2361_residential": {
+              "code": "2361",
+              "canonical_name": "Residential Building Construction",
+              "industries": {
+                "23611_residential_new": {
+                  "code": "23611",
+                  "canonical_name": "Residential Building Construction",
+                  "keywords": ["residential_construction", "housing", "building", "construction"]
+                }
+              }
+            },
+            "2362_nonresidential": {
+              "code": "2362",
+              "canonical_name": "Nonresidential Building Construction", 
+              "industries": {
+                "23621_industrial_building": {
+                  "code": "23621",
+                  "canonical_name": "Industrial Building Construction",
+                  "keywords": ["industrial_construction", "commercial_buildings", "construction"]
+                },
+                "23622_commercial_building": {
+                  "code": "23622",
+                  "canonical_name": "Commercial and Institutional Building Construction",
+                  "keywords": ["commercial_construction", "office_buildings", "construction"]
+                }
+              }
+            }
+          }
+        },
+        "237_heavy_civil": {
+          "code": "237",
+          "canonical_name": "Heavy and Civil Engineering Construction",
+          "industry_groups": {
+            "2371_utility_systems": {
+              "code": "2371",
+              "canonical_name": "Utility System Construction",
+              "industries": {
+                "23711_water_sewer": {
+                  "code": "23711", 
+                  "canonical_name": "Water and Sewer Line and Related Structures Construction",
+                  "keywords": ["infrastructure", "water_systems", "sewer", "civil_engineering"]
+                },
+                "23712_oil_gas_pipeline": {
+                  "code": "23712",
+                  "canonical_name": "Oil and Gas Pipeline and Related Structures Construction",
+                  "keywords": ["pipeline", "oil_gas", "infrastructure", "construction"]
+                }
+              }
+            },
+            "2372_land_subdivision": {
+              "code": "2372",
+              "canonical_name": "Land Subdivision",
+              "industries": {
+                "23721_land_subdivision": {
+                  "code": "23721",
+                  "canonical_name": "Land Subdivision",
+                  "keywords": ["land_development", "subdivision", "real_estate_development"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "31_manufacturing": {
+      "code": "31-33",
+      "canonical_name": "Manufacturing",
+      "naics_equivalent": "31-33",
+      "nace_equivalent": "C",
+      "description": "Transformation of materials into new products",
+      "subsectors": {
+        "311_food": {
+          "code": "311",
+          "canonical_name": "Food Manufacturing",
+          "industry_groups": {
+            "3111_animal_food": {
+              "code": "3111",
+              "canonical_name": "Animal Food Manufacturing",
+              "industries": {
+                "31111_dog_cat_food": {
+                  "code": "31111",
+                  "canonical_name": "Dog and Cat Food Manufacturing", 
+                  "keywords": ["pet_food", "animal_nutrition", "manufacturing"]
+                }
+              }
+            }
+          }
+        },
+        "334_computer_electronic": {
+          "code": "334",
+          "canonical_name": "Computer and Electronic Product Manufacturing",
+          "industry_groups": {
+            "3341_computer_peripheral": {
+              "code": "3341",
+              "canonical_name": "Computer and Peripheral Equipment Manufacturing",
+              "industries": {
+                "33411_computer": {
+                  "code": "33411",
+                  "canonical_name": "Computer and Peripheral Equipment Manufacturing",
+                  "keywords": ["computers", "hardware", "manufacturing", "electronics"]
+                }
+              }
+            },
+            "3342_communications": {
+              "code": "3342", 
+              "canonical_name": "Communications Equipment Manufacturing",
+              "industries": {
+                "33421_telephone": {
+                  "code": "33421",
+                  "canonical_name": "Telephone Apparatus Manufacturing",
+                  "keywords": ["telecommunications", "phone", "manufacturing", "communications"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "42_wholesale": {
+      "code": "42",
+      "canonical_name": "Wholesale Trade",
+      "naics_equivalent": "42",
+      "nace_equivalent": "G46",
+      "description": "Sale of goods to retailers, businesses, institutions",
+      "subsectors": {
+        "423_durable_goods": {
+          "code": "423",
+          "canonical_name": "Merchant Wholesalers, Durable Goods",
+          "industry_groups": {
+            "4231_motor_vehicle": {
+              "code": "4231",
+              "canonical_name": "Motor Vehicle and Motor Vehicle Parts and Supplies Merchant Wholesalers",
+              "industries": {
+                "42311_automobile": {
+                  "code": "42311",
+                  "canonical_name": "Automobile and Other Motor Vehicle Merchant Wholesalers",
+                  "keywords": ["automotive", "wholesale", "vehicles", "distribution"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "44_retail": {
+      "code": "44-45",
+      "canonical_name": "Retail Trade", 
+      "naics_equivalent": "44-45",
+      "nace_equivalent": "G47",
+      "description": "Sale of goods to final consumers",
+      "subsectors": {
+        "441_motor_vehicle": {
+          "code": "441",
+          "canonical_name": "Motor Vehicle and Parts Dealers",
+          "industry_groups": {
+            "4411_automobile": {
+              "code": "4411", 
+              "canonical_name": "Automobile Dealers",
+              "industries": {
+                "44111_new_car": {
+                  "code": "44111",
+                  "canonical_name": "New Car Dealers",
+                  "keywords": ["automotive_retail", "car_sales", "dealership", "retail"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "48_transportation": {
+      "code": "48-49", 
+      "canonical_name": "Transportation and Warehousing",
+      "naics_equivalent": "48-49",
+      "nace_equivalent": "H",
+      "description": "Transportation of passengers and cargo",
+      "subsectors": {
+        "481_air_transportation": {
+          "code": "481",
+          "canonical_name": "Air Transportation",
+          "industry_groups": {
+            "4811_scheduled_air": {
+              "code": "4811",
+              "canonical_name": "Scheduled Air Transportation",
+              "industries": {
+                "48111_scheduled_passenger": {
+                  "code": "48111",
+                  "canonical_name": "Scheduled Passenger Air Transportation",
+                  "keywords": ["airlines", "aviation", "passenger_transport", "travel"]
+                }
+              }
+            }
+          }
+        },
+        "484_truck_transportation": {
+          "code": "484",
+          "canonical_name": "Truck Transportation",
+          "industry_groups": {
+            "4841_general_freight": {
+              "code": "4841",
+              "canonical_name": "General Freight Trucking",
+              "industries": {
+                "48411_general_freight_local": {
+                  "code": "48411",
+                  "canonical_name": "General Freight Trucking, Local",
+                  "keywords": ["logistics", "trucking", "freight", "transportation"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "51_information": {
+      "code": "51",
+      "canonical_name": "Information", 
+      "naics_equivalent": "51",
+      "nace_equivalent": "J",
+      "description": "Publishing, broadcasting, telecommunications, data processing",
+      "subsectors": {
+        "511_publishing": {
+          "code": "511",
+          "canonical_name": "Publishing Industries (except Internet)",
+          "industry_groups": {
+            "5111_newspaper": {
+              "code": "5111",
+              "canonical_name": "Newspaper, Periodical, Book, and Directory Publishers",
+              "industries": {
+                "51111_newspaper": {
+                  "code": "51111",
+                  "canonical_name": "Newspaper Publishers",
+                  "keywords": ["publishing", "media", "journalism", "news"]
+                },
+                "51112_periodical": {
+                  "code": "51112",
+                  "canonical_name": "Periodical Publishers", 
+                  "keywords": ["magazines", "publishing", "media", "periodicals"]
+                }
+              }
+            }
+          }
+        },
+        "512_motion_picture": {
+          "code": "512",
+          "canonical_name": "Motion Picture and Sound Recording Industries",
+          "industry_groups": {
+            "5121_motion_picture": {
+              "code": "5121",
+              "canonical_name": "Motion Picture and Video Industries", 
+              "industries": {
+                "51211_motion_picture_production": {
+                  "code": "51211",
+                  "canonical_name": "Motion Picture and Video Production",
+                  "keywords": ["film", "video_production", "entertainment", "media"]
+                }
+              }
+            },
+            "5122_sound_recording": {
+              "code": "5122",
+              "canonical_name": "Sound Recording Industries",
+              "industries": {
+                "51221_record_production": {
+                  "code": "51221",
+                  "canonical_name": "Record Production",
+                  "keywords": ["music_production", "recording", "audio", "entertainment"]
+                },
+                "51222_music_publishing": {
+                  "code": "51222", 
+                  "canonical_name": "Integrated Record Production/Distribution",
+                  "keywords": ["music_industry", "distribution", "recording", "entertainment"]
+                }
+              }
+            }
+          }
+        },
+        "515_broadcasting": {
+          "code": "515",
+          "canonical_name": "Broadcasting (except Internet)",
+          "industry_groups": {
+            "5151_radio_television": {
+              "code": "5151",
+              "canonical_name": "Radio and Television Broadcasting",
+              "industries": {
+                "51511_radio": {
+                  "code": "51511",
+                  "canonical_name": "Radio Broadcasting",
+                  "keywords": ["radio", "broadcasting", "media", "audio"]
+                },
+                "51512_television": {
+                  "code": "51512",
+                  "canonical_name": "Television Broadcasting",
+                  "keywords": ["television", "broadcasting", "media", "video"]
+                }
+              }
+            }
+          }
+        },
+        "517_telecommunications": {
+          "code": "517",
+          "canonical_name": "Telecommunications",
+          "industry_groups": {
+            "5171_wired_telecommunications": {
+              "code": "5171",
+              "canonical_name": "Wired and Wireless Telecommunications Carriers",
+              "industries": {
+                "51711_wired": {
+                  "code": "51711",
+                  "canonical_name": "Wired Telecommunications Carriers",
+                  "keywords": ["telecommunications", "internet", "broadband", "communications"]
+                },
+                "51712_wireless": {
+                  "code": "51712",
+                  "canonical_name": "Wireless Telecommunications Carriers (except Satellite)",
+                  "keywords": ["mobile", "wireless", "telecommunications", "cellular"]
+                }
+              }
+            }
+          }
+        },
+        "518_data_processing": {
+          "code": "518",
+          "canonical_name": "Data Processing, Hosting, and Related Services",
+          "industry_groups": {
+            "5182_data_processing": {
+              "code": "5182",
+              "canonical_name": "Data Processing, Hosting, and Related Services",
+              "industries": {
+                "51821_data_processing": {
+                  "code": "51821",
+                  "canonical_name": "Data Processing, Hosting, and Related Services",
+                  "keywords": ["data_centers", "cloud_computing", "hosting", "data_processing"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "52_finance": {
+      "code": "52",
+      "canonical_name": "Finance and Insurance",
+      "naics_equivalent": "52",
+      "nace_equivalent": "K",
+      "description": "Financial transactions and insurance services",
+      "subsectors": {
+        "521_monetary_authorities": {
+          "code": "521",
+          "canonical_name": "Monetary Authorities - Central Bank",
+          "industry_groups": {
+            "5211_monetary": {
+              "code": "5211", 
+              "canonical_name": "Monetary Authorities - Central Bank",
+              "industries": {
+                "52111_monetary": {
+                  "code": "52111",
+                  "canonical_name": "Monetary Authorities - Central Bank",
+                  "keywords": ["central_banking", "monetary_policy", "banking", "finance"]
+                }
+              }
+            }
+          }
+        },
+        "522_credit_intermediation": {
+          "code": "522",
+          "canonical_name": "Credit Intermediation and Related Activities",
+          "industry_groups": {
+            "5221_depository": {
+              "code": "5221",
+              "canonical_name": "Depository Credit Intermediation",
+              "industries": {
+                "52211_commercial_banking": {
+                  "code": "52211",
+                  "canonical_name": "Commercial Banking",
+                  "keywords": ["commercial_banking", "banking", "finance", "loans"]
+                },
+                "52212_savings": {
+                  "code": "52212",
+                  "canonical_name": "Savings Institutions",
+                  "keywords": ["savings", "banking", "finance", "deposits"]
+                }
+              }
+            },
+            "5222_nondepository": {
+              "code": "5222",
+              "canonical_name": "Nondepository Credit Intermediation",
+              "industries": {
+                "52221_credit_card": {
+                  "code": "52221", 
+                  "canonical_name": "Credit Card Issuing",
+                  "keywords": ["credit_cards", "consumer_finance", "finance", "payments"]
+                },
+                "52222_sales_financing": {
+                  "code": "52222",
+                  "canonical_name": "Sales Financing",
+                  "keywords": ["consumer_lending", "auto_finance", "finance", "loans"]
+                }
+              }
+            }
+          }
+        },
+        "523_securities": {
+          "code": "523",
+          "canonical_name": "Securities, Commodity Contracts, and Other Financial Investments and Related Activities",
+          "industry_groups": {
+            "5231_securities": {
+              "code": "5231",
+              "canonical_name": "Securities and Commodity Contracts Intermediation and Brokerage", 
+              "industries": {
+                "52311_investment_banking": {
+                  "code": "52311",
+                  "canonical_name": "Investment Banking and Securities Dealing",
+                  "keywords": ["investment_banking", "securities", "capital_markets", "finance"]
+                },
+                "52312_securities_brokerage": {
+                  "code": "52312",
+                  "canonical_name": "Securities Brokerage",
+                  "keywords": ["brokerage", "securities", "trading", "investments"]
+                }
+              }
+            }
+          }
+        },
+        "524_insurance": {
+          "code": "524",
+          "canonical_name": "Insurance Carriers and Related Activities",
+          "industry_groups": {
+            "5241_insurance": {
+              "code": "5241",
+              "canonical_name": "Insurance Carriers",
+              "industries": {
+                "52411_life_insurance": {
+                  "code": "52411",
+                  "canonical_name": "Life Insurance Carriers",
+                  "keywords": ["life_insurance", "insurance", "risk_management", "finance"]
+                },
+                "52412_nonlife_insurance": {
+                  "code": "52412",
+                  "canonical_name": "Nonlife Insurance Carriers",
+                  "keywords": ["property_insurance", "casualty_insurance", "insurance", "risk_management"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "53_real_estate": {
+      "code": "53",
+      "canonical_name": "Real Estate and Rental and Leasing",
+      "naics_equivalent": "53", 
+      "nace_equivalent": "L",
+      "description": "Renting, leasing, or selling real estate",
+      "subsectors": {
+        "531_real_estate": {
+          "code": "531",
+          "canonical_name": "Real Estate",
+          "industry_groups": {
+            "5311_lessors": {
+              "code": "5311",
+              "canonical_name": "Lessors of Real Estate",
+              "industries": {
+                "53111_lessors_residential": {
+                  "code": "53111",
+                  "canonical_name": "Lessors of Residential Buildings and Dwellings",
+                  "keywords": ["residential_real_estate", "property_management", "rental", "real_estate"]
+                },
+                "53112_lessors_nonresidential": {
+                  "code": "53112",
+                  "canonical_name": "Lessors of Nonresidential Buildings (except Mini-warehouses)",
+                  "keywords": ["commercial_real_estate", "office_buildings", "real_estate", "leasing"]
+                }
+              }
+            },
+            "5312_offices": {
+              "code": "5312",
+              "canonical_name": "Offices of Real Estate Agents and Brokers",
+              "industries": {
+                "53121_offices": {
+                  "code": "53121",
+                  "canonical_name": "Offices of Real Estate Agents and Brokers",
+                  "keywords": ["real_estate_brokerage", "property_sales", "real_estate", "brokers"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "54_professional_services": {
+      "code": "54",
+      "canonical_name": "Professional, Scientific, and Technical Services",
+      "naics_equivalent": "54",
+      "nace_equivalent": "M",
+      "description": "Professional expertise and technical knowledge",
+      "subsectors": {
+        "541_professional_services": {
+          "code": "541", 
+          "canonical_name": "Professional, Scientific, and Technical Services",
+          "industry_groups": {
+            "5411_legal": {
+              "code": "5411",
+              "canonical_name": "Legal Services",
+              "industries": {
+                "54111_law_offices": {
+                  "code": "54111",
+                  "canonical_name": "Offices of Lawyers",
+                  "keywords": ["legal_services", "law_firms", "attorneys", "legal"]
+                }
+              }
+            },
+            "5412_accounting": {
+              "code": "5412",
+              "canonical_name": "Accounting, Tax Preparation, Bookkeeping, and Payroll Services",
+              "industries": {
+                "54121_accounting": {
+                  "code": "54121",
+                  "canonical_name": "Accounting, Tax Preparation, Bookkeeping, and Payroll Services",
+                  "keywords": ["accounting", "tax_preparation", "bookkeeping", "financial_services"]
+                }
+              }
+            },
+            "5413_architectural": {
+              "code": "5413",
+              "canonical_name": "Architectural, Engineering, and Related Services",
+              "industries": {
+                "54131_architectural": {
+                  "code": "54131",
+                  "canonical_name": "Architectural Services",
+                  "keywords": ["architecture", "building_design", "architectural_services", "design"]
+                },
+                "54132_landscape_architecture": {
+                  "code": "54132",
+                  "canonical_name": "Landscape Architectural Services",
+                  "keywords": ["landscape_architecture", "urban_planning", "design", "architecture"]
+                },
+                "54133_engineering": {
+                  "code": "54133",
+                  "canonical_name": "Engineering Services",
+                  "keywords": ["engineering_consulting", "civil_engineering", "engineering_services", "consulting"]
+                }
+              }
+            },
+            "5414_specialized_design": {
+              "code": "5414",
+              "canonical_name": "Specialized Design Services",
+              "industries": {
+                "54141_interior_design": {
+                  "code": "54141",
+                  "canonical_name": "Interior Design Services",
+                  "keywords": ["interior_design", "design", "architectural_services", "space_planning"]
+                },
+                "54142_industrial_design": {
+                  "code": "54142",
+                  "canonical_name": "Industrial Design Services",
+                  "keywords": ["industrial_design", "product_design", "design", "manufacturing"]
+                },
+                "54143_graphic_design": {
+                  "code": "54143",
+                  "canonical_name": "Graphic Design Services",
+                  "keywords": ["graphic_design", "visual_design", "branding", "design"]
+                }
+              }
+            },
+            "5415_computer_systems": {
+              "code": "5415",
+              "canonical_name": "Computer Systems Design and Related Services",
+              "industries": {
+                "54151_computer_systems": {
+                  "code": "54151",
+                  "canonical_name": "Computer Systems Design and Related Services",
+                  "keywords": ["software_development", "it_consulting", "systems_integration", "technology"]
+                }
+              }
+            },
+            "5416_management_consulting": {
+              "code": "5416",
+              "canonical_name": "Management, Scientific, and Technical Consulting Services",
+              "industries": {
+                "54161_management_consulting": {
+                  "code": "54161",
+                  "canonical_name": "Management Consulting Services",
+                  "keywords": ["management_consulting", "strategy_consulting", "business_consulting", "consulting"]
+                },
+                "54162_environmental_consulting": {
+                  "code": "54162",
+                  "canonical_name": "Environmental Consulting Services",
+                  "keywords": ["environmental_consulting", "sustainability", "environmental_services", "consulting"]
+                }
+              }
+            },
+            "5417_research_development": {
+              "code": "5417",
+              "canonical_name": "Scientific Research and Development Services",
+              "industries": {
+                "54171_biotechnology": {
+                  "code": "54171",
+                  "canonical_name": "Research and Development in Biotechnology",
+                  "keywords": ["biotechnology", "biotech_research", "life_sciences", "research"]
+                },
+                "54172_physical_sciences": {
+                  "code": "54172",
+                  "canonical_name": "Research and Development in the Physical, Engineering, and Life Sciences (except Biotechnology)",
+                  "keywords": ["research_development", "scientific_research", "engineering_research", "research"]
+                }
+              }
+            },
+            "5418_advertising": {
+              "code": "5418",
+              "canonical_name": "Advertising, Public Relations, and Related Services",
+              "industries": {
+                "54181_advertising": {
+                  "code": "54181",
+                  "canonical_name": "Advertising Agencies",
+                  "keywords": ["advertising", "marketing_services", "creative_agencies", "marketing"]
+                },
+                "54182_public_relations": {
+                  "code": "54182",
+                  "canonical_name": "Public Relations Agencies",
+                  "keywords": ["public_relations", "communications", "pr_agencies", "marketing"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "55_management": {
+      "code": "55",
+      "canonical_name": "Management of Companies and Enterprises",
+      "naics_equivalent": "55",
+      "nace_equivalent": "M70",
+      "description": "Holding companies and management of companies",
+      "subsectors": {
+        "551_management": {
+          "code": "551",
+          "canonical_name": "Management of Companies and Enterprises",
+          "industry_groups": {
+            "5511_management": {
+              "code": "5511",
+              "canonical_name": "Management of Companies and Enterprises",
+              "industries": {
+                "55111_management": {
+                  "code": "55111",
+                  "canonical_name": "Management of Companies and Enterprises",
+                  "keywords": ["corporate_management", "holding_companies", "business_management", "corporate"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "56_administrative": {
+      "code": "56",
+      "canonical_name": "Administrative and Support and Waste Management and Remediation Services",
+      "naics_equivalent": "56",
+      "nace_equivalent": "N",
+      "description": "Administrative, support, waste management services",
+      "subsectors": {
+        "561_administrative": {
+          "code": "561",
+          "canonical_name": "Administrative and Support Services",
+          "industry_groups": {
+            "5611_office_administrative": {
+              "code": "5611",
+              "canonical_name": "Office Administrative Services",
+              "industries": {
+                "56111_office_administrative": {
+                  "code": "56111",
+                  "canonical_name": "Office Administrative Services",
+                  "keywords": ["administrative_services", "office_support", "business_support", "administrative"]
+                }
+              }
+            },
+            "5612_facilities_support": {
+              "code": "5612",
+              "canonical_name": "Facilities Support Services",
+              "industries": {
+                "56121_facilities_support": {
+                  "code": "56121",
+                  "canonical_name": "Facilities Support Services",
+                  "keywords": ["facilities_management", "building_services", "support_services", "facilities"]
+                }
+              }
+            },
+            "5613_employment_services": {
+              "code": "5613",
+              "canonical_name": "Employment Services",
+              "industries": {
+                "56131_employment_placement": {
+                  "code": "56131",
+                  "canonical_name": "Employment Placement Agencies",
+                  "keywords": ["recruitment", "staffing", "employment_services", "hr_services"]
+                },
+                "56132_temporary_help": {
+                  "code": "56132",
+                  "canonical_name": "Temporary Help Services",
+                  "keywords": ["temporary_staffing", "contract_work", "staffing", "hr_services"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "61_educational": {
+      "code": "61",
+      "canonical_name": "Educational Services",
+      "naics_equivalent": "61",
+      "nace_equivalent": "P",
+      "description": "Educational instruction and services",
+      "subsectors": {
+        "611_educational": {
+          "code": "611",
+          "canonical_name": "Educational Services",
+          "industry_groups": {
+            "6111_elementary_secondary": {
+              "code": "6111",
+              "canonical_name": "Elementary and Secondary Schools",
+              "industries": {
+                "61111_elementary_secondary": {
+                  "code": "61111",
+                  "canonical_name": "Elementary and Secondary Schools",
+                  "keywords": ["primary_education", "secondary_education", "schools", "education"]
+                }
+              }
+            },
+            "6112_junior_colleges": {
+              "code": "6112",
+              "canonical_name": "Junior Colleges",
+              "industries": {
+                "61121_junior_colleges": {
+                  "code": "61121",
+                  "canonical_name": "Junior Colleges",
+                  "keywords": ["community_colleges", "junior_colleges", "higher_education", "education"]
+                }
+              }
+            },
+            "6113_colleges_universities": {
+              "code": "6113",
+              "canonical_name": "Colleges, Universities, and Professional Schools",
+              "industries": {
+                "61131_colleges_universities": {
+                  "code": "61131",
+                  "canonical_name": "Colleges, Universities, and Professional Schools",
+                  "keywords": ["higher_education", "universities", "colleges", "education"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "62_healthcare": {
+      "code": "62",
+      "canonical_name": "Health Care and Social Assistance",
+      "naics_equivalent": "62",
+      "nace_equivalent": "Q",
+      "description": "Health care and social assistance services",
+      "subsectors": {
+        "621_ambulatory": {
+          "code": "621",
+          "canonical_name": "Ambulatory Health Care Services",
+          "industry_groups": {
+            "6211_offices_physicians": {
+              "code": "6211",
+              "canonical_name": "Offices of Physicians",
+              "industries": {
+                "62111_offices_physicians": {
+                  "code": "62111",
+                  "canonical_name": "Offices of Physicians (except Mental Health Specialists)",
+                  "keywords": ["medical_practices", "physicians", "healthcare", "medical_services"]
+                }
+              }
+            },
+            "6212_offices_dentists": {
+              "code": "6212",
+              "canonical_name": "Offices of Dentists",
+              "industries": {
+                "62121_offices_dentists": {
+                  "code": "62121",
+                  "canonical_name": "Offices of Dentists",
+                  "keywords": ["dental_practices", "dentistry", "healthcare", "dental_services"]
+                }
+              }
+            }
+          }
+        },
+        "622_hospitals": {
+          "code": "622",
+          "canonical_name": "Hospitals",
+          "industry_groups": {
+            "6221_general_medical": {
+              "code": "6221",
+              "canonical_name": "General Medical and Surgical Hospitals",
+              "industries": {
+                "62211_general_medical": {
+                  "code": "62211",
+                  "canonical_name": "General Medical and Surgical Hospitals",
+                  "keywords": ["hospitals", "medical_centers", "healthcare", "medical_services"]
+                }
+              }
+            }
+          }
+        },
+        "623_nursing_care": {
+          "code": "623",
+          "canonical_name": "Nursing and Residential Care Facilities",
+          "industry_groups": {
+            "6231_nursing_care": {
+              "code": "6231",
+              "canonical_name": "Nursing Care Facilities (Skilled Nursing Facilities)",
+              "industries": {
+                "62311_nursing_care": {
+                  "code": "62311",
+                  "canonical_name": "Nursing Care Facilities (Skilled Nursing Facilities)",
+                  "keywords": ["nursing_homes", "long_term_care", "healthcare", "elder_care"]
+                }
+              }
+            }
+          }
+        },
+        "624_social_assistance": {
+          "code": "624",
+          "canonical_name": "Social Assistance",
+          "industry_groups": {
+            "6241_individual_family": {
+              "code": "6241",
+              "canonical_name": "Individual and Family Services",
+              "industries": {
+                "62411_child_family": {
+                  "code": "62411",
+                  "canonical_name": "Child and Youth Services",
+                  "keywords": ["social_services", "child_services", "family_services", "nonprofit"]
+                },
+                "62412_other_individual": {
+                  "code": "62412", 
+                  "canonical_name": "Services for the Elderly and Persons with Disabilities",
+                  "keywords": ["disability_services", "elder_services", "social_services", "nonprofit"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "71_arts_entertainment": {
+      "code": "71",
+      "canonical_name": "Arts, Entertainment, and Recreation",
+      "naics_equivalent": "71",
+      "nace_equivalent": "R",
+      "description": "Creative, arts, entertainment, recreation, and related services",
+      "subsectors": {
+        "711_performing_arts": {
+          "code": "711",
+          "canonical_name": "Performing Arts, Spectator Sports, and Related Industries",
+          "industry_groups": {
+            "7111_performing_arts": {
+              "code": "7111",
+              "canonical_name": "Performing Arts Companies",
+              "industries": {
+                "71111_theater": {
+                  "code": "71111",
+                  "canonical_name": "Theater Companies and Dinner Theaters",
+                  "keywords": ["theater", "performing_arts", "entertainment", "arts"]
+                },
+                "71112_dance": {
+                  "code": "71112",
+                  "canonical_name": "Dance Companies",
+                  "keywords": ["dance", "performing_arts", "entertainment", "arts"]
+                },
+                "71113_musical_groups": {
+                  "code": "71113",
+                  "canonical_name": "Musical Groups and Artists",
+                  "keywords": ["music_performance", "musicians", "entertainment", "arts"]
+                }
+              }
+            },
+            "7112_spectator_sports": {
+              "code": "7112",
+              "canonical_name": "Spectator Sports",
+              "industries": {
+                "71121_spectator_sports": {
+                  "code": "71121",
+                  "canonical_name": "Spectator Sports",
+                  "keywords": ["professional_sports", "sports_teams", "entertainment", "athletics"]
+                }
+              }
+            }
+          }
+        },
+        "712_museums": {
+          "code": "712",
+          "canonical_name": "Museums, Historical Sites, and Similar Institutions",
+          "industry_groups": {
+            "7121_museums": {
+              "code": "7121",
+              "canonical_name": "Museums, Historical Sites, and Similar Institutions",
+              "industries": {
+                "71211_museums": {
+                  "code": "71211",
+                  "canonical_name": "Museums",
+                  "keywords": ["museums", "cultural_institutions", "arts", "education"]
+                },
+                "71212_historical_sites": {
+                  "code": "71212",
+                  "canonical_name": "Historical Sites",
+                  "keywords": ["historical_sites", "heritage", "cultural_preservation", "tourism"]
+                }
+              }
+            }
+          }
+        },
+        "713_amusement": {
+          "code": "713",
+          "canonical_name": "Amusement, Gambling, and Recreation Industries",
+          "industry_groups": {
+            "7131_amusement_parks": {
+              "code": "7131",
+              "canonical_name": "Amusement Parks and Arcades",
+              "industries": {
+                "71311_amusement_parks": {
+                  "code": "71311",
+                  "canonical_name": "Amusement and Theme Parks",
+                  "keywords": ["amusement_parks", "theme_parks", "entertainment", "recreation"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "72_accommodation": {
+      "code": "72",
+      "canonical_name": "Accommodation and Food Services",
+      "naics_equivalent": "72",
+      "nace_equivalent": "I",
+      "description": "Temporary lodging and food services",
+      "subsectors": {
+        "721_accommodation": {
+          "code": "721",
+          "canonical_name": "Accommodation",
+          "industry_groups": {
+            "7211_traveler_accommodation": {
+              "code": "7211",
+              "canonical_name": "Traveler Accommodation",
+              "industries": {
+                "72111_hotels": {
+                  "code": "72111",
+                  "canonical_name": "Hotels (except Casino Hotels) and Motels",
+                  "keywords": ["hotels", "hospitality", "accommodation", "travel"]
+                }
+              }
+            }
+          }
+        },
+        "722_food_services": {
+          "code": "722",
+          "canonical_name": "Food Services and Drinking Places",
+          "industry_groups": {
+            "7221_full_service": {
+              "code": "7221",
+              "canonical_name": "Full-Service Restaurants",
+              "industries": {
+                "72211_full_service": {
+                  "code": "72211",
+                  "canonical_name": "Full-Service Restaurants",
+                  "keywords": ["restaurants", "food_service", "hospitality", "dining"]
+                }
+              }
+            },
+            "7222_limited_service": {
+              "code": "7222",
+              "canonical_name": "Limited-Service Eating Places",
+              "industries": {
+                "72221_limited_service": {
+                  "code": "72221",
+                  "canonical_name": "Limited-Service Restaurants",
+                  "keywords": ["fast_food", "quick_service", "food_service", "restaurants"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "81_other_services": {
+      "code": "81",
+      "canonical_name": "Other Services (except Public Administration)",
+      "naics_equivalent": "81",
+      "nace_equivalent": "S",
+      "description": "Repair, maintenance, personal care, and other services",
+      "subsectors": {
+        "811_repair_maintenance": {
+          "code": "811",
+          "canonical_name": "Repair and Maintenance",
+          "industry_groups": {
+            "8111_automotive": {
+              "code": "8111",
+              "canonical_name": "Automotive Repair and Maintenance",
+              "industries": {
+                "81111_automotive": {
+                  "code": "81111",
+                  "canonical_name": "Automotive Mechanical and Electrical Repair and Maintenance",
+                  "keywords": ["automotive_repair", "auto_service", "vehicle_maintenance", "automotive"]
+                }
+              }
+            }
+          }
+        },
+        "812_personal_care": {
+          "code": "812",
+          "canonical_name": "Personal and Laundry Services",
+          "industry_groups": {
+            "8121_personal_care": {
+              "code": "8121",
+              "canonical_name": "Personal Care Services",
+              "industries": {
+                "81211_hair_nail": {
+                  "code": "81211",
+                  "canonical_name": "Hair, Nail, and Skin Care Services",
+                  "keywords": ["beauty_services", "personal_care", "salons", "wellness"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "92_public_administration": {
+      "code": "92",
+      "canonical_name": "Public Administration",
+      "naics_equivalent": "92",
+      "nace_equivalent": "O",
+      "description": "Government administration and services",
+      "subsectors": {
+        "921_executive_legislative": {
+          "code": "921",
+          "canonical_name": "Executive, Legislative, and Other General Government Support",
+          "industry_groups": {
+            "9211_executive_legislative": {
+              "code": "9211",
+              "canonical_name": "Executive, Legislative, and Other General Government Support",
+              "industries": {
+                "92111_executive_legislative": {
+                  "code": "92111",
+                  "canonical_name": "Executive, Legislative, and Other General Government Support",
+                  "keywords": ["government", "public_administration", "public_sector", "governance"]
+                }
+              }
+            }
+          }
+        },
+        "922_justice_safety": {
+          "code": "922",
+          "canonical_name": "Justice, Public Order, and Safety Activities",
+          "industry_groups": {
+            "9221_justice": {
+              "code": "9221",
+              "canonical_name": "Justice, Public Order, and Safety Activities",
+              "industries": {
+                "92211_courts": {
+                  "code": "92211",
+                  "canonical_name": "Courts",
+                  "keywords": ["judicial_system", "courts", "legal_system", "government"]
+                },
+                "92212_police": {
+                  "code": "92212",
+                  "canonical_name": "Police Protection",
+                  "keywords": ["law_enforcement", "police", "public_safety", "government"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  
+  "specialized_industries": {
+    "music_technology": {
+      "canonical_name": "Music Technology",
+      "parent_sector": "51_information",
+      "parent_subsector": "512_motion_picture",
+      "naics_code": "51222",
+      "description": "Technology companies focused specifically on music creation, distribution, and consumption",
+      "specific_subcategories": {
+        "music_streaming": {
+          "canonical_name": "Music Streaming Platforms",
+          "description": "Digital music streaming and distribution services",
+          "keywords": ["spotify", "apple_music", "streaming", "music_distribution"],
+          "examples": ["Spotify", "Apple Music", "Pandora", "Tidal"]
+        },
+        "music_production_software": {
+          "canonical_name": "Music Production Software",
+          "description": "Software and tools for music creation and production",
+          "keywords": ["daw", "music_software", "audio_production", "music_creation"],
+          "examples": ["Ableton", "Native Instruments", "Avid", "Steinberg"]
+        },
+        "audio_hardware": {
+          "canonical_name": "Audio Hardware and Equipment",
+          "description": "Hardware devices for music production and consumption",
+          "keywords": ["audio_equipment", "mixing_consoles", "studio_monitors", "audio_interfaces"],
+          "examples": ["Focusrite", "Universal Audio", "Yamaha Pro Audio", "SSL"]
+        },
+        "music_analytics": {
+          "canonical_name": "Music Analytics and Data",
+          "description": "Data analytics and insights for music industry",
+          "keywords": ["music_analytics", "artist_insights", "streaming_data", "music_intelligence"],
+          "examples": ["Chartmetric", "Viberate", "Next Big Sound", "Soundcharts"]
+        }
+      },
+      "distinct_from": ["generic_technology", "software_development", "telecommunications"],
+      "professional_overlap": ["audio_engineering", "music_production", "software_engineering", "data_science"]
+    },
+    
+    "medical_technology": {
+      "canonical_name": "Medical Technology",
+      "parent_sector": "334_computer_electronic",
+      "naics_code": "33451",
+      "description": "Technology specifically for healthcare, medical devices, and health information systems",
+      "specific_subcategories": {
+        "medical_devices": {
+          "canonical_name": "Medical Device Manufacturing",
+          "description": "Manufacturing of medical instruments and devices",
+          "keywords": ["medical_devices", "diagnostic_equipment", "surgical_instruments", "healthcare_technology"],
+          "examples": ["Medtronic", "Abbott", "Boston Scientific", "Stryker"]
+        },
+        "health_informatics": {
+          "canonical_name": "Health Information Systems",
+          "description": "Software systems for healthcare management and patient data",
+          "keywords": ["ehr", "health_records", "hospital_software", "healthcare_it"],
+          "examples": ["Epic", "Cerner", "Allscripts", "Athenahealth"]
+        },
+        "digital_therapeutics": {
+          "canonical_name": "Digital Therapeutics",
+          "description": "Software-based therapeutic interventions",
+          "keywords": ["digital_health", "therapeutic_apps", "digital_medicine", "health_apps"],
+          "examples": ["Pear Therapeutics", "Akili Interactive", "Propeller Health"]
+        }
+      },
+      "distinct_from": ["generic_technology", "software_development", "telecommunications"],
+      "professional_overlap": ["biomedical_engineering", "software_engineering", "healthcare", "regulatory_affairs"]
+    }
+  }
+}

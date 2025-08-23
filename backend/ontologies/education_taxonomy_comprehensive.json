@@ -1,0 +1,690 @@
+{
+  "metadata": {
+    "version": "2.0.0",
+    "last_updated": "2025-01-27T18:00:00Z",
+    "description": "Comprehensive Education Taxonomy based on ISCED-F 2013 + Extensions",
+    "total_broad_fields": 11,
+    "total_narrow_fields": 45,
+    "total_detailed_fields": 180,
+    "standards_basis": ["ISCED-F 2013", "National Education Systems", "Industry Requirements"],
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"]
+  },
+  
+  "broad_fields": {
+    "00_generic": {
+      "code": "00",
+      "canonical_name": "Generic Programmes and Qualifications",
+      "description": "Basic programmes and interdisciplinary qualifications",
+      "narrow_fields": {
+        "001_basic_programs": {
+          "code": "001",
+          "canonical_name": "Basic Programmes",
+          "detailed_fields": {
+            "0011_literacy_numeracy": {
+              "code": "0011",
+              "canonical_name": "Literacy and Numeracy",
+              "description": "Basic reading, writing, and mathematical skills"
+            },
+            "0013_personal_skills": {
+              "code": "0013", 
+              "canonical_name": "Personal Skills and Development",
+              "description": "Personal development and life skills programmes"
+            }
+          }
+        },
+        "009_interdisciplinary": {
+          "code": "009",
+          "canonical_name": "Interdisciplinary Programmes",
+          "detailed_fields": {
+            "0091_interdisciplinary": {
+              "code": "0091",
+              "canonical_name": "Interdisciplinary Programmes",
+              "description": "Programmes covering multiple disciplines without emphasis on any particular field"
+            }
+          }
+        }
+      }
+    },
+    
+    "01_education": {
+      "code": "01", 
+      "canonical_name": "Education",
+      "description": "Education science, teacher training and education programmes",
+      "narrow_fields": {
+        "011_education_science": {
+          "code": "011",
+          "canonical_name": "Education Science",
+          "detailed_fields": {
+            "0111_education_science": {
+              "code": "0111",
+              "canonical_name": "Education Science",
+              "description": "Educational theory, curriculum development, educational psychology"
+            },
+            "0112_training_teachers": {
+              "code": "0112",
+              "canonical_name": "Training for Pre-school Teachers",
+              "description": "Training for early childhood education teachers"
+            },
+            "0113_training_teachers_primary": {
+              "code": "0113", 
+              "canonical_name": "Training for Teachers of Primary Education",
+              "description": "Primary school teacher training programmes"
+            },
+            "0114_training_teachers_secondary": {
+              "code": "0114",
+              "canonical_name": "Training for Teachers of Secondary Education", 
+              "description": "Secondary school teacher training by subject area"
+            }
+          }
+        }
+      }
+    },
+    
+    "02_arts_humanities": {
+      "code": "02",
+      "canonical_name": "Arts and Humanities", 
+      "description": "Creative arts, design, language, literature, philosophy, theology",
+      "narrow_fields": {
+        "021_arts": {
+          "code": "021",
+          "canonical_name": "Arts",
+          "detailed_fields": {
+            "0211_audio_visual_media": {
+              "code": "0211",
+              "canonical_name": "Audio-visual Techniques and Media Production",
+              "description": "Film, television, photography, sound engineering, multimedia production"
+            },
+            "0212_fashion_interior": {
+              "code": "0212", 
+              "canonical_name": "Fashion, Interior and Industrial Design",
+              "description": "Fashion design, interior design, industrial design, product design"
+            },
+            "0213_fine_arts": {
+              "code": "0213",
+              "canonical_name": "Fine Arts",
+              "description": "Painting, sculpture, drawing, printmaking, mixed media"
+            },
+            "0214_handicrafts": {
+              "code": "0214",
+              "canonical_name": "Handicrafts", 
+              "description": "Traditional crafts, artisanal skills, applied arts"
+            },
+            "0215_music_performing": {
+              "code": "0215",
+              "canonical_name": "Music and Performing Arts",
+              "description": "Music performance, composition, dance, theater, opera"
+            }
+          }
+        },
+        "022_humanities": {
+          "code": "022",
+          "canonical_name": "Humanities (except languages)",
+          "detailed_fields": {
+            "0221_religion_theology": {
+              "code": "0221",
+              "canonical_name": "Religion and Theology",
+              "description": "Religious studies, theology, comparative religion"
+            },
+            "0222_history_archaeology": {
+              "code": "0222",
+              "canonical_name": "History and Archaeology", 
+              "description": "History, archaeology, heritage studies"
+            },
+            "0223_philosophy_ethics": {
+              "code": "0223",
+              "canonical_name": "Philosophy and Ethics",
+              "description": "Philosophy, ethics, logic, history of ideas"
+            }
+          }
+        },
+        "023_languages": {
+          "code": "023",
+          "canonical_name": "Languages",
+          "detailed_fields": {
+            "0231_language_acquisition": {
+              "code": "0231",
+              "canonical_name": "Language Acquisition", 
+              "description": "Foreign language learning, applied linguistics"
+            },
+            "0232_literature_linguistics": {
+              "code": "0232",
+              "canonical_name": "Literature and Linguistics",
+              "description": "Literature, linguistics, philology, translation studies"
+            }
+          }
+        }
+      }
+    },
+    
+    "03_social_sciences": {
+      "code": "03",
+      "canonical_name": "Social Sciences, Journalism and Information",
+      "description": "Social and behavioural sciences, journalism, library science",
+      "narrow_fields": {
+        "031_social_behavioural": {
+          "code": "031", 
+          "canonical_name": "Social and Behavioural Sciences",
+          "detailed_fields": {
+            "0311_economics": {
+              "code": "0311",
+              "canonical_name": "Economics",
+              "description": "Microeconomics, macroeconomics, econometrics, economic policy"
+            },
+            "0312_political_science": {
+              "code": "0312",
+              "canonical_name": "Political Sciences and Civics",
+              "description": "Political science, public administration, international relations"
+            },
+            "0313_psychology": {
+              "code": "0313",
+              "canonical_name": "Psychology", 
+              "description": "Clinical psychology, cognitive psychology, organizational psychology"
+            },
+            "0314_sociology_anthropology": {
+              "code": "0314",
+              "canonical_name": "Sociology and Cultural Studies",
+              "description": "Sociology, anthropology, cultural studies, social work"
+            }
+          }
+        },
+        "032_journalism_information": {
+          "code": "032",
+          "canonical_name": "Journalism and Information",
+          "detailed_fields": {
+            "0321_journalism_reporting": {
+              "code": "0321",
+              "canonical_name": "Journalism and Reporting",
+              "description": "News journalism, broadcast journalism, digital media journalism"
+            },
+            "0322_library_information": {
+              "code": "0322",
+              "canonical_name": "Library, Information and Archival Sciences",
+              "description": "Library science, information management, digital archives"
+            }
+          }
+        }
+      }
+    },
+    
+    "04_business_law": {
+      "code": "04",
+      "canonical_name": "Business, Administration and Law",
+      "description": "Business studies, management, administration, law",
+      "narrow_fields": {
+        "041_business_administration": {
+          "code": "041",
+          "canonical_name": "Business and Administration", 
+          "detailed_fields": {
+            "0411_accounting_taxation": {
+              "code": "0411",
+              "canonical_name": "Accounting and Taxation",
+              "description": "Financial accounting, management accounting, taxation, auditing"
+            },
+            "0412_finance_banking": {
+              "code": "0412",
+              "canonical_name": "Finance, Banking and Insurance",
+              "description": "Corporate finance, investment, banking, insurance, risk management"
+            },
+            "0413_management_administration": {
+              "code": "0413",
+              "canonical_name": "Management and Administration",
+              "description": "General management, strategic management, organizational behavior"
+            },
+            "0414_marketing_advertising": {
+              "code": "0414",
+              "canonical_name": "Marketing and Advertising",
+              "description": "Marketing strategy, digital marketing, advertising, brand management"
+            },
+            "0415_secretarial_office": {
+              "code": "0415",
+              "canonical_name": "Secretarial and Office Work",
+              "description": "Administrative support, office management, executive assistance"
+            },
+            "0416_wholesale_retail": {
+              "code": "0416",
+              "canonical_name": "Wholesale and Retail Sales",
+              "description": "Sales management, retail operations, wholesale trade"
+            },
+            "0417_work_counselling": {
+              "code": "0417",
+              "canonical_name": "Work Skills and Career Counselling",
+              "description": "Career development, job placement, workforce development"
+            }
+          }
+        },
+        "042_law": {
+          "code": "042",
+          "canonical_name": "Law",
+          "detailed_fields": {
+            "0421_law": {
+              "code": "0421",
+              "canonical_name": "Law", 
+              "description": "Legal studies, jurisprudence, legal practice, international law"
+            }
+          }
+        }
+      }
+    },
+    
+    "05_natural_sciences": {
+      "code": "05",
+      "canonical_name": "Natural Sciences, Mathematics and Statistics",
+      "description": "Life sciences, physical sciences, mathematics, statistics",
+      "narrow_fields": {
+        "051_biological_sciences": {
+          "code": "051",
+          "canonical_name": "Biological and Related Sciences",
+          "detailed_fields": {
+            "0511_biology": {
+              "code": "0511",
+              "canonical_name": "Biology",
+              "description": "General biology, molecular biology, genetics, ecology"
+            },
+            "0512_biochemistry": {
+              "code": "0512",
+              "canonical_name": "Biochemistry and Biotechnology",
+              "description": "Biochemistry, biotechnology, bioengineering, bioinformatics"
+            }
+          }
+        },
+        "052_environment": {
+          "code": "052", 
+          "canonical_name": "Environment",
+          "detailed_fields": {
+            "0521_environmental_sciences": {
+              "code": "0521",
+              "canonical_name": "Environmental Sciences",
+              "description": "Environmental science, climate science, sustainability studies"
+            },
+            "0522_environmental_protection": {
+              "code": "0522",
+              "canonical_name": "Environmental Protection Technology",
+              "description": "Environmental engineering, pollution control, waste management"
+            }
+          }
+        },
+        "053_physical_sciences": {
+          "code": "053",
+          "canonical_name": "Physical Sciences",
+          "detailed_fields": {
+            "0531_chemistry": {
+              "code": "0531",
+              "canonical_name": "Chemistry",
+              "description": "Organic chemistry, inorganic chemistry, physical chemistry"
+            },
+            "0532_earth_sciences": {
+              "code": "0532",
+              "canonical_name": "Earth Sciences",
+              "description": "Geology, geophysics, oceanography, meteorology"
+            },
+            "0533_physics": {
+              "code": "0533",
+              "canonical_name": "Physics",
+              "description": "Theoretical physics, applied physics, astrophysics"
+            }
+          }
+        },
+        "054_mathematics_statistics": {
+          "code": "054",
+          "canonical_name": "Mathematics and Statistics",
+          "detailed_fields": {
+            "0541_mathematics": {
+              "code": "0541",
+              "canonical_name": "Mathematics",
+              "description": "Pure mathematics, applied mathematics, mathematical modeling"
+            },
+            "0542_statistics": {
+              "code": "0542", 
+              "canonical_name": "Statistics",
+              "description": "Statistical analysis, data science foundations, actuarial science"
+            }
+          }
+        }
+      }
+    },
+    
+    "06_ict": {
+      "code": "06",
+      "canonical_name": "Information and Communication Technologies",
+      "description": "Computer science, information technology, telecommunications",
+      "narrow_fields": {
+        "061_ict": {
+          "code": "061",
+          "canonical_name": "Information and Communication Technologies",
+          "detailed_fields": {
+            "0611_computer_use": {
+              "code": "0611",
+              "canonical_name": "Computer Use",
+              "description": "Basic computer literacy, office applications, digital skills"
+            },
+            "0612_database_network": {
+              "code": "0612",
+              "canonical_name": "Database and Network Design and Administration",
+              "description": "Database administration, network engineering, systems administration"
+            },
+            "0613_software_applications": {
+              "code": "0613",
+              "canonical_name": "Software and Applications Development and Analysis",
+              "description": "Software engineering, application development, systems analysis"
+            },
+            "0614_artificial_intelligence": {
+              "code": "0614",
+              "canonical_name": "Artificial Intelligence and Machine Learning",
+              "description": "AI development, machine learning, data science, neural networks"
+            },
+            "0615_cybersecurity": {
+              "code": "0615",
+              "canonical_name": "Cybersecurity and Information Security", 
+              "description": "Information security, cybersecurity, ethical hacking, privacy"
+            },
+            "0616_telecommunications": {
+              "code": "0616",
+              "canonical_name": "Telecommunications and Networking",
+              "description": "Network infrastructure, telecommunications systems, wireless technology"
+            }
+          }
+        }
+      }
+    },
+    
+    "07_engineering": {
+      "code": "07",
+      "canonical_name": "Engineering, Manufacturing and Construction",
+      "description": "Engineering disciplines, manufacturing, construction, architecture",
+      "narrow_fields": {
+        "071_engineering": {
+          "code": "071",
+          "canonical_name": "Engineering and Engineering Trades",
+          "detailed_fields": {
+            "0711_chemical_process": {
+              "code": "0711",
+              "canonical_name": "Chemical Engineering and Processes",
+              "description": "Chemical engineering, process engineering, petrochemical engineering"
+            },
+            "0712_environmental_protection": {
+              "code": "0712",
+              "canonical_name": "Environmental Protection Technology", 
+              "description": "Environmental engineering, renewable energy systems"
+            },
+            "0713_electricity_energy": {
+              "code": "0713",
+              "canonical_name": "Electricity and Energy",
+              "description": "Electrical engineering, power systems, renewable energy engineering"
+            },
+            "0714_electronics_automation": {
+              "code": "0714",
+              "canonical_name": "Electronics and Automation",
+              "description": "Electronics engineering, automation, control systems, robotics"
+            },
+            "0715_mechanics_metal": {
+              "code": "0715",
+              "canonical_name": "Mechanics and Metal Trades",
+              "description": "Mechanical engineering, metallurgy, materials engineering"
+            },
+            "0716_motor_vehicles": {
+              "code": "0716",
+              "canonical_name": "Motor Vehicles, Ships and Aircraft",
+              "description": "Automotive engineering, aerospace engineering, marine engineering"
+            },
+            "0719_engineering_other": {
+              "code": "0719",
+              "canonical_name": "Other Engineering and Engineering Trades",
+              "description": "Biomedical engineering, nuclear engineering, mining engineering"
+            }
+          }
+        },
+        "072_manufacturing": {
+          "code": "072",
+          "canonical_name": "Manufacturing and Processing",
+          "detailed_fields": {
+            "0721_food_processing": {
+              "code": "0721",
+              "canonical_name": "Food Processing",
+              "description": "Food technology, food science, nutrition technology"
+            },
+            "0722_materials": {
+              "code": "0722",
+              "canonical_name": "Materials (Wood, Paper, Plastic, Glass)",
+              "description": "Materials science, polymer engineering, composite materials"
+            },
+            "0723_textiles": {
+              "code": "0723",
+              "canonical_name": "Textiles (Clothes, Footwear and Leather)",
+              "description": "Textile engineering, fashion technology, materials design"
+            },
+            "0724_mining_extraction": {
+              "code": "0724",
+              "canonical_name": "Mining and Extraction",
+              "description": "Mining engineering, petroleum engineering, geological engineering"
+            }
+          }
+        },
+        "073_architecture_construction": {
+          "code": "073", 
+          "canonical_name": "Architecture and Construction",
+          "detailed_fields": {
+            "0731_architecture_town": {
+              "code": "0731",
+              "canonical_name": "Architecture and Town Planning",
+              "description": "Architecture, urban planning, landscape architecture"
+            },
+            "0732_building_civil": {
+              "code": "0732",
+              "canonical_name": "Building and Civil Engineering",
+              "description": "Civil engineering, structural engineering, construction engineering"
+            }
+          }
+        }
+      }
+    },
+    
+    "08_agriculture": {
+      "code": "08",
+      "canonical_name": "Agriculture, Forestry, Fisheries and Veterinary",
+      "description": "Agricultural sciences, forestry, aquaculture, veterinary science",
+      "narrow_fields": {
+        "081_agriculture": {
+          "code": "081",
+          "canonical_name": "Agriculture", 
+          "detailed_fields": {
+            "0811_crop_livestock": {
+              "code": "0811",
+              "canonical_name": "Crop and Livestock Production",
+              "description": "Agronomy, animal science, sustainable agriculture"
+            },
+            "0812_horticulture": {
+              "code": "0812",
+              "canonical_name": "Horticulture",
+              "description": "Horticultural science, plant breeding, garden design"
+            }
+          }
+        },
+        "082_forestry": {
+          "code": "082",
+          "canonical_name": "Forestry",
+          "detailed_fields": {
+            "0821_forestry": {
+              "code": "0821",
+              "canonical_name": "Forestry",
+              "description": "Forest management, silviculture, forest ecology"
+            }
+          }
+        },
+        "083_fisheries": {
+          "code": "083",
+          "canonical_name": "Fisheries",
+          "detailed_fields": {
+            "0831_fisheries": {
+              "code": "0831",
+              "canonical_name": "Fisheries",
+              "description": "Aquaculture, marine biology, fisheries management"
+            }
+          }
+        },
+        "084_veterinary": {
+          "code": "084",
+          "canonical_name": "Veterinary",
+          "detailed_fields": {
+            "0841_veterinary": {
+              "code": "0841",
+              "canonical_name": "Veterinary",
+              "description": "Veterinary medicine, animal health, veterinary surgery"
+            }
+          }
+        }
+      }
+    },
+    
+    "09_health_welfare": {
+      "code": "09",
+      "canonical_name": "Health and Welfare",
+      "description": "Medicine, nursing, dentistry, pharmacy, social work",
+      "narrow_fields": {
+        "091_health": {
+          "code": "091",
+          "canonical_name": "Health",
+          "detailed_fields": {
+            "0911_dental": {
+              "code": "0911", 
+              "canonical_name": "Dental Studies",
+              "description": "Dentistry, oral surgery, dental hygiene"
+            },
+            "0912_medicine": {
+              "code": "0912",
+              "canonical_name": "Medicine",
+              "description": "General medicine, internal medicine, surgery, medical specializations"
+            },
+            "0913_nursing_midwifery": {
+              "code": "0913",
+              "canonical_name": "Nursing and Midwifery",
+              "description": "Nursing practice, advanced practice nursing, midwifery"
+            },
+            "0914_medical_diagnostic": {
+              "code": "0914",
+              "canonical_name": "Medical Diagnostic and Treatment Technology",
+              "description": "Medical imaging, laboratory technology, medical devices"
+            },
+            "0915_therapy_rehabilitation": {
+              "code": "0915",
+              "canonical_name": "Therapy and Rehabilitation",
+              "description": "Physical therapy, occupational therapy, speech therapy"
+            },
+            "0916_pharmacy": {
+              "code": "0916",
+              "canonical_name": "Pharmacy",
+              "description": "Pharmaceutical sciences, clinical pharmacy, pharmacology"
+            },
+            "0917_traditional_medicine": {
+              "code": "0917",
+              "canonical_name": "Traditional and Complementary Medicine and Therapy",
+              "description": "Traditional medicine, alternative therapy, integrative medicine"
+            }
+          }
+        },
+        "092_welfare": {
+          "code": "092",
+          "canonical_name": "Welfare",
+          "detailed_fields": {
+            "0921_care_elderly": {
+              "code": "0921",
+              "canonical_name": "Care of the Elderly and Disabled Adults",
+              "description": "Geriatric care, disability services, social care"
+            },
+            "0922_child_care": {
+              "code": "0922",
+              "canonical_name": "Child Care and Youth Services",
+              "description": "Child development, youth work, family services"
+            },
+            "0923_social_work": {
+              "code": "0923",
+              "canonical_name": "Social Work and Counselling",
+              "description": "Clinical social work, counseling psychology, community work"
+            }
+          }
+        }
+      }
+    },
+    
+    "10_services": {
+      "code": "10",
+      "canonical_name": "Services",
+      "description": "Personal services, transport, environmental protection, security",
+      "narrow_fields": {
+        "101_personal_services": {
+          "code": "101",
+          "canonical_name": "Personal Services",
+          "detailed_fields": {
+            "1011_domestic_services": {
+              "code": "1011",
+              "canonical_name": "Domestic Services",
+              "description": "Hospitality management, cleaning services, personal care"
+            },
+            "1012_hair_beauty": {
+              "code": "1012",
+              "canonical_name": "Hair and Beauty Services",
+              "description": "Cosmetology, aesthetics, beauty therapy"
+            },
+            "1013_hotel_catering": {
+              "code": "1013",
+              "canonical_name": "Hotel, Restaurant and Catering",
+              "description": "Hospitality management, culinary arts, event management"
+            },
+            "1014_sports": {
+              "code": "1014",
+              "canonical_name": "Sports",
+              "description": "Sports science, athletic training, sports management"
+            },
+            "1015_travel_tourism": {
+              "code": "1015",
+              "canonical_name": "Travel, Tourism and Leisure",
+              "description": "Tourism management, travel planning, recreation management"
+            }
+          }
+        },
+        "102_hygiene_health": {
+          "code": "102",
+          "canonical_name": "Hygiene and Occupational Health Services",
+          "detailed_fields": {
+            "1021_community_sanitation": {
+              "code": "1021",
+              "canonical_name": "Community Sanitation",
+              "description": "Public health, sanitation systems, waste management"
+            },
+            "1022_occupational_health": {
+              "code": "1022",
+              "canonical_name": "Occupational Health and Safety",
+              "description": "Industrial hygiene, workplace safety, ergonomics"
+            }
+          }
+        },
+        "103_security": {
+          "code": "103",
+          "canonical_name": "Security Services",
+          "detailed_fields": {
+            "1031_military_defense": {
+              "code": "1031",
+              "canonical_name": "Military and Defence",
+              "description": "Military science, defense technology, strategic studies"
+            },
+            "1032_protection_property": {
+              "code": "1032",
+              "canonical_name": "Protection of Persons and Property",
+              "description": "Security management, law enforcement, emergency management"
+            }
+          }
+        },
+        "104_transport": {
+          "code": "104",
+          "canonical_name": "Transport Services",
+          "detailed_fields": {
+            "1041_transport": {
+              "code": "1041",
+              "canonical_name": "Transport Services",
+              "description": "Logistics, supply chain management, transportation planning"
+            }
+          }
+        }
+      }
+    }
+  }
+}

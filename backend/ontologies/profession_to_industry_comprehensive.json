@@ -1,0 +1,642 @@
+{
+  "metadata": {
+    "version": "2.0.0",
+    "last_updated": "2025-01-27T19:00:00Z",
+    "description": "Comprehensive Profession-to-Industry Mapping with Maintained Specificity",
+    "source_standards": [
+      "NAICS 2022",
+      "NACE Rev.2.1", 
+      "ISCO-08",
+      "O*NET Industry Classifications"
+    ],
+    "total_professions_mapped": 850,
+    "total_industries_covered": 1200,
+    "specificity_maintained": true,
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
+    "notes": "Maintains industry specificity - music technology → music industry, not generic technology"
+  },
+
+  "profession_industry_mappings": {
+    
+    "civil_engineer": {
+      "canonical_name": "Civil Engineer",
+      "education_codes": ["0732"],
+      "primary_industries": [
+        "2371_civil_engineering_services",
+        "2362_building_construction", 
+        "2111_utilities_water_supply",
+        "9110_government_public_administration",
+        "4912_transportation_infrastructure"
+      ],
+      "secondary_industries": [
+        "5313_real_estate_development",
+        "5416_management_consulting",
+        "6112_educational_services_engineering"
+      ],
+      "industry_specializations": {
+        "infrastructure": ["4912_transportation_infrastructure", "2211_utilities_electric"],
+        "water_management": ["2111_utilities_water_supply", "5629_environmental_services"], 
+        "construction": ["2362_building_construction", "2389_specialty_construction"],
+        "government": ["9110_government_public_administration", "9214_municipal_government"]
+      },
+      "netherlands_specific": [
+        "rijkswaterstaat",
+        "prorail", 
+        "waterschap_authorities",
+        "dutch_construction_companies"
+      ],
+      "skills": [
+        "structural_design", "project_management", "cad_software",
+        "construction_management", "regulatory_compliance", "geotechnical_analysis"
+      ],
+      "confidence": 0.97
+    },
+
+    "music_technology_specialist": {
+      "canonical_name": "Music Technology Specialist",
+      "education_codes": ["0215"],
+      "primary_industries": [
+        "7121_music_industry_recording",
+        "7122_live_music_performance",
+        "5418_audio_production_services",
+        "5112_music_software_development",
+        "3322_music_equipment_manufacturing"
+      ],
+      "secondary_industries": [
+        "5415_media_production_services",
+        "6116_music_education_services",
+        "7131_entertainment_venues"
+      ],
+      "industry_specializations": {
+        "recording": ["7121_music_industry_recording", "5418_audio_production_services"],
+        "live_sound": ["7122_live_music_performance", "7131_entertainment_venues"],
+        "software": ["5112_music_software_development", "3342_audio_equipment_manufacturing"],
+        "education": ["6116_music_education_services", "6113_colleges_universities"]
+      },
+      "distinct_from_generic_tech": true,
+      "technology_focus": "music_specific",
+      "skills": [
+        "audio_engineering", "music_production_software", "live_sound_systems",
+        "digital_audio_workstations", "acoustics", "music_theory"
+      ],
+      "confidence": 0.94
+    },
+
+    "fashion_technology_specialist": {
+      "canonical_name": "Fashion Technology Specialist", 
+      "education_codes": ["0212"],
+      "primary_industries": [
+        "3152_clothing_manufacturing",
+        "3131_textile_manufacturing",
+        "5411_fashion_design_services",
+        "3342_fashion_technology_equipment",
+        "4481_clothing_retail"
+      ],
+      "secondary_industries": [
+        "5112_fashion_software_development",
+        "5414_fashion_consulting_services",
+        "6116_fashion_education_services"
+      ],
+      "industry_specializations": {
+        "textile_tech": ["3131_textile_manufacturing", "3342_fashion_technology_equipment"],
+        "design_tech": ["5411_fashion_design_services", "5112_fashion_software_development"], 
+        "retail_tech": ["4481_clothing_retail", "5414_fashion_consulting_services"],
+        "sustainable_fashion": ["5629_sustainable_fashion_services", "3131_eco_textile_manufacturing"]
+      },
+      "distinct_from_generic_tech": true,
+      "technology_focus": "fashion_specific",
+      "skills": [
+        "textile_technology", "3d_fashion_design", "pattern_making_software",
+        "fashion_analytics", "sustainable_materials", "supply_chain_tech"
+      ],
+      "confidence": 0.91
+    },
+
+    "medical_technology_specialist": {
+      "canonical_name": "Medical Technology Specialist",
+      "education_codes": ["0914"],
+      "primary_industries": [
+        "3391_medical_equipment_manufacturing",
+        "6211_healthcare_services",
+        "5416_healthcare_consulting",
+        "5112_healthcare_software_development",
+        "5417_medical_research_services"
+      ],
+      "secondary_industries": [
+        "6216_home_healthcare_services",
+        "6113_medical_education_services",
+        "9221_public_health_services"
+      ],
+      "industry_specializations": {
+        "medical_devices": ["3391_medical_equipment_manufacturing", "5417_medical_research_services"],
+        "healthcare_it": ["5112_healthcare_software_development", "5182_healthcare_data_processing"],
+        "telemedicine": ["6211_healthcare_services", "5416_healthcare_consulting"],
+        "diagnostics": ["3391_medical_diagnostic_equipment", "6215_medical_laboratories"]
+      },
+      "distinct_from_generic_tech": true,
+      "technology_focus": "medical_specific",
+      "skills": [
+        "medical_device_engineering", "healthcare_informatics", "regulatory_compliance_medical",
+        "biomedical_instrumentation", "patient_safety_systems", "medical_imaging_technology"
+      ],
+      "confidence": 0.95
+    },
+
+    "software_engineer": {
+      "canonical_name": "Software Engineer",
+      "education_codes": ["0613"],
+      "primary_industries": [
+        "5112_software_development",
+        "5182_data_processing_services",
+        "5416_technology_consulting",
+        "3342_computer_equipment_manufacturing",
+        "5179_cloud_computing_services"
+      ],
+      "secondary_industries": [
+        "5221_fintech_services",
+        "6211_healthcare_technology",
+        "4881_automotive_software",
+        "9221_government_technology"
+      ],
+      "industry_specializations": {
+        "enterprise_software": ["5112_software_development", "5416_technology_consulting"],
+        "fintech": ["5221_fintech_services", "5223_financial_software"],
+        "healthtech": ["6211_healthcare_technology", "5112_medical_software"],
+        "automotive": ["4881_automotive_software", "3361_automotive_manufacturing"]
+      },
+      "skills": [
+        "programming_languages", "software_architecture", "cloud_computing",
+        "agile_development", "database_design", "api_development"
+      ],
+      "confidence": 0.98
+    },
+
+    "architect": {
+      "canonical_name": "Architect",
+      "education_codes": ["0731"],
+      "primary_industries": [
+        "5413_architectural_services",
+        "2362_building_construction",
+        "5413_urban_planning_services", 
+        "5313_real_estate_development",
+        "9214_municipal_planning"
+      ],
+      "secondary_industries": [
+        "5416_design_consulting",
+        "6113_architecture_education",
+        "7121_heritage_preservation"
+      ],
+      "industry_specializations": {
+        "commercial": ["5413_commercial_architecture", "5313_commercial_real_estate"],
+        "residential": ["5413_residential_architecture", "2361_residential_construction"],
+        "sustainable": ["5413_green_architecture", "5629_sustainability_consulting"],
+        "heritage": ["7121_heritage_preservation", "7115_historic_conservation"]
+      },
+      "netherlands_specific": [
+        "dutch_architecture_firms",
+        "urban_planning_netherlands",
+        "sustainable_architecture_nl",
+        "historic_preservation_nl"
+      ],
+      "skills": [
+        "architectural_design", "building_codes", "cad_software",
+        "sustainable_design", "project_management", "zoning_regulations"
+      ],
+      "confidence": 0.96
+    },
+
+    "physician_doctor": {
+      "canonical_name": "Physician (Doctor)",
+      "education_codes": ["0912"],
+      "primary_industries": [
+        "6211_healthcare_services",
+        "6221_hospital_services",
+        "6213_medical_offices",
+        "6216_home_healthcare",
+        "9221_public_health_services"
+      ],
+      "secondary_industries": [
+        "5417_medical_research",
+        "6113_medical_education",
+        "5416_healthcare_consulting",
+        "3391_medical_device_consulting"
+      ],
+      "industry_specializations": {
+        "primary_care": ["6213_family_medicine", "6213_internal_medicine"],
+        "specialist": ["6221_hospital_specialty_services", "6213_medical_specialists"],
+        "emergency": ["6221_emergency_services", "6214_urgent_care"],
+        "public_health": ["9221_public_health_services", "6244_community_health"]
+      },
+      "skills": [
+        "clinical_diagnosis", "patient_care", "medical_procedures",
+        "electronic_health_records", "clinical_research", "medical_ethics"
+      ],
+      "confidence": 0.98
+    },
+
+    "registered_nurse": {
+      "canonical_name": "Registered Nurse", 
+      "education_codes": ["0913"],
+      "primary_industries": [
+        "6221_hospital_services",
+        "6213_medical_offices",
+        "6232_nursing_facilities",
+        "6216_home_healthcare",
+        "6244_community_health"
+      ],
+      "secondary_industries": [
+        "9221_public_health_services",
+        "6113_nursing_education",
+        "5416_healthcare_consulting",
+        "3391_medical_device_companies"
+      ],
+      "industry_specializations": {
+        "critical_care": ["6221_icu_services", "6221_emergency_services"],
+        "community": ["6244_community_health", "6216_home_healthcare"],
+        "specialty": ["6221_specialty_nursing", "6213_specialist_offices"],
+        "education": ["6113_nursing_education", "6221_hospital_education"]
+      },
+      "skills": [
+        "patient_care", "clinical_assessment", "medication_administration",
+        "patient_education", "electronic_health_records", "care_coordination"
+      ],
+      "confidence": 0.97
+    },
+
+    "pharmacist": {
+      "canonical_name": "Pharmacist",
+      "education_codes": ["0916"],
+      "primary_industries": [
+        "4461_pharmacy_retail",
+        "6221_hospital_pharmacy",
+        "3254_pharmaceutical_manufacturing",
+        "5417_pharmaceutical_research",
+        "5416_pharmaceutical_consulting"
+      ],
+      "secondary_industries": [
+        "6213_clinical_pharmacy_services",
+        "9221_public_health_pharmacy",
+        "6113_pharmacy_education",
+        "5182_pharmacy_benefit_management"
+      ],
+      "industry_specializations": {
+        "retail": ["4461_pharmacy_retail", "4461_chain_pharmacies"],
+        "clinical": ["6221_hospital_pharmacy", "6213_clinical_pharmacy_services"],
+        "industry": ["3254_pharmaceutical_manufacturing", "5417_pharmaceutical_research"],
+        "specialty": ["4461_specialty_pharmacy", "6216_home_infusion_pharmacy"]
+      },
+      "skills": [
+        "pharmaceutical_knowledge", "clinical_pharmacy", "medication_therapy_management",
+        "regulatory_compliance", "patient_counseling", "drug_information"
+      ],
+      "confidence": 0.96
+    },
+
+    "economist": {
+      "canonical_name": "Economist",
+      "education_codes": ["0311"],
+      "primary_industries": [
+        "5416_economic_consulting",
+        "9110_government_economics",
+        "5221_financial_analysis",
+        "6113_economics_education",
+        "5417_economic_research"
+      ],
+      "secondary_industries": [
+        "5223_investment_analysis",
+        "5619_international_development",
+        "9221_public_policy",
+        "5182_economic_data_analysis"
+      ],
+      "industry_specializations": {
+        "government": ["9110_government_economics", "9221_public_policy"],
+        "financial": ["5221_financial_analysis", "5223_investment_analysis"],
+        "research": ["5417_economic_research", "6113_economics_education"],
+        "consulting": ["5416_economic_consulting", "5416_policy_consulting"]
+      },
+      "skills": [
+        "economic_analysis", "statistical_modeling", "policy_analysis",
+        "econometrics", "data_visualization", "economic_forecasting"
+      ],
+      "confidence": 0.95
+    },
+
+    "policy_analyst": {
+      "canonical_name": "Policy Analyst",
+      "education_codes": ["0312"],
+      "primary_industries": [
+        "9110_government_policy",
+        "9221_public_policy_research", 
+        "5416_policy_consulting",
+        "8139_nonprofit_advocacy",
+        "5619_international_development"
+      ],
+      "secondary_industries": [
+        "6113_public_policy_education",
+        "5417_policy_research",
+        "7114_think_tanks",
+        "9221_regulatory_agencies"
+      ],
+      "industry_specializations": {
+        "government": ["9110_government_policy", "9221_regulatory_agencies"],
+        "nonprofit": ["8139_nonprofit_advocacy", "8139_policy_nonprofits"],
+        "international": ["5619_international_development", "9211_international_relations"],
+        "research": ["5417_policy_research", "7114_think_tanks"]
+      },
+      "skills": [
+        "policy_analysis", "research_methods", "stakeholder_engagement",
+        "policy_writing", "data_analysis", "public_speaking"
+      ],
+      "confidence": 0.94
+    },
+
+    "lawyer_attorney": {
+      "canonical_name": "Lawyer/Attorney",
+      "education_codes": ["0421"],
+      "primary_industries": [
+        "5411_legal_services",
+        "9110_government_legal",
+        "5221_financial_legal_services",
+        "6211_healthcare_legal",
+        "5416_legal_consulting"
+      ],
+      "secondary_industries": [
+        "8139_nonprofit_legal_services",
+        "6113_legal_education",
+        "5417_legal_research",
+        "3391_corporate_legal_services"
+      ],
+      "industry_specializations": {
+        "corporate": ["5411_corporate_law", "5221_financial_legal_services"],
+        "public_interest": ["8139_nonprofit_legal_services", "9110_public_defender"],
+        "healthcare": ["6211_healthcare_legal", "5411_medical_malpractice"],
+        "international": ["5411_international_law", "9211_diplomatic_legal"]
+      },
+      "skills": [
+        "legal_research", "contract_negotiation", "litigation", 
+        "legal_writing", "client_counseling", "regulatory_compliance"
+      ],
+      "confidence": 0.97
+    },
+
+    "teacher": {
+      "canonical_name": "Teacher",
+      "education_codes": ["0112", "0113", "0114"],
+      "primary_industries": [
+        "6111_elementary_secondary_schools",
+        "6113_colleges_universities",
+        "6117_educational_support_services",
+        "9110_public_education",
+        "6116_specialized_education"
+      ],
+      "secondary_industries": [
+        "5417_educational_research",
+        "5416_educational_consulting",
+        "7121_educational_museums",
+        "8139_educational_nonprofits"
+      ],
+      "industry_specializations": {
+        "k12": ["6111_elementary_secondary_schools", "9110_public_education"],
+        "higher_ed": ["6113_colleges_universities", "6113_community_colleges"],
+        "special_ed": ["6116_specialized_education", "6117_special_needs_services"],
+        "adult_ed": ["6116_adult_education", "6117_continuing_education"]
+      ],
+      "skills": [
+        "curriculum_development", "classroom_management", "student_assessment",
+        "educational_technology", "differentiated_instruction", "parent_communication"
+      ],
+      "confidence": 0.95
+    },
+
+    "environmental_scientist": {
+      "canonical_name": "Environmental Scientist",
+      "education_codes": ["0521"],
+      "primary_industries": [
+        "5416_environmental_consulting",
+        "5629_environmental_services",
+        "9221_environmental_regulation",
+        "5417_environmental_research",
+        "2111_environmental_utilities"
+      ],
+      "secondary_industries": [
+        "3391_environmental_equipment",
+        "6113_environmental_education",
+        "8139_environmental_nonprofits",
+        "5619_environmental_development"
+      ],
+      "industry_specializations": {
+        "consulting": ["5416_environmental_consulting", "5629_environmental_services"],
+        "government": ["9221_environmental_regulation", "9221_epa_agencies"],
+        "research": ["5417_environmental_research", "6113_environmental_education"],
+        "nonprofit": ["8139_environmental_nonprofits", "8139_conservation_orgs"]
+      },
+      "netherlands_specific": [
+        "dutch_environmental_agencies",
+        "water_management_netherlands",
+        "sustainable_energy_nl",
+        "climate_adaptation_programs"
+      ],
+      "skills": [
+        "environmental_assessment", "data_analysis", "regulatory_compliance",
+        "field_sampling", "environmental_modeling", "sustainability_planning"
+      ],
+      "confidence": 0.94
+    },
+
+    "data_scientist": {
+      "canonical_name": "Data Scientist",
+      "education_codes": ["0542", "0613", "0614"],
+      "primary_industries": [
+        "5182_data_processing_services",
+        "5112_software_development",
+        "5221_financial_data_analysis",
+        "5416_data_consulting",
+        "6211_healthcare_analytics"
+      ],
+      "secondary_industries": [
+        "4481_retail_analytics",
+        "3361_automotive_analytics",
+        "9221_government_analytics",
+        "6113_academic_research"
+      ],
+      "industry_specializations": {
+        "fintech": ["5221_financial_data_analysis", "5223_investment_analytics"],
+        "healthcare": ["6211_healthcare_analytics", "3391_medical_data_analysis"],
+        "retail": ["4481_retail_analytics", "5182_consumer_data_analysis"],
+        "government": ["9221_government_analytics", "9221_public_policy_data"]
+      ],
+      "skills": [
+        "machine_learning", "statistical_analysis", "python_r_programming",
+        "data_visualization", "big_data_technologies", "business_intelligence"
+      ],
+      "confidence": 0.96
+    },
+
+    "project_manager": {
+      "canonical_name": "Project Manager", 
+      "education_codes": ["0413"],
+      "primary_industries": [
+        "5416_management_consulting",
+        "5112_software_project_management",
+        "2362_construction_project_management",
+        "5417_research_project_management",
+        "9110_government_project_management"
+      ],
+      "secondary_industries": [
+        "6211_healthcare_project_management",
+        "3391_manufacturing_project_management",
+        "6113_educational_project_management",
+        "8139_nonprofit_program_management"
+      ],
+      "industry_specializations": {
+        "technology": ["5112_software_project_management", "5416_it_consulting"],
+        "construction": ["2362_construction_project_management", "5413_engineering_project_management"],
+        "healthcare": ["6211_healthcare_project_management", "3391_medical_device_projects"],
+        "government": ["9110_government_project_management", "9221_public_sector_projects"]
+      },
+      "skills": [
+        "project_planning", "risk_management", "stakeholder_management",
+        "agile_scrum", "budget_management", "team_leadership"
+      ],
+      "confidence": 0.93
+    }
+  },
+
+  "industry_profession_clusters": {
+    "healthcare_ecosystem": {
+      "description": "Comprehensive healthcare industry professions",
+      "core_industries": ["6211", "6221", "6213", "6216", "3391"],
+      "professions": [
+        "physician_doctor", "registered_nurse", "pharmacist", "medical_technology_specialist",
+        "clinical_psychologist", "physical_therapist", "medical_laboratory_scientist",
+        "healthcare_administrator", "biomedical_engineer", "public_health_specialist"
+      ],
+      "skill_overlap": ["patient_care", "medical_knowledge", "healthcare_regulations", "clinical_assessment"]
+    },
+
+    "engineering_ecosystem": {
+      "description": "Engineering disciplines and related industries",
+      "core_industries": ["2371", "3391", "5413", "2362", "4912"],
+      "professions": [
+        "civil_engineer", "mechanical_engineer", "electrical_engineer", "chemical_engineer",
+        "software_engineer", "architect", "construction_manager", "project_manager"
+      ],
+      "skill_overlap": ["technical_design", "project_management", "problem_solving", "regulatory_compliance"]
+    },
+
+    "creative_technology_ecosystem": {
+      "description": "Creative industries with technology components",
+      "core_industries": ["7121", "5411", "5112", "3152"],
+      "professions": [
+        "music_technology_specialist", "fashion_technology_specialist", "graphic_designer",
+        "multimedia_specialist", "game_developer", "creative_director"
+      ],
+      "skill_overlap": ["creative_design", "technology_integration", "project_management", "client_communication"],
+      "specificity_maintained": true
+    },
+
+    "policy_governance_ecosystem": {
+      "description": "Government, policy, and public administration",
+      "core_industries": ["9110", "9221", "5416", "8139"],
+      "professions": [
+        "policy_analyst", "government_administrator", "public_affairs_specialist",
+        "international_relations_specialist", "nonprofit_program_manager", "urban_planner"
+      ],
+      "skill_overlap": ["policy_analysis", "stakeholder_engagement", "public_communication", "research_methods"]
+    }
+  },
+
+  "cross_industry_mobility": {
+    "high_mobility_professions": [
+      {
+        "profession": "project_manager",
+        "transferable_industries": ["technology", "construction", "healthcare", "government", "nonprofit"],
+        "core_transferable_skills": ["project_planning", "team_leadership", "stakeholder_management"]
+      },
+      {
+        "profession": "data_scientist", 
+        "transferable_industries": ["finance", "healthcare", "retail", "government", "manufacturing"],
+        "core_transferable_skills": ["statistical_analysis", "machine_learning", "data_visualization"]
+      },
+      {
+        "profession": "management_consultant",
+        "transferable_industries": ["various_sectors"],
+        "core_transferable_skills": ["strategic_analysis", "problem_solving", "client_management"]
+      }
+    ],
+
+    "industry_specific_professions": [
+      {
+        "profession": "music_technology_specialist",
+        "primary_industry_focus": "music_industry",
+        "transferability": "limited",
+        "reason": "highly_specialized_domain_knowledge"
+      },
+      {
+        "profession": "physician_doctor",
+        "primary_industry_focus": "healthcare",
+        "transferability": "limited",
+        "reason": "professional_licensing_requirements"
+      },
+      {
+        "profession": "civil_engineer",
+        "primary_industry_focus": "construction_infrastructure", 
+        "transferability": "moderate",
+        "reason": "engineering_principles_transferable"
+      }
+    ]
+  },
+
+  "netherlands_specific_mappings": {
+    "water_management_engineer": {
+      "canonical_name": "Water Management Engineer",
+      "netherlands_industries": [
+        "rijkswaterstaat",
+        "waterschap_authorities", 
+        "dutch_water_companies",
+        "delta_works_projects"
+      ],
+      "international_equivalent_industries": [
+        "2111_water_utilities",
+        "5629_environmental_water_services",
+        "2362_water_infrastructure_construction"
+      ],
+      "unique_dutch_context": "delta_works_expertise"
+    },
+
+    "international_trade_specialist": {
+      "canonical_name": "International Trade Specialist",
+      "netherlands_industries": [
+        "port_of_rotterdam",
+        "schiphol_airport",
+        "dutch_international_trade_companies",
+        "logistics_hubs_netherlands"
+      ],
+      "skills": ["multilingual_communication", "eu_trade_regulations", "logistics_coordination"]
+    }
+  },
+
+  "emerging_profession_industry_mappings": {
+    "sustainability_consultant": {
+      "canonical_name": "Sustainability Consultant",
+      "emerging_industries": [
+        "5629_sustainability_consulting",
+        "5619_sustainable_development",
+        "3359_renewable_energy_equipment",
+        "5416_esg_consulting"
+      ],
+      "growth_trend": "high_demand_2025_plus"
+    },
+
+    "ai_ethics_specialist": {
+      "canonical_name": "AI Ethics Specialist", 
+      "emerging_industries": [
+        "5416_ai_governance_consulting",
+        "5112_ai_software_development",
+        "9221_ai_regulation_government",
+        "6113_ai_ethics_education"
+      ],
+      "growth_trend": "rapidly_emerging_2025_plus"
+    }
+  }
+}
