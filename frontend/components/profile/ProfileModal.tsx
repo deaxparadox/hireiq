@@ -20,7 +20,6 @@ interface ProfileModalProps {
   onClose: () => void;
   sessionId: string;
   currentProfile?: Record<string, any>;
-  pendingSuggestions?: any[];
   onProfileUpdate?: (profile: Record<string, any>) => void;
   userToken?: string;
 }
@@ -100,23 +99,13 @@ const calculateProfileCompletion = (profile: Record<string, any>): number => {
   return percentage;
 };
 
-// Helper function to format suggestion values
-const cleanSuggestionValue = (value: any, fieldKey: string): string => {
-  if (Array.isArray(value)) {
-    return value.join(', ');
-  }
-  if (typeof value === 'string') {
-    return value;
-  }
-  return String(value || '');
-};
+// REMOVED: cleanSuggestionValue function - no longer needed
 
 const ProfileModal: React.FC<ProfileModalProps> = ({
   isOpen,
   onClose,
   sessionId,
   currentProfile = {},
-  pendingSuggestions = [],
   onProfileUpdate,
   userToken
 }) => {
@@ -124,7 +113,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [activeSection, setActiveSection] = useState<'essential' | 'softSkills' | 'extended'>('essential');
   const [profileData, setProfileData] = useState<Record<string, any>>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [localSuggestions, setLocalSuggestions] = useState<any[]>([]);
   const [profileCompletion, setProfileCompletion] = useState(0);
   
   // Cache for portfolio data
@@ -136,17 +124,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   useEffect(() => {
     console.log('📋 ProfileModal received:', {
       currentProfile,
-      pendingSuggestions,
       sessionId
     });
     
     setProfileData(currentProfile || {});
-    setLocalSuggestions(pendingSuggestions || []);
     
     // Calculate completion
     const completion = calculateProfileCompletion(currentProfile || {});
     setProfileCompletion(completion);
-  }, [currentProfile, pendingSuggestions]);
+  }, [currentProfile]);
 
   // Track profile changes for portfolio regeneration
   useEffect(() => {
@@ -163,13 +149,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
   }, [profileData]);
 
-  // Count suggestions per section
-  const getSectionSuggestionCount = (sectionKey: string) => {
-    const sectionFields = PROFILE_FIELDS[sectionKey as keyof typeof PROFILE_FIELDS].fields;
-    return localSuggestions.filter(s => 
-      sectionFields.some(f => f.key === s.field)
-    ).length;
-  };
+  // REMOVED: Suggestion counting - no longer needed
 
   // Handle field change
   const handleFieldChange = (fieldKey: string, value: string) => {
@@ -180,126 +160,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }));
   };
 
-  // Accept a suggestion
-  const acceptSuggestion = async (suggestion: any) => {
-    console.log('✅ Accepting suggestion:', suggestion);
-    
-    const fieldKey = suggestion.field;
-    const value = cleanSuggestionValue(suggestion.suggested_value, fieldKey);
-    
-    // Update profile data immediately
-    setProfileData(prev => ({
-      ...prev,
-      [fieldKey]: value
-    }));
-    
-    // Remove from suggestions list
-    setLocalSuggestions(prev => prev.filter(s => s.id !== suggestion.id));
-    
-    // Call API if authenticated
-    if (userToken) {
-      try {
-        const response = await fetch('http://localhost:8000/profile/approve-suggestion', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${userToken}`
-          },
-          body: JSON.stringify({
-            session_id: sessionId,
-            suggestion_id: suggestion.id,
-            approved: true
-          })
-        });
-        
-        if (response.ok) {
-          console.log('✅ Suggestion approved in backend');
-        } else {
-          console.error('⚠️ Backend failed to approve suggestion');
-        }
-      } catch (error) {
-        console.error('Failed to approve suggestion:', error);
-      }
-    }
-  };
-
-  // Reject a suggestion
-  const rejectSuggestion = async (suggestion: any) => {
-    console.log('❌ Rejecting suggestion:', suggestion);
-    
-    // Remove from suggestions list
-    setLocalSuggestions(prev => prev.filter(s => s.id !== suggestion.id));
-    
-    // Call API if authenticated
-    if (userToken) {
-      try {
-        await fetch('http://localhost:8000/profile/approve-suggestion', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${userToken}`
-          },
-          body: JSON.stringify({
-            session_id: sessionId,
-            suggestion_id: suggestion.id,
-            approved: false
-          })
-        });
-      } catch (error) {
-        console.error('Failed to reject suggestion:', error);
-      }
-    }
-  };
-
-  // Accept all suggestions
-  const acceptAllSuggestions = async () => {
-    console.log('✅ Accepting all suggestions');
-    
-    const updatedFields: Record<string, any> = {};
-    
-    // Apply all suggestions to profile
-    for (const suggestion of localSuggestions) {
-      const value = cleanSuggestionValue(suggestion.suggested_value, suggestion.field);
-      updatedFields[suggestion.field] = value;
-      
-      // Call API if authenticated
-      if (userToken) {
-        try {
-          await fetch('http://localhost:8000/profile/approve-suggestion', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${userToken}`
-            },
-            body: JSON.stringify({
-              session_id: sessionId,
-              suggestion_id: suggestion.id,
-              approved: true
-            })
-          });
-        } catch (error) {
-          console.error(`Failed to approve suggestion ${suggestion.id}:`, error);
-        }
-      }
-    }
-    
-    // Update profile data
-    setProfileData(prev => ({
-      ...prev,
-      ...updatedFields
-    }));
-    
-    // Clear suggestions
-    setLocalSuggestions([]);
-    
-    console.log('✅ All suggestions accepted');
-  };
-
-  // Decline all suggestions
-  const declineAllSuggestions = () => {
-    console.log('❌ Declining all suggestions');
-    setLocalSuggestions([]);
-  };
+  // REMOVED: All suggestion management functions - no longer needed
 
   // Save profile
   const handleSave = async () => {
@@ -327,9 +188,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         }
         
         console.log('✅ Profile saved to database');
-        
-        // Clear suggestions after save
-        setLocalSuggestions([]);
         
         // Notify parent
         if (onProfileUpdate) {
@@ -423,59 +281,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
         )}
 
-        {/* Suggestions Section */}
-        {localSuggestions.length > 0 && activeTab === 'fields' && (
-          <div className="suggestions-section">
-            <div className="suggestions-header">
-              <div className="suggestions-title-row">
-                <LightBulbIcon className="suggestions-icon" />
-                <span className="suggestions-title">AI Suggestions</span>
-                <span className="suggestions-count">{localSuggestions.length}</span>
-              </div>
-              
-              <div className="suggestions-actions">
-                <button className="btn-accept-all" onClick={acceptAllSuggestions}>
-                  <CheckIcon className="btn-icon-small" />
-                  Accept All
-                </button>
-                <button className="btn-decline-all" onClick={declineAllSuggestions}>
-                  <XMarkIcon className="btn-icon-small" />
-                  Decline All
-                </button>
-              </div>
-            </div>
-            
-            <div className="suggestions-list">
-              {localSuggestions.map((suggestion) => (
-                <div key={suggestion.id} className="suggestion-item">
-                  <div className="suggestion-content">
-                    <span className="suggestion-field">{suggestion.field}:</span>
-                    <span className="suggestion-value">
-                      {cleanSuggestionValue(suggestion.suggested_value, suggestion.field)}
-                    </span>
-                  </div>
-                  
-                  <div className="suggestion-actions">
-                    <button
-                      className="suggestion-btn-accept"
-                      onClick={() => acceptSuggestion(suggestion)}
-                      title="Accept suggestion"
-                    >
-                      <CheckIcon className="btn-icon-small" />
-                    </button>
-                    <button
-                      className="suggestion-btn-reject"
-                      onClick={() => rejectSuggestion(suggestion)}
-                      title="Reject suggestion"
-                    >
-                      <XCircleIcon className="btn-icon-small" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* REMOVED: Suggestions section - no longer needed */}
 
         {/* Section Tabs */}
         {activeTab === 'fields' && (
@@ -486,9 +292,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             >
               <UserCircleIcon className="tab-icon" />
               Essential Info
-              {getSectionSuggestionCount('essential') > 0 && (
-                <span className="suggestion-badge">{getSectionSuggestionCount('essential')}</span>
-              )}
             </button>
             <button
               className={`section-tab ${activeSection === 'softSkills' ? 'active' : ''}`}
@@ -496,9 +299,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             >
               <SparklesIcon className="tab-icon" />
               Soft Skills
-              {getSectionSuggestionCount('softSkills') > 0 && (
-                <span className="suggestion-badge">{getSectionSuggestionCount('softSkills')}</span>
-              )}
             </button>
             <button
               className={`section-tab ${activeSection === 'extended' ? 'active' : ''}`}
@@ -506,9 +306,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             >
               <DocumentTextIcon className="tab-icon" />
               Extended Info
-              {getSectionSuggestionCount('extended') > 0 && (
-                <span className="suggestion-badge">{getSectionSuggestionCount('extended')}</span>
-              )}
             </button>
           </div>
         )}
@@ -521,13 +318,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 {PROFILE_FIELDS[activeSection].title}
               </h3>
               <p className="section-subtitle">
-                Fill in your professional information or let AI extract it from conversation
+                Fill in your professional information to help us match you with relevant opportunities
               </p>
               
               <div className="fields-container">
                 {PROFILE_FIELDS[activeSection].fields.map((field) => {
-                  const suggestion = localSuggestions.find(s => s.field === field.key);
-                  
                   return (
                     <div key={field.key} className="profile-field">
                       <label className="field-label">
@@ -537,18 +332,18 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       
                       {field.type === 'textarea' ? (
                         <textarea
-                          className={`field-input field-textarea ${suggestion ? 'has-suggestion' : ''}`}
+                          className="field-input field-textarea"
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder={suggestion ? `Suggestion: ${cleanSuggestionValue(suggestion.suggested_value, field.key)}` : ''}
+                          placeholder={`Enter your ${field.label.toLowerCase()}`}
                         />
                       ) : (
                         <input
                           type="text"
-                          className={`field-input ${suggestion ? 'has-suggestion' : ''}`}
+                          className="field-input"
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder={suggestion ? `Suggestion: ${cleanSuggestionValue(suggestion.suggested_value, field.key)}` : ''}
+                          placeholder={`Enter your ${field.label.toLowerCase()}`}
                         />
                       )}
                       

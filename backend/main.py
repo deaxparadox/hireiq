@@ -72,10 +72,7 @@ logger = logging.getLogger(__name__)
 class InitializeRequest(BaseModel):
     session_id: Optional[str] = None
 
-class ApproveSuggestionRequest(BaseModel):
-    session_id: str
-    suggestion_id: str
-    approved: bool
+# REMOVED: ApproveSuggestionRequest - no longer needed
 
 # ============================================
 # FASTAPI APPLICATION SETUP
@@ -748,133 +745,11 @@ async def chat(message: ChatMessage, request: Request):
 # NEW: PROFILE SUGGESTION APPROVAL ENDPOINT
 # ============================================
 
-@app.post("/profile/approve-suggestion")
-async def approve_profile_suggestion(request_data: ApproveSuggestionRequest, request: Request):
-    """
-    NEW ENDPOINT: Approve or dismiss a profile suggestion
-    Only saves to database when user explicitly approves
-    """
-    try:
-        current_user = get_current_user(request)
-        if not current_user:
-            raise HTTPException(status_code=401, detail="Authentication required")
-        
-        user_id = current_user.id
-        thread_id = request_data.session_id
-        
-        logger.info(f"\n{'👤' * 80}")
-        logger.info(f"👤 PROFILE SUGGESTION APPROVAL")
-        logger.info(f"👤 User: {current_user.email}")
-        logger.info(f"👤 Session: {thread_id}")
-        logger.info(f"👤 Suggestion ID: {request_data.suggestion_id}")
-        logger.info(f"👤 Approved: {request_data.approved}")
-        logger.info(f"{'👤' * 80}")
-        
-        # Get workflow instance to access conversation state
-        workflow = await get_enhanced_workflow()
-        config = {"configurable": {"thread_id": thread_id}}
-        
-        # Load current conversation state
-        current_state = await workflow.aget_state(config)
-        if not current_state or not current_state.values:
-            logger.error(f"👤 Conversation state not found: {thread_id}")
-            raise HTTPException(status_code=404, detail="Conversation not found")
-        
-        # Get pending suggestions
-        pending_suggestions = current_state.values.get('pending_profile_suggestions', [])
-        
-        # Find the specific suggestion
-        suggestion_to_process = None
-        remaining_suggestions = []
-        
-        for suggestion in pending_suggestions:
-            if suggestion.get('id') == request_data.suggestion_id:
-                suggestion_to_process = suggestion
-            else:
-                remaining_suggestions.append(suggestion)
-        
-        if not suggestion_to_process:
-            logger.error(f"👤 Suggestion not found: {request_data.suggestion_id}")
-            raise HTTPException(status_code=404, detail="Suggestion not found")
-        
-        logger.info(f"👤 Found suggestion: {suggestion_to_process.get('field')} = {suggestion_to_process.get('suggested_value')}")
-        
-        if request_data.approved:
-            # User approved - update profile in database
-            logger.info(f"👤 APPROVED: Updating database")
-            
-            field = suggestion_to_process.get('field')
-            suggested_value = suggestion_to_process.get('suggested_value')
-            
-            # Create profile update data
-            profile_update = {field: suggested_value}
-            
-            # Sync to database
-            sync_result = await sync_profile_to_database(user_id, current_user.email, profile_update)
-            
-            if sync_result:
-                logger.info(f"👤 ✅ Profile updated in database: {field} = {suggested_value}")
-                
-                # Update the conversation state profile as well
-                current_profile = current_state.values.get('profile', {})
-                current_profile[field] = suggested_value
-                
-                # Update the conversation state with new profile and remaining suggestions
-                updated_input = {
-                    **current_state.values,
-                    "profile": current_profile,
-                    "pending_profile_suggestions": remaining_suggestions
-                }
-                
-                # Save updated state back to workflow
-                await workflow.aupdate_state(config, updated_input)
-                
-                logger.info(f"👤 ✅ Conversation state updated")
-                
-                return {
-                    "success": True,
-                    "approved": True,
-                    "field": field,
-                    "value": suggested_value,
-                    "message": f"Profile updated: {field} = {suggested_value}",
-                    "remaining_suggestions": len(remaining_suggestions)
-                }
-            else:
-                logger.error(f"👤 ❌ Failed to update database")
-                raise HTTPException(status_code=500, detail="Failed to update profile in database")
-        
-        else:
-            # User dismissed - just remove suggestion
-            logger.info(f"👤 DISMISSED: Removing suggestion")
-            
-            # Update conversation state to remove the dismissed suggestion
-            updated_input = {
-                **current_state.values,
-                "pending_profile_suggestions": remaining_suggestions
-            }
-            
-            await workflow.aupdate_state(config, updated_input)
-            
-            logger.info(f"👤 ✅ Suggestion dismissed")
-            
-            return {
-                "success": True,
-                "approved": False,
-                "field": suggestion_to_process.get('field'),
-                "message": "Suggestion dismissed",
-                "remaining_suggestions": len(remaining_suggestions)
-            }
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"❌ APPROVE_SUGGESTION FAILED: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Failed to process suggestion: {str(e)}")
+# REMOVED: /profile/approve-suggestion endpoint - no longer needed
+# Profile updates now happen only through manual entry in the modal via PUT /user/profile
 
 # ============================================
-# ADDED: DYNAMIC PROFILE GENERATION ENDPOINT - moved outside of main
+# ADDED: DYNAMIC PROFILE GENERATION ENDPOINT - moved outside of main  
 # ============================================
 
 # ============================================

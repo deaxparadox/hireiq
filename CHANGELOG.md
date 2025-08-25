@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+#### Simplified Profile Management Workflow
+- **Removed pending suggestions complexity from chat workflow** (2025-08-25): Eliminated the complex pending suggestions system to provide a cleaner, more predictable user experience
+  - **Problem**: The pending suggestions system added unnecessary complexity where users had to approve/reject AI-extracted profile fields, creating friction in the workflow
+  - **Root Cause**: Complex multi-step approval process for profile updates made the system harder to understand and use
+  - **Solution**: 
+    - **Backend Changes**: 
+      - Disabled `profile_management` node in LangGraph workflow - routes directly from `context_memory` → `routing`
+      - Removed `/profile/approve-suggestion` endpoint and `ApproveSuggestionRequest` model
+      - Removed `pending_suggestions` field from `ChatResponse` model
+    - **Frontend Changes**:
+      - Simplified `ProfileModal` component - removed suggestion display, accept/reject buttons, and notification badges
+      - Cleaned up `Sidebar` component - removed suggestion fetching, tooltips, and status indicators
+      - Updated component documentation to reflect simplified interface
+    - **Workflow Simplification**: Extracted fields still used for search context but no longer create profile suggestions
+  - **Files Updated**: 
+    - `backend/graph/workflow_refactored.py` - Bypassed profile_management node
+    - `backend/main.py` - Removed suggestion approval endpoint
+    - `backend/models/profile.py` - Removed pending_suggestions field
+    - `frontend/components/profile/ProfileModal.tsx` - Simplified interface
+    - `frontend/components/sidebar/Sidebar.tsx` - Removed suggestion handling
+  - **Result**: Users now manually fill profile fields through the clean modal interface while still getting immediate company search results
+  - **Impact**: Simpler, more predictable user experience with full manual control over profile data
+
 ### Added
 
 #### Comprehensive Professional Domain Intelligence System

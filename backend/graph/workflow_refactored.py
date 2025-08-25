@@ -29,11 +29,13 @@ from graph.nodes.user_check import check_user_status
 from core.metrics import metrics_collector
 from middleware.error_handler import global_error_handler
 
+# DISABLE: Profile management node to simplify workflow
 # Import profile management - with enhanced error handling
 try:
     from graph.nodes.profile_management import manage_user_profile
-    PROFILE_MANAGEMENT_AVAILABLE = True
-    print("✅ WORKFLOW: Profile management import SUCCESS")
+    # DISABLED: Set to False to bypass profile management complexity
+    PROFILE_MANAGEMENT_AVAILABLE = False
+    print("⚠️ WORKFLOW: Profile management DISABLED by design - routing directly to routing node")
 except Exception as e:
     PROFILE_MANAGEMENT_AVAILABLE = False
     print(f"❌ WORKFLOW: Profile management import FAILED: {e}")

@@ -209,7 +209,6 @@ interface ProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   profile?: UserProfile;
-  pendingSuggestions?: ProfileSuggestion[];
   onProfileUpdate?: (profile: UserProfile) => void;
   onSuggestionApproval?: (suggestionId: string, approved: boolean) => void;
 }
@@ -238,7 +237,6 @@ export default function App() {
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         profile={userProfile}
-        pendingSuggestions={pendingSuggestions}
         onProfileUpdate={handleProfileUpdate}
       />
     </>

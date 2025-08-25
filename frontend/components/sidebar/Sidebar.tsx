@@ -40,7 +40,6 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
-  const [pendingSuggestions, setPendingSuggestions] = useState<any[]>([]);
   const [databaseProfile, setDatabaseProfile] = useState<Record<string, any>>({});
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
@@ -83,7 +82,6 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
   // Handle mouse enter for tooltip with position calculation
   const handleMouseEnterProfile = () => {
     console.log('🎯 Mouse entered profile button');
-    console.log('  - Pending suggestions:', pendingSuggestions.length);
     console.log('  - Profile completion:', calculateProfileCompletion(databaseProfile), '%');
     
     if (profileButtonRef.current) {
@@ -101,65 +99,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
     setShowTooltip(true);
   };
 
-  // Fetch pending suggestions from conversation state
-  const fetchPendingSuggestions = async () => {
-    console.log('🔍 fetchPendingSuggestions called');
-    console.log('  - sessionId:', sessionId);
-    console.log('  - user authenticated:', !!user);
-    console.log('  - session available:', !!session);
-    console.log('  - session token available:', !!session?.access_token);
-    
-    if (!sessionId) {
-      console.warn('⚠️ No sessionId provided to Sidebar - cannot fetch suggestions');
-      return;
-    }
-    
-    if (!user || !session?.access_token) {
-      console.log('📭 User not authenticated - skipping suggestion fetch');
-      setPendingSuggestions([]);
-      return;
-    }
-    
-    try {
-      const url = `http://localhost:8000/conversation/${sessionId}`;
-      console.log('📡 Fetching suggestions from:', url);
-      
-      const response = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      });
-      
-      console.log('📡 Response status:', response.status);
-      
-      if (response.ok) {
-        const data = await response.json();
-        console.log('✅ Fetched conversation data:', data);
-        console.log('  - Pending suggestions count:', data.pending_suggestions?.length || 0);
-        
-        if (data.pending_suggestions && data.pending_suggestions.length > 0) {
-          console.log('📌 Suggestions found:', data.pending_suggestions);
-          setPendingSuggestions(data.pending_suggestions);
-        } else {
-          console.log('📭 No pending suggestions in response');
-          setPendingSuggestions([]);
-        }
-      } else if (response.status === 401) {
-        console.log('🔒 Authentication required - user needs to log in for suggestions');
-        setPendingSuggestions([]);
-      } else if (response.status === 404) {
-        console.log('📭 Conversation not found yet - this is normal for new sessions');
-        setPendingSuggestions([]);
-      } else {
-        console.error('❌ Failed to fetch suggestions, status:', response.status);
-        const errorText = await response.text();
-        console.error('  - Error:', errorText);
-      }
-    } catch (error) {
-      console.error('❌ Error fetching suggestions:', error);
-      setPendingSuggestions([]);
-    }
-  };
+  // REMOVED: fetchPendingSuggestions function - no longer needed
 
   // Fetch database profile
   const fetchDatabaseProfile = async () => {
@@ -199,20 +139,15 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
     }
   }, [session?.access_token]);
 
-  // Fetch both profile and suggestions when modal opens
+  // Fetch profile when modal opens
   useEffect(() => {
     if (showProfileModal && session?.access_token) {
-      console.log('🔄 Modal opened - fetching latest data...');
+      console.log('🔄 Modal opened - fetching latest profile...');
       
       // Fetch latest profile from database
       fetchDatabaseProfile();
-      
-      // Fetch suggestions from conversation state
-      if (sessionId) {
-        fetchPendingSuggestions();
-      }
     }
-  }, [showProfileModal, sessionId, session?.access_token]);
+  }, [showProfileModal, session?.access_token]);
 
   // Admin action handlers
   const handleAdminAction = async (action: string) => {
@@ -383,7 +318,6 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
               onClick={() => {
                 console.log('🎯 Profile button clicked');
                 console.log('  - Database profile:', databaseProfile);
-                console.log('  - Pending suggestions:', pendingSuggestions);
                 setShowProfileModal(true);
               }}
               onMouseEnter={handleMouseEnterProfile}
@@ -399,17 +333,8 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
             >
               <UserCircleIcon className={collapsed ? "w-8 h-8" : "w-5 h-5"} />
               {!collapsed && <span>Profile</span>}
-              {!collapsed && (
-                <>
-                  {pendingSuggestions.length > 0 && (
-                    <span className="ml-auto bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full">
-                      {pendingSuggestions.length}
-                    </span>
-                  )}
-                  {profileCompletion > 0 && pendingSuggestions.length === 0 && (
-                    <div className="w-2 h-2 rounded-full bg-green-500 ml-auto"></div>
-                  )}
-                </>
+              {!collapsed && profileCompletion > 0 && (
+                <div className="w-2 h-2 rounded-full bg-green-500 ml-auto"></div>
               )}
             </button>
             
@@ -428,11 +353,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                     <div className="profile-tooltip-completion">
                       Profile: {profileCompletion}% complete
                     </div>
-                    {pendingSuggestions.length > 0 && (
-                      <div className="profile-tooltip-suggestions">
-                        {pendingSuggestions.length} new suggestion{pendingSuggestions.length > 1 ? 's' : ''} available
-                      </div>
-                    )}
+                    {/* REMOVED: Suggestion tooltip - no longer needed */}
                   </div>
                   <div className="profile-tooltip-arrow"></div>
                 </div>
@@ -634,7 +555,6 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
         onClose={() => setShowProfileModal(false)}
         sessionId={sessionId || ''}
         currentProfile={databaseProfile}  // Pass database profile, not prop
-        pendingSuggestions={pendingSuggestions}
         onProfileUpdate={(updatedProfile) => {
           console.log('📝 Profile updated from modal:', updatedProfile);
           
@@ -646,12 +566,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
             onProfileUpdate(updatedProfile);
           }
           
-          // Clear pending suggestions after profile update
-          setPendingSuggestions([]);
-          console.log('🧹 Cleared pending suggestions in Sidebar after profile save');
-
-          // Re-fetch to ensure we're in sync
-          fetchPendingSuggestions();
+          console.log('✅ Profile updated in Sidebar');
         }}
         userToken={session?.access_token}
       />

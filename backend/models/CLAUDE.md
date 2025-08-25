@@ -30,7 +30,6 @@ class ChatResponse(BaseModel):
     profile_completion: Dict[str, Any]    # Profile completeness information
     show_value: bool = False              # Whether to show extraction details
     session_id: str                       # Session identifier
-    pending_suggestions: List[Dict] = []  # Profile update suggestions
     panel_data: Optional[Dict] = None     # Company panel display data
     raw_extraction: Optional[Dict] = None # Debug information (debug mode only)
 ```
@@ -93,14 +92,7 @@ response = ChatResponse(
     message="Here are some fintech companies in San Francisco...",
     extracted_fields={"target_industry": "fintech", "location": "San Francisco"},
     profile_completion={},
-    session_id="conv-12345",
-    pending_suggestions=[
-        {
-            "field": "target_industry", 
-            "suggested_value": "Financial Technology",
-            "confidence": 0.9
-        }
-    ]
+    session_id="conv-12345"
 )
 
 # Create user profile
