@@ -31,14 +31,31 @@ class NormalizationResult:
             self.metadata = {}
 
 class IndustrySchemaManager:
-    """Basic industry schema manager"""
+    """Basic industry schema manager with optional cached data support"""
     
-    def __init__(self, schema_path: str = "ontologies/industry_schema.json"):
+    def __init__(self, schema_path: str = "ontologies/industry_schema.json", cached_data: Dict[str, Any] = None):
         self.schema_path = Path(schema_path)
         self.schema = {}
         self.comprehensive_taxonomy = {}
-        self._load_schema()
-        self._load_comprehensive_taxonomy()
+        
+        # Use cached data if provided for better performance
+        if cached_data:
+            self._load_from_cache(cached_data)
+        else:
+            self._load_schema()
+            self._load_comprehensive_taxonomy()
+    
+    def _load_from_cache(self, cached_data: Dict[str, Any]):
+        """Load schema data from pre-loaded cache for high performance"""
+        try:
+            self.schema = cached_data.get('industry_schema', {})
+            self.comprehensive_taxonomy = cached_data.get('industry_taxonomy', {})
+            logger.info(f"✅ Schema manager loaded from cache - industries: {len(self.comprehensive_taxonomy.get('industries', {}))}")
+        except Exception as e:
+            logger.error(f"❌ Failed to load from cache: {e}")
+            # Fall back to file loading
+            self._load_schema()
+            self._load_comprehensive_taxonomy()
     
     def _load_schema(self):
         """Load schema from file"""
@@ -400,5 +417,23 @@ class IndustrySchemaManager:
             'top_normalizations': []
         }
 
-# Global instance
+# Global instance - initialized with file loading, can be replaced with cached version
 industry_schema = IndustrySchemaManager()
+
+def get_cached_schema_manager():
+    """Get schema manager with cached data if available"""
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        
+        if cache and cache.is_loaded():
+            cached_data = {
+                'industry_schema': cache.get_industry_schema(),
+                'industry_taxonomy': cache.get_industry_taxonomy()
+            }
+            return IndustrySchemaManager(cached_data=cached_data)
+    except Exception as e:
+        logger.debug(f"Could not create cached schema manager: {e}")
+    
+    # Fallback to global instance
+    return industry_schema

@@ -125,6 +125,26 @@ async def startup_event():
     except Exception as e:
         print(f"⚠️ Could not load integration status: {e}")
     
+    # Initialize ontology cache for high-performance access
+    print(f"\n🚀 Initializing ontology cache...")
+    try:
+        from core.ontology_cache import init_ontology_cache
+        cache_stats = init_ontology_cache()
+        
+        print(f"✅ Ontology cache initialized successfully")
+        print(f"   📊 Load time: {cache_stats.load_time:.2f}s")
+        print(f"   📊 Cache size: {cache_stats.cache_size_mb:.1f}MB")
+        print(f"   📊 Education fields: {cache_stats.education_entries:,}")
+        print(f"   📊 Industry entries: {cache_stats.industry_entries:,}")
+        print(f"   📊 Professional mappings: {cache_stats.profession_mappings:,}")
+        print(f"   🚀 Expected performance gain: ~300ms per request")
+        
+    except Exception as e:
+        print(f"❌ Ontology cache initialization FAILED: {e}")
+        print(f"⚠️ Will fall back to file-based loading (slower performance)")
+        import traceback
+        traceback.print_exc()
+    
     # Test workflow initialization with enhanced logging
     print(f"\n🚀 Testing enhanced workflow compilation...")
     try:

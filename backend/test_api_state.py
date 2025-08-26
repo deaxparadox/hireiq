@@ -510,37 +510,48 @@ async def _supabase_broad_search(client: Client, filters: Dict, params: Dict) ->
     return result.data or []
 
 async def _search_local_multi_strategy(params: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
-    """Fallback local search implementation"""
+    """Fallback local search implementation using cached ontology data"""
     
     logger.info(f"[{thread_id}] Executing local search strategies")
     
     try:
-        # Import local ontology
-        from ontologies.global_sme_ontology import GlobalSMEOntology
+        # Use cached ontology data instead of deprecated GlobalSMEOntology
+        from core.ontology_cache import get_ontology_cache
         
-        ontology = GlobalSMEOntology()
+        ontology_cache = get_ontology_cache()
+        sme_data = ontology_cache.get_global_sme_data()
+        
         filters = params.get("filters", {})
         exclusions = params.get("exclusions", [])
-        
         companies = []
         
-        # Try different local search approaches
-        if filters.get("company_name"):
-            # Specific company search
-            companies = ontology.search_companies(
-                query=filters["company_name"],
-                fuzzy_match=True,
-                exclude_companies=exclusions
-            )
-        else:
-            # General search
-            companies = ontology.find_matching_companies(
-                industry=filters.get("industry", ""),
-                location=filters.get("location"),
-                company_type=filters.get("company_type"),
-                exclude_companies=exclusions,
-                limit=params.get("limit", 10)
-            )
+        # Search through cached company data
+        for company in sme_data.get("companies", []):
+            if len(companies) >= params.get("limit", 10):
+                break
+                
+            # Check exclusions
+            if exclusions and any(excl.lower() in company.get("name", "").lower() for excl in exclusions):
+                continue
+                
+            # Filter by criteria
+            if filters.get("company_name"):
+                if filters["company_name"].lower() not in company.get("name", "").lower():
+                    continue
+            
+            if filters.get("industry"):
+                if filters["industry"].lower() not in company.get("industry", "").lower():
+                    continue
+                    
+            if filters.get("location"):
+                if filters["location"].lower() not in company.get("location", "").lower():
+                    continue
+                    
+            if filters.get("company_type"):
+                if company.get("company_type", "").lower() != filters["company_type"].lower():
+                    continue
+            
+            companies.append(company)
         
         return {
             "companies": companies,

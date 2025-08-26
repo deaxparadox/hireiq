@@ -23,15 +23,14 @@ NORMALIZATION_STRATEGIES = {
     "schema_exact": {"priority": 1, "confidence": 1.0},
     "schema_fuzzy": {"priority": 2, "confidence": 0.9},
     "llm_assisted": {"priority": 3, "confidence": 0.8},
-    "ontology_mapping": {"priority": 4, "confidence": 0.85},
-    "fallback_preservation": {"priority": 5, "confidence": 0.6}
+    "fallback_preservation": {"priority": 4, "confidence": 0.6}
 }
 
 # Field-specific normalization rules
 FIELD_NORMALIZATION_RULES = {
     "target_industry": {
         "required": False,
-        "strategies": ["schema_exact", "schema_fuzzy", "llm_assisted", "ontology_mapping"],
+        "strategies": ["schema_exact", "schema_fuzzy", "llm_assisted"],
         "validation": "industry_validation",
         "enhancements": ["add_gics_code", "add_related_industries"]
     },
@@ -63,14 +62,189 @@ FIELD_NORMALIZATION_RULES = {
 
 
 
-def _get_schema_manager():
-    """Get schema manager instance with proper error handling"""
+def _get_cached_ontologies():
+    """Get cached ontology data for high-performance access"""
     try:
-        from ontologies.schema_manager import industry_schema
-        return industry_schema
+        from core.ontology_cache import get_ontology_cache
+        return get_ontology_cache()
+    except Exception as e:
+        logger.warning(f"Cached ontologies not available: {e} - using fallback")
+        return None
+
+async def _group_fields_by_strategy(extracted_fields: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Group fields by their primary normalization strategy for batch processing"""
+    
+    strategy_batches = {}
+    
+    for field_name, field_value in extracted_fields.items():
+        if not field_value:  # Skip empty values
+            continue
+            
+        # Get the primary strategy for this field
+        field_rules = FIELD_NORMALIZATION_RULES.get(field_name, {})
+        strategies = field_rules.get("strategies", ["fallback_preservation"])
+        primary_strategy = strategies[0] if strategies else "fallback_preservation"
+        
+        # Group by strategy for batch processing
+        if primary_strategy not in strategy_batches:
+            strategy_batches[primary_strategy] = {}
+        strategy_batches[primary_strategy][field_name] = field_value
+    
+    return strategy_batches
+
+async def _process_strategy_batch(strategy_name: str, field_batch: Dict[str, Any], context: Dict, schema_manager, thread_id: str) -> Dict[str, Dict[str, Any]]:
+    """Process a batch of fields using the same normalization strategy"""
+    
+    batch_results = {}
+    
+    # Cached strategies can be processed more efficiently
+    if strategy_name == "schema_exact" and context.get("ontology_cache"):
+        batch_results = await _process_cached_batch(field_batch, context["ontology_cache"], thread_id)
+    else:
+        # Process each field individually for other strategies
+        for field_name, field_value in field_batch.items():
+            try:
+                result = await _apply_normalization_strategy(
+                    strategy_name, field_name, field_value, context, schema_manager, thread_id
+                )
+                batch_results[field_name] = result
+            except Exception as e:
+                logger.warning(f"[{thread_id}] Batch processing failed for {field_name}: {e}")
+                batch_results[field_name] = {
+                    "success": False,
+                    "normalized_value": field_value,
+                    "confidence": 0.5,
+                    "metadata": {"method": "batch_fallback", "error": str(e)}
+                }
+    
+    return batch_results
+
+async def _process_cached_batch(field_batch: Dict[str, Any], ontology_cache, thread_id: str) -> Dict[str, Dict[str, Any]]:
+    """High-performance batch processing using cached ontologies"""
+    
+    batch_results = {}
+    
+    # Pre-load all cached taxonomies once for the entire batch
+    industry_taxonomy = ontology_cache.get_industry_taxonomy()
+    education_taxonomy = ontology_cache.get_education_taxonomy()
+    industries = industry_taxonomy.get('industries', {})
+    education_fields = education_taxonomy.get('fields', {})
+    
+    # Process all fields in the batch with pre-loaded data
+    for field_name, field_value in field_batch.items():
+        try:
+            field_value_lower = str(field_value).lower().strip()
+            
+            # Fast lookup using pre-loaded taxonomies
+            if field_name in ["target_industry", "industry"]:
+                result = _fast_industry_lookup(field_value_lower, field_value, industries)
+            elif field_name in ["education", "degree"]:
+                result = _fast_education_lookup(field_value_lower, field_value, education_fields)
+            else:
+                result = {"success": False, "reason": "No batch processing for field type"}
+            
+            if not result.get("success"):
+                # Fallback to individual processing
+                result = {
+                    "success": True,
+                    "normalized_value": field_value,
+                    "confidence": 0.6,
+                    "metadata": {"method": "batch_fallback_preservation"}
+                }
+                
+            batch_results[field_name] = result
+            
+        except Exception as e:
+            logger.debug(f"[{thread_id}] Batch processing failed for {field_name}: {e}")
+            batch_results[field_name] = {
+                "success": True,
+                "normalized_value": field_value,
+                "confidence": 0.5,
+                "metadata": {"method": "batch_error_fallback", "error": str(e)}
+            }
+    
+    return batch_results
+
+def _fast_industry_lookup(field_value_lower: str, original_value: Any, industries: Dict[str, Any]) -> Dict[str, Any]:
+    """Fast industry lookup using pre-loaded taxonomy data"""
+    
+    # Direct exact match
+    for industry_key, industry_data in industries.items():
+        canonical_name = industry_data.get('canonical_name', '')
+        if canonical_name.lower() == field_value_lower:
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "confidence": 0.95,
+                "metadata": {
+                    "method": "fast_industry_exact",
+                    "naics_code": industry_data.get('naics_codes', [None])[0],
+                    "nace_code": industry_data.get('nace_codes', [None])[0]
+                }
+            }
+        
+        # Check synonyms
+        synonyms = industry_data.get('synonyms', [])
+        for synonym in synonyms:
+            if synonym.lower() == field_value_lower:
+                return {
+                    "success": True,
+                    "normalized_value": canonical_name,
+                    "confidence": 0.90,
+                    "metadata": {
+                        "method": "fast_industry_synonym",
+                        "matched_synonym": synonym
+                    }
+                }
+    
+    return {"success": False, "reason": "No fast industry match found"}
+
+def _fast_education_lookup(field_value_lower: str, original_value: Any, education_fields: Dict[str, Any]) -> Dict[str, Any]:
+    """Fast education lookup using pre-loaded taxonomy data"""
+    
+    # Direct exact match
+    for field_key, field_data in education_fields.items():
+        canonical_name = field_data.get('canonical_name', '')
+        if canonical_name.lower() == field_value_lower:
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "confidence": 0.95,
+                "metadata": {
+                    "method": "fast_education_exact",
+                    "isced_code": field_data.get('isced_code')
+                }
+            }
+        
+        # Check synonyms
+        synonyms = field_data.get('synonyms', [])
+        for synonym in synonyms:
+            if synonym.lower() == field_value_lower:
+                return {
+                    "success": True,
+                    "normalized_value": canonical_name,
+                    "confidence": 0.90,
+                    "metadata": {
+                        "method": "fast_education_synonym",
+                        "matched_synonym": synonym
+                    }
+                }
+    
+    return {"success": False, "reason": "No fast education match found"}
+
+def _get_schema_manager():
+    """Get schema manager instance with cached data if available"""
+    try:
+        from ontologies.schema_manager import get_cached_schema_manager
+        return get_cached_schema_manager()
     except ImportError:
         logger.warning("Schema manager not available - using fallback")
-        return None
+        try:
+            # Final fallback to basic schema manager
+            from ontologies.schema_manager import industry_schema
+            return industry_schema
+        except ImportError:
+            return None
 
 @track_node_execution("normalization")
 async def normalize_fields(state: ConversationState) -> ConversationState:
@@ -108,13 +282,19 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             }
             return state
         
-        # Initialize schema manager
+        # Get cached ontologies for high-performance access
+        ontology_cache = _get_cached_ontologies()
+        
+        # Initialize schema manager (fallback if cache unavailable)
         schema_manager = _get_schema_manager()
         
         # Prepare normalization context
         normalization_context = _prepare_normalization_context(state)
         
-        # Process each field with comprehensive normalization
+        # Add cache to context for use in normalization strategies
+        normalization_context["ontology_cache"] = ontology_cache
+        
+        # OPTIMIZED: Batch process fields by strategy for better performance
         normalization_results = {}
         normalization_metadata = {
             "success": True,
@@ -123,10 +303,30 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             "strategies_used": set(),
             "validation_errors": [],
             "enhancements_applied": [],
-            "processing_time": 0.0
+            "processing_time": 0.0,
+            "batch_processed": True
         }
         
+        # Group fields by their primary normalization strategy for batch processing
+        strategy_batches = await _group_fields_by_strategy(extracted)
+        logger.info(f"[{thread_id}] Batch processing: {len(strategy_batches)} strategy groups")
+        
+        # Process each strategy batch
+        for strategy_name, field_batch in strategy_batches.items():
+            batch_results = await _process_strategy_batch(
+                strategy_name, field_batch, normalization_context, schema_manager, thread_id
+            )
+            
+            # Merge batch results
+            for field_name, result in batch_results.items():
+                normalization_results[field_name] = result["normalized_value"]
+                normalization_metadata["field_results"][field_name] = result
+                normalization_metadata["strategies_used"].add(result["metadata"].get("method", strategy_name))
+                
+        # Process remaining individual fields that couldn't be batched
         for field_name, field_value in extracted.items():
+            if field_name in normalization_results:
+                continue  # Already processed in batch
             if not field_value:  # Skip empty values
                 continue
                 
@@ -264,16 +464,14 @@ async def _apply_normalization_strategy(strategy_name: str, field_name: str, fie
     """Apply a specific normalization strategy"""
     
     if strategy_name == "schema_exact":
-        return await _schema_exact_normalization(field_name, field_value, schema_manager, thread_id)
+        ontology_cache = context.get("ontology_cache")
+        return await _schema_exact_normalization(field_name, field_value, schema_manager, thread_id, ontology_cache)
     
     elif strategy_name == "schema_fuzzy":
         return await _schema_fuzzy_normalization(field_name, field_value, schema_manager, thread_id)
     
     elif strategy_name == "llm_assisted":
         return await _llm_assisted_normalization(field_name, field_value, context, thread_id)
-    
-    elif strategy_name == "ontology_mapping":
-        return await _ontology_mapping_normalization(field_name, field_value, thread_id)
     
     elif strategy_name == "enum_normalization":
         return await _enum_normalization(field_name, field_value, thread_id)
@@ -293,31 +491,7 @@ async def _apply_normalization_strategy(strategy_name: str, field_name: str, fie
     else:
         raise ValueError(f"Unknown normalization strategy: {strategy_name}")
 
-async def _schema_exact_normalization(field_name: str, field_value: Any, schema_manager, thread_id: str) -> Dict[str, Any]:
-    """Exact schema-based normalization"""
-    
-    try:
-        # Use schema manager for exact normalization
-        if hasattr(schema_manager, 'normalize'):
-            normalization_result = schema_manager.normalize(str(field_value))
-            
-            if normalization_result.confidence >= 0.9:  # High confidence threshold for exact match
-                return {
-                    "success": True,
-                    "normalized_value": normalization_result.normalized,
-                    "confidence": normalization_result.confidence,
-                    "metadata": {
-                        "method": normalization_result.method,
-                        "gics_code": normalization_result.gics_code,
-                        "synonyms": normalization_result.synonyms
-                    }
-                }
-        
-        return {"success": False, "reason": "No exact schema match found"}
-        
-    except Exception as e:
-        logger.debug(f"[{thread_id}] Schema exact normalization failed: {e}")
-        return {"success": False, "reason": str(e)}
+# REMOVED: Old schema_exact_normalization function - replaced with cached version
 
 async def _schema_fuzzy_normalization(field_name: str, field_value: Any, schema_manager, thread_id: str) -> Dict[str, Any]:
     """Fuzzy schema-based normalization with over-generalization protection"""
@@ -452,11 +626,177 @@ Return JSON with this exact format:
 Input: "{field_value}"
 Normalize while preserving industry specificity:"""
 
-async def _schema_exact_normalization(field_name: str, field_value: Any, schema_manager, thread_id: str) -> Dict[str, Any]:
-    """Exact schema-based normalization with specificity preservation"""
+async def _cached_normalization(field_name: str, field_value: Any, ontology_cache, thread_id: str) -> Dict[str, Any]:
+    """High-performance normalization using pre-loaded ontology cache"""
     
     try:
-        # Use schema manager for exact normalization
+        field_value_str = str(field_value).lower().strip()
+        
+        # Handle different field types with cached data
+        if field_name == "target_industry" or field_name == "industry":
+            return await _cached_industry_normalization(field_value_str, field_value, ontology_cache)
+        elif field_name == "education" or field_name == "degree":
+            return await _cached_education_normalization(field_value_str, field_value, ontology_cache)
+        elif field_name == "location":
+            return await _cached_location_normalization(field_value_str, field_value, ontology_cache)
+        elif field_name == "skills":
+            return await _cached_skills_normalization(field_value, ontology_cache)
+        else:
+            # Generic cached normalization
+            return {"success": False, "reason": "No cached normalization for field type"}
+            
+    except Exception as e:
+        logger.debug(f"[{thread_id}] Cached normalization failed: {e}")
+        return {"success": False, "reason": str(e)}
+
+async def _cached_industry_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
+    """Fast industry normalization using cached taxonomy"""
+    
+    industry_taxonomy = ontology_cache.get_industry_taxonomy()
+    industries = industry_taxonomy.get('industries', {})
+    
+    # Direct exact match
+    for industry_key, industry_data in industries.items():
+        canonical_name = industry_data.get('canonical_name', '')
+        if canonical_name.lower() == field_value_lower:
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "confidence": 0.95,
+                "metadata": {
+                    "method": "cached_industry_exact",
+                    "naics_code": industry_data.get('naics_codes', [None])[0],
+                    "nace_code": industry_data.get('nace_codes', [None])[0]
+                }
+            }
+        
+        # Check synonyms
+        synonyms = industry_data.get('synonyms', [])
+        for synonym in synonyms:
+            if synonym.lower() == field_value_lower:
+                return {
+                    "success": True,
+                    "normalized_value": canonical_name,
+                    "confidence": 0.90,
+                    "metadata": {
+                        "method": "cached_industry_synonym",
+                        "matched_synonym": synonym
+                    }
+                }
+    
+    return {"success": False, "reason": "No cached industry match found"}
+
+async def _cached_education_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
+    """Fast education normalization using cached taxonomy"""
+    
+    education_taxonomy = ontology_cache.get_education_taxonomy()
+    fields = education_taxonomy.get('fields', {})
+    
+    # Direct exact match
+    for field_key, field_data in fields.items():
+        canonical_name = field_data.get('canonical_name', '')
+        if canonical_name.lower() == field_value_lower:
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "confidence": 0.95,
+                "metadata": {
+                    "method": "cached_education_exact",
+                    "isced_code": field_data.get('isced_code')
+                }
+            }
+        
+        # Check synonyms
+        synonyms = field_data.get('synonyms', [])
+        for synonym in synonyms:
+            if synonym.lower() == field_value_lower:
+                return {
+                    "success": True,
+                    "normalized_value": canonical_name,
+                    "confidence": 0.90,
+                    "metadata": {
+                        "method": "cached_education_synonym",
+                        "matched_synonym": synonym
+                    }
+                }
+    
+    return {"success": False, "reason": "No cached education match found"}
+
+async def _cached_location_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
+    """Fast location normalization using cached data"""
+    
+    # Simple geographic mappings (can be expanded with cached geographic data)
+    geo_mappings = {
+        "nyc": "New York",
+        "sf": "San Francisco", 
+        "la": "Los Angeles",
+        "chicago": "Chicago",
+        "boston": "Boston",
+        "london": "London, UK",
+        "paris": "Paris, France",
+        "berlin": "Berlin, Germany",
+        "amsterdam": "Amsterdam, Netherlands",
+        "tokyo": "Tokyo, Japan",
+        "singapore": "Singapore",
+        "sydney": "Sydney, Australia"
+    }
+    
+    if field_value_lower in geo_mappings:
+        return {
+            "success": True,
+            "normalized_value": geo_mappings[field_value_lower],
+            "confidence": 0.95,
+            "metadata": {"method": "cached_location_mapping"}
+        }
+    
+    return {"success": False, "reason": "No cached location match found"}
+
+async def _cached_skills_normalization(field_value: Any, ontology_cache) -> Dict[str, Any]:
+    """Fast skills normalization using cached data"""
+    
+    # Extract skills from various formats
+    if isinstance(field_value, str):
+        skills = [skill.strip() for skill in field_value.split(',')]
+    elif isinstance(field_value, list):
+        skills = [str(skill).strip() for skill in field_value]
+    else:
+        skills = [str(field_value)]
+    
+    # Basic skill normalization (can be expanded with cached skills taxonomy)
+    skill_mappings = {
+        "js": "JavaScript",
+        "ts": "TypeScript", 
+        "py": "Python",
+        "react.js": "React",
+        "node.js": "Node.js",
+        "ml": "Machine Learning",
+        "ai": "Artificial Intelligence"
+    }
+    
+    normalized_skills = []
+    for skill in skills:
+        skill_lower = skill.lower()
+        normalized_skill = skill_mappings.get(skill_lower, skill.title())
+        normalized_skills.append(normalized_skill)
+    
+    return {
+        "success": True,
+        "normalized_value": normalized_skills,
+        "confidence": 0.85,
+        "metadata": {"method": "cached_skills_normalization", "original_count": len(skills)}
+    }
+
+async def _schema_exact_normalization(field_name: str, field_value: Any, schema_manager, thread_id: str, ontology_cache=None) -> Dict[str, Any]:
+    """Exact schema-based normalization with cached ontologies and specificity preservation"""
+    
+    try:
+        # Try cached normalization first for better performance
+        if ontology_cache and ontology_cache.is_loaded():
+            result = await _cached_normalization(field_name, field_value, ontology_cache, thread_id)
+            if result["success"]:
+                return result
+        
+        # Fallback to schema manager for exact normalization
         if hasattr(schema_manager, 'normalize'):
             normalization_result = schema_manager.normalize(str(field_value))
             
@@ -548,30 +888,6 @@ Make it:
 
 Return the normalized value or JSON with normalized field."""
 
-async def _ontology_mapping_normalization(field_name: str, field_value: Any, thread_id: str) -> Dict[str, Any]:
-    """Ontology-based normalization"""
-    
-    try:
-        # Use global ontology for industry mapping
-        if field_name == "target_industry":
-            from ontologies.global_sme_ontology import GlobalSMEOntology
-            ontology = GlobalSMEOntology()
-            
-            if hasattr(ontology, 'normalize_industry'):
-                normalized = ontology.normalize_industry(str(field_value))
-                if normalized != field_value:
-                    return {
-                        "success": True,
-                        "normalized_value": normalized,
-                        "confidence": 0.85,
-                        "metadata": {"method": "ontology_mapping"}
-                    }
-        
-        return {"success": False, "reason": "No ontology mapping available"}
-        
-    except Exception as e:
-        logger.debug(f"[{thread_id}] Ontology mapping failed: {e}")
-        return {"success": False, "reason": str(e)}
 
 async def _enum_normalization(field_name: str, field_value: Any, thread_id: str) -> Dict[str, Any]:
     """Enumeration-based normalization"""
