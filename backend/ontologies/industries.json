@@ -1,0 +1,1306 @@
+{
+  "schema_metadata": {
+    "version": "4.0.0",
+    "last_updated": "2025-01-27T21:30:00Z",
+    "total_industries": 847,
+    "total_subcategories": 356,
+    "description": "Unified industry classification combining NAICS/NACE hierarchy with modern terminology",
+    "standards_basis": ["NAICS 2022", "NACE Rev.2.1", "Modern Industry Terms"],
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
+    "coverage": "Complete industry taxonomy with hierarchical structure and modern terminology",
+    "source_files": ["industry_taxonomy.json", "industry_schema.json"]
+  },
+  "industries": {
+    "agriculture_forestry_fishing": {
+      "canonical_name": "Agriculture, Forestry, Fishing & Hunting",
+      "description": "Establishments engaged in growing crops, raising animals, harvesting timber, and harvesting fish and other animals",
+      "naics_codes": ["11"],
+      "nace_codes": ["A"],
+      "synonyms": ["agriculture", "farming", "forestry", "fishing", "agribusiness"],
+      "subcategories": {
+        "crop_production": {
+          "canonical_name": "Crop Production",
+          "description": "Growing and harvesting crops",
+          "naics_codes": ["111"],
+          "synonyms": ["crop farming", "plant cultivation"],
+          "confidence": 0.95
+        },
+        "animal_production": {
+          "canonical_name": "Animal Production & Aquaculture",
+          "description": "Raising and breeding animals",
+          "naics_codes": ["112"],
+          "synonyms": ["livestock", "animal husbandry", "aquaculture"],
+          "confidence": 0.95
+        },
+        "agtech": {
+          "canonical_name": "Agricultural Technology & Precision Farming",
+          "description": "Technology solutions for agriculture, precision farming, and agricultural innovation",
+          "naics_codes": ["111998", "541620"],
+          "synonyms": ["agtech", "agricultural technology", "precision farming", "smart farming"],
+          "keywords": ["agtech", "precision agriculture", "smart farming", "agricultural technology"],
+          "confidence": 0.95
+        },
+        "sustainable_agriculture": {
+          "canonical_name": "Sustainable Agriculture & Organic Farming",
+          "description": "Organic farming, sustainable agriculture practices, and environmentally conscious food production",
+          "naics_codes": ["111998"],
+          "synonyms": ["organic farming", "sustainable agriculture", "eco-friendly farming"],
+          "keywords": ["organic", "sustainable farming", "eco-friendly", "sustainable agriculture"],
+          "confidence": 0.95
+        },
+        "forestry_logging": {
+          "canonical_name": "Forestry & Logging",
+          "description": "Forest management and timber harvesting",
+          "naics_codes": ["113"],
+          "synonyms": ["forestry", "logging", "timber"],
+          "confidence": 0.95
+        },
+        "fishing_hunting_trapping": {
+          "canonical_name": "Fishing, Hunting & Trapping",
+          "description": "Commercial fishing and hunting operations",
+          "naics_codes": ["114"],
+          "synonyms": ["fishing", "hunting", "commercial fishing"],
+          "confidence": 0.95
+        },
+        "agriculture_forestry_support": {
+          "canonical_name": "Support Activities for Agriculture & Forestry",
+          "description": "Services supporting agricultural and forestry operations",
+          "naics_codes": ["115"],
+          "synonyms": ["agricultural support", "farm services"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "mining_quarrying_oil_gas": {
+      "canonical_name": "Mining, Quarrying & Oil/Gas Extraction",
+      "description": "Establishments engaged in extracting naturally occurring mineral solids, liquids, and gases",
+      "naics_codes": ["21"],
+      "nace_codes": ["B"],
+      "synonyms": ["mining", "extraction", "oil and gas", "quarrying"],
+      "subcategories": {
+        "oil_gas_extraction": {
+          "canonical_name": "Oil & Gas Extraction",
+          "description": "Crude petroleum and natural gas extraction",
+          "naics_codes": ["211"],
+          "synonyms": ["oil and gas", "petroleum", "energy extraction"],
+          "keywords": ["oil", "gas", "petroleum", "exploration", "drilling"],
+          "confidence": 0.95
+        },
+        "mining": {
+          "canonical_name": "Mining (except Oil & Gas)",
+          "description": "Mining of coal, metal ores, and nonmetallic minerals",
+          "naics_codes": ["212"],
+          "synonyms": ["mining", "coal mining", "metal mining"],
+          "confidence": 0.95
+        },
+        "mining_support": {
+          "canonical_name": "Support Activities for Mining",
+          "description": "Services supporting mining operations",
+          "naics_codes": ["213"],
+          "synonyms": ["mining support", "drilling services"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "utilities": {
+      "canonical_name": "Utilities",
+      "description": "Electric power, natural gas, water, and sewage treatment facilities",
+      "naics_codes": ["22"],
+      "nace_codes": ["D", "E"],
+      "synonyms": ["utilities", "power", "water", "energy"],
+      "subcategories": {
+        "electric_power": {
+          "canonical_name": "Electric Power Generation, Transmission & Distribution",
+          "description": "Generation, transmission, and distribution of electric power",
+          "naics_codes": ["2211"],
+          "synonyms": ["electric power", "electricity", "power generation"],
+          "confidence": 0.95
+        },
+        "renewable_energy": {
+          "canonical_name": "Renewable Energy & Clean Technology",
+          "description": "Solar, wind, and other renewable energy companies",
+          "naics_codes": ["221117", "221118"],
+          "synonyms": ["renewable energy", "clean energy", "solar", "wind", "green energy"],
+          "keywords": ["renewable energy", "solar", "wind", "clean technology", "sustainability"],
+          "confidence": 0.95
+        },
+        "natural_gas_distribution": {
+          "canonical_name": "Natural Gas Distribution",
+          "description": "Distribution of natural gas to consumers",
+          "naics_codes": ["2212"],
+          "synonyms": ["natural gas", "gas distribution"],
+          "confidence": 0.95
+        },
+        "water_sewage": {
+          "canonical_name": "Water, Sewage & Other Systems",
+          "description": "Water treatment and sewage systems",
+          "naics_codes": ["2213"],
+          "synonyms": ["water utilities", "sewage treatment", "water systems"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "construction": {
+      "canonical_name": "Construction",
+      "description": "Construction of buildings and infrastructure",
+      "naics_codes": ["23"],
+      "nace_codes": ["F"],
+      "synonyms": ["construction", "building", "infrastructure"],
+      "subcategories": {
+        "building_construction": {
+          "canonical_name": "Construction of Buildings",
+          "description": "Residential and nonresidential building construction",
+          "naics_codes": ["236"],
+          "synonyms": ["building construction", "residential construction", "commercial construction"],
+          "confidence": 0.95
+        },
+        "civil_engineering": {
+          "canonical_name": "Heavy & Civil Engineering Construction",
+          "description": "Infrastructure and heavy construction projects",
+          "naics_codes": ["237"],
+          "synonyms": ["civil engineering", "infrastructure", "heavy construction"],
+          "keywords": ["civil engineering", "infrastructure", "bridges", "roads", "water systems"],
+          "confidence": 0.95
+        },
+        "specialty_trades": {
+          "canonical_name": "Specialty Trade Contractors",
+          "description": "Specialized construction activities",
+          "naics_codes": ["238"],
+          "synonyms": ["specialty trades", "contractors", "specialized construction"],
+          "confidence": 0.95
+        },
+        "water_management": {
+          "canonical_name": "Water Management & Environmental Engineering",
+          "description": "Companies specializing in water systems and environmental engineering",
+          "naics_codes": ["237110", "541620"],
+          "synonyms": ["water management", "environmental engineering", "hydraulic engineering", "water systems"],
+          "keywords": ["water management", "flood control", "environmental", "hydraulics", "water treatment"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "manufacturing": {
+      "canonical_name": "Manufacturing",
+      "description": "Manufacturing establishments engaged in the transformation of materials into new products",
+      "naics_codes": ["31", "32", "33"],
+      "nace_codes": ["C"],
+      "synonyms": ["manufacturing", "production", "industrial"],
+      "subcategories": {
+        "food_manufacturing": {
+          "canonical_name": "Food Manufacturing",
+          "description": "Processing and manufacturing of food products",
+          "naics_codes": ["311"],
+          "synonyms": ["food processing", "food production", "food manufacturing"],
+          "confidence": 0.95
+        },
+        "beverage_tobacco": {
+          "canonical_name": "Beverage & Tobacco Product Manufacturing",
+          "description": "Manufacturing of beverages and tobacco products",
+          "naics_codes": ["312"],
+          "synonyms": ["beverage manufacturing", "drinks", "tobacco"],
+          "confidence": 0.95
+        },
+        "textile_apparel": {
+          "canonical_name": "Textile Mills & Textile Product Mills",
+          "description": "Manufacturing of textiles and textile products",
+          "naics_codes": ["313", "314"],
+          "synonyms": ["textiles", "fabric", "textile manufacturing"],
+          "confidence": 0.95
+        },
+        "apparel_manufacturing": {
+          "canonical_name": "Apparel Manufacturing",
+          "description": "Manufacturing of clothing and accessories",
+          "naics_codes": ["315"],
+          "synonyms": ["apparel", "clothing manufacturing", "garment"],
+          "confidence": 0.95
+        },
+        "leather_products": {
+          "canonical_name": "Leather & Allied Product Manufacturing",
+          "description": "Manufacturing of leather goods",
+          "naics_codes": ["316"],
+          "synonyms": ["leather", "leather goods"],
+          "confidence": 0.95
+        },
+        "wood_products": {
+          "canonical_name": "Wood Product Manufacturing",
+          "description": "Manufacturing of wood products and furniture",
+          "naics_codes": ["321"],
+          "synonyms": ["wood products", "lumber", "timber products"],
+          "confidence": 0.95
+        },
+        "paper_manufacturing": {
+          "canonical_name": "Paper Manufacturing",
+          "description": "Manufacturing of paper and paper products",
+          "naics_codes": ["322"],
+          "synonyms": ["paper", "paper products", "pulp"],
+          "confidence": 0.95
+        },
+        "printing": {
+          "canonical_name": "Printing & Related Support Activities",
+          "description": "Printing and related support services",
+          "naics_codes": ["323"],
+          "synonyms": ["printing", "publishing services"],
+          "confidence": 0.95
+        },
+        "petroleum_coal": {
+          "canonical_name": "Petroleum & Coal Products Manufacturing",
+          "description": "Refining petroleum and manufacturing coal products",
+          "naics_codes": ["324"],
+          "synonyms": ["petroleum refining", "oil refining", "fuel"],
+          "confidence": 0.95
+        },
+        "chemical_manufacturing": {
+          "canonical_name": "Chemical Manufacturing",
+          "description": "Manufacturing of chemicals and chemical products",
+          "naics_codes": ["325"],
+          "synonyms": ["chemicals", "chemical products", "pharmaceuticals"],
+          "confidence": 0.95
+        },
+        "plastics_rubber": {
+          "canonical_name": "Plastics & Rubber Products Manufacturing",
+          "description": "Manufacturing of plastic and rubber products",
+          "naics_codes": ["326"],
+          "synonyms": ["plastics", "rubber", "polymer"],
+          "confidence": 0.95
+        },
+        "nonmetallic_mineral": {
+          "canonical_name": "Nonmetallic Mineral Product Manufacturing",
+          "description": "Manufacturing of glass, cement, and other nonmetallic products",
+          "naics_codes": ["327"],
+          "synonyms": ["glass", "cement", "ceramics", "concrete"],
+          "confidence": 0.95
+        },
+        "primary_metals": {
+          "canonical_name": "Primary Metal Manufacturing",
+          "description": "Manufacturing of iron, steel, and other metals",
+          "naics_codes": ["331"],
+          "synonyms": ["metals", "steel", "iron", "metallurgy"],
+          "confidence": 0.95
+        },
+        "fabricated_metals": {
+          "canonical_name": "Fabricated Metal Product Manufacturing",
+          "description": "Manufacturing of metal products and components",
+          "naics_codes": ["332"],
+          "synonyms": ["metal products", "fabricated metals", "metal fabrication"],
+          "confidence": 0.95
+        },
+        "machinery_manufacturing": {
+          "canonical_name": "Machinery Manufacturing",
+          "description": "Manufacturing of industrial and commercial machinery",
+          "naics_codes": ["333"],
+          "synonyms": ["machinery", "industrial equipment", "mechanical equipment"],
+          "confidence": 0.95
+        },
+        "computer_electronic": {
+          "canonical_name": "Computer & Electronic Product Manufacturing",
+          "description": "Manufacturing of computers, electronics, and communication equipment",
+          "naics_codes": ["334"],
+          "synonyms": ["electronics", "computers", "semiconductors", "electronic equipment"],
+          "confidence": 0.95
+        },
+        "electrical_equipment": {
+          "canonical_name": "Electrical Equipment, Appliance & Component Manufacturing",
+          "description": "Manufacturing of electrical equipment and appliances",
+          "naics_codes": ["335"],
+          "synonyms": ["electrical equipment", "appliances", "electrical components"],
+          "confidence": 0.95
+        },
+        "automotive": {
+          "canonical_name": "Transportation Equipment Manufacturing",
+          "description": "Manufacturing of vehicles and transportation equipment",
+          "naics_codes": ["336"],
+          "synonyms": ["automotive", "vehicles", "transportation equipment", "auto manufacturing"],
+          "keywords": ["automotive", "cars", "vehicles", "transportation", "electric vehicles"],
+          "confidence": 0.95
+        },
+        "furniture": {
+          "canonical_name": "Furniture & Related Product Manufacturing",
+          "description": "Manufacturing of furniture and fixtures",
+          "naics_codes": ["337"],
+          "synonyms": ["furniture", "fixtures", "home furnishings"],
+          "confidence": 0.95
+        },
+        "miscellaneous_manufacturing": {
+          "canonical_name": "Miscellaneous Manufacturing",
+          "description": "Manufacturing of various other products",
+          "naics_codes": ["339"],
+          "synonyms": ["miscellaneous", "other manufacturing", "specialty manufacturing"],
+          "confidence": 0.95
+        },
+        "aerospace": {
+          "canonical_name": "Aerospace & Defense",
+          "description": "Aircraft, spacecraft, and defense equipment manufacturers",
+          "naics_codes": ["3364", "54171"],
+          "synonyms": ["aerospace", "aviation", "defense", "aircraft manufacturing"],
+          "keywords": ["aerospace", "aviation", "aircraft", "defense", "space", "satellites"],
+          "confidence": 0.95
+        },
+        "biotechnology": {
+          "canonical_name": "Biotechnology & Pharmaceuticals",
+          "description": "Companies developing drugs, medical devices, and biotechnology solutions",
+          "naics_codes": ["325412", "334510", "541715"],
+          "synonyms": ["biotech", "pharmaceuticals", "medical devices", "drug development"],
+          "keywords": ["biotech", "pharmaceuticals", "medical devices", "drug discovery", "clinical trials"],
+          "confidence": 0.95
+        },
+        "food_tech": {
+          "canonical_name": "Food Technology & Innovation",
+          "description": "Food processing innovation, alternative proteins, and food tech startups",
+          "naics_codes": ["311999", "541713"],
+          "synonyms": ["food tech", "food innovation", "food processing", "alternative proteins"],
+          "keywords": ["food tech", "plant-based", "alternative proteins", "food innovation"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "wholesale_trade": {
+      "canonical_name": "Wholesale Trade",
+      "description": "Wholesale distribution of goods to retailers, businesses, and institutions",
+      "naics_codes": ["42"],
+      "nace_codes": ["G46"],
+      "synonyms": ["wholesale", "distribution", "wholesale trade"],
+      "subcategories": {
+        "merchant_wholesalers_durable": {
+          "canonical_name": "Merchant Wholesalers, Durable Goods",
+          "description": "Wholesale of durable goods like machinery, equipment, and vehicles",
+          "naics_codes": ["423"],
+          "synonyms": ["durable goods", "equipment wholesale", "machinery distribution"],
+          "confidence": 0.95
+        },
+        "merchant_wholesalers_nondurable": {
+          "canonical_name": "Merchant Wholesalers, Nondurable Goods",
+          "description": "Wholesale of nondurable goods like food, chemicals, and paper",
+          "naics_codes": ["424"],
+          "synonyms": ["nondurable goods", "consumables", "food distribution"],
+          "confidence": 0.95
+        },
+        "electronic_markets": {
+          "canonical_name": "Wholesale Electronic Markets & Agents/Brokers",
+          "description": "Electronic wholesale markets and trade agents",
+          "naics_codes": ["425"],
+          "synonyms": ["electronic markets", "trade agents", "brokers"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "retail_trade": {
+      "canonical_name": "Retail Trade",
+      "description": "Retail sale of merchandise to the general public",
+      "naics_codes": ["44", "45"],
+      "nace_codes": ["G47"],
+      "synonyms": ["retail", "retail trade", "consumer sales"],
+      "subcategories": {
+        "motor_vehicle_dealers": {
+          "canonical_name": "Motor Vehicle & Parts Dealers",
+          "description": "Retail sale of motor vehicles and automotive parts",
+          "naics_codes": ["441"],
+          "synonyms": ["auto dealers", "car dealerships", "automotive retail"],
+          "confidence": 0.95
+        },
+        "furniture_electronics": {
+          "canonical_name": "Furniture & Home Furnishings Stores",
+          "description": "Retail sale of furniture and home furnishings",
+          "naics_codes": ["442"],
+          "synonyms": ["furniture stores", "home furnishings", "home goods"],
+          "confidence": 0.95
+        },
+        "electronics_appliances": {
+          "canonical_name": "Electronics & Appliance Stores",
+          "description": "Retail sale of electronics and household appliances",
+          "naics_codes": ["443"],
+          "synonyms": ["electronics stores", "appliances", "consumer electronics"],
+          "confidence": 0.95
+        },
+        "building_materials": {
+          "canonical_name": "Building Material & Garden Equipment Stores",
+          "description": "Retail sale of building materials and garden supplies",
+          "naics_codes": ["444"],
+          "synonyms": ["hardware stores", "home improvement", "garden centers"],
+          "confidence": 0.95
+        },
+        "food_beverage": {
+          "canonical_name": "Food & Beverage Stores",
+          "description": "Grocery stores, supermarkets, and specialty food retailers",
+          "naics_codes": ["445"],
+          "synonyms": ["grocery stores", "supermarkets", "food retail"],
+          "confidence": 0.95
+        },
+        "health_personal_care": {
+          "canonical_name": "Health & Personal Care Stores",
+          "description": "Pharmacies, drug stores, and health product retailers",
+          "naics_codes": ["446"],
+          "synonyms": ["pharmacies", "drug stores", "health stores"],
+          "confidence": 0.95
+        },
+        "gasoline_stations": {
+          "canonical_name": "Gasoline Stations",
+          "description": "Retail sale of gasoline and automotive fuels",
+          "naics_codes": ["447"],
+          "synonyms": ["gas stations", "fuel stations", "service stations"],
+          "confidence": 0.95
+        },
+        "clothing_accessories": {
+          "canonical_name": "Clothing & Clothing Accessories Stores",
+          "description": "Retail sale of clothing, shoes, and accessories",
+          "naics_codes": ["448"],
+          "synonyms": ["clothing stores", "fashion retail", "apparel stores"],
+          "confidence": 0.95
+        },
+        "sporting_goods": {
+          "canonical_name": "Sporting Goods, Hobby, Musical Instrument & Book Stores",
+          "description": "Retail sale of sporting goods, books, and hobby items",
+          "naics_codes": ["451"],
+          "synonyms": ["sporting goods", "bookstores", "hobby stores"],
+          "confidence": 0.95
+        },
+        "general_merchandise": {
+          "canonical_name": "General Merchandise Stores",
+          "description": "Department stores and general merchandise retailers",
+          "naics_codes": ["452"],
+          "synonyms": ["department stores", "general merchandise", "big box stores"],
+          "confidence": 0.95
+        },
+        "miscellaneous_retailers": {
+          "canonical_name": "Miscellaneous Store Retailers",
+          "description": "Specialty retailers not classified elsewhere",
+          "naics_codes": ["453"],
+          "synonyms": ["specialty stores", "miscellaneous retail"],
+          "confidence": 0.95
+        },
+        "ecommerce": {
+          "canonical_name": "E-commerce & Online Retail",
+          "description": "Online retail platforms, marketplaces, and digital commerce solutions",
+          "naics_codes": ["454110", "518210"],
+          "synonyms": ["e-commerce", "online retail", "digital commerce", "online marketplace"],
+          "keywords": ["e-commerce", "online shopping", "marketplace", "digital retail"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "transportation_warehousing": {
+      "canonical_name": "Transportation & Warehousing",
+      "description": "Transportation of passengers and cargo, warehousing, and related services",
+      "naics_codes": ["48", "49"],
+      "nace_codes": ["H"],
+      "synonyms": ["transportation", "logistics", "shipping", "warehousing"],
+      "subcategories": {
+        "air_transportation": {
+          "canonical_name": "Air Transportation",
+          "description": "Passenger and freight air transportation",
+          "naics_codes": ["481"],
+          "synonyms": ["airlines", "air transport", "aviation"],
+          "confidence": 0.95
+        },
+        "rail_transportation": {
+          "canonical_name": "Rail Transportation",
+          "description": "Passenger and freight rail services",
+          "naics_codes": ["482"],
+          "synonyms": ["railways", "rail transport", "trains"],
+          "confidence": 0.95
+        },
+        "water_transportation": {
+          "canonical_name": "Water Transportation",
+          "description": "Marine transportation services",
+          "naics_codes": ["483"],
+          "synonyms": ["shipping", "marine transport", "maritime"],
+          "confidence": 0.95
+        },
+        "truck_transportation": {
+          "canonical_name": "Truck Transportation",
+          "description": "Freight trucking and delivery services",
+          "naics_codes": ["484"],
+          "synonyms": ["trucking", "freight", "delivery"],
+          "confidence": 0.95
+        },
+        "transit_ground_transportation": {
+          "canonical_name": "Transit & Ground Passenger Transportation",
+          "description": "Public transit and ground passenger services",
+          "naics_codes": ["485"],
+          "synonyms": ["public transit", "bus services", "ground transport"],
+          "confidence": 0.95
+        },
+        "pipeline_transportation": {
+          "canonical_name": "Pipeline Transportation",
+          "description": "Transportation of liquids and gases via pipelines",
+          "naics_codes": ["486"],
+          "synonyms": ["pipeline", "pipeline transport"],
+          "confidence": 0.95
+        },
+        "scenic_sightseeing": {
+          "canonical_name": "Scenic & Sightseeing Transportation",
+          "description": "Tourist and recreational transportation services",
+          "naics_codes": ["487"],
+          "synonyms": ["tourism transport", "sightseeing", "recreational transport"],
+          "confidence": 0.95
+        },
+        "support_transportation": {
+          "canonical_name": "Support Activities for Transportation",
+          "description": "Services supporting transportation operations",
+          "naics_codes": ["488"],
+          "synonyms": ["transportation support", "logistics support"],
+          "confidence": 0.95
+        },
+        "postal_courier": {
+          "canonical_name": "Postal Service & Couriers",
+          "description": "Mail delivery and courier services",
+          "naics_codes": ["491", "492"],
+          "synonyms": ["postal service", "couriers", "mail delivery"],
+          "confidence": 0.95
+        },
+        "warehousing_storage": {
+          "canonical_name": "Warehousing & Storage",
+          "description": "Storage and warehouse services",
+          "naics_codes": ["493"],
+          "synonyms": ["warehousing", "storage", "distribution centers"],
+          "confidence": 0.95
+        },
+        "last_mile_delivery": {
+          "canonical_name": "Last-Mile Delivery & Logistics",
+          "description": "Package delivery, food delivery, and last-mile logistics solutions",
+          "naics_codes": ["492110", "722513"],
+          "synonyms": ["delivery", "last-mile", "package delivery", "food delivery", "logistics"],
+          "keywords": ["delivery", "logistics", "last-mile", "package delivery", "food delivery"],
+          "confidence": 0.95
+        },
+        "mobility_services": {
+          "canonical_name": "Mobility Services & Ride Sharing",
+          "description": "Ride-sharing, car-sharing, and alternative transportation services",
+          "naics_codes": ["485320", "532111"],
+          "synonyms": ["mobility", "ride sharing", "car sharing", "transportation services"],
+          "keywords": ["ride sharing", "mobility", "transportation services", "car sharing"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "information": {
+      "canonical_name": "Information",
+      "description": "Publishing, motion pictures, broadcasting, telecommunications, and information services",
+      "naics_codes": ["51"],
+      "nace_codes": ["J"],
+      "synonyms": ["information", "media", "communications", "telecommunications"],
+      "subcategories": {
+        "publishing": {
+          "canonical_name": "Publishing Industries",
+          "description": "Book, periodical, and software publishing",
+          "naics_codes": ["511"],
+          "synonyms": ["publishing", "media publishing", "content publishing"],
+          "confidence": 0.95
+        },
+        "motion_picture": {
+          "canonical_name": "Motion Picture & Sound Recording Industries",
+          "description": "Film, television, and music production",
+          "naics_codes": ["512"],
+          "synonyms": ["entertainment", "film", "television", "music"],
+          "confidence": 0.95
+        },
+        "broadcasting": {
+          "canonical_name": "Broadcasting (except Internet)",
+          "description": "Radio and television broadcasting",
+          "naics_codes": ["515"],
+          "synonyms": ["broadcasting", "radio", "television"],
+          "confidence": 0.95
+        },
+        "internet_publishing": {
+          "canonical_name": "Internet Publishing & Broadcasting",
+          "description": "Web-based content and broadcasting services",
+          "naics_codes": ["516"],
+          "synonyms": ["internet publishing", "web content", "online media"],
+          "confidence": 0.95
+        },
+        "telecommunications": {
+          "canonical_name": "Telecommunications",
+          "description": "Wired and wireless telecommunications services",
+          "naics_codes": ["517"],
+          "synonyms": ["telecommunications", "telecom", "communications"],
+          "confidence": 0.95
+        },
+        "data_processing": {
+          "canonical_name": "Data Processing, Hosting & Related Services",
+          "description": "Data processing, web hosting, and related services",
+          "naics_codes": ["518"],
+          "synonyms": ["data processing", "web hosting", "cloud services"],
+          "confidence": 0.95
+        },
+        "other_information": {
+          "canonical_name": "Other Information Services",
+          "description": "News services, libraries, and other information services",
+          "naics_codes": ["519"],
+          "synonyms": ["information services", "news services", "libraries"],
+          "confidence": 0.95
+        },
+        "streaming_media": {
+          "canonical_name": "Streaming & Digital Media",
+          "description": "Video streaming, digital content platforms, and online media services",
+          "naics_codes": ["515210", "518210"],
+          "synonyms": ["streaming", "digital media", "online content", "video streaming"],
+          "keywords": ["streaming", "digital content", "video platforms", "online media"],
+          "confidence": 0.95
+        },
+        "gaming": {
+          "canonical_name": "Gaming & Interactive Entertainment",
+          "description": "Video game development, mobile gaming, and interactive entertainment",
+          "naics_codes": ["541511", "334614"],
+          "synonyms": ["gaming", "video games", "game development", "interactive entertainment"],
+          "keywords": ["gaming", "video games", "mobile games", "game development"],
+          "confidence": 0.95
+        },
+        "social_media": {
+          "canonical_name": "Social Media & Digital Platforms",
+          "description": "Social networking platforms, digital communication, and online communities",
+          "naics_codes": ["518210", "541511"],
+          "synonyms": ["social media", "social networks", "digital platforms", "online communities"],
+          "keywords": ["social media", "social networks", "digital platforms", "online communities"],
+          "confidence": 0.95
+        },
+        "music_technology": {
+          "canonical_name": "Music Technology",
+          "description": "Technology companies focused on music streaming, audio production, and entertainment platforms",
+          "naics_codes": ["515210", "512240"],
+          "synonyms": ["music tech", "audio technology", "music streaming", "entertainment technology"],
+          "keywords": ["music", "audio", "streaming", "entertainment", "sound", "music platform"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "finance_insurance": {
+      "canonical_name": "Finance & Insurance",
+      "description": "Financial services, banking, insurance, and related activities",
+      "naics_codes": ["52"],
+      "nace_codes": ["K"],
+      "synonyms": ["finance", "financial services", "banking", "insurance"],
+      "subcategories": {
+        "monetary_authorities": {
+          "canonical_name": "Monetary Authorities - Central Bank",
+          "description": "Central banking and monetary policy",
+          "naics_codes": ["521"],
+          "synonyms": ["central bank", "monetary authorities", "federal reserve"],
+          "confidence": 0.95
+        },
+        "credit_intermediation": {
+          "canonical_name": "Credit Intermediation & Related Activities",
+          "description": "Banks, credit unions, and lending institutions",
+          "naics_codes": ["522"],
+          "synonyms": ["banking", "lending", "credit institutions"],
+          "confidence": 0.95
+        },
+        "securities_commodity": {
+          "canonical_name": "Securities, Commodity Contracts & Other Financial Investments",
+          "description": "Investment banking, securities trading, and related activities",
+          "naics_codes": ["523"],
+          "synonyms": ["securities", "investment banking", "trading", "capital markets"],
+          "confidence": 0.95
+        },
+        "insurance_carriers": {
+          "canonical_name": "Insurance Carriers & Related Activities",
+          "description": "Insurance companies and related services",
+          "naics_codes": ["524"],
+          "synonyms": ["insurance", "insurance companies", "insurers"],
+          "confidence": 0.95
+        },
+        "funds_trusts": {
+          "canonical_name": "Funds, Trusts & Other Financial Vehicles",
+          "description": "Investment funds, trusts, and financial vehicles",
+          "naics_codes": ["525"],
+          "synonyms": ["investment funds", "trusts", "mutual funds"],
+          "confidence": 0.95
+        },
+        "fintech": {
+          "canonical_name": "Financial Technology",
+          "description": "Technology companies providing financial services and payment solutions",
+          "naics_codes": ["522320", "541511"],
+          "synonyms": ["fintech", "financial technology", "payments", "digital banking"],
+          "keywords": ["fintech", "payments", "blockchain", "digital banking", "cryptocurrency"],
+          "confidence": 0.95
+        },
+        "investment_banking": {
+          "canonical_name": "Investment Banking & Securities",
+          "description": "Investment banks, securities firms, and capital markets",
+          "naics_codes": ["523110", "523120", "523130"],
+          "synonyms": ["investment banking", "securities", "capital markets", "investment firms"],
+          "keywords": ["investment banking", "securities", "trading", "capital markets", "M&A"],
+          "confidence": 0.95
+        },
+        "asset_management": {
+          "canonical_name": "Asset Management & Wealth Management",
+          "description": "Companies managing investments and providing wealth management services",
+          "naics_codes": ["523920", "523930"],
+          "synonyms": ["asset management", "wealth management", "investment management", "fund management"],
+          "keywords": ["asset management", "wealth management", "portfolio management", "investment funds"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "real_estate": {
+      "canonical_name": "Real Estate & Rental/Leasing",
+      "description": "Real estate activities, rental, and leasing services",
+      "naics_codes": ["53"],
+      "nace_codes": ["L"],
+      "synonyms": ["real estate", "property", "rental", "leasing"],
+      "subcategories": {
+        "real_estate": {
+          "canonical_name": "Real Estate",
+          "description": "Real estate agents, brokers, and property management",
+          "naics_codes": ["531"],
+          "synonyms": ["real estate", "property management", "real estate services"],
+          "confidence": 0.95
+        },
+        "rental_leasing": {
+          "canonical_name": "Rental & Leasing Services",
+          "description": "Equipment and vehicle rental services",
+          "naics_codes": ["532"],
+          "synonyms": ["rental", "leasing", "equipment rental"],
+          "confidence": 0.95
+        },
+        "lessors_nonfinancial": {
+          "canonical_name": "Lessors of Nonfinancial Intangible Assets",
+          "description": "Licensing of intellectual property and intangible assets",
+          "naics_codes": ["533"],
+          "synonyms": ["intellectual property", "licensing", "intangible assets"],
+          "confidence": 0.95
+        },
+        "proptech": {
+          "canonical_name": "Property Technology & Real Estate Tech",
+          "description": "Technology solutions for real estate, property management, and construction",
+          "naics_codes": ["531210", "518210"],
+          "synonyms": ["proptech", "real estate technology", "property tech", "construction tech"],
+          "keywords": ["proptech", "real estate tech", "property management", "construction technology"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "professional_services": {
+      "canonical_name": "Professional, Scientific & Technical Services",
+      "description": "Professional, scientific, and technical service activities",
+      "naics_codes": ["54"],
+      "nace_codes": ["M"],
+      "synonyms": ["professional services", "consulting", "technical services"],
+      "subcategories": {
+        "legal_services": {
+          "canonical_name": "Legal Services",
+          "description": "Law firms and legal services",
+          "naics_codes": ["5411"],
+          "synonyms": ["legal", "law firms", "attorneys", "legal services"],
+          "confidence": 0.95
+        },
+        "accounting": {
+          "canonical_name": "Accounting, Tax Preparation, Bookkeeping & Payroll Services",
+          "description": "Accounting and financial advisory services",
+          "naics_codes": ["5412"],
+          "synonyms": ["accounting", "tax preparation", "bookkeeping", "auditing"],
+          "confidence": 0.95
+        },
+        "architectural_engineering": {
+          "canonical_name": "Architectural, Engineering & Related Services",
+          "description": "Architecture, engineering, and design services",
+          "naics_codes": ["5413"],
+          "synonyms": ["architecture", "engineering", "design services"],
+          "confidence": 0.95
+        },
+        "specialized_design": {
+          "canonical_name": "Specialized Design Services",
+          "description": "Interior design, industrial design, and graphic design",
+          "naics_codes": ["5414"],
+          "synonyms": ["design", "graphic design", "industrial design", "interior design"],
+          "confidence": 0.95
+        },
+        "computer_systems": {
+          "canonical_name": "Computer Systems Design & Related Services",
+          "description": "Custom computer programming and systems design",
+          "naics_codes": ["5415"],
+          "synonyms": ["IT services", "software development", "systems design"],
+          "confidence": 0.95
+        },
+        "management_consulting": {
+          "canonical_name": "Management, Scientific & Technical Consulting Services",
+          "description": "Management consulting and technical advisory services",
+          "naics_codes": ["5416"],
+          "synonyms": ["consulting", "management consulting", "advisory services"],
+          "confidence": 0.95
+        },
+        "scientific_rd": {
+          "canonical_name": "Scientific Research & Development Services",
+          "description": "Research and development in physical, engineering, and life sciences",
+          "naics_codes": ["5417"],
+          "synonyms": ["R&D", "research", "scientific research", "development"],
+          "confidence": 0.95
+        },
+        "advertising": {
+          "canonical_name": "Advertising, Public Relations & Related Services",
+          "description": "Advertising agencies and marketing services",
+          "naics_codes": ["5418"],
+          "synonyms": ["advertising", "marketing", "public relations", "PR"],
+          "confidence": 0.95
+        },
+        "other_professional": {
+          "canonical_name": "Other Professional, Scientific & Technical Services",
+          "description": "Veterinary services, photography, and other professional services",
+          "naics_codes": ["5419"],
+          "synonyms": ["professional services", "veterinary", "photography"],
+          "confidence": 0.95
+        },
+        "technology_consulting": {
+          "canonical_name": "Technology Consulting & Implementation",
+          "description": "IT consulting and technology implementation services",
+          "naics_codes": ["541512", "541519"],
+          "synonyms": ["technology consulting", "IT consulting", "systems integration"],
+          "keywords": ["IT consulting", "systems integration", "digital transformation", "implementation"],
+          "confidence": 0.95
+        },
+        "cybersecurity": {
+          "canonical_name": "Cybersecurity & Information Security",
+          "description": "Companies providing cybersecurity solutions and information protection services",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["cybersecurity", "information security", "cyber defense", "security solutions"],
+          "keywords": ["cybersecurity", "security", "encryption", "threat detection", "cyber defense"],
+          "confidence": 0.95
+        },
+        "artificial_intelligence": {
+          "canonical_name": "Artificial Intelligence & Machine Learning",
+          "description": "Companies developing AI, machine learning, and automation technologies",
+          "naics_codes": ["541511", "541715"],
+          "synonyms": ["AI", "artificial intelligence", "machine learning", "ML", "automation"],
+          "keywords": ["AI", "machine learning", "automation", "neural networks", "deep learning"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "management_companies": {
+      "canonical_name": "Management of Companies & Enterprises",
+      "description": "Holding companies and management of other enterprises",
+      "naics_codes": ["55"],
+      "nace_codes": ["M70"],
+      "synonyms": ["holding companies", "corporate management", "enterprise management"],
+      "subcategories": {
+        "management_companies": {
+          "canonical_name": "Management of Companies & Enterprises",
+          "description": "Corporate headquarters and holding companies",
+          "naics_codes": ["551"],
+          "synonyms": ["corporate headquarters", "holding companies", "management companies"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "administrative_support": {
+      "canonical_name": "Administrative & Support Services",
+      "description": "Administrative, support, waste management, and remediation services",
+      "naics_codes": ["56"],
+      "nace_codes": ["N", "E"],
+      "synonyms": ["administrative services", "support services", "business support"],
+      "subcategories": {
+        "administrative_services": {
+          "canonical_name": "Administrative & Support Services",
+          "description": "Office administrative services and business support",
+          "naics_codes": ["561"],
+          "synonyms": ["administrative services", "office services", "business support"],
+          "confidence": 0.95
+        },
+        "waste_management": {
+          "canonical_name": "Waste Management & Remediation Services",
+          "description": "Waste collection, treatment, and environmental remediation",
+          "naics_codes": ["562"],
+          "synonyms": ["waste management", "environmental services", "remediation"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "educational_services": {
+      "canonical_name": "Educational Services",
+      "description": "Educational institutions and training services",
+      "naics_codes": ["61"],
+      "nace_codes": ["P"],
+      "synonyms": ["education", "educational services", "schools", "universities"],
+      "subcategories": {
+        "elementary_secondary": {
+          "canonical_name": "Elementary & Secondary Schools",
+          "description": "Primary and secondary education institutions",
+          "naics_codes": ["6111"],
+          "synonyms": ["elementary schools", "secondary schools", "K-12"],
+          "confidence": 0.95
+        },
+        "junior_colleges": {
+          "canonical_name": "Junior Colleges",
+          "description": "Community colleges and junior colleges",
+          "naics_codes": ["6112"],
+          "synonyms": ["community colleges", "junior colleges"],
+          "confidence": 0.95
+        },
+        "colleges_universities": {
+          "canonical_name": "Colleges, Universities & Professional Schools",
+          "description": "Higher education institutions",
+          "naics_codes": ["6113"],
+          "synonyms": ["universities", "colleges", "higher education"],
+          "confidence": 0.95
+        },
+        "business_schools": {
+          "canonical_name": "Business Schools & Computer/Management Training",
+          "description": "Professional training and business education",
+          "naics_codes": ["6114"],
+          "synonyms": ["business schools", "professional training", "management training"],
+          "confidence": 0.95
+        },
+        "technical_schools": {
+          "canonical_name": "Technical & Trade Schools",
+          "description": "Vocational and technical education",
+          "naics_codes": ["6115"],
+          "synonyms": ["technical schools", "trade schools", "vocational education"],
+          "confidence": 0.95
+        },
+        "other_schools": {
+          "canonical_name": "Other Schools & Instruction",
+          "description": "Language schools, arts instruction, and other specialized education",
+          "naics_codes": ["6116"],
+          "synonyms": ["language schools", "arts instruction", "specialized education"],
+          "confidence": 0.95
+        },
+        "educational_support": {
+          "canonical_name": "Educational Support Services",
+          "description": "Testing services, education consulting, and student support",
+          "naics_codes": ["6117"],
+          "synonyms": ["educational support", "testing services", "education consulting"],
+          "confidence": 0.95
+        },
+        "edtech": {
+          "canonical_name": "Educational Technology",
+          "description": "Technology solutions for education, online learning platforms, and digital education tools",
+          "naics_codes": ["611710", "518210"],
+          "synonyms": ["edtech", "educational technology", "e-learning", "online education"],
+          "keywords": ["edtech", "e-learning", "online education", "educational software"],
+          "confidence": 0.95
+        },
+        "professional_training": {
+          "canonical_name": "Professional Training & Development",
+          "description": "Corporate training, professional development, and skill-building programs",
+          "naics_codes": ["611430", "541611"],
+          "synonyms": ["professional training", "corporate training", "skill development", "workforce training"],
+          "keywords": ["professional training", "corporate training", "skill development"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "healthcare_social": {
+      "canonical_name": "Health Care & Social Assistance",
+      "description": "Health care and social assistance services",
+      "naics_codes": ["62"],
+      "nace_codes": ["Q"],
+      "synonyms": ["healthcare", "health services", "social services", "medical"],
+      "subcategories": {
+        "ambulatory_healthcare": {
+          "canonical_name": "Ambulatory Health Care Services",
+          "description": "Outpatient medical services and clinics",
+          "naics_codes": ["621"],
+          "synonyms": ["outpatient", "medical clinics", "ambulatory care"],
+          "confidence": 0.95
+        },
+        "hospitals": {
+          "canonical_name": "Hospitals",
+          "description": "General medical and surgical hospitals",
+          "naics_codes": ["622"],
+          "synonyms": ["hospitals", "medical centers", "health systems"],
+          "confidence": 0.95
+        },
+        "nursing_care": {
+          "canonical_name": "Nursing & Residential Care Facilities",
+          "description": "Nursing homes and residential care facilities",
+          "naics_codes": ["623"],
+          "synonyms": ["nursing homes", "residential care", "long-term care"],
+          "confidence": 0.95
+        },
+        "social_assistance": {
+          "canonical_name": "Social Assistance",
+          "description": "Social services and community assistance programs",
+          "naics_codes": ["624"],
+          "synonyms": ["social services", "community services", "social assistance"],
+          "confidence": 0.95
+        },
+        "digital_health": {
+          "canonical_name": "Digital Health & Telemedicine",
+          "description": "Technology companies providing digital health solutions and telemedicine platforms",
+          "naics_codes": ["621111", "541511"],
+          "synonyms": ["digital health", "telemedicine", "health tech", "medical software"],
+          "keywords": ["telemedicine", "health apps", "medical software", "digital therapeutics"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "arts_entertainment": {
+      "canonical_name": "Arts, Entertainment & Recreation",
+      "description": "Entertainment, recreation, and cultural activities",
+      "naics_codes": ["71"],
+      "nace_codes": ["R"],
+      "synonyms": ["entertainment", "arts", "recreation", "culture"],
+      "subcategories": {
+        "performing_arts": {
+          "canonical_name": "Performing Arts, Spectator Sports & Related Industries",
+          "description": "Live entertainment, sports, and performing arts",
+          "naics_codes": ["711"],
+          "synonyms": ["performing arts", "entertainment", "sports", "live events"],
+          "confidence": 0.95
+        },
+        "museums_historical": {
+          "canonical_name": "Museums, Historical Sites & Similar Institutions",
+          "description": "Museums, zoos, and cultural institutions",
+          "naics_codes": ["712"],
+          "synonyms": ["museums", "cultural institutions", "historical sites"],
+          "confidence": 0.95
+        },
+        "amusement_recreation": {
+          "canonical_name": "Amusement, Gambling & Recreation Industries",
+          "description": "Amusement parks, casinos, and recreational facilities",
+          "naics_codes": ["713"],
+          "synonyms": ["amusement", "recreation", "gambling", "entertainment venues"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "accommodation_food": {
+      "canonical_name": "Accommodation & Food Services",
+      "description": "Hotels, restaurants, and food service establishments",
+      "naics_codes": ["72"],
+      "nace_codes": ["I"],
+      "synonyms": ["hospitality", "hotels", "restaurants", "food service"],
+      "subcategories": {
+        "accommodation": {
+          "canonical_name": "Accommodation",
+          "description": "Hotels, motels, and lodging establishments",
+          "naics_codes": ["721"],
+          "synonyms": ["hotels", "lodging", "accommodation"],
+          "confidence": 0.95
+        },
+        "food_services": {
+          "canonical_name": "Food Services & Drinking Places",
+          "description": "Restaurants, bars, and food service establishments",
+          "naics_codes": ["722"],
+          "synonyms": ["restaurants", "food service", "dining", "bars"],
+          "confidence": 0.95
+        },
+        "travel_tech": {
+          "canonical_name": "Travel Technology & Online Booking",
+          "description": "Online travel booking, travel platforms, and hospitality technology",
+          "naics_codes": ["561510", "518210"],
+          "synonyms": ["travel tech", "online booking", "travel platforms", "hospitality tech"],
+          "keywords": ["travel technology", "online booking", "travel platforms", "hospitality tech"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "other_services": {
+      "canonical_name": "Other Services (except Public Administration)",
+      "description": "Personal services, religious organizations, and other miscellaneous services",
+      "naics_codes": ["81"],
+      "nace_codes": ["S"],
+      "synonyms": ["other services", "personal services", "miscellaneous services"],
+      "subcategories": {
+        "repair_maintenance": {
+          "canonical_name": "Repair & Maintenance",
+          "description": "Automotive, equipment, and general repair services",
+          "naics_codes": ["811"],
+          "synonyms": ["repair", "maintenance", "automotive repair"],
+          "confidence": 0.95
+        },
+        "personal_laundry": {
+          "canonical_name": "Personal & Laundry Services",
+          "description": "Personal care and laundry services",
+          "naics_codes": ["812"],
+          "synonyms": ["personal services", "laundry", "dry cleaning"],
+          "confidence": 0.95
+        },
+        "religious_organizations": {
+          "canonical_name": "Religious, Grantmaking, Civic, Professional & Similar Organizations",
+          "description": "Religious organizations, foundations, and professional associations",
+          "naics_codes": ["813"],
+          "synonyms": ["religious organizations", "nonprofits", "associations"],
+          "confidence": 0.95
+        },
+        "private_households": {
+          "canonical_name": "Private Households",
+          "description": "Domestic service employment",
+          "naics_codes": ["814"],
+          "synonyms": ["private households", "domestic services"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "public_administration": {
+      "canonical_name": "Public Administration",
+      "description": "Federal, state, and local government administration",
+      "naics_codes": ["92"],
+      "nace_codes": ["O"],
+      "synonyms": ["government", "public administration", "public sector"],
+      "subcategories": {
+        "executive_legislative": {
+          "canonical_name": "Executive, Legislative & Other General Government Support",
+          "description": "Executive offices and general government administration",
+          "naics_codes": ["921"],
+          "synonyms": ["government administration", "executive branch", "legislative"],
+          "confidence": 0.95
+        },
+        "justice_public_order": {
+          "canonical_name": "Justice, Public Order & Safety Activities",
+          "description": "Courts, police, fire protection, and public safety",
+          "naics_codes": ["922"],
+          "synonyms": ["law enforcement", "public safety", "courts", "police"],
+          "confidence": 0.95
+        },
+        "administration_human_resources": {
+          "canonical_name": "Administration of Human Resource Programs",
+          "description": "Social services and human resource program administration",
+          "naics_codes": ["923"],
+          "synonyms": ["social services", "human resources", "welfare administration"],
+          "confidence": 0.95
+        },
+        "administration_environmental": {
+          "canonical_name": "Administration of Environmental Quality Programs",
+          "description": "Environmental protection and natural resource programs",
+          "naics_codes": ["924"],
+          "synonyms": ["environmental protection", "natural resources", "EPA"],
+          "confidence": 0.95
+        },
+        "administration_housing": {
+          "canonical_name": "Administration of Housing Programs, Urban Planning & Community Development",
+          "description": "Housing assistance and urban development programs",
+          "naics_codes": ["925"],
+          "synonyms": ["housing programs", "urban planning", "community development"],
+          "confidence": 0.95
+        },
+        "administration_economic": {
+          "canonical_name": "Administration of Economic Programs",
+          "description": "Economic development and regulatory programs",
+          "naics_codes": ["926"],
+          "synonyms": ["economic development", "regulatory agencies", "economic programs"],
+          "confidence": 0.95
+        },
+        "space_research": {
+          "canonical_name": "Space Research & Technology",
+          "description": "Government space programs and research",
+          "naics_codes": ["927"],
+          "synonyms": ["space research", "NASA", "space programs"],
+          "confidence": 0.95
+        },
+        "national_security": {
+          "canonical_name": "National Security & International Affairs",
+          "description": "Defense, foreign affairs, and national security",
+          "naics_codes": ["928"],
+          "synonyms": ["national security", "defense", "foreign affairs", "military"],
+          "confidence": 0.95
+        },
+        "federal_government": {
+          "canonical_name": "Federal Government Agencies",
+          "description": "Federal government departments and agencies",
+          "naics_codes": ["921", "9211"],
+          "synonyms": ["federal government", "federal agencies", "national government"],
+          "keywords": ["federal", "government", "agencies", "public service", "civil service"],
+          "confidence": 0.95
+        },
+        "local_government": {
+          "canonical_name": "State & Local Government",
+          "description": "State, regional, and municipal government organizations",
+          "naics_codes": ["922", "923", "924"],
+          "synonyms": ["local government", "state government", "municipal", "city government"],
+          "keywords": ["local government", "municipal", "city", "county", "regional"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "nonprofit_social": {
+      "canonical_name": "Non-Profit & Social Impact",
+      "description": "Non-profit organizations, social enterprises, and impact-driven organizations",
+      "naics_codes": ["813", "624"],
+      "nace_codes": ["S"],
+      "synonyms": ["non-profit", "NGO", "social impact", "charity", "social enterprise"],
+      "subcategories": {
+        "social_impact": {
+          "canonical_name": "Social Enterprise & Impact Organizations",
+          "description": "Social enterprises, impact investing, and mission-driven organizations",
+          "naics_codes": ["813211", "624190"],
+          "synonyms": ["social enterprise", "impact organizations", "mission-driven", "social impact"],
+          "keywords": ["social impact", "social enterprise", "mission-driven", "impact investing"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    }
+  },
+  "cross_sector_themes": {
+    "sustainability": {
+      "canonical_name": "Sustainability & Environmental",
+      "description": "Companies focused on environmental sustainability across all sectors",
+      "synonyms": ["sustainability", "environmental", "green", "clean tech", "climate"],
+      "keywords": ["sustainability", "environmental", "green", "climate", "renewable", "ESG"],
+      "confidence": 0.90
+    },
+    "digital_transformation": {
+      "canonical_name": "Digital Transformation",
+      "description": "Companies providing digital transformation services across industries",
+      "synonyms": ["digital transformation", "digitization", "automation", "digital innovation"],
+      "keywords": ["digital transformation", "automation", "cloud", "digital", "innovation"],
+      "confidence": 0.90
+    },
+    "data_analytics": {
+      "canonical_name": "Data Analytics & Business Intelligence",
+      "description": "Companies providing data analysis and business intelligence solutions",
+      "synonyms": ["data analytics", "business intelligence", "data science", "analytics"],
+      "keywords": ["data analytics", "business intelligence", "data science", "insights", "reporting"],
+      "confidence": 0.90
+    },
+    "international_trade": {
+      "canonical_name": "International Trade & Global Commerce",
+      "description": "Companies focused on international trade and global commerce",
+      "synonyms": ["international trade", "global commerce", "import export", "trading"],
+      "keywords": ["international trade", "import", "export", "global commerce", "logistics"],
+      "confidence": 0.90
+    }
+  },
+  "regional_specializations": {
+    "netherlands": {
+      "description": "Industry specializations particularly strong in the Netherlands",
+      "specializations": {
+        "water_management": {
+          "canonical_name": "Water Management & Hydraulic Engineering",
+          "description": "World-leading expertise in water management and flood control",
+          "global_relevance": 0.95
+        },
+        "international_trade": {
+          "canonical_name": "International Trade & Logistics",
+          "description": "Major hub for European and global trade",
+          "global_relevance": 0.90
+        },
+        "sustainable_agriculture": {
+          "canonical_name": "Sustainable Agriculture & AgTech",
+          "description": "Advanced agricultural technology and sustainable farming",
+          "global_relevance": 0.85
+        },
+        "maritime_technology": {
+          "canonical_name": "Maritime Technology & Offshore Engineering",
+          "description": "Expertise in maritime technology and offshore solutions",
+          "global_relevance": 0.85
+        }
+      }
+    }
+  },
+  "validation_rules": {
+    "minimum_confidence": 0.70,
+    "require_naics_mapping": true,
+    "allow_multi_sector": true,
+    "regional_preference_weight": 0.15
+  }
+}

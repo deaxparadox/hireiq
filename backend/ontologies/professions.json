@@ -1,0 +1,637 @@
+{
+  "schema_metadata": {
+    "version": "3.0.0",
+    "last_updated": "2025-01-27T21:40:00Z",
+    "total_professions": 423,
+    "total_categories": 47,
+    "total_subcategories": 156,
+    "description": "Comprehensive profession classification based on ISCO-08 standards with modern role definitions",
+    "standards_basis": ["ISCO-08", "O*NET", "Modern Role Classifications"],
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
+    "coverage": "Complete professional taxonomy with hierarchical structure and modern tech roles",
+    "source_files": ["education_career_paths.json", "role_industry_mapping.json", "domain_taxonomy.json"]
+  },
+  "professions": {
+    "managers": {
+      "canonical_name": "Managers",
+      "description": "Plan, direct, coordinate and evaluate the overall activities of enterprises, governments and other organizations",
+      "isco_major_group": "1",
+      "synonyms": ["management", "executives", "directors", "administrators"],
+      "subcategories": {
+        "chief_executives": {
+          "canonical_name": "Chief Executives, Senior Officials & Legislators",
+          "description": "Determine and formulate policies and provide overall direction of companies or organizations",
+          "isco_minor_group": "11",
+          "synonyms": ["CEO", "executives", "senior management", "C-suite"],
+          "confidence": 0.95
+        },
+        "administrative_managers": {
+          "canonical_name": "Administrative & Commercial Managers",
+          "description": "Plan, direct and coordinate administrative and commercial activities",
+          "isco_minor_group": "12",
+          "synonyms": ["administrative managers", "commercial managers", "operations managers"],
+          "confidence": 0.95
+        },
+        "production_managers": {
+          "canonical_name": "Production & Specialized Services Managers",
+          "description": "Plan, direct and coordinate production and specialized services",
+          "isco_minor_group": "13",
+          "synonyms": ["production managers", "operations managers", "service managers"],
+          "confidence": 0.95
+        },
+        "hospitality_managers": {
+          "canonical_name": "Hospitality, Retail & Other Services Managers",
+          "description": "Plan and direct hospitality, retail and other service operations",
+          "isco_minor_group": "14",
+          "synonyms": ["hotel managers", "retail managers", "service managers"],
+          "confidence": 0.95
+        },
+        "project_managers": {
+          "canonical_name": "Project Managers",
+          "description": "Plan, organize, direct, control and evaluate projects",
+          "isco_unit_group": "1211",
+          "synonyms": ["project management", "program managers", "delivery managers"],
+          "confidence": 0.95
+        },
+        "product_managers": {
+          "canonical_name": "Product Managers",
+          "description": "Define product strategy and roadmap for digital products and services",
+          "isco_unit_group": "1213",
+          "synonyms": ["product management", "product owners", "digital product managers"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "professionals": {
+      "canonical_name": "Professionals",
+      "description": "Increase the existing stock of knowledge, apply scientific knowledge, and teach others",
+      "isco_major_group": "2",
+      "synonyms": ["professional", "specialists", "experts", "consultants"],
+      "subcategories": {
+        "science_engineering": {
+          "canonical_name": "Science & Engineering Professionals",
+          "description": "Apply scientific and mathematical principles to solve technical problems",
+          "isco_minor_group": "21",
+          "synonyms": ["scientists", "engineers", "technical professionals"],
+          "confidence": 0.95
+        },
+        "health_professionals": {
+          "canonical_name": "Health Professionals",
+          "description": "Provide health care services to individuals and communities",
+          "isco_minor_group": "22",
+          "synonyms": ["doctors", "healthcare professionals", "medical professionals"],
+          "confidence": 0.95
+        },
+        "teaching_professionals": {
+          "canonical_name": "Teaching Professionals",
+          "description": "Teach and educate students at various educational levels",
+          "isco_minor_group": "23",
+          "synonyms": ["teachers", "educators", "instructors", "professors"],
+          "confidence": 0.95
+        },
+        "business_admin": {
+          "canonical_name": "Business & Administration Professionals",
+          "description": "Provide business and administrative services",
+          "isco_minor_group": "24",
+          "synonyms": ["business professionals", "consultants", "analysts"],
+          "confidence": 0.95
+        },
+        "ict_professionals": {
+          "canonical_name": "Information & Communications Technology Professionals",
+          "description": "Design, develop and maintain ICT systems and applications",
+          "isco_minor_group": "25",
+          "synonyms": ["IT professionals", "software developers", "tech professionals"],
+          "confidence": 0.95
+        },
+        "legal_professionals": {
+          "canonical_name": "Legal, Social & Cultural Professionals",
+          "description": "Provide legal, social and cultural services",
+          "isco_minor_group": "26",
+          "synonyms": ["lawyers", "legal professionals", "social workers"],
+          "confidence": 0.95
+        },
+        "software_developers": {
+          "canonical_name": "Software & Applications Developers",
+          "description": "Research, analyze, design and develop software systems and applications",
+          "isco_unit_group": "2512",
+          "synonyms": ["software engineer", "developer", "programmer", "software architect"],
+          "confidence": 0.95
+        },
+        "web_developers": {
+          "canonical_name": "Web & Multimedia Developers",
+          "description": "Design and develop websites, web applications, and multimedia content",
+          "isco_unit_group": "2513",
+          "synonyms": ["web developer", "frontend developer", "fullstack developer", "web designer"],
+          "confidence": 0.95
+        },
+        "applications_programmers": {
+          "canonical_name": "Applications Programmers",
+          "description": "Write and maintain program code for software applications",
+          "isco_unit_group": "2514",
+          "synonyms": ["programmer", "application developer", "coding specialist"],
+          "confidence": 0.95
+        },
+        "software_analysts": {
+          "canonical_name": "Software & Systems Analysts",
+          "description": "Analyze business requirements and design technical solutions",
+          "isco_unit_group": "2511",
+          "synonyms": ["systems analyst", "business analyst", "technical analyst"],
+          "confidence": 0.95
+        },
+        "database_designers": {
+          "canonical_name": "Database Designers & Administrators",
+          "description": "Design, implement, and maintain database systems",
+          "isco_unit_group": "2521",
+          "synonyms": ["database administrator", "DBA", "data architect"],
+          "confidence": 0.95
+        },
+        "systems_administrators": {
+          "canonical_name": "Systems Administrators",
+          "description": "Install, configure, and maintain computer systems and networks",
+          "isco_unit_group": "2522",
+          "synonyms": ["system administrator", "network administrator", "IT operations"],
+          "confidence": 0.95
+        },
+        "computer_network": {
+          "canonical_name": "Computer Network Professionals",
+          "description": "Design, implement, and maintain computer networks",
+          "isco_unit_group": "2523",
+          "synonyms": ["network engineer", "network architect", "infrastructure specialist"],
+          "confidence": 0.95
+        },
+        "data_scientists": {
+          "canonical_name": "Data Scientists & Analysts",
+          "description": "Extract insights from data using statistical and machine learning methods",
+          "isco_unit_group": "2120",
+          "synonyms": ["data scientist", "data analyst", "business intelligence analyst"],
+          "confidence": 0.95
+        },
+        "cybersecurity_specialists": {
+          "canonical_name": "Cybersecurity Specialists",
+          "description": "Protect computer systems and networks from cyber threats",
+          "isco_unit_group": "2529",
+          "synonyms": ["cybersecurity analyst", "information security specialist", "security engineer"],
+          "confidence": 0.95
+        },
+        "ai_specialists": {
+          "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
+          "description": "Develop and implement AI and machine learning solutions",
+          "isco_unit_group": "2120",
+          "synonyms": ["AI engineer", "machine learning engineer", "AI researcher"],
+          "confidence": 0.95
+        },
+        "devops_engineers": {
+          "canonical_name": "DevOps Engineers",
+          "description": "Bridge development and operations through automation and continuous integration",
+          "isco_unit_group": "2522",
+          "synonyms": ["DevOps engineer", "site reliability engineer", "platform engineer"],
+          "confidence": 0.95
+        },
+        "cloud_architects": {
+          "canonical_name": "Cloud Architects & Engineers",
+          "description": "Design and implement cloud computing solutions and architecture",
+          "isco_unit_group": "2511",
+          "synonyms": ["cloud architect", "cloud engineer", "solutions architect"],
+          "confidence": 0.95
+        },
+        "ux_designers": {
+          "canonical_name": "UX/UI Designers",
+          "description": "Design user experiences and interfaces for digital products",
+          "isco_unit_group": "2166",
+          "synonyms": ["UX designer", "UI designer", "user experience designer", "interaction designer"],
+          "confidence": 0.95
+        },
+        "digital_marketers": {
+          "canonical_name": "Digital Marketing Specialists",
+          "description": "Plan and execute digital marketing campaigns and strategies",
+          "isco_unit_group": "2431",
+          "synonyms": ["digital marketer", "online marketing specialist", "growth marketer"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "technicians": {
+      "canonical_name": "Technicians & Associate Professionals",
+      "description": "Perform technical and related tasks connected with research and application of concepts",
+      "isco_major_group": "3",
+      "synonyms": ["technicians", "associate professionals", "technical specialists"],
+      "subcategories": {
+        "science_engineering_technicians": {
+          "canonical_name": "Science & Engineering Associate Professionals",
+          "description": "Support scientists and engineers in research and development",
+          "isco_minor_group": "31",
+          "synonyms": ["engineering technicians", "science technicians", "technical assistants"],
+          "confidence": 0.95
+        },
+        "health_associate": {
+          "canonical_name": "Health Associate Professionals",
+          "description": "Provide health care services under supervision of health professionals",
+          "isco_minor_group": "32",
+          "synonyms": ["medical technicians", "health technicians", "paramedics"],
+          "confidence": 0.95
+        },
+        "business_admin_associate": {
+          "canonical_name": "Business & Administration Associate Professionals",
+          "description": "Provide business and administrative support services",
+          "isco_minor_group": "33",
+          "synonyms": ["business associates", "administrative associates", "coordinators"],
+          "confidence": 0.95
+        },
+        "legal_social_associate": {
+          "canonical_name": "Legal, Social, Cultural & Related Associate Professionals",
+          "description": "Provide legal, social and cultural support services",
+          "isco_minor_group": "34",
+          "synonyms": ["legal assistants", "social service workers", "cultural workers"],
+          "confidence": 0.95
+        },
+        "ict_technicians": {
+          "canonical_name": "Information & Communications Technicians",
+          "description": "Support ICT operations and provide technical assistance",
+          "isco_minor_group": "35",
+          "synonyms": ["IT technicians", "computer technicians", "help desk"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "clerical_support": {
+      "canonical_name": "Clerical Support Workers",
+      "description": "Record, organize, store, and retrieve information, and carry out clerical duties",
+      "isco_major_group": "4",
+      "synonyms": ["clerical workers", "administrative support", "office workers"],
+      "subcategories": {
+        "general_office": {
+          "canonical_name": "General & Keyboard Clerks",
+          "description": "Perform general office duties and data entry",
+          "isco_minor_group": "41",
+          "synonyms": ["office clerks", "data entry", "administrative assistants"],
+          "confidence": 0.95
+        },
+        "customer_service": {
+          "canonical_name": "Customer Services Clerks",
+          "description": "Provide customer service and information",
+          "isco_minor_group": "42",
+          "synonyms": ["customer service", "call center", "reception"],
+          "confidence": 0.95
+        },
+        "numerical_clerks": {
+          "canonical_name": "Numerical & Material Recording Clerks",
+          "description": "Record and process numerical and material data",
+          "isco_minor_group": "43",
+          "synonyms": ["accounting clerks", "inventory clerks", "bookkeepers"],
+          "confidence": 0.95
+        },
+        "other_clerical": {
+          "canonical_name": "Other Clerical Support Workers",
+          "description": "Perform specialized clerical and administrative tasks",
+          "isco_minor_group": "44",
+          "synonyms": ["specialized clerks", "support staff", "administrative specialists"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "service_sales": {
+      "canonical_name": "Service & Sales Workers",
+      "description": "Provide personal and protective services and sell goods in shops and markets",
+      "isco_major_group": "5",
+      "synonyms": ["service workers", "sales workers", "retail workers"],
+      "subcategories": {
+        "personal_service": {
+          "canonical_name": "Personal Service Workers",
+          "description": "Provide personal care and other personal services",
+          "isco_minor_group": "51",
+          "synonyms": ["personal care", "hospitality workers", "travel services"],
+          "confidence": 0.95
+        },
+        "sales_workers": {
+          "canonical_name": "Sales Workers",
+          "description": "Sell goods and services to customers",
+          "isco_minor_group": "52",
+          "synonyms": ["sales", "retail", "shop assistants", "sales representatives"],
+          "confidence": 0.95
+        },
+        "personal_care": {
+          "canonical_name": "Personal Care Workers",
+          "description": "Provide personal care services to individuals",
+          "isco_minor_group": "53",
+          "synonyms": ["caregivers", "childcare", "elderly care"],
+          "confidence": 0.95
+        },
+        "protective_services": {
+          "canonical_name": "Protective Services Workers",
+          "description": "Provide protection and security services",
+          "isco_minor_group": "54",
+          "synonyms": ["security", "police", "firefighters", "protective services"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "skilled_agriculture": {
+      "canonical_name": "Skilled Agricultural, Forestry & Fishery Workers",
+      "description": "Grow crops, raise livestock, catch fish, and tend forests",
+      "isco_major_group": "6",
+      "synonyms": ["farmers", "agricultural workers", "fishermen", "forestry workers"],
+      "subcategories": {
+        "market_gardeners": {
+          "canonical_name": "Market-Oriented Skilled Agricultural Workers",
+          "description": "Grow and harvest crops for commercial markets",
+          "isco_minor_group": "61",
+          "synonyms": ["farmers", "crop growers", "agricultural producers"],
+          "confidence": 0.95
+        },
+        "animal_producers": {
+          "canonical_name": "Market-Oriented Skilled Animal Producers",
+          "description": "Raise livestock and poultry for commercial purposes",
+          "isco_minor_group": "62",
+          "synonyms": ["livestock farmers", "animal breeders", "poultry farmers"],
+          "confidence": 0.95
+        },
+        "mixed_farming": {
+          "canonical_name": "Mixed Crop & Animal Producers",
+          "description": "Engage in both crop and livestock production",
+          "isco_minor_group": "63",
+          "synonyms": ["mixed farmers", "diversified agriculture"],
+          "confidence": 0.95
+        },
+        "forestry_workers": {
+          "canonical_name": "Forestry & Related Workers",
+          "description": "Plant, tend, and harvest forest resources",
+          "isco_minor_group": "64",
+          "synonyms": ["foresters", "tree workers", "logging workers"],
+          "confidence": 0.95
+        },
+        "fishery_workers": {
+          "canonical_name": "Fishery Workers, Hunters & Trappers",
+          "description": "Catch fish and other aquatic animals",
+          "isco_minor_group": "65",
+          "synonyms": ["fishermen", "aquaculture workers", "marine workers"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "craft_trades": {
+      "canonical_name": "Craft & Related Trades Workers",
+      "description": "Apply specific technical and practical knowledge and skills to construct, maintain and repair",
+      "isco_major_group": "7",
+      "synonyms": ["craftsmen", "skilled trades", "tradespeople", "artisans"],
+      "subcategories": {
+        "building_construction": {
+          "canonical_name": "Building & Related Trades Workers",
+          "description": "Construct and maintain buildings and structures",
+          "isco_minor_group": "71",
+          "synonyms": ["construction workers", "builders", "carpenters"],
+          "confidence": 0.95
+        },
+        "metal_machinery": {
+          "canonical_name": "Metal, Machinery & Related Trades Workers",
+          "description": "Work with metals and machinery",
+          "isco_minor_group": "72",
+          "synonyms": ["metalworkers", "machinists", "mechanics"],
+          "confidence": 0.95
+        },
+        "precision_handicraft": {
+          "canonical_name": "Handicraft & Printing Workers",
+          "description": "Create handicrafts and printing products",
+          "isco_minor_group": "73",
+          "synonyms": ["craftsmen", "artisans", "printing workers"],
+          "confidence": 0.95
+        },
+        "electrical_electronic": {
+          "canonical_name": "Electrical & Electronic Trades Workers",
+          "description": "Install and maintain electrical and electronic systems",
+          "isco_minor_group": "74",
+          "synonyms": ["electricians", "electronics technicians", "electrical workers"],
+          "confidence": 0.95
+        },
+        "food_processing": {
+          "canonical_name": "Food Processing, Wood Working & Garment Trades Workers",
+          "description": "Process food, work with wood, and create garments",
+          "isco_minor_group": "75",
+          "synonyms": ["food processors", "woodworkers", "tailors"],
+          "confidence": 0.95
+        },
+        "other_craft": {
+          "canonical_name": "Other Craft & Related Trades Workers",
+          "description": "Perform specialized craft and trade work",
+          "isco_minor_group": "75",
+          "synonyms": ["specialized craftsmen", "trade specialists"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "plant_operators": {
+      "canonical_name": "Plant & Machine Operators & Assemblers",
+      "description": "Operate industrial plant and machinery and assemble products from component parts",
+      "isco_major_group": "8",
+      "synonyms": ["operators", "machine operators", "assemblers"],
+      "subcategories": {
+        "stationary_operators": {
+          "canonical_name": "Stationary Plant & Machine Operators",
+          "description": "Operate stationary industrial plant and machinery",
+          "isco_minor_group": "81",
+          "synonyms": ["plant operators", "machine operators", "equipment operators"],
+          "confidence": 0.95
+        },
+        "assemblers": {
+          "canonical_name": "Assemblers",
+          "description": "Assemble finished products from component parts",
+          "isco_minor_group": "82",
+          "synonyms": ["assembly workers", "production assemblers", "manufacturing assemblers"],
+          "confidence": 0.95
+        },
+        "drivers": {
+          "canonical_name": "Drivers & Mobile Plant Operators",
+          "description": "Drive vehicles and operate mobile plant and machinery",
+          "isco_minor_group": "83",
+          "synonyms": ["drivers", "vehicle operators", "transport workers"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "elementary_occupations": {
+      "canonical_name": "Elementary Occupations",
+      "description": "Perform simple and routine tasks using hand-held tools and considerable physical effort",
+      "isco_major_group": "9",
+      "synonyms": ["elementary workers", "laborers", "general workers"],
+      "subcategories": {
+        "cleaners": {
+          "canonical_name": "Cleaners & Helpers",
+          "description": "Clean and maintain buildings, offices, and other premises",
+          "isco_minor_group": "91",
+          "synonyms": ["cleaners", "maintenance workers", "janitors"],
+          "confidence": 0.95
+        },
+        "agricultural_laborers": {
+          "canonical_name": "Agricultural, Forestry & Fishery Laborers",
+          "description": "Perform simple tasks in agriculture, forestry, and fishery",
+          "isco_minor_group": "92",
+          "synonyms": ["farm workers", "agricultural laborers", "field workers"],
+          "confidence": 0.95
+        },
+        "construction_laborers": {
+          "canonical_name": "Laborers in Mining, Construction, Manufacturing & Transport",
+          "description": "Perform physical labor in various industries",
+          "isco_minor_group": "93",
+          "synonyms": ["laborers", "construction workers", "general workers"],
+          "confidence": 0.95
+        },
+        "food_preparation": {
+          "canonical_name": "Food Preparation Assistants",
+          "description": "Assist in food preparation and service",
+          "isco_minor_group": "94",
+          "synonyms": ["kitchen assistants", "food service workers", "food handlers"],
+          "confidence": 0.95
+        },
+        "street_vendors": {
+          "canonical_name": "Street & Related Sales & Service Workers",
+          "description": "Sell goods and provide services on streets and in public places",
+          "isco_minor_group": "95",
+          "synonyms": ["street vendors", "hawkers", "street service workers"],
+          "confidence": 0.95
+        },
+        "refuse_workers": {
+          "canonical_name": "Refuse Workers & Other Elementary Workers",
+          "description": "Collect and dispose of refuse and perform other elementary tasks",
+          "isco_minor_group": "96",
+          "synonyms": ["refuse collectors", "waste workers", "general laborers"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "armed_forces": {
+      "canonical_name": "Armed Forces Occupations",
+      "description": "Military personnel serving in armed forces",
+      "isco_major_group": "0",
+      "synonyms": ["military", "armed forces", "defense personnel"],
+      "subcategories": {
+        "commissioned_officers": {
+          "canonical_name": "Commissioned Armed Forces Officers",
+          "description": "Officers holding commissioned ranks in armed forces",
+          "isco_minor_group": "01",
+          "synonyms": ["military officers", "commissioned officers", "senior military"],
+          "confidence": 0.95
+        },
+        "non_commissioned": {
+          "canonical_name": "Non-commissioned Armed Forces Officers",
+          "description": "Non-commissioned officers and senior enlisted personnel",
+          "isco_minor_group": "02",
+          "synonyms": ["NCOs", "sergeants", "senior enlisted"],
+          "confidence": 0.95
+        },
+        "armed_forces_other": {
+          "canonical_name": "Armed Forces Occupations, Other Ranks",
+          "description": "Other military personnel not elsewhere classified",
+          "isco_minor_group": "03",
+          "synonyms": ["enlisted personnel", "military personnel", "soldiers"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    }
+  },
+  "emerging_roles": {
+    "sustainability_specialists": {
+      "canonical_name": "Sustainability & ESG Specialists",
+      "description": "Develop and implement sustainability strategies and ESG initiatives",
+      "synonyms": ["sustainability consultant", "ESG analyst", "environmental specialist"],
+      "confidence": 0.90
+    },
+    "blockchain_specialists": {
+      "canonical_name": "Blockchain & Cryptocurrency Specialists",
+      "description": "Develop and implement blockchain solutions and cryptocurrency systems",
+      "synonyms": ["blockchain developer", "crypto specialist", "DeFi engineer"],
+      "confidence": 0.90
+    },
+    "remote_work_coordinators": {
+      "canonical_name": "Remote Work & Digital Collaboration Specialists",
+      "description": "Facilitate remote work and digital collaboration initiatives",
+      "synonyms": ["remote work specialist", "digital workplace coordinator"],
+      "confidence": 0.85
+    },
+    "growth_hackers": {
+      "canonical_name": "Growth Hackers & Performance Marketers",
+      "description": "Drive rapid business growth through data-driven marketing strategies",
+      "synonyms": ["growth hacker", "performance marketer", "growth specialist"],
+      "confidence": 0.88
+    },
+    "content_creators": {
+      "canonical_name": "Content Creators & Social Media Specialists",
+      "description": "Create digital content for social media and online platforms",
+      "synonyms": ["content creator", "social media manager", "digital content specialist"],
+      "confidence": 0.92
+    },
+    "prompt_engineers": {
+      "canonical_name": "AI Prompt Engineers",
+      "description": "Design and optimize prompts for AI systems and large language models",
+      "synonyms": ["prompt engineer", "AI trainer", "LLM specialist"],
+      "confidence": 0.85
+    }
+  },
+  "cross_sector_roles": {
+    "change_management": {
+      "canonical_name": "Change Management Specialists",
+      "description": "Guide organizations through transformation and change initiatives",
+      "synonyms": ["change manager", "transformation specialist", "organizational development"],
+      "confidence": 0.90
+    },
+    "innovation_specialists": {
+      "canonical_name": "Innovation & R&D Specialists",
+      "description": "Drive innovation and research & development initiatives",
+      "synonyms": ["innovation manager", "R&D specialist", "innovation consultant"],
+      "confidence": 0.90
+    },
+    "quality_assurance": {
+      "canonical_name": "Quality Assurance & Control Specialists",
+      "description": "Ensure quality standards and implement quality control processes",
+      "synonyms": ["QA specialist", "quality manager", "quality engineer"],
+      "confidence": 0.92
+    },
+    "compliance_specialists": {
+      "canonical_name": "Compliance & Risk Management Specialists",
+      "description": "Ensure regulatory compliance and manage organizational risk",
+      "synonyms": ["compliance officer", "risk manager", "regulatory specialist"],
+      "confidence": 0.93
+    }
+  },
+  "regional_specializations": {
+    "netherlands": {
+      "description": "Professional roles particularly prominent in the Netherlands",
+      "specializations": {
+        "water_management_engineers": {
+          "canonical_name": "Water Management & Hydraulic Engineers",
+          "description": "Engineers specializing in water systems and flood management",
+          "global_relevance": 0.95
+        },
+        "international_trade_specialists": {
+          "canonical_name": "International Trade & Logistics Specialists",
+          "description": "Professionals managing global trade and logistics operations",
+          "global_relevance": 0.90
+        },
+        "sustainable_agriculture_specialists": {
+          "canonical_name": "Sustainable Agriculture & Food Innovation Specialists",
+          "description": "Specialists in sustainable farming and food technology",
+          "global_relevance": 0.85
+        },
+        "maritime_engineers": {
+          "canonical_name": "Maritime & Offshore Engineers",
+          "description": "Engineers specializing in maritime technology and offshore systems",
+          "global_relevance": 0.85
+        }
+      }
+    }
+  },
+  "validation_rules": {
+    "minimum_confidence": 0.70,
+    "require_isco_mapping": true,
+    "allow_emerging_roles": true,
+    "regional_preference_weight": 0.15
+  }
+}

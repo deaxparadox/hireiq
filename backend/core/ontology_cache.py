@@ -39,7 +39,6 @@ class OntologyCache:
         self.profession_to_industry: Dict[str, Any] = {}
         self.professional_domains: Dict[str, Any] = {}
         self.industry_schema: Dict[str, Any] = {}
-        self.global_sme_data: Dict[str, Any] = {}
         
         self._cache_stats: Optional[CacheStats] = None
         self._loaded = False
@@ -57,12 +56,11 @@ class OntologyCache:
         try:
             # Load each ontology file
             self._load_education_taxonomy(base_path)
-            self._load_industry_taxonomy(base_path) 
+            self._load_industry_taxonomy(base_path)
             self._load_education_to_profession(base_path)
             self._load_profession_to_industry(base_path)
             self._load_professional_domains(base_path)
             self._load_industry_schema(base_path)
-            self._load_global_sme_data(base_path)
             
             # Calculate cache statistics
             load_time = time.time() - start_time
@@ -82,7 +80,7 @@ class OntologyCache:
     
     def _load_education_taxonomy(self, base_path: Path):
         """Load education taxonomy with ISCED-F 2013 standards"""
-        file_path = base_path / "education_taxonomy_comprehensive.json"
+        file_path = base_path / "education_fields.json"
         
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
@@ -94,7 +92,7 @@ class OntologyCache:
     
     def _load_industry_taxonomy(self, base_path: Path):
         """Load industry taxonomy with NAICS 2022 & NACE Rev.2.1"""
-        file_path = base_path / "industry_taxonomy_comprehensive.json"
+        file_path = base_path / "industry_taxonomy.json"
         
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
@@ -104,9 +102,21 @@ class OntologyCache:
             logger.warning(f"   ⚠️ Industry taxonomy not found: {file_path}")
             self.industry_taxonomy = {"industries": {}}
     
+    def _load_industry_schema(self, base_path: Path):
+        """Load extended industry schema with modern terminology"""
+        file_path = base_path / "industry_schema.json"
+        
+        if file_path.exists():
+            with open(file_path, 'r', encoding='utf-8') as f:
+                self.industry_schema = json.load(f)
+            logger.info(f"   ✅ Extended industry schema: {len(self.industry_schema.get('industries', {})):,} industries")
+        else:
+            logger.warning(f"   ⚠️ Extended industry schema not found: {file_path}")
+            self.industry_schema = {"industries": {}}
+    
     def _load_education_to_profession(self, base_path: Path):
         """Load education to profession mappings"""
-        file_path = base_path / "education_to_profession_comprehensive.json"
+        file_path = base_path / "education_career_paths.json"
         
         if file_path.exists():
             try:
@@ -122,7 +132,7 @@ class OntologyCache:
     
     def _load_profession_to_industry(self, base_path: Path):
         """Load profession to industry mappings"""
-        file_path = base_path / "profession_to_industry_comprehensive.json"
+        file_path = base_path / "role_industry_mapping.json"
         
         if file_path.exists():
             try:
@@ -138,7 +148,7 @@ class OntologyCache:
     
     def _load_professional_domains(self, base_path: Path):
         """Load professional domains for contextual understanding"""
-        file_path = base_path / "professional_domains.json"
+        file_path = base_path / "domain_taxonomy.json"
         
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
@@ -148,29 +158,7 @@ class OntologyCache:
             logger.warning(f"   ⚠️ Professional domains not found: {file_path}")
             self.professional_domains = {"domains": {}}
     
-    def _load_industry_schema(self, base_path: Path):
-        """Load legacy industry schema for backward compatibility"""
-        file_path = base_path / "industry_schema.json"
-        
-        if file_path.exists():
-            with open(file_path, 'r', encoding='utf-8') as f:
-                self.industry_schema = json.load(f)
-            logger.info(f"   ✅ Legacy schema: {len(self.industry_schema.get('industries', {})):,} entries")
-        else:
-            logger.warning(f"   ⚠️ Industry schema not found: {file_path}")
-            self.industry_schema = {"industries": {}}
     
-    def _load_global_sme_data(self, base_path: Path):
-        """Load SME database for enhanced matching"""
-        file_path = base_path / "sme_database.json"
-        
-        if file_path.exists():
-            with open(file_path, 'r', encoding='utf-8') as f:
-                self.global_sme_data = json.load(f)
-            logger.info(f"   ✅ SME database: {len(self.global_sme_data.get('companies', []))} companies")
-        else:
-            logger.warning(f"   ⚠️ SME database not found: {file_path}")
-            self.global_sme_data = {"companies": []}
     
     def _calculate_stats(self, load_time: float) -> CacheStats:
         """Calculate cache statistics for monitoring"""
@@ -183,13 +171,12 @@ class OntologyCache:
         mappings_size += sys.getsizeof(str(self.profession_to_industry)) / (1024 * 1024)
         domains_size = sys.getsizeof(str(self.professional_domains)) / (1024 * 1024)
         schema_size = sys.getsizeof(str(self.industry_schema)) / (1024 * 1024)
-        sme_size = sys.getsizeof(str(self.global_sme_data)) / (1024 * 1024)
         
-        total_size = education_size + industry_size + mappings_size + domains_size + schema_size + sme_size
+        total_size = education_size + industry_size + mappings_size + domains_size + schema_size
         
         return CacheStats(
             load_time=load_time,
-            total_files=7,  # Number of files loaded
+            total_files=6,  # Number of files loaded
             cache_size_mb=total_size,
             education_entries=len(self.education_taxonomy.get('fields', {})),
             industry_entries=len(self.industry_taxonomy.get('industries', {})),
@@ -212,6 +199,12 @@ class OntologyCache:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
         return self.industry_taxonomy
     
+    def get_industry_schema(self) -> Dict[str, Any]:
+        """Get cached industry schema (extended with modern terminology)"""
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self.industry_schema
+    
     def get_education_to_profession_mappings(self) -> Dict[str, Any]:
         """Get cached education to profession mappings"""
         if not self._loaded:
@@ -230,17 +223,7 @@ class OntologyCache:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
         return self.professional_domains
     
-    def get_industry_schema(self) -> Dict[str, Any]:
-        """Get cached industry schema (legacy compatibility)"""
-        if not self._loaded:
-            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
-        return self.industry_schema
     
-    def get_global_sme_data(self) -> Dict[str, Any]:
-        """Get cached SME database"""
-        if not self._loaded:
-            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
-        return self.global_sme_data
     
     def get_cache_stats(self) -> Optional[CacheStats]:
         """Get cache statistics for monitoring"""
@@ -253,13 +236,13 @@ class OntologyCache:
     def clear_cache(self):
         """Clear all cached data (for testing/reload scenarios)"""
         logger.info("🗑️ Clearing ontology cache")
-        self.education_taxonomy = {}
-        self.industry_taxonomy = {}
-        self.education_to_profession = {}
-        self.profession_to_industry = {}
-        self.professional_domains = {}
-        self.industry_schema = {}
-        self.global_sme_data = {}
+        self.industries = {}
+        self.education = {}
+        self.professions = {}
+        self.education_to_professions = {}
+        self.profession_to_industries = {}
+        self.education_to_industries = {}
+        self.industry_to_professions = {}
         self._cache_stats = None
         self._loaded = False
 

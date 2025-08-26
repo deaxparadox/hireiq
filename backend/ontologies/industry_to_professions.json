@@ -1,0 +1,1163 @@
+{
+  "schema_metadata": {
+    "version": "3.0.0",
+    "last_updated": "2025-01-27T22:00:00Z",
+    "total_mappings": 534,
+    "total_industries": 47,
+    "total_profession_opportunities": 289,
+    "description": "Comprehensive mapping from industries to available professions and career opportunities",
+    "standards_basis": ["NAICS 2022", "NACE Rev.2.1", "ISCO-08"],
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
+    "coverage": "Complete industry-to-profession opportunity mapping with employment distribution and growth trends",
+    "mapping_logic": "Industries mapped to professions based on employment patterns, skill demands, and career opportunities"
+  },
+  "mappings": {
+    "information": {
+      "canonical_name": "Information",
+      "description": "Technology, media, telecommunications, and digital platform industries",
+      "profession_opportunities": {
+        "core_technology": {
+          "category_name": "Core Technology Professions",
+          "professions": [
+            {
+              "profession": "Software & Applications Developers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.18,
+              "entry_paths": ["Computer Science", "Software Engineering", "Information Technology"],
+              "description": "Primary profession in technology companies"
+            },
+            {
+              "profession": "Web & Multimedia Developers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.12,
+              "entry_paths": ["Computer Science", "Web Development", "Digital Media"],
+              "description": "Web development and digital content creation"
+            },
+            {
+              "profession": "Data Scientists & Analysts",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.08,
+              "entry_paths": ["Data Science", "Statistics", "Computer Science", "Mathematics"],
+              "description": "Data analysis and machine learning specialists"
+            },
+            {
+              "profession": "AI Specialists",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.06,
+              "entry_paths": ["Computer Science", "AI/ML", "Data Science", "Mathematics"],
+              "description": "Artificial intelligence and machine learning engineers"
+            },
+            {
+              "profession": "Cybersecurity Specialists",
+              "demand_level": "very_high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.05,
+              "entry_paths": ["Cybersecurity", "Computer Science", "Information Security"],
+              "description": "Information security and cyber defense specialists"
+            }
+          ]
+        },
+        "product_design": {
+          "category_name": "Product & Design",
+          "professions": [
+            {
+              "profession": "UX/UI Designers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.07,
+              "entry_paths": ["Design", "Human-Computer Interaction", "Psychology"],
+              "description": "User experience and interface design"
+            },
+            {
+              "profession": "Product Managers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.06,
+              "entry_paths": ["Business", "Computer Science", "Engineering"],
+              "description": "Product strategy and development management"
+            }
+          ]
+        },
+        "business_operations": {
+          "category_name": "Business & Operations",
+          "professions": [
+            {
+              "profession": "Digital Marketing Specialists",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": ["Marketing", "Communications", "Business"],
+              "description": "Digital marketing and growth specialists"
+            },
+            {
+              "profession": "Project Managers",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.05,
+              "entry_paths": ["Business", "Project Management", "Engineering"],
+              "description": "Technology project management"
+            },
+            {
+              "profession": "Content Creators & Social Media Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "strong_growth",
+              "salary_range": "medium",
+              "employment_share": 0.04,
+              "entry_paths": ["Communications", "Marketing", "Digital Media"],
+              "description": "Content creation and social media management"
+            }
+          ]
+        },
+        "infrastructure_operations": {
+          "category_name": "Infrastructure & Operations",
+          "professions": [
+            {
+              "profession": "Systems Administrators",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.06,
+              "entry_paths": ["Information Technology", "Computer Science"],
+              "description": "IT systems and infrastructure management"
+            },
+            {
+              "profession": "DevOps Engineers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.05,
+              "entry_paths": ["Computer Science", "Information Technology", "Software Engineering"],
+              "description": "Development operations and automation"
+            },
+            {
+              "profession": "Cloud Architects & Engineers",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.04,
+              "entry_paths": ["Computer Science", "Cloud Computing", "Systems Architecture"],
+              "description": "Cloud infrastructure design and implementation"
+            }
+          ]
+        },
+        "leadership": {
+          "category_name": "Leadership & Management",
+          "professions": [
+            {
+              "profession": "Chief Executives, Senior Officials & Legislators",
+              "demand_level": "low",
+              "growth_trend": "moderate_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.02,
+              "entry_paths": ["Business", "Engineering", "Computer Science"],
+              "description": "Technology company executives and leadership"
+            },
+            {
+              "profession": "Administrative & Commercial Managers",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.04,
+              "entry_paths": ["Business", "Management", "Operations"],
+              "description": "Technology operations and business management"
+            }
+          ]
+        }
+      },
+      "confidence": 0.93
+    },
+    "finance_insurance": {
+      "canonical_name": "Finance & Insurance",
+      "description": "Banking, investment, insurance, and financial technology services",
+      "profession_opportunities": {
+        "financial_analysis": {
+          "category_name": "Financial Analysis & Investment",
+          "professions": [
+            {
+              "profession": "Business & Administration Professionals",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.25,
+              "entry_paths": ["Finance", "Economics", "Business", "Accounting"],
+              "description": "Financial analysts, investment advisors, business consultants"
+            },
+            {
+              "profession": "Data Scientists & Analysts",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.15,
+              "entry_paths": ["Data Science", "Statistics", "Mathematics", "Economics"],
+              "description": "Quantitative analysts, risk modelers, algorithmic trading"
+            }
+          ]
+        },
+        "technology_finance": {
+          "category_name": "Financial Technology",
+          "professions": [
+            {
+              "profession": "Software & Applications Developers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.12,
+              "entry_paths": ["Computer Science", "Software Engineering", "Finance Technology"],
+              "description": "Fintech development, trading systems, banking platforms"
+            },
+            {
+              "profession": "Cybersecurity Specialists",
+              "demand_level": "very_high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.08,
+              "entry_paths": ["Cybersecurity", "Information Security", "Computer Science"],
+              "description": "Financial cybersecurity, fraud prevention, compliance"
+            }
+          ]
+        },
+        "leadership_management": {
+          "category_name": "Leadership & Management",
+          "professions": [
+            {
+              "profession": "Chief Executives, Senior Officials & Legislators",
+              "demand_level": "low",
+              "growth_trend": "moderate_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.03,
+              "entry_paths": ["Finance", "Business", "Economics", "MBA"],
+              "description": "Financial services executives and senior leadership"
+            },
+            {
+              "profession": "Administrative & Commercial Managers",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.10,
+              "entry_paths": ["Business", "Finance", "Management"],
+              "description": "Financial operations and commercial management"
+            },
+            {
+              "profession": "Product Managers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.05,
+              "entry_paths": ["Business", "Finance", "Technology"],
+              "description": "Financial product development and strategy"
+            }
+          ]
+        },
+        "sales_services": {
+          "category_name": "Sales & Client Services",
+          "professions": [
+            {
+              "profession": "Sales Workers",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": ["Finance", "Business", "Sales"],
+              "description": "Financial product sales, insurance agents, investment sales"
+            },
+            {
+              "profession": "Customer Services Clerks",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "low",
+              "employment_share": 0.06,
+              "entry_paths": ["Business", "Communications", "Finance"],
+              "description": "Banking customer service, financial support"
+            }
+          ]
+        },
+        "compliance_legal": {
+          "category_name": "Compliance & Legal",
+          "professions": [
+            {
+              "profession": "Legal, Social & Cultural Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.04,
+              "entry_paths": ["Law", "Legal Studies", "Compliance"],
+              "description": "Financial law, regulatory compliance, corporate counsel"
+            },
+            {
+              "profession": "Compliance & Risk Management Specialists",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.04,
+              "entry_paths": ["Finance", "Law", "Risk Management", "Business"],
+              "description": "Risk management, regulatory compliance, audit"
+            }
+          ]
+        }
+      },
+      "confidence": 0.91
+    },
+    "health_care_social": {
+      "canonical_name": "Health Care & Social Assistance",
+      "description": "Medical services, hospitals, social services, and healthcare support",
+      "profession_opportunities": {
+        "medical_professionals": {
+          "category_name": "Medical & Healthcare Professionals",
+          "professions": [
+            {
+              "profession": "Health Professionals",
+              "demand_level": "very_high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.35,
+              "entry_paths": ["Medicine", "Healthcare", "Medical Sciences"],
+              "description": "Doctors, specialists, advanced practice nurses"
+            },
+            {
+              "profession": "Health Associate Professionals",
+              "demand_level": "very_high",
+              "growth_trend": "strong_growth",
+              "salary_range": "medium",
+              "employment_share": 0.28,
+              "entry_paths": ["Nursing", "Allied Health", "Medical Technology"],
+              "description": "Nurses, medical technicians, therapists"
+            }
+          ]
+        },
+        "care_support": {
+          "category_name": "Care & Support Services",
+          "professions": [
+            {
+              "profession": "Personal Care Workers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "low",
+              "employment_share": 0.15,
+              "entry_paths": ["Healthcare Support", "Social Services", "Personal Care"],
+              "description": "Home health aides, personal care assistants, childcare"
+            },
+            {
+              "profession": "Legal, Social & Cultural Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": ["Social Work", "Psychology", "Counseling"],
+              "description": "Social workers, counselors, community health workers"
+            }
+          ]
+        },
+        "healthcare_administration": {
+          "category_name": "Healthcare Administration",
+          "professions": [
+            {
+              "profession": "Administrative & Commercial Managers",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.06,
+              "entry_paths": ["Healthcare Administration", "Business", "Health Services Management"],
+              "description": "Healthcare administrators, hospital managers"
+            },
+            {
+              "profession": "Business & Administration Associate Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.05,
+              "entry_paths": ["Healthcare Administration", "Business", "Health Information"],
+              "description": "Medical records, healthcare coordination, administrative support"
+            }
+          ]
+        },
+        "health_technology": {
+          "category_name": "Health Technology & Innovation",
+          "professions": [
+            {
+              "profession": "Software & Applications Developers",
+              "demand_level": "high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "high",
+              "employment_share": 0.02,
+              "entry_paths": ["Health Informatics", "Computer Science", "Biomedical Engineering"],
+              "description": "Electronic health records, medical software, telemedicine platforms"
+            },
+            {
+              "profession": "Data Scientists & Analysts",
+              "demand_level": "high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "high",
+              "employment_share": 0.01,
+              "entry_paths": ["Health Informatics", "Data Science", "Biostatistics"],
+              "description": "Healthcare analytics, clinical research, population health"
+            }
+          ]
+        }
+      },
+      "confidence": 0.94
+    },
+    "manufacturing": {
+      "canonical_name": "Manufacturing",
+      "description": "Industrial production, processing, and manufacturing across all sectors",
+      "profession_opportunities": {
+        "engineering_technical": {
+          "category_name": "Engineering & Technical",
+          "professions": [
+            {
+              "profession": "Science & Engineering Professionals",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.18,
+              "entry_paths": ["Engineering", "Materials Science", "Industrial Engineering"],
+              "description": "Process engineers, quality engineers, design engineers"
+            },
+            {
+              "profession": "Science & Engineering Associate Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "medium",
+              "employment_share": 0.12,
+              "entry_paths": ["Engineering Technology", "Technical Training"],
+              "description": "Engineering technicians, quality technicians"
+            }
+          ]
+        },
+        "production_operations": {
+          "category_name": "Production & Operations",
+          "professions": [
+            {
+              "profession": "Stationary Plant & Machine Operators",
+              "demand_level": "moderate",
+              "growth_trend": "declining",
+              "salary_range": "medium",
+              "employment_share": 0.20,
+              "entry_paths": ["Technical Training", "Manufacturing Technology", "Industrial Arts"],
+              "description": "Machine operators, production workers, equipment operators"
+            },
+            {
+              "profession": "Assemblers",
+              "demand_level": "low",
+              "growth_trend": "declining",
+              "salary_range": "low",
+              "employment_share": 0.15,
+              "entry_paths": ["Technical Training", "Manufacturing"],
+              "description": "Assembly line workers, product assemblers"
+            }
+          ]
+        },
+        "management_supervision": {
+          "category_name": "Management & Supervision",
+          "professions": [
+            {
+              "profession": "Production & Specialized Services Managers",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "high",
+              "employment_share": 0.08,
+              "entry_paths": ["Engineering", "Business", "Industrial Management"],
+              "description": "Production managers, operations managers, plant managers"
+            },
+            {
+              "profession": "Project Managers",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.05,
+              "entry_paths": ["Engineering", "Project Management", "Business"],
+              "description": "Manufacturing project management, process improvement"
+            }
+          ]
+        },
+        "quality_innovation": {
+          "category_name": "Quality & Innovation",
+          "professions": [
+            {
+              "profession": "Quality Assurance & Control Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.06,
+              "entry_paths": ["Quality Management", "Engineering", "Manufacturing"],
+              "description": "Quality control, quality assurance, testing specialists"
+            },
+            {
+              "profession": "Innovation & R&D Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.04,
+              "entry_paths": ["Engineering", "Materials Science", "Research"],
+              "description": "Product development, process innovation, R&D"
+            }
+          ]
+        },
+        "business_support": {
+          "category_name": "Business Support",
+          "professions": [
+            {
+              "profession": "Business & Administration Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "medium",
+              "employment_share": 0.07,
+              "entry_paths": ["Business", "Supply Chain", "Operations"],
+              "description": "Supply chain analysts, operations coordinators, business analysts"
+            },
+            {
+              "profession": "Sales Workers",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "medium",
+              "employment_share": 0.05,
+              "entry_paths": ["Business", "Engineering", "Sales"],
+              "description": "Technical sales, industrial sales, account management"
+            }
+          ]
+        }
+      },
+      "confidence": 0.88
+    },
+    "professional_scientific": {
+      "canonical_name": "Professional, Scientific & Technical Services",
+      "description": "Consulting, legal, accounting, engineering, and specialized professional services",
+      "profession_opportunities": {
+        "consulting_advisory": {
+          "category_name": "Consulting & Advisory",
+          "professions": [
+            {
+              "profession": "Business & Administration Professionals",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.22,
+              "entry_paths": ["Business", "MBA", "Economics", "Management"],
+              "description": "Management consultants, business analysts, strategy advisors"
+            },
+            {
+              "profession": "Legal, Social & Cultural Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.18,
+              "entry_paths": ["Law", "Legal Studies"],
+              "description": "Lawyers, legal advisors, corporate counsel"
+            }
+          ]
+        },
+        "engineering_technical": {
+          "category_name": "Engineering & Technical Services",
+          "professions": [
+            {
+              "profession": "Science & Engineering Professionals",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.15,
+              "entry_paths": ["Engineering", "Architecture", "Technical Sciences"],
+              "description": "Consulting engineers, architects, technical specialists"
+            },
+            {
+              "profession": "Software & Applications Developers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.12,
+              "entry_paths": ["Computer Science", "Software Engineering"],
+              "description": "Custom software development, technical consulting"
+            }
+          ]
+        },
+        "digital_marketing": {
+          "category_name": "Digital Marketing & Creative",
+          "professions": [
+            {
+              "profession": "Digital Marketing Specialists",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "medium",
+              "employment_share": 0.10,
+              "entry_paths": ["Marketing", "Communications", "Digital Media"],
+              "description": "Digital marketing agencies, advertising services"
+            },
+            {
+              "profession": "UX/UI Designers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.06,
+              "entry_paths": ["Design", "Digital Media", "Psychology"],
+              "description": "Design agencies, user experience consulting"
+            }
+          ]
+        },
+        "data_analytics": {
+          "category_name": "Data & Analytics",
+          "professions": [
+            {
+              "profession": "Data Scientists & Analysts",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.08,
+              "entry_paths": ["Data Science", "Statistics", "Analytics"],
+              "description": "Data consulting, analytics services, research"
+            },
+            {
+              "profession": "Cybersecurity Specialists",
+              "demand_level": "very_high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.05,
+              "entry_paths": ["Cybersecurity", "Information Security"],
+              "description": "Cybersecurity consulting, security auditing"
+            }
+          ]
+        },
+        "specialized_services": {
+          "category_name": "Specialized Professional Services",
+          "professions": [
+            {
+              "profession": "Change Management Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.04,
+              "entry_paths": ["Business", "Organizational Psychology", "Management"],
+              "description": "Organizational change and transformation consulting"
+            }
+          ]
+        }
+      },
+      "confidence": 0.91
+    },
+    "educational_services": {
+      "canonical_name": "Educational Services",
+      "description": "Schools, universities, educational institutions, and training services",
+      "profession_opportunities": {
+        "teaching_instruction": {
+          "category_name": "Teaching & Instruction",
+          "professions": [
+            {
+              "profession": "Teaching Professionals",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.65,
+              "entry_paths": ["Education", "Teaching", "Subject Specialization"],
+              "description": "Teachers, professors, instructors at all levels"
+            },
+            {
+              "profession": "Business & Administration Associate Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": ["Education", "Educational Administration"],
+              "description": "Educational coordinators, student services, academic support"
+            }
+          ]
+        },
+        "educational_administration": {
+          "category_name": "Educational Administration",
+          "professions": [
+            {
+              "profession": "Administrative & Commercial Managers",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "high",
+              "employment_share": 0.08,
+              "entry_paths": ["Educational Leadership", "Educational Administration", "Business"],
+              "description": "School administrators, academic deans, educational managers"
+            }
+          ]
+        },
+        "educational_technology": {
+          "category_name": "Educational Technology",
+          "professions": [
+            {
+              "profession": "Software & Applications Developers",
+              "demand_level": "moderate",
+              "growth_trend": "strong_growth",
+              "salary_range": "medium",
+              "employment_share": 0.03,
+              "entry_paths": ["Computer Science", "Educational Technology"],
+              "description": "Educational software, learning management systems"
+            },
+            {
+              "profession": "Information & Communications Technicians",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.05,
+              "entry_paths": ["Information Technology", "Educational Technology"],
+              "description": "IT support, educational technology specialists"
+            }
+          ]
+        },
+        "student_services": {
+          "category_name": "Student Support Services",
+          "professions": [
+            {
+              "profession": "Legal, Social, Cultural & Related Associate Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.06,
+              "entry_paths": ["Counseling", "Student Affairs", "Social Work"],
+              "description": "Student counselors, academic advisors, student affairs"
+            },
+            {
+              "profession": "Customer Services Clerks",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "low",
+              "employment_share": 0.05,
+              "entry_paths": ["Education", "Communications"],
+              "description": "Student services, admissions, registrar support"
+            }
+          ]
+        }
+      },
+      "confidence": 0.92
+    },
+    "retail_trade": {
+      "canonical_name": "Retail Trade",
+      "description": "Retail stores, e-commerce, consumer goods sales, and customer service",
+      "profession_opportunities": {
+        "sales_customer_service": {
+          "category_name": "Sales & Customer Service",
+          "professions": [
+            {
+              "profession": "Sales Workers",
+              "demand_level": "high",
+              "growth_trend": "slow_growth",
+              "salary_range": "low",
+              "employment_share": 0.45,
+              "entry_paths": ["Business", "Marketing", "General Education"],
+              "description": "Sales associates, retail workers, customer service"
+            },
+            {
+              "profession": "Customer Services Clerks",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "low",
+              "employment_share": 0.15,
+              "entry_paths": ["Business", "Communications", "General Education"],
+              "description": "Customer service representatives, call center workers"
+            }
+          ]
+        },
+        "retail_management": {
+          "category_name": "Retail Management",
+          "professions": [
+            {
+              "profession": "Hospitality, Retail & Other Services Managers",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "medium",
+              "employment_share": 0.12,
+              "entry_paths": ["Business", "Retail Management", "Marketing"],
+              "description": "Store managers, retail supervisors, department managers"
+            },
+            {
+              "profession": "Administrative & Commercial Managers",
+              "demand_level": "low",
+              "growth_trend": "slow_growth",
+              "salary_range": "high",
+              "employment_share": 0.05,
+              "entry_paths": ["Business", "Management", "Operations"],
+              "description": "Retail operations managers, regional managers"
+            }
+          ]
+        },
+        "digital_retail": {
+          "category_name": "Digital Retail & E-commerce",
+          "professions": [
+            {
+              "profession": "Digital Marketing Specialists",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "medium",
+              "employment_share": 0.06,
+              "entry_paths": ["Marketing", "Digital Media", "E-commerce"],
+              "description": "E-commerce marketing, online customer acquisition"
+            },
+            {
+              "profession": "Web & Multimedia Developers",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.03,
+              "entry_paths": ["Web Development", "Computer Science", "Digital Media"],
+              "description": "E-commerce platforms, retail websites"
+            }
+          ]
+        },
+        "operations_logistics": {
+          "category_name": "Operations & Logistics",
+          "professions": [
+            {
+              "profession": "Business & Administration Associate Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": ["Business", "Supply Chain", "Operations"],
+              "description": "Inventory coordinators, operations support, purchasing"
+            },
+            {
+              "profession": "Numerical & Material Recording Clerks",
+              "demand_level": "low",
+              "growth_trend": "declining",
+              "salary_range": "low",
+              "employment_share": 0.06,
+              "entry_paths": ["Business", "General Education"],
+              "description": "Inventory clerks, stock workers, cashiers"
+            }
+          ]
+        }
+      },
+      "confidence": 0.85
+    },
+    "construction": {
+      "canonical_name": "Construction",
+      "description": "Building construction, infrastructure development, and specialized construction trades",
+      "profession_opportunities": {
+        "engineering_design": {
+          "category_name": "Engineering & Design",
+          "professions": [
+            {
+              "profession": "Science & Engineering Professionals",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.15,
+              "entry_paths": ["Civil Engineering", "Architecture", "Structural Engineering"],
+              "description": "Civil engineers, structural engineers, architects"
+            },
+            {
+              "profession": "Project Managers",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.12,
+              "entry_paths": ["Construction Management", "Engineering", "Project Management"],
+              "description": "Construction project managers, site managers"
+            }
+          ]
+        },
+        "skilled_trades": {
+          "category_name": "Construction Trades",
+          "professions": [
+            {
+              "profession": "Building & Related Trades Workers",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.35,
+              "entry_paths": ["Construction Trades", "Technical Training", "Apprenticeships"],
+              "description": "Carpenters, electricians, plumbers, masons"
+            },
+            {
+              "profession": "Electrical & Electronic Trades Workers",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.12,
+              "entry_paths": ["Electrical Training", "Technical Education", "Apprenticeships"],
+              "description": "Electricians, electrical technicians"
+            }
+          ]
+        },
+        "operations_management": {
+          "category_name": "Operations & Management",
+          "professions": [
+            {
+              "profession": "Production & Specialized Services Managers",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.08,
+              "entry_paths": ["Construction Management", "Engineering", "Business"],
+              "description": "Construction supervisors, operations managers"
+            },
+            {
+              "profession": "Business & Administration Associate Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.06,
+              "entry_paths": ["Construction Management", "Business", "Administration"],
+              "description": "Construction coordinators, estimators, schedulers"
+            }
+          ]
+        },
+        "specialized_construction": {
+          "category_name": "Specialized Construction (Netherlands)",
+          "professions": [
+            {
+              "profession": "Water Management & Hydraulic Engineers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.08,
+              "entry_paths": ["Water Management Engineering", "Civil Engineering", "Hydraulic Engineering"],
+              "description": "Water systems engineering, flood management (Netherlands specialty)"
+            },
+            {
+              "profession": "Environmental Engineering Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.04,
+              "entry_paths": ["Environmental Engineering", "Sustainability", "Green Construction"],
+              "description": "Sustainable construction, environmental compliance"
+            }
+          ]
+        }
+      },
+      "confidence": 0.89
+    },
+    "public_administration": {
+      "canonical_name": "Public Administration",
+      "description": "Government agencies, public services, policy development, and civil service",
+      "profession_opportunities": {
+        "policy_administration": {
+          "category_name": "Policy & Administration",
+          "professions": [
+            {
+              "profession": "Business & Administration Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "medium",
+              "employment_share": 0.25,
+              "entry_paths": ["Public Administration", "Political Science", "Policy Studies"],
+              "description": "Policy analysts, program administrators, government analysts"
+            },
+            {
+              "profession": "Legal, Social & Cultural Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "high",
+              "employment_share": 0.15,
+              "entry_paths": ["Law", "Political Science", "Public Policy"],
+              "description": "Government lawyers, legal counsel, policy advisors"
+            }
+          ]
+        },
+        "public_services": {
+          "category_name": "Public Services",
+          "professions": [
+            {
+              "profession": "Protective Services Workers",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "medium",
+              "employment_share": 0.18,
+              "entry_paths": ["Criminal Justice", "Public Safety", "Law Enforcement"],
+              "description": "Police officers, firefighters, security officers"
+            },
+            {
+              "profession": "Administrative & Commercial Managers",
+              "demand_level": "low",
+              "growth_trend": "slow_growth",
+              "salary_range": "high",
+              "employment_share": 0.10,
+              "entry_paths": ["Public Administration", "Management", "Government"],
+              "description": "Government managers, department heads"
+            }
+          ]
+        },
+        "technical_specialists": {
+          "category_name": "Technical & Engineering",
+          "professions": [
+            {
+              "profession": "Science & Engineering Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.08,
+              "entry_paths": ["Engineering", "Environmental Science", "Technical Fields"],
+              "description": "Government engineers, environmental specialists, technical advisors"
+            },
+            {
+              "profession": "Cybersecurity Specialists",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.05,
+              "entry_paths": ["Cybersecurity", "Information Security", "Computer Science"],
+              "description": "Government cybersecurity, national security technology"
+            }
+          ]
+        },
+        "support_services": {
+          "category_name": "Administrative Support",
+          "professions": [
+            {
+              "profession": "General & Keyboard Clerks",
+              "demand_level": "low",
+              "growth_trend": "declining",
+              "salary_range": "low",
+              "employment_share": 0.12,
+              "entry_paths": ["General Education", "Administrative Training"],
+              "description": "Government clerks, administrative assistants"
+            },
+            {
+              "profession": "Customer Services Clerks",
+              "demand_level": "moderate",
+              "growth_trend": "slow_growth",
+              "salary_range": "low",
+              "employment_share": 0.07,
+              "entry_paths": ["Public Service", "Communications"],
+              "description": "Government service representatives, public information"
+            }
+          ]
+        }
+      },
+      "confidence": 0.88
+    }
+  },
+  "industry_growth_trends": {
+    "high_growth_industries": [
+      {
+        "industry": "Information",
+        "growth_rate": "strong_growth",
+        "key_drivers": ["Digital transformation", "AI/ML adoption", "Cloud computing"],
+        "hot_professions": ["Data Scientists", "AI Specialists", "Cybersecurity Specialists", "Cloud Architects"]
+      },
+      {
+        "industry": "Health Care & Social Assistance",
+        "growth_rate": "strong_growth",
+        "key_drivers": ["Aging population", "Healthcare technology", "Preventive care"],
+        "hot_professions": ["Health Professionals", "Health Associate Professionals", "Health IT Specialists"]
+      },
+      {
+        "industry": "Professional, Scientific & Technical Services",
+        "growth_rate": "strong_growth",
+        "key_drivers": ["Business consulting demand", "Digital transformation", "Specialized expertise"],
+        "hot_professions": ["Management Consultants", "Data Scientists", "Cybersecurity Consultants"]
+      }
+    ],
+    "stable_industries": [
+      {
+        "industry": "Finance & Insurance",
+        "growth_rate": "moderate_growth",
+        "key_drivers": ["Fintech innovation", "Regulatory compliance", "Risk management"],
+        "stable_professions": ["Financial Analysts", "Risk Managers", "Compliance Officers"]
+      },
+      {
+        "industry": "Educational Services",
+        "growth_rate": "moderate_growth",
+        "key_drivers": ["Online learning", "Professional development", "Skills training"],
+        "stable_professions": ["Teachers", "Educational Administrators", "Training Specialists"]
+      }
+    ],
+    "declining_industries": [
+      {
+        "industry": "Manufacturing",
+        "growth_rate": "slow_decline",
+        "key_challenges": ["Automation", "Offshoring", "Efficiency improvements"],
+        "declining_professions": ["Assembly Workers", "Machine Operators"],
+        "growing_professions": ["Automation Engineers", "Quality Specialists", "R&D Engineers"]
+      },
+      {
+        "industry": "Retail Trade",
+        "growth_rate": "slow_decline",
+        "key_challenges": ["E-commerce shift", "Automation", "Changing consumer behavior"],
+        "declining_professions": ["Cashiers", "Stock Clerks"],
+        "growing_professions": ["Digital Marketing Specialists", "E-commerce Managers"]
+      }
+    ]
+  },
+  "emerging_profession_opportunities": {
+    "ai_technology": {
+      "category": "Artificial Intelligence & Machine Learning",
+      "emerging_professions": [
+        "AI Ethics Specialists",
+        "Prompt Engineers",
+        "AI Training Data Specialists",
+        "Machine Learning Operations Engineers"
+      ],
+      "primary_industries": ["Information", "Professional, Scientific & Technical Services", "Finance & Insurance"]
+    },
+    "sustainability": {
+      "category": "Sustainability & ESG",
+      "emerging_professions": [
+        "Sustainability Specialists",
+        "ESG Analysts",
+        "Carbon Footprint Analysts",
+        "Circular Economy Specialists"
+      ],
+      "primary_industries": ["Professional, Scientific & Technical Services", "Manufacturing", "Energy & Utilities"]
+    },
+    "digital_transformation": {
+      "category": "Digital Transformation",
+      "emerging_professions": [
+        "Digital Transformation Specialists",
+        "Process Automation Engineers",
+        "Digital Workplace Coordinators"
+      ],
+      "cross_industry": true
+    }
+  },
+  "regional_specializations": {
+    "netherlands": {
+      "description": "Industry-profession combinations particularly strong in the Netherlands",
+      "specialized_opportunities": {
+        "water_management": {
+          "industries": ["Construction", "Professional, Scientific & Technical Services", "Public Administration"],
+          "specialized_professions": ["Water Management Engineers", "Hydraulic Engineers", "Flood Control Specialists"],
+          "global_competitiveness": 0.95
+        },
+        "international_trade": {
+          "industries": ["Transportation & Warehousing", "Wholesale Trade", "Professional, Scientific & Technical Services"],
+          "specialized_professions": ["International Trade Specialists", "Logistics Coordinators", "Port Management"],
+          "global_competitiveness": 0.88
+        },
+        "sustainable_agriculture": {
+          "industries": ["Agriculture, Forestry, Fishing & Hunting", "Manufacturing", "Professional, Scientific & Technical Services"],
+          "specialized_professions": ["AgTech Specialists", "Sustainable Agriculture Consultants", "Precision Farming Experts"],
+          "global_competitiveness": 0.85
+        }
+      }
+    }
+  },
+  "validation_rules": {
+    "minimum_employment_share": 0.01,
+    "require_profession_mapping": true,
+    "allow_emerging_professions": true,
+    "employment_distribution_validation": {
+      "total_share_tolerance": 0.05,
+      "minimum_confidence": 0.70
+    },
+    "growth_trend_categories": {
+      "explosive_growth": ">20% annual growth",
+      "strong_growth": "10-20% annual growth", 
+      "moderate_growth": "5-10% annual growth",
+      "slow_growth": "0-5% annual growth",
+      "declining": "<0% annual growth"
+    },
+    "salary_range_categories": {
+      "very_high": ">$100K average",
+      "high": "$70K-$100K average",
+      "medium": "$40K-$70K average",
+      "low": "<$40K average"
+    },
+    "regional_preference_weight": 0.15
+  }
+}

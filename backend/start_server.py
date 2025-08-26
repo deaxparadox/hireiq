@@ -86,8 +86,7 @@ def check_project_structure():
         'models/profile.py',
         'graph/state.py',
         'graph/workflow_refactored.py',
-        'ontologies/industry_schema.json',
-        'ontologies/sme_database.json'
+        'ontologies/industry_schema.json'
     ]
     
     required_dirs = [

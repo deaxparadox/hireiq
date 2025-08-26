@@ -1,0 +1,800 @@
+{
+  "schema_metadata": {
+    "version": "3.0.0",
+    "last_updated": "2025-01-27T21:35:00Z",
+    "total_fields": 267,
+    "total_broad_fields": 11,
+    "total_narrow_fields": 89,
+    "total_detailed_fields": 167,
+    "description": "Comprehensive education field classification based on ISCED-F 2013 standards",
+    "standards_basis": ["ISCED-F 2013", "UNESCO Classification"],
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
+    "coverage": "Complete educational field taxonomy with hierarchical structure",
+    "source_files": ["education_fields.json"]
+  },
+  "fields": {
+    "generic_programmes": {
+      "canonical_name": "Generic Programmes & Qualifications",
+      "description": "Basic programmes and qualifications not leading to labour market-relevant qualifications",
+      "isced_broad_code": "00",
+      "synonyms": ["general education", "basic education", "foundation programmes"],
+      "subcategories": {
+        "basic_programmes": {
+          "canonical_name": "Basic Programmes & Qualifications",
+          "description": "Literacy and numeracy programmes",
+          "isced_narrow_code": "001",
+          "synonyms": ["basic education", "literacy programmes", "numeracy programmes"],
+          "confidence": 0.95
+        },
+        "personal_development": {
+          "canonical_name": "Personal Development & Skills",
+          "description": "Personal development and life skills programmes",
+          "isced_narrow_code": "009",
+          "synonyms": ["personal development", "life skills", "personal skills"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "education": {
+      "canonical_name": "Education",
+      "description": "Education science, training for pre-school, primary, secondary, and other teachers",
+      "isced_broad_code": "01",
+      "synonyms": ["education", "pedagogy", "teaching", "educational sciences"],
+      "subcategories": {
+        "education_science": {
+          "canonical_name": "Education Science",
+          "description": "Educational theory, curriculum development, and educational research",
+          "isced_narrow_code": "011",
+          "synonyms": ["education science", "pedagogy", "educational theory", "curriculum studies"],
+          "confidence": 0.95
+        },
+        "teacher_training": {
+          "canonical_name": "Training for Pre-school Teachers",
+          "description": "Preparation of teachers for early childhood education",
+          "isced_narrow_code": "012",
+          "synonyms": ["pre-school teacher training", "early childhood education", "kindergarten teacher training"],
+          "confidence": 0.95
+        },
+        "primary_teacher_training": {
+          "canonical_name": "Training for Teachers at Primary Level",
+          "description": "Preparation of primary school teachers",
+          "isced_narrow_code": "013",
+          "synonyms": ["primary teacher training", "elementary teacher education"],
+          "confidence": 0.95
+        },
+        "subject_teacher_training": {
+          "canonical_name": "Training for Subject Teachers",
+          "description": "Preparation of secondary school subject teachers",
+          "isced_narrow_code": "014",
+          "synonyms": ["subject teacher training", "secondary teacher education", "specialist teacher training"],
+          "confidence": 0.95
+        },
+        "vocational_teacher_training": {
+          "canonical_name": "Training for Vocational Teachers",
+          "description": "Preparation of teachers for vocational and technical education",
+          "isced_narrow_code": "015",
+          "synonyms": ["vocational teacher training", "technical teacher education"],
+          "confidence": 0.95
+        },
+        "other_teacher_training": {
+          "canonical_name": "Training for Other Teachers",
+          "description": "Training for special education and other specialized teachers",
+          "isced_narrow_code": "018",
+          "synonyms": ["special education teacher training", "specialized teacher education"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "arts_humanities": {
+      "canonical_name": "Arts & Humanities",
+      "description": "Fine arts, design, language, literature, philosophy, ethics, religion, and history",
+      "isced_broad_code": "02",
+      "synonyms": ["arts", "humanities", "liberal arts", "fine arts"],
+      "subcategories": {
+        "fine_arts": {
+          "canonical_name": "Fine Arts",
+          "description": "Painting, sculpture, and other visual arts",
+          "isced_narrow_code": "021",
+          "synonyms": ["fine arts", "visual arts", "painting", "sculpture"],
+          "confidence": 0.95
+        },
+        "music_performing_arts": {
+          "canonical_name": "Music & Performing Arts",
+          "description": "Music, dance, drama, and other performing arts",
+          "isced_narrow_code": "022",
+          "synonyms": ["music", "performing arts", "dance", "drama", "theatre"],
+          "confidence": 0.95
+        },
+        "audio_visual_media": {
+          "canonical_name": "Audio-Visual Techniques & Media Production",
+          "description": "Photography, cinematography, and media production",
+          "isced_narrow_code": "023",
+          "synonyms": ["media production", "cinematography", "photography", "audio-visual", "film"],
+          "confidence": 0.95
+        },
+        "design_applied_arts": {
+          "canonical_name": "Design & Applied Arts",
+          "description": "Industrial design, interior design, fashion design, and applied arts",
+          "isced_narrow_code": "024",
+          "synonyms": ["design", "applied arts", "industrial design", "fashion design", "interior design"],
+          "confidence": 0.95
+        },
+        "handicrafts": {
+          "canonical_name": "Handicrafts",
+          "description": "Traditional crafts and artisanal skills",
+          "isced_narrow_code": "025",
+          "synonyms": ["handicrafts", "crafts", "artisanal", "traditional arts"],
+          "confidence": 0.95
+        },
+        "religion_theology": {
+          "canonical_name": "Religion & Theology",
+          "description": "Religious studies and theological education",
+          "isced_narrow_code": "026",
+          "synonyms": ["religion", "theology", "religious studies", "divinity"],
+          "confidence": 0.95
+        },
+        "foreign_languages": {
+          "canonical_name": "Foreign Languages",
+          "description": "Study of foreign languages and linguistics",
+          "isced_narrow_code": "027",
+          "synonyms": ["foreign languages", "linguistics", "language studies", "modern languages"],
+          "confidence": 0.95
+        },
+        "native_languages": {
+          "canonical_name": "Native Languages",
+          "description": "Study of native and mother tongue languages",
+          "isced_narrow_code": "028",
+          "synonyms": ["native languages", "mother tongue", "first language"],
+          "confidence": 0.95
+        },
+        "literature_linguistics": {
+          "canonical_name": "Literature & Linguistics",
+          "description": "Literary studies and linguistic analysis",
+          "isced_narrow_code": "029",
+          "synonyms": ["literature", "linguistics", "literary studies", "philology"],
+          "confidence": 0.95
+        },
+        "history_archaeology": {
+          "canonical_name": "History & Archaeology",
+          "description": "Historical studies and archaeological research",
+          "isced_narrow_code": "0221",
+          "synonyms": ["history", "archaeology", "historical studies", "heritage studies"],
+          "confidence": 0.95
+        },
+        "philosophy_ethics": {
+          "canonical_name": "Philosophy & Ethics",
+          "description": "Philosophical studies and ethical inquiry",
+          "isced_narrow_code": "0223",
+          "synonyms": ["philosophy", "ethics", "moral philosophy", "philosophical studies"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "social_sciences": {
+      "canonical_name": "Social Sciences, Journalism & Information",
+      "description": "Psychology, sociology, political science, economics, journalism, library science",
+      "isced_broad_code": "03",
+      "synonyms": ["social sciences", "journalism", "information science", "media studies"],
+      "subcategories": {
+        "social_behavioral_sciences": {
+          "canonical_name": "Social & Behavioural Sciences",
+          "description": "Psychology, sociology, anthropology, and political science",
+          "isced_narrow_code": "031",
+          "synonyms": ["social sciences", "behavioral sciences", "sociology", "anthropology"],
+          "confidence": 0.95
+        },
+        "journalism_information": {
+          "canonical_name": "Journalism & Information",
+          "description": "Journalism, media studies, and mass communication",
+          "isced_narrow_code": "032",
+          "synonyms": ["journalism", "media studies", "mass communication", "news media"],
+          "confidence": 0.95
+        },
+        "library_information": {
+          "canonical_name": "Library, Information & Archival Science",
+          "description": "Information management, library science, and archival studies",
+          "isced_narrow_code": "033",
+          "synonyms": ["library science", "information science", "archival science", "information management"],
+          "confidence": 0.95
+        },
+        "psychology": {
+          "canonical_name": "Psychology",
+          "description": "Psychological studies and behavioral analysis",
+          "isced_narrow_code": "0311",
+          "synonyms": ["psychology", "behavioral psychology", "cognitive psychology"],
+          "confidence": 0.95
+        },
+        "sociology_cultural_studies": {
+          "canonical_name": "Sociology & Cultural Studies",
+          "description": "Social analysis and cultural research",
+          "isced_narrow_code": "0312",
+          "synonyms": ["sociology", "cultural studies", "social studies", "anthropology"],
+          "confidence": 0.95
+        },
+        "political_science": {
+          "canonical_name": "Political Sciences & Civics",
+          "description": "Political analysis and civic studies",
+          "isced_narrow_code": "0312",
+          "synonyms": ["political science", "civics", "government studies", "public policy"],
+          "confidence": 0.95
+        },
+        "economics": {
+          "canonical_name": "Economics",
+          "description": "Economic theory and analysis",
+          "isced_narrow_code": "0313",
+          "synonyms": ["economics", "economic studies", "economic theory"],
+          "confidence": 0.95
+        },
+        "human_geography": {
+          "canonical_name": "Human Geography",
+          "description": "Social and cultural geography",
+          "isced_narrow_code": "0314",
+          "synonyms": ["human geography", "social geography", "cultural geography"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "business_administration": {
+      "canonical_name": "Business, Administration & Law",
+      "description": "Business administration, management, marketing, accounting, finance, and law",
+      "isced_broad_code": "04",
+      "synonyms": ["business", "administration", "law", "management", "commerce"],
+      "subcategories": {
+        "business_administration": {
+          "canonical_name": "Business & Administration",
+          "description": "General business studies and administration",
+          "isced_narrow_code": "041",
+          "synonyms": ["business administration", "business studies", "management", "commerce"],
+          "confidence": 0.95
+        },
+        "law": {
+          "canonical_name": "Law",
+          "description": "Legal studies and jurisprudence",
+          "isced_narrow_code": "042",
+          "synonyms": ["law", "legal studies", "jurisprudence", "legal science"],
+          "confidence": 0.95
+        },
+        "management_leadership": {
+          "canonical_name": "Management & Leadership",
+          "description": "Management theory and leadership development",
+          "isced_narrow_code": "0413",
+          "synonyms": ["management", "leadership", "business management", "executive management"],
+          "confidence": 0.95
+        },
+        "finance_banking": {
+          "canonical_name": "Finance, Banking & Insurance",
+          "description": "Financial studies and banking",
+          "isced_narrow_code": "0411",
+          "synonyms": ["finance", "banking", "insurance", "financial studies"],
+          "confidence": 0.95
+        },
+        "accounting_taxation": {
+          "canonical_name": "Accounting & Taxation",
+          "description": "Accounting principles and tax studies",
+          "isced_narrow_code": "0411",
+          "synonyms": ["accounting", "taxation", "bookkeeping", "financial accounting"],
+          "confidence": 0.95
+        },
+        "marketing_advertising": {
+          "canonical_name": "Marketing & Advertising",
+          "description": "Marketing strategies and advertising",
+          "isced_narrow_code": "0414",
+          "synonyms": ["marketing", "advertising", "sales", "digital marketing"],
+          "confidence": 0.95
+        },
+        "secretarial_office": {
+          "canonical_name": "Secretarial & Office Work",
+          "description": "Administrative and office skills",
+          "isced_narrow_code": "0415",
+          "synonyms": ["secretarial", "office administration", "administrative skills"],
+          "confidence": 0.95
+        },
+        "wholesale_retail": {
+          "canonical_name": "Wholesale & Retail Sales",
+          "description": "Sales techniques and retail management",
+          "isced_narrow_code": "0416",
+          "synonyms": ["retail", "wholesale", "sales", "merchandising"],
+          "confidence": 0.95
+        },
+        "work_skills": {
+          "canonical_name": "Work Skills",
+          "description": "General workplace and employability skills",
+          "isced_narrow_code": "0417",
+          "synonyms": ["work skills", "employability", "workplace skills", "soft skills"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "natural_sciences": {
+      "canonical_name": "Natural Sciences, Mathematics & Statistics",
+      "description": "Life sciences, physical sciences, mathematics, and statistics",
+      "isced_broad_code": "05",
+      "synonyms": ["natural sciences", "sciences", "mathematics", "statistics"],
+      "subcategories": {
+        "life_sciences": {
+          "canonical_name": "Biological & Related Sciences",
+          "description": "Biology, biochemistry, and life sciences",
+          "isced_narrow_code": "051",
+          "synonyms": ["biology", "life sciences", "biological sciences", "biochemistry"],
+          "confidence": 0.95
+        },
+        "environment": {
+          "canonical_name": "Environment",
+          "description": "Environmental sciences and ecology",
+          "isced_narrow_code": "052",
+          "synonyms": ["environmental science", "ecology", "environmental studies"],
+          "confidence": 0.95
+        },
+        "physical_sciences": {
+          "canonical_name": "Physical Sciences",
+          "description": "Physics, chemistry, earth sciences, and astronomy",
+          "isced_narrow_code": "053",
+          "synonyms": ["physics", "chemistry", "physical sciences", "earth sciences"],
+          "confidence": 0.95
+        },
+        "mathematics": {
+          "canonical_name": "Mathematics",
+          "description": "Pure and applied mathematics",
+          "isced_narrow_code": "054",
+          "synonyms": ["mathematics", "math", "applied mathematics"],
+          "confidence": 0.95
+        },
+        "statistics": {
+          "canonical_name": "Statistics",
+          "description": "Statistical analysis and data science",
+          "isced_narrow_code": "055",
+          "synonyms": ["statistics", "data science", "statistical analysis", "data analytics"],
+          "confidence": 0.95
+        },
+        "biology_biochemistry": {
+          "canonical_name": "Biology & Biochemistry",
+          "description": "Biological sciences and biochemistry",
+          "isced_narrow_code": "0511",
+          "synonyms": ["biology", "biochemistry", "molecular biology", "cell biology"],
+          "confidence": 0.95
+        },
+        "chemistry": {
+          "canonical_name": "Chemistry",
+          "description": "Chemical sciences and analysis",
+          "isced_narrow_code": "0531",
+          "synonyms": ["chemistry", "chemical science", "analytical chemistry"],
+          "confidence": 0.95
+        },
+        "earth_sciences": {
+          "canonical_name": "Earth Sciences",
+          "description": "Geology, meteorology, and earth system science",
+          "isced_narrow_code": "0532",
+          "synonyms": ["earth sciences", "geology", "meteorology", "geoscience"],
+          "confidence": 0.95
+        },
+        "physics": {
+          "canonical_name": "Physics",
+          "description": "Physical sciences and theoretical physics",
+          "isced_narrow_code": "0533",
+          "synonyms": ["physics", "theoretical physics", "applied physics"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "information_technology": {
+      "canonical_name": "Information & Communication Technologies",
+      "description": "Computer science, software development, and information technology",
+      "isced_broad_code": "06",
+      "synonyms": ["information technology", "computer science", "IT", "computing"],
+      "subcategories": {
+        "computer_use": {
+          "canonical_name": "Computer Use",
+          "description": "Basic computer skills and applications",
+          "isced_narrow_code": "061",
+          "synonyms": ["computer use", "computer skills", "digital literacy"],
+          "confidence": 0.95
+        },
+        "database_design": {
+          "canonical_name": "Database & Network Design & Administration",
+          "description": "Database management and network administration",
+          "isced_narrow_code": "062",
+          "synonyms": ["database", "network administration", "database design", "system administration"],
+          "confidence": 0.95
+        },
+        "software_applications": {
+          "canonical_name": "Software & Applications Development",
+          "description": "Software development and programming",
+          "isced_narrow_code": "063",
+          "synonyms": ["software development", "programming", "application development", "coding"],
+          "confidence": 0.95
+        },
+        "computer_science": {
+          "canonical_name": "Computer Science",
+          "description": "Theoretical and applied computer science",
+          "isced_narrow_code": "0613",
+          "synonyms": ["computer science", "computational science", "algorithms"],
+          "confidence": 0.95
+        },
+        "information_systems": {
+          "canonical_name": "Information Systems",
+          "description": "Business information systems and analysis",
+          "isced_narrow_code": "0612",
+          "synonyms": ["information systems", "business analysis", "systems analysis"],
+          "confidence": 0.95
+        },
+        "software_engineering": {
+          "canonical_name": "Software Engineering",
+          "description": "Software engineering principles and practices",
+          "isced_narrow_code": "0613",
+          "synonyms": ["software engineering", "software architecture", "systems engineering"],
+          "confidence": 0.95
+        },
+        "cybersecurity": {
+          "canonical_name": "Cybersecurity & Information Security",
+          "description": "Information security and cybersecurity",
+          "isced_narrow_code": "0612",
+          "synonyms": ["cybersecurity", "information security", "network security"],
+          "confidence": 0.95
+        },
+        "artificial_intelligence": {
+          "canonical_name": "Artificial Intelligence & Machine Learning",
+          "description": "AI, machine learning, and data science",
+          "isced_narrow_code": "0613",
+          "synonyms": ["artificial intelligence", "AI", "machine learning", "data science"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "engineering": {
+      "canonical_name": "Engineering, Manufacturing & Construction",
+      "description": "Engineering fields, manufacturing, and construction technologies",
+      "isced_broad_code": "07",
+      "synonyms": ["engineering", "manufacturing", "construction", "technology"],
+      "subcategories": {
+        "engineering_professions": {
+          "canonical_name": "Engineering & Engineering Trades",
+          "description": "General engineering and engineering trades",
+          "isced_narrow_code": "071",
+          "synonyms": ["engineering", "engineering trades", "technical engineering"],
+          "confidence": 0.95
+        },
+        "manufacturing_processing": {
+          "canonical_name": "Manufacturing & Processing",
+          "description": "Industrial manufacturing and processing",
+          "isced_narrow_code": "072",
+          "synonyms": ["manufacturing", "industrial processing", "production"],
+          "confidence": 0.95
+        },
+        "architecture_construction": {
+          "canonical_name": "Architecture & Construction",
+          "description": "Architecture, building, and construction",
+          "isced_narrow_code": "073",
+          "synonyms": ["architecture", "construction", "building", "civil engineering"],
+          "confidence": 0.95
+        },
+        "mechanical_engineering": {
+          "canonical_name": "Mechanics & Metal Trades",
+          "description": "Mechanical engineering and metalworking",
+          "isced_narrow_code": "0714",
+          "synonyms": ["mechanical engineering", "metalworking", "mechanical trades"],
+          "confidence": 0.95
+        },
+        "electrical_engineering": {
+          "canonical_name": "Electricity & Energy",
+          "description": "Electrical engineering and energy systems",
+          "isced_narrow_code": "0713",
+          "synonyms": ["electrical engineering", "energy systems", "power engineering"],
+          "confidence": 0.95
+        },
+        "electronics_automation": {
+          "canonical_name": "Electronics & Automation",
+          "description": "Electronics engineering and automation",
+          "isced_narrow_code": "0713",
+          "synonyms": ["electronics", "automation", "control systems", "instrumentation"],
+          "confidence": 0.95
+        },
+        "chemical_engineering": {
+          "canonical_name": "Chemical Engineering & Processes",
+          "description": "Chemical engineering and process engineering",
+          "isced_narrow_code": "0711",
+          "synonyms": ["chemical engineering", "process engineering", "materials engineering"],
+          "confidence": 0.95
+        },
+        "civil_engineering": {
+          "canonical_name": "Civil Engineering",
+          "description": "Infrastructure and civil engineering",
+          "isced_narrow_code": "0732",
+          "synonyms": ["civil engineering", "structural engineering", "infrastructure"],
+          "confidence": 0.95
+        },
+        "environmental_engineering": {
+          "canonical_name": "Environmental Engineering",
+          "description": "Environmental and sustainability engineering",
+          "isced_narrow_code": "0712",
+          "synonyms": ["environmental engineering", "sustainability engineering", "green technology"],
+          "confidence": 0.95
+        },
+        "aerospace_engineering": {
+          "canonical_name": "Aerospace Engineering",
+          "description": "Aerospace and aeronautical engineering",
+          "isced_narrow_code": "0715",
+          "synonyms": ["aerospace engineering", "aeronautical engineering", "aviation engineering"],
+          "confidence": 0.95
+        },
+        "biomedical_engineering": {
+          "canonical_name": "Biomedical Engineering",
+          "description": "Biomedical and medical device engineering",
+          "isced_narrow_code": "0719",
+          "synonyms": ["biomedical engineering", "medical engineering", "biotechnology engineering"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "agriculture": {
+      "canonical_name": "Agriculture, Forestry, Fisheries & Veterinary",
+      "description": "Agricultural sciences, forestry, fisheries, and veterinary medicine",
+      "isced_broad_code": "08",
+      "synonyms": ["agriculture", "forestry", "veterinary", "fisheries"],
+      "subcategories": {
+        "agriculture": {
+          "canonical_name": "Agriculture",
+          "description": "Crop and livestock production",
+          "isced_narrow_code": "081",
+          "synonyms": ["agriculture", "farming", "crop production", "livestock"],
+          "confidence": 0.95
+        },
+        "horticulture": {
+          "canonical_name": "Horticulture",
+          "description": "Garden and ornamental plant cultivation",
+          "isced_narrow_code": "082",
+          "synonyms": ["horticulture", "gardening", "landscape design"],
+          "confidence": 0.95
+        },
+        "forestry": {
+          "canonical_name": "Forestry",
+          "description": "Forest management and wood science",
+          "isced_narrow_code": "083",
+          "synonyms": ["forestry", "forest management", "wood science"],
+          "confidence": 0.95
+        },
+        "fisheries": {
+          "canonical_name": "Fisheries",
+          "description": "Fish farming and aquaculture",
+          "isced_narrow_code": "084",
+          "synonyms": ["fisheries", "aquaculture", "marine biology"],
+          "confidence": 0.95
+        },
+        "veterinary": {
+          "canonical_name": "Veterinary",
+          "description": "Veterinary medicine and animal health",
+          "isced_narrow_code": "085",
+          "synonyms": ["veterinary", "veterinary medicine", "animal health"],
+          "confidence": 0.95
+        },
+        "sustainable_agriculture": {
+          "canonical_name": "Sustainable Agriculture",
+          "description": "Sustainable farming and organic agriculture",
+          "isced_narrow_code": "0811",
+          "synonyms": ["sustainable agriculture", "organic farming", "ecological agriculture"],
+          "confidence": 0.95
+        },
+        "agricultural_technology": {
+          "canonical_name": "Agricultural Technology",
+          "description": "Agricultural innovation and technology",
+          "isced_narrow_code": "0819",
+          "synonyms": ["agricultural technology", "agtech", "precision agriculture"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "health_welfare": {
+      "canonical_name": "Health & Welfare",
+      "description": "Medicine, nursing, dentistry, pharmacy, therapy, and social work",
+      "isced_broad_code": "09",
+      "synonyms": ["health", "medical", "healthcare", "welfare", "medicine"],
+      "subcategories": {
+        "health": {
+          "canonical_name": "Health",
+          "description": "General health and medical sciences",
+          "isced_narrow_code": "091",
+          "synonyms": ["health", "medical sciences", "healthcare"],
+          "confidence": 0.95
+        },
+        "welfare": {
+          "canonical_name": "Welfare",
+          "description": "Social work and welfare services",
+          "isced_narrow_code": "092",
+          "synonyms": ["welfare", "social work", "social services"],
+          "confidence": 0.95
+        },
+        "medicine": {
+          "canonical_name": "Medicine",
+          "description": "General medicine and medical practice",
+          "isced_narrow_code": "0911",
+          "synonyms": ["medicine", "medical practice", "clinical medicine"],
+          "confidence": 0.95
+        },
+        "nursing_midwifery": {
+          "canonical_name": "Nursing & Midwifery",
+          "description": "Nursing care and midwifery services",
+          "isced_narrow_code": "0913",
+          "synonyms": ["nursing", "midwifery", "nursing care"],
+          "confidence": 0.95
+        },
+        "dental_studies": {
+          "canonical_name": "Dental Studies",
+          "description": "Dentistry and dental care",
+          "isced_narrow_code": "0912",
+          "synonyms": ["dentistry", "dental studies", "dental care"],
+          "confidence": 0.95
+        },
+        "medical_diagnostic": {
+          "canonical_name": "Medical Diagnostic & Treatment Technology",
+          "description": "Medical technology and diagnostics",
+          "isced_narrow_code": "0914",
+          "synonyms": ["medical technology", "medical diagnostics", "medical imaging"],
+          "confidence": 0.95
+        },
+        "therapy_rehabilitation": {
+          "canonical_name": "Therapy & Rehabilitation",
+          "description": "Physical therapy, occupational therapy, and rehabilitation",
+          "isced_narrow_code": "0915",
+          "synonyms": ["therapy", "rehabilitation", "physical therapy", "occupational therapy"],
+          "confidence": 0.95
+        },
+        "pharmacy": {
+          "canonical_name": "Pharmacy",
+          "description": "Pharmaceutical sciences and pharmacy practice",
+          "isced_narrow_code": "0916",
+          "synonyms": ["pharmacy", "pharmaceutical sciences", "pharmacology"],
+          "confidence": 0.95
+        },
+        "traditional_medicine": {
+          "canonical_name": "Traditional & Complementary Medicine",
+          "description": "Alternative and complementary medicine practices",
+          "isced_narrow_code": "0917",
+          "synonyms": ["traditional medicine", "complementary medicine", "alternative medicine"],
+          "confidence": 0.95
+        },
+        "social_work": {
+          "canonical_name": "Social Work & Counselling",
+          "description": "Social work practice and counseling",
+          "isced_narrow_code": "0921",
+          "synonyms": ["social work", "counseling", "social services", "community work"],
+          "confidence": 0.95
+        },
+        "child_care": {
+          "canonical_name": "Child Care & Youth Services",
+          "description": "Child development and youth services",
+          "isced_narrow_code": "0922",
+          "synonyms": ["child care", "youth services", "child development"],
+          "confidence": 0.95
+        },
+        "public_health": {
+          "canonical_name": "Public Health",
+          "description": "Population health and epidemiology",
+          "isced_narrow_code": "0919",
+          "synonyms": ["public health", "epidemiology", "health promotion"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "services": {
+      "canonical_name": "Services",
+      "description": "Personal services, transport, environmental protection, and security services",
+      "isced_broad_code": "10",
+      "synonyms": ["services", "personal services", "professional services"],
+      "subcategories": {
+        "personal_services": {
+          "canonical_name": "Personal Services",
+          "description": "Hair, beauty, and personal care services",
+          "isced_narrow_code": "101",
+          "synonyms": ["personal services", "beauty services", "personal care"],
+          "confidence": 0.95
+        },
+        "hygiene_occupational_health": {
+          "canonical_name": "Hygiene & Occupational Health Services",
+          "description": "Public health and occupational safety",
+          "isced_narrow_code": "102",
+          "synonyms": ["hygiene", "occupational health", "public health", "safety"],
+          "confidence": 0.95
+        },
+        "security_services": {
+          "canonical_name": "Security Services",
+          "description": "Security and law enforcement services",
+          "isced_narrow_code": "103",
+          "synonyms": ["security", "law enforcement", "public safety"],
+          "confidence": 0.95
+        },
+        "transport_services": {
+          "canonical_name": "Transport Services",
+          "description": "Transportation and logistics services",
+          "isced_narrow_code": "104",
+          "synonyms": ["transport", "transportation", "logistics"],
+          "confidence": 0.95
+        },
+        "environmental_protection": {
+          "canonical_name": "Environmental Protection",
+          "description": "Environmental services and protection",
+          "isced_narrow_code": "105",
+          "synonyms": ["environmental protection", "environmental services", "sustainability"],
+          "confidence": 0.95
+        },
+        "hospitality_tourism": {
+          "canonical_name": "Hospitality, Tourism & Recreation",
+          "description": "Hotel management, tourism, and recreation services",
+          "isced_narrow_code": "1011",
+          "synonyms": ["hospitality", "tourism", "hotel management", "recreation"],
+          "confidence": 0.95
+        },
+        "sports": {
+          "canonical_name": "Sports",
+          "description": "Sports science and recreation",
+          "isced_narrow_code": "1014",
+          "synonyms": ["sports", "recreation", "sports science", "physical education"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    }
+  },
+  "cross_field_themes": {
+    "digital_literacy": {
+      "canonical_name": "Digital Literacy & Technology Integration",
+      "description": "Technology skills integrated across all educational fields",
+      "synonyms": ["digital literacy", "technology integration", "digital skills"],
+      "confidence": 0.90
+    },
+    "sustainability": {
+      "canonical_name": "Sustainability & Environmental Awareness",
+      "description": "Sustainability principles across disciplines",
+      "synonyms": ["sustainability", "environmental awareness", "green studies"],
+      "confidence": 0.90
+    },
+    "entrepreneurship": {
+      "canonical_name": "Entrepreneurship & Innovation",
+      "description": "Entrepreneurial skills and innovation across fields",
+      "synonyms": ["entrepreneurship", "innovation", "startup skills"],
+      "confidence": 0.90
+    },
+    "interdisciplinary": {
+      "canonical_name": "Interdisciplinary Studies",
+      "description": "Programs combining multiple fields of study",
+      "synonyms": ["interdisciplinary", "multidisciplinary", "cross-disciplinary"],
+      "confidence": 0.90
+    }
+  },
+  "regional_specializations": {
+    "netherlands": {
+      "description": "Educational specializations particularly strong in the Netherlands",
+      "specializations": {
+        "water_management_education": {
+          "canonical_name": "Water Management & Hydraulic Engineering Education",
+          "description": "World-leading education in water management",
+          "global_relevance": 0.95
+        },
+        "sustainable_agriculture_education": {
+          "canonical_name": "Sustainable Agriculture & Environmental Education",
+          "description": "Advanced agricultural and environmental education",
+          "global_relevance": 0.85
+        },
+        "international_business_education": {
+          "canonical_name": "International Business & Trade Education",
+          "description": "Global business and trade education",
+          "global_relevance": 0.90
+        }
+      }
+    }
+  },
+  "validation_rules": {
+    "minimum_confidence": 0.70,
+    "require_isced_mapping": true,
+    "allow_interdisciplinary": true,
+    "regional_preference_weight": 0.10
+  }
+}

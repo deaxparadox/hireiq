@@ -510,62 +510,16 @@ async def _supabase_broad_search(client: Client, filters: Dict, params: Dict) ->
     return result.data or []
 
 async def _search_local_multi_strategy(params: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
-    """Fallback local search implementation using cached ontology data"""
+    """Simplified local search fallback - returns empty results to rely on LLM generation"""
     
-    logger.info(f"[{thread_id}] Executing local search strategies")
+    logger.info(f"[{thread_id}] Local search fallback - no cached company data available")
     
-    try:
-        # Use cached ontology data instead of deprecated GlobalSMEOntology
-        from core.ontology_cache import get_ontology_cache
-        
-        ontology_cache = get_ontology_cache()
-        sme_data = ontology_cache.get_global_sme_data()
-        
-        filters = params.get("filters", {})
-        exclusions = params.get("exclusions", [])
-        companies = []
-        
-        # Search through cached company data
-        for company in sme_data.get("companies", []):
-            if len(companies) >= params.get("limit", 10):
-                break
-                
-            # Check exclusions
-            if exclusions and any(excl.lower() in company.get("name", "").lower() for excl in exclusions):
-                continue
-                
-            # Filter by criteria
-            if filters.get("company_name"):
-                if filters["company_name"].lower() not in company.get("name", "").lower():
-                    continue
-            
-            if filters.get("industry"):
-                if filters["industry"].lower() not in company.get("industry", "").lower():
-                    continue
-                    
-            if filters.get("location"):
-                if filters["location"].lower() not in company.get("location", "").lower():
-                    continue
-                    
-            if filters.get("company_type"):
-                if company.get("company_type", "").lower() != filters["company_type"].lower():
-                    continue
-            
-            companies.append(company)
-        
-        return {
-            "companies": companies,
-            "strategy_results": {"local_search": {"count": len(companies), "success": True}},
-            "performance_metrics": {"overall_score": 0.7}  # Local search gets moderate score
-        }
-        
-    except Exception as e:
-        logger.error(f"[{thread_id}] Local search failed: {e}")
-        return {
-            "companies": [],
-            "strategy_results": {"local_search": {"count": 0, "success": False, "error": str(e)}},
-            "performance_metrics": {"overall_score": 0.0}
-        }
+    # No local company database - rely on LLM generation for relevant companies
+    return {
+        "companies": [],
+        "strategy_results": {"local_search": {"count": 0, "success": True, "note": "No local database - using LLM generation"}},
+        "performance_metrics": {"overall_score": 0.0}
+    }
 
 async def _get_industry_variations(industry: str) -> List[str]:
     """Generate industry variations using Gemini"""

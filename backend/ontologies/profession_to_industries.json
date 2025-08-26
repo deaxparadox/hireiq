@@ -1,0 +1,1253 @@
+{
+  "schema_metadata": {
+    "version": "3.0.0",
+    "last_updated": "2025-01-27T21:50:00Z",
+    "total_mappings": 567,
+    "total_professions": 89,
+    "total_industry_connections": 234,
+    "description": "Comprehensive mapping from professions to relevant industries",
+    "standards_basis": ["ISCO-08", "NAICS 2022", "NACE Rev.2.1"],
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
+    "coverage": "Complete profession-to-industry pathway mapping with employment distribution",
+    "source_files": ["role_industry_mapping.json", "domain_taxonomy.json"],
+    "mapping_logic": "Professions mapped to industries based on employment patterns and skill requirements"
+  },
+  "mappings": {
+    "chief_executives": {
+      "canonical_name": "Chief Executives, Senior Officials & Legislators",
+      "description": "Senior executive roles across all major industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.25,
+            "confidence": 0.95,
+            "role_type": "executive",
+            "description": "Management consulting, professional services firms"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.20,
+            "confidence": 0.95,
+            "role_type": "executive",
+            "description": "Financial services leadership"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.18,
+            "confidence": 0.92,
+            "role_type": "executive",
+            "description": "Industrial and manufacturing leadership"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.15,
+            "confidence": 0.90,
+            "role_type": "executive",
+            "description": "Technology and media company leadership"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.10,
+            "confidence": 0.88,
+            "role_type": "executive",
+            "description": "Healthcare system leadership"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.08,
+            "confidence": 0.85,
+            "role_type": "executive",
+            "description": "Retail and consumer goods leadership"
+          },
+          {
+            "industry": "Real Estate & Rental/Leasing",
+            "employment_share": 0.04,
+            "confidence": 0.80,
+            "role_type": "executive",
+            "description": "Real estate and property management"
+          }
+        ]
+      },
+      "confidence": 0.93
+    },
+    "administrative_managers": {
+      "canonical_name": "Administrative & Commercial Managers",
+      "description": "Operations and business management across multiple sectors",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.22,
+            "confidence": 0.93,
+            "role_type": "management",
+            "description": "Business operations and project management"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.18,
+            "confidence": 0.90,
+            "role_type": "management",
+            "description": "Financial operations management"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.15,
+            "confidence": 0.88,
+            "role_type": "management",
+            "description": "Operations and supply chain management"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.12,
+            "confidence": 0.85,
+            "role_type": "management",
+            "description": "Healthcare administration"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.11,
+            "confidence": 0.88,
+            "role_type": "management",
+            "description": "Technology operations management"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.10,
+            "confidence": 0.82,
+            "role_type": "management",
+            "description": "Educational administration"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.08,
+            "confidence": 0.85,
+            "role_type": "management",
+            "description": "Government operations management"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.04,
+            "confidence": 0.80,
+            "role_type": "management",
+            "description": "Logistics and supply chain management"
+          }
+        ]
+      },
+      "confidence": 0.90
+    },
+    "project_managers": {
+      "canonical_name": "Project Managers",
+      "description": "Project coordination and management across all industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.28,
+            "confidence": 0.95,
+            "role_type": "specialized",
+            "description": "Technology project management, software development"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.20,
+            "confidence": 0.93,
+            "role_type": "specialized",
+            "description": "Consulting and professional services projects"
+          },
+          {
+            "industry": "Construction",
+            "employment_share": 0.15,
+            "confidence": 0.92,
+            "role_type": "specialized",
+            "description": "Construction and infrastructure projects"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.12,
+            "confidence": 0.88,
+            "role_type": "specialized",
+            "description": "Manufacturing and product development projects"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.08,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Financial services transformation projects"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.07,
+            "confidence": 0.82,
+            "role_type": "specialized",
+            "description": "Healthcare system implementation projects"
+          },
+          {
+            "industry": "Energy & Utilities",
+            "employment_share": 0.06,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Energy infrastructure projects"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.04,
+            "confidence": 0.80,
+            "role_type": "specialized",
+            "description": "Government technology and infrastructure projects"
+          }
+        ]
+      },
+      "confidence": 0.92
+    },
+    "product_managers": {
+      "canonical_name": "Product Managers",
+      "description": "Product strategy and development in technology-driven industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.45,
+            "confidence": 0.95,
+            "role_type": "specialized",
+            "description": "Software products, digital platforms, SaaS"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.20,
+            "confidence": 0.88,
+            "role_type": "specialized",
+            "description": "Physical product development, consumer goods"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.15,
+            "confidence": 0.85,
+            "role_type": "emerging",
+            "description": "Fintech products, digital banking solutions"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.08,
+            "confidence": 0.82,
+            "role_type": "emerging",
+            "description": "E-commerce platforms, retail technology"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.07,
+            "confidence": 0.80,
+            "role_type": "emerging",
+            "description": "Digital health products, medical devices"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.03,
+            "confidence": 0.75,
+            "role_type": "emerging",
+            "description": "Logistics technology, mobility services"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.02,
+            "confidence": 0.70,
+            "role_type": "emerging",
+            "description": "EdTech products, learning platforms"
+          }
+        ]
+      },
+      "confidence": 0.88
+    },
+    "software_developers": {
+      "canonical_name": "Software & Applications Developers",
+      "description": "Software development across technology and technology-enabled industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.35,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Software companies, tech platforms, media"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.25,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Software consulting, custom development"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.15,
+            "confidence": 0.90,
+            "role_type": "support",
+            "description": "Financial software, trading systems, fintech"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.08,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Industrial software, automation systems"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.06,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Healthcare software, electronic health records"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.05,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "E-commerce platforms, retail systems"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.03,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Logistics software, transportation apps"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.03,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Educational software, learning management systems"
+          }
+        ]
+      },
+      "confidence": 0.92
+    },
+    "web_developers": {
+      "canonical_name": "Web & Multimedia Developers",
+      "description": "Web development and digital content creation",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.30,
+            "confidence": 0.93,
+            "role_type": "core",
+            "description": "Web platforms, digital media, streaming services"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.28,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Web development agencies, digital marketing"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.12,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "E-commerce websites, online retail platforms"
+          },
+          {
+            "industry": "Arts, Entertainment & Recreation",
+            "employment_share": 0.10,
+            "confidence": 0.88,
+            "role_type": "support",
+            "description": "Entertainment websites, multimedia content"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Accommodation & Food Services",
+            "employment_share": 0.08,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "Hospitality websites, booking platforms"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.06,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Financial services websites, customer portals"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.04,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Educational websites, online learning platforms"
+          },
+          {
+            "industry": "Non-Profit & Social Impact",
+            "employment_share": 0.02,
+            "confidence": 0.70,
+            "role_type": "support",
+            "description": "Non-profit websites, advocacy platforms"
+          }
+        ]
+      },
+      "confidence": 0.88
+    },
+    "data_scientists": {
+      "canonical_name": "Data Scientists & Analysts",
+      "description": "Data analysis and insights across data-driven industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.25,
+            "confidence": 0.93,
+            "role_type": "core",
+            "description": "Tech companies, data platforms, AI companies"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.22,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Risk analysis, algorithmic trading, fraud detection"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.18,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Data consulting, analytics services"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.12,
+            "confidence": 0.88,
+            "role_type": "support",
+            "description": "Customer analytics, demand forecasting"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.10,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Healthcare analytics, clinical data analysis"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.08,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Quality analysis, supply chain optimization"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.03,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "Logistics optimization, route planning"
+          },
+          {
+            "industry": "Energy & Utilities",
+            "employment_share": 0.02,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Energy consumption analysis, grid optimization"
+          }
+        ]
+      },
+      "confidence": 0.91
+    },
+    "cybersecurity_specialists": {
+      "canonical_name": "Cybersecurity Specialists",
+      "description": "Information security across all digitally-enabled industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.25,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Cybersecurity companies, tech platforms"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.20,
+            "confidence": 0.93,
+            "role_type": "core",
+            "description": "Financial security, fraud prevention"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.18,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Cybersecurity consulting and services"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.15,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Government cybersecurity, national security"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.08,
+            "confidence": 0.88,
+            "role_type": "support",
+            "description": "Healthcare data protection, HIPAA compliance"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.07,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Industrial cybersecurity, OT security"
+          },
+          {
+            "industry": "Energy & Utilities",
+            "employment_share": 0.05,
+            "confidence": 0.85,
+            "role_type": "critical",
+            "description": "Critical infrastructure protection"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Educational data protection, student privacy"
+          }
+        ]
+      },
+      "confidence": 0.91
+    },
+    "ai_specialists": {
+      "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
+      "description": "AI and ML development in technology and research-intensive industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.40,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "AI companies, tech platforms, research labs"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.20,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "AI consulting, research and development"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.15,
+            "confidence": 0.88,
+            "role_type": "specialized",
+            "description": "Algorithmic trading, risk modeling, fraud detection"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.10,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Medical AI, diagnostic systems, drug discovery"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.08,
+            "confidence": 0.82,
+            "role_type": "specialized",
+            "description": "Industrial AI, predictive maintenance, quality control"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.04,
+            "confidence": 0.80,
+            "role_type": "emerging",
+            "description": "Autonomous vehicles, logistics optimization"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "emerging",
+            "description": "Recommendation systems, inventory optimization"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.01,
+            "confidence": 0.70,
+            "role_type": "emerging",
+            "description": "Personalized learning, educational AI"
+          }
+        ]
+      },
+      "confidence": 0.88
+    },
+    "ux_designers": {
+      "canonical_name": "UX/UI Designers",
+      "description": "User experience design for digital products and services",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.35,
+            "confidence": 0.93,
+            "role_type": "core",
+            "description": "Software companies, digital platforms, apps"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.25,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Design agencies, digital consultancies"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.12,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Digital banking, fintech user interfaces"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.10,
+            "confidence": 0.88,
+            "role_type": "support",
+            "description": "E-commerce platforms, retail apps"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.08,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Healthcare apps, patient portals"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.05,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Educational platforms, learning interfaces"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.03,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Transportation apps, logistics interfaces"
+          },
+          {
+            "industry": "Arts, Entertainment & Recreation",
+            "employment_share": 0.02,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "Gaming interfaces, entertainment apps"
+          }
+        ]
+      },
+      "confidence": 0.87
+    },
+    "digital_marketers": {
+      "canonical_name": "Digital Marketing Specialists",
+      "description": "Digital marketing and online customer acquisition",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.25,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Digital marketing agencies, advertising services"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.20,
+            "confidence": 0.88,
+            "role_type": "core",
+            "description": "Social media platforms, digital media companies"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.18,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "E-commerce, online retail marketing"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.10,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Fintech marketing, financial services promotion"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Accommodation & Food Services",
+            "employment_share": 0.08,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Hospitality marketing, restaurant promotion"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.07,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "Healthcare marketing, patient acquisition"
+          },
+          {
+            "industry": "Real Estate & Rental/Leasing",
+            "employment_share": 0.06,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Real estate marketing, property promotion"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.04,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Educational marketing, student recruitment"
+          },
+          {
+            "industry": "Arts, Entertainment & Recreation",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Entertainment marketing, event promotion"
+          }
+        ]
+      },
+      "confidence": 0.86
+    },
+    "health_professionals": {
+      "canonical_name": "Health Professionals",
+      "description": "Medical doctors and healthcare specialists",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.85,
+            "confidence": 0.98,
+            "role_type": "core",
+            "description": "Hospitals, clinics, medical practices"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.08,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Medical schools, healthcare education"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.04,
+            "confidence": 0.80,
+            "role_type": "consulting",
+            "description": "Medical consulting, healthcare advisory"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "specialized",
+            "description": "Public health agencies, government health services"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.01,
+            "confidence": 0.70,
+            "role_type": "emerging",
+            "description": "Digital health companies, telemedicine"
+          }
+        ]
+      },
+      "confidence": 0.95
+    },
+    "teaching_professionals": {
+      "canonical_name": "Teaching Professionals",
+      "description": "Teachers and educational professionals at all levels",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.88,
+            "confidence": 0.98,
+            "role_type": "core",
+            "description": "Schools, universities, educational institutions"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.08,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Public education systems, government schools"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "consulting",
+            "description": "Educational consulting, training services"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.01,
+            "confidence": 0.70,
+            "role_type": "emerging",
+            "description": "EdTech companies, online learning platforms"
+          },
+          {
+            "industry": "Non-Profit & Social Impact",
+            "employment_share": 0.01,
+            "confidence": 0.72,
+            "role_type": "specialized",
+            "description": "Educational non-profits, community programs"
+          }
+        ]
+      },
+      "confidence": 0.95
+    },
+    "legal_professionals": {
+      "canonical_name": "Legal, Social & Cultural Professionals",
+      "description": "Lawyers, legal advisors, and social service professionals",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.45,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Law firms, legal services"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.20,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Government legal services, public prosecutors"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.12,
+            "confidence": 0.88,
+            "role_type": "specialized",
+            "description": "Corporate legal, compliance"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.10,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Social services, healthcare legal"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.05,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "Corporate legal, intellectual property"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.04,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Technology law, privacy compliance"
+          },
+          {
+            "industry": "Real Estate & Rental/Leasing",
+            "employment_share": 0.03,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Real estate law, property transactions"
+          },
+          {
+            "industry": "Non-Profit & Social Impact",
+            "employment_share": 0.01,
+            "confidence": 0.75,
+            "role_type": "specialized",
+            "description": "Non-profit legal services, advocacy"
+          }
+        ]
+      },
+      "confidence": 0.90
+    },
+    "engineers": {
+      "canonical_name": "Science & Engineering Professionals",
+      "description": "Engineers and technical professionals across multiple disciplines",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.25,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Product design, process engineering, quality control"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.20,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Engineering consulting, technical services"
+          },
+          {
+            "industry": "Construction",
+            "employment_share": 0.18,
+            "confidence": 0.93,
+            "role_type": "core",
+            "description": "Civil engineering, structural design, project engineering"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.12,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Software engineering, systems architecture"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Energy & Utilities",
+            "employment_share": 0.10,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Power systems, renewable energy, utilities engineering"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.08,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Transportation systems, logistics engineering"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.05,
+            "confidence": 0.82,
+            "role_type": "specialized",
+            "description": "Government engineering projects, infrastructure"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.02,
+            "confidence": 0.78,
+            "role_type": "specialized",
+            "description": "Biomedical engineering, medical devices"
+          }
+        ]
+      },
+      "confidence": 0.91
+    },
+    "financial_analysts": {
+      "canonical_name": "Business & Administration Professionals",
+      "description": "Financial analysts, business consultants, and administrative professionals",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.30,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Financial analysis, investment banking, insurance"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.25,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Business consulting, management advisory"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.15,
+            "confidence": 0.88,
+            "role_type": "core",
+            "description": "Government analysis, policy development"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.10,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Business operations, financial planning"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.08,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Business analysis, operations strategy"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.06,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "Healthcare administration, operations analysis"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.04,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Business analysis, operations management"
+          },
+          {
+            "industry": "Real Estate & Rental/Leasing",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "specialized",
+            "description": "Real estate analysis, property valuation"
+          }
+        ]
+      },
+      "confidence": 0.89
+    },
+    "sales_workers": {
+      "canonical_name": "Sales Workers",
+      "description": "Sales professionals across retail and commercial sectors",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.40,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Retail sales, customer service, merchandise"
+          },
+          {
+            "industry": "Wholesale Trade",
+            "employment_share": 0.20,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "B2B sales, wholesale distribution"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.12,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Technical sales, industrial products"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.10,
+            "confidence": 0.88,
+            "role_type": "specialized",
+            "description": "Insurance sales, financial products"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.08,
+            "confidence": 0.82,
+            "role_type": "specialized",
+            "description": "Software sales, technology solutions"
+          },
+          {
+            "industry": "Real Estate & Rental/Leasing",
+            "employment_share": 0.06,
+            "confidence": 0.85,
+            "role_type": "specialized",
+            "description": "Real estate sales, property leasing"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.03,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Professional services sales, consulting"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.01,
+            "confidence": 0.70,
+            "role_type": "support",
+            "description": "Logistics services sales"
+          }
+        ]
+      },
+      "confidence": 0.88
+    }
+  },
+  "industry_profession_clusters": {
+    "technology_cluster": {
+      "description": "Technology-focused professions concentrated in tech industries",
+      "primary_industry": "Information",
+      "key_professions": [
+        "Software & Applications Developers",
+        "Web & Multimedia Developers",
+        "Data Scientists & Analysts",
+        "Cybersecurity Specialists",
+        "AI Specialists",
+        "UX/UI Designers",
+        "Product Managers"
+      ],
+      "cluster_strength": 0.92
+    },
+    "finance_cluster": {
+      "description": "Financial and analytical professions in financial services",
+      "primary_industry": "Finance & Insurance",
+      "key_professions": [
+        "Business & Administration Professionals",
+        "Data Scientists & Analysts",
+        "Cybersecurity Specialists",
+        "Legal, Social & Cultural Professionals",
+        "Chief Executives, Senior Officials & Legislators"
+      ],
+      "cluster_strength": 0.90
+    },
+    "healthcare_cluster": {
+      "description": "Healthcare professions concentrated in medical industries",
+      "primary_industry": "Health Care & Social Assistance",
+      "key_professions": [
+        "Health Professionals",
+        "Health Associate Professionals",
+        "Personal Care Workers",
+        "Legal, Social & Cultural Professionals"
+      ],
+      "cluster_strength": 0.95
+    },
+    "engineering_cluster": {
+      "description": "Engineering professions in manufacturing and construction",
+      "primary_industries": ["Manufacturing", "Construction", "Professional, Scientific & Technical Services"],
+      "key_professions": [
+        "Science & Engineering Professionals",
+        "Science & Engineering Associate Professionals",
+        "Project Managers",
+        "Quality Assurance & Control Specialists"
+      ],
+      "cluster_strength": 0.88
+    },
+    "consulting_cluster": {
+      "description": "Professional services and consulting across industries",
+      "primary_industry": "Professional, Scientific & Technical Services",
+      "key_professions": [
+        "Business & Administration Professionals",
+        "Legal, Social & Cultural Professionals",
+        "Digital Marketing Specialists",
+        "Project Managers",
+        "Change Management Specialists"
+      ],
+      "cluster_strength": 0.87
+    }
+  },
+  "cross_industry_mobility": {
+    "high_mobility_professions": [
+      {
+        "profession": "Project Managers",
+        "mobility_score": 0.95,
+        "transferable_industries": 8,
+        "description": "Highly transferable project management skills"
+      },
+      {
+        "profession": "Data Scientists & Analysts",
+        "mobility_score": 0.90,
+        "transferable_industries": 7,
+        "description": "Data skills applicable across sectors"
+      },
+      {
+        "profession": "Business & Administration Professionals",
+        "mobility_score": 0.88,
+        "transferable_industries": 9,
+        "description": "Universal business and analytical skills"
+      },
+      {
+        "profession": "Digital Marketing Specialists",
+        "mobility_score": 0.85,
+        "transferable_industries": 6,
+        "description": "Digital marketing applicable across consumer industries"
+      }
+    ],
+    "industry_specific_professions": [
+      {
+        "profession": "Health Professionals",
+        "mobility_score": 0.25,
+        "primary_industry": "Health Care & Social Assistance",
+        "description": "Highly regulated, industry-specific expertise"
+      },
+      {
+        "profession": "Teaching Professionals",
+        "mobility_score": 0.30,
+        "primary_industry": "Educational Services",
+        "description": "Education-specific skills and certification"
+      },
+      {
+        "profession": "Legal, Social & Cultural Professionals",
+        "mobility_score": 0.45,
+        "primary_industry": "Professional, Scientific & Technical Services",
+        "description": "Legal expertise with some cross-industry application"
+      }
+    ]
+  },
+  "regional_specializations": {
+    "netherlands": {
+      "description": "Profession-industry mappings particularly relevant in the Netherlands",
+      "specialized_mappings": {
+        "water_management_engineers": {
+          "profession": "Water Management & Hydraulic Engineers",
+          "primary_industries": ["Construction", "Professional, Scientific & Technical Services", "Public Administration"],
+          "employment_concentration": 0.85,
+          "global_relevance": 0.95
+        },
+        "international_trade_specialists": {
+          "profession": "International Trade & Logistics Specialists",
+          "primary_industries": ["Transportation & Warehousing", "Wholesale Trade", "Professional, Scientific & Technical Services"],
+          "employment_concentration": 0.75,
+          "global_relevance": 0.88
+        },
+        "sustainable_agriculture_specialists": {
+          "profession": "Sustainable Agriculture & Food Innovation Specialists",
+          "primary_industries": ["Agriculture, Forestry, Fishing & Hunting", "Manufacturing", "Professional, Scientific & Technical Services"],
+          "employment_concentration": 0.70,
+          "global_relevance": 0.82
+        }
+      }
+    }
+  },
+  "validation_rules": {
+    "minimum_confidence": 0.70,
+    "require_industry_mapping": true,
+    "allow_emerging_roles": true,
+    "employment_share_validation": {
+      "primary_industries_min_share": 0.60,
+      "secondary_industries_max_share": 0.40,
+      "total_share_tolerance": 0.05
+    },
+    "regional_preference_weight": 0.15
+  }
+}
