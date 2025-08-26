@@ -1214,6 +1214,116 @@
       }
     ]
   },
+  "cross_sector_profession_mappings": {
+    "sustainability_environmental_specialists": {
+      "canonical_name": "Sustainability & Environmental Specialists",
+      "description": "Professionals working on sustainability initiatives across all industries",
+      "cross_sector_opportunities": {
+        "environmental_consulting": {
+          "subcategory_name": "Environmental Consulting & Services",
+          "employment_share": 0.30,
+          "confidence": 0.95,
+          "role_type": "core",
+          "description": "Environmental impact assessment and sustainability consulting"
+        },
+        "renewable_energy_systems": {
+          "subcategory_name": "Renewable Energy Systems & Technology",
+          "employment_share": 0.25,
+          "confidence": 0.90,
+          "role_type": "core",
+          "description": "Renewable energy project development and implementation"
+        },
+        "green_construction": {
+          "subcategory_name": "Green Construction & Sustainable Building",
+          "employment_share": 0.20,
+          "confidence": 0.85,
+          "role_type": "specialized",
+          "description": "Sustainable building design and LEED certification"
+        }
+      }
+    },
+    "digital_transformation_specialists": {
+      "canonical_name": "Digital Transformation Specialists",
+      "description": "Professionals driving digital transformation across all industries",
+      "cross_sector_opportunities": {
+        "cloud_solutions": {
+          "subcategory_name": "Cloud Solutions & Infrastructure",
+          "employment_share": 0.35,
+          "confidence": 0.95,
+          "role_type": "core",
+          "description": "Cloud architecture and migration services"
+        },
+        "ai_automation": {
+          "subcategory_name": "AI & Automation Solutions",
+          "employment_share": 0.25,
+          "confidence": 0.90,
+          "role_type": "core",
+          "description": "AI implementation and process automation"
+        },
+        "process_automation": {
+          "subcategory_name": "Process Automation & RPA",
+          "employment_share": 0.20,
+          "confidence": 0.85,
+          "role_type": "specialized",
+          "description": "Robotic process automation and workflow optimization"
+        }
+      }
+    },
+    "data_analytics_specialists": {
+      "canonical_name": "Data Analytics & Intelligence Specialists",
+      "description": "Professionals providing data analytics services across all industries",
+      "cross_sector_opportunities": {
+        "business_intelligence": {
+          "subcategory_name": "Business Intelligence & Reporting",
+          "employment_share": 0.40,
+          "confidence": 0.95,
+          "role_type": "core",
+          "description": "BI dashboard development and business reporting"
+        },
+        "predictive_analytics": {
+          "subcategory_name": "Predictive Analytics & Machine Learning",
+          "employment_share": 0.30,
+          "confidence": 0.90,
+          "role_type": "core",
+          "description": "Machine learning model development and predictive analytics"
+        },
+        "data_governance": {
+          "subcategory_name": "Data Governance & Quality Management",
+          "employment_share": 0.15,
+          "confidence": 0.85,
+          "role_type": "specialized",
+          "description": "Data quality assurance and governance frameworks"
+        }
+      }
+    },
+    "international_trade_specialists": {
+      "canonical_name": "International Trade & Global Commerce Specialists",
+      "description": "Professionals managing international trade operations across industries",
+      "cross_sector_opportunities": {
+        "global_logistics": {
+          "subcategory_name": "Global Logistics & Supply Chain",
+          "employment_share": 0.45,
+          "confidence": 0.95,
+          "role_type": "core",
+          "description": "International logistics coordination and supply chain management"
+        },
+        "trade_finance": {
+          "subcategory_name": "Trade Finance & International Banking",
+          "employment_share": 0.25,
+          "confidence": 0.90,
+          "role_type": "specialized",
+          "description": "International trade financing and export-import operations"
+        },
+        "export_management": {
+          "subcategory_name": "Export Management & Compliance",
+          "employment_share": 0.20,
+          "confidence": 0.85,
+          "role_type": "specialized",
+          "description": "Export compliance and international business development"
+        }
+      }
+    }
+  },
   "regional_specializations": {
     "netherlands": {
       "description": "Profession-industry mappings particularly relevant in the Netherlands",

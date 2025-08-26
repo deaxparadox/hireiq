@@ -1084,6 +1084,221 @@
       }
     ]
   },
+  "cross_sector_themes": {
+    "sustainability_environmental": {
+      "canonical_name": "Sustainability & Environmental",
+      "description": "Cross-sector sustainability and environmental initiatives",
+      "subcategory_opportunities": {
+        "environmental_consulting": {
+          "subcategory_name": "Environmental Consulting & Services",
+          "professions": [
+            {
+              "profession": "Environmental Scientists & Specialists",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.25,
+              "entry_paths": ["Environmental Science", "Environmental Engineering", "Sustainability Studies"]
+            },
+            {
+              "profession": "Sustainability Specialists",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "high",
+              "employment_share": 0.20,
+              "entry_paths": ["Environmental Management", "Business Administration", "Engineering"]
+            }
+          ]
+        },
+        "renewable_energy_systems": {
+          "subcategory_name": "Renewable Energy Systems & Technology",
+          "professions": [
+            {
+              "profession": "Renewable Energy Engineers",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.30,
+              "entry_paths": ["Electrical Engineering", "Mechanical Engineering", "Energy Engineering"]
+            },
+            {
+              "profession": "Solar Installation Technicians",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "medium",
+              "employment_share": 0.15,
+              "entry_paths": ["Electrical Technology", "Technical Training Programs"]
+            }
+          ]
+        },
+        "green_construction": {
+          "subcategory_name": "Green Construction & Sustainable Building",
+          "professions": [
+            {
+              "profession": "Green Building Architects",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.12,
+              "entry_paths": ["Architecture", "Environmental Design", "Sustainable Design"]
+            },
+            {
+              "profession": "LEED Specialists",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.08,
+              "entry_paths": ["Architecture", "Engineering", "Construction Management"]
+            }
+          ]
+        }
+      }
+    },
+    "digital_transformation": {
+      "canonical_name": "Digital Transformation",
+      "description": "Cross-sector digital transformation and automation initiatives",
+      "subcategory_opportunities": {
+        "cloud_solutions": {
+          "subcategory_name": "Cloud Solutions & Infrastructure",
+          "professions": [
+            {
+              "profession": "Cloud Architects",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.25,
+              "entry_paths": ["Computer Science", "Information Systems", "Cloud Computing"]
+            },
+            {
+              "profession": "DevOps Engineers",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.20,
+              "entry_paths": ["Software Engineering", "Systems Administration", "Computer Science"]
+            }
+          ]
+        },
+        "process_automation": {
+          "subcategory_name": "Process Automation & RPA",
+          "professions": [
+            {
+              "profession": "Automation Engineers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.18,
+              "entry_paths": ["Industrial Engineering", "Computer Science", "Process Engineering"]
+            },
+            {
+              "profession": "RPA Developers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.12,
+              "entry_paths": ["Software Development", "Business Analysis", "Process Management"]
+            }
+          ]
+        }
+      }
+    },
+    "data_analytics": {
+      "canonical_name": "Data Analytics & Intelligence",
+      "description": "Cross-sector data analytics and business intelligence initiatives",
+      "subcategory_opportunities": {
+        "business_intelligence": {
+          "subcategory_name": "Business Intelligence & Reporting",
+          "professions": [
+            {
+              "profession": "Business Intelligence Analysts",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "high",
+              "employment_share": 0.22,
+              "entry_paths": ["Business Analytics", "Data Science", "Information Systems"]
+            },
+            {
+              "profession": "Data Visualization Specialists",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.15,
+              "entry_paths": ["Data Science", "Graphic Design", "Information Design"]
+            }
+          ]
+        },
+        "predictive_analytics": {
+          "subcategory_name": "Predictive Analytics & Machine Learning",
+          "professions": [
+            {
+              "profession": "Machine Learning Engineers",
+              "demand_level": "very_high",
+              "growth_trend": "explosive_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.20,
+              "entry_paths": ["Computer Science", "Statistics", "Machine Learning"]
+            },
+            {
+              "profession": "Predictive Modelers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "very_high",
+              "employment_share": 0.12,
+              "entry_paths": ["Statistics", "Mathematics", "Data Science"]
+            }
+          ]
+        }
+      }
+    },
+    "international_trade": {
+      "canonical_name": "International Trade & Global Commerce",
+      "description": "Cross-sector international trade and global commerce initiatives",
+      "subcategory_opportunities": {
+        "global_logistics": {
+          "subcategory_name": "Global Logistics & Supply Chain",
+          "professions": [
+            {
+              "profession": "Supply Chain Managers",
+              "demand_level": "high",
+              "growth_trend": "strong_growth",
+              "salary_range": "high",
+              "employment_share": 0.25,
+              "entry_paths": ["Supply Chain Management", "Logistics", "Business Administration"]
+            },
+            {
+              "profession": "International Logistics Coordinators",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.18,
+              "entry_paths": ["International Business", "Logistics", "Transportation Management"]
+            }
+          ]
+        },
+        "trade_finance": {
+          "subcategory_name": "Trade Finance & International Banking",
+          "professions": [
+            {
+              "profession": "Trade Finance Specialists",
+              "demand_level": "high",
+              "growth_trend": "moderate_growth",
+              "salary_range": "high",
+              "employment_share": 0.15,
+              "entry_paths": ["Finance", "International Business", "Banking"]
+            },
+            {
+              "profession": "Export-Import Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.12,
+              "entry_paths": ["International Trade", "Business Administration", "Economics"]
+            }
+          ]
+        }
+      }
+    }
+  },
   "emerging_profession_opportunities": {
     "ai_technology": {
       "category": "Artificial Intelligence & Machine Learning",

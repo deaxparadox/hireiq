@@ -1246,6 +1246,72 @@
       "description": "Companies focused on environmental sustainability across all sectors",
       "synonyms": ["sustainability", "environmental", "green", "clean tech", "climate"],
       "keywords": ["sustainability", "environmental", "green", "climate", "renewable", "ESG"],
+      "subcategories": {
+        "environmental_consulting": {
+          "canonical_name": "Environmental Consulting & Services",
+          "description": "Environmental impact assessment, sustainability consulting, and eco-friendly solutions",
+          "naics_codes": ["541620", "562910"],
+          "synonyms": ["environmental consulting", "sustainability consulting", "green consulting", "eco consulting"],
+          "keywords": ["environmental impact", "sustainability strategy", "carbon footprint", "environmental compliance"],
+          "confidence": 0.95
+        },
+        "renewable_energy_systems": {
+          "canonical_name": "Renewable Energy Systems & Technology",
+          "description": "Solar, wind, hydroelectric, and other renewable energy technology companies",
+          "naics_codes": ["221117", "221118", "237130"],
+          "synonyms": ["renewable energy", "clean energy", "solar energy", "wind energy", "green energy"],
+          "keywords": ["solar panels", "wind turbines", "renewable technology", "clean power", "energy storage"],
+          "confidence": 0.95
+        },
+        "sustainable_materials": {
+          "canonical_name": "Sustainable Materials & Green Building",
+          "description": "Eco-friendly building materials, sustainable packaging, and green construction solutions",
+          "naics_codes": ["327993", "236220", "321918"],
+          "synonyms": ["sustainable materials", "green building", "eco-friendly materials", "sustainable construction"],
+          "keywords": ["green building materials", "sustainable packaging", "recycled materials", "LEED certification"],
+          "confidence": 0.95
+        },
+        "circular_economy": {
+          "canonical_name": "Circular Economy & Waste Management",
+          "description": "Companies focusing on recycling, waste reduction, and circular economy principles",
+          "naics_codes": ["562111", "562112", "562920"],
+          "synonyms": ["circular economy", "waste management", "recycling", "waste reduction"],
+          "keywords": ["circular economy", "zero waste", "recycling technology", "waste reduction"],
+          "confidence": 0.95
+        },
+        "carbon_management": {
+          "canonical_name": "Carbon Management & Climate Technology",
+          "description": "Carbon capture, emissions reduction, and climate change mitigation technologies",
+          "naics_codes": ["541620", "562910"],
+          "synonyms": ["carbon management", "climate technology", "emissions reduction", "carbon capture"],
+          "keywords": ["carbon footprint", "emissions tracking", "climate change", "carbon neutral"],
+          "confidence": 0.95
+        },
+        "sustainable_agriculture_tech": {
+          "canonical_name": "Sustainable Agriculture & Food Technology",
+          "description": "Sustainable farming practices, alternative proteins, and food technology innovations",
+          "naics_codes": ["111998", "311999", "541620"],
+          "synonyms": ["sustainable agriculture", "agtech", "food technology", "alternative proteins"],
+          "keywords": ["organic farming", "precision agriculture", "plant-based foods", "sustainable farming"],
+          "confidence": 0.95
+        },
+        "esg_services": {
+          "canonical_name": "ESG & Sustainability Reporting",
+          "description": "Environmental, Social, and Governance (ESG) consulting and reporting services",
+          "naics_codes": ["541611", "541618"],
+          "synonyms": ["ESG", "sustainability reporting", "corporate sustainability", "impact measurement"],
+          "keywords": ["ESG reporting", "sustainability metrics", "impact investing", "corporate responsibility"],
+          "confidence": 0.95
+        },
+        "water_sustainability": {
+          "canonical_name": "Water Management & Conservation Technology",
+          "description": "Water treatment, conservation technology, and sustainable water management solutions",
+          "naics_codes": ["221310", "237110", "562910"],
+          "synonyms": ["water management", "water conservation", "water treatment", "water sustainability"],
+          "keywords": ["water purification", "water recycling", "smart water systems", "drought management"],
+          "confidence": 0.95
+        }
+      },
       "confidence": 0.90
     },
     "digital_transformation": {
@@ -1253,6 +1319,72 @@
       "description": "Companies providing digital transformation services across industries",
       "synonyms": ["digital transformation", "digitization", "automation", "digital innovation"],
       "keywords": ["digital transformation", "automation", "cloud", "digital", "innovation"],
+      "subcategories": {
+        "cloud_transformation": {
+          "canonical_name": "Cloud Migration & Transformation Services",
+          "description": "Companies specializing in cloud migration, hybrid cloud, and cloud-native transformation",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["cloud transformation", "cloud migration", "cloud services", "hybrid cloud"],
+          "keywords": ["AWS", "Azure", "Google Cloud", "cloud migration", "cloud architecture"],
+          "confidence": 0.95
+        },
+        "process_automation": {
+          "canonical_name": "Process Automation & RPA",
+          "description": "Robotic Process Automation (RPA), workflow automation, and business process optimization",
+          "naics_codes": ["541511", "541618"],
+          "synonyms": ["process automation", "RPA", "workflow automation", "business automation"],
+          "keywords": ["robotic process automation", "workflow optimization", "process mining", "automation tools"],
+          "confidence": 0.95
+        },
+        "enterprise_software": {
+          "canonical_name": "Enterprise Software & Platforms",
+          "description": "ERP, CRM, and enterprise platform implementation and integration services",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["enterprise software", "ERP", "CRM", "enterprise platforms"],
+          "keywords": ["SAP", "Salesforce", "Oracle", "enterprise integration", "system implementation"],
+          "confidence": 0.95
+        },
+        "digital_workplace": {
+          "canonical_name": "Digital Workplace & Collaboration",
+          "description": "Digital workplace solutions, collaboration platforms, and remote work technologies",
+          "naics_codes": ["541511", "518210"],
+          "synonyms": ["digital workplace", "collaboration platforms", "remote work technology", "digital collaboration"],
+          "keywords": ["Microsoft Teams", "Slack", "digital workspace", "collaboration tools", "remote work"],
+          "confidence": 0.95
+        },
+        "ai_automation": {
+          "canonical_name": "AI & Intelligent Automation",
+          "description": "Artificial intelligence integration, machine learning automation, and cognitive technologies",
+          "naics_codes": ["541511", "541712"],
+          "synonyms": ["AI automation", "intelligent automation", "machine learning", "cognitive automation"],
+          "keywords": ["artificial intelligence", "machine learning", "intelligent process automation", "AI integration"],
+          "confidence": 0.95
+        },
+        "digital_customer_experience": {
+          "canonical_name": "Digital Customer Experience & UX",
+          "description": "Customer experience transformation, digital touchpoints, and user experience optimization",
+          "naics_codes": ["541511", "541613"],
+          "synonyms": ["digital customer experience", "CX transformation", "UX optimization", "customer journey"],
+          "keywords": ["customer experience", "digital touchpoints", "omnichannel", "customer journey mapping"],
+          "confidence": 0.95
+        },
+        "iot_digital_integration": {
+          "canonical_name": "IoT & Connected Systems Integration",
+          "description": "Internet of Things integration, smart systems, and connected device management",
+          "naics_codes": ["541511", "541330"],
+          "synonyms": ["IoT integration", "connected systems", "smart systems", "IoT platforms"],
+          "keywords": ["Internet of Things", "IoT sensors", "connected devices", "smart infrastructure"],
+          "confidence": 0.95
+        },
+        "cybersecurity_transformation": {
+          "canonical_name": "Cybersecurity & Digital Risk Management",
+          "description": "Digital security transformation, cyber risk management, and security architecture",
+          "naics_codes": ["541511", "561621"],
+          "synonyms": ["cybersecurity transformation", "digital security", "cyber risk management", "security architecture"],
+          "keywords": ["cybersecurity", "digital risk", "security transformation", "cyber resilience"],
+          "confidence": 0.95
+        }
+      },
       "confidence": 0.90
     },
     "data_analytics": {
@@ -1260,6 +1392,72 @@
       "description": "Companies providing data analysis and business intelligence solutions",
       "synonyms": ["data analytics", "business intelligence", "data science", "analytics"],
       "keywords": ["data analytics", "business intelligence", "data science", "insights", "reporting"],
+      "subcategories": {
+        "business_intelligence": {
+          "canonical_name": "Business Intelligence & Reporting",
+          "description": "BI platforms, dashboard creation, and business reporting solutions",
+          "naics_codes": ["541511", "541611"],
+          "synonyms": ["business intelligence", "BI", "business reporting", "dashboards"],
+          "keywords": ["Power BI", "Tableau", "business dashboards", "reporting tools", "data visualization"],
+          "confidence": 0.95
+        },
+        "data_science_consulting": {
+          "canonical_name": "Data Science & Predictive Analytics",
+          "description": "Advanced analytics, predictive modeling, and machine learning consulting services",
+          "naics_codes": ["541511", "541712"],
+          "synonyms": ["data science", "predictive analytics", "machine learning", "advanced analytics"],
+          "keywords": ["Python", "R", "machine learning models", "predictive modeling", "statistical analysis"],
+          "confidence": 0.95
+        },
+        "big_data_platforms": {
+          "canonical_name": "Big Data & Data Engineering",
+          "description": "Big data processing, data engineering, and data pipeline development",
+          "naics_codes": ["541511", "518210"],
+          "synonyms": ["big data", "data engineering", "data platforms", "data processing"],
+          "keywords": ["Hadoop", "Spark", "data lakes", "data pipelines", "ETL"],
+          "confidence": 0.95
+        },
+        "customer_analytics": {
+          "canonical_name": "Customer Analytics & Marketing Intelligence",
+          "description": "Customer behavior analysis, marketing analytics, and consumer insights",
+          "naics_codes": ["541613", "541820"],
+          "synonyms": ["customer analytics", "marketing analytics", "consumer insights", "customer intelligence"],
+          "keywords": ["customer segmentation", "marketing ROI", "customer journey analytics", "behavioral analysis"],
+          "confidence": 0.95
+        },
+        "financial_analytics": {
+          "canonical_name": "Financial Analytics & Risk Modeling",
+          "description": "Financial data analysis, risk assessment, and quantitative finance solutions",
+          "naics_codes": ["541611", "523930"],
+          "synonyms": ["financial analytics", "risk modeling", "quantitative finance", "financial intelligence"],
+          "keywords": ["risk analysis", "financial modeling", "credit scoring", "investment analytics"],
+          "confidence": 0.95
+        },
+        "healthcare_analytics": {
+          "canonical_name": "Healthcare Analytics & Medical Data",
+          "description": "Healthcare data analysis, clinical analytics, and medical research data services",
+          "naics_codes": ["541711", "621999"],
+          "synonyms": ["healthcare analytics", "clinical analytics", "medical data", "health informatics"],
+          "keywords": ["clinical data", "medical research", "health outcomes", "patient analytics"],
+          "confidence": 0.95
+        },
+        "supply_chain_analytics": {
+          "canonical_name": "Supply Chain & Operations Analytics",
+          "description": "Supply chain optimization, logistics analytics, and operations intelligence",
+          "naics_codes": ["541611", "541614"],
+          "synonyms": ["supply chain analytics", "operations analytics", "logistics intelligence", "operations research"],
+          "keywords": ["supply chain optimization", "inventory analytics", "demand forecasting", "logistics optimization"],
+          "confidence": 0.95
+        },
+        "real_time_analytics": {
+          "canonical_name": "Real-time Analytics & Stream Processing",
+          "description": "Real-time data processing, streaming analytics, and live data intelligence",
+          "naics_codes": ["541511", "518210"],
+          "synonyms": ["real-time analytics", "streaming analytics", "live data", "stream processing"],
+          "keywords": ["real-time data", "streaming data", "event processing", "live analytics"],
+          "confidence": 0.95
+        }
+      },
       "confidence": 0.90
     },
     "international_trade": {
@@ -1267,6 +1465,72 @@
       "description": "Companies focused on international trade and global commerce",
       "synonyms": ["international trade", "global commerce", "import export", "trading"],
       "keywords": ["international trade", "import", "export", "global commerce", "logistics"],
+      "subcategories": {
+        "import_export_services": {
+          "canonical_name": "Import/Export & Trade Services",
+          "description": "Companies specializing in international import/export operations and trade facilitation",
+          "naics_codes": ["425120", "488510"],
+          "synonyms": ["import export", "trade services", "international trading", "global trade"],
+          "keywords": ["customs clearance", "trade compliance", "international shipping", "trade finance"],
+          "confidence": 0.95
+        },
+        "global_logistics": {
+          "canonical_name": "Global Logistics & Supply Chain",
+          "description": "International logistics, freight forwarding, and global supply chain management",
+          "naics_codes": ["488510", "493110"],
+          "synonyms": ["global logistics", "international logistics", "freight forwarding", "supply chain"],
+          "keywords": ["freight forwarding", "international shipping", "global supply chain", "cross-border logistics"],
+          "confidence": 0.95
+        },
+        "trade_finance": {
+          "canonical_name": "Trade Finance & International Banking",
+          "description": "International trade financing, letters of credit, and cross-border payment solutions",
+          "naics_codes": ["522110", "522298"],
+          "synonyms": ["trade finance", "international banking", "trade financing", "export finance"],
+          "keywords": ["letters of credit", "trade financing", "export credit", "international payments"],
+          "confidence": 0.95
+        },
+        "customs_compliance": {
+          "canonical_name": "Customs & Trade Compliance",
+          "description": "Customs brokerage, trade compliance, and international regulatory services",
+          "naics_codes": ["488510", "541611"],
+          "synonyms": ["customs compliance", "trade compliance", "customs brokerage", "regulatory compliance"],
+          "keywords": ["customs regulations", "trade compliance", "import regulations", "export compliance"],
+          "confidence": 0.95
+        },
+        "global_sourcing": {
+          "canonical_name": "Global Sourcing & Procurement",
+          "description": "International sourcing, global procurement, and supplier network management",
+          "naics_codes": ["425120", "541614"],
+          "synonyms": ["global sourcing", "international procurement", "supplier management", "sourcing services"],
+          "keywords": ["global suppliers", "international sourcing", "procurement services", "supplier networks"],
+          "confidence": 0.95
+        },
+        "e_commerce_international": {
+          "canonical_name": "International E-commerce & Cross-border Sales",
+          "description": "Cross-border e-commerce, international marketplaces, and global online retail",
+          "naics_codes": ["454111", "454112"],
+          "synonyms": ["international e-commerce", "cross-border e-commerce", "global online retail", "international marketplaces"],
+          "keywords": ["cross-border sales", "international marketplaces", "global e-commerce", "international shipping"],
+          "confidence": 0.95
+        },
+        "trade_technology": {
+          "canonical_name": "Trade Technology & Digital Commerce",
+          "description": "Trade technology platforms, digital trade solutions, and commerce automation",
+          "naics_codes": ["541511", "518210"],
+          "synonyms": ["trade technology", "digital trade", "trade platforms", "commerce technology"],
+          "keywords": ["trade platforms", "digital trade solutions", "trade automation", "commerce technology"],
+          "confidence": 0.95
+        },
+        "commodity_trading": {
+          "canonical_name": "Commodity Trading & Raw Materials",
+          "description": "International commodity trading, raw materials trading, and agricultural exports",
+          "naics_codes": ["425110", "425120"],
+          "synonyms": ["commodity trading", "raw materials trading", "agricultural exports", "commodity markets"],
+          "keywords": ["commodity trading", "raw materials", "agricultural commodities", "energy trading"],
+          "confidence": 0.95
+        }
+      },
       "confidence": 0.90
     }
   },

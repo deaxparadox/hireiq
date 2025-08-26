@@ -1096,6 +1096,126 @@
       }
     ]
   },
+  "cross_sector_profession_pathways": {
+    "environmental_science": {
+      "canonical_name": "Environmental Science",
+      "description": "Environmental science education leading to sustainability professions",
+      "cross_sector_pathways": {
+        "sustainability_specialists": {
+          "profession": "Sustainability & ESG Specialists",
+          "confidence": 0.95,
+          "pathway_type": "direct",
+          "entry_level": "bachelor",
+          "experience_required": "0-2 years",
+          "description": "Direct pathway from environmental science to sustainability consulting"
+        },
+        "environmental_consultants": {
+          "profession": "Environmental Scientists & Specialists",
+          "confidence": 0.90,
+          "pathway_type": "direct",
+          "entry_level": "bachelor",
+          "experience_required": "1-3 years",
+          "description": "Core environmental science skills for consulting roles"
+        }
+      }
+    },
+    "computer_science": {
+      "canonical_name": "Computer Science",
+      "description": "Computer science education enabling cross-sector digital roles",
+      "cross_sector_pathways": {
+        "cloud_architects": {
+          "profession": "Cloud Architects & Engineers",
+          "confidence": 0.95,
+          "pathway_type": "direct",
+          "entry_level": "bachelor",
+          "experience_required": "2-5 years",
+          "description": "Computer science foundation for cloud architecture roles"
+        },
+        "ai_specialists": {
+          "profession": "Artificial Intelligence & Machine Learning Specialists",
+          "confidence": 0.90,
+          "pathway_type": "direct",
+          "entry_level": "bachelor",
+          "experience_required": "1-3 years",
+          "description": "CS skills specialized for AI and machine learning"
+        },
+        "devops_engineers": {
+          "profession": "DevOps Engineers",
+          "confidence": 0.85,
+          "pathway_type": "direct",
+          "entry_level": "bachelor",
+          "experience_required": "2-4 years",
+          "description": "Computer science skills applied to DevOps practices"
+        }
+      }
+    },
+    "data_science": {
+      "canonical_name": "Data Science",
+      "description": "Data science education for cross-sector analytics professions",
+      "cross_sector_pathways": {
+        "data_scientists": {
+          "profession": "Data Scientists & Analysts",
+          "confidence": 0.95,
+          "pathway_type": "direct",
+          "entry_level": "bachelor",
+          "experience_required": "0-2 years",
+          "description": "Direct pathway from data science education to analyst roles"
+        },
+        "business_intelligence_analysts": {
+          "profession": "Business Intelligence Analysts",
+          "confidence": 0.90,
+          "pathway_type": "direct",
+          "entry_level": "bachelor",
+          "experience_required": "1-3 years",
+          "description": "Data science skills applied to business intelligence"
+        }
+      }
+    },
+    "international_business": {
+      "canonical_name": "International Business",
+      "description": "International business education for global trade professions",
+      "cross_sector_pathways": {
+        "trade_specialists": {
+          "profession": "International Trade & Logistics Specialists",
+          "confidence": 0.90,
+          "pathway_type": "direct",
+          "entry_level": "bachelor",
+          "experience_required": "1-3 years",
+          "description": "International business skills for trade and logistics roles"
+        },
+        "supply_chain_managers": {
+          "profession": "Supply Chain Managers",
+          "confidence": 0.85,
+          "pathway_type": "direct",
+          "entry_level": "bachelor",
+          "experience_required": "2-5 years",
+          "description": "International business foundation for supply chain management"
+        }
+      }
+    },
+    "architecture": {
+      "canonical_name": "Architecture",
+      "description": "Architecture education with sustainability specialization",
+      "cross_sector_pathways": {
+        "sustainable_architects": {
+          "profession": "Green Building Architects",
+          "confidence": 0.95,
+          "pathway_type": "specialization",
+          "entry_level": "bachelor",
+          "experience_required": "2-5 years",
+          "description": "Architecture education specialized for sustainable building design"
+        },
+        "leed_specialists": {
+          "profession": "LEED Specialists",
+          "confidence": 0.85,
+          "pathway_type": "specialization",
+          "entry_level": "bachelor",
+          "experience_required": "3-6 years",
+          "description": "Architecture expertise applied to LEED certification and green building"
+        }
+      }
+    }
+  },
   "validation_rules": {
     "minimum_confidence": 0.70,
     "require_pathway_type": true,

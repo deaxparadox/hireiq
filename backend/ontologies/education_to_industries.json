@@ -887,6 +887,136 @@
       }
     }
   },
+  "cross_sector_education_pathways": {
+    "environmental_science": {
+      "canonical_name": "Environmental Science",
+      "description": "Environmental science education leading to sustainability careers",
+      "cross_sector_opportunities": {
+        "environmental_consulting": {
+          "subcategory_name": "Environmental Consulting & Services",
+          "relevance": 0.95,
+          "entry_level": "bachelor",
+          "typical_roles": ["Environmental Consultant", "Sustainability Analyst", "Environmental Specialist"],
+          "description": "Direct pathway to environmental consulting and sustainability services"
+        },
+        "renewable_energy_systems": {
+          "subcategory_name": "Renewable Energy Systems & Technology",
+          "relevance": 0.85,
+          "entry_level": "bachelor",
+          "typical_roles": ["Environmental Engineer", "Renewable Energy Analyst", "Sustainability Coordinator"],
+          "description": "Environmental science foundation for renewable energy careers"
+        },
+        "green_construction": {
+          "subcategory_name": "Green Construction & Sustainable Building",
+          "relevance": 0.75,
+          "entry_level": "bachelor",
+          "typical_roles": ["Environmental Building Specialist", "LEED Coordinator", "Sustainability Consultant"],
+          "description": "Environmental expertise for sustainable building projects"
+        }
+      }
+    },
+    "computer_science": {
+      "canonical_name": "Computer Science",
+      "description": "Computer science education enabling cross-sector digital transformation",
+      "cross_sector_opportunities": {
+        "cloud_solutions": {
+          "subcategory_name": "Cloud Solutions & Infrastructure",
+          "relevance": 0.95,
+          "entry_level": "bachelor",
+          "typical_roles": ["Cloud Engineer", "Solutions Architect", "DevOps Engineer"],
+          "description": "Core technical skills for cloud infrastructure roles"
+        },
+        "ai_automation": {
+          "subcategory_name": "AI & Automation Solutions",
+          "relevance": 0.90,
+          "entry_level": "bachelor",
+          "typical_roles": ["AI Engineer", "Machine Learning Developer", "Automation Specialist"],
+          "description": "Computer science foundation for AI and automation careers"
+        },
+        "process_automation": {
+          "subcategory_name": "Process Automation & RPA",
+          "relevance": 0.85,
+          "entry_level": "bachelor",
+          "typical_roles": ["RPA Developer", "Process Automation Engineer", "Workflow Specialist"],
+          "description": "Programming skills applied to business process automation"
+        }
+      }
+    },
+    "data_science": {
+      "canonical_name": "Data Science",
+      "description": "Data science education for cross-sector analytics roles",
+      "cross_sector_opportunities": {
+        "business_intelligence": {
+          "subcategory_name": "Business Intelligence & Reporting",
+          "relevance": 0.95,
+          "entry_level": "bachelor",
+          "typical_roles": ["BI Analyst", "Data Analyst", "Reporting Specialist"],
+          "description": "Data science skills directly applicable to business intelligence"
+        },
+        "predictive_analytics": {
+          "subcategory_name": "Predictive Analytics & Machine Learning",
+          "relevance": 0.90,
+          "entry_level": "bachelor",
+          "typical_roles": ["Data Scientist", "Predictive Modeler", "Machine Learning Engineer"],
+          "description": "Core data science skills for predictive analytics roles"
+        },
+        "data_governance": {
+          "subcategory_name": "Data Governance & Quality Management",
+          "relevance": 0.80,
+          "entry_level": "bachelor",
+          "typical_roles": ["Data Governance Specialist", "Data Quality Analyst", "Data Steward"],
+          "description": "Data science foundation for data management and governance"
+        }
+      }
+    },
+    "international_business": {
+      "canonical_name": "International Business",
+      "description": "International business education for global trade careers",
+      "cross_sector_opportunities": {
+        "global_logistics": {
+          "subcategory_name": "Global Logistics & Supply Chain",
+          "relevance": 0.90,
+          "entry_level": "bachelor",
+          "typical_roles": ["International Trade Specialist", "Supply Chain Coordinator", "Logistics Manager"],
+          "description": "International business skills for global logistics roles"
+        },
+        "trade_finance": {
+          "subcategory_name": "Trade Finance & International Banking",
+          "relevance": 0.85,
+          "entry_level": "bachelor",
+          "typical_roles": ["Trade Finance Specialist", "International Banking Officer", "Export Finance Analyst"],
+          "description": "International business foundation for trade finance careers"
+        },
+        "export_management": {
+          "subcategory_name": "Export Management & Compliance",
+          "relevance": 0.80,
+          "entry_level": "bachelor",
+          "typical_roles": ["Export Manager", "Trade Compliance Specialist", "International Business Developer"],
+          "description": "International business expertise for export management roles"
+        }
+      }
+    },
+    "architecture": {
+      "canonical_name": "Architecture",
+      "description": "Architecture education with sustainability specialization opportunities",
+      "cross_sector_opportunities": {
+        "green_construction": {
+          "subcategory_name": "Green Construction & Sustainable Building",
+          "relevance": 0.95,
+          "entry_level": "bachelor",
+          "typical_roles": ["Sustainable Design Architect", "Green Building Specialist", "LEED Architect"],
+          "description": "Architecture skills specialized for sustainable building design"
+        },
+        "environmental_consulting": {
+          "subcategory_name": "Environmental Consulting & Services",
+          "relevance": 0.75,
+          "entry_level": "bachelor",
+          "typical_roles": ["Environmental Design Consultant", "Sustainable Architecture Consultant", "Building Performance Specialist"],
+          "description": "Architecture expertise applied to environmental consulting"
+        }
+      }
+    }
+  },
   "validation_rules": {
     "minimum_relevance": 0.60,
     "require_industry_mapping": true,

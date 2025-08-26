@@ -120,7 +120,88 @@ class IndustrySchemaManager:
             return NormalizationResult(normalized="", original=original_term, confidence=0.0, method='industries_schema_unavailable')
         
         industries = self.schema.get('industries', {})
+        cross_sector_themes = self.schema.get('cross_sector_themes', {})
         
+        # LEVEL 1: Check cross-sector themes first (highest priority for modern terms)
+        # Direct exact match on cross-sector themes
+        for theme_key, theme_data in cross_sector_themes.items():
+            canonical_name = theme_data.get('canonical_name', '')
+            if canonical_name.lower() == term_lower:
+                return NormalizationResult(
+                    normalized=canonical_name,
+                    original=original_term,
+                    confidence=0.95,
+                    method='cross_sector_exact',
+                    synonyms=theme_data.get('synonyms', [])
+                )
+        
+        # Synonym matching on cross-sector themes
+        for theme_key, theme_data in cross_sector_themes.items():
+            synonyms = theme_data.get('synonyms', [])
+            if any(syn.lower() == term_lower for syn in synonyms):
+                return NormalizationResult(
+                    normalized=theme_data.get('canonical_name', ''),
+                    original=original_term,
+                    confidence=0.90,
+                    method='cross_sector_synonym',
+                    synonyms=synonyms
+                )
+        
+        # Cross-sector subcategory exact matching (highest priority for specific sustainability terms)
+        for theme_key, theme_data in cross_sector_themes.items():
+            subcategories = theme_data.get('subcategories', {})
+            for subcat_key, subcat_data in subcategories.items():
+                subcat_name = subcat_data.get('canonical_name', '')
+                if subcat_name.lower() == term_lower:
+                    return NormalizationResult(
+                        normalized=subcat_name,
+                        original=original_term,
+                        confidence=0.95,
+                        method='cross_sector_subcategory_exact',
+                        parent_category=theme_data.get('canonical_name', ''),
+                        synonyms=subcat_data.get('synonyms', [])
+                    )
+                
+                # Check cross-sector subcategory synonyms
+                subcat_synonyms = subcat_data.get('synonyms', [])
+                if any(syn.lower() == term_lower for syn in subcat_synonyms):
+                    return NormalizationResult(
+                        normalized=subcat_name,
+                        original=original_term,
+                        confidence=0.92,
+                        method='cross_sector_subcategory_synonym',
+                        parent_category=theme_data.get('canonical_name', ''),
+                        synonyms=subcat_synonyms
+                    )
+        
+        # Cross-sector keyword fuzzy matching
+        for theme_key, theme_data in cross_sector_themes.items():
+            # Check main theme keywords
+            theme_keywords = theme_data.get('keywords', [])
+            if any(keyword.lower() in term_lower for keyword in theme_keywords if len(keyword) > 2):
+                return NormalizationResult(
+                    normalized=theme_data.get('canonical_name', ''),
+                    original=original_term,
+                    confidence=0.80,
+                    method='cross_sector_keyword_match',
+                    synonyms=theme_data.get('synonyms', [])
+                )
+            
+            # Check subcategory keywords
+            subcategories = theme_data.get('subcategories', {})
+            for subcat_key, subcat_data in subcategories.items():
+                keywords = subcat_data.get('keywords', [])
+                if any(keyword.lower() in term_lower for keyword in keywords if len(keyword) > 2):
+                    return NormalizationResult(
+                        normalized=subcat_data.get('canonical_name', ''),
+                        original=original_term,
+                        confidence=0.85,
+                        method='cross_sector_subcategory_keyword_match',
+                        parent_category=theme_data.get('canonical_name', ''),
+                        synonyms=subcat_data.get('synonyms', [])
+                    )
+        
+        # LEVEL 2: Traditional industries (after cross-sector themes)
         # Direct exact match on main industry
         for industry_key, industry_data in industries.items():
             canonical_name = industry_data.get('canonical_name', '')
@@ -141,7 +222,7 @@ class IndustrySchemaManager:
                 return NormalizationResult(
                     normalized=industry_data.get('canonical_name', ''),
                     original=original_term,
-                    confidence=0.90,
+                    confidence=0.88,  # Slightly lower than cross-sector themes
                     method='industries_schema_synonym',
                     gics_code=industry_data.get('naics_codes', [None])[0] if industry_data.get('naics_codes') else None,
                     synonyms=synonyms

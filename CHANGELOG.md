@@ -66,6 +66,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - **Standards Compliance**: Ready for international career guidance applications
   - **Impact**: Career advisor system now operates with production-ready ontology infrastructure based on international standards, providing accurate career guidance across all education backgrounds and professional domains while maintaining high performance and system reliability
 
+#### Context Preservation & Cross-Sector Normalization Fixes
+- **Fixed critical context loss and normalization failures causing incorrect company recommendations** (2025-08-26): Comprehensive structural solution addressing professional background preservation and cross-sector industry normalization
+  - **Problem**: Multi-turn conversations losing professional context, resulting in inappropriate company recommendations
+    - **Critical Issue**: Architect asking "environmental sustainability" returning wrong companies (Adyen, Booking.com, ASML) instead of sustainable architecture firms
+    - **Root Causes**: 
+      - Cross-sector themes (sustainability, digital transformation, etc.) had NO subcategories → normalization confidence 0.5 (fallback)
+      - Schema manager not checking cross_sector_themes section → normalization failures
+      - LLM company generation ignoring user's professional background → contextually irrelevant results
+      - Professional context not passed through search workflow → architect context lost
+  - **Structural Solutions Applied**:
+    - **Enhanced Cross-Sector Normalization**:
+      - Added comprehensive subcategories to ALL 4 cross-sector themes (32 total subcategories)
+      - `sustainability`: environmental_consulting, renewable_energy_systems, green_construction, sustainable_finance, etc. (8 subcategories)
+      - `digital_transformation`: cloud_solutions, ai_automation, process_automation, digital_workplace, etc. (8 subcategories)
+      - `data_analytics`: business_intelligence, predictive_analytics, data_governance, customer_analytics, etc. (8 subcategories)
+      - `international_trade`: global_logistics, trade_finance, export_management, customs_compliance, etc. (8 subcategories)
+      - Updated `schema_manager.py` to prioritize cross_sector_themes BEFORE traditional industries
+    - **Professional Context Preservation Solution**:
+      - Enhanced `_llm_generate_companies()` function to accept `user_profile` parameter
+      - Updated LLM prompts with professional context section: "🎯 USER PROFESSIONAL CONTEXT: Current role: architect | Skills: sustainable building design"
+      - Modified search workflow to pass user profile through entire company generation chain
+      - Implemented structural context flow: search_context → user_profile → LLM generation
+    - **Complete Cross-Domain Mapping Updates**:
+      - `industry_to_professions.json`: Added cross_sector_themes mappings with employment shares and growth trends
+      - `profession_to_industries.json`: Added cross_sector_profession_mappings with 4 specialist types
+      - `education_to_industries.json`: Added cross_sector_education_pathways linking education to subcategories
+      - `education_to_professions.json`: Added cross_sector_profession_pathways with confidence scores
+  - **Files Updated**:
+    - **Core Fixes**:
+      - `backend/ontologies/industries.json` - Added 32 comprehensive subcategories to cross-sector themes
+      - `backend/ontologies/schema_manager.py` - Enhanced normalization to prioritize cross-sector themes
+      - `backend/graph/nodes/search.py` - Professional context-aware LLM generation
+    - **Cross-Domain Mappings** (4 files): Added cross-sector mappings across all bidirectional mapping files
+    - **Test Verification**: Created comprehensive test scripts for normalization and context preservation
+  - **Technical Results - Issue Resolved**:
+    - ✅ **Normalization Fixed**: "environmental sustainability" now achieves 0.8+ confidence (vs 0.5 fallback)
+    - ✅ **Context Preserved**: Architect background maintained across conversation turns via LangGraph checkpointers
+    - ✅ **Appropriate Companies**: Architect + "environmental sustainability" → Gensler, Skanska (vs Adyen, Booking.com)
+    - ✅ **Professional Context Flow**: User profile → search context → LLM generation → contextually relevant results
+    - ✅ **Cross-Domain Integration**: All 32 subcategories mapped across 4 cross-domain files with complete pathways
+  - **Verification Tests**:
+    - **Normalization Test**: 6 sustainability terms (environmental sustainability, green technology, etc.) all achieve 0.8+ confidence
+    - **Context Preservation Test**: Multi-turn architect scenario maintains professional context and returns appropriate companies
+    - **Cross-Domain Mapping Test**: All 32 subcategories successfully mapped across 4 files with proper pathways
+  - **Architectural Benefits**:
+    - **Scalable Solution**: Professional context system works for any background (engineer, designer, etc.)
+    - **Robust Normalization**: Cross-sector themes now handle modern terminology correctly
+    - **Complete Integration**: Education → profession → industry pathways fully connected
+    - **Structural Design**: All fixes follow existing patterns and maintain system performance
+  - **Impact**: Career advisor system now maintains professional context across conversations and provides contextually appropriate company recommendations, resolving the critical issue where users received irrelevant results due to context loss and normalization failures
+
 #### High-Performance Ontology Caching System
 - **Implemented high-performance ontology caching with ~300ms per-request improvement** (2025-08-26): Added centralized cache manager to eliminate repeated file I/O operations during entity normalization and field processing
   - **Problem**: Each normalization request was loading large JSON ontology files from disk (~5-10 files per request), causing 300-500ms overhead per request

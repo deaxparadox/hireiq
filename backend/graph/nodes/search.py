@@ -271,13 +271,15 @@ async def _execute_multi_strategy_search_simplified(
                 if company.get("name"):
                     combined_exclusions.append(company["name"])
             
-            # Generate companies via LLM (only the needed amount)
+            # Generate companies via LLM (only the needed amount) - ENHANCED with professional context
+            user_profile = context.get("user_profile", {})  # Get from search context
             llm_companies = await _llm_generate_companies(
                 industry=industry,
                 location=location,
                 company_type=company_type_param,
                 limit=needed_count,  # Only generate what we need
                 exclusions=combined_exclusions,  # Exclude database companies
+                user_profile=user_profile,  # CONTEXT PRESERVATION FIX
                 thread_id=thread_id
             )
             
@@ -611,10 +613,11 @@ async def _llm_generate_companies(
     company_type: Optional[str] = None,
     limit: int = 10,
     exclusions: List[str] = None,
+    user_profile: Dict[str, Any] = None,  # CONTEXT PRESERVATION FIX
     thread_id: str = "unknown"
 ) -> List[Dict]:
     """
-    Generate companies via LLM when database has no results
+    Generate companies via LLM when database has no results - ENHANCED with professional context
     """
     
     logger.info(f"[{thread_id}] 🤖 LLM generating {limit} companies for {industry}, location={location}, company_type={company_type}")
@@ -653,8 +656,34 @@ async def _llm_generate_companies(
             primary_constraint = f"\n\n📋 CONSTRAINT: FOCUS ON {company_type.upper()} COMPANIES\nPrioritize companies that match the '{company_type}' description\nUse best judgment to interpret the company type requirement"
     else:
         primary_constraint = "\n\n📋 Mix of company sizes welcome (startups to enterprises)"
+    
+    # CONTEXT PRESERVATION FIX: Build professional context section
+    professional_context = ""
+    if user_profile:
+        current_role = user_profile.get("current_role")
+        skills = user_profile.get("skills", [])
+        years_experience = user_profile.get("years_experience")
+        education = user_profile.get("education")
+        
+        context_parts = []
+        if current_role:
+            context_parts.append(f"Current role: {current_role}")
+        if skills and isinstance(skills, list) and len(skills) > 0:
+            context_parts.append(f"Skills: {', '.join(skills[:3])}")
+        if years_experience:
+            context_parts.append(f"Experience: {years_experience} years")
+        if education:
+            context_parts.append(f"Background: {education}")
+        
+        if context_parts:
+            professional_context = f"\n\n🎯 USER PROFESSIONAL CONTEXT:\n{' | '.join(context_parts)}\n\n🚨 CRITICAL: Consider this professional background when selecting companies. For cross-sector themes like '{industry}', prioritize companies that would hire someone with this background and expertise.\n"
+            logger.info(f"[{thread_id}] Professional context added: {context_parts}")
+        else:
+            logger.info(f"[{thread_id}] No professional context available")
+    else:
+        logger.info(f"[{thread_id}] No user profile provided for professional context")
 
-    prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.{primary_constraint}
+    prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.{primary_constraint}{professional_context}
 
 Requirements:
 1. MUST be real, currently operating companies
@@ -664,7 +693,8 @@ Requirements:
    - Work in that field
    - Are known for that specialization
 4. STRICTLY respect the company size/type constraint above
-5. Diverse locations if no location specified{exclusions_text}
+5. Consider the user's professional background when selecting relevant companies
+6. Diverse locations if no location specified{exclusions_text}
 
 For each company provide EXACTLY this JSON structure (no additional fields):
 {{
