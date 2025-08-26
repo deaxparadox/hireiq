@@ -29,18 +29,8 @@ from graph.nodes.user_check import check_user_status
 from core.metrics import metrics_collector
 from middleware.error_handler import global_error_handler
 
-# DISABLE: Profile management node to simplify workflow
-# Import profile management - with enhanced error handling
-try:
-    from graph.nodes.profile_management import manage_user_profile
-    # DISABLED: Set to False to bypass profile management complexity
-    PROFILE_MANAGEMENT_AVAILABLE = False
-    print("⚠️ WORKFLOW: Profile management DISABLED by design - routing directly to routing node")
-except Exception as e:
-    PROFILE_MANAGEMENT_AVAILABLE = False
-    print(f"❌ WORKFLOW: Profile management import FAILED: {e}")
-    import traceback
-    traceback.print_exc()
+# REMOVED: Profile management node - simplified workflow
+# Profile updates now handled directly through manual modal entry
 
 logger = logging.getLogger(__name__)
 
@@ -265,87 +255,7 @@ async def context_memory_node(state: ConversationState) -> ConversationState:
             state["conversation_context"] = {"turn_count": 1}
         return state
 
-async def profile_management_node(state: ConversationState) -> ConversationState:
-    """Enhanced profile management with comprehensive debugging and intent-based updates"""
-    thread_id = state.get("thread_id", "unknown")
-    node_tracker.track_node_start("profile_management", thread_id)
-    
-    try:
-        if not PROFILE_MANAGEMENT_AVAILABLE:
-            logger.error(f"❌ PROFILE_MANAGEMENT: Module not available, skipping")
-            node_tracker.track_node_end("profile_management", False, thread_id)
-            return state
-        
-        # Extract key information for debugging
-        message = state.get("current_message", "")
-        extracted_fields = state.get("extracted_fields", {})
-        metadata = state.get("extraction_metadata", {})
-        intent = metadata.get("intent", "unknown")
-        current_profile = state.get("profile", {})
-        
-        logger.info(f"🎯 PROFILE_MANAGEMENT: Starting intent-based profile update")
-        logger.info(f"   - Thread ID: {thread_id}")
-        logger.info(f"   - User message: '{message[:100]}...'")
-        logger.info(f"   - Detected intent: {intent}")
-        logger.info(f"   - Extracted fields: {list(extracted_fields.keys())}")
-        logger.info(f"   - Current profile fields: {list(current_profile.keys())}")
-        logger.info(f"   - Profile field count: {len(current_profile)}")
-        
-        # Call the profile management function
-        result = await manage_user_profile(state)
-        
-        # Extract results for comprehensive debugging
-        strategy = result.get("profile_strategy", {})
-        updated_profile = result.get("profile", {})
-        context = result.get("conversation_context", {})
-        
-        stable_count = strategy.get("stable_updates_count", 0)
-        contextual_count = strategy.get("contextual_updates_count", 0)
-        confirmations_count = strategy.get("confirmations_count", 0)
-        exploration_detected = strategy.get("exploration_detected", False)
-        strategy_name = strategy.get("name", "unknown")
-        reasoning = strategy.get("reasoning", [])
-        
-        logger.info(f"✅ PROFILE_MANAGEMENT: Processing complete")
-        logger.info(f"   - Strategy used: {strategy_name}")
-        logger.info(f"   - Stable updates: {stable_count}")
-        logger.info(f"   - Contextual updates: {contextual_count}")
-        logger.info(f"   - Confirmations needed: {confirmations_count}")
-        logger.info(f"   - Exploration detected: {exploration_detected}")
-        logger.info(f"   - Updated profile fields: {list(updated_profile.keys())}")
-        logger.info(f"   - Profile growth: {len(current_profile)} → {len(updated_profile)}")
-        
-        if reasoning:
-            logger.info(f"   - Key reasoning: {reasoning[:2]}")  # Show first 2 reasons
-        
-        # Log session context updates
-        current_exploration = context.get("current_exploration", {})
-        if current_exploration:
-            exploration_fields = [k for k in current_exploration.keys() 
-                                if k not in ["timestamp", "intent", "confidence"]]
-            if exploration_fields:
-                logger.info(f"   - Session exploration: {exploration_fields}")
-        
-        # Check for confirmations
-        confirmation_needed = result.get("profile_confirmation_needed", False)
-        if confirmation_needed:
-            pending_changes = result.get("pending_profile_changes", [])
-            logger.info(f"   - Pending confirmations: {len(pending_changes)} changes")
-            for i, change in enumerate(pending_changes[:2]):  # Show first 2
-                field = change.get('field', 'unknown')
-                new_value = change.get('new_value', 'unknown')
-                logger.info(f"     {i+1}. {field} → {new_value}")
-        
-        node_tracker.track_node_end("profile_management", True, thread_id)
-        return result
-        
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="profile_management", thread_id=thread_id)
-        logger.error(f"❌ PROFILE_MANAGEMENT FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("profile_management", False, thread_id)
-        
-        # Graceful fallback - preserve existing state
-        return state
+# REMOVED: Profile management node - simplified workflow
 
 async def routing_node(state: ConversationState) -> ConversationState:
     """Enhanced routing with comprehensive debugging"""
@@ -657,38 +567,7 @@ def route_after_check_user(state: ConversationState) -> Literal["extraction", "r
         logger.error(f"❌ ROUTE_AFTER_CHECK_USER FAILED: {e}")
         return "extraction"  # Safe default
 
-def route_after_profile_management(state: ConversationState) -> Literal["routing"]:
-    """Route after profile management with comprehensive debugging"""
-    thread_id = state.get("thread_id", "unknown")
-    
-    try:
-        logger.info(f"🔀 ROUTE_AFTER_PROFILE_MANAGEMENT: Routing to intelligent routing")
-        logger.info(f"   - Thread ID: {thread_id}")
-        
-        # Log profile management results for context
-        strategy = state.get("profile_strategy", {})
-        if strategy:
-            strategy_name = strategy.get("name", "unknown")
-            exploration_detected = strategy.get("exploration_detected", False)
-            stable_updates = strategy.get("stable_updates_count", 0)
-            contextual_updates = strategy.get("contextual_updates_count", 0)
-            
-            logger.info(f"   - Profile strategy: {strategy_name}")
-            logger.info(f"   - Exploration detected: {exploration_detected}")
-            logger.info(f"   - Profile updates: {stable_updates} stable, {contextual_updates} contextual")
-        
-        # Check for confirmations needed
-        confirmation_needed = state.get("profile_confirmation_needed", False)
-        if confirmation_needed:
-            pending_changes = state.get("pending_profile_changes", [])
-            logger.info(f"   - Pending confirmations: {len(pending_changes)} changes")
-        
-        logger.info(f"   - Decision: CONTINUE to routing")
-        return "routing"
-        
-    except Exception as e:
-        logger.error(f"❌ ROUTE_AFTER_PROFILE_MANAGEMENT FAILED: {e}")
-        return "routing"  # Safe default
+# REMOVED: No longer needed - simplified workflow
 
 def route_after_routing(state: ConversationState) -> Literal["search", "clarification", "response_generation"]:
     """Enhanced routing after routing decision with comprehensive debugging"""
@@ -730,7 +609,7 @@ def create_enhanced_career_advisor_workflow():
     
     logger.info(f"\n{'🏗️' * 80}")
     logger.info(f"🏗️ BUILDING ENHANCED CAREER ADVISOR WORKFLOW")
-    logger.info(f"🏗️ Profile Management Available: {PROFILE_MANAGEMENT_AVAILABLE}")
+    logger.info(f"🏗️ Profile Management: REMOVED (simplified workflow)")
     logger.info(f"{'🏗️' * 80}")
     
     workflow = StateGraph(ConversationState)
@@ -750,12 +629,8 @@ def create_enhanced_career_advisor_workflow():
     workflow.add_node("context_memory", context_memory_node)
     logger.info(f"   ✅ context_memory node added")
     
-    # Profile management node - with availability check
-    if PROFILE_MANAGEMENT_AVAILABLE:
-        workflow.add_node("profile_management", profile_management_node)
-        logger.info(f"   ✅ profile_management node added")
-    else:
-        logger.error(f"   ❌ profile_management node SKIPPED - module unavailable")
+    # REMOVED: Profile management node - simplified workflow
+    logger.info(f"   ❌ profile_management node REMOVED - simplified workflow")
     
     workflow.add_node("routing", routing_node)
     logger.info(f"   ✅ routing node added")
@@ -802,23 +677,9 @@ def create_enhanced_career_advisor_workflow():
     workflow.add_edge("normalization", "context_memory")
     logger.info(f"   ✅ normalization → context_memory")
     
-    # Profile management integration - conditional on availability
-    if PROFILE_MANAGEMENT_AVAILABLE:
-        workflow.add_edge("context_memory", "profile_management")
-        logger.info(f"   ✅ context_memory → profile_management")
-        
-        workflow.add_conditional_edges(
-            "profile_management",
-            route_after_profile_management,
-            {
-                "routing": "routing"
-            }
-        )
-        logger.info(f"   ✅ profile_management → routing")
-    else:
-        # Direct edge if profile management unavailable
-        workflow.add_edge("context_memory", "routing")
-        logger.info(f"   ⚠️ context_memory → routing (profile_management bypassed)")
+    # Direct routing - simplified workflow
+    workflow.add_edge("context_memory", "routing")
+    logger.info(f"   ✅ context_memory → routing (direct - simplified workflow)")
     
     # Conditional routing after decision
     workflow.add_conditional_edges(
@@ -871,7 +732,7 @@ async def get_enhanced_workflow():
         logger.info(f"\n{'🔄' * 80}")
         logger.info(f"🔄 FORCING FRESH WORKFLOW COMPILATION")
         logger.info(f"🔄 This ensures all components are properly integrated")
-        logger.info(f"🔄 Profile Management Available: {PROFILE_MANAGEMENT_AVAILABLE}")
+        logger.info(f"🔄 Profile Management: REMOVED (simplified workflow)")
         logger.info(f"{'🔄' * 80}")
 
         # Create checkpointer
@@ -889,9 +750,8 @@ async def get_enhanced_workflow():
         logger.info(f"🔍 COMPREHENSIVE WORKFLOW VALIDATION")
         logger.info(f"{'🔍' * 80}")
         
-        # Check if profile_management node exists in the graph
-        has_profile_node = hasattr(graph, 'nodes') and 'profile_management' in graph.nodes
-        logger.info(f"🔍 Profile management node in graph: {'✅ YES' if has_profile_node else '❌ NO'}")
+        # Profile management node removed from workflow
+        logger.info(f"🔍 Profile management node: ❌ REMOVED (simplified workflow)")
         
         # List all nodes for verification
         if hasattr(graph, 'nodes'):
@@ -902,11 +762,10 @@ async def get_enhanced_workflow():
         # Validate expected execution path
         expected_path = [
             "check_user", "extraction", "normalization", "context_memory",
-            "profile_management" if PROFILE_MANAGEMENT_AVAILABLE else None,
+            # "profile_management" - REMOVED from workflow
             "routing", "[search|clarification|response_generation]",
             "response_generation", "feedback", "END"
         ]
-        expected_path = [node for node in expected_path if node is not None]
         
         logger.info(f"🔍 Expected execution path:")
         for i, node in enumerate(expected_path):
@@ -922,7 +781,7 @@ async def get_enhanced_workflow():
 
         logger.info(f"\n{'✅' * 80}")
         logger.info(f"✅ WORKFLOW COMPILATION COMPLETE")
-        logger.info(f"✅ Profile Management: {'ACTIVE' if PROFILE_MANAGEMENT_AVAILABLE else 'UNAVAILABLE'}")
+        logger.info(f"✅ Profile Management: REMOVED (simplified workflow)")
         logger.info(f"✅ Ready for conversation processing")
         logger.info(f"{'✅' * 80}\n")
         
@@ -984,24 +843,13 @@ def log_integration_status():
     logger.info(f"🎯   ✅ Node execution tracking and debugging")
     logger.info(f"🎯   ✅ Metrics collection and observability")
     logger.info(f"🎯")
-    logger.info(f"🎯 Profile Management Features:")
-    if PROFILE_MANAGEMENT_AVAILABLE:
-        logger.info(f"🎯   ✅ Intent-based profile updates (share_info vs search_companies)")
-        logger.info(f"🎯   ✅ Stable vs contextual field separation")
-        logger.info(f"🎯   ✅ Cross-session behavioral analysis")
-        logger.info(f"🎯   ✅ User confirmation for ambiguous changes")
-        logger.info(f"🎯   ✅ All 17 database fields handled")
-        logger.info(f"🎯   ✅ Multi-faceted profile support")
-        logger.info(f"🎯   ✅ Exploration detection and tracking")
-    else:
-        logger.info(f"🎯   ❌ Profile management module unavailable")
-        logger.info(f"🎯   ⚠️ Basic profile handling will be used")
+    logger.info(f"🎯 Profile Management:")
+    logger.info(f"🎯   ✅ Manual profile entry through modal")
+    logger.info(f"🎯   ✅ Direct database persistence via PUT /user/profile")
+    logger.info(f"🎯   ✅ Simplified workflow - no pending suggestions")
     logger.info(f"🎯")
     logger.info(f"🎯 Execution Path:")
-    path = "🎯   check_user → extraction → normalization → context_memory"
-    if PROFILE_MANAGEMENT_AVAILABLE:
-        path += " → profile_management"
-    path += " → routing → [search|clarification|response] → response_generation → feedback"
+    path = "🎯   check_user → extraction → normalization → context_memory → routing → [search|clarification|response] → response_generation → feedback"
     logger.info(path)
     logger.info(f"🎯")
     logger.info(f"🎯 Debug Features:")
