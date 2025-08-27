@@ -46,13 +46,89 @@ AMBIGUOUS_INDUSTRIES = {
     "media": ["Digital Media", "Traditional Media", "Social Media", "Advertising", "Publishing"]
 }
 
-# JSON Schema for extraction validation
+# Comprehensive Intent Taxonomy - Structural and Scalable
+INTENT_TAXONOMY = {
+    # Core Action Intents
+    "search_companies": {
+        "category": "action",
+        "description": "Finding companies or job opportunities",
+        "patterns": ["looking for", "find", "search", "companies", "startups", "jobs", "opportunities", "work at"],
+        "entity_requirements": ["target_industry", "location", "company_type"],
+        "confidence_factors": ["explicit_search_terms", "job_criteria", "company_preferences"]
+    },
+    "get_more_results": {
+        "category": "expansion", 
+        "description": "Requesting additional or refined results",
+        "patterns": ["show me more", "more companies", "more options", "additional companies", "other companies", "different companies"],
+        "weak_patterns": ["more", "additional", "other", "different"],  # Only trigger with context
+        "context_requirements": ["previous_search_results"],
+        "negative_patterns": ["portfolio", "profile", "generate", "create", "complete"],
+        "confidence_factors": ["expansion_language", "context_availability"]
+    },
+    "generate_portfolio": {
+        "category": "creation",
+        "description": "Creating professional portfolios or documents", 
+        "patterns": ["portfolio", "cv", "resume", "interview prep"],
+        "strong_patterns": ["generate portfolio", "create portfolio", "portfolio versions", "generate cv", "create resume"],
+        "creation_patterns": ["generate", "create", "build", "make", "prepare"],
+        "entity_requirements": ["target_role", "experience_level"],
+        "confidence_factors": ["creation_language", "document_type_mention"]
+    },
+    
+    # Information Intents
+    "share_info": {
+        "category": "information",
+        "description": "Sharing personal or professional information",
+        "patterns": ["i am", "my background", "i have", "my experience", "i graduated", "i work", "my skills"],
+        "entity_requirements": ["personal_details", "professional_info"],
+        "confidence_factors": ["personal_pronouns", "factual_statements", "experience_details"]
+    },
+    "ask_clarification": {
+        "category": "inquiry",
+        "description": "Seeking clarification or asking questions",
+        "patterns": ["what", "how", "why", "explain", "difference", "mean", "can you tell", "help me understand"],
+        "confidence_factors": ["question_markers", "clarification_language"]
+    },
+    "view_profile": {
+        "category": "review",
+        "description": "Checking profile status or information",
+        "patterns": ["my profile", "what do you have", "my information", "what's missing"],
+        "strong_patterns": ["show me my profile", "profile complete", "how complete is my profile"],
+        "profile_indicators": ["profile", "information you have", "missing from"],
+        "confidence_factors": ["profile_reference", "status_inquiry"]
+    },
+    
+    # Conversational Intents
+    "greeting": {
+        "category": "social", 
+        "description": "Starting conversation or greetings",
+        "patterns": ["hi", "hello", "hey", "good morning", "good afternoon", "greetings"],
+        "position_sensitive": True,  # Should be at start of message
+        "confidence_factors": ["greeting_position", "conversation_start"]
+    },
+    "general_help": {
+        "category": "assistance",
+        "description": "Requesting general help or guidance", 
+        "patterns": ["help me", "not sure", "guidance", "advice", "stuck", "don't know", "confused"],
+        "confidence_factors": ["help_language", "uncertainty_expressions"]
+    },
+    "update_preferences": {
+        "category": "modification",
+        "description": "Modifying preferences or changing criteria",
+        "patterns": ["actually", "thinking about it", "forget what i said", "change my mind", "instead", "rather", "on second thought"],
+        "strong_patterns": ["actually thinking about it", "forget what i said", "on second thought"],
+        "revision_indicators": ["forget", "change", "instead", "rather"],
+        "confidence_factors": ["revision_language", "preference_changes"]
+    }
+}
+
+# JSON Schema for extraction validation - Enhanced
 EXTRACTION_SCHEMA = {
     "type": "object",
     "properties": {
         "intent": {
             "type": "string",
-            "enum": ["search_companies", "get_more_results", "share_info", "ask_information", "conversation_flow"]
+            "enum": list(INTENT_TAXONOMY.keys()) + ["mixed_intent", "unclear"]
         },
         "confidence": {
             "type": "number",
@@ -62,17 +138,35 @@ EXTRACTION_SCHEMA = {
         "entities": {
             "type": "object",
             "properties": {
+                # Core search entities
                 "target_industry": {"type": ["string", "null"]},
                 "location": {"type": ["string", "null"]},
                 "target_company_type": {"type": ["string", "null"]},
+                "company_size": {"type": ["string", "null"]},
+                "work_arrangement": {"type": ["string", "null"]},
+                
+                # Profile entities
                 "current_role": {"type": ["string", "null"]},
+                "target_role": {"type": ["string", "null"]},
                 "career_goal": {"type": ["string", "null"]},
                 "years_experience": {"type": ["string", "null"]},
                 "skills": {"type": ["array", "null"], "items": {"type": "string"}},
                 "education": {"type": ["string", "null"]},
                 "current_company": {"type": ["string", "null"]},
-                "company": {"type": ["string", "null"]},
-                "ambiguities": {"type": ["array", "null"], "items": {"type": "object"}}
+                "languages": {"type": ["array", "null"], "items": {"type": "string"}},
+                "certifications": {"type": ["array", "null"], "items": {"type": "string"}},
+                
+                # Intent-specific entities  
+                "portfolio_type": {"type": ["string", "null"]},
+                "document_purpose": {"type": ["string", "null"]},
+                "clarification_topic": {"type": ["string", "null"]},
+                "preference_changes": {"type": ["object", "null"]},
+                "help_area": {"type": ["string", "null"]},
+                
+                # Quality indicators
+                "ambiguities": {"type": ["array", "null"], "items": {"type": "object"}},
+                "confidence_factors": {"type": ["object", "null"]},
+                "mixed_intents": {"type": ["array", "null"], "items": {"type": "string"}}
             },
             "additionalProperties": False
         }
@@ -81,12 +175,361 @@ EXTRACTION_SCHEMA = {
     "additionalProperties": False
 }
 
-# Extraction confidence thresholds (PRESERVED)
+# Multi-factor confidence calibration system
 CONFIDENCE_THRESHOLDS = {
     "high": 0.85,
-    "medium": 0.65,
+    "medium": 0.65, 
     "low": 0.45
 }
+
+CONFIDENCE_FACTORS = {
+    # Pattern matching strength
+    "strong_pattern_match": 0.15,
+    "moderate_pattern_match": 0.10,
+    "weak_pattern_match": 0.05,
+    
+    # Context alignment
+    "context_support": 0.10,
+    "context_neutral": 0.00,
+    "context_conflict": -0.10,
+    
+    # Message characteristics
+    "clear_structure": 0.08,
+    "specific_entities": 0.07,
+    "complete_information": 0.05,
+    
+    # Position and timing 
+    "appropriate_position": 0.05,
+    "conversation_flow": 0.03
+}
+
+def detect_intent_patterns(message: str, conversation_context: Dict = None) -> Dict[str, Any]:
+    """
+    Structural pattern-based intent detection with confidence scoring.
+    This provides robust fallback and validation for LLM-based detection.
+    """
+    message_lower = message.lower().strip()
+    message_words = message_lower.split()
+    
+    intent_scores = {}
+    confidence_details = {}
+    
+    # Analyze each intent in our taxonomy
+    for intent_name, intent_config in INTENT_TAXONOMY.items():
+        score = 0.0
+        factors = []
+        
+        # Pattern matching with weighted scoring
+        pattern_matches = []
+        for pattern in intent_config.get("patterns", []):
+            if pattern in message_lower:
+                pattern_matches.append(pattern)
+                # Longer patterns get higher scores
+                pattern_score = len(pattern.split()) * 0.02
+                score += pattern_score
+                factors.append(f"pattern_{pattern.replace(' ', '_')}")
+        
+        # Position sensitivity (for greetings, etc)
+        if intent_config.get("position_sensitive") and pattern_matches:
+            # Check if pattern appears in first 20% of message
+            first_part = message_lower[:len(message_lower)//5]
+            if any(pattern in first_part for pattern in pattern_matches):
+                score += CONFIDENCE_FACTORS["appropriate_position"]
+                factors.append("good_position")
+        
+        # Context requirements check
+        context_score = 0.0
+        if conversation_context:
+            context_requirements = intent_config.get("context_requirements", [])
+            for requirement in context_requirements:
+                if requirement == "previous_search_results":
+                    shown_companies = conversation_context.get("shown_companies", [])
+                    if len(shown_companies) > 0:
+                        context_score += CONFIDENCE_FACTORS["context_support"]
+                        factors.append("has_previous_results")
+                    else:
+                        context_score += CONFIDENCE_FACTORS["context_conflict"]
+                        factors.append("missing_context")
+        
+        score += context_score
+        
+        # Message structure analysis
+        structure_score = 0.0
+        
+        # Question markers for clarification intent
+        if intent_name == "ask_clarification":
+            question_markers = ["?", "what", "how", "why", "when", "where", "which"]
+            if any(marker in message_lower for marker in question_markers):
+                structure_score += CONFIDENCE_FACTORS["clear_structure"]
+                factors.append("question_structure")
+        
+        # Personal pronouns for share_info intent
+        if intent_name == "share_info":
+            personal_pronouns = ["i am", "i have", "i work", "my", "i graduated", "i've been"]
+            pronoun_count = sum(1 for pronoun in personal_pronouns if pronoun in message_lower)
+            if pronoun_count > 0:
+                structure_score += min(pronoun_count * 0.03, CONFIDENCE_FACTORS["specific_entities"])
+                factors.append(f"personal_pronouns_{pronoun_count}")
+        
+        # Creation language for portfolio intent
+        if intent_name == "generate_portfolio":
+            creation_terms = ["generate", "create", "build", "make", "prepare"]
+            if any(term in message_lower for term in creation_terms):
+                structure_score += CONFIDENCE_FACTORS["clear_structure"]
+                factors.append("creation_language")
+        
+        score += structure_score
+        
+        # Store results
+        if score > 0.01:  # Only store meaningful scores
+            intent_scores[intent_name] = {
+                "score": score,
+                "factors": factors,
+                "pattern_matches": pattern_matches
+            }
+            confidence_details[intent_name] = {
+                "pattern_score": sum(len(p.split()) * 0.02 for p in pattern_matches),
+                "context_score": context_score,
+                "structure_score": structure_score,
+                "total_score": score
+            }
+    
+    # Find top intent(s)
+    if not intent_scores:
+        return {
+            "top_intent": "unclear",
+            "confidence": 0.3,
+            "method": "pattern_based",
+            "all_scores": {},
+            "factors": ["no_patterns_matched"]
+        }
+    
+    # Sort by score and apply contextual validation
+    sorted_intents = sorted(intent_scores.items(), key=lambda x: x[1]["score"], reverse=True)
+    top_intent_name, top_intent_data = sorted_intents[0]
+    
+    # Contextual validation for top intent
+    if top_intent_name == "get_more_results":
+        # Ensure we actually have context for this intent
+        shown_companies = conversation_context.get("shown_companies", []) if conversation_context else []
+        if len(shown_companies) == 0:
+            # Demote get_more_results if no context
+            if len(sorted_intents) > 1:
+                top_intent_name, top_intent_data = sorted_intents[1]
+                top_intent_data["factors"].append("demoted_no_context")
+            else:
+                top_intent_name = "search_companies"  # Fallback
+                top_intent_data = {"score": 0.4, "factors": ["fallback_search"], "pattern_matches": []}
+    
+    # Check for mixed intents (multiple high scores)
+    mixed_intents = []
+    threshold = top_intent_data["score"] * 0.7  # Within 70% of top score
+    for intent_name, intent_data in sorted_intents[1:3]:  # Check top 3
+        if intent_data["score"] >= threshold:
+            mixed_intents.append(intent_name)
+    
+    # Enhanced confidence calculation
+    base_confidence = min(top_intent_data["score"] * 2.8, 0.95)  # Scale and cap
+    
+    # Confidence adjustments based on pattern quality
+    if any("strong_" in factor for factor in top_intent_data["factors"]):
+        base_confidence = min(base_confidence * 1.15, 1.0)  # Boost for strong patterns
+    elif any("weak_" in factor for factor in top_intent_data["factors"]):
+        base_confidence = base_confidence * 0.85  # Reduce for weak patterns
+    
+    # Adjust for mixed intents (reduce confidence)
+    if mixed_intents:
+        base_confidence *= 0.85
+    
+    # Ensure minimum confidence
+    final_confidence = max(base_confidence, 0.3)
+    
+    return {
+        "top_intent": top_intent_name,
+        "confidence": final_confidence,
+        "method": "pattern_based_enhanced",
+        "all_scores": {k: v["score"] for k, v in intent_scores.items()},
+        "factors": top_intent_data["factors"],
+        "mixed_intents": mixed_intents,
+        "confidence_details": confidence_details,
+        "pattern_matches": top_intent_data["pattern_matches"],
+        "contextual_adjustments": True
+    }
+
+def calibrate_llm_confidence(llm_result: Dict[str, Any], pattern_result: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Multi-factor confidence calibration combining LLM and pattern-based detection.
+    This provides more reliable confidence scores for downstream routing.
+    """
+    llm_intent = llm_result.get("intent", "unclear")
+    llm_confidence = llm_result.get("confidence", 0.5)
+    
+    pattern_intent = pattern_result.get("top_intent", "unclear")
+    pattern_confidence = pattern_result.get("confidence", 0.3)
+    
+    # Agreement analysis
+    intents_agree = llm_intent == pattern_intent
+    
+    if intents_agree:
+        # Both methods agree - high confidence
+        final_confidence = min(llm_confidence * 1.15 + pattern_confidence * 0.25, 0.95)
+        method = "llm_pattern_agreement"
+        quality = "high"
+    elif llm_confidence > 0.8 and pattern_confidence < 0.5:
+        # Strong LLM confidence, weak patterns - trust LLM
+        final_confidence = llm_confidence * 0.95
+        method = "llm_dominant"
+        quality = "good"
+    elif pattern_confidence > 0.7 and llm_confidence < 0.6:
+        # Strong patterns, weak LLM - use patterns with LLM validation
+        final_intent = pattern_intent
+        final_confidence = pattern_confidence * 0.9 + llm_confidence * 0.1
+        method = "pattern_dominant"
+        quality = "good"
+    else:
+        # Uncertainty - weighted average with conservative confidence
+        final_confidence = (llm_confidence * 0.7 + pattern_confidence * 0.3) * 0.85
+        method = "weighted_average"
+        quality = "medium"
+    
+    # Handle final intent selection
+    if 'final_intent' not in locals():
+        final_intent = llm_intent if llm_confidence >= pattern_confidence else pattern_intent
+    
+    # Quality assessment
+    if final_confidence > 0.85:
+        quality = "high"
+    elif final_confidence > 0.65:
+        quality = "good" if quality != "high" else quality
+    else:
+        quality = "low"
+    
+    return {
+        "intent": final_intent,
+        "confidence": final_confidence,
+        "calibration_method": method,
+        "quality": quality,
+        "agreement": intents_agree,
+        "llm_result": {"intent": llm_intent, "confidence": llm_confidence},
+        "pattern_result": {"intent": pattern_intent, "confidence": pattern_confidence},
+        "factors": pattern_result.get("factors", []) + [f"llm_confidence_{llm_confidence:.2f}"]
+    }
+
+def enhance_entity_extraction(entities: Dict[str, Any], message: str, intent: str) -> Dict[str, Any]:
+    """
+    Structural entity extraction enhancement based on intent context.
+    Adds missing entities and improves extraction quality.
+    """
+    message_lower = message.lower()
+    enhanced_entities = entities.copy()
+    
+    # Intent-specific entity enhancement
+    if intent == "generate_portfolio":
+        # Extract portfolio-specific entities
+        if not enhanced_entities.get("portfolio_type"):
+            portfolio_indicators = {
+                "interview": "interview_focused",
+                "startup": "startup_optimized", 
+                "corporate": "corporate_formal",
+                "creative": "creative_portfolio",
+                "technical": "technical_portfolio"
+            }
+            for indicator, portfolio_type in portfolio_indicators.items():
+                if indicator in message_lower:
+                    enhanced_entities["portfolio_type"] = portfolio_type
+                    break
+        
+        if not enhanced_entities.get("document_purpose"):
+            if any(term in message_lower for term in ["interview", "application", "apply"]):
+                enhanced_entities["document_purpose"] = "job_application"
+    
+    elif intent == "update_preferences":
+        # Extract preference changes
+        preference_changes = {}
+        
+        # Location changes
+        if any(term in message_lower for term in ["relocate", "move to", "willing to"]):
+            location_match = re.search(r'(?:to|relocate to|move to)\s+([\w\s,]+?)(?:\s+(?:too|if|for|but)|$)', message_lower)
+            if location_match:
+                preference_changes["location"] = location_match.group(1).strip()
+        
+        # Work arrangement changes  
+        if "remote" in message_lower:
+            if any(term in message_lower for term in ["forget", "no longer", "not just"]):
+                preference_changes["work_arrangement"] = "not_remote_only"
+            elif "remote" in message_lower and "friendly" in message_lower:
+                preference_changes["work_arrangement"] = "remote_friendly"
+        
+        if preference_changes:
+            enhanced_entities["preference_changes"] = preference_changes
+    
+    elif intent == "ask_clarification":
+        # Extract clarification topic
+        clarification_topics = {
+            "series": "company_funding_stages",
+            "culture": "company_culture", 
+            "product-market fit": "business_concepts",
+            "difference": "concept_comparison",
+            "engineering culture": "technical_culture"
+        }
+        
+        for topic_key, topic_value in clarification_topics.items():
+            if topic_key in message_lower:
+                enhanced_entities["clarification_topic"] = topic_value
+                break
+    
+    elif intent == "general_help":
+        # Extract help area
+        help_areas = {
+            "career change": "career_transition",
+            "stuck": "career_advancement", 
+            "best fit": "company_matching",
+            "torn between": "decision_making",
+            "europe": "location_guidance"
+        }
+        
+        for help_key, help_value in help_areas.items():
+            if help_key in message_lower:
+                enhanced_entities["help_area"] = help_value
+                break
+    
+    # Universal entity enhancements
+    
+    # Company size extraction
+    if not enhanced_entities.get("company_size"):
+        size_patterns = {
+            r'(\d+)[-\+]\s*(?:employees|people)': 'specific_size',
+            r'startup|early.?stage': 'startup',
+            r'scale.?up|series [abc]': 'scaleup', 
+            r'big tech|large|enterprise': 'large',
+            r'mid.?sized|medium': 'medium',
+            r'small|boutique': 'small'
+        }
+        
+        for pattern, size_type in size_patterns.items():
+            match = re.search(pattern, message_lower)
+            if match:
+                enhanced_entities["company_size"] = size_type
+                if size_type == 'specific_size' and match.group(1):
+                    enhanced_entities["company_size_number"] = match.group(1)
+                break
+    
+    # Work arrangement extraction
+    if not enhanced_entities.get("work_arrangement"):
+        work_arrangements = {
+            "remote": "remote",
+            "hybrid": "hybrid", 
+            "office": "onsite",
+            "flexible": "flexible",
+            "work from home": "remote"
+        }
+        
+        for arrangement_key, arrangement_value in work_arrangements.items():
+            if arrangement_key in message_lower:
+                enhanced_entities["work_arrangement"] = arrangement_value
+                break
+    
+    return enhanced_entities
 
 def clean_llm_response_value(value: Any, field_name: str) -> Any:
     """
@@ -267,21 +710,73 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
         extraction_context = _build_extraction_context(messages, profile, context)
         logger.info(f"[{thread_id}] Built extraction context: {len(extraction_context)} chars")
         
-        # Primary extraction attempt (ENHANCED)
+        # Primary extraction attempt (STRUCTURAL ENHANCEMENT)
         try:
-            extraction_results = await _perform_primary_extraction(
+            # Parse conversation context for pattern detection
+            conversation_context = _parse_conversation_context(context)
+            
+            # Step 1: Pattern-based intent detection (robust fallback)
+            logger.info(f"[{thread_id}] Performing structural pattern-based intent detection")
+            pattern_result = detect_intent_patterns(message, conversation_context)
+            logger.info(f"[{thread_id}] Pattern detection: {pattern_result['top_intent']} (confidence: {pattern_result['confidence']:.2f})")
+            
+            # Step 2: LLM-based extraction (comprehensive entity extraction)
+            logger.info(f"[{thread_id}] Performing LLM-based extraction")
+            llm_result = await _perform_llm_extraction(
                 message, extraction_context, thread_id
             )
-
-            # Trust the LLM intent detection - no pattern override needed
-            logger.info(f"[{thread_id}] LLM intent detection: {extraction_results.get('intent')} (confidence: {extraction_results.get('confidence'):.2f})")
+            logger.info(f"[{thread_id}] LLM detection: {llm_result.get('intent')} (confidence: {llm_result.get('confidence', 0.5):.2f})")
             
-            # Track extraction success (PRESERVED)
+            # Step 3: Multi-factor confidence calibration
+            logger.info(f"[{thread_id}] Calibrating confidence with multi-factor analysis")
+            calibrated_result = calibrate_llm_confidence(llm_result, pattern_result)
+            logger.info(f"[{thread_id}] Calibrated result: {calibrated_result['intent']} (confidence: {calibrated_result['confidence']:.2f}, quality: {calibrated_result['quality']})")
+            
+            # Step 4: Enhanced entity extraction
+            logger.info(f"[{thread_id}] Enhancing entity extraction structurally")
+            enhanced_entities = enhance_entity_extraction(
+                llm_result.get('extracted_fields', {}), 
+                message, 
+                calibrated_result['intent']
+            )
+            
+            # Compile final results
+            extraction_results = {
+                "success": True,
+                "intent": calibrated_result['intent'],
+                "confidence": calibrated_result['confidence'],
+                "extracted_fields": enhanced_entities,
+                "quality": calibrated_result['quality'],
+                "method": calibrated_result['calibration_method'],
+                "agreement": calibrated_result['agreement'],
+                "pattern_analysis": pattern_result,
+                "llm_analysis": llm_result,
+                "confidence_factors": calibrated_result['factors'],
+                "processing_metadata": {
+                    "pattern_matches": pattern_result.get('pattern_matches', []),
+                    "mixed_intents": pattern_result.get('mixed_intents', []),
+                    "llm_fallback_used": llm_result.get('fallback_used', False)
+                }
+            }
+            
+            logger.info(f"[{thread_id}] ✅ Enhanced extraction complete: {extraction_results['intent']} (confidence: {extraction_results['confidence']:.3f}, quality: {extraction_results['quality']})")
+            
+            # Track extraction success with enhanced metrics
             metrics_collector.track_extraction_success(
                 thread_id, 
                 extraction_results["success"], 
                 extraction_results["confidence"]
             )
+            
+            # Track additional quality metrics
+            if hasattr(metrics_collector, 'track_intent_quality'):
+                metrics_collector.track_intent_quality(
+                    thread_id,
+                    extraction_results["intent"],
+                    extraction_results["quality"], 
+                    extraction_results["method"],
+                    extraction_results["agreement"]
+                )
             
         except Exception as extraction_error:
             logger.error(f"[{thread_id}] Primary extraction failed: {extraction_error}")
@@ -386,6 +881,49 @@ async def _perform_primary_extraction_with_context_fix(message: str, context: st
         # Fall back to original extraction
     
     return extraction_result
+
+def _parse_conversation_context(context: Dict) -> Dict[str, Any]:
+    """
+    Parse conversation context to extract relevant information for pattern detection.
+    """
+    conversation_context = {
+        "shown_companies": [],
+        "previous_searches": [],
+        "turn_count": 0,
+        "conversation_phase": "unknown"
+    }
+    
+    try:
+        # Extract shown companies count or presence
+        if isinstance(context, dict):
+            if "shown_companies" in context:
+                shown_companies = context.get("shown_companies", [])
+                if isinstance(shown_companies, list):
+                    conversation_context["shown_companies"] = shown_companies
+                elif isinstance(shown_companies, int):
+                    conversation_context["shown_companies"] = [f"company_{i}" for i in range(shown_companies)]
+            
+            # Extract turn count
+            conversation_context["turn_count"] = context.get("turn_count", 0)
+            
+            # Extract conversation phase
+            conversation_context["conversation_phase"] = context.get("conversation_phase", "unknown")
+            
+            # Extract search history
+            if "last_search" in context:
+                conversation_context["previous_searches"] = [context["last_search"]]
+    
+    except Exception as e:
+        logger.warning(f"Error parsing conversation context: {e}")
+    
+    return conversation_context
+
+async def _perform_llm_extraction(message: str, context: str, thread_id: str) -> Dict[str, Any]:
+    """
+    Renamed and enhanced version of the original _perform_primary_extraction.
+    Focuses purely on LLM-based extraction without confidence override.
+    """
+    return await _perform_primary_extraction(message, context, thread_id)
 
 async def _perform_fallback_extraction(message: str, thread_id: str) -> Dict[str, Any]:
     """Perform simple fallback extraction when primary method fails (PRESERVED)"""

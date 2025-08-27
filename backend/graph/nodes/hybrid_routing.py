@@ -15,7 +15,7 @@ from datetime import datetime
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("hybrid_routing")
 
-# Hybrid routing weights - how much each factor contributes to final decision
+# Enhanced routing weights - optimized based on performance analysis
 ROUTING_WEIGHTS = {
     "intent_confidence": 0.30,      # Traditional intent detection
     "semantic_analysis": 0.25,      # Semantic pattern matching 
@@ -23,12 +23,115 @@ ROUTING_WEIGHTS = {
     "context_state": 0.20          # Current conversation state
 }
 
-# Confidence thresholds for routing decisions
-CONFIDENCE_THRESHOLDS = {
+# Dynamic confidence calibration system
+CONFIDENCE_CALIBRATION = {
+    # Base thresholds
     "high_confidence": 0.80,
     "medium_confidence": 0.60,
     "low_confidence": 0.40,
-    "minimum_confidence": 0.25
+    "minimum_confidence": 0.25,
+    
+    # Quality-based adjustments
+    "quality_multipliers": {
+        "high_quality": 1.10,      # Boost confidence for high-quality analysis
+        "good_quality": 1.00,      # Maintain confidence for good analysis
+        "medium_quality": 0.90,    # Slight reduction for medium quality
+        "low_quality": 0.75        # Significant reduction for low quality
+    },
+    
+    # Agreement bonuses
+    "agreement_bonuses": {
+        "full_agreement": 0.15,     # All methods agree
+        "partial_agreement": 0.08,  # Most methods agree
+        "no_agreement": -0.05      # Methods disagree
+    },
+    
+    # Context bonuses
+    "context_bonuses": {
+        "rich_context": 0.10,       # Lots of conversation context
+        "some_context": 0.05,       # Some context available
+        "minimal_context": 0.00,    # Limited context
+        "no_context": -0.05        # First turn, no context
+    }
+}
+
+# Enhanced intent to route mapping with confidence factors
+ENHANCED_ROUTE_MAPPING = {
+    # Core search intents
+    "search_companies": {
+        "primary_route": "search",
+        "confidence_base": 0.85,
+        "alternative_routes": ["clarification"],
+        "context_requirements": []
+    },
+    "get_more_results": {
+        "primary_route": "search", 
+        "confidence_base": 0.80,
+        "alternative_routes": ["response_generation"],
+        "context_requirements": ["previous_results"]
+    },
+    
+    # Information intents
+    "share_info": {
+        "primary_route": "response_generation",
+        "confidence_base": 0.75,
+        "alternative_routes": ["search"],  # Sometimes leads to search
+        "context_requirements": []
+    },
+    "ask_clarification": {
+        "primary_route": "clarification",
+        "confidence_base": 0.85,
+        "alternative_routes": ["response_generation"],
+        "context_requirements": []
+    },
+    "view_profile": {
+        "primary_route": "response_generation",
+        "confidence_base": 0.80,
+        "alternative_routes": ["clarification"],
+        "context_requirements": []
+    },
+    
+    # Action intents
+    "generate_portfolio": {
+        "primary_route": "response_generation",
+        "confidence_base": 0.85,
+        "alternative_routes": ["clarification"],
+        "context_requirements": ["profile_data"]
+    },
+    "update_preferences": {
+        "primary_route": "response_generation",
+        "confidence_base": 0.80,
+        "alternative_routes": ["search"],
+        "context_requirements": []
+    },
+    
+    # Conversational intents
+    "greeting": {
+        "primary_route": "response_generation",
+        "confidence_base": 0.90,
+        "alternative_routes": ["search"],  # Greeting often leads to search
+        "context_requirements": []
+    },
+    "general_help": {
+        "primary_route": "clarification",
+        "confidence_base": 0.70,
+        "alternative_routes": ["response_generation"],
+        "context_requirements": []
+    },
+    
+    # Mixed and unclear
+    "mixed_intent": {
+        "primary_route": "response_generation",  # Handle primary component
+        "confidence_base": 0.60,
+        "alternative_routes": ["search", "clarification"],
+        "context_requirements": []
+    },
+    "unclear": {
+        "primary_route": "clarification",
+        "confidence_base": 0.40,
+        "alternative_routes": ["search", "response_generation"],
+        "context_requirements": []
+    }
 }
 
 # Action to route mapping
@@ -73,17 +176,17 @@ async def hybrid_intelligent_routing(state: ConversationState) -> ConversationSt
     logger.info(f"{'='*80}")
     
     try:
-        # Gather all decision inputs
-        routing_inputs = _gather_hybrid_inputs(state)
+        # Gather all decision inputs with enhanced metadata
+        routing_inputs = _gather_enhanced_inputs(state)
         
         # Log inputs for debugging
         _log_routing_inputs(routing_inputs, thread_id)
         
-        # Perform hybrid routing analysis
-        routing_analysis = _perform_hybrid_analysis(routing_inputs, thread_id)
+        # Perform enhanced hybrid analysis with confidence calibration
+        routing_analysis = _perform_enhanced_analysis(routing_inputs, thread_id)
         
-        # Make final routing decision
-        final_decision = _make_final_decision(routing_analysis, routing_inputs, thread_id)
+        # Make final routing decision with quality assessment
+        final_decision = _make_calibrated_decision(routing_analysis, routing_inputs, thread_id)
         
         # Validate and apply decision
         validated_decision = _validate_decision(final_decision, routing_inputs, thread_id)
@@ -631,3 +734,222 @@ def _log_final_decision(decision: Dict[str, Any], thread_id: str):
         logger.info(f"  Adjustments: {', '.join(adjustments)}")
     
     logger.info(f"{'='*60}\n")
+
+# Enhanced routing functions for structural improvements
+
+def _gather_enhanced_inputs(state: ConversationState) -> Dict[str, Any]:
+    """
+    Enhanced input gathering with better metadata and quality assessment.
+    Integrates with improved extraction and semantic analysis.
+    """
+    # Get basic inputs first
+    basic_inputs = _gather_hybrid_inputs(state)
+    
+    # Add enhanced extraction metadata
+    extraction_metadata = state.get("extraction_metadata", {})
+    enhanced_inputs = basic_inputs.copy()
+    
+    # Enhanced intent analysis
+    enhanced_inputs["intent_analysis"] = {
+        "intent": extraction_metadata.get("intent", "unclear"),
+        "confidence": extraction_metadata.get("confidence", 0.5),
+        "quality": extraction_metadata.get("quality", "medium"),
+        "method": extraction_metadata.get("method", "unknown"),
+        "agreement": extraction_metadata.get("agreement", False),
+        "calibration_factors": extraction_metadata.get("confidence_factors", [])
+    }
+    
+    # Enhanced semantic analysis
+    semantic_analysis = state.get("semantic_analysis", {})
+    enhanced_inputs["semantic_analysis"] = {
+        "patterns_detected": semantic_analysis.get("patterns_detected", {}),
+        "intent_validation": semantic_analysis.get("intent_validation", {}),
+        "action_signals": semantic_analysis.get("action_signals", {}),
+        "confidence_factors": semantic_analysis.get("confidence_factors", {}),
+        "reference_analysis": semantic_analysis.get("reference_analysis", {})
+    }
+    
+    # Context richness assessment
+    context = state.get("conversation_context", {})
+    enhanced_inputs["context_richness"] = _assess_context_richness(context)
+    
+    return enhanced_inputs
+
+def _perform_enhanced_analysis(routing_inputs: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """
+    Enhanced hybrid analysis with improved confidence calibration.
+    Uses quality assessments and agreement factors.
+    """
+    # Perform basic analysis first
+    basic_analysis = _perform_hybrid_analysis(routing_inputs, thread_id)
+    
+    # Add enhanced quality assessment
+    enhanced_analysis = basic_analysis.copy()
+    
+    # Quality-based confidence adjustments
+    intent_quality = routing_inputs.get("intent_analysis", {}).get("quality", "medium")
+    quality_multiplier = CONFIDENCE_CALIBRATION["quality_multipliers"].get(intent_quality, 1.0)
+    
+    # Agreement-based adjustments
+    agreement = routing_inputs.get("intent_analysis", {}).get("agreement", False)
+    agreement_bonus = CONFIDENCE_CALIBRATION["agreement_bonuses"].get(
+        "full_agreement" if agreement else "no_agreement", 0.0
+    )
+    
+    # Context richness adjustments
+    context_richness = routing_inputs.get("context_richness", "minimal_context")
+    context_bonus = CONFIDENCE_CALIBRATION["context_bonuses"].get(context_richness, 0.0)
+    
+    # Apply calibration to each factor
+    for factor_name, factor_data in enhanced_analysis["factor_analysis"].items():
+        original_confidence = factor_data.get("factor_confidence", 0.5)
+        
+        # Apply quality multiplier
+        adjusted_confidence = original_confidence * quality_multiplier
+        
+        # Apply bonuses
+        adjusted_confidence += agreement_bonus + context_bonus
+        
+        # Ensure bounds
+        adjusted_confidence = max(0.0, min(1.0, adjusted_confidence))
+        
+        factor_data["calibrated_confidence"] = adjusted_confidence
+        factor_data["confidence_adjustments"] = {
+            "quality_multiplier": quality_multiplier,
+            "agreement_bonus": agreement_bonus,
+            "context_bonus": context_bonus,
+            "original_confidence": original_confidence
+        }
+    
+    # Enhanced overall scoring
+    enhanced_analysis["calibration_metadata"] = {
+        "quality_assessment": intent_quality,
+        "agreement_detected": agreement,
+        "context_richness": context_richness,
+        "total_adjustments": agreement_bonus + context_bonus
+    }
+    
+    return enhanced_analysis
+
+def _make_calibrated_decision(routing_analysis: Dict[str, Any], 
+                             routing_inputs: Dict[str, Any], 
+                             thread_id: str) -> Dict[str, Any]:
+    """
+    Make final routing decision with enhanced confidence calibration.
+    Uses improved route mapping and quality assessment.
+    """
+    # Get basic decision first
+    basic_decision = _make_final_decision(routing_analysis, routing_inputs, thread_id)
+    
+    # Enhanced route selection using new mapping
+    intent = routing_inputs.get("intent_analysis", {}).get("intent", "unclear")
+    
+    if intent in ENHANCED_ROUTE_MAPPING:
+        route_config = ENHANCED_ROUTE_MAPPING[intent]
+        
+        # Check context requirements
+        context_met = _check_context_requirements(
+            route_config.get("context_requirements", []),
+            routing_inputs
+        )
+        
+        if context_met:
+            # Use enhanced route mapping
+            enhanced_route = route_config["primary_route"]
+            base_confidence = route_config["confidence_base"]
+            
+            # Apply calibration from analysis
+            calibration_metadata = routing_analysis.get("calibration_metadata", {})
+            total_adjustments = calibration_metadata.get("total_adjustments", 0.0)
+            quality_multiplier = calibration_metadata.get("quality_assessment", "medium")
+            quality_mult = CONFIDENCE_CALIBRATION["quality_multipliers"].get(quality_multiplier, 1.0)
+            
+            final_confidence = min((base_confidence * quality_mult) + total_adjustments, 0.95)
+            
+            # Create enhanced decision
+            enhanced_decision = {
+                "route": enhanced_route,
+                "confidence": final_confidence,
+                "method": "enhanced_calibrated",
+                "reasoning": basic_decision.get("reasoning", []) + [f"enhanced_mapping_{intent}"],
+                "alternatives": {alt: 0.6 for alt in route_config.get("alternative_routes", [])},
+                "quality_assessment": quality_multiplier,
+                "confidence_breakdown": {
+                    "base_confidence": base_confidence,
+                    "quality_multiplier": quality_mult,
+                    "adjustments": total_adjustments,
+                    "final_confidence": final_confidence
+                }
+            }
+            
+            return enhanced_decision
+    
+    # Fallback to basic decision with minor enhancements
+    enhanced_decision = basic_decision.copy()
+    enhanced_decision["method"] = "enhanced_fallback"
+    
+    return enhanced_decision
+
+def _assess_context_richness(context: Dict[str, Any]) -> str:
+    """
+    Assess the richness of conversation context for confidence calibration.
+    """
+    score = 0
+    
+    # Conversation history
+    turn_count = context.get("turn_count", 0)
+    if turn_count > 3:
+        score += 3
+    elif turn_count > 1:
+        score += 1
+    
+    # Shown companies
+    shown_companies = context.get("shown_companies", [])
+    if len(shown_companies) > 5:
+        score += 2
+    elif len(shown_companies) > 0:
+        score += 1
+    
+    # Search history
+    if context.get("last_search"):
+        score += 1
+    
+    # Profile completeness
+    profile = context.get("profile", {})
+    if len(profile) > 5:
+        score += 2
+    elif len(profile) > 0:
+        score += 1
+    
+    # Map score to richness level
+    if score >= 6:
+        return "rich_context"
+    elif score >= 3:
+        return "some_context"
+    elif score >= 1:
+        return "minimal_context"
+    else:
+        return "no_context"
+
+def _check_context_requirements(requirements: List[str], routing_inputs: Dict[str, Any]) -> bool:
+    """
+    Check if context requirements are met for enhanced routing.
+    """
+    if not requirements:
+        return True
+    
+    context_data = routing_inputs.get("context_data", {})
+    semantic_data = routing_inputs.get("semantic_analysis", {})
+    
+    for requirement in requirements:
+        if requirement == "previous_results":
+            if not context_data.get("shown_companies"):
+                return False
+        elif requirement == "profile_data":
+            if not routing_inputs.get("profile"):
+                return False
+        elif requirement == "search_history":
+            if not context_data.get("has_search_history"):
+                return False
+    
+    return True

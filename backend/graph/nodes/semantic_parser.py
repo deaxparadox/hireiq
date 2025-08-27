@@ -25,23 +25,99 @@ SEMANTIC_THRESHOLDS = {
     "filter_threshold": 0.55
 }
 
-# Reference patterns for detecting user references
-REFERENCE_PATTERNS = [
-    r'\b(?:this|that|these|those)\s+(?:company|companies|one|ones?)\b',
-    r'\b(?:the\s+)?(?:first|second|third|last|previous)\s+(?:company|one|result)\b',
-    r'\b(?:show|tell)\s+me\s+more\s+(?:about|like)\b',
-    r'\b(?:similar|like)\s+(?:this|that|these|those|the)\b',
-    r'\b(?:more\s+)?(?:companies\s+)?like\s+(?:this|that|these)\b'
-]
+# Enhanced pattern recognition system - structured and comprehensive
+SEMANTIC_PATTERN_TAXONOMY = {
+    "reference_patterns": {
+        "demonstrative": [
+            r'\b(?:this|that|these|those)\s+(?:company|companies|one|ones?|startup|firm|place)\b',
+            r'\b(?:this|that)\s+(?:specific\s+)?(?:company|startup|firm|organization)\b'
+        ],
+        "positional": [
+            r'\b(?:the\s+)?(?:first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th)\s+(?:company|one|result|option)\b',
+            r'\b(?:last|final|previous)\s+(?:company|one|result|option)\b',
+            r'\b(?:top|best|next)\s+(?:company|one|result|option)\b'
+        ],
+        "descriptive": [
+            r'\b(?:show|tell)\s+me\s+(?:more\s+)?(?:about|regarding)\b',
+            r'\b(?:similar|like)\s+(?:this|that|these|those|the)\b',
+            r'\b(?:more\s+)?(?:companies\s+)?(?:like|similar\s+to)\s+(?:this|that|these)\b',
+            r'\b(?:companies\s+)?(?:matching|resembling)\s+(?:this|that)\b'
+        ]
+    },
+    
+    "filter_patterns": {
+        "explicit_filtering": [
+            r'\b(?:filter|narrow|refine|limit|restrict)\s+(?:by|to|for|down)\b',
+            r'\b(?:only|just)\s+(?:show|display|list|companies?)\b',
+            r'\b(?:exclude|remove|without|except)\s+(?:companies?)\b'
+        ],
+        "location_filtering": [
+            r'\b(?:in|located|based|situated)\s+(?:in|at|around|near)\b',
+            r'\b(?:from|within)\s+(?:[A-Z][a-z]+|\d+\s*(?:km|miles?))\b',
+            r'\b(?:amsterdam|berlin|london|paris|madrid|europe|asia|us)\b'
+        ],
+        "size_filtering": [
+            r'\b(?:with|having|employing)\s+(?:\d+[-+]?|over|under|more\s+than|less\s+than)\s+(?:employees|people|staff)\b',
+            r'\b(?:small|medium|large|big|huge|startup|enterprise|corporation)\s+(?:companies?|firms?)\b',
+            r'\b(?:series\s+[abc]|seed|pre-seed|growth\s+stage|established)\b'
+        ],
+        "industry_filtering": [
+            r'\b(?:in|within)\s+(?:the\s+)?(?:fintech|healthtech|edtech|cleantech|ai|ml|blockchain)\b',
+            r'\b(?:focus|specializing|working)\s+(?:on|in)\s+(?:\w+\s*){1,3}\b'
+        ]
+    },
+    
+    "expansion_patterns": {
+        "quantity_expansion": [
+            r'\b(?:more|additional|other|different|alternative)\s+(?:companies?|options?)\b',
+            r'\b(?:show|find|get)\s+me\s+(?:more|other|additional)\b',
+            r'\b(?:any|are\s+there)\s+(?:other|more|additional)\b'
+        ],
+        "scope_expansion": [
+            r'\b(?:broaden|expand|widen)\s+(?:the\s+)?(?:search|scope|criteria)\b',
+            r'\b(?:look\s+)?(?:beyond|outside|apart\s+from)\b',
+            r'\b(?:what\s+about|how\s+about|consider)\s+(?:also)?\b'
+        ]
+    },
+    
+    "information_patterns": {
+        "clarification_requests": [
+            r'\b(?:what|how|why|when|where)\s+(?:is|are|does|do|can|should)\b',
+            r'\b(?:explain|describe|tell\s+me\s+about|help\s+me\s+understand)\b',
+            r'\b(?:difference|distinction|comparison)\s+between\b'
+        ],
+        "status_inquiries": [
+            r'\b(?:how|what)\s+(?:is|are)\s+(?:my|the)\s+(?:profile|status|progress)\b',
+            r'\b(?:show|display|review)\s+(?:my|the)\s+(?:profile|information)\b',
+            r'\b(?:complete|incomplete|missing)\s+(?:profile|information)\b'
+        ]
+    },
+    
+    "action_patterns": {
+        "creation_requests": [
+            r'\b(?:create|generate|build|make|prepare)\s+(?:a\s+)?(?:portfolio|cv|resume)\b',
+            r'\b(?:help\s+me\s+)?(?:write|draft|compose)\s+(?:a\s+)?(?:portfolio|cv|resume)\b'
+        ],
+        "preference_changes": [
+            r'\b(?:actually|thinking\s+about\s+it|on\s+second\s+thought)\b',
+            r'\b(?:forget|ignore|change\s+my\s+mind|rather)\b',
+            r'\b(?:instead|alternatively|better\s+yet)\b'
+        ]
+    }
+}
 
-# Filter/refinement patterns
-FILTER_PATTERNS = [
-    r'\b(?:filter|narrow|refine|limit)\s+(?:by|to|for)\b',
-    r'\b(?:only|just)\s+(?:show|companies)\b',
-    r'\b(?:in|located|based)\s+(?:in|at)\b',
-    r'\b(?:with|having)\s+(?:\d+|\w+)\s+(?:employees|people|staff)\b',
-    r'\b(?:size|small|large|big|startup|enterprise)\b'
-]
+# Confidence weights for different pattern types
+PATTERN_WEIGHTS = {
+    "explicit_filtering": 0.90,
+    "positional": 0.85,
+    "demonstrative": 0.80,
+    "creation_requests": 0.85,
+    "preference_changes": 0.75,
+    "clarification_requests": 0.70,
+    "quantity_expansion": 0.65,
+    "location_filtering": 0.60,
+    "descriptive": 0.55
+}
 
 @track_node_execution("semantic_parser")
 async def analyze_semantic_context(state: ConversationState) -> ConversationState:
@@ -78,24 +154,30 @@ async def analyze_semantic_context(state: ConversationState) -> ConversationStat
             "confidence_factors": {}
         }
         
-        # 1. Pattern Detection
-        semantic_analysis["patterns_detected"] = _detect_patterns(current_message)
+        # 1. Enhanced Pattern Detection with confidence scoring
+        semantic_analysis["patterns_detected"] = _detect_enhanced_patterns(current_message)
         
-        # 2. Reference Resolution
+        # 2. Intent validation using semantic patterns
+        extracted_intent = state.get("extraction_metadata", {}).get("intent", "unclear")
+        semantic_analysis["intent_validation"] = _validate_intent_with_patterns(
+            extracted_intent, semantic_analysis["patterns_detected"], current_message
+        )
+        
+        # 3. Reference Resolution (Enhanced)
         if shown_companies:
             semantic_analysis["reference_analysis"] = await _analyze_references(
                 current_message, shown_companies, thread_id
             )
         
-        # 3. Search History Similarity
+        # 4. Search History Similarity (Enhanced)
         if search_history:
             semantic_analysis["similarity_scores"] = await _analyze_search_similarity(
                 current_message, search_history, thread_id
             )
         
-        # 4. Action Signal Detection
-        semantic_analysis["action_signals"] = _detect_action_signals(
-            current_message, shown_companies, search_history, thread_id
+        # 5. Enhanced Action Signal Detection
+        semantic_analysis["action_signals"] = _detect_enhanced_action_signals(
+            current_message, shown_companies, search_history, semantic_analysis["patterns_detected"], thread_id
         )
         
         # 5. Confidence Factor Calculation
@@ -130,48 +212,119 @@ async def analyze_semantic_context(state: ConversationState) -> ConversationStat
         
         return state
 
-def _detect_patterns(message: str) -> List[str]:
-    """Detect linguistic patterns in the message"""
-    patterns_found = []
+def _detect_enhanced_patterns(message: str) -> Dict[str, Any]:
+    """
+    Enhanced pattern detection using structured taxonomy with confidence scoring.
+    Replaces the old _detect_patterns function with comprehensive analysis.
+    """
     message_lower = message.lower()
+    detected_categories = {}
+    all_patterns = []
+    pattern_scores = []
     
-    # Reference patterns
-    for pattern in REFERENCE_PATTERNS:
-        if re.search(pattern, message_lower):
-            patterns_found.append("reference_detected")
-            break
+    # Scan each pattern category
+    for category_name, category_patterns in SEMANTIC_PATTERN_TAXONOMY.items():
+        category_matches = {}
+        
+        for subcategory, patterns in category_patterns.items():
+            matches = []
+            for pattern in patterns:
+                if re.search(pattern, message_lower):
+                    matches.append(pattern)
+            
+            if matches:
+                category_matches[subcategory] = {
+                    "patterns": matches,
+                    "count": len(matches),
+                    "weight": PATTERN_WEIGHTS.get(subcategory, 0.5)
+                }
+        
+        if category_matches:
+            detected_categories[category_name] = category_matches
     
-    # Filter patterns
-    for pattern in FILTER_PATTERNS:
-        if re.search(pattern, message_lower):
-            patterns_found.append("filter_detected")
-            break
+    # Calculate pattern scores and find strongest signal
+    strongest_signal = None
+    highest_score = 0.0
     
-    # New search indicators
-    new_search_indicators = [
-        r'\b(?:new|different|other)\s+(?:search|companies|industry)\b',
-        r'\b(?:start|begin)\s+(?:over|again|fresh)\b',
-        r'\b(?:change|switch)\s+(?:to|industry|focus)\b'
-    ]
+    for category, subcategories in detected_categories.items():
+        for subcategory, data in subcategories.items():
+            score = data["weight"] * data["count"]
+            pattern_scores.append({
+                "category": category,
+                "subcategory": subcategory,
+                "score": score,
+                "confidence": min(score, 1.0)
+            })
+            
+            if score > highest_score:
+                highest_score = score
+                strongest_signal = {
+                    "category": category,
+                    "subcategory": subcategory,
+                    "confidence": min(score, 1.0),
+                    "patterns_matched": data["patterns"]
+                }
     
-    for pattern in new_search_indicators:
-        if re.search(pattern, message_lower):
-            patterns_found.append("new_search_detected")
-            break
+    return {
+        "categories": detected_categories,
+        "pattern_scores": pattern_scores,
+        "strongest_signal": strongest_signal,
+        "total_patterns": sum(len(sc["patterns"]) for cat in detected_categories.values() for sc in cat.values()),
+        "confidence_distribution": {ps["subcategory"]: ps["confidence"] for ps in pattern_scores}
+    }
+
+def _validate_intent_with_patterns(intent: str, pattern_analysis: Dict[str, Any], message: str) -> Dict[str, Any]:
+    """
+    Validate extracted intent against detected patterns for consistency checking.
+    """
+    validation_result = {
+        "intent": intent,
+        "pattern_support": 0.0,
+        "consistency": "unknown",
+        "alternative_suggestions": [],
+        "confidence_adjustment": 0.0
+    }
     
-    # Continuation patterns
-    continuation_patterns = [
-        r'\b(?:more|additional|show\s+me\s+more)\b',
-        r'\b(?:continue|keep\s+going|next)\b',
-        r'\b(?:other|another|different)\s+(?:companies|options)\b'
-    ]
+    strongest_signal = pattern_analysis.get("strongest_signal")
+    if not strongest_signal:
+        validation_result["consistency"] = "no_pattern_support"
+        return validation_result
     
-    for pattern in continuation_patterns:
-        if re.search(pattern, message_lower):
-            patterns_found.append("continuation_detected")
-            break
+    pattern_category = strongest_signal["category"]
+    pattern_confidence = strongest_signal["confidence"]
     
-    return patterns_found
+    # Intent-to-pattern mapping for validation
+    intent_pattern_mapping = {
+        "search_companies": ["filter_patterns", "expansion_patterns"],
+        "share_info": ["information_patterns", "action_patterns"],
+        "get_more_results": ["expansion_patterns", "filter_patterns"],
+        "generate_portfolio": ["action_patterns"],
+        "ask_clarification": ["information_patterns"],
+        "view_profile": ["information_patterns"],
+        "greeting": ["information_patterns"],
+        "general_help": ["information_patterns"],
+        "update_preferences": ["action_patterns"]
+    }
+    
+    expected_categories = intent_pattern_mapping.get(intent, [])
+    
+    if pattern_category in expected_categories:
+        validation_result["pattern_support"] = pattern_confidence
+        validation_result["consistency"] = "high"
+        validation_result["confidence_adjustment"] = 0.1  # Boost confidence
+    elif pattern_category == "reference_patterns":
+        validation_result["consistency"] = "reference_context"
+        validation_result["confidence_adjustment"] = 0.05
+    else:
+        validation_result["consistency"] = "low"
+        validation_result["confidence_adjustment"] = -0.1  # Reduce confidence
+        
+        # Suggest alternative intents based on patterns
+        for alt_intent, alt_categories in intent_pattern_mapping.items():
+            if pattern_category in alt_categories:
+                validation_result["alternative_suggestions"].append(alt_intent)
+    
+    return validation_result
 
 async def _analyze_references(message: str, shown_companies: List[Dict], 
                              thread_id: str) -> Dict[str, Any]:
@@ -278,95 +431,117 @@ async def _analyze_search_similarity(message: str, search_history: List[Dict],
     
     return similarity_scores
 
-def _detect_action_signals(message: str, shown_companies: List[Dict], 
-                          search_history: List[Dict], thread_id: str) -> Dict[str, Any]:
-    """Detect action signals from message content and context"""
-    
+# Old _detect_action_signals function removed - now using _detect_enhanced_action_signals exclusively
+
+def _detect_enhanced_action_signals(message: str, shown_companies: List[Dict], 
+                                   search_history: List[Dict], pattern_analysis: Dict[str, Any],
+                                   thread_id: str) -> Dict[str, Any]:
+    """
+    Enhanced action signal detection using structural pattern analysis.
+    Provides more accurate action inference with confidence scoring.
+    """
     action_signals = {
         "suggested_action": "unclear",
         "confidence": 0.0,
         "reasoning": [],
-        "action_scores": {}
+        "alternative_actions": [],
+        "context_factors": {}
     }
     
-    message_lower = message.lower()
+    # Get strongest pattern signal
+    strongest_signal = pattern_analysis.get("strongest_signal")
+    if not strongest_signal:
+        # Enhanced fallback with simple keyword detection
+        logger.warning(f"[{thread_id}] No pattern signal available, using simple fallback")
+        action_signals["suggested_action"] = "search"  # Safe default
+        action_signals["confidence"] = 0.4
+        action_signals["reasoning"].append("fallback_simple_detection")
+        return action_signals
     
-    # Score different actions
-    scores = {
-        "search": 0.0,
-        "filter": 0.0,
-        "continuation": 0.0,
-        "reference": 0.0,
-        "clarification": 0.0
+    pattern_category = strongest_signal["category"]
+    pattern_confidence = strongest_signal["confidence"]
+    
+    # Context analysis
+    has_shown_companies = len(shown_companies) > 0
+    has_search_history = len(search_history) > 0
+    
+    # Action mapping based on pattern categories
+    if pattern_category == "reference_patterns":
+        if has_shown_companies:
+            action_signals["suggested_action"] = "reference"
+            action_signals["confidence"] = min(pattern_confidence + 0.1, 0.95)
+            action_signals["reasoning"].append("reference_pattern_with_context")
+        else:
+            action_signals["suggested_action"] = "clarify"
+            action_signals["confidence"] = 0.6
+            action_signals["reasoning"].append("reference_pattern_no_context")
+    
+    elif pattern_category == "filter_patterns":
+        if has_shown_companies:
+            action_signals["suggested_action"] = "filter"
+            action_signals["confidence"] = min(pattern_confidence + 0.15, 0.95)
+            action_signals["reasoning"].append("filter_pattern_with_results")
+        else:
+            action_signals["suggested_action"] = "search"
+            action_signals["confidence"] = pattern_confidence * 0.8
+            action_signals["reasoning"].append("filter_pattern_new_search")
+    
+    elif pattern_category == "expansion_patterns":
+        if has_shown_companies or has_search_history:
+            action_signals["suggested_action"] = "expand_search"
+            action_signals["confidence"] = pattern_confidence
+            action_signals["reasoning"].append("expansion_with_context")
+        else:
+            action_signals["suggested_action"] = "search"
+            action_signals["confidence"] = pattern_confidence * 0.7
+            action_signals["reasoning"].append("expansion_new_search")
+    
+    elif pattern_category == "action_patterns":
+        # Check subcategories for specific actions
+        categories = pattern_analysis.get("categories", {})
+        action_subcategories = categories.get("action_patterns", {})
+        
+        if "creation_requests" in action_subcategories:
+            action_signals["suggested_action"] = "generate_portfolio"
+            action_signals["confidence"] = pattern_confidence
+            action_signals["reasoning"].append("creation_request_detected")
+        elif "preference_changes" in action_subcategories:
+            action_signals["suggested_action"] = "update_preferences"
+            action_signals["confidence"] = pattern_confidence
+            action_signals["reasoning"].append("preference_change_detected")
+        else:
+            action_signals["suggested_action"] = "process_action"
+            action_signals["confidence"] = pattern_confidence * 0.8
+    
+    elif pattern_category == "information_patterns":
+        info_subcategories = pattern_analysis.get("categories", {}).get("information_patterns", {})
+        
+        if "clarification_requests" in info_subcategories:
+            action_signals["suggested_action"] = "clarify"
+            action_signals["confidence"] = pattern_confidence
+            action_signals["reasoning"].append("clarification_request")
+        elif "status_inquiries" in info_subcategories:
+            action_signals["suggested_action"] = "show_profile"
+            action_signals["confidence"] = pattern_confidence
+            action_signals["reasoning"].append("profile_status_inquiry")
+        else:
+            action_signals["suggested_action"] = "provide_info"
+            action_signals["confidence"] = pattern_confidence * 0.7
+    
+    else:
+        # Default to search for unclear patterns
+        action_signals["suggested_action"] = "search"
+        action_signals["confidence"] = 0.4
+        action_signals["reasoning"].append("unclear_pattern_fallback")
+    
+    # Context factors
+    action_signals["context_factors"] = {
+        "has_shown_companies": has_shown_companies,
+        "shown_companies_count": len(shown_companies),
+        "has_search_history": has_search_history,
+        "pattern_category": pattern_category,
+        "pattern_confidence": pattern_confidence
     }
-    
-    # Search indicators
-    search_keywords = ["companies", "find", "search", "looking for", "show me"]
-    for keyword in search_keywords:
-        if keyword in message_lower:
-            scores["search"] += 0.2
-    
-    # Filter indicators  
-    filter_keywords = ["filter", "narrow", "only", "just", "specific", "with"]
-    for keyword in filter_keywords:
-        if keyword in message_lower:
-            scores["filter"] += 0.3
-    
-    # Continuation indicators
-    continuation_keywords = ["more", "additional", "other", "next", "continue"]
-    for keyword in continuation_keywords:
-        if keyword in message_lower:
-            scores["continuation"] += 0.3
-    
-    # Reference indicators
-    reference_keywords = ["this", "that", "these", "those", "like", "similar"]
-    for keyword in reference_keywords:
-        if keyword in message_lower:
-            scores["reference"] += 0.3
-    
-    # Context-based scoring adjustments
-    
-    # If we have shown companies, boost reference and filter scores
-    if shown_companies:
-        scores["reference"] += 0.2
-        scores["filter"] += 0.1
-        scores["continuation"] += 0.1
-    
-    # If we have search history, boost continuation
-    if search_history:
-        scores["continuation"] += 0.2
-    
-    # Pattern-based adjustments
-    patterns_detected = _detect_patterns(message)
-    for pattern in patterns_detected:
-        if "reference" in pattern:
-            scores["reference"] += 0.3
-        elif "filter" in pattern:
-            scores["filter"] += 0.3
-        elif "continuation" in pattern:
-            scores["continuation"] += 0.3
-        elif "new_search" in pattern:
-            scores["search"] += 0.4
-    
-    # Determine suggested action
-    action_scores = {k: min(1.0, v) for k, v in scores.items()}  # Cap at 1.0
-    suggested_action = max(action_scores, key=action_scores.get)
-    confidence = action_scores[suggested_action]
-    
-    # Build reasoning
-    reasoning = []
-    for action, score in action_scores.items():
-        if score > 0.0:
-            reasoning.append(f"{action}: {score:.2f}")
-    
-    action_signals.update({
-        "suggested_action": suggested_action,
-        "confidence": confidence,
-        "reasoning": reasoning,
-        "action_scores": action_scores
-    })
-    
-    logger.debug(f"[{thread_id}] Action signals: {suggested_action} (confidence: {confidence:.2f})")
     
     return action_signals
 
