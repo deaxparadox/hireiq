@@ -1,9 +1,10 @@
 # backend/graph/state.py
-from typing import TypedDict, List, Dict, Any, Optional, Annotated
+from typing import TypedDict, List, Dict, Any, Optional, Annotated, Union
 from langgraph.graph import add_messages
 from langchain_core.messages import BaseMessage
 from datetime import datetime
 from enum import Enum
+from collections import deque
 
 class ConversationPhase(Enum):
     """Conversation phases for better context understanding"""
@@ -13,6 +14,49 @@ class ConversationPhase(Enum):
     REFINING_RESULTS = "refining_results"
     EXPLORING_DETAILS = "exploring_details"
     FOLLOW_UP = "follow_up"
+
+class ActionType(Enum):
+    """Types of actions inferred from user behavior and context"""
+    SEARCH = "search"
+    FILTER = "filter"
+    REFINE = "refine"
+    CONTINUE = "continue"
+    REFERENCE = "reference"
+    CLARIFY = "clarify"
+    EXPLORE = "explore"
+    NEW_SEARCH = "new_search"
+
+# Circular buffer for efficient trajectory tracking
+class CircularBuffer:
+    """Efficient circular buffer for conversation trajectory tracking"""
+    
+    def __init__(self, maxsize: int):
+        self.maxsize = maxsize
+        self.data = deque(maxlen=maxsize)
+    
+    def append(self, item: Any):
+        """Add item to buffer"""
+        self.data.append(item)
+    
+    def get_recent(self, n: int = None) -> List[Any]:
+        """Get recent n items (or all if n is None)"""
+        if n is None:
+            return list(self.data)
+        return list(self.data)[-n:] if n <= len(self.data) else list(self.data)
+    
+    def get_all(self) -> List[Any]:
+        """Get all items in buffer"""
+        return list(self.data)
+    
+    def clear(self):
+        """Clear all items"""
+        self.data.clear()
+    
+    def __len__(self):
+        return len(self.data)
+    
+    def __bool__(self):
+        return bool(self.data)
 
 class ConversationState(TypedDict):
     """Enhanced state for comprehensive discovery conversations"""
@@ -67,3 +111,154 @@ class ConversationState(TypedDict):
     # Feedback and learning
     interaction_feedback: Dict[str, Any]
     extraction_success: bool
+    
+    # NEW: Enhanced Contextual Routing Fields
+    
+    # Semantic analysis results
+    semantic_analysis: Optional[Dict[str, Any]]
+    
+    # Trajectory tracking (hierarchical state organization)
+    trajectory: Optional[Dict[str, Any]]
+    
+    # Active context (current working memory) 
+    active_context: Optional[Dict[str, Any]]
+    
+    # Routing decision metadata
+    routing_decision: Optional[Dict[str, Any]]
+    
+    # Memory metadata for performance monitoring
+    memory_metadata: Optional[Dict[str, Any]]
+    
+    # Authentication context
+    user_id: Optional[str]
+    authenticated: bool
+
+# Helper functions for working with enhanced state structure
+
+def initialize_trajectory(maxsize: int = 10) -> Dict[str, Any]:
+    """Initialize trajectory tracking structure"""
+    return {
+        "actions": [],  # Will be converted to CircularBuffer in memory
+        "intents": [],  # Will be converted to CircularBuffer in memory
+        "entities": [],  # Will be converted to CircularBuffer in memory
+        "confidence_scores": [],  # Will be converted to CircularBuffer in memory
+        "timestamps": [],  # Will be converted to CircularBuffer in memory
+        "maxsize": maxsize,
+        "initialized_at": datetime.now().isoformat()
+    }
+
+def initialize_active_context() -> Dict[str, Any]:
+    """Initialize active context (current working memory)"""
+    return {
+        "shown_companies": [],
+        "active_filters": {},
+        "pending_action": None,
+        "search_params": {},
+        "reference_context": {},
+        "filter_stack": [],
+        "last_update": datetime.now().isoformat()
+    }
+
+def update_trajectory(trajectory: Dict[str, Any], action: str, intent: str, 
+                     entities: Dict[str, Any], confidence: float) -> Dict[str, Any]:
+    """Update trajectory with new interaction data"""
+    
+    if not trajectory:
+        trajectory = initialize_trajectory()
+    
+    maxsize = trajectory.get("maxsize", 10)
+    
+    # Convert to circular buffers if needed (for in-memory operations)
+    if not isinstance(trajectory.get("actions"), list):
+        # Already converted to CircularBuffer, work with it directly
+        trajectory["actions"].append(action)
+        trajectory["intents"].append(intent)
+        trajectory["entities"].append(entities)
+        trajectory["confidence_scores"].append(confidence)
+        trajectory["timestamps"].append(datetime.now().isoformat())
+    else:
+        # Working with serialized list format, maintain maxsize manually
+        trajectory["actions"] = (trajectory["actions"] + [action])[-maxsize:]
+        trajectory["intents"] = (trajectory["intents"] + [intent])[-maxsize:]
+        trajectory["entities"] = (trajectory["entities"] + [entities])[-maxsize:]
+        trajectory["confidence_scores"] = (trajectory["confidence_scores"] + [confidence])[-maxsize:]
+        trajectory["timestamps"] = (trajectory["timestamps"] + [datetime.now().isoformat()])[-maxsize:]
+    
+    return trajectory
+
+def get_recent_trajectory(trajectory: Dict[str, Any], n: int = 5) -> Dict[str, List[Any]]:
+    """Get recent n items from trajectory"""
+    
+    if not trajectory:
+        return {"actions": [], "intents": [], "entities": [], "confidence_scores": [], "timestamps": []}
+    
+    return {
+        "actions": trajectory.get("actions", [])[-n:],
+        "intents": trajectory.get("intents", [])[-n:],
+        "entities": trajectory.get("entities", [])[-n:],
+        "confidence_scores": trajectory.get("confidence_scores", [])[-n:],
+        "timestamps": trajectory.get("timestamps", [])[-n:]
+    }
+
+def update_active_context(active_context: Dict[str, Any], **updates) -> Dict[str, Any]:
+    """Update active context with new data"""
+    
+    if not active_context:
+        active_context = initialize_active_context()
+    
+    # Update with provided values
+    for key, value in updates.items():
+        if key in active_context:
+            active_context[key] = value
+    
+    active_context["last_update"] = datetime.now().isoformat()
+    
+    return active_context
+
+def add_filter_to_stack(active_context: Dict[str, Any], filter_name: str, 
+                       filter_value: Any, applied_at: str = None) -> Dict[str, Any]:
+    """Add a filter to the filter stack"""
+    
+    if not active_context:
+        active_context = initialize_active_context()
+    
+    filter_entry = {
+        "name": filter_name,
+        "value": filter_value,
+        "applied_at": applied_at or datetime.now().isoformat()
+    }
+    
+    active_context["filter_stack"].append(filter_entry)
+    active_context["active_filters"][filter_name] = filter_value
+    active_context["last_update"] = datetime.now().isoformat()
+    
+    return active_context
+
+def clear_active_context(active_context: Dict[str, Any], preserve_profile: bool = True) -> Dict[str, Any]:
+    """Clear active context while optionally preserving profile-related data"""
+    
+    new_context = initialize_active_context()
+    
+    if preserve_profile and active_context:
+        # Preserve any profile-related context that should persist
+        if "user_preferences" in active_context:
+            new_context["user_preferences"] = active_context["user_preferences"]
+    
+    return new_context
+
+def get_context_summary(state: "ConversationState") -> Dict[str, Any]:
+    """Get a summary of the current contextual state for debugging/logging"""
+    
+    trajectory = state.get("trajectory", {})
+    active_context = state.get("active_context", {})
+    semantic_analysis = state.get("semantic_analysis", {})
+    
+    return {
+        "trajectory_length": len(trajectory.get("actions", [])),
+        "recent_actions": trajectory.get("actions", [])[-3:],
+        "shown_companies_count": len(active_context.get("shown_companies", [])),
+        "active_filters_count": len(active_context.get("active_filters", {})),
+        "semantic_confidence": semantic_analysis.get("confidence_factors", {}).get("overall_confidence", 0.0),
+        "last_trajectory_update": trajectory.get("timestamps", [None])[-1],
+        "last_context_update": active_context.get("last_update")
+    }

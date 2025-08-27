@@ -18,12 +18,20 @@ The `backend/graph/` module contains the core LangGraph workflow engine that pro
 
 Each file handles a specific aspect of conversation processing:
 
+#### Core Processing Nodes
 - **`user_check.py`** - Detect returning vs new users
 - **`extraction.py`** - Extract intent and entities with Gemini LLM
 - **`normalization.py`** - Normalize fields using schema manager
 - **`context_memory.py`** - Update conversation context and state
-- **`profile_management.py`** - Handle profile updates with pending suggestions
-- **`routing.py`** - Intelligent routing based on intent and confidence
+
+#### Contextual Routing Nodes (New)
+- **`semantic_parser.py`** - Analyze user queries using embeddings and pattern matching for contextual understanding
+- **`action_inference.py`** - Trajectory-based decision making analyzing conversation history and user patterns
+- **`reference_resolver.py`** - Resolve user references to shown companies ("this company", "the second one")
+- **`hybrid_routing.py`** - Multi-factor routing combining intent, semantic analysis, action inference, and context state
+- **`context_filter.py`** - Apply contextual filters to existing results without re-searching
+
+#### Action Execution Nodes
 - **`search.py`** - Multi-strategy company search execution
 - **`post_search_context.py`** - Update context after search completion
 - **`clarification.py`** - Generate clarification requests for missing info
@@ -31,12 +39,21 @@ Each file handles a specific aspect of conversation processing:
 - **`response.py`** - Generate contextual natural language responses
 - **`feedback.py`** - Process conversation completion and metrics
 
+#### Legacy Nodes
+- **`routing.py`** - Legacy intent-based routing (kept for backward compatibility)
+
 ## Workflow Architecture
 
 ### Execution Flow
 
+#### New Contextual Routing Flow
 ```
-check_user → extraction → normalization → context_memory → profile_management → routing → [search|clarification|response_generation] → response_generation → feedback → END
+check_user → extraction → normalization → context_memory → semantic_parser → action_inference → reference_resolver → hybrid_routing → [search|context_filter|enrichment|clarification|response_generation] → response_generation → feedback → END
+```
+
+#### Legacy Flow (Backward Compatibility)
+```
+check_user → extraction → normalization → context_memory → routing → [search|clarification|response_generation] → response_generation → feedback → END
 ```
 
 ### State Management

@@ -25,6 +25,13 @@ from graph.nodes.response import generate_contextual_response
 from graph.nodes.feedback import process_feedback
 from graph.nodes.user_check import check_user_status
 
+# Import new contextual routing nodes
+from graph.nodes.semantic_parser import analyze_semantic_context
+from graph.nodes.action_inference import infer_action_from_trajectory
+from graph.nodes.hybrid_routing import hybrid_intelligent_routing
+from graph.nodes.reference_resolver import resolve_references
+from graph.nodes.context_filter import apply_context_filters
+
 # Import metrics and error handling
 from core.metrics import metrics_collector
 from middleware.error_handler import global_error_handler
@@ -253,6 +260,226 @@ async def context_memory_node(state: ConversationState) -> ConversationState:
         # Ensure minimal context exists
         if "conversation_context" not in state:
             state["conversation_context"] = {"turn_count": 1}
+        return state
+
+# ============================================
+# NEW CONTEXTUAL ROUTING NODES
+# ============================================
+
+async def semantic_parser_node(state: ConversationState) -> ConversationState:
+    """Semantic analysis node for contextual understanding"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("semantic_parser", thread_id)
+    
+    try:
+        current_message = state.get("current_message", "")
+        
+        logger.info(f"🔍 SEMANTIC_PARSER: Analyzing message context")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Message length: {len(current_message)}")
+        
+        result = await analyze_semantic_context(state)
+        
+        semantic_analysis = result.get("semantic_analysis", {})
+        suggested_action = semantic_analysis.get("action_signals", {}).get("suggested_action", "unknown")
+        confidence = semantic_analysis.get("confidence_factors", {}).get("overall_confidence", 0.0)
+        
+        logger.info(f"✅ SEMANTIC_PARSER: Analysis complete")
+        logger.info(f"   - Suggested action: {suggested_action}")
+        logger.info(f"   - Confidence: {confidence:.3f}")
+        logger.info(f"   - Patterns detected: {len(semantic_analysis.get('patterns_detected', []))}")
+        
+        node_tracker.track_node_end("semantic_parser", True, thread_id)
+        return result
+        
+    except Exception as e:
+        error_id = global_error_handler.capture_error(e, node_name="semantic_parser", thread_id=thread_id)
+        logger.error(f"❌ SEMANTIC_PARSER FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("semantic_parser", False, thread_id)
+        
+        # Fallback semantic analysis
+        state["semantic_analysis"] = {
+            "error": error_id,
+            "fallback": True,
+            "action_signals": {"suggested_action": "search", "confidence": 0.5}
+        }
+        return state
+
+async def action_inference_node(state: ConversationState) -> ConversationState:
+    """Action inference node for trajectory-based decision making"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("action_inference", thread_id)
+    
+    try:
+        trajectory = state.get("trajectory", {})
+        active_context = state.get("active_context", {})
+        
+        logger.info(f"🎯 ACTION_INFERENCE: Inferring optimal action")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Trajectory length: {len(trajectory.get('actions', []))}")
+        logger.info(f"   - Active context keys: {list(active_context.keys())}")
+        
+        result = await infer_action_from_trajectory(state)
+        
+        action_inference = result.get("action_inference", {})
+        final_decision = action_inference.get("final_decision", {})
+        inferred_action = final_decision.get("action", "unknown")
+        confidence = final_decision.get("confidence", 0.0)
+        
+        logger.info(f"✅ ACTION_INFERENCE: Inference complete")
+        logger.info(f"   - Inferred action: {inferred_action}")
+        logger.info(f"   - Confidence: {confidence:.3f}")
+        logger.info(f"   - Analysis quality: {action_inference.get('inference_metadata', {}).get('analysis_quality', 'unknown')}")
+        
+        node_tracker.track_node_end("action_inference", True, thread_id)
+        return result
+        
+    except Exception as e:
+        error_id = global_error_handler.capture_error(e, node_name="action_inference", thread_id=thread_id)
+        logger.error(f"❌ ACTION_INFERENCE FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("action_inference", False, thread_id)
+        
+        # Fallback action inference
+        state["action_inference"] = {
+            "error": error_id,
+            "fallback_action": "search",
+            "confidence": 0.3
+        }
+        return state
+
+async def reference_resolver_node(state: ConversationState) -> ConversationState:
+    """Reference resolution node for handling user references"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("reference_resolver", thread_id)
+    
+    try:
+        current_message = state.get("current_message", "")
+        active_context = state.get("active_context", {})
+        shown_companies = active_context.get("shown_companies", [])
+        
+        logger.info(f"🔗 REFERENCE_RESOLVER: Resolving user references")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Message: {current_message[:50]}...")
+        logger.info(f"   - Companies to reference: {len(shown_companies)}")
+        
+        result = await resolve_references(state)
+        
+        reference_resolution = result.get("reference_resolution", {})
+        has_references = reference_resolution.get("has_references", False)
+        resolved_count = len(reference_resolution.get("resolved_companies", []))
+        
+        logger.info(f"✅ REFERENCE_RESOLVER: Resolution complete")
+        logger.info(f"   - Has references: {has_references}")
+        logger.info(f"   - Resolved companies: {resolved_count}")
+        logger.info(f"   - Resolution confidence: {reference_resolution.get('overall_confidence', 0.0):.3f}")
+        
+        node_tracker.track_node_end("reference_resolver", True, thread_id)
+        return result
+        
+    except Exception as e:
+        error_id = global_error_handler.capture_error(e, node_name="reference_resolver", thread_id=thread_id)
+        logger.error(f"❌ REFERENCE_RESOLVER FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("reference_resolver", False, thread_id)
+        
+        # Fallback reference resolution
+        state["reference_resolution"] = {
+            "error": error_id,
+            "has_references": False,
+            "resolved_companies": []
+        }
+        return state
+
+async def context_filter_node(state: ConversationState) -> ConversationState:
+    """Context-aware filtering node"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("context_filter", thread_id)
+    
+    try:
+        active_context = state.get("active_context", {})
+        shown_companies = active_context.get("shown_companies", [])
+        
+        logger.info(f"🔬 CONTEXT_FILTER: Applying contextual filters")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Companies to filter: {len(shown_companies)}")
+        
+        result = await apply_context_filters(state)
+        
+        filter_results = result.get("filter_results", {})
+        filtered_count = filter_results.get("filtered_count", 0)
+        filters_applied = filter_results.get("filters_applied", [])
+        
+        logger.info(f"✅ CONTEXT_FILTER: Filtering complete")
+        logger.info(f"   - Filtered companies: {filtered_count}")
+        logger.info(f"   - Filters applied: {', '.join(filters_applied) if filters_applied else 'none'}")
+        logger.info(f"   - Reduction: {filter_results.get('total_reduction', 0)} companies")
+        
+        node_tracker.track_node_end("context_filter", True, thread_id)
+        return result
+        
+    except Exception as e:
+        error_id = global_error_handler.capture_error(e, node_name="context_filter", thread_id=thread_id)
+        logger.error(f"❌ CONTEXT_FILTER FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("context_filter", False, thread_id)
+        
+        # Fallback - no filtering applied
+        state["filter_results"] = {
+            "error": error_id,
+            "filters_applied": [],
+            "filtered_companies": active_context.get("shown_companies", [])
+        }
+        return state
+
+# ============================================
+# UPDATED ROUTING NODE (HYBRID)
+# ============================================
+
+async def hybrid_routing_node(state: ConversationState) -> ConversationState:
+    """Enhanced hybrid routing with multi-factor decision making"""
+    thread_id = state.get("thread_id", "unknown")
+    node_tracker.track_node_start("hybrid_routing", thread_id)
+    
+    try:
+        # Gather routing inputs from all sources
+        intent_data = state.get("extraction_metadata", {})
+        semantic_data = state.get("semantic_analysis", {})
+        action_data = state.get("action_inference", {})
+        
+        logger.info(f"🧭 HYBRID_ROUTING: Multi-factor routing decision")
+        logger.info(f"   - Thread ID: {thread_id}")
+        logger.info(f"   - Intent: {intent_data.get('intent', 'unknown')}")
+        logger.info(f"   - Semantic suggestion: {semantic_data.get('action_signals', {}).get('suggested_action', 'unknown')}")
+        logger.info(f"   - Inferred action: {action_data.get('final_decision', {}).get('action', 'unknown')}")
+        
+        result = await hybrid_intelligent_routing(state)
+        
+        routing_decision = result.get("routing_decision", {})
+        route = routing_decision.get("route", "response_generation")
+        confidence = routing_decision.get("confidence", 0.0)
+        method = routing_decision.get("method", "unknown")
+        
+        logger.info(f"✅ HYBRID_ROUTING: Decision complete")
+        logger.info(f"   - Route: {route}")
+        logger.info(f"   - Confidence: {confidence:.3f}")
+        logger.info(f"   - Method: {method}")
+        logger.info(f"   - Analysis quality: {routing_decision.get('analysis_quality', 'unknown')}")
+        
+        node_tracker.track_node_end("hybrid_routing", True, thread_id)
+        return result
+        
+    except Exception as e:
+        error_id = global_error_handler.capture_error(e, node_name="hybrid_routing", thread_id=thread_id)
+        logger.error(f"❌ HYBRID_ROUTING FAILED: {error_id} - {e}")
+        node_tracker.track_node_end("hybrid_routing", False, thread_id)
+        
+        # Safe fallback routing
+        state["next_action"] = "response_generation"
+        state["routing_confidence"] = 0.2
+        state["routing_decision"] = {
+            "route": "response_generation",
+            "method": "error_fallback",
+            "error_id": error_id,
+            "confidence": 0.2
+        }
         return state
 
 # REMOVED: Profile management node - simplified workflow
@@ -569,32 +796,64 @@ def route_after_check_user(state: ConversationState) -> Literal["extraction", "r
 
 # REMOVED: No longer needed - simplified workflow
 
-def route_after_routing(state: ConversationState) -> Literal["search", "clarification", "response_generation"]:
-    """Enhanced routing after routing decision with comprehensive debugging"""
+def route_after_hybrid_routing(state: ConversationState) -> Literal["search", "clarification", "response_generation", "enrichment", "context_filter"]:
+    """Enhanced routing after hybrid routing decision with support for new routes"""
     thread_id = state.get("thread_id", "unknown")
     
     try:
+        # Check both legacy and new routing fields
         next_action = state.get("next_action", "response_generation")
-        routing_confidence = state.get("routing_confidence", 0.0)
+        routing_decision = state.get("routing_decision", {})
+        route = routing_decision.get("route", next_action)
+        routing_confidence = routing_decision.get("confidence", state.get("routing_confidence", 0.0))
         
-        logger.info(f"🔀 ROUTE_AFTER_ROUTING: Executing routing decision")
+        logger.info(f"🔀 ROUTE_AFTER_HYBRID_ROUTING: Executing hybrid routing decision")
         logger.info(f"   - Thread ID: {thread_id}")
-        logger.info(f"   - Routing decision: {next_action}")
-        logger.info(f"   - Confidence: {routing_confidence:.2f}")
+        logger.info(f"   - Route decision: {route}")
+        logger.info(f"   - Confidence: {routing_confidence:.3f}")
         
-        if next_action == "search":
+        # Map routes with enhanced logic
+        if route == "search":
+            # Check if filtering should be applied first
+            active_context = state.get("active_context", {})
+            if len(active_context.get("shown_companies", [])) > 0:
+                # Has existing companies - might be filtering
+                semantic_analysis = state.get("semantic_analysis", {})
+                patterns = semantic_analysis.get("patterns_detected", [])
+                
+                if "filter_detected" in patterns:
+                    logger.info(f"   - Decision: ROUTE to context_filter (filter detected with existing companies)")
+                    return "context_filter"
+            
             logger.info(f"   - Decision: ROUTE to search")
             return "search"
-        elif next_action == "clarification":
-            logger.info(f"   - Decision: ROUTE to clarification")
+            
+        elif route == "enrichment":
+            logger.info(f"   - Decision: ROUTE to enrichment")
+            return "enrichment"
+            
+        elif route == "clarification":
+            logger.info(f"   - Decision: ROUTE to clarification") 
             return "clarification"
+            
         else:
             logger.info(f"   - Decision: ROUTE to response_generation")
             return "response_generation"
             
     except Exception as e:
-        logger.error(f"❌ ROUTE_AFTER_ROUTING FAILED: {e}")
+        logger.error(f"❌ ROUTE_AFTER_HYBRID_ROUTING FAILED: {e}")
         return "response_generation"  # Safe default
+
+# Legacy routing function for backward compatibility
+def route_after_routing(state: ConversationState) -> Literal["search", "clarification", "response_generation"]:
+    """Legacy routing function for backward compatibility"""
+    result = route_after_hybrid_routing(state)
+    
+    # Map new routes back to legacy routes
+    if result in ["context_filter", "enrichment"]:
+        return "search"  # Fallback to search for legacy compatibility
+    else:
+        return result
 
 # REMOVED: route_after_post_search_context function
 # No longer needed since we're forcing enrichment to always run
@@ -629,11 +888,27 @@ def create_enhanced_career_advisor_workflow():
     workflow.add_node("context_memory", context_memory_node)
     logger.info(f"   ✅ context_memory node added")
     
+    # NEW: Add contextual routing nodes
+    workflow.add_node("semantic_parser", semantic_parser_node)
+    logger.info(f"   ✅ semantic_parser node added")
+    
+    workflow.add_node("action_inference", action_inference_node)
+    logger.info(f"   ✅ action_inference node added")
+    
+    workflow.add_node("reference_resolver", reference_resolver_node)
+    logger.info(f"   ✅ reference_resolver node added")
+    
+    workflow.add_node("hybrid_routing", hybrid_routing_node)
+    logger.info(f"   ✅ hybrid_routing node added")
+    
+    workflow.add_node("context_filter", context_filter_node)
+    logger.info(f"   ✅ context_filter node added")
+    
     # REMOVED: Profile management node - simplified workflow
     logger.info(f"   ❌ profile_management node REMOVED - simplified workflow")
     
     workflow.add_node("routing", routing_node)
-    logger.info(f"   ✅ routing node added")
+    logger.info(f"   ✅ routing node added (legacy compatibility)")
     
     workflow.add_node("search", search_node)
     logger.info(f"   ✅ search node added")
@@ -670,18 +945,41 @@ def create_enhanced_career_advisor_workflow():
     )
     logger.info(f"   ✅ check_user → [extraction|response_generation]")
     
-    # Sequential processing chain
+    # Enhanced sequential processing chain with contextual routing
     workflow.add_edge("extraction", "normalization")
     logger.info(f"   ✅ extraction → normalization")
     
     workflow.add_edge("normalization", "context_memory")
     logger.info(f"   ✅ normalization → context_memory")
     
-    # Direct routing - simplified workflow
-    workflow.add_edge("context_memory", "routing")
-    logger.info(f"   ✅ context_memory → routing (direct - simplified workflow)")
+    # NEW: Contextual analysis pipeline
+    workflow.add_edge("context_memory", "semantic_parser")
+    logger.info(f"   ✅ context_memory → semantic_parser")
     
-    # Conditional routing after decision
+    workflow.add_edge("semantic_parser", "action_inference")
+    logger.info(f"   ✅ semantic_parser → action_inference")
+    
+    workflow.add_edge("action_inference", "reference_resolver")
+    logger.info(f"   ✅ action_inference → reference_resolver")
+    
+    workflow.add_edge("reference_resolver", "hybrid_routing")
+    logger.info(f"   ✅ reference_resolver → hybrid_routing")
+    
+    # NEW: Hybrid conditional routing with enhanced options
+    workflow.add_conditional_edges(
+        "hybrid_routing",
+        route_after_hybrid_routing,
+        {
+            "search": "search",
+            "clarification": "clarification", 
+            "response_generation": "response_generation",
+            "enrichment": "enrichment",
+            "context_filter": "context_filter"
+        }
+    )
+    logger.info(f"   ✅ hybrid_routing → [search|clarification|response_generation|enrichment|context_filter]")
+    
+    # LEGACY: Keep old routing for backward compatibility (unused in new flow)
     workflow.add_conditional_edges(
         "routing",
         route_after_routing,
@@ -691,8 +989,9 @@ def create_enhanced_career_advisor_workflow():
             "response_generation": "response_generation"
         }
     )
-    logger.info(f"   ✅ routing → [search|clarification|response_generation]")
+    logger.info(f"   ✅ routing → [search|clarification|response_generation] (legacy)")
 
+    # Search path
     workflow.add_edge("search", "post_search_context")
     logger.info(f"   ✅ search → post_search_context")
     
@@ -700,6 +999,10 @@ def create_enhanced_career_advisor_workflow():
     # This ensures enhanced match reasons are always generated
     workflow.add_edge("post_search_context", "enrichment")
     logger.info(f"   ✅ post_search_context → enrichment (FORCED)")
+    
+    # NEW: Context filter path - filters existing companies then shows results
+    workflow.add_edge("context_filter", "response_generation")
+    logger.info(f"   ✅ context_filter → response_generation")
     
     # All paths converge to response generation
     workflow.add_edge("clarification", "response_generation")

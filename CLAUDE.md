@@ -75,11 +75,12 @@ This is a sophisticated career advisor bot built with LangGraph, Google Gemini L
 
 ### Core Components
 
-- **Backend**: Python FastAPI application with LangGraph workflow engine
+- **Backend**: Python FastAPI application with enhanced LangGraph workflow engine
 - **Frontend**: Next.js 15 React application with TypeScript and Tailwind CSS
 - **Database**: Supabase PostgreSQL with local SQLite fallback for conversation state
 - **LLM**: Google Gemini 2.5 Flash-Lite for entity extraction and natural language understanding
-- **Workflow**: LangGraph StateGraph with 10+ specialized nodes for conversation processing
+- **Workflow**: LangGraph StateGraph with 15+ specialized nodes including contextual routing system
+- **Semantic Processing**: Sentence-transformers for contextual understanding and reference resolution
 
 ### Key Architecture Files
 
@@ -174,25 +175,36 @@ make logs
 
 ## Workflow Architecture
 
-The application uses a sophisticated LangGraph workflow with the following execution path:
+The application uses a sophisticated LangGraph workflow with contextual routing and multi-factor decision making:
 
 ```
-check_user → extraction → normalization → context_memory → profile_management → routing → [search|clarification|response_generation] → response_generation → feedback → END
+check_user → extraction → normalization → context_memory → semantic_parser → action_inference → reference_resolver → hybrid_routing → [search|context_filter|enrichment|clarification|response_generation] → response_generation → feedback → END
 ```
 
 ### Key Workflow Nodes
 
+#### Core Processing Nodes
 1. **check_user** (`backend/graph/nodes/user_check.py`) - Identify returning vs new users
 2. **extraction** (`backend/graph/nodes/extraction.py`) - Extract intent and entities using Gemini
 3. **normalization** (`backend/graph/nodes/normalization.py`) - Normalize fields using schema manager
 4. **context_memory** (`backend/graph/nodes/context_memory.py`) - Manage conversation state
-5. **profile_management** (`backend/graph/nodes/profile_management.py`) - Handle user profile updates with pending suggestions
-6. **routing** (`backend/graph/nodes/routing.py`) - Intelligent routing based on intent
-7. **search** (`backend/graph/nodes/search.py`) - Multi-strategy company search
-8. **clarification** (`backend/graph/nodes/clarification.py`) - Generate clarification requests
-9. **enrichment** (`backend/graph/nodes/enrichment.py`) - Enrich search results with context
-10. **response** (`backend/graph/nodes/response.py`) - Generate natural language responses
-11. **feedback** (`backend/graph/nodes/feedback.py`) - Process interaction feedback
+
+#### New Contextual Routing Nodes
+5. **semantic_parser** (`backend/graph/nodes/semantic_parser.py`) - Analyze user queries using embeddings and pattern matching
+6. **action_inference** (`backend/graph/nodes/action_inference.py`) - Trajectory-based decision making from conversation history
+7. **reference_resolver** (`backend/graph/nodes/reference_resolver.py`) - Resolve user references to shown companies
+8. **hybrid_routing** (`backend/graph/nodes/hybrid_routing.py`) - Multi-factor routing combining intent, semantics, and context
+
+#### Action Execution Nodes
+9. **search** (`backend/graph/nodes/search.py`) - Multi-strategy company search
+10. **context_filter** (`backend/graph/nodes/context_filter.py`) - Apply filters to existing results without re-searching
+11. **clarification** (`backend/graph/nodes/clarification.py`) - Generate clarification requests
+12. **enrichment** (`backend/graph/nodes/enrichment.py`) - Enrich search results with context
+13. **response** (`backend/graph/nodes/response.py`) - Generate contextual natural language responses
+14. **feedback** (`backend/graph/nodes/feedback.py`) - Process interaction feedback
+
+#### Legacy Nodes (Backward Compatibility)
+15. **routing** (`backend/graph/nodes/routing.py`) - Legacy intent-based routing for fallback
 
 ### Profile Management System
 
