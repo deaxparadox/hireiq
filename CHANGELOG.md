@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+#### Project Cleanup - Remove Unused Services and Test Files
+- **Removed unused service files and comprehensive test file cleanup** (2025-08-27): Clean up codebase by removing experimental services and old test files that were no longer used in the active system
+  - **Removed Unused Services**:
+    - `services/professional_context_service.py` - Experimental professional context detection service (never integrated into workflow)
+    - `services/transition_intelligence_service.py` - Career transition analysis service (documented but not used in actual implementation)
+  - **Removed Test Files**: Cleaned up 10 test files from development/debugging phases:
+    - `test_api_state.py` - API state testing
+    - `test_async_sqlite.py` - SQLite async testing  
+    - `test_complete_workflow_execution.py` - Workflow execution validation
+    - `test_context_preservation.py` - Context preservation testing
+    - `test_cross_domain_mappings.py` - Cross-domain mapping validation
+    - `test_performance_analysis.py` - Performance benchmarking
+    - `test_schema_normalization.py` - Schema normalization testing
+    - `test_sqlite.py` - SQLite functionality testing
+    - `test_state_persistence.py` - State persistence testing
+    - `start_server.py` - Alternative server startup script
+  - **Database Cleanup**: Removed duplicate/outdated database files from root directory (kept active files in /backend/)
+  - **Impact**: Simplified codebase maintenance, reduced confusion about active vs inactive services, and cleaned up development artifacts
+  - **Active Services Confirmed**: `company_display_service.py` and `portfolio_service.py` remain as the only actively used services in the current implementation
+
 ### Changed
 
 ---
