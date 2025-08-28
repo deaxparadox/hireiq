@@ -132,16 +132,17 @@ def _analyze_skill_match(company: Dict, profile: Dict) -> List[str]:
     company_skills = company.get("required_skills", [])
     
     if user_skills and company_skills:
-        # Convert to lowercase for comparison
-        user_skills_lower = [skill.lower() for skill in user_skills]
-        company_skills_lower = [skill.lower() for skill in company_skills]
+        # Convert to lowercase for comparison, handling None values
+        user_skills_lower = [(skill or "").lower() for skill in user_skills if skill]
+        company_skills_lower = [(skill or "").lower() for skill in company_skills if skill]
         
         matching_skills = []
         for user_skill in user_skills:
-            for company_skill in company_skills:
-                if user_skill.lower() == company_skill.lower():
-                    matching_skills.append(user_skill)
-                    break
+            if user_skill:  # Skip None/empty skills
+                for company_skill in company_skills:
+                    if company_skill and (user_skill or "").lower() == (company_skill or "").lower():
+                        matching_skills.append(user_skill)
+                        break
         
         if matching_skills:
             skill_count = len(matching_skills)
@@ -187,9 +188,9 @@ def _analyze_career_progression(company: Dict, profile: Dict) -> List[str]:
     """Analyze career progression fit"""
     reasons = []
     
-    current_role = profile.get("current_role", "").lower()
-    target_role = profile.get("target_role", "").lower()
-    career_goal = profile.get("career_goal", "").lower()
+    current_role = (profile.get("current_role") or "").lower()
+    target_role = (profile.get("target_role") or "").lower()
+    career_goal = (profile.get("career_goal") or "").lower()
     years_exp = profile.get("years_experience")
     company_type = company.get("company_type", "")
     
@@ -219,8 +220,8 @@ def _analyze_company_culture_fit(company: Dict, profile: Dict, filters: Dict) ->
     reasons = []
     
     work_preferences = profile.get("work_preferences", [])
-    company_location = company.get("location", "").lower()
-    company_size = company.get("size", "").lower()
+    company_location = (company.get("location") or "").lower()
+    company_size = (company.get("size") or "").lower()
     company_type = company.get("company_type", "")
     
     # Remote work preferences
@@ -252,9 +253,9 @@ def _analyze_domain_alignment(company: Dict, profile: Dict, filters: Dict) -> Li
     """Analyze industry and domain alignment"""
     reasons = []
     
-    target_industry = profile.get("target_industry", "").lower()
-    company_industry = company.get("industry", "").lower()
-    product_area = company.get("product_or_technology_area", "").lower()
+    target_industry = (profile.get("target_industry") or "").lower()
+    company_industry = (company.get("industry") or "").lower()
+    product_area = (company.get("product_or_technology_area") or "").lower()
     
     # Specific industry expertise
     if target_industry and company_industry:
@@ -273,7 +274,7 @@ def _analyze_domain_alignment(company: Dict, profile: Dict, filters: Dict) -> Li
     
     # Product/technology area alignment
     if product_area:
-        career_goal = profile.get("career_goal", "").lower()
+        career_goal = (profile.get("career_goal") or "").lower()
         if career_goal:
             # Look for keyword matches between career goal and product area
             career_keywords = career_goal.split()
@@ -344,14 +345,18 @@ def _calculate_relevance_score(company: Dict, search_params: Dict, profile: Dict
     
     # Industry match (40% weight)
     if filters.get("industry") and company.get("industry"):
-        if filters["industry"].lower() == company["industry"].lower():
+        filter_industry = (filters["industry"] or "").lower()
+        company_industry = (company.get("industry") or "").lower()
+        if filter_industry == company_industry:
             score += 0.4
-        elif filters["industry"].lower() in company["industry"].lower():
+        elif filter_industry in company_industry:
             score += 0.3
     
     # Location match (30% weight)
     if filters.get("location") and company.get("location"):
-        if filters["location"].lower() in company["location"].lower():
+        filter_location = (filters["location"] or "").lower()
+        company_location = (company.get("location") or "").lower()
+        if filter_location in company_location:
             score += 0.3
     
     # Company type match (20% weight)
@@ -377,12 +382,13 @@ def _generate_company_insights(company: Dict, profile: Dict) -> List[str]:
         insights.append("Scaling company with established product-market fit")
     
     # Industry insights
-    industry = company.get("industry", "").lower()
+    industry = (company.get("industry") or "").lower()
     if any(term in industry for term in ["sustainability", "cleantech", "renewable"]):
         insights.append("Contributing to environmental impact")
     
     # Location insights
-    if company.get("location", "").lower() == "remote":
+    location = (company.get("location") or "").lower()
+    if location == "remote":
         insights.append("Offers location flexibility")
     
     return insights

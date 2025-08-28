@@ -223,13 +223,20 @@ def _perform_action_inference(context: Dict[str, Any], thread_id: str) -> Dict[s
     action_scores = {}
     
     for action_type in ActionType:
+        # Initialize with default scores first
+        score_components = {
+            "trajectory_score": 0.5,
+            "context_score": 0.5,
+            "semantic_score": 0.5,
+            "temporal_score": 0.5
+        }
+        
         try:
-            score_components = {
-                "trajectory_score": _analyze_trajectory_fit(action_type, context, thread_id),
-                "context_score": _analyze_context_fit(action_type, context, thread_id),
-                "semantic_score": _analyze_semantic_fit(action_type, context, thread_id),
-                "temporal_score": _analyze_temporal_fit(action_type, context, thread_id)
-            }
+            # Calculate actual scores
+            score_components["trajectory_score"] = _analyze_trajectory_fit(action_type, context, thread_id)
+            score_components["context_score"] = _analyze_context_fit(action_type, context, thread_id)
+            score_components["semantic_score"] = _analyze_semantic_fit(action_type, context, thread_id)
+            score_components["temporal_score"] = _analyze_temporal_fit(action_type, context, thread_id)
             
             # Ensure all scores are valid floats
             for score_name, score_value in score_components.items():
@@ -239,16 +246,18 @@ def _perform_action_inference(context: Dict[str, Any], thread_id: str) -> Dict[s
                     
         except Exception as e:
             logger.error(f"[{thread_id}] Error calculating scores for {action_type}: {e}")
-            score_components = {
-                "trajectory_score": 0.5,
-                "context_score": 0.5,
-                "semantic_score": 0.5,
-                "temporal_score": 0.5
-            }
+            # Keep the default scores initialized above
         
-        # Calculate weighted overall score
+        # Calculate weighted overall score with proper mapping
+        score_mapping = {
+            "trajectory_score": "trajectory_consistency",
+            "context_score": "context_richness", 
+            "semantic_score": "semantic_signals",
+            "temporal_score": "temporal_patterns"
+        }
+        
         overall_score = sum(
-            ACTION_WEIGHTS[factor] * score
+            ACTION_WEIGHTS[score_mapping[factor]] * score
             for factor, score in score_components.items()
         )
         
@@ -263,10 +272,10 @@ def _perform_action_inference(context: Dict[str, Any], thread_id: str) -> Dict[s
         }
         
         logger.debug(f"[{thread_id}] {action_type.value}: {overall_score:.3f} "
-                    f"(T:{score_components['trajectory_score']:.2f}, "
-                    f"C:{score_components['context_score']:.2f}, "
-                    f"S:{score_components['semantic_score']:.2f}, "
-                    f"Te:{score_components['temporal_score']:.2f}, "
+                    f"(T:{score_components.get('trajectory_score', 0.0):.2f}, "
+                    f"C:{score_components.get('context_score', 0.0):.2f}, "
+                    f"S:{score_components.get('semantic_score', 0.0):.2f}, "
+                    f"Te:{score_components.get('temporal_score', 0.0):.2f}, "
                     f"B:{pattern_bonus:.2f})")
     
     return {

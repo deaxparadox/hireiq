@@ -248,6 +248,17 @@ Keep it friendly and helpful."""
         )
 
 def _generate_general_clarification() -> str:
-    """Generate general clarification"""
+    """Generate enhanced general clarification with helpful examples"""
     
-    return "What would you like to explore? I can help you find companies and opportunities."
+    clarifications = [
+        "I'd love to help you find the perfect career opportunity! To give you the most relevant suggestions, could you be more specific?\n\n💡 For example:\n• 'Show me fintech companies in London'\n• 'Find AI startups for software engineers'\n• 'I'm looking for healthcare companies in Amsterdam'\n\nWhat industry, location, or type of role interests you most?",
+        
+        "Great! I'm here to help you discover amazing companies. To provide the best matches, I need to understand what you're looking for.\n\n🎯 Try being more specific like:\n• 'Find remote-friendly startups in Europe'\n• 'Show me companies that use Python and React'\n• 'I want to work at a Series B fintech company'\n\nWhat would you like to focus on?",
+        
+        "I'm excited to help you find your next career move! To give you tailored suggestions, could you share more details?\n\n💼 Some helpful details might be:\n• Industry (fintech, healthcare, AI, etc.)\n• Location preference (London, San Francisco, remote)\n• Company stage (startup, scaleup, enterprise)\n• Your background or role\n\nWhat matters most to you in your search?"
+    ]
+    
+    # Simple rotation based on current time
+    from datetime import datetime
+    index = datetime.now().minute % len(clarifications)
+    return clarifications[index]

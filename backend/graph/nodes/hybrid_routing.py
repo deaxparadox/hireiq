@@ -312,8 +312,14 @@ def _analyze_intent_factor(intent_data: Dict[str, Any], thread_id: str) -> Dict[
         route_preferences["response_generation"] = route_preferences.get("response_generation", 0) + (confidence * 0.9)
         
     elif intent == "unclear":
-        route_preferences["clarification"] = confidence * 0.8
-        route_preferences["response_generation"] = confidence * 0.2
+        # Enhanced vague query handling - prioritize clarification for unclear intents
+        route_preferences["clarification"] = confidence * 0.9  # Increased from 0.8
+        route_preferences["response_generation"] = confidence * 0.1  # Decreased from 0.2
+        
+        # If confidence is very high (>0.7), it's likely a genuinely vague query
+        if confidence > 0.7:
+            route_preferences["clarification"] = confidence * 0.95
+            route_preferences["search"] = 0.0  # Don't search for unclear queries
     
     logger.debug(f"[{thread_id}] Intent analysis: {intent} -> {route_preferences}")
     
@@ -568,9 +574,9 @@ def _make_final_decision(analysis: Dict[str, Any], inputs: Dict[str, Any], threa
             reasoning.extend([f"{factor_name}: {r}" for r in factor_reasoning[:2]])  # Top 2 reasons per factor
     
     # Determine decision method
-    if best_score >= CONFIDENCE_THRESHOLDS["high_confidence"]:
+    if best_score >= CONFIDENCE_CALIBRATION["high_confidence"]:
         method = "high_confidence_hybrid"
-    elif best_score >= CONFIDENCE_THRESHOLDS["medium_confidence"]:
+    elif best_score >= CONFIDENCE_CALIBRATION["medium_confidence"]:
         method = "medium_confidence_hybrid"
     else:
         method = "low_confidence_hybrid"
@@ -594,7 +600,7 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], thread_
     adjustments = []
     
     # Minimum confidence check
-    if confidence < CONFIDENCE_THRESHOLDS["minimum_confidence"]:
+    if confidence < CONFIDENCE_CALIBRATION["minimum_confidence"]:
         decision["route"] = "clarification"
         decision["confidence"] = 0.4
         decision["method"] = decision.get("method", "") + "_low_confidence_override"
@@ -801,7 +807,7 @@ def _perform_enhanced_analysis(routing_inputs: Dict[str, Any], thread_id: str) -
     context_bonus = CONFIDENCE_CALIBRATION["context_bonuses"].get(context_richness, 0.0)
     
     # Apply calibration to each factor
-    for factor_name, factor_data in enhanced_analysis["factor_analysis"].items():
+    for factor_name, factor_data in enhanced_analysis.get("factor_analyses", {}).items():
         original_confidence = factor_data.get("factor_confidence", 0.5)
         
         # Apply quality multiplier
