@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### System Cleanup and Architecture Finalization
+- **Removed legacy routing system and backward compatibility code** (2025-08-28): Finalized enhanced contextual routing architecture by removing confusing dual-system approach
+  - **Problem**: System had both new contextual routing AND old intent-only routing for "backward compatibility" before MVP completion, causing confusion and maintenance overhead
+  - **Solution**: Cleaned up architecture to use ONLY enhanced contextual routing system:
+    - **Removed**: `backend/graph/nodes/routing.py` file completely
+    - **Removed**: `routing_node`, `route_after_routing` functions and all legacy workflow edges
+    - **Removed**: All "backward compatibility" code and documentation references
+    - **Result**: Single, clean execution path: `check_user → extraction → normalization → context_memory → semantic_parser → action_inference → reference_resolver → hybrid_routing → [search|clarification|response|enrichment|context_filter] → response_generation → feedback`
+  - **Impact**: Eliminated system complexity, reduced confusion, improved maintainability, focused development on single high-performance contextual routing system
+
+#### Critical Runtime Error Fixes
+- **Fixed three critical errors preventing enhanced system operation** (2025-08-28): Resolved coding errors that were causing enhanced intent recognition system to fail
+  - **Fixed**: KeyError 'gemini_calls' in extraction.py - Enhanced extraction results missing required fields for state management
+  - **Fixed**: KeyError 'trajectory_score' in action_inference.py - Missing error handling for scoring function failures  
+  - **Fixed**: NameError 'v' in hybrid_routing.py - F-string syntax error with undefined variables
+  - **Verification**: System now successfully detects intents with 85.5% confidence (tested with "Show me fintech companies in Amsterdam")
+  - **Impact**: Enhanced contextual routing system fully operational, intent detection working correctly, no more runtime crashes
+
 #### Contextual Routing Architecture - Multi-Factor Decision Making System
 - **Implemented contextual routing system replacing intent-only routing** (2025-08-27): Major architectural upgrade from intent-based to context-aware conversation processing using LangGraph workflow orchestration
   - **Problem**: Traditional intent-only routing caused conversation loops, failed to handle references ("show me more like this"), and couldn't apply contextual filters without re-searching

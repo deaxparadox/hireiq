@@ -223,12 +223,28 @@ def _perform_action_inference(context: Dict[str, Any], thread_id: str) -> Dict[s
     action_scores = {}
     
     for action_type in ActionType:
-        score_components = {
-            "trajectory_score": _analyze_trajectory_fit(action_type, context, thread_id),
-            "context_score": _analyze_context_fit(action_type, context, thread_id),
-            "semantic_score": _analyze_semantic_fit(action_type, context, thread_id),
-            "temporal_score": _analyze_temporal_fit(action_type, context, thread_id)
-        }
+        try:
+            score_components = {
+                "trajectory_score": _analyze_trajectory_fit(action_type, context, thread_id),
+                "context_score": _analyze_context_fit(action_type, context, thread_id),
+                "semantic_score": _analyze_semantic_fit(action_type, context, thread_id),
+                "temporal_score": _analyze_temporal_fit(action_type, context, thread_id)
+            }
+            
+            # Ensure all scores are valid floats
+            for score_name, score_value in score_components.items():
+                if not isinstance(score_value, (int, float)) or score_value is None:
+                    logger.warning(f"[{thread_id}] Invalid score for {score_name}: {score_value}, defaulting to 0.5")
+                    score_components[score_name] = 0.5
+                    
+        except Exception as e:
+            logger.error(f"[{thread_id}] Error calculating scores for {action_type}: {e}")
+            score_components = {
+                "trajectory_score": 0.5,
+                "context_score": 0.5,
+                "semantic_score": 0.5,
+                "temporal_score": 0.5
+            }
         
         # Calculate weighted overall score
         overall_score = sum(

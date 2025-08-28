@@ -16,7 +16,6 @@ from datetime import datetime
 from graph.nodes.extraction import extract_with_gemini
 from graph.nodes.normalization import normalize_fields
 from graph.nodes.context_memory import update_context_memory
-from graph.nodes.routing import intelligent_routing
 from graph.nodes.search import search_companies_supabase
 from graph.nodes.post_search_context import update_search_context_after_search
 from graph.nodes.clarification import generate_clarification
@@ -484,45 +483,6 @@ async def hybrid_routing_node(state: ConversationState) -> ConversationState:
 
 # REMOVED: Profile management node - simplified workflow
 
-async def routing_node(state: ConversationState) -> ConversationState:
-    """Enhanced routing with comprehensive debugging"""
-    thread_id = state.get("thread_id", "unknown")
-    node_tracker.track_node_start("routing", thread_id)
-    
-    try:
-        metadata = state.get("extraction_metadata", {})
-        intent = metadata.get("intent", "unknown")
-        confidence = metadata.get("confidence", 0.0)
-        normalized_fields = state.get("normalized_fields", {})
-        
-        logger.info(f"🧭 ROUTING: Making intelligent routing decision")
-        logger.info(f"   - Thread ID: {thread_id}")
-        logger.info(f"   - Intent: {intent}")
-        logger.info(f"   - Confidence: {confidence:.2f}")
-        logger.info(f"   - Available fields: {list(normalized_fields.keys())}")
-        
-        result = await intelligent_routing(state)
-        
-        next_action = result.get("next_action", "response_generation")
-        routing_confidence = result.get("routing_confidence", 0.0)
-        
-        logger.info(f"✅ ROUTING: Decision made")
-        logger.info(f"   - Next action: {next_action}")
-        logger.info(f"   - Routing confidence: {routing_confidence:.2f}")
-        logger.info(f"   - Route: routing → {next_action}")
-        
-        node_tracker.track_node_end("routing", True, thread_id)
-        return result
-        
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="routing", thread_id=thread_id)
-        logger.error(f"❌ ROUTING FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("routing", False, thread_id)
-        
-        # Safe fallback routing
-        state["next_action"] = "response_generation"
-        state["routing_confidence"] = 0.0
-        return state
 
 async def search_node(state: ConversationState) -> ConversationState:
     """Enhanced search with comprehensive debugging"""
@@ -844,16 +804,6 @@ def route_after_hybrid_routing(state: ConversationState) -> Literal["search", "c
         logger.error(f"❌ ROUTE_AFTER_HYBRID_ROUTING FAILED: {e}")
         return "response_generation"  # Safe default
 
-# Legacy routing function for backward compatibility
-def route_after_routing(state: ConversationState) -> Literal["search", "clarification", "response_generation"]:
-    """Legacy routing function for backward compatibility"""
-    result = route_after_hybrid_routing(state)
-    
-    # Map new routes back to legacy routes
-    if result in ["context_filter", "enrichment"]:
-        return "search"  # Fallback to search for legacy compatibility
-    else:
-        return result
 
 # REMOVED: route_after_post_search_context function
 # No longer needed since we're forcing enrichment to always run
@@ -907,8 +857,6 @@ def create_enhanced_career_advisor_workflow():
     # REMOVED: Profile management node - simplified workflow
     logger.info(f"   ❌ profile_management node REMOVED - simplified workflow")
     
-    workflow.add_node("routing", routing_node)
-    logger.info(f"   ✅ routing node added (legacy compatibility)")
     
     workflow.add_node("search", search_node)
     logger.info(f"   ✅ search node added")
@@ -979,17 +927,6 @@ def create_enhanced_career_advisor_workflow():
     )
     logger.info(f"   ✅ hybrid_routing → [search|clarification|response_generation|enrichment|context_filter]")
     
-    # LEGACY: Keep old routing for backward compatibility (unused in new flow)
-    workflow.add_conditional_edges(
-        "routing",
-        route_after_routing,
-        {
-            "search": "search",
-            "clarification": "clarification",
-            "response_generation": "response_generation"
-        }
-    )
-    logger.info(f"   ✅ routing → [search|clarification|response_generation] (legacy)")
 
     # Search path
     workflow.add_edge("search", "post_search_context")
@@ -1065,8 +1002,8 @@ async def get_enhanced_workflow():
         # Validate expected execution path
         expected_path = [
             "check_user", "extraction", "normalization", "context_memory",
-            # "profile_management" - REMOVED from workflow
-            "routing", "[search|clarification|response_generation]",
+            "semantic_parser", "action_inference", "reference_resolver", "hybrid_routing",
+            "[search|clarification|response_generation|enrichment|context_filter]",
             "response_generation", "feedback", "END"
         ]
         
@@ -1152,7 +1089,7 @@ def log_integration_status():
     logger.info(f"🎯   ✅ Simplified workflow - no pending suggestions")
     logger.info(f"🎯")
     logger.info(f"🎯 Execution Path:")
-    path = "🎯   check_user → extraction → normalization → context_memory → routing → [search|clarification|response] → response_generation → feedback"
+    path = "🎯   check_user → extraction → normalization → context_memory → semantic_parser → action_inference → reference_resolver → hybrid_routing → [search|clarification|response|enrichment|context_filter] → response_generation → feedback"
     logger.info(path)
     logger.info(f"🎯")
     logger.info(f"🎯 Debug Features:")

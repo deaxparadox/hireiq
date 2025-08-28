@@ -740,7 +740,7 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                 calibrated_result['intent']
             )
             
-            # Compile final results
+            # Compile final results (include all required fields for _update_state_with_results)
             extraction_results = {
                 "success": True,
                 "intent": calibrated_result['intent'],
@@ -756,7 +756,12 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                     "pattern_matches": pattern_result.get('pattern_matches', []),
                     "mixed_intents": pattern_result.get('mixed_intents', []),
                     "llm_fallback_used": llm_result.get('fallback_used', False)
-                }
+                },
+                # Required fields for _update_state_with_results
+                "gemini_calls": 1,  # LLM was called once
+                "validation_errors": [],
+                "processing_time": (datetime.now() - start_time).total_seconds(),
+                "fallback_used": llm_result.get('fallback_used', False)
             }
             
             logger.info(f"[{thread_id}] ✅ Enhanced extraction complete: {extraction_results['intent']} (confidence: {extraction_results['confidence']:.3f}, quality: {extraction_results['quality']})")

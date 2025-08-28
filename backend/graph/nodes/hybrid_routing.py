@@ -532,7 +532,7 @@ def _calculate_weighted_scores(factor_analyses: Dict[str, Any], thread_id: str) 
         
         route_scores[route] = min(1.0, total_score)  # Cap at 1.0
     
-    logger.info(f"[{thread_id}] Final route scores: {{k: f'{v:.3f}' for k, v in sorted(route_scores.items(), key=lambda x: x[1], reverse=True)}}")
+    logger.info(f"[{thread_id}] Final route scores: {dict(sorted(route_scores.items(), key=lambda x: x[1], reverse=True))}")
     
     return route_scores
 
