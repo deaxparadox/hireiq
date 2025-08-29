@@ -53,6 +53,18 @@ RESPONSE_STRATEGIES = {
         "template": "general_helpful",
         "use_llm": True,
         "include_guidance": True
+    },
+    "handle_frustration": {
+        "template": "acknowledge_frustration",
+        "use_llm": True,
+        "include_empathy": True,
+        "include_actions": True
+    },
+    "clarify_vague": {
+        "template": "clarify_naturally",
+        "use_llm": True,
+        "include_examples": True,
+        "include_guidance": True
     }
 }
 
@@ -62,6 +74,23 @@ QUALITY_THRESHOLDS = {
     "max_length": 3000,
     "min_helpfulness_score": 0.7
 }
+
+# Natural content analysis patterns
+FRUSTRATION_PATTERNS = [
+    r'\b(fuck|fucking|damn|shit|suck|sucks|hate)\b',
+    r'\b(terrible|awful|useless|crap|bullshit)\b',
+    r'\b(frustrated|annoyed|pissed|angry)\b'
+]
+
+VAGUE_PATTERNS = [
+    r'^\s*(help|job|work|companies?)\s*$',
+    r'^\s*i\s+(want|need)\s+(a\s+)?(job|work)\s*$',
+    r'^\s*find\s+me\s+(something|anything)\s*$'
+]
+
+import re
+COMPILED_FRUSTRATION = [re.compile(p, re.IGNORECASE) for p in FRUSTRATION_PATTERNS]  
+COMPILED_VAGUE = [re.compile(p, re.IGNORECASE) for p in VAGUE_PATTERNS]
 
 @track_node_execution("response")
 async def generate_contextual_response(state: ConversationState) -> ConversationState:
@@ -303,8 +332,22 @@ def _determine_response_strategy(context: Dict[str, Any], thread_id: str) -> Dic
     logger.info(f"  - Is continuation: {is_continuation}")
     logger.info(f"  - Response hint: {response_type_hint}")
     
-    # Simplified strategy selection logic for 5-intent system
-    if intent == "ask_information" or response_type_hint == "answer_question":
+    # Natural content analysis - check for frustration or vague queries
+    current_message = context.get("current_message", "")
+    
+    # Check for frustration/profanity - handle with empathy
+    frustration_detected = any(pattern.search(current_message) for pattern in COMPILED_FRUSTRATION)
+    if frustration_detected:
+        logger.info(f"[{thread_id}] Detected frustration in message - using empathetic response")
+        strategy_name = "handle_frustration"
+    
+    # Check for very vague queries - provide natural clarification
+    elif any(pattern.search(current_message) for pattern in COMPILED_VAGUE):
+        logger.info(f"[{thread_id}] Detected vague query - providing natural clarification")
+        strategy_name = "clarify_vague"
+    
+    # Standard strategy selection logic for 5-intent system
+    elif intent == "ask_information" or response_type_hint == "answer_question":
         # Handle any information request (replaces explore_company + ask_question)
         strategy_name = "company_exploration" if response_type_hint == "company_exploration" else "general_helpful"
     elif intent == "conversation_flow" or response_type_hint == "conversation_flow":
@@ -386,6 +429,10 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         prompt = _build_acknowledge_info_prompt(context)
     elif strategy_name == "company_exploration":
         prompt = _build_company_exploration_prompt(context)
+    elif strategy_name == "handle_frustration":
+        prompt = _build_frustration_prompt(context)
+    elif strategy_name == "clarify_vague":
+        prompt = _build_clarification_prompt(context)
     else:
         prompt = _build_general_prompt(strategy, context)
     
@@ -645,7 +692,11 @@ def _generate_template_response(strategy: Dict[str, Any], context: Dict[str, Any
         
         "error_fallback": "I'm having a bit of trouble right now, but I'm here to help! Try asking me about companies in a specific industry or location.",
         
-        "general_helpful": "I'm here to help you discover great companies and opportunities! Tell me what you're looking for - industry, location, company type, or share your interests."
+        "general_helpful": "I'm here to help you discover great companies and opportunities! Tell me what you're looking for - industry, location, company type, or share your interests.",
+        
+        "handle_frustration": "I understand this can be frustrating - finding the right opportunity takes time and the process isn't always smooth. Let me help you get better results! What specific type of companies or roles are you looking for?",
+        
+        "clarify_vague": "I'd love to help you find the perfect career opportunity! To give you the most relevant suggestions, could you be more specific? For example: 'Show me fintech companies in London' or 'Find AI startups for software engineers'."
     }
     
     response = templates.get(strategy_name, templates["general_helpful"])
@@ -826,4 +877,51 @@ def _log_response_metrics(state: ConversationState, start_time: datetime, thread
     logger.info(f"  - Type: {response_type}")
     logger.info(f"  - Length: {response_length} chars")
     logger.info(f"  - Panel data: {has_panel_data}")
-    logger.info(f"  - Time: {generation_time:.3f}s")
+
+def _build_frustration_prompt(context: Dict[str, Any]) -> str:
+    """Build empathetic prompt for handling user frustration"""
+    current_message = context.get("current_message", "")
+    profile = context.get("user_profile", {})
+    user_role = profile.get("current_role", "professional")
+    
+    return f"""The user expressed frustration in their message: "{current_message}"
+
+I need to respond with empathy and helpfulness. Generate a professional, understanding response that:
+
+1. **Acknowledges their frustration** without repeating profanity
+2. **Shows empathy** - job searching can be stressful
+3. **Redirects constructively** to help them get better results
+4. **Asks specific questions** to understand what they're looking for
+
+User context:
+- Current role: {user_role}
+- Profile info: {len(profile)} fields available
+
+Keep the tone warm, professional, and solution-focused. Don't lecture them about language - just be genuinely helpful."""
+
+def _build_clarification_prompt(context: Dict[str, Any]) -> str:
+    """Build natural clarification prompt for vague queries"""
+    current_message = context.get("current_message", "")
+    profile = context.get("user_profile", {})
+    turn_count = context.get("turn_count", 1)
+    
+    return f"""The user gave a very general request: "{current_message}"
+
+Generate a natural, friendly response that helps them be more specific. The response should:
+
+1. **Acknowledge their request** warmly
+2. **Explain why specifics help** (better matches)
+3. **Give concrete examples** of what they could say
+4. **Ask a helpful follow-up question**
+
+Examples to include:
+- Industry: "Show me fintech companies" or "Find AI startups"  
+- Location: "Companies in London" or "Remote-friendly companies"
+- Role: "Software engineering roles" or "Marketing positions"
+- Combination: "Fintech startups in Amsterdam"
+
+Context:
+- Conversation turn: {turn_count}
+- User profile: {len(profile)} fields known
+
+Keep it conversational and encouraging - avoid sounding robotic or demanding."""

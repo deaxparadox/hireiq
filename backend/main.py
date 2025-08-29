@@ -62,9 +62,6 @@ from utils.db_auth import (
 # Enhanced error handling
 from middleware.error_handler import ErrorHandlerMiddleware
 
-# Import content filter
-from utils.content_filter import filter_user_input
-
 logger = logging.getLogger(__name__)
 
 # ============================================
@@ -479,55 +476,6 @@ async def chat(message: ChatMessage, request: Request):
         
         thread_id = message.session_id
         
-        # Filter user input for inappropriate content and vagueness
-        logger.info(f"💬 FILTERING: About to filter message content")
-        filter_result = filter_user_input(message.content)
-        logger.info(f"💬 FILTER RESULT: should_process={filter_result['should_process']}, profanity_detected={filter_result['profanity']['detected']}, severity={filter_result['profanity']['severity']}")
-        
-        # Handle inappropriate content
-        if not filter_result["should_process"]:
-            logger.warning(f"🚫 BLOCKED INAPPROPRIATE CONTENT: {filter_result['profanity']['severity']}")
-            return {
-                "message": filter_result["profanity"]["warning_message"],
-                "extracted_fields": {},
-                "profile_completion": {},
-                "show_value": False,
-                "session_id": thread_id,
-                "panel_data": None,
-                "response_type": "content_filter_blocked",
-                "raw_extraction": {
-                    "intent": "inappropriate_content",
-                    "confidence": 1.0,
-                    "blocked": True,
-                    "reason": filter_result["profanity"]["severity"]
-                }
-            }
-        
-        # Handle very vague queries
-        if filter_result["needs_clarification"] and filter_result["vagueness"]["confidence"] > 0.8:
-            logger.info(f"🔍 VAGUE QUERY DETECTED: {filter_result['vagueness']['reason']}")
-            suggestions_text = "\n• ".join(filter_result["vagueness"]["suggestions"])
-            return {
-                "message": f"I'd love to help you find the perfect career opportunity! To give you the most relevant suggestions, could you be more specific?\n\n💡 For example:\n• {suggestions_text}",
-                "extracted_fields": {},
-                "profile_completion": {},
-                "show_value": False,
-                "session_id": thread_id,
-                "panel_data": None,
-                "response_type": "clarification_needed",
-                "raw_extraction": {
-                    "intent": "unclear",
-                    "confidence": filter_result["vagueness"]["confidence"],
-                    "vague_reason": filter_result["vagueness"]["reason"],
-                    "suggestions": filter_result["vagueness"]["suggestions"]
-                }
-            }
-        
-        # Use filtered text for processing (if content was sanitized)
-        processed_content = filter_result["filtered_text"]
-        if processed_content != message.content:
-            logger.info(f"🧹 CONTENT SANITIZED: Using filtered version")
-        
         # Get workflow instance
         workflow = await get_enhanced_workflow()
         
@@ -609,7 +557,7 @@ async def chat(message: ChatMessage, request: Request):
             
             # First message in new conversation
             input_state = {
-                "current_message": processed_content,
+                "current_message": message.content,
                 "messages": [],
                 "profile": {},
                 "conversation_context": {
@@ -624,7 +572,7 @@ async def chat(message: ChatMessage, request: Request):
             }
         
         # Add current user message to conversation (using filtered content)
-        input_state["messages"] = input_state["messages"] + [HumanMessage(content=processed_content)]
+        input_state["messages"] = input_state["messages"] + [HumanMessage(content=message.content)]
         
         # Process message through enhanced workflow
         logger.info(f"💬 PROCESSING: Invoking enhanced workflow")

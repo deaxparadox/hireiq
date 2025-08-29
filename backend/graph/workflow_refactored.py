@@ -29,7 +29,7 @@ from graph.nodes.semantic_parser import analyze_semantic_context
 from graph.nodes.action_inference import infer_action_from_trajectory
 from graph.nodes.hybrid_routing import hybrid_intelligent_routing
 from graph.nodes.reference_resolver import resolve_references
-from graph.nodes.context_filter import apply_context_filters
+# context_filter node removed - filtering handled naturally by response generation
 
 # Import metrics and error handling
 from core.metrics import metrics_collector
@@ -388,45 +388,7 @@ async def reference_resolver_node(state: ConversationState) -> ConversationState
         }
         return state
 
-async def context_filter_node(state: ConversationState) -> ConversationState:
-    """Context-aware filtering node"""
-    thread_id = state.get("thread_id", "unknown")
-    node_tracker.track_node_start("context_filter", thread_id)
-    
-    try:
-        active_context = state.get("active_context", {})
-        shown_companies = active_context.get("shown_companies", [])
-        
-        logger.info(f"🔬 CONTEXT_FILTER: Applying contextual filters")
-        logger.info(f"   - Thread ID: {thread_id}")
-        logger.info(f"   - Companies to filter: {len(shown_companies)}")
-        
-        result = await apply_context_filters(state)
-        
-        filter_results = result.get("filter_results", {})
-        filtered_count = filter_results.get("filtered_count", 0)
-        filters_applied = filter_results.get("filters_applied", [])
-        
-        logger.info(f"✅ CONTEXT_FILTER: Filtering complete")
-        logger.info(f"   - Filtered companies: {filtered_count}")
-        logger.info(f"   - Filters applied: {', '.join(filters_applied) if filters_applied else 'none'}")
-        logger.info(f"   - Reduction: {filter_results.get('total_reduction', 0)} companies")
-        
-        node_tracker.track_node_end("context_filter", True, thread_id)
-        return result
-        
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="context_filter", thread_id=thread_id)
-        logger.error(f"❌ CONTEXT_FILTER FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("context_filter", False, thread_id)
-        
-        # Fallback - no filtering applied
-        state["filter_results"] = {
-            "error": error_id,
-            "filters_applied": [],
-            "filtered_companies": active_context.get("shown_companies", [])
-        }
-        return state
+# context_filter_node removed - filtering now handled naturally in response generation
 
 # ============================================
 # UPDATED ROUTING NODE (HYBRID)
@@ -756,7 +718,7 @@ def route_after_check_user(state: ConversationState) -> Literal["extraction", "r
 
 # REMOVED: No longer needed - simplified workflow
 
-def route_after_hybrid_routing(state: ConversationState) -> Literal["search", "clarification", "response_generation", "enrichment", "context_filter"]:
+def route_after_hybrid_routing(state: ConversationState) -> Literal["search", "clarification", "response_generation", "enrichment"]:
     """Enhanced routing after hybrid routing decision with support for new routes"""
     thread_id = state.get("thread_id", "unknown")
     
@@ -774,17 +736,7 @@ def route_after_hybrid_routing(state: ConversationState) -> Literal["search", "c
         
         # Map routes with enhanced logic
         if route == "search":
-            # Check if filtering should be applied first
-            active_context = state.get("active_context", {})
-            if len(active_context.get("shown_companies", [])) > 0:
-                # Has existing companies - might be filtering
-                semantic_analysis = state.get("semantic_analysis", {})
-                patterns = semantic_analysis.get("patterns_detected", [])
-                
-                if "filter_detected" in patterns:
-                    logger.info(f"   - Decision: ROUTE to context_filter (filter detected with existing companies)")
-                    return "context_filter"
-            
+            # Route directly to search - filtering handled naturally in response generation
             logger.info(f"   - Decision: ROUTE to search")
             return "search"
             
@@ -851,8 +803,7 @@ def create_enhanced_career_advisor_workflow():
     workflow.add_node("hybrid_routing", hybrid_routing_node)
     logger.info(f"   ✅ hybrid_routing node added")
     
-    workflow.add_node("context_filter", context_filter_node)
-    logger.info(f"   ✅ context_filter node added")
+    # context_filter node removed - filtering handled naturally in response generation
     
     # REMOVED: Profile management node - simplified workflow
     logger.info(f"   ❌ profile_management node REMOVED - simplified workflow")
@@ -921,11 +872,10 @@ def create_enhanced_career_advisor_workflow():
             "search": "search",
             "clarification": "clarification", 
             "response_generation": "response_generation",
-            "enrichment": "enrichment",
-            "context_filter": "context_filter"
+            "enrichment": "enrichment"
         }
     )
-    logger.info(f"   ✅ hybrid_routing → [search|clarification|response_generation|enrichment|context_filter]")
+    logger.info(f"   ✅ hybrid_routing → [search|clarification|response_generation|enrichment]")
     
 
     # Search path
@@ -937,9 +887,7 @@ def create_enhanced_career_advisor_workflow():
     workflow.add_edge("post_search_context", "enrichment")
     logger.info(f"   ✅ post_search_context → enrichment (FORCED)")
     
-    # NEW: Context filter path - filters existing companies then shows results
-    workflow.add_edge("context_filter", "response_generation")
-    logger.info(f"   ✅ context_filter → response_generation")
+    # context_filter path removed - filtering handled naturally in response generation
     
     # All paths converge to response generation
     workflow.add_edge("clarification", "response_generation")
@@ -1003,7 +951,7 @@ async def get_enhanced_workflow():
         expected_path = [
             "check_user", "extraction", "normalization", "context_memory",
             "semantic_parser", "action_inference", "reference_resolver", "hybrid_routing",
-            "[search|clarification|response_generation|enrichment|context_filter]",
+            "[search|clarification|response_generation|enrichment]",
             "response_generation", "feedback", "END"
         ]
         
@@ -1089,7 +1037,7 @@ def log_integration_status():
     logger.info(f"🎯   ✅ Simplified workflow - no pending suggestions")
     logger.info(f"🎯")
     logger.info(f"🎯 Execution Path:")
-    path = "🎯   check_user → extraction → normalization → context_memory → semantic_parser → action_inference → reference_resolver → hybrid_routing → [search|clarification|response|enrichment|context_filter] → response_generation → feedback"
+    path = "🎯   check_user → extraction → normalization → context_memory → semantic_parser → action_inference → reference_resolver → hybrid_routing → [search|clarification|response|enrichment] → response_generation → feedback"
     logger.info(path)
     logger.info(f"🎯")
     logger.info(f"🎯 Debug Features:")

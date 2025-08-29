@@ -212,27 +212,7 @@ def detect_intent_patterns(message: str, conversation_context: Dict = None) -> D
     message_lower = message.lower().strip()
     message_words = message_lower.split()
     
-    # Enhanced vague query detection
-    from utils.content_filter import is_vague_query
-    vague_analysis = is_vague_query(message)
-    
-    # If query is clearly vague, return unclear intent with high confidence
-    if vague_analysis["is_vague"] and vague_analysis["confidence"] > 0.7:
-        return {
-            "top_intent": "unclear",
-            "confidence": vague_analysis["confidence"],
-            "intent_scores": {"unclear": vague_analysis["confidence"]},
-            "confidence_factors": {
-                "vague_query_detected": vague_analysis["confidence"],
-                "reason": vague_analysis["reason"],
-                "suggestions": vague_analysis["suggestions"]
-            },
-            "analysis_metadata": {
-                "vague_analysis": vague_analysis,
-                "word_count": len(message_words),
-                "message_length": len(message)
-            }
-        }
+    # Let Gemini handle vague queries naturally through intent classification
     
     intent_scores = {}
     confidence_details = {}
