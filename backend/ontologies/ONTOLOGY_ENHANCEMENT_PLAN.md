@@ -646,6 +646,35 @@ class CrossDomainMatcher:
         """Compute relevance score for career in specific industry context"""
 ```
 
+#### 4. Ontology Versioning System 🔄
+**Priority: HIGH** | **Effort: Medium** | **Impact: High**
+
+```python
+# New system for safe ontology updates with rollback capability
+class OntologyVersionManager:
+    def create_version_snapshot(self, version_tag: str, description: str):
+        """Create versioned snapshot of current ontology state"""
+        
+    def rollback_to_version(self, version_tag: str):
+        """Safely rollback ontology to previous version"""
+        
+    def compare_versions(self, v1: str, v2: str):
+        """Show detailed diff between ontology versions"""
+        
+    def validate_update_safety(self, changes: Dict):
+        """Run safety checks before applying ontology updates"""
+        
+    def get_version_history(self):
+        """Get complete history of ontology changes"""
+```
+
+**Implementation Files:**
+- `backend/ontologies/version_manager.py` - Versioning logic
+- `backend/routes/admin.py` - Version management endpoints
+- `backend/ontologies/snapshots/` - Directory for version snapshots
+
+**Why Critical**: Production systems need ability to rollback bad updates without losing data or breaking user experiences.
+
 ### PHASE 2B: SHORT-TERM ACTIONS (Next Quarter)
 
 #### 4. Graph Database Migration Foundation 🗄️
@@ -674,6 +703,43 @@ class OntologyUpdateManager:
     def apply_approved_changes(self, change_batch: List):
         """Apply human-approved ontology changes to production"""
 ```
+
+#### 6. Multi-Team Governance Framework 🏢
+**Priority: HIGH** | **Effort: Medium** | **Impact: Very High**
+
+```python
+# Structured workflow for multiple teams to contribute safely
+class OntologyGovernanceManager:
+    def submit_change_proposal(self, team_id: str, changes: Dict, justification: str):
+        """Allow teams to propose ontology changes through structured process"""
+        
+    def expert_review_workflow(self, proposal_id: str):
+        """Route proposals through appropriate expert reviewers"""
+        
+    def automated_quality_gates(self, changes: Dict):
+        """Run validation checks: conflicts, duplicates, consistency"""
+        
+    def approval_workflow(self, proposal_id: str, reviewer_id: str):
+        """Multi-stage approval process with accountability"""
+        
+    def conflict_resolution(self, conflicting_proposals: List):
+        """Handle cases where multiple teams propose overlapping changes"""
+```
+
+**Implementation Files:**
+- `backend/services/governance_manager.py` - Governance workflow logic
+- `backend/models/change_proposal.py` - Data models for proposals
+- `backend/routes/governance.py` - Team proposal endpoints
+- `frontend/admin/proposal-review/` - Review interface for experts
+
+**Workflow Example:**
+1. Marketing team proposes adding "Growth Hacker" career
+2. System checks for conflicts (automated quality gates)
+3. Career expert reviews proposal (human validation)
+4. If approved, change is versioned and applied
+5. If rejected, team gets feedback for revision
+
+**Why Critical**: Prevents conflicts, maintains quality, enables multiple teams to contribute without chaos.
 
 ### PHASE 2C: MEDIUM-TERM ACTIONS (6 months)
 
@@ -710,6 +776,8 @@ class ContextualCareerModeler:
 | Active Learning Dashboard | HIGH | Medium | High | None | 1-2 weeks |
 | Cross-Domain Mapping | HIGH | Medium | Very High | None | 2-3 weeks |  
 | Enhanced Semantic Search | MEDIUM | Low | High | Cross-Domain Mapping | 1 week |
+| **Ontology Versioning System** | **HIGH** | **Medium** | **High** | **None** | **1-2 weeks** |
+| **Multi-Team Governance** | **HIGH** | **Medium** | **Very High** | **Versioning** | **2-3 weeks** |
 | Graph DB Migration | MEDIUM | High | Very High | Architecture Planning | 2-3 months |
 | Dynamic Updates | MEDIUM | High | High | Graph DB | 3-4 months |
 | Pattern Detection | LOW | Very High | Very High | ML Infrastructure | 6+ months |
@@ -724,6 +792,8 @@ class ContextualCareerModeler:
 - **✅ Cross-Domain Support**: Handle acting teacher + 50 other cross-domain careers  
 - **✅ Semantic Accuracy**: 90%+ correct matching for "I want to teach drama" style queries
 - **✅ Human Review**: <2 hour/week human effort for ontology maintenance
+- **✅ Version Control**: Zero production incidents from ontology updates (rollback capability)
+- **✅ Team Collaboration**: 3+ teams contributing career additions through structured governance
 
 ### Phase 2B Success Criteria (6 months):
 - **✅ Graph Architecture**: All careers have multi-domain relationships
