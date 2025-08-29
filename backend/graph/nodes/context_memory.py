@@ -632,6 +632,19 @@ def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict
     elif previous_industry and not new_industry:
         # This is NOT a context change - it means "keep existing industry"
         logger.debug(f"[{thread_id}] Industry not mentioned - keeping existing: '{previous_industry}'")
+
+    # ENHANCED: Dramatic profession/industry context switch detection
+    current_role = normalized_fields.get("current_role") or extracted_fields.get("current_role")
+    career_goal = normalized_fields.get("career_goal") or extracted_fields.get("career_goal")
+    
+    if current_role or career_goal:
+        # Detect major career field switches
+        dramatic_switches = _detect_dramatic_career_switch(
+            previous_industry, new_industry, current_role, career_goal, thread_id
+        )
+        if dramatic_switches:
+            context_changed = True
+            change_reasons.extend(dramatic_switches)
     
     # Location change detection - FIXED: Only trigger on actual value changes, not None  
     if new_location and previous_location:
@@ -927,3 +940,66 @@ def _log_memory_completion(context: Dict[str, Any], profile: Dict[str, Any], sta
         logger.info(f"Current Search Criteria: {search_criteria}")
     
     logger.info(f"{'='*60}\n")
+
+
+def _detect_dramatic_career_switch(previous_industry: str, new_industry: str, 
+                                 current_role: str, career_goal: str, thread_id: str) -> List[str]:
+    """Detect dramatic career field switches that represent complete context changes"""
+    
+    dramatic_switches = []
+    
+    # Define major career field categories for dramatic switch detection
+    career_field_categories = {
+        "technology": ["technology", "tech", "software", "it", "programming", "development", "data", "ai", "ml"],
+        "healthcare": ["healthcare", "medical", "doctor", "nurse", "therapy", "clinical", "pharma"],
+        "finance": ["finance", "banking", "investment", "accounting", "fintech", "economic"],
+        "arts_entertainment": ["arts", "entertainment", "acting", "theater", "theatre", "drama", "performing", "creative", "music", "dance"],
+        "education": ["education", "teaching", "academic", "university", "school", "instructor"],
+        "design": ["design", "ux", "ui", "graphic", "creative", "visual", "architecture"],
+        "legal": ["legal", "law", "lawyer", "attorney", "judicial", "compliance"],
+        "marketing": ["marketing", "advertising", "branding", "communications", "pr"],
+        "consulting": ["consulting", "advisory", "strategy", "management consulting"]
+    }
+    
+    def get_career_field(text: str) -> str:
+        """Get the career field category from text"""
+        if not text:
+            return ""
+        
+        text_lower = text.lower()
+        for field, keywords in career_field_categories.items():
+            if any(keyword in text_lower for keyword in keywords):
+                return field
+        return "other"
+    
+    # Check for dramatic profession changes in current_role
+    if current_role:
+        role_field = get_career_field(current_role)
+        previous_field = get_career_field(previous_industry) if previous_industry else ""
+        new_field = get_career_field(new_industry) if new_industry else ""
+        
+        # Detect dramatic switches like "UX Designer" (design/tech) → "Actor" (arts)
+        if role_field == "arts_entertainment" and previous_field in ["technology", "design", "finance", "healthcare"]:
+            dramatic_switches.append(f"dramatic_career_switch: {previous_field} → {role_field} (role: {current_role})")
+            logger.info(f"[{thread_id}] DRAMATIC CAREER SWITCH detected: {previous_field} → {role_field}")
+        elif role_field in ["technology", "design", "finance", "healthcare"] and previous_field == "arts_entertainment":
+            dramatic_switches.append(f"dramatic_career_switch: {previous_field} → {role_field} (role: {current_role})")
+            logger.info(f"[{thread_id}] DRAMATIC CAREER SWITCH detected: {previous_field} → {role_field}")
+    
+    # Check for dramatic career goal changes  
+    if career_goal:
+        goal_field = get_career_field(career_goal)
+        previous_field = get_career_field(previous_industry) if previous_industry else ""
+        
+        # Detect switches like "UX Design" → "Acting Instruction" 
+        if "acting" in career_goal.lower() and previous_field in ["technology", "design", "finance"]:
+            dramatic_switches.append(f"dramatic_goal_switch: {previous_field} → arts_entertainment (goal: {career_goal})")
+            logger.info(f"[{thread_id}] DRAMATIC GOAL SWITCH detected: {previous_field} → acting instruction")
+    
+    # Special case: Acting instruction detection
+    if career_goal and ("acting" in career_goal.lower() or "drama" in career_goal.lower() or "theater" in career_goal.lower()):
+        if previous_industry and previous_industry.lower() not in ["arts", "entertainment", "arts & entertainment"]:
+            dramatic_switches.append(f"performing_arts_switch: {previous_industry} → Arts & Entertainment (acting instruction)")
+            logger.info(f"[{thread_id}] PERFORMING ARTS INSTRUCTION SWITCH: {previous_industry} → Arts & Entertainment")
+    
+    return dramatic_switches

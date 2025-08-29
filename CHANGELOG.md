@@ -18,6 +18,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Production-Ready Validation**: Comprehensive coverage of edge cases, failure modes, and conversation continuity scenarios
   - **Impact**: Establishes robust testing foundation for production deployment with systematic validation of all core system capabilities
 
+#### Acting Teacher Issue Resolution and Ontology Enhancements
+- **Fixed critical acting teacher domain mapping and context preservation issue** (2025-08-29): Comprehensive solution addressing context loss, domain mapping errors, and company exploration context preservation
+  - **Problem**: "I am a trained actor and want to teach acting" mapped to generic Education instead of Arts & Entertainment, causing incorrect company suggestions (GoodHabitz instead of acting schools/theaters)
+  - **Root Cause Analysis**: 
+    - Domain mapping error: Acting instruction mapped to "Education" not "Arts & Entertainment"
+    - Context switch detection failure: UX Designer → Actor not recognized as dramatic switch
+    - Company exploration context loss: User's acting background forgotten when exploring specific companies
+  - **Comprehensive Solution**:
+    - **Enhanced Ontology**: Added 4 performing arts professions (acting instructors, voice coaches, dance instructors, music instructors) with proper Arts & Entertainment industry mappings
+    - **Improved Domain Classification**: Enhanced performing_arts subcategory with acting instruction synonyms and keywords
+    - **Enhanced Extraction**: Added specific acting teacher examples and profession-to-industry inference rules
+    - **Context Preservation**: Enhanced company exploration to maintain user's professional background (acting context preserved)
+    - **Dramatic Career Switch Detection**: Added detection for major field changes (UX Design → Acting, etc.)
+  - **Files Updated**:
+    - **ENHANCED**: `ontologies/professions.json` - Added acting_instructors, voice_coaches, dance_instructors, music_instructors
+    - **ENHANCED**: `ontologies/industries.json` - Added acting instruction terms to performing_arts synonyms/keywords
+    - **ENHANCED**: `backend/graph/nodes/extraction.py` - Added performing arts extraction examples and inference rules
+    - **ENHANCED**: `backend/graph/nodes/response.py` - Added professional context awareness for company exploration
+    - **ENHANCED**: `backend/graph/nodes/context_memory.py` - Added dramatic career switch detection function
+  - **Validation**: Created comprehensive test suite (`test_acting_teacher_fix.py`) validating all fixes
+  - **Impact**: Resolves acting teacher mapping issue and establishes foundation for comprehensive ontology enhancement
+
+#### Automated Ontology Validation System
+- **Implemented comprehensive ontology validation and testing framework** (2025-08-29): Production-ready validation system for ensuring ontology quality, coverage, and performance
+  - **Comprehensive Validation**: Structure validation, content quality checks, mapping validation, coverage analysis, performance testing
+  - **Gap Analysis**: Automated detection of coverage gaps vs ESCO/O*NET standards, emerging career identification
+  - **Test Case Automation**: Automated test cases for industry mapping, profession recognition, context switch detection
+  - **Performance Monitoring**: Loading time validation, memory usage checks, optimization recommendations
+  - **Validation Reporting**: Detailed JSON reports with coverage statistics, recommendations, and improvement priorities
+  - **Files Created**:
+    - **NEW**: `ontologies/ontology_validator.py` - Complete validation framework with test automation
+    - **NEW**: `ontologies/ONTOLOGY_ENHANCEMENT_PLAN.md` - Comprehensive roadmap for scaling to ESCO/O*NET coverage
+  - **Impact**: Establishes automated quality assurance for ontology development and identifies specific gaps for future enhancement
+
 ### Added
 
 #### Content Filtering and User Safety Features

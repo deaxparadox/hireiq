@@ -629,22 +629,49 @@ AVAILABLE COMPANY DATA:
 - Description: {company_details.get('description', 'N/A')}
 - Website: {company_details.get('website', 'N/A')}"""
 
+    # Extract user's professional context for targeted advice
+    user_role = profile.get("current_role", "") if profile else ""
+    career_goal = extracted_fields.get("career_goal", "") or profile.get("career_goal", "") if profile else ""
+    user_industry = extracted_fields.get("target_industry", "") or profile.get("target_industry", "") if profile else ""
+    
+    # Build professional context awareness
+    professional_context = ""
+    if user_role and ("actor" in user_role.lower() or "acting" in user_role.lower()):
+        professional_context = f"""
+🎭 PROFESSIONAL CONTEXT: User is an {user_role} with background in performing arts.
+FOCUS ON: Acting/performance-related opportunities, creative roles, training/education positions, content creation roles.
+"""
+    elif career_goal and ("acting" in career_goal.lower() or "drama" in career_goal.lower() or "theater" in career_goal.lower()):
+        professional_context = f"""
+🎭 PROFESSIONAL CONTEXT: User wants to work in {career_goal}.
+FOCUS ON: Performance-related opportunities, arts education, creative roles, even at non-entertainment companies.
+"""
+    elif user_industry and ("arts" in user_industry.lower() or "entertainment" in user_industry.lower()):
+        professional_context = f"""
+🎨 PROFESSIONAL CONTEXT: User is focused on {user_industry} industry.
+FOCUS ON: Creative opportunities, arts-related roles, performance aspects, cultural initiatives.
+"""
+
     prompt = f"""You are a career advisor. The user wants to learn more about a specific company from a career perspective. This company was previously shown to them in search results, so provide detailed career-focused insights.
 
 USER'S REQUEST: "{user_message}"
 {company_context}
 USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
+{professional_context}
 
 PROVIDE CAREER-FOCUSED INFORMATION ABOUT THIS COMPANY:
 1. **Company overview** - What they do and their mission (use available data if provided)
 2. **Career opportunities** - Types of roles they typically hire for
-3. **Company culture** - Work environment and values
-4. **Growth potential** - Career development opportunities  
-5. **Why it might be a good fit** - Based on user's profile and the company's characteristics
-6. **How to apply** - Specific guidance on getting hired there
+3. **Relevant opportunities for user's background** - How someone with their profile could contribute
+4. **Company culture** - Work environment and values
+5. **Growth potential** - Career development opportunities  
+6. **Why it might be a good fit** - Based on user's profile and the company's characteristics
+7. **How to apply** - Specific guidance on getting hired there
 
 RESPONSE GUIDELINES:
 - Use the available company data to provide specific insights
+- CRITICAL: Consider user's professional background when suggesting opportunities
+- For performing arts professionals: Look for creative roles, training opportunities, content creation, presentation roles
 - Focus on career aspects, not just general company info
 - Keep it informative but conversational and personal
 - Include actionable advice based on user's background

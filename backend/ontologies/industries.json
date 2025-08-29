@@ -1047,9 +1047,13 @@
       "subcategories": {
         "performing_arts": {
           "canonical_name": "Performing Arts, Spectator Sports & Related Industries",
-          "description": "Live entertainment, sports, and performing arts",
+          "description": "Live entertainment, sports, performing arts, and performing arts education",
           "naics_codes": ["711"],
-          "synonyms": ["performing arts", "entertainment", "sports", "live events"],
+          "synonyms": ["performing arts", "entertainment", "sports", "live events", "theater", "theatre", 
+                      "acting instruction", "drama teaching", "performing arts education", "acting schools",
+                      "theater training", "drama schools", "acting coaching"],
+          "keywords": ["acting", "drama", "theater", "theatre", "performance", "acting teacher", 
+                      "drama instructor", "voice coach", "acting coach", "theater education"],
           "confidence": 0.95
         },
         "museums_historical": {

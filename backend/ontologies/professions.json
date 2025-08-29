@@ -573,6 +573,43 @@
       "description": "Design and optimize prompts for AI systems and large language models",
       "synonyms": ["prompt engineer", "AI trainer", "LLM specialist"],
       "confidence": 0.85
+    },
+    "acting_instructors": {
+      "canonical_name": "Acting Teachers & Drama Instructors",
+      "description": "Teach acting techniques, dramatic performance, and theater arts to students and aspiring actors",
+      "isco_unit_group": "2355",
+      "industry_mappings": ["arts_entertainment.performing_arts", "education.other_schools"],
+      "synonyms": ["acting teacher", "drama instructor", "theater teacher", "acting coach", 
+                  "performance instructor", "drama teacher", "theatre instructor"],
+      "skills": ["dramatic_performance", "voice_coaching", "movement_coaching", "script_analysis", "directing"],
+      "confidence": 0.95
+    },
+    "voice_coaches": {
+      "canonical_name": "Voice Coaches & Speech Instructors", 
+      "description": "Teach voice projection, speech clarity, accent coaching, and vocal performance techniques",
+      "isco_unit_group": "2355",
+      "industry_mappings": ["arts_entertainment.performing_arts", "education.other_schools"],
+      "synonyms": ["voice coach", "speech instructor", "vocal coach", "diction teacher", "accent coach"],
+      "skills": ["voice_coaching", "speech_therapy", "accent_reduction", "vocal_performance"],
+      "confidence": 0.95
+    },
+    "dance_instructors": {
+      "canonical_name": "Dance Teachers & Choreographers",
+      "description": "Teach dance techniques, choreography, and movement to students across various dance styles",
+      "isco_unit_group": "2355", 
+      "industry_mappings": ["arts_entertainment.performing_arts", "education.other_schools"],
+      "synonyms": ["dance teacher", "choreographer", "dance instructor", "movement coach"],
+      "skills": ["choreography", "dance_instruction", "movement_coaching", "performance_direction"],
+      "confidence": 0.95
+    },
+    "music_instructors": {
+      "canonical_name": "Music Teachers & Instructors",
+      "description": "Teach musical instruments, music theory, composition, and musical performance",
+      "isco_unit_group": "2355",
+      "industry_mappings": ["arts_entertainment.performing_arts", "education.other_schools"],
+      "synonyms": ["music teacher", "music instructor", "instrumental teacher", "music tutor"],
+      "skills": ["music_instruction", "instrument_proficiency", "music_theory", "performance_coaching"],
+      "confidence": 0.95
     }
   },
   "cross_sector_roles": {
