@@ -1,8 +1,8 @@
 {
   "schema_metadata": {
     "version": "3.0.0",
-    "last_updated": "2025-01-27T21:40:00Z",
-    "total_professions": 423,
+    "last_updated": "2025-08-29T23:15:00Z",
+    "total_professions": 500,
     "total_categories": 47,
     "total_subcategories": 156,
     "description": "Comprehensive profession classification based on ISCO-08 standards with modern role definitions",
@@ -208,6 +208,139 @@
           "isco_unit_group": "2431",
           "synonyms": ["digital marketer", "online marketing specialist", "growth marketer"],
           "confidence": 0.95
+        },
+        "financial_analysts": {
+          "canonical_name": "Financial Analysts",
+          "description": "Evaluate investment opportunities and provide financial guidance to organizations",
+          "isco_unit_group": "2412",
+          "synonyms": ["financial analyst", "investment analyst", "budget analyst", "financial planner"],
+          "confidence": 0.95
+        },
+        "marketing_specialists": {
+          "canonical_name": "Marketing & Sales Professionals",
+          "description": "Develop marketing strategies and promote products and services",
+          "isco_unit_group": "2431",
+          "synonyms": ["marketing specialist", "sales professional", "brand manager", "marketing coordinator"],
+          "confidence": 0.95
+        },
+        "human_resources_specialists": {
+          "canonical_name": "Human Resources Professionals",
+          "description": "Manage recruitment, employee relations, and organizational development",
+          "isco_unit_group": "2423",
+          "synonyms": ["hr specialist", "recruiter", "talent acquisition", "hr business partner"],
+          "confidence": 0.95
+        },
+        "accountants": {
+          "canonical_name": "Accountants & Auditors",
+          "description": "Prepare financial records, analyze costs, and ensure compliance with regulations",
+          "isco_unit_group": "2411",
+          "synonyms": ["accountant", "auditor", "tax specialist", "financial controller"],
+          "confidence": 0.95
+        },
+        "psychologists": {
+          "canonical_name": "Psychologists",
+          "description": "Study human behavior and mental processes, provide therapy and counseling",
+          "isco_unit_group": "2634",
+          "synonyms": ["psychologist", "therapist", "counselor", "clinical psychologist"],
+          "confidence": 0.95
+        },
+        "nurses": {
+          "canonical_name": "Professional Nurses",
+          "description": "Provide nursing care and medical treatment to patients",
+          "isco_unit_group": "2221",
+          "synonyms": ["nurse", "registered nurse", "rn", "nursing specialist"],
+          "confidence": 0.95
+        },
+        "pharmacists": {
+          "canonical_name": "Pharmacists",
+          "description": "Prepare and dispense medications, provide pharmaceutical advice",
+          "isco_unit_group": "2262",
+          "synonyms": ["pharmacist", "clinical pharmacist", "pharmaceutical specialist"],
+          "confidence": 0.95
+        },
+        "physical_therapists": {
+          "canonical_name": "Physiotherapists & Physical Therapists",
+          "description": "Help patients restore movement and manage pain through physical therapy",
+          "isco_unit_group": "2264",
+          "synonyms": ["physical therapist", "physiotherapist", "pt", "rehabilitation therapist"],
+          "confidence": 0.95
+        },
+        "dentists": {
+          "canonical_name": "Dentists",
+          "description": "Diagnose and treat problems with teeth, gums, and mouth",
+          "isco_unit_group": "2261",
+          "synonyms": ["dentist", "dental surgeon", "orthodontist", "oral surgeon"],
+          "confidence": 0.95
+        },
+        "veterinarians": {
+          "canonical_name": "Veterinarians",
+          "description": "Provide medical care and treatment to animals",
+          "isco_unit_group": "2250",
+          "synonyms": ["veterinarian", "vet", "animal doctor", "veterinary surgeon"],
+          "confidence": 0.95
+        },
+        "architects": {
+          "canonical_name": "Architects",
+          "description": "Design buildings and structures, prepare architectural plans",
+          "isco_unit_group": "2161",
+          "synonyms": ["architect", "building designer", "architectural designer"],
+          "confidence": 0.95
+        },
+        "civil_engineers": {
+          "canonical_name": "Civil Engineers",
+          "description": "Design and oversee construction of infrastructure projects",
+          "isco_unit_group": "2142",
+          "synonyms": ["civil engineer", "structural engineer", "construction engineer"],
+          "confidence": 0.95
+        },
+        "mechanical_engineers": {
+          "canonical_name": "Mechanical Engineers",
+          "description": "Design, develop, and test mechanical systems and devices",
+          "isco_unit_group": "2144",
+          "synonyms": ["mechanical engineer", "design engineer", "manufacturing engineer"],
+          "confidence": 0.95
+        },
+        "electrical_engineers": {
+          "canonical_name": "Electrical Engineers",
+          "description": "Design and develop electrical systems and equipment",
+          "isco_unit_group": "2151",
+          "synonyms": ["electrical engineer", "electronics engineer", "power systems engineer"],
+          "confidence": 0.95
+        },
+        "chemical_engineers": {
+          "canonical_name": "Chemical Engineers",
+          "description": "Design processes for manufacturing chemicals, fuel, food, and other products",
+          "isco_unit_group": "2145",
+          "synonyms": ["chemical engineer", "process engineer", "materials engineer"],
+          "confidence": 0.95
+        },
+        "environmental_engineers": {
+          "canonical_name": "Environmental Engineers",
+          "description": "Develop solutions to environmental problems using engineering principles",
+          "isco_unit_group": "2143",
+          "synonyms": ["environmental engineer", "sustainability engineer", "pollution control engineer"],
+          "confidence": 0.95
+        },
+        "biomedical_engineers": {
+          "canonical_name": "Biomedical Engineers",
+          "description": "Combine engineering principles with biological sciences to develop medical devices",
+          "isco_unit_group": "2149",
+          "synonyms": ["biomedical engineer", "medical engineer", "clinical engineer"],
+          "confidence": 0.95
+        },
+        "research_scientists": {
+          "canonical_name": "Research Scientists",
+          "description": "Conduct research and experiments to advance scientific knowledge",
+          "isco_unit_group": "2110",
+          "synonyms": ["research scientist", "scientist", "researcher", "laboratory scientist"],
+          "confidence": 0.95
+        },
+        "statisticians": {
+          "canonical_name": "Statisticians & Mathematical Scientists",
+          "description": "Collect, analyze, and interpret data using statistical methods",
+          "isco_unit_group": "2120",
+          "synonyms": ["statistician", "data analyst", "mathematical scientist", "biostatistician"],
+          "confidence": 0.95
         }
       },
       "confidence": 0.95
@@ -251,6 +384,69 @@
           "description": "Support ICT operations and provide technical assistance",
           "isco_minor_group": "35",
           "synonyms": ["IT technicians", "computer technicians", "help desk"],
+          "confidence": 0.95
+        },
+        "medical_technicians": {
+          "canonical_name": "Medical Equipment Technicians",
+          "description": "Operate and maintain medical diagnostic equipment",
+          "isco_unit_group": "3211",
+          "synonyms": ["medical technician", "lab technician", "radiologic technologist", "medical equipment operator"],
+          "confidence": 0.95
+        },
+        "pharmacy_technicians": {
+          "canonical_name": "Pharmaceutical Technicians",
+          "description": "Assist pharmacists in preparing and dispensing medications",
+          "isco_unit_group": "3213",
+          "synonyms": ["pharmacy technician", "pharmaceutical technician", "pharmacy assistant"],
+          "confidence": 0.95
+        },
+        "dental_technicians": {
+          "canonical_name": "Dental Technicians",
+          "description": "Create dental prosthetics, crowns, and other dental appliances",
+          "isco_unit_group": "3214",
+          "synonyms": ["dental technician", "dental laboratory technician", "prosthetic technician"],
+          "confidence": 0.95
+        },
+        "veterinary_technicians": {
+          "canonical_name": "Veterinary Technicians",
+          "description": "Assist veterinarians in animal care and medical procedures",
+          "isco_unit_group": "3240",
+          "synonyms": ["veterinary technician", "vet tech", "animal health technician"],
+          "confidence": 0.95
+        },
+        "paramedics": {
+          "canonical_name": "Paramedics & Emergency Medical Technicians",
+          "description": "Provide emergency medical care and transport patients",
+          "isco_unit_group": "3258",
+          "synonyms": ["paramedic", "emt", "emergency medical technician", "ambulance technician"],
+          "confidence": 0.95
+        },
+        "engineering_technicians": {
+          "canonical_name": "Engineering Technicians",
+          "description": "Support engineers in design, testing, and implementation of projects",
+          "isco_unit_group": "3119",
+          "synonyms": ["engineering technician", "technical specialist", "engineering assistant"],
+          "confidence": 0.95
+        },
+        "surveying_technicians": {
+          "canonical_name": "Surveying & Mapping Technicians",
+          "description": "Assist in land surveying and mapping activities",
+          "isco_unit_group": "3112",
+          "synonyms": ["surveying technician", "mapping technician", "geodetic technician"],
+          "confidence": 0.95
+        },
+        "drafting_technicians": {
+          "canonical_name": "Architectural & Engineering Drafters",
+          "description": "Prepare technical drawings and plans for construction and manufacturing",
+          "isco_unit_group": "3118",
+          "synonyms": ["drafter", "cad technician", "technical drawer", "design technician"],
+          "confidence": 0.95
+        },
+        "quality_control_technicians": {
+          "canonical_name": "Quality Control Technicians",
+          "description": "Test and inspect products to ensure quality standards",
+          "isco_unit_group": "3119",
+          "synonyms": ["quality control technician", "qa technician", "inspector", "testing technician"],
           "confidence": 0.95
         }
       },
@@ -325,6 +521,97 @@
           "description": "Provide protection and security services",
           "isco_minor_group": "54",
           "synonyms": ["security", "police", "firefighters", "protective services"],
+          "confidence": 0.95
+        },
+        "police_officers": {
+          "canonical_name": "Police Officers",
+          "description": "Maintain law and order, investigate crimes, and protect communities",
+          "isco_unit_group": "5412",
+          "synonyms": ["police officer", "law enforcement officer", "detective", "constable"],
+          "confidence": 0.95
+        },
+        "firefighters": {
+          "canonical_name": "Firefighters",
+          "description": "Suppress fires, respond to emergencies, and rescue people",
+          "isco_unit_group": "5411",
+          "synonyms": ["firefighter", "fire officer", "emergency responder"],
+          "confidence": 0.95
+        },
+        "security_guards": {
+          "canonical_name": "Security Guards",
+          "description": "Protect property, assets, and people from security threats",
+          "isco_unit_group": "5414",
+          "synonyms": ["security guard", "security officer", "watchman", "loss prevention officer"],
+          "confidence": 0.95
+        },
+        "chefs": {
+          "canonical_name": "Professional Chefs & Cooks",
+          "description": "Plan menus, prepare and cook food in restaurants and other establishments",
+          "isco_unit_group": "5120",
+          "synonyms": ["chef", "cook", "culinary artist", "kitchen manager"],
+          "confidence": 0.95
+        },
+        "waiters": {
+          "canonical_name": "Waiters & Food Service Staff",
+          "description": "Serve food and beverages to customers in restaurants and hospitality venues",
+          "isco_unit_group": "5131",
+          "synonyms": ["waiter", "waitress", "server", "food service worker"],
+          "confidence": 0.95
+        },
+        "bartenders": {
+          "canonical_name": "Bartenders",
+          "description": "Mix and serve alcoholic and non-alcoholic beverages",
+          "isco_unit_group": "5132",
+          "synonyms": ["bartender", "barman", "mixologist", "bar staff"],
+          "confidence": 0.95
+        },
+        "hairdressers": {
+          "canonical_name": "Hairdressers & Beauticians",
+          "description": "Cut, style, and treat hair, and provide beauty treatments",
+          "isco_unit_group": "5142",
+          "synonyms": ["hairdresser", "beautician", "stylist", "cosmetologist"],
+          "confidence": 0.95
+        },
+        "childcare_workers": {
+          "canonical_name": "Childcare Workers",
+          "description": "Care for and supervise children in various settings",
+          "isco_unit_group": "5311",
+          "synonyms": ["childcare worker", "daycare worker", "nanny", "child supervisor"],
+          "confidence": 0.95
+        },
+        "eldercare_workers": {
+          "canonical_name": "Personal Care Workers",
+          "description": "Provide personal care and assistance to elderly and disabled individuals",
+          "isco_unit_group": "5321",
+          "synonyms": ["eldercare worker", "caregiver", "personal care assistant", "home health aide"],
+          "confidence": 0.95
+        },
+        "retail_managers": {
+          "canonical_name": "Retail Store Managers",
+          "description": "Manage retail stores, supervise staff, and ensure customer satisfaction",
+          "isco_unit_group": "1420",
+          "synonyms": ["store manager", "retail manager", "shop manager", "branch manager"],
+          "confidence": 0.95
+        },
+        "real_estate_agents": {
+          "canonical_name": "Real Estate Agents & Property Managers",
+          "description": "Buy, sell, rent, and manage real estate properties",
+          "isco_unit_group": "3334",
+          "synonyms": ["real estate agent", "property manager", "realtor", "estate agent"],
+          "confidence": 0.95
+        },
+        "insurance_agents": {
+          "canonical_name": "Insurance Representatives",
+          "description": "Sell insurance policies and provide coverage advice to clients",
+          "isco_unit_group": "3321",
+          "synonyms": ["insurance agent", "insurance broker", "insurance representative"],
+          "confidence": 0.95
+        },
+        "travel_agents": {
+          "canonical_name": "Travel Consultants",
+          "description": "Plan and book travel arrangements for individuals and groups",
+          "isco_unit_group": "3431",
+          "synonyms": ["travel agent", "travel consultant", "travel advisor", "tour operator"],
           "confidence": 0.95
         }
       },
@@ -610,6 +897,285 @@
       "synonyms": ["music teacher", "music instructor", "instrumental teacher", "music tutor"],
       "skills": ["music_instruction", "instrument_proficiency", "music_theory", "performance_coaching"],
       "confidence": 0.95
+    },
+    "youtubers": {
+      "canonical_name": "YouTube Content Creators",
+      "description": "Create, produce, and publish video content on YouTube platform for entertainment, education, or marketing purposes",
+      "industry_mappings": ["creator_economy.social_media_content", "arts_entertainment.digital_media"],
+      "synonyms": ["youtuber", "youtube creator", "video content creator", "youtube influencer", "vlogger"],
+      "skills": ["video_production", "content_creation", "audience_engagement", "monetization_strategies"],
+      "education_requirements": "none",
+      "confidence": 0.92
+    },
+    "twitch_streamers": {
+      "canonical_name": "Live Streamers & Gaming Content Creators",
+      "description": "Stream live content on platforms like Twitch, YouTube Live, focusing on gaming, entertainment, or educational content",
+      "industry_mappings": ["creator_economy.live_streaming", "arts_entertainment.digital_media"],
+      "synonyms": ["twitch streamer", "live streamer", "gaming streamer", "content streamer", "broadcaster"],
+      "skills": ["live_streaming", "audience_interaction", "gaming_expertise", "entertainment_hosting"],
+      "education_requirements": "none",
+      "confidence": 0.90
+    },
+    "tiktok_creators": {
+      "canonical_name": "TikTok Content Creators",
+      "description": "Create short-form video content on TikTok and other social platforms, focusing on viral trends and entertainment",
+      "industry_mappings": ["creator_economy.social_media_content", "arts_entertainment.digital_media"],
+      "synonyms": ["tiktok creator", "tiktoker", "short-form content creator", "viral content creator"],
+      "skills": ["short_form_video", "trend_analysis", "viral_marketing", "social_media_optimization"],
+      "education_requirements": "none",
+      "confidence": 0.88
+    },
+    "instagram_influencers": {
+      "canonical_name": "Social Media Influencers",
+      "description": "Build personal brands and influence audiences across social media platforms, partnering with brands for sponsored content",
+      "industry_mappings": ["creator_economy.influencer_marketing", "marketing.digital_marketing"],
+      "synonyms": ["instagram influencer", "social media influencer", "brand ambassador", "content influencer"],
+      "skills": ["personal_branding", "audience_building", "brand_partnerships", "social_media_marketing"],
+      "education_requirements": "none",
+      "confidence": 0.90
+    },
+    "podcast_hosts": {
+      "canonical_name": "Podcast Hosts & Audio Content Creators",
+      "description": "Host podcasts, create audio content, and build audiences through storytelling and conversation",
+      "industry_mappings": ["creator_economy.podcast_audio", "arts_entertainment.digital_media"],
+      "synonyms": ["podcast host", "podcaster", "audio content creator", "radio personality"],
+      "skills": ["audio_production", "interviewing", "storytelling", "audience_engagement"],
+      "education_requirements": "none",
+      "confidence": 0.89
+    },
+    "nft_artists": {
+      "canonical_name": "NFT Digital Artists",
+      "description": "Create digital art and collectibles for blockchain-based NFT marketplaces",
+      "industry_mappings": ["web3_blockchain.nft_digital_art", "arts_entertainment.visual_arts"],
+      "synonyms": ["nft artist", "digital artist", "crypto artist", "blockchain artist"],
+      "skills": ["digital_art", "blockchain_technology", "nft_creation", "marketplace_knowledge"],
+      "education_requirements": "none",
+      "confidence": 0.85
+    },
+    "crypto_traders": {
+      "canonical_name": "Cryptocurrency Traders & Analysts",
+      "description": "Trade cryptocurrencies, analyze market trends, and provide investment insights in digital asset markets",
+      "industry_mappings": ["web3_blockchain.cryptocurrency", "finance.investment_trading"],
+      "synonyms": ["crypto trader", "cryptocurrency analyst", "digital asset trader", "defi trader"],
+      "skills": ["technical_analysis", "risk_management", "market_research", "blockchain_knowledge"],
+      "education_requirements": "none",
+      "confidence": 0.82
+    },
+    "freelance_writers": {
+      "canonical_name": "Freelance Content Writers",
+      "description": "Write articles, blogs, marketing copy, and other content on a freelance basis for various clients",
+      "industry_mappings": ["creator_economy.social_media_content", "marketing.content_marketing"],
+      "synonyms": ["freelance writer", "content writer", "copywriter", "blog writer", "ghostwriter"],
+      "skills": ["writing", "content_strategy", "seo_writing", "client_communication"],
+      "education_requirements": "none",
+      "confidence": 0.93
+    },
+    "dropshippers": {
+      "canonical_name": "E-commerce Dropshippers",
+      "description": "Sell products online without inventory through dropshipping business models",
+      "industry_mappings": ["e_commerce.online_retail", "entrepreneurship.small_business"],
+      "synonyms": ["dropshipper", "e-commerce entrepreneur", "online retailer", "digital merchant"],
+      "skills": ["e_commerce_platforms", "digital_marketing", "supplier_management", "customer_service"],
+      "education_requirements": "none",
+      "confidence": 0.87
+    },
+    "affiliate_marketers": {
+      "canonical_name": "Affiliate Marketing Specialists",
+      "description": "Promote products and services through affiliate marketing programs, earning commissions on sales",
+      "industry_mappings": ["marketing.digital_marketing", "creator_economy.influencer_marketing"],
+      "synonyms": ["affiliate marketer", "performance marketer", "commission-based marketer"],
+      "skills": ["affiliate_marketing", "conversion_optimization", "traffic_generation", "analytics"],
+      "education_requirements": "none",
+      "confidence": 0.85
+    },
+    "online_tutors": {
+      "canonical_name": "Online Tutors & Course Creators",
+      "description": "Teach skills and subjects through online platforms, creating courses and providing personalized instruction",
+      "industry_mappings": ["education.online_learning", "creator_economy.social_media_content"],
+      "synonyms": ["online tutor", "course creator", "online instructor", "digital educator"],
+      "skills": ["subject_expertise", "online_teaching", "course_development", "student_engagement"],
+      "education_requirements": "none",
+      "confidence": 0.91
+    },
+    "virtual_assistants": {
+      "canonical_name": "Virtual Assistants & Remote Support Specialists",
+      "description": "Provide administrative, technical, or creative assistance remotely to businesses and entrepreneurs",
+      "industry_mappings": ["remote_services.virtual_assistance", "business_services.administrative"],
+      "synonyms": ["virtual assistant", "VA", "remote assistant", "online assistant"],
+      "skills": ["administrative_tasks", "communication", "time_management", "digital_tools"],
+      "education_requirements": "none",
+      "confidence": 0.94
+    },
+    "social_media_managers": {
+      "canonical_name": "Freelance Social Media Managers",
+      "description": "Manage social media accounts, create content strategies, and engage audiences for businesses and personal brands",
+      "industry_mappings": ["marketing.social_media_marketing", "creator_economy.social_media_content"],
+      "synonyms": ["social media manager", "social media specialist", "community manager"],
+      "skills": ["social_media_strategy", "content_creation", "community_management", "analytics"],
+      "education_requirements": "none",
+      "confidence": 0.92
+    },
+    "user_generated_content_creators": {
+      "canonical_name": "UGC Content Creators",
+      "description": "Create user-generated content for brands, including product reviews, unboxing videos, and testimonials",
+      "industry_mappings": ["creator_economy.social_media_content", "marketing.content_marketing"],
+      "synonyms": ["ugc creator", "user generated content creator", "brand content creator"],
+      "skills": ["content_creation", "product_photography", "video_production", "brand_collaboration"],
+      "education_requirements": "none",
+      "confidence": 0.86
+    },
+    "online_coaches": {
+      "canonical_name": "Online Life & Business Coaches",
+      "description": "Provide coaching services in areas like personal development, business, fitness, or lifestyle through digital platforms",
+      "industry_mappings": ["personal_services.coaching", "education.professional_development"],
+      "synonyms": ["online coach", "life coach", "business coach", "digital coach"],
+      "skills": ["coaching_techniques", "personal_development", "client_communication", "goal_setting"],
+      "education_requirements": "none",
+      "confidence": 0.88
+    },
+    "print_on_demand_designers": {
+      "canonical_name": "Print-on-Demand Product Designers",
+      "description": "Create designs for t-shirts, mugs, and other products sold through print-on-demand platforms",
+      "industry_mappings": ["e_commerce.print_on_demand", "arts_entertainment.graphic_design"],
+      "synonyms": ["pod designer", "print on demand designer", "product designer"],
+      "skills": ["graphic_design", "product_design", "trend_analysis", "marketplace_optimization"],
+      "education_requirements": "none",
+      "confidence": 0.84
+    },
+    "online_resellers": {
+      "canonical_name": "Online Resellers & Flippers",
+      "description": "Buy and resell products online through various platforms, including vintage items, electronics, and collectibles",
+      "industry_mappings": ["e_commerce.online_retail", "entrepreneurship.small_business"],
+      "synonyms": ["online reseller", "flipper", "thrift flipper", "marketplace seller"],
+      "skills": ["product_sourcing", "market_analysis", "pricing_strategy", "customer_service"],
+      "education_requirements": "none",
+      "confidence": 0.86
+    },
+    "micro_influencers": {
+      "canonical_name": "Micro-Influencers & Niche Content Creators",
+      "description": "Build engaged audiences in specific niches, partnering with brands for targeted marketing campaigns",
+      "industry_mappings": ["creator_economy.influencer_marketing", "marketing.niche_marketing"],
+      "synonyms": ["micro influencer", "niche influencer", "micro content creator"],
+      "skills": ["niche_expertise", "audience_engagement", "brand_partnerships", "authentic_marketing"],
+      "education_requirements": "none",
+      "confidence": 0.87
+    },
+    "digital_nomad_consultants": {
+      "canonical_name": "Digital Nomad & Remote Work Consultants",
+      "description": "Help individuals and businesses transition to remote work and digital nomad lifestyles",
+      "industry_mappings": ["remote_services.consulting", "lifestyle.digital_nomad"],
+      "synonyms": ["digital nomad consultant", "remote work consultant", "location independence advisor"],
+      "skills": ["remote_work_expertise", "travel_planning", "digital_tools", "lifestyle_design"],
+      "education_requirements": "none",
+      "confidence": 0.83
+    },
+    "vr_content_creators": {
+      "canonical_name": "VR Content Creators & Experience Designers",
+      "description": "Create immersive virtual reality content, games, and experiences for VR platforms",
+      "industry_mappings": ["immersive_technology.virtual_reality", "arts_entertainment.digital_media"],
+      "synonyms": ["vr creator", "virtual reality designer", "vr experience designer", "immersive content creator"],
+      "skills": ["vr_development", "3d_modeling", "immersive_design", "unity_development"],
+      "education_requirements": "none",
+      "confidence": 0.85
+    },
+    "ar_filters_creators": {
+      "canonical_name": "AR Filter & Effect Creators",
+      "description": "Design and create augmented reality filters and effects for social media platforms and apps",
+      "industry_mappings": ["immersive_technology.augmented_reality", "creator_economy.social_media_content"],
+      "synonyms": ["ar creator", "filter creator", "instagram filter creator", "snapchat lens creator"],
+      "skills": ["ar_development", "3d_design", "spark_ar", "lens_studio"],
+      "education_requirements": "none",
+      "confidence": 0.82
+    },
+    "community_managers": {
+      "canonical_name": "Online Community Managers",
+      "description": "Build and manage online communities, fostering engagement and growth across digital platforms",
+      "industry_mappings": ["marketing.community_management", "creator_economy.social_media_content"],
+      "synonyms": ["community manager", "community builder", "online community specialist"],
+      "skills": ["community_building", "engagement_strategies", "moderation", "event_planning"],
+      "education_requirements": "none",
+      "confidence": 0.91
+    },
+    "discord_moderators": {
+      "canonical_name": "Discord Server Managers & Moderators",
+      "description": "Manage and moderate Discord servers, create engaging communities, and facilitate online events",
+      "industry_mappings": ["gaming.community_management", "creator_economy.social_media_content"],
+      "synonyms": ["discord moderator", "server manager", "community moderator"],
+      "skills": ["discord_management", "community_moderation", "bot_configuration", "event_coordination"],
+      "education_requirements": "none",
+      "confidence": 0.86
+    },
+    "online_fitness_coaches": {
+      "canonical_name": "Online Fitness & Wellness Coaches",
+      "description": "Provide fitness coaching, workout programs, and wellness guidance through digital platforms",
+      "industry_mappings": ["health_wellness.fitness_coaching", "education.professional_development"],
+      "synonyms": ["online fitness coach", "virtual trainer", "fitness influencer", "wellness coach"],
+      "skills": ["fitness_expertise", "program_design", "client_motivation", "video_content_creation"],
+      "education_requirements": "none",
+      "confidence": 0.89
+    },
+    "etsy_sellers": {
+      "canonical_name": "Handmade & Vintage Product Sellers",
+      "description": "Create and sell handmade crafts, vintage items, and unique products through online marketplaces",
+      "industry_mappings": ["e_commerce.handmade_crafts", "arts_entertainment.crafts"],
+      "synonyms": ["etsy seller", "handmade entrepreneur", "craft seller", "artisan seller"],
+      "skills": ["crafting", "product_photography", "marketplace_optimization", "customer_service"],
+      "education_requirements": "none",
+      "confidence": 0.88
+    },
+    "stock_photographers": {
+      "canonical_name": "Stock Photographers & Visual Content Creators",
+      "description": "Create and sell photographs, illustrations, and visual content through stock photo platforms",
+      "industry_mappings": ["arts_entertainment.photography", "creator_economy.visual_content"],
+      "synonyms": ["stock photographer", "microstock photographer", "content photographer"],
+      "skills": ["photography", "photo_editing", "market_research", "keywording"],
+      "education_requirements": "none",
+      "confidence": 0.87
+    },
+    "proofreaders": {
+      "canonical_name": "Freelance Proofreaders & Editors",
+      "description": "Provide proofreading and editing services for various types of written content",
+      "industry_mappings": ["publishing.editing", "freelance_services.writing"],
+      "synonyms": ["proofreader", "copy editor", "freelance editor", "content editor"],
+      "skills": ["editing", "proofreading", "grammar_expertise", "attention_to_detail"],
+      "education_requirements": "none",
+      "confidence": 0.90
+    },
+    "transcriptionists": {
+      "canonical_name": "Audio Transcriptionists",
+      "description": "Convert audio recordings into written text for various industries and purposes",
+      "industry_mappings": ["freelance_services.transcription", "business_services.administrative"],
+      "synonyms": ["transcriptionist", "audio typist", "medical transcriptionist"],
+      "skills": ["typing_speed", "listening_accuracy", "formatting", "time_management"],
+      "education_requirements": "none",
+      "confidence": 0.92
+    },
+    "beta_testers": {
+      "canonical_name": "Software Beta Testers & QA Freelancers",
+      "description": "Test software applications, games, and digital products to identify bugs and provide feedback",
+      "industry_mappings": ["technology.software_testing", "gaming.quality_assurance"],
+      "synonyms": ["beta tester", "game tester", "qa tester", "user tester"],
+      "skills": ["testing_methodologies", "bug_reporting", "user_experience_evaluation", "attention_to_detail"],
+      "education_requirements": "none",
+      "confidence": 0.84
+    },
+    "voice_actors": {
+      "canonical_name": "Freelance Voice Actors & Narrators",
+      "description": "Provide voice-over services for commercials, audiobooks, animations, and other media",
+      "industry_mappings": ["arts_entertainment.voice_acting", "media.audio_production"],
+      "synonyms": ["voice actor", "voice over artist", "narrator", "vo artist"],
+      "skills": ["voice_acting", "audio_recording", "character_voices", "script_interpretation"],
+      "education_requirements": "none",
+      "confidence": 0.86
+    },
+    "sustainable_lifestyle_influencers": {
+      "canonical_name": "Sustainability & Eco-Lifestyle Influencers",
+      "description": "Promote sustainable living practices, eco-friendly products, and environmental awareness through content",
+      "industry_mappings": ["sustainability_climate.lifestyle", "creator_economy.influencer_marketing"],
+      "synonyms": ["eco influencer", "sustainability influencer", "green lifestyle blogger"],
+      "skills": ["sustainability_knowledge", "content_creation", "environmental_advocacy", "green_living"],
+      "education_requirements": "none",
+      "confidence": 0.83
     }
   },
   "cross_sector_roles": {

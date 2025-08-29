@@ -1536,6 +1536,208 @@
         }
       },
       "confidence": 0.90
+    },
+    "web3_blockchain": {
+      "canonical_name": "Web3 & Blockchain Technology",
+      "description": "Blockchain technology, cryptocurrency, DeFi, NFTs, and decentralized applications",
+      "naics_codes": ["541511", "522320"],
+      "nace_codes": ["J62", "K64"],
+      "synonyms": ["blockchain", "web3", "cryptocurrency", "crypto", "defi", "nft", "decentralized"],
+      "subcategories": {
+        "cryptocurrency": {
+          "canonical_name": "Cryptocurrency & Digital Assets",
+          "description": "Cryptocurrency exchanges, digital asset management, and crypto trading platforms",
+          "naics_codes": ["523920", "522320"],
+          "synonyms": ["cryptocurrency", "crypto", "digital assets", "crypto trading", "crypto exchange"],
+          "keywords": ["bitcoin", "ethereum", "crypto", "digital currency", "blockchain"],
+          "confidence": 0.95
+        },
+        "defi": {
+          "canonical_name": "Decentralized Finance (DeFi)",
+          "description": "Decentralized financial services, lending protocols, and automated market makers",
+          "naics_codes": ["522320", "541511"],
+          "synonyms": ["defi", "decentralized finance", "yield farming", "liquidity mining"],
+          "keywords": ["defi", "yield farming", "liquidity pools", "amm", "dex"],
+          "confidence": 0.95
+        },
+        "nft_digital_art": {
+          "canonical_name": "NFT & Digital Art Platforms",
+          "description": "Non-fungible tokens, digital art marketplaces, and blockchain-based creative platforms",
+          "naics_codes": ["541511", "453920"],
+          "synonyms": ["nft", "digital art", "blockchain art", "crypto art"],
+          "keywords": ["nft", "digital collectibles", "crypto art", "blockchain art"],
+          "confidence": 0.95
+        },
+        "blockchain_development": {
+          "canonical_name": "Blockchain Development & Infrastructure",
+          "description": "Blockchain protocols, smart contracts, and decentralized application development",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["blockchain development", "smart contracts", "dapp development", "protocol development"],
+          "keywords": ["blockchain", "smart contracts", "solidity", "web3 development"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "creator_economy": {
+      "canonical_name": "Creator Economy & Digital Content",
+      "description": "Digital content creation, influencer marketing, and creator monetization platforms",
+      "naics_codes": ["541613", "512110"],
+      "nace_codes": ["J59", "M73"],
+      "synonyms": ["creator economy", "content creation", "influencer marketing", "digital creators"],
+      "subcategories": {
+        "social_media_content": {
+          "canonical_name": "Social Media Content Creation",
+          "description": "YouTube, TikTok, Instagram content creation and social media management",
+          "naics_codes": ["541613", "541820"],
+          "synonyms": ["youtube", "tiktok", "instagram", "social media content", "video content"],
+          "keywords": ["youtuber", "tiktoker", "content creator", "social media", "video creator"],
+          "confidence": 0.95
+        },
+        "live_streaming": {
+          "canonical_name": "Live Streaming & Gaming Content",
+          "description": "Twitch streaming, gaming content, live entertainment, and streaming platforms",
+          "naics_codes": ["515210", "512110"],
+          "synonyms": ["twitch", "streaming", "live streaming", "gaming content", "esports"],
+          "keywords": ["twitch", "streamer", "gaming", "esports", "live streaming"],
+          "confidence": 0.95
+        },
+        "podcast_audio": {
+          "canonical_name": "Podcast & Audio Content",
+          "description": "Podcast production, audio content creation, and podcast platforms",
+          "naics_codes": ["515111", "512240"],
+          "synonyms": ["podcast", "podcasting", "audio content", "podcast production"],
+          "keywords": ["podcast", "podcaster", "audio content", "spotify", "audio"],
+          "confidence": 0.95
+        },
+        "influencer_marketing": {
+          "canonical_name": "Influencer Marketing & Brand Partnerships",
+          "description": "Influencer marketing agencies, brand partnerships, and creator monetization",
+          "naics_codes": ["541613", "541810"],
+          "synonyms": ["influencer marketing", "brand partnerships", "sponsored content", "creator marketing"],
+          "keywords": ["influencer", "brand partnerships", "sponsored content", "creator marketing"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "immersive_technology": {
+      "canonical_name": "Immersive Technology (VR/AR/XR)",
+      "description": "Virtual reality, augmented reality, mixed reality, and metaverse technologies",
+      "naics_codes": ["541511", "334614"],
+      "nace_codes": ["J62", "C26"],
+      "synonyms": ["vr", "ar", "xr", "virtual reality", "augmented reality", "mixed reality", "metaverse"],
+      "subcategories": {
+        "virtual_reality": {
+          "canonical_name": "Virtual Reality Development",
+          "description": "VR applications, immersive experiences, and virtual reality hardware",
+          "naics_codes": ["541511", "334614"],
+          "synonyms": ["virtual reality", "vr", "immersive experiences", "vr development"],
+          "keywords": ["vr", "virtual reality", "oculus", "immersive", "vr games"],
+          "confidence": 0.95
+        },
+        "augmented_reality": {
+          "canonical_name": "Augmented Reality & Mixed Reality",
+          "description": "AR applications, mixed reality experiences, and spatial computing",
+          "naics_codes": ["541511", "334614"],
+          "synonyms": ["augmented reality", "ar", "mixed reality", "spatial computing"],
+          "keywords": ["ar", "augmented reality", "mixed reality", "hololens", "spatial"],
+          "confidence": 0.95
+        },
+        "metaverse": {
+          "canonical_name": "Metaverse & Virtual Worlds",
+          "description": "Metaverse platforms, virtual worlds, and digital social spaces",
+          "naics_codes": ["541511", "518210"],
+          "synonyms": ["metaverse", "virtual worlds", "digital spaces", "virtual environments"],
+          "keywords": ["metaverse", "virtual worlds", "horizon worlds", "spatial", "vr chat"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "sustainability_climate": {
+      "canonical_name": "Sustainability & Climate Technology",
+      "description": "Climate technology, renewable energy, carbon management, and environmental solutions",
+      "naics_codes": ["541620", "221118"],
+      "nace_codes": ["D35", "M71"],
+      "synonyms": ["sustainability", "climate tech", "clean tech", "environmental technology", "green tech"],
+      "subcategories": {
+        "renewable_energy": {
+          "canonical_name": "Renewable Energy & Clean Power",
+          "description": "Solar, wind, hydroelectric, and renewable energy technologies",
+          "naics_codes": ["221118", "237130"],
+          "synonyms": ["renewable energy", "solar energy", "wind energy", "clean energy", "green energy"],
+          "keywords": ["solar", "wind", "renewable", "clean energy", "green energy"],
+          "confidence": 0.95
+        },
+        "carbon_management": {
+          "canonical_name": "Carbon Management & Offset Solutions",
+          "description": "Carbon capture, carbon credits, offset programs, and emission reduction",
+          "naics_codes": ["541620", "562910"],
+          "synonyms": ["carbon management", "carbon capture", "carbon credits", "emissions reduction"],
+          "keywords": ["carbon", "emissions", "carbon capture", "carbon credits", "offset"],
+          "confidence": 0.95
+        },
+        "circular_economy": {
+          "canonical_name": "Circular Economy & Waste Management",
+          "description": "Circular economy solutions, waste reduction, and resource optimization",
+          "naics_codes": ["562910", "541620"],
+          "synonyms": ["circular economy", "waste management", "resource optimization", "recycling technology"],
+          "keywords": ["circular economy", "waste reduction", "recycling", "sustainable materials"],
+          "confidence": 0.95
+        },
+        "esg_consulting": {
+          "canonical_name": "ESG & Sustainability Consulting",
+          "description": "Environmental, social, governance consulting and sustainability reporting",
+          "naics_codes": ["541610", "541620"],
+          "synonyms": ["esg", "sustainability consulting", "environmental consulting", "governance consulting"],
+          "keywords": ["esg", "sustainability", "environmental consulting", "governance", "impact"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
+    },
+    "artificial_intelligence": {
+      "canonical_name": "Artificial Intelligence & Machine Learning",
+      "description": "AI/ML development, automation, robotics, and intelligent systems",
+      "naics_codes": ["541511", "541512"],
+      "nace_codes": ["J62", "M72"],
+      "synonyms": ["ai", "artificial intelligence", "machine learning", "ml", "automation", "robotics"],
+      "subcategories": {
+        "machine_learning": {
+          "canonical_name": "Machine Learning & Data Science",
+          "description": "ML algorithms, data science, predictive analytics, and AI model development",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["machine learning", "ml", "data science", "predictive analytics", "ai models"],
+          "keywords": ["machine learning", "ai", "data science", "ml models", "algorithms"],
+          "confidence": 0.95
+        },
+        "nlp_language": {
+          "canonical_name": "Natural Language Processing & LLMs",
+          "description": "NLP, large language models, conversational AI, and language technologies",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["nlp", "natural language processing", "llm", "conversational ai", "language models"],
+          "keywords": ["nlp", "language models", "gpt", "bert", "conversational ai"],
+          "confidence": 0.95
+        },
+        "computer_vision": {
+          "canonical_name": "Computer Vision & Image Recognition",
+          "description": "Computer vision, image recognition, visual AI, and autonomous systems",
+          "naics_codes": ["541511", "334614"],
+          "synonyms": ["computer vision", "image recognition", "visual ai", "autonomous systems"],
+          "keywords": ["computer vision", "image recognition", "opencv", "autonomous", "visual ai"],
+          "confidence": 0.95
+        },
+        "ai_automation": {
+          "canonical_name": "AI Automation & Intelligent Process Automation",
+          "description": "RPA, intelligent automation, workflow automation, and AI-powered processes",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["ai automation", "rpa", "process automation", "intelligent automation"],
+          "keywords": ["automation", "rpa", "workflow", "intelligent automation", "ai processes"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.95
     }
   },
   "regional_specializations": {

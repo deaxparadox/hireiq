@@ -944,62 +944,196 @@ def _log_memory_completion(context: Dict[str, Any], profile: Dict[str, Any], sta
 
 def _detect_dramatic_career_switch(previous_industry: str, new_industry: str, 
                                  current_role: str, career_goal: str, thread_id: str) -> List[str]:
-    """Detect dramatic career field switches that represent complete context changes"""
+    """Detect dramatic career field switches that represent complete context changes across all major industries"""
     
     dramatic_switches = []
     
-    # Define major career field categories for dramatic switch detection
+    # Comprehensive career field categories based on expanded ontology
     career_field_categories = {
-        "technology": ["technology", "tech", "software", "it", "programming", "development", "data", "ai", "ml"],
-        "healthcare": ["healthcare", "medical", "doctor", "nurse", "therapy", "clinical", "pharma"],
-        "finance": ["finance", "banking", "investment", "accounting", "fintech", "economic"],
-        "arts_entertainment": ["arts", "entertainment", "acting", "theater", "theatre", "drama", "performing", "creative", "music", "dance"],
-        "education": ["education", "teaching", "academic", "university", "school", "instructor"],
-        "design": ["design", "ux", "ui", "graphic", "creative", "visual", "architecture"],
-        "legal": ["legal", "law", "lawyer", "attorney", "judicial", "compliance"],
-        "marketing": ["marketing", "advertising", "branding", "communications", "pr"],
-        "consulting": ["consulting", "advisory", "strategy", "management consulting"]
+        # Technology & Digital
+        "technology": ["technology", "tech", "software", "it", "programming", "development", "data", "ai", "ml", "cloud", "devops", "cybersecurity", "blockchain", "web3"],
+        "web3_blockchain": ["blockchain", "crypto", "defi", "nft", "web3", "cryptocurrency", "smart contract", "decentralized"],
+        "creator_economy": ["content creator", "youtuber", "streamer", "influencer", "tiktoker", "podcaster", "social media", "creator"],
+        "immersive_technology": ["vr", "ar", "virtual reality", "augmented reality", "metaverse", "mixed reality", "immersive"],
+        
+        # Traditional Industries  
+        "healthcare": ["healthcare", "medical", "doctor", "nurse", "therapy", "clinical", "pharma", "health", "hospital", "patient care"],
+        "finance": ["finance", "banking", "investment", "accounting", "fintech", "economic", "wealth management", "insurance", "trading"],
+        "manufacturing": ["manufacturing", "production", "industrial", "factory", "assembly", "operations", "supply chain", "quality control"],
+        "construction": ["construction", "building", "civil engineering", "architecture", "contractor", "real estate", "infrastructure"],
+        "retail": ["retail", "sales", "customer service", "merchandising", "e-commerce", "store management", "consumer goods"],
+        
+        # Creative & Cultural
+        "arts_entertainment": ["arts", "entertainment", "acting", "theater", "theatre", "drama", "performing", "music", "dance", "film", "media"],
+        "design": ["design", "ux", "ui", "graphic", "creative", "visual", "industrial design", "fashion", "interior"],
+        
+        # Professional Services
+        "education": ["education", "teaching", "academic", "university", "school", "instructor", "training", "tutoring", "educational"],
+        "legal": ["legal", "law", "lawyer", "attorney", "judicial", "compliance", "paralegal", "legal services"],
+        "consulting": ["consulting", "advisory", "strategy", "management consulting", "business consulting", "professional services"],
+        "marketing": ["marketing", "advertising", "branding", "communications", "pr", "digital marketing", "content marketing"],
+        
+        # Specialized Fields
+        "sustainability_climate": ["sustainability", "environmental", "climate", "renewable energy", "green tech", "esg", "carbon", "solar", "wind"],
+        "artificial_intelligence": ["artificial intelligence", "machine learning", "deep learning", "neural network", "ai research", "llm", "nlp"],
+        "public_administration": ["government", "public service", "policy", "civil service", "public administration", "regulatory"],
+        "agriculture": ["agriculture", "farming", "agricultural", "agtech", "food production", "livestock", "crop", "rural"],
+        "transportation": ["transportation", "logistics", "shipping", "aviation", "automotive", "supply chain", "trucking", "maritime"],
+        "hospitality_tourism": ["hospitality", "tourism", "hotel", "restaurant", "travel", "food service", "events", "recreation"],
+        
+        # Emerging Fields
+        "remote_services": ["remote work", "virtual assistant", "digital nomad", "freelance", "gig economy", "distributed work"],
+        "personal_services": ["personal care", "wellness", "fitness", "beauty", "lifestyle", "coaching", "self-care"]
+    }
+    
+    # Define dramatic switch patterns - fields that represent major context changes
+    dramatic_switch_matrix = {
+        # Technology/Digital → Traditional Industries
+        ("technology", "healthcare"): "high",
+        ("technology", "finance"): "medium", 
+        ("technology", "manufacturing"): "high",
+        ("technology", "construction"): "high",
+        ("technology", "retail"): "medium",
+        ("technology", "arts_entertainment"): "very_high",
+        ("technology", "education"): "medium",
+        ("technology", "legal"): "high",
+        ("technology", "sustainability_climate"): "medium",
+        
+        # Web3/Creator Economy → Traditional
+        ("web3_blockchain", "healthcare"): "very_high",
+        ("web3_blockchain", "education"): "very_high", 
+        ("web3_blockchain", "manufacturing"): "very_high",
+        ("creator_economy", "finance"): "very_high",
+        ("creator_economy", "healthcare"): "very_high",
+        ("creator_economy", "legal"): "very_high",
+        
+        # Arts/Entertainment → Other Fields
+        ("arts_entertainment", "technology"): "very_high",
+        ("arts_entertainment", "finance"): "very_high",
+        ("arts_entertainment", "healthcare"): "very_high",
+        ("arts_entertainment", "manufacturing"): "very_high",
+        ("arts_entertainment", "legal"): "very_high",
+        
+        # Healthcare → Non-Healthcare
+        ("healthcare", "technology"): "high",
+        ("healthcare", "arts_entertainment"): "very_high",
+        ("healthcare", "manufacturing"): "very_high",
+        ("healthcare", "retail"): "very_high",
+        ("healthcare", "creator_economy"): "very_high",
+        
+        # Finance → Creative/Non-Business
+        ("finance", "arts_entertainment"): "very_high",
+        ("finance", "creator_economy"): "very_high",
+        ("finance", "immersive_technology"): "high",
+        ("finance", "healthcare"): "high",
+        ("finance", "education"): "medium",
+        
+        # Traditional → Emerging Digital
+        ("manufacturing", "creator_economy"): "very_high",
+        ("construction", "web3_blockchain"): "very_high",
+        ("retail", "artificial_intelligence"): "high",
+        ("legal", "immersive_technology"): "very_high",
+        
+        # Cross-cultural switches
+        ("public_administration", "creator_economy"): "very_high",
+        ("agriculture", "technology"): "high",
+        ("hospitality_tourism", "artificial_intelligence"): "very_high",
+        
+        # Reverse patterns (bidirectional)
+        ("healthcare", "creator_economy"): "very_high",
+        ("education", "web3_blockchain"): "very_high",
+        ("consulting", "immersive_technology"): "high"
     }
     
     def get_career_field(text: str) -> str:
-        """Get the career field category from text"""
+        """Get the career field category from text with comprehensive matching"""
         if not text:
             return ""
         
         text_lower = text.lower()
+        # Try exact field matching first
         for field, keywords in career_field_categories.items():
             if any(keyword in text_lower for keyword in keywords):
                 return field
         return "other"
     
-    # Check for dramatic profession changes in current_role
+    def get_switch_intensity(field1: str, field2: str) -> str:
+        """Get the intensity level of a career field switch"""
+        if field1 == field2:
+            return "none"
+        
+        # Check direct mapping
+        switch_key = (field1, field2)
+        if switch_key in dramatic_switch_matrix:
+            return dramatic_switch_matrix[switch_key]
+        
+        # Check reverse mapping
+        reverse_key = (field2, field1)
+        if reverse_key in dramatic_switch_matrix:
+            return dramatic_switch_matrix[reverse_key]
+        
+        # Default intensity based on field types
+        if field1 in ["creator_economy", "web3_blockchain", "immersive_technology"] or field2 in ["creator_economy", "web3_blockchain", "immersive_technology"]:
+            return "high"  # Emerging fields are generally dramatic switches
+        
+        return "medium"  # All other cross-field switches are at least medium
+    
+    # Analyze current role field switch
     if current_role:
         role_field = get_career_field(current_role)
         previous_field = get_career_field(previous_industry) if previous_industry else ""
-        new_field = get_career_field(new_industry) if new_industry else ""
         
-        # Detect dramatic switches like "UX Designer" (design/tech) → "Actor" (arts)
-        if role_field == "arts_entertainment" and previous_field in ["technology", "design", "finance", "healthcare"]:
-            dramatic_switches.append(f"dramatic_career_switch: {previous_field} → {role_field} (role: {current_role})")
-            logger.info(f"[{thread_id}] DRAMATIC CAREER SWITCH detected: {previous_field} → {role_field}")
-        elif role_field in ["technology", "design", "finance", "healthcare"] and previous_field == "arts_entertainment":
-            dramatic_switches.append(f"dramatic_career_switch: {previous_field} → {role_field} (role: {current_role})")
-            logger.info(f"[{thread_id}] DRAMATIC CAREER SWITCH detected: {previous_field} → {role_field}")
+        if role_field and previous_field and role_field != previous_field:
+            intensity = get_switch_intensity(previous_field, role_field)
+            
+            if intensity in ["high", "very_high"]:
+                dramatic_switches.append(f"dramatic_career_switch_{intensity}: {previous_field} → {role_field} (role: {current_role})")
+                logger.info(f"[{thread_id}] DRAMATIC CAREER SWITCH ({intensity}): {previous_field} → {role_field}")
     
-    # Check for dramatic career goal changes  
+    # Analyze career goal field switch
     if career_goal:
         goal_field = get_career_field(career_goal)
         previous_field = get_career_field(previous_industry) if previous_industry else ""
         
-        # Detect switches like "UX Design" → "Acting Instruction" 
-        if "acting" in career_goal.lower() and previous_field in ["technology", "design", "finance"]:
-            dramatic_switches.append(f"dramatic_goal_switch: {previous_field} → arts_entertainment (goal: {career_goal})")
-            logger.info(f"[{thread_id}] DRAMATIC GOAL SWITCH detected: {previous_field} → acting instruction")
+        if goal_field and previous_field and goal_field != previous_field:
+            intensity = get_switch_intensity(previous_field, goal_field)
+            
+            if intensity in ["high", "very_high"]:
+                dramatic_switches.append(f"dramatic_goal_switch_{intensity}: {previous_field} → {goal_field} (goal: {career_goal})")
+                logger.info(f"[{thread_id}] DRAMATIC GOAL SWITCH ({intensity}): {previous_field} → {goal_field}")
     
-    # Special case: Acting instruction detection
-    if career_goal and ("acting" in career_goal.lower() or "drama" in career_goal.lower() or "theater" in career_goal.lower()):
-        if previous_industry and previous_industry.lower() not in ["arts", "entertainment", "arts & entertainment"]:
-            dramatic_switches.append(f"performing_arts_switch: {previous_industry} → Arts & Entertainment (acting instruction)")
-            logger.info(f"[{thread_id}] PERFORMING ARTS INSTRUCTION SWITCH: {previous_industry} → Arts & Entertainment")
+    # Analyze industry-to-industry switches
+    if new_industry and previous_industry:
+        new_field = get_career_field(new_industry)
+        previous_field = get_career_field(previous_industry)
+        
+        if new_field and previous_field and new_field != previous_field:
+            intensity = get_switch_intensity(previous_field, new_field)
+            
+            if intensity in ["high", "very_high"]:
+                dramatic_switches.append(f"dramatic_industry_switch_{intensity}: {previous_field} → {new_field} (industry: {previous_industry} → {new_industry})")
+                logger.info(f"[{thread_id}] DRAMATIC INDUSTRY SWITCH ({intensity}): {previous_field} → {new_field}")
+    
+    # Special detection patterns for emerging career combinations
+    special_patterns = [
+        # Traditional → Creator Economy
+        {"from": ["finance", "healthcare", "legal", "manufacturing"], "to": "creator_economy", "triggers": ["content creator", "influencer", "youtuber", "streamer"]},
+        # Corporate → Web3
+        {"from": ["finance", "consulting", "technology"], "to": "web3_blockchain", "triggers": ["crypto", "blockchain", "defi", "nft"]},
+        # Any → Sustainability
+        {"from": ["technology", "finance", "manufacturing"], "to": "sustainability_climate", "triggers": ["sustainability", "climate", "renewable", "green"]},
+        # Traditional → AI
+        {"from": ["healthcare", "finance", "legal", "education"], "to": "artificial_intelligence", "triggers": ["ai", "machine learning", "artificial intelligence"]},
+        # Any → Remote/Digital Nomad
+        {"from": ["manufacturing", "retail", "construction"], "to": "remote_services", "triggers": ["remote work", "digital nomad", "virtual"]}
+    ]
+    
+    for pattern in special_patterns:
+        current_text = f"{current_role} {career_goal}".lower()
+        previous_field = get_career_field(previous_industry) if previous_industry else ""
+        
+        if previous_field in pattern["from"] and any(trigger in current_text for trigger in pattern["triggers"]):
+            dramatic_switches.append(f"emerging_career_switch_very_high: {previous_field} → {pattern['to']} (pattern: {pattern['triggers']})")
+            logger.info(f"[{thread_id}] EMERGING CAREER SWITCH: {previous_field} → {pattern['to']}")
     
     return dramatic_switches

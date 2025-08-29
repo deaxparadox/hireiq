@@ -1,8 +1,8 @@
 {
   "schema_metadata": {
     "version": "3.0.0",
-    "last_updated": "2025-01-27T21:35:00Z",
-    "total_fields": 267,
+    "last_updated": "2025-08-29T23:30:00Z",
+    "total_fields": 320,
     "total_broad_fields": 11,
     "total_narrow_fields": 89,
     "total_detailed_fields": 167,
@@ -443,6 +443,34 @@
           "isced_narrow_code": "0613",
           "synonyms": ["artificial intelligence", "AI", "machine learning", "data science"],
           "confidence": 0.95
+        },
+        "blockchain_technology": {
+          "canonical_name": "Blockchain & Distributed Systems",
+          "description": "Blockchain technology, cryptocurrency, and distributed systems",
+          "isced_narrow_code": "0613",
+          "synonyms": ["blockchain", "cryptocurrency", "distributed systems", "web3", "defi"],
+          "confidence": 0.88
+        },
+        "cloud_computing": {
+          "canonical_name": "Cloud Computing & DevOps",
+          "description": "Cloud platforms, containerization, and DevOps practices",
+          "isced_narrow_code": "0612",
+          "synonyms": ["cloud computing", "devops", "containerization", "aws", "azure", "kubernetes"],
+          "confidence": 0.92
+        },
+        "ux_ui_design": {
+          "canonical_name": "User Experience & Interface Design",
+          "description": "UX/UI design, human-computer interaction, and design thinking",
+          "isced_narrow_code": "0613",
+          "synonyms": ["ux design", "ui design", "user experience", "design thinking", "interaction design"],
+          "confidence": 0.90
+        },
+        "digital_marketing_analytics": {
+          "canonical_name": "Digital Marketing & Analytics",
+          "description": "Digital marketing strategies, social media, and marketing analytics",
+          "isced_narrow_code": "0612",
+          "synonyms": ["digital marketing", "social media marketing", "marketing analytics", "seo", "content marketing"],
+          "confidence": 0.90
         }
       },
       "confidence": 0.95
@@ -741,6 +769,193 @@
         }
       },
       "confidence": 0.95
+    }
+  },
+  "modern_certifications": {
+    "professional_certifications": {
+      "canonical_name": "Professional Certifications",
+      "description": "Industry-recognized professional certifications and credentials",
+      "subcategories": {
+        "technology_certifications": {
+          "canonical_name": "Technology Certifications",
+          "description": "IT and technology industry certifications",
+          "examples": ["AWS Certified", "Google Cloud Certified", "Microsoft Azure", "Cisco CCNA", "CompTIA", "PMP"],
+          "synonyms": ["tech certs", "it certifications", "cloud certifications"],
+          "confidence": 0.95
+        },
+        "digital_marketing_certifications": {
+          "canonical_name": "Digital Marketing Certifications",
+          "description": "Marketing and advertising certifications",
+          "examples": ["Google Ads", "Google Analytics", "HubSpot", "Facebook Blueprint", "Hootsuite"],
+          "synonyms": ["marketing certs", "advertising certifications", "social media certifications"],
+          "confidence": 0.92
+        },
+        "project_management_certifications": {
+          "canonical_name": "Project Management Certifications",
+          "description": "Project and program management credentials",
+          "examples": ["PMP", "PRINCE2", "Scrum Master", "Agile", "ITIL"],
+          "synonyms": ["pm certifications", "agile certifications", "scrum certifications"],
+          "confidence": 0.94
+        },
+        "data_analytics_certifications": {
+          "canonical_name": "Data & Analytics Certifications",
+          "description": "Data science and analytics credentials",
+          "examples": ["Tableau", "Power BI", "SAS", "R Programming", "Python for Data Science"],
+          "synonyms": ["data certs", "analytics certifications", "business intelligence certs"],
+          "confidence": 0.93
+        }
+      }
+    },
+    "micro_credentials": {
+      "canonical_name": "Micro-Credentials & Digital Badges",
+      "description": "Short-term, skill-focused learning credentials",
+      "subcategories": {
+        "online_course_platforms": {
+          "canonical_name": "Online Learning Platform Credentials",
+          "description": "Certificates from major online learning platforms",
+          "examples": ["Coursera Certificates", "edX MicroMasters", "Udacity Nanodegrees", "LinkedIn Learning"],
+          "synonyms": ["online certificates", "mooc credentials", "digital certificates"],
+          "confidence": 0.88
+        },
+        "bootcamp_credentials": {
+          "canonical_name": "Bootcamp & Intensive Program Credentials",
+          "description": "Intensive skill-based training program credentials",
+          "examples": ["Coding Bootcamps", "Data Science Bootcamps", "UX Design Bootcamps", "Digital Marketing Intensives"],
+          "synonyms": ["bootcamp certificates", "intensive program credentials"],
+          "confidence": 0.85
+        },
+        "industry_specific_badges": {
+          "canonical_name": "Industry-Specific Digital Badges",
+          "description": "Specialized skill badges from industry organizations",
+          "examples": ["Salesforce Trailhead", "Adobe Certified Expert", "IBM Digital Badges", "Oracle Certifications"],
+          "synonyms": ["digital badges", "skill badges", "industry badges"],
+          "confidence": 0.90
+        }
+      }
+    }
+  },
+  "emerging_educational_fields": {
+    "sustainability_climate": {
+      "canonical_name": "Sustainability & Climate Studies",
+      "description": "Environmental sustainability, climate change, and green technology education",
+      "subcategories": {
+        "renewable_energy_studies": {
+          "canonical_name": "Renewable Energy & Clean Technology",
+          "description": "Solar, wind, and renewable energy systems education",
+          "synonyms": ["renewable energy", "clean technology", "sustainable energy"],
+          "confidence": 0.90
+        },
+        "circular_economy": {
+          "canonical_name": "Circular Economy & Waste Management",
+          "description": "Sustainable business models and waste reduction strategies",
+          "synonyms": ["circular economy", "waste management", "sustainable business"],
+          "confidence": 0.87
+        },
+        "climate_science": {
+          "canonical_name": "Climate Science & Environmental Policy",
+          "description": "Climate change science and environmental policy studies",
+          "synonyms": ["climate science", "environmental policy", "climate policy"],
+          "confidence": 0.92
+        }
+      }
+    },
+    "creator_economy_education": {
+      "canonical_name": "Creator Economy & Digital Content",
+      "description": "Education for digital content creation and online entrepreneurship",
+      "subcategories": {
+        "content_creation_studies": {
+          "canonical_name": "Digital Content Creation",
+          "description": "Video production, podcasting, and social media content creation",
+          "synonyms": ["content creation", "video production", "podcasting", "social media"],
+          "confidence": 0.85
+        },
+        "influencer_marketing_studies": {
+          "canonical_name": "Influencer Marketing & Personal Branding",
+          "description": "Personal branding, audience building, and influencer strategies",
+          "synonyms": ["influencer marketing", "personal branding", "audience building"],
+          "confidence": 0.83
+        },
+        "live_streaming_studies": {
+          "canonical_name": "Live Streaming & Community Management",
+          "description": "Live streaming technologies and online community management",
+          "synonyms": ["live streaming", "community management", "online engagement"],
+          "confidence": 0.80
+        }
+      }
+    },
+    "immersive_technologies": {
+      "canonical_name": "Immersive Technologies",
+      "description": "Virtual reality, augmented reality, and metaverse technologies",
+      "subcategories": {
+        "virtual_reality_studies": {
+          "canonical_name": "Virtual Reality Development",
+          "description": "VR application development and immersive experience design",
+          "synonyms": ["virtual reality", "vr development", "immersive design"],
+          "confidence": 0.88
+        },
+        "augmented_reality_studies": {
+          "canonical_name": "Augmented Reality & Mixed Reality",
+          "description": "AR/MR application development and spatial computing",
+          "synonyms": ["augmented reality", "mixed reality", "spatial computing"],
+          "confidence": 0.85
+        },
+        "metaverse_studies": {
+          "canonical_name": "Metaverse & Virtual Worlds",
+          "description": "Virtual world creation and metaverse platform development",
+          "synonyms": ["metaverse", "virtual worlds", "digital environments"],
+          "confidence": 0.80
+        }
+      }
+    }
+  },
+  "alternative_education_pathways": {
+    "self_directed_learning": {
+      "canonical_name": "Self-Directed & Informal Learning",
+      "description": "Non-formal learning through self-study and practical experience",
+      "subcategories": {
+        "autodidactic_learning": {
+          "canonical_name": "Autodidactic Learning",
+          "description": "Self-taught skills through books, online resources, and practice",
+          "synonyms": ["self-taught", "autodidactic", "self-directed learning"],
+          "confidence": 0.85
+        },
+        "mentorship_apprenticeship": {
+          "canonical_name": "Mentorship & Apprenticeship",
+          "description": "Learning through direct mentorship and hands-on experience",
+          "synonyms": ["mentorship", "apprenticeship", "practical experience"],
+          "confidence": 0.90
+        },
+        "project_based_learning": {
+          "canonical_name": "Project-Based Learning",
+          "description": "Learning through real-world projects and portfolio building",
+          "synonyms": ["project-based learning", "portfolio building", "practical projects"],
+          "confidence": 0.88
+        }
+      }
+    },
+    "community_based_learning": {
+      "canonical_name": "Community & Peer Learning",
+      "description": "Learning through community participation and peer collaboration",
+      "subcategories": {
+        "open_source_contribution": {
+          "canonical_name": "Open Source Contribution",
+          "description": "Learning through contributing to open source projects",
+          "synonyms": ["open source", "collaborative development", "community projects"],
+          "confidence": 0.85
+        },
+        "maker_spaces": {
+          "canonical_name": "Maker Spaces & Fab Labs",
+          "description": "Hands-on learning in community maker spaces and fabrication labs",
+          "synonyms": ["maker spaces", "fab labs", "community workshops"],
+          "confidence": 0.82
+        },
+        "peer_learning_networks": {
+          "canonical_name": "Peer Learning Networks",
+          "description": "Collaborative learning through peer networks and study groups",
+          "synonyms": ["peer learning", "study groups", "learning communities"],
+          "confidence": 0.87
+        }
+      }
     }
   },
   "cross_field_themes": {

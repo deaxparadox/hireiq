@@ -1,0 +1,46 @@
+{
+  "timestamp": "2025-08-29T12:42:22.384123",
+  "validation_result": {
+    "passed": false,
+    "errors_count": 10,
+    "warnings_count": 0,
+    "test_cases_passed": 0,
+    "test_cases_failed": 10,
+    "execution_time": 0.002907
+  },
+  "errors": [
+    "Test case error: {'input': 'acting teacher', 'expected_industry': 'arts_entertainment', 'type': 'industry_mapping'} - No module named 'ontologies'",
+    "Test case error: {'input': 'drama instructor', 'expected_industry': 'arts_entertainment', 'type': 'industry_mapping'} - No module named 'ontologies'",
+    "Test case error: {'input': 'voice coach', 'expected_industry': 'arts_entertainment', 'type': 'industry_mapping'} - No module named 'ontologies'",
+    "Test case error: {'input': 'software engineer', 'expected_industry': 'technology', 'type': 'industry_mapping'} - No module named 'ontologies'",
+    "Test case error: {'input': 'data scientist', 'expected_industry': 'technology', 'type': 'industry_mapping'} - No module named 'ontologies'",
+    "Test case failed: {'input': 'acting teacher', 'expected_profession': 'acting_instructors', 'type': 'profession_mapping'}",
+    "Test case failed: {'input': 'UX designer', 'expected_profession': 'ux_designers', 'type': 'profession_mapping'}",
+    "Test case failed: {'input': 'content creator', 'expected_profession': 'content_creators', 'type': 'profession_mapping'}",
+    "Test case failed: {'previous': 'technology', 'current': 'arts_entertainment', 'should_detect': True, 'type': 'context_switch'}",
+    "Test case failed: {'previous': 'fintech', 'current': 'fintech', 'should_detect': False, 'type': 'context_switch'}"
+  ],
+  "warnings": [],
+  "coverage_statistics": {
+    "current_coverage": {
+      "industries": 21,
+      "professions": 103,
+      "education_fields": 0
+    },
+    "estimated_gaps": {
+      "esco_occupations_missing": 2897,
+      "onet_occupations_missing": 797,
+      "emerging_careers_missing": 6,
+      "industry_specializations_missing": 10
+    },
+    "coverage_percentages": {
+      "esco_coverage": 3.4333333333333336,
+      "onet_coverage": 11.444444444444445
+    }
+  },
+  "recommendations": [
+    "PRIORITY HIGH: Improve ESCO coverage from 3.4% - Add 2897 occupations",
+    "PRIORITY MEDIUM: Add 6 missing emerging digital careers",
+    "PRIORITY HIGH: Fix structural errors before production deployment"
+  ]
+}

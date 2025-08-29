@@ -1,9 +1,9 @@
 {
   "schema_metadata": {
     "version": "3.0.0",
-    "last_updated": "2025-01-27T22:00:00Z",
-    "total_mappings": 534,
-    "total_industries": 47,
+    "last_updated": "2025-08-29T23:45:00Z",
+    "total_mappings": 612,
+    "total_industries": 52,
     "total_profession_opportunities": 289,
     "description": "Comprehensive mapping from industries to available professions and career opportunities",
     "standards_basis": ["NAICS 2022", "NACE Rev.2.1", "ISCO-08"],
@@ -1298,6 +1298,377 @@
         }
       }
     }
+  },
+  "web3_blockchain": {
+    "canonical_name": "Web3 & Blockchain",
+    "description": "Blockchain technology, cryptocurrency, DeFi, and decentralized applications",
+    "profession_opportunities": {
+      "blockchain_development": {
+        "category_name": "Blockchain Development",
+        "professions": [
+          {
+            "profession": "Blockchain & Cryptocurrency Specialists",
+            "demand_level": "high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.25,
+            "entry_paths": ["Computer Science", "Blockchain Development", "Software Engineering"],
+            "description": "Smart contract development, blockchain protocol development"
+          },
+          {
+            "profession": "Software & Applications Developers",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.20,
+            "entry_paths": ["Computer Science", "Software Engineering", "Web Development"],
+            "description": "DApp development, Web3 applications"
+          }
+        ]
+      },
+      "cryptocurrency_trading": {
+        "category_name": "Cryptocurrency & Finance",
+        "professions": [
+          {
+            "profession": "Cryptocurrency Traders & Analysts",
+            "demand_level": "moderate",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.15,
+            "entry_paths": ["Finance", "Economics", "Self-Directed Learning"],
+            "description": "Crypto trading, market analysis, DeFi protocols"
+          },
+          {
+            "profession": "Financial Analysts",
+            "demand_level": "moderate",
+            "growth_trend": "moderate_growth",
+            "salary_range": "high",
+            "employment_share": 0.10,
+            "entry_paths": ["Finance", "Economics", "Business"],
+            "description": "Cryptocurrency analysis, blockchain finance"
+          }
+        ]
+      },
+      "nft_digital_art": {
+        "category_name": "NFT & Digital Art",
+        "professions": [
+          {
+            "profession": "NFT Digital Artists",
+            "demand_level": "moderate",
+            "growth_trend": "moderate_growth",
+            "salary_range": "medium",
+            "employment_share": 0.12,
+            "entry_paths": ["Digital Art", "Fine Arts", "Self-Directed Learning"],
+            "description": "NFT creation, digital collectibles, crypto art"
+          },
+          {
+            "profession": "UX/UI Designers",
+            "demand_level": "moderate",
+            "growth_trend": "moderate_growth",
+            "salary_range": "high",
+            "employment_share": 0.08,
+            "entry_paths": ["Design", "Digital Media", "Human-Computer Interaction"],
+            "description": "Web3 interface design, DApp user experience"
+          }
+        ]
+      }
+    },
+    "confidence": 0.85
+  },
+  "creator_economy": {
+    "canonical_name": "Creator Economy",
+    "description": "Digital content creation, social media, influencer marketing, and online entertainment",
+    "profession_opportunities": {
+      "content_creators": {
+        "category_name": "Content Creation",
+        "professions": [
+          {
+            "profession": "YouTube Content Creators",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "medium",
+            "employment_share": 0.18,
+            "entry_paths": ["Self-Directed Learning", "Digital Media", "Communications"],
+            "description": "Video content creation, YouTube channel management"
+          },
+          {
+            "profession": "Live Streamers & Gaming Content Creators",
+            "demand_level": "moderate",
+            "growth_trend": "strong_growth",
+            "salary_range": "medium",
+            "employment_share": 0.15,
+            "entry_paths": ["Self-Directed Learning", "Gaming", "Entertainment"],
+            "description": "Twitch streaming, gaming content, live entertainment"
+          },
+          {
+            "profession": "TikTok Content Creators",
+            "demand_level": "moderate",
+            "growth_trend": "strong_growth",
+            "salary_range": "low",
+            "employment_share": 0.12,
+            "entry_paths": ["Self-Directed Learning", "Social Media", "Performance"],
+            "description": "Short-form content, viral content creation"
+          }
+        ]
+      },
+      "influencer_marketing": {
+        "category_name": "Influencer Marketing",
+        "professions": [
+          {
+            "profession": "Social Media Influencers",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "medium",
+            "employment_share": 0.20,
+            "entry_paths": ["Self-Directed Learning", "Marketing", "Communications"],
+            "description": "Brand partnerships, sponsored content, audience building"
+          },
+          {
+            "profession": "Micro-Influencers & Niche Content Creators",
+            "demand_level": "moderate",
+            "growth_trend": "moderate_growth",
+            "salary_range": "low",
+            "employment_share": 0.10,
+            "entry_paths": ["Self-Directed Learning", "Specialized Knowledge"],
+            "description": "Niche audience engagement, authentic marketing"
+          }
+        ]
+      },
+      "content_support": {
+        "category_name": "Content Support Services",
+        "professions": [
+          {
+            "profession": "Freelance Social Media Managers",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "medium",
+            "employment_share": 0.15,
+            "entry_paths": ["Marketing", "Communications", "Self-Directed Learning"],
+            "description": "Social media management, content strategy"
+          },
+          {
+            "profession": "User-Generated Content Creators",
+            "demand_level": "moderate",
+            "growth_trend": "moderate_growth",
+            "salary_range": "low",
+            "employment_share": 0.08,
+            "entry_paths": ["Self-Directed Learning", "Content Creation"],
+            "description": "Brand UGC, product reviews, testimonials"
+          }
+        ]
+      }
+    },
+    "confidence": 0.82
+  },
+  "immersive_technology": {
+    "canonical_name": "Immersive Technology",
+    "description": "Virtual reality, augmented reality, mixed reality, and metaverse technologies",
+    "profession_opportunities": {
+      "vr_development": {
+        "category_name": "Virtual Reality Development",
+        "professions": [
+          {
+            "profession": "VR Content Creators & Experience Designers",
+            "demand_level": "moderate",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.25,
+            "entry_paths": ["Computer Science", "Game Development", "3D Design"],
+            "description": "VR experiences, immersive content, virtual worlds"
+          },
+          {
+            "profession": "Software & Applications Developers",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.30,
+            "entry_paths": ["Computer Science", "Software Engineering", "Game Development"],
+            "description": "VR applications, immersive software platforms"
+          }
+        ]
+      },
+      "ar_development": {
+        "category_name": "Augmented Reality",
+        "professions": [
+          {
+            "profession": "AR Filter & Effect Creators",
+            "demand_level": "moderate",
+            "growth_trend": "moderate_growth",
+            "salary_range": "medium",
+            "employment_share": 0.15,
+            "entry_paths": ["3D Design", "Software Development", "Self-Directed Learning"],
+            "description": "Social media filters, AR effects, mobile AR"
+          },
+          {
+            "profession": "UX/UI Designers",
+            "demand_level": "moderate",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.12,
+            "entry_paths": ["Design", "Human-Computer Interaction", "3D Design"],
+            "description": "AR interface design, spatial computing UX"
+          }
+        ]
+      },
+      "3d_technical": {
+        "category_name": "3D & Technical Support",
+        "professions": [
+          {
+            "profession": "Science & Engineering Associate Professionals",
+            "demand_level": "moderate",
+            "growth_trend": "moderate_growth",
+            "salary_range": "medium",
+            "employment_share": 0.10,
+            "entry_paths": ["Engineering Technology", "Technical Training"],
+            "description": "3D modeling, technical implementation support"
+          }
+        ]
+      }
+    },
+    "confidence": 0.78
+  },
+  "sustainability_climate": {
+    "canonical_name": "Sustainability & Climate",
+    "description": "Environmental sustainability, climate technology, renewable energy, and ESG services",
+    "profession_opportunities": {
+      "renewable_energy": {
+        "category_name": "Renewable Energy",
+        "professions": [
+          {
+            "profession": "Environmental Engineers",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.20,
+            "entry_paths": ["Environmental Engineering", "Electrical Engineering", "Mechanical Engineering"],
+            "description": "Solar systems, wind energy, clean technology"
+          },
+          {
+            "profession": "Science & Engineering Professionals",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.18,
+            "entry_paths": ["Engineering", "Environmental Science", "Energy Systems"],
+            "description": "Renewable energy systems design and implementation"
+          }
+        ]
+      },
+      "sustainability_consulting": {
+        "category_name": "Sustainability Consulting",
+        "professions": [
+          {
+            "profession": "Sustainability & ESG Specialists",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "high",
+            "employment_share": 0.25,
+            "entry_paths": ["Environmental Studies", "Business", "Sustainability Studies"],
+            "description": "ESG reporting, sustainability strategy, climate risk"
+          },
+          {
+            "profession": "Business & Administration Professionals",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.15,
+            "entry_paths": ["Business", "Environmental Management", "Consulting"],
+            "description": "Sustainability consulting, green business strategy"
+          }
+        ]
+      },
+      "carbon_management": {
+        "category_name": "Carbon & Climate Management",
+        "professions": [
+          {
+            "profession": "Research Scientists",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.12,
+            "entry_paths": ["Environmental Science", "Climate Science", "Research"],
+            "description": "Carbon footprint analysis, climate research"
+          },
+          {
+            "profession": "Data Scientists & Analysts",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.10,
+            "entry_paths": ["Data Science", "Environmental Science", "Statistics"],
+            "description": "Environmental data analysis, climate modeling"
+          }
+        ]
+      }
+    },
+    "confidence": 0.88
+  },
+  "artificial_intelligence": {
+    "canonical_name": "Artificial Intelligence & Machine Learning",
+    "description": "AI research, machine learning applications, natural language processing, and automation",
+    "profession_opportunities": {
+      "ai_development": {
+        "category_name": "AI Development",
+        "professions": [
+          {
+            "profession": "AI Specialists",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.30,
+            "entry_paths": ["Computer Science", "AI/ML", "Data Science"],
+            "description": "AI model development, machine learning engineering"
+          },
+          {
+            "profession": "AI Prompt Engineers",
+            "demand_level": "high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "high",
+            "employment_share": 0.15,
+            "entry_paths": ["Computer Science", "Linguistics", "Self-Directed Learning"],
+            "description": "Large language model optimization, prompt engineering"
+          }
+        ]
+      },
+      "ai_research": {
+        "category_name": "AI Research",
+        "professions": [
+          {
+            "profession": "Research Scientists",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.20,
+            "entry_paths": ["Computer Science", "Mathematics", "AI Research"],
+            "description": "AI research, algorithm development, neural networks"
+          },
+          {
+            "profession": "Data Scientists & Analysts",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.25,
+            "entry_paths": ["Data Science", "Statistics", "Machine Learning"],
+            "description": "AI training data, model validation, performance analysis"
+          }
+        ]
+      },
+      "ai_applications": {
+        "category_name": "AI Applications",
+        "professions": [
+          {
+            "profession": "Software & Applications Developers",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.10,
+            "entry_paths": ["Software Engineering", "Computer Science", "AI Development"],
+            "description": "AI-powered applications, intelligent systems integration"
+          }
+        ]
+      }
+    },
+    "confidence": 0.90
   },
   "emerging_profession_opportunities": {
     "ai_technology": {
