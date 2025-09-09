@@ -219,6 +219,10 @@ async def _execute_multi_strategy_search_simplified(
                 db_companies = _deduplicate_companies(db_companies, thread_id)
                 db_companies = _apply_exclusions(db_companies, exclusions, thread_id)
                 
+                # Add source field to database companies (FIX: ensure proper ordering)
+                for company in db_companies:
+                    company["source"] = "database"
+                
                 search_results["companies"] = db_companies
                 search_results["source"] = "supabase"
                 search_results.update(supabase_results)
@@ -441,22 +445,27 @@ async def _supabase_exact_match(
             # Search across: industry, product_or_technology_area, description, name, and tags
             industry_conditions = []
             
-            # Traditional fields (case-insensitive)
-            for field in ["industry", "product_or_technology_area", "description", "name"]:
+            # Focus on PRIMARY industry fields first (most relevant)
+            primary_fields = ["name", "description"]
+            for field in primary_fields:
                 # Search for both normalized and original terms
                 industry_conditions.append(f"{field}.ilike.%{industry_term}%")
                 if original_term != industry_term:
                     industry_conditions.append(f"{field}.ilike.%{original_term}%")
             
-            # Special handling for tags array field (PostgreSQL array contains)
-            # Convert search terms to lowercase for tag search
-            tag_term_normalized = industry_term.lower()
-            tag_term_original = original_term.lower()
+            # MOST IMPORTANT: Industries and tags arrays (these are the primary classifiers)
+            industries_term_normalized = industry_term.lower()
+            industries_term_original = original_term.lower()
             
-            # Use cs (contains) operator for array search
-            industry_conditions.append(f"tags.cs.{{{tag_term_normalized}}}")
-            if tag_term_original != tag_term_normalized:
-                industry_conditions.append(f"tags.cs.{{{tag_term_original}}}")
+            # Primary industry classification
+            industry_conditions.append(f"industries.cs.{{{industry_term}}}")
+            if original_term != industry_term:
+                industry_conditions.append(f"industries.cs.{{{original_term}}}")
+            
+            # Tags for specific matching
+            industry_conditions.append(f"tags.cs.{{{industries_term_normalized}}}")
+            if industries_term_original != industries_term_normalized:
+                industry_conditions.append(f"tags.cs.{{{industries_term_original}}}")
             
             # Combine all conditions with OR
             combined_industry_query = ",".join(industry_conditions)
@@ -1016,9 +1025,9 @@ def _rank_companies(
     for company in companies:
         score = 0.5  # Base score
         
-        # Source bonus (database companies slightly preferred)
+        # Source bonus (database companies strongly preferred)
         if company.get("source") != "llm_generated":
-            score += 0.1
+            score += 0.5  # Strong preference for database companies
         
         # Strategy weight
         strategy_weight = company.get("strategy_weight", 0.5)
@@ -1045,10 +1054,19 @@ def _rank_companies(
         
         company["relevance_score"] = min(score, 1.0)
     
-    # Sort by relevance
-    ranked = sorted(companies, key=lambda x: x.get("relevance_score", 0), reverse=True)
+    # Sort with database companies first, then by relevance within each group
+    db_companies = [c for c in companies if c.get("source") == "database"]
+    llm_companies = [c for c in companies if c.get("source") == "llm_generated"]
     
-    logger.debug(f"[{thread_id}] Companies ranked by relevance")
+    
+    # Sort each group by relevance score
+    db_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+    llm_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+    
+    # Combine: database companies first, then LLM companies
+    ranked = db_companies + llm_companies
+    
+    logger.info(f"[{thread_id}] RANKING RESULT: Final order: {[c.get('name') for c in ranked[:5]]}")
     return ranked
 
 def _update_state_with_search_results(
@@ -1088,6 +1106,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
     metadata = state.get("extraction_metadata", {})
     
     thread_id = state.get("thread_id", "unknown")
+    
     
     # Get search context
     current_search = context.get("current_search")
@@ -1191,10 +1210,14 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             # For completely new searches, use current message extraction as normal
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: No current_search context, using direct extraction")
             
+            # DEBUG: Show what value gets selected for target_industry
+            final_target_industry = normalized.get("target_industry") or extracted.get("target_industry")
+            logger.error(f"🔍 TARGET INDUSTRY SELECTION [{thread_id}]: final='{final_target_industry}' (normalized='{normalized.get('target_industry')}', extracted='{extracted.get('target_industry')}')")
+            
             search_context = {
                 "intent": intent,
                 "confidence": metadata.get("confidence", 0.5),
-                "target_industry": normalized.get("target_industry") or extracted.get("target_industry"),
+                "target_industry": final_target_industry,
                 "location": normalized.get("location") or extracted.get("location"),
                 "company_type": final_company_type,
                 "company": normalized.get("company") or extracted.get("company"),

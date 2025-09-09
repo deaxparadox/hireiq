@@ -97,6 +97,7 @@ async def _process_strategy_batch(strategy_name: str, field_batch: Dict[str, Any
     
     batch_results = {}
     
+    
     # Cached strategies can be processed more efficiently
     if strategy_name == "schema_exact" and context.get("ontology_cache"):
         batch_results = await _process_cached_batch(field_batch, context["ontology_cache"], thread_id)
@@ -319,9 +320,11 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             
             # Merge batch results
             for field_name, result in batch_results.items():
-                normalization_results[field_name] = result["normalized_value"]
+                normalized_value = result["normalized_value"]
+                normalization_results[field_name] = normalized_value
                 normalization_metadata["field_results"][field_name] = result
                 normalization_metadata["strategies_used"].add(result["metadata"].get("method", strategy_name))
+                
                 
         # Process remaining individual fields that couldn't be batched
         for field_name, field_value in extracted.items():
@@ -362,6 +365,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # Update state
         state["normalized_fields"] = normalization_results
         state["normalization_metadata"] = normalization_metadata
+        
         
         # Log completion
         _log_normalization_completion(normalization_results, normalization_metadata, thread_id)

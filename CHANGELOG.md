@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+#### Music Technology Industry Normalization Fix - Database Search Enhancement
+- **Fixed music tech industry normalization and search prioritization** (2025-09-09): Resolved critical issue where "music tech companies" searches were returning incorrect results due to ontology cache not loading subcategories
+  - **Root Cause**: Ontology cache was only loading 21 top-level industries, missing 139 subcategories including `music_technology` which contains the synonym "music tech"
+  - **Core Fix**: Modified `_load_industry_taxonomy()` in `ontology_cache.py` to flatten subcategories into main taxonomy, increasing loaded industries from 21 to 160 total
+  - **Synonym Resolution**: "music tech" now correctly normalizes to "Music Technology" using the synonym mapping defined in `industries.json`
+  - **Database Search Priority**: Database companies (Spotify, Gaana) now appear before LLM-generated companies by adding source field distinction
+  - **Search Result Ordering**: Fixed ranking system to prioritize database results over generated content for accurate company discovery
+  - **Files Modified**:
+    - `backend/core/ontology_cache.py` - Enhanced `_load_industry_taxonomy()` to flatten subcategories for comprehensive synonym lookup
+    - `backend/graph/nodes/search.py` - Added source field to database companies for proper result ordering
+    - `backend/graph/nodes/normalization.py` - Removed debugging code and maintained production normalization logic
+  - **Verification**: Confirmed "music tech companies" search now returns Spotify and Gaana from database as top results with proper normalization
+  - **Impact**: Fixes critical search functionality ensuring users find real companies when using industry synonyms, improving search accuracy and user experience for music technology and other subcategory industries
+
 ### Added
 
 #### Complete Job Seeker Priority Database Enhancement - Phase 2 Complete

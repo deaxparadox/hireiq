@@ -80,7 +80,7 @@ class OntologyCache:
     
     def _load_education_taxonomy(self, base_path: Path):
         """Load education taxonomy with ISCED-F 2013 standards"""
-        file_path = base_path / "education_fields.json"
+        file_path = base_path / "education.json"
         
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
@@ -91,13 +91,46 @@ class OntologyCache:
             self.education_taxonomy = {"fields": {}}
     
     def _load_industry_taxonomy(self, base_path: Path):
-        """Load industry taxonomy with NAICS 2022 & NACE Rev.2.1"""
-        file_path = base_path / "industry_taxonomy.json"
+        """Load industry taxonomy with NAICS 2022 & NACE Rev.2.1 and flatten subcategories"""
+        file_path = base_path / "industries.json"
         
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
-                self.industry_taxonomy = json.load(f)
-            logger.info(f"   ✅ Industry taxonomy: {len(self.industry_taxonomy.get('industries', {})):,} industries")
+                raw_data = json.load(f)
+            
+            # Extract the industries data
+            raw_industries = raw_data.get('industries', {})
+            flattened_industries = {}
+            
+            # Flatten the industry hierarchy
+            for industry_key, industry_data in raw_industries.items():
+                # Add the top-level industry
+                flattened_industries[industry_key] = {
+                    "canonical_name": industry_data.get("canonical_name", ""),
+                    "description": industry_data.get("description", ""),
+                    "naics_codes": industry_data.get("naics_codes", []),
+                    "nace_codes": industry_data.get("nace_codes", []),
+                    "synonyms": industry_data.get("synonyms", []),
+                    "keywords": industry_data.get("keywords", []),
+                    "confidence": industry_data.get("confidence", 0.9)
+                }
+                
+                # Add subcategories as separate entries
+                subcategories = industry_data.get("subcategories", {})
+                for subcat_key, subcat_data in subcategories.items():
+                    flattened_industries[subcat_key] = {
+                        "canonical_name": subcat_data.get("canonical_name", ""),
+                        "description": subcat_data.get("description", ""),
+                        "naics_codes": subcat_data.get("naics_codes", []),
+                        "nace_codes": subcat_data.get("nace_codes", []),
+                        "synonyms": subcat_data.get("synonyms", []),
+                        "keywords": subcat_data.get("keywords", []),
+                        "confidence": subcat_data.get("confidence", 0.9),
+                        "parent_industry": industry_key
+                    }
+            
+            self.industry_taxonomy = {"industries": flattened_industries}
+            logger.info(f"   ✅ Industry taxonomy: {len(raw_industries):,} top-level + {len(flattened_industries) - len(raw_industries):,} subcategories = {len(flattened_industries):,} total")
         else:
             logger.warning(f"   ⚠️ Industry taxonomy not found: {file_path}")
             self.industry_taxonomy = {"industries": {}}
@@ -116,7 +149,7 @@ class OntologyCache:
     
     def _load_education_to_profession(self, base_path: Path):
         """Load education to profession mappings"""
-        file_path = base_path / "education_career_paths.json"
+        file_path = base_path / "education_to_professions.json"
         
         if file_path.exists():
             try:
@@ -132,7 +165,7 @@ class OntologyCache:
     
     def _load_profession_to_industry(self, base_path: Path):
         """Load profession to industry mappings"""
-        file_path = base_path / "role_industry_mapping.json"
+        file_path = base_path / "profession_to_industries.json"
         
         if file_path.exists():
             try:
