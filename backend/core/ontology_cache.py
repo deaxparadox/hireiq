@@ -21,6 +21,7 @@ class CacheStats:
     cache_size_mb: float
     education_entries: int
     industry_entries: int
+    profession_entries: int
     profession_mappings: int
     education_to_profession_entries: int
     profession_to_industry_entries: int
@@ -35,6 +36,7 @@ class OntologyCache:
     def __init__(self):
         self.education_taxonomy: Dict[str, Any] = {}
         self.industry_taxonomy: Dict[str, Any] = {}
+        self.profession_taxonomy: Dict[str, Any] = {}
         self.education_to_profession: Dict[str, Any] = {}
         self.profession_to_industry: Dict[str, Any] = {}
         self.professional_domains: Dict[str, Any] = {}
@@ -57,6 +59,7 @@ class OntologyCache:
             # Load each ontology file
             self._load_education_taxonomy(base_path)
             self._load_industry_taxonomy(base_path)
+            self._load_profession_taxonomy(base_path)
             self._load_education_to_profession(base_path)
             self._load_profession_to_industry(base_path)
             self._load_professional_domains(base_path)
@@ -79,13 +82,44 @@ class OntologyCache:
             raise
     
     def _load_education_taxonomy(self, base_path: Path):
-        """Load education taxonomy with ISCED-F 2013 standards"""
+        """Load education taxonomy with ISCED-F 2013 standards and flatten subcategories"""
         file_path = base_path / "education.json"
         
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
-                self.education_taxonomy = json.load(f)
-            logger.info(f"   ✅ Education taxonomy: {len(self.education_taxonomy.get('fields', {})):,} fields")
+                raw_data = json.load(f)
+            
+            # Extract the fields data
+            raw_fields = raw_data.get('fields', {})
+            flattened_fields = {}
+            
+            # Flatten the education field hierarchy
+            for field_key, field_data in raw_fields.items():
+                # Add the top-level field
+                flattened_fields[field_key] = {
+                    "canonical_name": field_data.get("canonical_name", ""),
+                    "description": field_data.get("description", ""),
+                    "isced_broad_code": field_data.get("isced_broad_code", ""),
+                    "synonyms": field_data.get("synonyms", []),
+                    "keywords": field_data.get("keywords", []),
+                    "confidence": field_data.get("confidence", 0.9)
+                }
+                
+                # Add subcategories as separate entries
+                subcategories = field_data.get("subcategories", {})
+                for subcat_key, subcat_data in subcategories.items():
+                    flattened_fields[subcat_key] = {
+                        "canonical_name": subcat_data.get("canonical_name", ""),
+                        "description": subcat_data.get("description", ""),
+                        "isced_narrow_code": subcat_data.get("isced_narrow_code", ""),
+                        "synonyms": subcat_data.get("synonyms", []),
+                        "keywords": subcat_data.get("keywords", []),
+                        "confidence": subcat_data.get("confidence", 0.9),
+                        "parent_field": field_key
+                    }
+            
+            self.education_taxonomy = {"fields": flattened_fields}
+            logger.info(f"   ✅ Education taxonomy: {len(raw_fields):,} top-level + {len(flattened_fields) - len(raw_fields):,} subcategories = {len(flattened_fields):,} total")
         else:
             logger.warning(f"   ⚠️ Education taxonomy not found: {file_path}")
             self.education_taxonomy = {"fields": {}}
@@ -134,6 +168,49 @@ class OntologyCache:
         else:
             logger.warning(f"   ⚠️ Industry taxonomy not found: {file_path}")
             self.industry_taxonomy = {"industries": {}}
+    
+    def _load_profession_taxonomy(self, base_path: Path):
+        """Load profession taxonomy with ISCO-08 standards and flatten subcategories"""
+        file_path = base_path / "professions.json"
+        
+        if file_path.exists():
+            with open(file_path, 'r', encoding='utf-8') as f:
+                raw_data = json.load(f)
+            
+            # Extract the professions data
+            raw_professions = raw_data.get('professions', {})
+            flattened_professions = {}
+            
+            # Flatten the profession hierarchy
+            for profession_key, profession_data in raw_professions.items():
+                # Add the top-level profession
+                flattened_professions[profession_key] = {
+                    "canonical_name": profession_data.get("canonical_name", ""),
+                    "description": profession_data.get("description", ""),
+                    "isco_major_group": profession_data.get("isco_major_group", ""),
+                    "synonyms": profession_data.get("synonyms", []),
+                    "keywords": profession_data.get("keywords", []),
+                    "confidence": profession_data.get("confidence", 0.9)
+                }
+                
+                # Add subcategories as separate entries
+                subcategories = profession_data.get("subcategories", {})
+                for subcat_key, subcat_data in subcategories.items():
+                    flattened_professions[subcat_key] = {
+                        "canonical_name": subcat_data.get("canonical_name", ""),
+                        "description": subcat_data.get("description", ""),
+                        "isco_minor_group": subcat_data.get("isco_minor_group", ""),
+                        "synonyms": subcat_data.get("synonyms", []),
+                        "keywords": subcat_data.get("keywords", []),
+                        "confidence": subcat_data.get("confidence", 0.9),
+                        "parent_profession": profession_key
+                    }
+            
+            self.profession_taxonomy = {"professions": flattened_professions}
+            logger.info(f"   ✅ Profession taxonomy: {len(raw_professions):,} top-level + {len(flattened_professions) - len(raw_professions):,} subcategories = {len(flattened_professions):,} total")
+        else:
+            logger.warning(f"   ⚠️ Profession taxonomy not found: {file_path}")
+            self.profession_taxonomy = {"professions": {}}
     
     def _load_industry_schema(self, base_path: Path):
         """Load extended industry schema with modern terminology"""
@@ -200,19 +277,21 @@ class OntologyCache:
         # Calculate approximate memory usage
         education_size = sys.getsizeof(str(self.education_taxonomy)) / (1024 * 1024)
         industry_size = sys.getsizeof(str(self.industry_taxonomy)) / (1024 * 1024)
+        profession_size = sys.getsizeof(str(self.profession_taxonomy)) / (1024 * 1024)
         mappings_size = sys.getsizeof(str(self.education_to_profession)) / (1024 * 1024)
         mappings_size += sys.getsizeof(str(self.profession_to_industry)) / (1024 * 1024)
         domains_size = sys.getsizeof(str(self.professional_domains)) / (1024 * 1024)
         schema_size = sys.getsizeof(str(self.industry_schema)) / (1024 * 1024)
         
-        total_size = education_size + industry_size + mappings_size + domains_size + schema_size
+        total_size = education_size + industry_size + profession_size + mappings_size + domains_size + schema_size
         
         return CacheStats(
             load_time=load_time,
-            total_files=6,  # Number of files loaded
+            total_files=7,  # Number of files loaded
             cache_size_mb=total_size,
             education_entries=len(self.education_taxonomy.get('fields', {})),
             industry_entries=len(self.industry_taxonomy.get('industries', {})),
+            profession_entries=len(self.profession_taxonomy.get('professions', {})),
             profession_mappings=len(self.education_to_profession.get('mappings', {})),
             education_to_profession_entries=len(self.education_to_profession.get('mappings', {})),
             profession_to_industry_entries=len(self.profession_to_industry.get('mappings', {})),
@@ -231,6 +310,12 @@ class OntologyCache:
         if not self._loaded:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
         return self.industry_taxonomy
+    
+    def get_profession_taxonomy(self) -> Dict[str, Any]:
+        """Get cached profession taxonomy"""
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self.profession_taxonomy
     
     def get_industry_schema(self) -> Dict[str, Any]:
         """Get cached industry schema (extended with modern terminology)"""

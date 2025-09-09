@@ -128,8 +128,10 @@ async def _process_cached_batch(field_batch: Dict[str, Any], ontology_cache, thr
     # Pre-load all cached taxonomies once for the entire batch
     industry_taxonomy = ontology_cache.get_industry_taxonomy()
     education_taxonomy = ontology_cache.get_education_taxonomy()
+    profession_taxonomy = ontology_cache.get_profession_taxonomy()
     industries = industry_taxonomy.get('industries', {})
     education_fields = education_taxonomy.get('fields', {})
+    professions = profession_taxonomy.get('professions', {})
     
     # Process all fields in the batch with pre-loaded data
     for field_name, field_value in field_batch.items():
@@ -141,6 +143,8 @@ async def _process_cached_batch(field_batch: Dict[str, Any], ontology_cache, thr
                 result = _fast_industry_lookup(field_value_lower, field_value, industries)
             elif field_name in ["education", "degree"]:
                 result = _fast_education_lookup(field_value_lower, field_value, education_fields)
+            elif field_name in ["profession", "job_title", "role", "target_role"]:
+                result = _fast_profession_lookup(field_value_lower, field_value, professions)
             else:
                 result = {"success": False, "reason": "No batch processing for field type"}
             
@@ -232,6 +236,40 @@ def _fast_education_lookup(field_value_lower: str, original_value: Any, educatio
                 }
     
     return {"success": False, "reason": "No fast education match found"}
+
+def _fast_profession_lookup(field_value_lower: str, original_value: Any, professions: Dict[str, Any]) -> Dict[str, Any]:
+    """Fast profession lookup using pre-loaded taxonomy data"""
+    
+    # Direct exact match
+    for profession_key, profession_data in professions.items():
+        canonical_name = profession_data.get('canonical_name', '')
+        if canonical_name.lower() == field_value_lower:
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "confidence": 0.95,
+                "metadata": {
+                    "method": "fast_profession_exact",
+                    "isco_major_group": profession_data.get('isco_major_group'),
+                    "isco_minor_group": profession_data.get('isco_minor_group')
+                }
+            }
+        
+        # Check synonyms
+        synonyms = profession_data.get('synonyms', [])
+        for synonym in synonyms:
+            if synonym.lower() == field_value_lower:
+                return {
+                    "success": True,
+                    "normalized_value": canonical_name,
+                    "confidence": 0.90,
+                    "metadata": {
+                        "method": "fast_profession_synonym",
+                        "matched_synonym": synonym
+                    }
+                }
+    
+    return {"success": False, "reason": "No fast profession match found"}
 
 def _get_schema_manager():
     """Get schema manager instance with cached data if available"""
@@ -641,6 +679,8 @@ async def _cached_normalization(field_name: str, field_value: Any, ontology_cach
             return await _cached_industry_normalization(field_value_str, field_value, ontology_cache)
         elif field_name == "education" or field_name == "degree":
             return await _cached_education_normalization(field_value_str, field_value, ontology_cache)
+        elif field_name in ["profession", "job_title", "role", "target_role"]:
+            return await _cached_profession_normalization(field_value_str, field_value, ontology_cache)
         elif field_name == "location":
             return await _cached_location_normalization(field_value_str, field_value, ontology_cache)
         elif field_name == "skills":
@@ -725,6 +765,43 @@ async def _cached_education_normalization(field_value_lower: str, original_value
                 }
     
     return {"success": False, "reason": "No cached education match found"}
+
+async def _cached_profession_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
+    """Fast profession normalization using cached taxonomy"""
+    
+    profession_taxonomy = ontology_cache.get_profession_taxonomy()
+    professions = profession_taxonomy.get('professions', {})
+    
+    # Direct exact match
+    for profession_key, profession_data in professions.items():
+        canonical_name = profession_data.get('canonical_name', '')
+        if canonical_name.lower() == field_value_lower:
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "confidence": 0.95,
+                "metadata": {
+                    "method": "cached_profession_exact",
+                    "isco_major_group": profession_data.get('isco_major_group'),
+                    "isco_minor_group": profession_data.get('isco_minor_group')
+                }
+            }
+        
+        # Check synonyms
+        synonyms = profession_data.get('synonyms', [])
+        for synonym in synonyms:
+            if synonym.lower() == field_value_lower:
+                return {
+                    "success": True,
+                    "normalized_value": canonical_name,
+                    "confidence": 0.90,
+                    "metadata": {
+                        "method": "cached_profession_synonym",
+                        "matched_synonym": synonym
+                    }
+                }
+    
+    return {"success": False, "reason": "No cached profession match found"}
 
 async def _cached_location_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
     """Fast location normalization using cached data"""
