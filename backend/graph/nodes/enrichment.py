@@ -67,8 +67,16 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             
             enriched.append(enriched_company)
         
-        # Sort by relevance
-        enriched.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+        # Sort with database companies first, then by relevance within each group
+        db_companies = [c for c in enriched if c.get("source") == "database"]
+        llm_companies = [c for c in enriched if c.get("source") == "llm_generated"]
+        
+        # Sort each group by relevance score
+        db_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+        llm_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+        
+        # Combine: database companies first, then LLM companies
+        enriched = db_companies + llm_companies
         
         state["enriched_results"] = enriched
         
