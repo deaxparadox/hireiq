@@ -1098,12 +1098,15 @@ def _update_state_with_search_results(
 
 # Keep all other helper functions from original file...
 def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
-    """Gather comprehensive search context"""
+    """Gather comprehensive search context including accumulated dimensions"""
     
     normalized = state.get("normalized_fields", {})
     extracted = state.get("extracted_fields", {})
     context = state.get("conversation_context", {})
     metadata = state.get("extraction_metadata", {})
+    
+    # NEW: Get accumulated dimensions from conversation
+    dimensions = state.get("dimensions", {})
     
     thread_id = state.get("thread_id", "unknown")
     
@@ -1202,6 +1205,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "is_refinement": metadata.get("intent") == "refine_search",
                 "is_company_exploration": metadata.get("intent") == "explore_company",
                 "user_profile": state.get("profile", {}),
+                "dimensions": dimensions,  # NEW: Include accumulated dimensions
                 "thread_id": state.get("thread_id"),
                 "timestamp": datetime.now().isoformat()
             }
@@ -1236,6 +1240,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "is_refinement": metadata.get("intent") == "refine_search",
                 "is_company_exploration": metadata.get("intent") == "explore_company",
                 "user_profile": state.get("profile", {}),
+                "dimensions": dimensions,  # NEW: Include accumulated dimensions
                 "thread_id": state.get("thread_id"),
                 "timestamp": datetime.now().isoformat()
             }

@@ -108,6 +108,13 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
             state.get("profile", {}), memory_inputs, context, thread_id
         )
         
+        # Update dimensions with additive merging
+        # Get existing persistent dimensions from conversation context
+        existing_dimensions = context.get("persistent_dimensions", {})
+        dimensions = _update_dimensions(
+            existing_dimensions, memory_inputs, context, thread_id
+        )
+        
         # Track conversation flow and detect anomalies
         context = _track_conversation_flow(context, memory_inputs, thread_id)
         
@@ -117,9 +124,13 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
         # Calculate memory statistics
         memory_stats = _calculate_memory_statistics(context, profile, thread_id)
         
+        # Save persistent dimensions back to context
+        context["persistent_dimensions"] = dimensions
+        
         # Update state
         state["conversation_context"] = context
         state["profile"] = profile
+        state["dimensions"] = dimensions
         state["memory_metadata"] = {
             "processing_time": (datetime.now() - memory_start_time).total_seconds(),
             "context_size": len(json.dumps(context)),
@@ -254,6 +265,9 @@ def _gather_memory_inputs(state: ConversationState) -> Dict[str, Any]:
         # Extracted information
         "extracted_fields": extracted,
         "normalized_fields": normalized,
+        
+        # NEW: Dimension information
+        "new_dimensions": state.get("dimensions") or {},  # Dimensions from current extraction
         
         # Search results
         "search_performed": bool(query_results.get("companies")),
@@ -527,12 +541,13 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
     return context
 
 def _create_search_context(normalized: Dict, extracted: Dict, previous_context: Dict = None) -> Dict[str, Any]:
-    """Create a new search context from normalized and extracted fields, merging with previous context"""
+    """Create a new search context from normalized and extracted fields, with additive merging for multi-turn context"""
     
     # Start with previous context if available, otherwise empty
     search_context = previous_context.copy() if previous_context else {}
     
-    # Add/update with new values - now includes company_size support
+    # CRITICAL FIX: Additive context merging - only update fields that have new values
+    # This preserves existing context from previous turns
     for field in ["target_industry", "location", "target_company_type", "company", "skills", "company_size"]:
         value = normalized.get(field) or extracted.get(field)
         if value:
@@ -547,6 +562,16 @@ def _create_search_context(normalized: Dict, extracted: Dict, previous_context: 
                 # Map company_size to company_type for filtering
                 search_context["company_type"] = value
                 search_context["size_filter"] = value  # Also keep original for reference
+            elif field == "skills":
+                # SPECIAL HANDLING: Merge skills additively
+                existing_skills = search_context.get("skills", [])
+                new_skills = value if isinstance(value, list) else [value]
+                if isinstance(existing_skills, list):
+                    # Merge and deduplicate skills
+                    merged_skills = list(set(existing_skills + new_skills))
+                    search_context["skills"] = merged_skills
+                else:
+                    search_context["skills"] = new_skills
             else:
                 search_context[field] = value
     
@@ -787,6 +812,67 @@ async def _update_user_profile(current_profile: Dict, inputs: Dict[str, Any], co
     context["user_engagement"]["profile_completeness"] = profile_completeness
     
     return updated_profile
+
+def _update_dimensions(current_dimensions: Dict, inputs: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """Update dimensions with additive merging across conversation turns"""
+    
+    # Get new dimensions from current turn (if extraction was successful)
+    new_dimensions = inputs.get("new_dimensions", {})
+    
+    if not new_dimensions:
+        # No new dimensions from this turn, return existing
+        return current_dimensions
+    
+    logger.debug(f"[{thread_id}] Merging dimensions: {len(current_dimensions)} existing + {len(new_dimensions)} new")
+    
+    # Start with existing dimensions
+    merged_dimensions = current_dimensions.copy()
+    
+    # Merge new dimensions additively
+    for dimension_name, dimension_data in new_dimensions.items():
+        if dimension_name in merged_dimensions:
+            # Dimension already exists - merge with higher confidence/score
+            existing_data = merged_dimensions[dimension_name]
+            new_score = dimension_data.get('score', 0.0)
+            existing_score = existing_data.get('score', 0.0)
+            
+            # Use additive scoring - combine confidence across turns
+            if new_score > 0.0:
+                # Additive confidence: combine scores but cap at 1.0
+                combined_score = min(1.0, existing_score + (new_score * 0.5))  # 50% weight for new evidence
+                
+                # Update with combined data
+                merged_dimensions[dimension_name] = {
+                    'score': combined_score,
+                    'confidence': max(existing_data.get('confidence', 0.0), dimension_data.get('confidence', 0.0)),
+                    'weight': dimension_data.get('weight', existing_data.get('weight', 1.0)),
+                    'triggers': list(set(
+                        existing_data.get('triggers', []) + dimension_data.get('triggers', [])
+                    )),
+                    'field_triggers': list(set(
+                        existing_data.get('field_triggers', []) + dimension_data.get('field_triggers', [])
+                    )),
+                    'pattern_matches': list(set(
+                        existing_data.get('pattern_matches', []) + dimension_data.get('pattern_matches', [])
+                    )),
+                    'accumulated_turns': existing_data.get('accumulated_turns', 1) + 1,
+                    'last_updated': datetime.now().isoformat()
+                }
+                
+                logger.debug(f"[{thread_id}] Merged dimension '{dimension_name}': {existing_score:.3f} + {new_score:.3f} = {combined_score:.3f}")
+        else:
+            # New dimension - add it directly
+            merged_dimensions[dimension_name] = dimension_data.copy()
+            merged_dimensions[dimension_name]['accumulated_turns'] = 1
+            merged_dimensions[dimension_name]['last_updated'] = datetime.now().isoformat()
+            
+            logger.debug(f"[{thread_id}] Added new dimension '{dimension_name}': score={dimension_data.get('score', 0.0):.3f}")
+    
+    # Log final merged state
+    dimension_summary = {name: data.get('score', 0.0) for name, data in merged_dimensions.items()}
+    logger.info(f"[{thread_id}] Final merged dimensions: {dimension_summary}")
+    
+    return merged_dimensions
 
 def _track_conversation_flow(context: Dict[str, Any], inputs: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
     """Track conversation flow and detect anomalies"""

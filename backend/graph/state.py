@@ -78,6 +78,10 @@ class ConversationState(TypedDict):
     normalized_fields: Dict[str, Any]
     extraction_metadata: Dict[str, Any]
     
+    # NEW: Dimension mapping results (persistent across turns)
+    dimensions: Dict[str, Any]
+    dimension_history: List[Dict[str, Any]]  # Optional: for reasoning/traceability
+    
     # Context tracking
     conversation_context: Dict[str, Any]
     conversation_phase: ConversationPhase

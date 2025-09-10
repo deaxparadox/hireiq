@@ -1764,6 +1764,12 @@ def map_to_10_dimensions(extracted_fields: Dict[str, Any], message: str, intent:
                 r'pay.*above', r'salary.*over', r'above.*\$\d+', r'\$\d+k', r'\$\d+,\d+', r'\$\d+\+',
                 r'competitive.*salary', r'competitive.*compensation', r'attractive.*package',
                 r'six.*figure', r'high.*paying', r'top.*dollar', r'well.*paid', r'lucrative',
+                # GPT-5 suggested missing patterns for common refinement phrases
+                r'high salarys?', r'good salarys?', r'pay.*well', r'well.*compensat', 
+                r'that pay.*well', r'and.*high.*salar', r'with.*good.*pay',
+                r'competitive.*pay', r'good.*compensation', r'well.*compensated',
+                # Additional edge cases for complex sentence structures
+                r'offer.*competitive.*salar', r'provide.*good.*pay', r'companies.*pay.*well',
                 # Benefits from Glassdoor reviews
                 r'parental.*leave', r'child.*care', r'childcare', r'maternity.*leave', r'paternity.*leave',
                 r'stock.*option', r'equity.*package', r'rsu', r'vesting', r'ownership', r'shares',
