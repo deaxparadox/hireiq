@@ -36,6 +36,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Critical Rules : Code Review & Improvement 1. Do not delete or shorten functions unless explicitly requested. 2. Never make structural changes without explaining the reason for each change first. 3. For every change, add a short comment explaining why you did it. 4. Make only the specific, targeted changes I request—do not refactor unrelated code. 5. If uncertain about a section, ask for clarification before changing it
 
+🚨 **VIRTUAL ENVIRONMENT RULE - NEVER FORGET THIS:**
+**BEFORE running ANY Python command, test, or server:**
+1. `cd backend` 
+2. `source venv/bin/activate` 
+3. Then run your command
+**NO EXCEPTIONS. This rule applies to ALL Python execution in this project.**
+
 ## 📚 Documentation Index
 
 This project has comprehensive module-specific documentation to help you understand each component:
@@ -94,7 +101,8 @@ This is a sophisticated career advisor bot built with LangGraph, Google Gemini L
 
 ### Backend Development
 
-**CRITICAL: Proper Server Startup Process (ALWAYS FOLLOW THIS SEQUENCE):**
+**🚨 CRITICAL: Proper Server Startup Process (ALWAYS FOLLOW THIS SEQUENCE):**
+**NEVER run Python commands without activating the virtual environment first!**
 
 ```bash
 # 1. Kill any processes on ports 8000, 8001
@@ -104,11 +112,18 @@ lsof -ti:8001 | xargs kill -9 2>/dev/null || true
 # 2. Navigate to backend directory
 cd backend
 
-# 3. Activate virtual environment (REQUIRED)
+# 3. Activate virtual environment (ABSOLUTELY REQUIRED - NO EXCEPTIONS)
 source venv/bin/activate
 
 # 4. Start the development server
 python main.py
+```
+
+**⚠️ FOR ALL PYTHON COMMANDS (tests, scripts, server):**
+```bash
+cd backend
+source venv/bin/activate  # NEVER SKIP THIS STEP
+<your python command here>
 ```
 
 Alternative using make:

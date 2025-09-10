@@ -1,0 +1,102 @@
+
+🧪 DIMENSION MAPPING TEST REPORT
+================================================================================
+
+📊 SUMMARY STATISTICS
+- Total Tests: 22
+- Successful Extractions: 22/22 (100.0%)
+- Intent Matches: 22/22 (100.0%)
+- Average Dimension Overlap: 40.9%
+- Average Processing Time: 3.20s
+
+🚨 ISSUES IDENTIFIED
+
+1. FAILED EXTRACTIONS (0)
+
+2. INTENT MISMATCHES (0)
+
+3. POOR DIMENSION COVERAGE (10)
+   📐 Test 2: 0.0% overlap
+      Query: Find mission-driven healthcare companies....
+      Expected: ['purpose_culture', 'industry_alignment']
+      Actual: []
+      Missing: []
+      Unexpected: []
+   📐 Test 5: 0.0% overlap
+      Query: Which fintech firms invest in employee training?...
+      Expected: ['career_growth', 'industry_alignment']
+      Actual: ['tech_stack']
+      Missing: ['industry_alignment', 'career_growth']
+      Unexpected: ['tech_stack']
+   📐 Test 11: 0.0% overlap
+      Query: AI startups with a focus on climate impact....
+      Expected: ['industry_alignment', 'impact_values', 'company_stability']
+      Actual: ['tech_stack']
+      Missing: ['industry_alignment', 'impact_values', 'company_stability']
+      Unexpected: ['tech_stack']
+   📐 Test 12: 0.0% overlap
+      Query: Which companies let you work remote from Spain?...
+      Expected: ['location_flexibility']
+      Actual: ['tech_stack']
+      Missing: ['location_flexibility']
+      Unexpected: ['tech_stack']
+   📐 Test 13: 0.0% overlap
+      Query: Show me companies in finance and healthcare....
+      Expected: ['industry_alignment']
+      Actual: []
+      Missing: []
+      Unexpected: []
+   📐 Test 16: 0.0% overlap
+      Query: What about companies in renewable energy?...
+      Expected: ['industry_alignment']
+      Actual: []
+      Missing: []
+      Unexpected: []
+   📐 Test 18: 0.0% overlap
+      Query: Find law firms with flexible remote policies....
+      Expected: ['industry_alignment', 'work_life_balance', 'location_flexibility']
+      Actual: []
+      Missing: []
+      Unexpected: []
+   📐 Test 20: 0.0% overlap
+      Query: Which companies are good for software engineers in...
+      Expected: ['role_fit', 'location_flexibility']
+      Actual: []
+      Missing: []
+      Unexpected: []
+   📐 Test 32: 0.0% overlap
+      Query: I'm not sure, maybe fintech or healthcare?...
+      Expected: ['industry_alignment']
+      Actual: []
+      Missing: []
+      Unexpected: []
+   📐 Test 47: 0.0% overlap
+      Query: I just want to know which companies are fun to wor...
+      Expected: ['purpose_culture', 'work_life_balance']
+      Actual: []
+      Missing: []
+      Unexpected: []
+
+📈 DETAILED RESULTS
+✅ Test  1: Which companies have the best Glassdoor  | Intent: search_companies | Dims:  1 | Overlap: 50.0% | Time:  1.34s
+❌ Test  2: Find mission-driven healthcare companies | Intent: search_companies | Dims:  1 | Overlap:  0.0% | Time:  3.83s
+✅ Test  3: List companies that pay software enginee | Intent: search_companies | Dims:  1 | Overlap: 50.0% | Time:  2.85s
+✅ Test  4: I want flexible hours and 4-day workweek | Intent: search_companies | Dims:  2 | Overlap: 100.0% | Time:  2.85s
+❌ Test  5: Which fintech firms invest in employee t | Intent: search_companies | Dims:  1 | Overlap:  0.0% | Time:  1.03s
+✅ Test  6: Show me firms with collaborative managem | Intent: search_companies | Dims:  1 | Overlap: 100.0% | Time:  2.29s
+✅ Test  7: Stable companies with no recent layoffs. | Intent: search_companies | Dims:  1 | Overlap: 100.0% | Time:  2.41s
+✅ Test  8: Which companies are known for high-profi | Intent: search_companies | Dims:  1 | Overlap: 100.0% | Time:  2.64s
+✅ Test  9: Tech firms that use Python and Kubernete | Intent: search_companies | Dims:  1 | Overlap: 50.0% | Time:  1.77s
+✅ Test 10: Show me companies with strong DEI progra | Intent: search_companies | Dims:  1 | Overlap: 100.0% | Time: 11.59s
+❌ Test 11: AI startups with a focus on climate impa | Intent: search_companies | Dims:  1 | Overlap:  0.0% | Time:  5.01s
+❌ Test 12: Which companies let you work remote from | Intent: search_companies | Dims:  1 | Overlap:  0.0% | Time:  2.36s
+❌ Test 13: Show me companies in finance and healthc | Intent: search_companies | Dims:  0 | Overlap:  0.0% | Time:  0.99s
+✅ Test 14: Best firms for career growth and mentors | Intent: search_companies | Dims:  2 | Overlap: 50.0% | Time:  3.15s
+✅ Test 15: Which companies have the highest employe | Intent: search_companies | Dims:  1 | Overlap: 100.0% | Time:  5.44s
+❌ Test 16: What about companies in renewable energy | Intent: search_companies | Dims:  0 | Overlap:  0.0% | Time:  2.40s
+✅ Test 17: I mean specifically ones with strong fun | Intent: search_companies | Dims:  1 | Overlap: 50.0% | Time:  4.85s
+❌ Test 18: Find law firms with flexible remote poli | Intent: search_companies | Dims:  0 | Overlap:  0.0% | Time:  3.39s
+✅ Test 19: Are there companies that support parenta | Intent: search_companies | Dims:  1 | Overlap: 50.0% | Time:  4.79s
+❌ Test 20: Which companies are good for software en | Intent: search_companies | Dims:  0 | Overlap:  0.0% | Time:  1.79s
+❌ Test 32: I'm not sure, maybe fintech or healthcar | Intent: search_companies | Dims:  0 | Overlap:  0.0% | Time:  2.62s
+❌ Test 47: I just want to know which companies are  | Intent: search_companies | Dims:  1 | Overlap:  0.0% | Time:  0.91s
