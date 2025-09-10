@@ -1919,3 +1919,18 @@ Over time, consider adding audit logging of routing decisions and user feedback 
 Keep profiling for bottlenecks, but this flow will naturally minimize expensive redundant LLM calls and database queries.
 
 In essence, your new contextual routing system is a big leap forward and absolutely aligned with cutting-edge conversational AI design principles empowered by LangGraph’s flexible node and state management system.
+
+
+💡 When Each System Matters
+
+  | Message Type           | Gemini Alone     | Semantic Parser      | Action Inference    | Context State        | Who Wins?                  |
+  |------------------------|------------------|----------------------|---------------------|----------------------|----------------------------|
+  | "Show me AI companies" | ✅ Perfect        | ✅ Agrees             | ✅ Agrees            | ✅ Agrees             | Gemini (everyone agrees)
+  |
+  | "50-200, Asia"         | ❌ Wrong          | ✅ Detects filter     | ✅ Refining pattern  | ✅ Has companies     Multi-factor saves the day
+  |
+  | "Tell me about this"   | ❌ No context     | ❌ Can't help         | ✅ Info request      | ✅ Reference resolver | Context systems
+  |
+  | "Only the startups"    | ❌ New search     | ✅ Filter signal      | ✅ Refinement        | ✅ Filter existing    | Semantic + Context
+  |
+  | "More like Spotify"    | ❌ Generic search | ✅ Similarity request | ✅ Expansion pattern | ✅ Has reference      | All systems needed
