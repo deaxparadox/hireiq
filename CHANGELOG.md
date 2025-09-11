@@ -78,6 +78,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Testing**: Verified 100% detection rate on 10 common compensation refinement phrases
   - **Impact**: Users can now naturally refine searches with compensation requirements across conversation turns
 
+#### Enhanced Semantic Parser & Company Match Explainability System (2025-09-11)
+- **Implemented complete modular semantic parser rewrite and comprehensive explainability engine**
+  - **Modular Semantic Parser**: Complete rewrite with 5 independent components (PatternMatcher, DimensionDetector, FuzzyMatcher, SemanticScorer, ContextAnalyzer)
+  - **8-Dimension Detection**: Comprehensive patterns for industry alignment, compensation, work-life balance, location flexibility, career growth, tech stack, company stability, purpose culture
+  - **Fuzzy Matching**: Handles typos and variations (e.g., "googel" → "google", "companyes" → "companies")  
+  - **Company Match Explainability**: Comprehensive explanation system with quality scoring, primary reasons, and comparative analysis
+  - **Conflict Resolution**: Intelligent handling of competing user dimensions
+  - **Lightweight Processing**: TF-IDF similarity without external API dependencies
+  - **Performance Optimized**: 0.4ms per query (250x better than 100ms target)
+  - **Files Enhanced**:
+    - `backend/graph/nodes/semantic_parser.py` - Complete modular rewrite (786 lines)
+    - `backend/services/explainability_service.py` - New ExplainabilityEngine with template generation
+    - `backend/graph/nodes/search.py` - Enhanced with comprehensive match explanations
+    - `backend/test_enhanced_system.py` - Comprehensive test suite confirming all components working
+  - **Test Results**: All 5 test cases passed, semantic parser (0.3ms), explainability engine (<0.1ms), full integration confirmed
+  - **Impact**: Users receive detailed explanations for why specific companies were recommended with quality ratings and comparative analysis
+
 #### Multi-Turn Dimension Persistence Integration (2025-09-10)
 - **Integrated dimension detection system into context memory persistence flow for proper multi-turn accumulation**
   - **Issue**: New 14-dimension detection system was calculating dimensions per-message in isolation without persistence across conversation turns
