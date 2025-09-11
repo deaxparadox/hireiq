@@ -1,7 +1,7 @@
 # backend/graph/nodes/search.py
 """
-SIMPLIFIED: Multi-strategy search with clean database/LLM fallback
-Returns whatever database has, falls back to LLM only when database returns nothing
+ENHANCED: Multi-dimensional search with intelligent company scoring
+Integrates 14-dimension system for contextual company ranking and personalized matching
 """
 
 from graph.state import ConversationState
@@ -52,6 +52,210 @@ PERFORMANCE_THRESHOLDS = {
     "slow_response": 10.0
 }
 
+# ============================================
+# MULTI-DIMENSIONAL SCORING SYSTEM
+# ============================================
+
+# 14-dimensional scoring weights for personalized company matching
+DIMENSION_SCORING_WEIGHTS = {
+    "industry_alignment": 0.18,      # Highest weight - industry match is critical
+    "compensation_package": 0.12,    # High importance for career decisions
+    "work_life_balance": 0.10,       # Important life quality factor
+    "location_flexibility": 0.09,    # Critical for remote/hybrid preferences
+    "career_growth": 0.08,           # Professional development opportunities
+    "company_stability": 0.08,       # Financial security and job stability
+    "tech_stack": 0.07,              # Technical environment and tools
+    "purpose_culture": 0.07,         # Mission alignment and company culture
+    "diversity_inclusion": 0.06,     # Workplace inclusivity and representation
+    "leadership_management": 0.05,   # Quality of management and leadership
+    "client_base_projects": 0.05,    # Interesting work and client quality
+    "reputation": 0.04,              # Brand recognition and market standing
+    "role_fit": 0.04,                # Direct role and skill alignment
+    "team_dynamics": 0.02            # Team culture and collaboration style
+}
+
+# Scoring algorithm configurations
+SCORING_CONFIG = {
+    "base_score": 0.5,              # Neutral baseline score
+    "dimension_boost": 0.8,         # Maximum boost per dimension
+    "confidence_weight": 0.3,       # How much dimension confidence affects score
+    "profile_alignment_bonus": 0.15, # Bonus for strong profile match
+    "multi_dimension_bonus": 0.1,   # Bonus when multiple dimensions align
+    "freshness_decay": 0.95         # Decay factor for older results
+}
+
+# Company matching thresholds
+MATCHING_THRESHOLDS = {
+    "excellent_match": 0.85,        # Perfect alignment across dimensions
+    "good_match": 0.70,             # Strong alignment in key areas
+    "decent_match": 0.55,           # Moderate alignment, some gaps
+    "poor_match": 0.40,             # Limited alignment
+    "minimum_relevance": 0.25       # Barely relevant, consider filtering
+}
+
+# ============================================
+# MULTI-DIMENSIONAL SCORING FUNCTIONS
+# ============================================
+
+def calculate_multi_dimensional_score(company: Dict[str, Any], dimensions: Dict[str, Any], 
+                                     profile: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """
+    Calculate comprehensive multi-dimensional match score for a company
+    
+    Args:
+        company: Company data from database
+        dimensions: User's detected career dimensions with scores/confidence
+        profile: User profile data
+        thread_id: Thread ID for logging
+    
+    Returns:
+        Dict with overall_score, dimension_scores, match_quality, and explanation
+    """
+    
+    # Initialize scoring
+    dimension_scores = {}
+    total_weighted_score = 0.0
+    active_dimensions = 0
+    
+    # Calculate individual dimension scores
+    for dim_name, dim_weight in DIMENSION_SCORING_WEIGHTS.items():
+        if dim_name in dimensions and dimensions[dim_name].get('score', 0) > 0.2:
+            # This dimension is active for the user
+            dimension_confidence = dimensions[dim_name].get('confidence', 0.5)
+            user_preference_strength = dimensions[dim_name].get('score', 0.5)
+            
+            # Calculate company alignment for this dimension
+            company_alignment = _calculate_company_dimension_alignment(
+                company, dim_name, user_preference_strength, profile
+            )
+            
+            # Weight the alignment by user's confidence in this dimension
+            weighted_alignment = company_alignment * dimension_confidence
+            
+            # Apply dimension weight to overall score
+            contribution = weighted_alignment * dim_weight
+            total_weighted_score += contribution
+            active_dimensions += 1
+            
+            dimension_scores[dim_name] = {
+                "company_alignment": company_alignment,
+                "user_confidence": dimension_confidence,
+                "user_preference_strength": user_preference_strength,
+                "weighted_alignment": weighted_alignment,
+                "contribution_to_total": contribution,
+                "dimension_weight": dim_weight
+            }
+    
+    # Calculate overall score with bonuses
+    base_score = SCORING_CONFIG["base_score"]
+    
+    # Multi-dimension bonus: more aligned dimensions = higher bonus
+    multi_dim_bonus = 0
+    if active_dimensions > 1:
+        aligned_dimensions = sum(1 for ds in dimension_scores.values() if ds["company_alignment"] > 0.6)
+        multi_dim_bonus = min(aligned_dimensions * 0.02, SCORING_CONFIG["multi_dimension_bonus"])
+    
+    # Profile alignment bonus
+    profile_bonus = _calculate_profile_alignment_bonus(company, profile, dimensions)
+    
+    # Final overall score
+    overall_score = base_score + total_weighted_score + multi_dim_bonus + profile_bonus
+    overall_score = max(0.0, min(1.0, overall_score))  # Clamp to [0,1]
+    
+    # Determine match quality
+    match_quality = _determine_match_quality(overall_score)
+    
+    # Generate explanation
+    explanation = _generate_score_explanation(
+        dimension_scores, overall_score, multi_dim_bonus, profile_bonus, active_dimensions
+    )
+    
+    return {
+        "overall_score": overall_score,
+        "dimension_scores": dimension_scores,
+        "active_dimensions": active_dimensions,
+        "multi_dimension_bonus": multi_dim_bonus,
+        "profile_alignment_bonus": profile_bonus,
+        "match_quality": match_quality,
+        "explanation": explanation,
+        "scoring_metadata": {
+            "thread_id": thread_id,
+            "timestamp": datetime.now().isoformat(),
+            "total_weighted_score": total_weighted_score,
+            "base_score": base_score
+        }
+    }
+
+def _calculate_company_dimension_alignment(company: Dict[str, Any], dimension: str, 
+                                         user_strength: float, profile: Dict[str, Any]) -> float:
+    """Calculate how well a company aligns with a specific user dimension"""
+    
+    company_name = company.get("name", "").lower()
+    company_industry = company.get("industry", "").lower()
+    company_description = company.get("description", "").lower()
+    company_size = _safe_str(company.get("employees")).lower()
+    company_location = _safe_str(company.get("location")).lower()
+    
+    # Dimension-specific alignment logic
+    if dimension == "industry_alignment":
+        return _score_industry_alignment(company_industry, company_description, profile)
+    
+    elif dimension == "compensation_package":
+        return _score_compensation_alignment(company, profile, user_strength)
+    
+    elif dimension == "work_life_balance":
+        return _score_work_life_balance_alignment(company_description, company_size, company_name)
+    
+    elif dimension == "location_flexibility":
+        return _score_location_flexibility_alignment(company_description, company_name, company_location)
+    
+    elif dimension == "career_growth":
+        return _score_career_growth_alignment(company_description, company_size, company_name)
+    
+    elif dimension == "company_stability":
+        return _score_company_stability_alignment(company, company_description)
+    
+    elif dimension == "tech_stack":
+        return _score_tech_stack_alignment(company_description, company_name, profile)
+    
+    elif dimension == "purpose_culture":
+        return _score_purpose_culture_alignment(company_description, company_name)
+    
+    elif dimension == "diversity_inclusion":
+        return _score_diversity_inclusion_alignment(company_description, company_name, company_size)
+    
+    elif dimension == "leadership_management":
+        return _score_leadership_management_alignment(company_description, company_size)
+    
+    elif dimension == "client_base_projects":
+        return _score_client_projects_alignment(company_description, company_name, company_industry)
+    
+    elif dimension == "reputation":
+        return _score_reputation_alignment(company, company_name, company_industry)
+    
+    elif dimension == "role_fit":
+        return _score_role_fit_alignment(company_description, profile)
+    
+    elif dimension == "team_dynamics":
+        return _score_team_dynamics_alignment(company_description, company_size)
+    
+    else:
+        # Unknown dimension - neutral score
+        return 0.5
+
+def _determine_match_quality(overall_score: float) -> str:
+    """Determine match quality category from overall score"""
+    if overall_score >= MATCHING_THRESHOLDS["excellent_match"]:
+        return "excellent"
+    elif overall_score >= MATCHING_THRESHOLDS["good_match"]:
+        return "good"
+    elif overall_score >= MATCHING_THRESHOLDS["decent_match"]:
+        return "decent"
+    elif overall_score >= MATCHING_THRESHOLDS["poor_match"]:
+        return "poor"
+    else:
+        return "minimal"
+
 # Global client management
 _supabase_client = None
 _client_initialized = False
@@ -93,18 +297,347 @@ def get_supabase_client() -> Tuple[Optional[Client], Optional[str]]:
         _client_initialized = True
         return None, _initialization_error
 
+# ============================================
+# DIMENSION-SPECIFIC SCORING FUNCTIONS
+# ============================================
+
+def _score_industry_alignment(company_industry: str, company_description: str, profile: Dict[str, Any]) -> float:
+    """Score industry alignment based on user preferences and profile"""
+    score = 0.5  # Base score
+    
+    # Check direct industry matches
+    profile_industries = [_safe_lower(profile.get("current_industry", "")), 
+                         _safe_lower(profile.get("target_industry", ""))]
+    
+    for profile_industry in profile_industries:
+        if profile_industry and profile_industry in company_industry:
+            score += 0.3
+        elif profile_industry and profile_industry in company_description:
+            score += 0.2
+    
+    # Industry-specific bonuses based on common alignments
+    if any(term in company_industry for term in ["tech", "software", "ai", "data"]):
+        score += 0.1
+    
+    return min(1.0, score)
+
+def _score_compensation_alignment(company: Dict[str, Any], profile: Dict[str, Any], user_strength: float) -> float:
+    """Score compensation alignment based on company indicators"""
+    score = 0.5
+    
+    company_name = _safe_lower(company.get("name", ""))
+    company_description = _safe_lower(company.get("description", ""))
+    
+    # High-compensation indicators
+    high_comp_indicators = ["unicorn", "well-funded", "series", "ipo", "public", "enterprise", "faang", "big tech"]
+    if any(term in company_name or term in company_description for term in high_comp_indicators):
+        score += 0.3
+    
+    # Startup equity potential
+    equity_indicators = ["startup", "early-stage", "growth", "scale-up"]
+    if any(term in company_name or term in company_description for term in equity_indicators):
+        score += 0.2 * user_strength  # Scale by user's interest in compensation
+    
+    return min(1.0, score)
+
+def _score_work_life_balance_alignment(company_description: str, company_size: str, company_name: str) -> float:
+    """Score work-life balance based on company characteristics"""
+    score = 0.5
+    
+    # Positive work-life indicators
+    positive_indicators = ["work-life", "flexible", "balance", "wellness", "mental health", "benefits", "pto"]
+    if any(term in company_description for term in positive_indicators):
+        score += 0.3
+    
+    # Company size factor - larger companies often have better policies
+    if any(term in company_size for term in ["1000+", "large", "enterprise"]):
+        score += 0.1
+    elif any(term in company_size for term in ["100-1000", "medium"]):
+        score += 0.05
+    
+    # Known good work-life companies (examples)
+    good_wl_companies = ["atlassian", "salesforce", "microsoft", "google", "netflix"]
+    if any(term in company_name for term in good_wl_companies):
+        score += 0.2
+    
+    return min(1.0, score)
+
+def _score_location_flexibility_alignment(company_description: str, company_name: str, company_location: str) -> float:
+    """Score location flexibility and remote work alignment"""
+    score = 0.5
+    
+    # Remote-friendly indicators
+    remote_indicators = ["remote", "distributed", "work from anywhere", "location independent", "hybrid", "flexible location"]
+    if any(term in company_description for term in remote_indicators):
+        score += 0.4
+    
+    # Tech companies are generally more remote-friendly
+    if any(term in company_name for term in ["tech", "software", "digital", "app", "platform"]):
+        score += 0.1
+    
+    # Geographic diversity indicates flexibility
+    if "global" in company_description or "worldwide" in company_description:
+        score += 0.1
+    
+    return min(1.0, score)
+
+def _score_career_growth_alignment(company_description: str, company_size: str, company_name: str) -> float:
+    """Score career growth opportunities"""
+    score = 0.5
+    
+    # Growth indicators
+    growth_indicators = ["career", "growth", "development", "learning", "advancement", "promotion", "mentorship"]
+    if any(term in company_description for term in growth_indicators):
+        score += 0.3
+    
+    # Fast-growing companies offer more opportunities
+    if any(term in company_description for term in ["fast-growing", "scaling", "expanding", "series", "unicorn"]):
+        score += 0.2
+    
+    # Medium-large companies have structured career paths
+    if any(term in company_size for term in ["500+", "1000+", "large"]):
+        score += 0.1
+    
+    return min(1.0, score)
+
+def _score_company_stability_alignment(company: Dict[str, Any], company_description: str) -> float:
+    """Score company stability and financial security"""
+    score = 0.5
+    
+    # Stability indicators
+    stability_indicators = ["established", "profitable", "public", "funded", "series", "stable", "secure"]
+    if any(term in company_description for term in stability_indicators):
+        score += 0.3
+    
+    # Company age/maturity (if available in company data)
+    founded_year = company.get("founded")
+    if founded_year and isinstance(founded_year, (int, str)):
+        try:
+            year = int(founded_year)
+            company_age = datetime.now().year - year
+            if company_age > 10:
+                score += 0.2
+            elif company_age > 5:
+                score += 0.1
+        except (ValueError, TypeError):
+            pass
+    
+    return min(1.0, score)
+
+def _score_tech_stack_alignment(company_description: str, company_name: str, profile: Dict[str, Any]) -> float:
+    """Score technology stack alignment"""
+    score = 0.5
+    
+    # Get user's tech skills from profile
+    user_skills = _safe_lower(profile.get("skills", ""))
+    
+    # Common tech indicators
+    tech_indicators = ["python", "javascript", "react", "ai", "ml", "cloud", "aws", "docker", "kubernetes"]
+    
+    # Check alignment between user skills and company tech
+    for tech in tech_indicators:
+        if tech in user_skills and tech in company_description:
+            score += 0.1
+    
+    # Modern tech stack indicators
+    modern_indicators = ["modern", "cutting-edge", "latest", "innovative", "tech stack"]
+    if any(term in company_description for term in modern_indicators):
+        score += 0.2
+    
+    return min(1.0, score)
+
+def _score_purpose_culture_alignment(company_description: str, company_name: str) -> float:
+    """Score company purpose and culture alignment"""
+    score = 0.5
+    
+    # Purpose-driven indicators
+    purpose_indicators = ["mission", "purpose", "impact", "social", "sustainability", "environment", "community"]
+    if any(term in company_description for term in purpose_indicators):
+        score += 0.3
+    
+    # B-Corp or benefit corporation indicators
+    purpose_companies = ["b-corp", "benefit corp", "social impact", "nonprofit"]
+    if any(term in company_description for term in purpose_companies):
+        score += 0.2
+    
+    return min(1.0, score)
+
+def _score_diversity_inclusion_alignment(company_description: str, company_name: str, company_size: str) -> float:
+    """Score diversity and inclusion alignment"""
+    score = 0.5
+    
+    # D&I indicators
+    di_indicators = ["diverse", "inclusion", "equity", "belonging", "equal opportunity", "inclusive"]
+    if any(term in company_description for term in di_indicators):
+        score += 0.3
+    
+    # Larger companies often have better D&I programs
+    if any(term in company_size for term in ["500+", "1000+", "large"]):
+        score += 0.1
+    
+    return min(1.0, score)
+
+def _score_leadership_management_alignment(company_description: str, company_size: str) -> float:
+    """Score leadership and management quality"""
+    score = 0.5
+    
+    # Leadership indicators
+    leadership_indicators = ["leadership", "management", "mentorship", "coaching", "supportive"]
+    if any(term in company_description for term in leadership_indicators):
+        score += 0.3
+    
+    # Established companies likely have better management
+    if any(term in company_size for term in ["200+", "500+", "established"]):
+        score += 0.1
+    
+    return min(1.0, score)
+
+def _score_client_projects_alignment(company_description: str, company_name: str, company_industry: str) -> float:
+    """Score interesting clients and projects"""
+    score = 0.5
+    
+    # Interesting client/project indicators
+    project_indicators = ["enterprise", "fortune", "global", "innovative", "cutting-edge", "complex"]
+    if any(term in company_description for term in project_indicators):
+        score += 0.3
+    
+    # Consulting/agency companies often have diverse projects
+    if any(term in company_industry for term in ["consulting", "agency", "services"]):
+        score += 0.2
+    
+    return min(1.0, score)
+
+def _score_reputation_alignment(company: Dict[str, Any], company_name: str, company_industry: str) -> float:
+    """Score company reputation and brand recognition"""
+    score = 0.5
+    
+    # Reputation indicators
+    reputation_indicators = ["award", "recognized", "leading", "top", "best", "prestigious"]
+    company_description = _safe_lower(company.get("description", ""))
+    if any(term in company_description for term in reputation_indicators):
+        score += 0.3
+    
+    # Well-known company names (basic examples)
+    well_known = ["google", "microsoft", "amazon", "apple", "meta", "netflix", "uber", "airbnb"]
+    if any(term in company_name for term in well_known):
+        score += 0.2
+    
+    return min(1.0, score)
+
+def _score_role_fit_alignment(company_description: str, profile: Dict[str, Any]) -> float:
+    """Score role fit based on user profile"""
+    score = 0.5
+    
+    # Get user's target role
+    target_role = _safe_lower(profile.get("target_role", ""))
+    if target_role and target_role in company_description:
+        score += 0.3
+    
+    # Skills alignment
+    user_skills = _safe_lower(profile.get("skills", ""))
+    if user_skills:
+        skills_list = [skill.strip() for skill in user_skills.split(",")]
+        matches = sum(1 for skill in skills_list if skill in company_description)
+        score += min(0.3, matches * 0.1)
+    
+    return min(1.0, score)
+
+def _score_team_dynamics_alignment(company_description: str, company_size: str) -> float:
+    """Score team dynamics and collaboration"""
+    score = 0.5
+    
+    # Team indicators
+    team_indicators = ["collaborative", "team", "culture", "agile", "cross-functional"]
+    if any(term in company_description for term in team_indicators):
+        score += 0.3
+    
+    # Medium-sized companies often have good team dynamics
+    if any(term in company_size for term in ["50-200", "100-500", "medium"]):
+        score += 0.1
+    
+    return min(1.0, score)
+
+def _calculate_profile_alignment_bonus(company: Dict[str, Any], profile: Dict[str, Any], dimensions: Dict[str, Any]) -> float:
+    """Calculate bonus for strong profile alignment"""
+    bonus = 0.0
+    
+    # Industry alignment bonus
+    company_industry = _safe_lower(company.get("industry", ""))
+    profile_industry = _safe_lower(profile.get("target_industry", "") or profile.get("current_industry", ""))
+    
+    if profile_industry and profile_industry in company_industry:
+        bonus += 0.05
+    
+    # Location alignment bonus
+    company_location = _safe_lower(company.get("location", ""))
+    profile_location = _safe_lower(profile.get("location", "") or profile.get("preferred_location", ""))
+    
+    if profile_location and profile_location in company_location:
+        bonus += 0.03
+    
+    # Strong dimension alignment bonus
+    strong_dimensions = sum(1 for dim_data in dimensions.values() 
+                          if dim_data.get('confidence', 0) > 0.7 and dim_data.get('score', 0) > 0.6)
+    
+    if strong_dimensions >= 3:
+        bonus += 0.05
+    elif strong_dimensions >= 2:
+        bonus += 0.03
+    
+    return min(bonus, SCORING_CONFIG["profile_alignment_bonus"])
+
+def _generate_score_explanation(dimension_scores: Dict[str, Dict], overall_score: float, 
+                              multi_dim_bonus: float, profile_bonus: float, active_dimensions: int) -> str:
+    """Generate human-readable explanation for the score"""
+    
+    # Find top contributing dimensions
+    top_dimensions = sorted(
+        dimension_scores.items(),
+        key=lambda x: x[1]["contribution_to_total"],
+        reverse=True
+    )[:3]
+    
+    explanation_parts = []
+    
+    # Overall score context
+    match_quality = _determine_match_quality(overall_score)
+    explanation_parts.append(f"This is a {match_quality} match (score: {overall_score:.2f})")
+    
+    # Top contributing dimensions
+    if top_dimensions:
+        top_dim_names = [dim[0].replace('_', ' ').title() for dim in top_dimensions]
+        explanation_parts.append(f"Strongest alignments: {', '.join(top_dim_names)}")
+    
+    # Bonuses
+    if multi_dim_bonus > 0:
+        explanation_parts.append(f"Multi-dimension bonus: +{multi_dim_bonus:.2f}")
+    
+    if profile_bonus > 0:
+        explanation_parts.append(f"Profile alignment bonus: +{profile_bonus:.2f}")
+    
+    return ". ".join(explanation_parts)
+
 @track_node_execution("search")
 async def search_companies_supabase(state: ConversationState) -> ConversationState:
     """
-    SIMPLIFIED: Multi-strategy search with clean fallback
-    Returns database results when available, falls back to LLM when database returns nothing
+    ENHANCED: Multi-dimensional search with intelligent company scoring and personalized ranking
+    
+    Features:
+    - 14-dimension scoring system for personalized company matching
+    - Sophisticated ranking algorithm combining multiple factors
+    - User profile alignment and preference weighting  
+    - Multi-strategy search with database/LLM fallback
+    - Comprehensive match explanations for transparency
+    
+    Returns companies ranked by multi-dimensional relevance scores
     """
     thread_id = state.get("thread_id", "unknown")
     
     logger.info(f"\n{'='*80}")
-    logger.info(f"SEARCH NODE - SIMPLIFIED WITH CLEAN FALLBACK")
+    logger.info(f"ENHANCED SEARCH NODE - MULTI-DIMENSIONAL SCORING")
     logger.info(f"Thread ID: {thread_id}")
     logger.info(f"Max Companies Per Search: {MAX_COMPANIES_PER_SEARCH}")
+    logger.info(f"Features: 14-dimension scoring, profile alignment, match explanations")
     logger.info(f"{'='*80}")
     
     search_start_time = time.time()
@@ -1020,54 +1553,147 @@ def _rank_companies(
     context: Dict,
     thread_id: str
 ) -> List[Dict]:
-    """Rank companies by relevance"""
+    """ENHANCED: Rank companies using multi-dimensional scoring system"""
     
-    for company in companies:
-        score = 0.5  # Base score
-        
-        # Source bonus (database companies strongly preferred)
-        if company.get("source") != "llm_generated":
-            score += 0.5  # Strong preference for database companies
-        
-        # Strategy weight
-        strategy_weight = company.get("strategy_weight", 0.5)
-        score += strategy_weight * 0.2
-        
-        # Industry match
-        if params.get("filters", {}).get("industry"):
-            target = params["filters"]["industry"].lower()
-            company_ind = (company.get("industry") or "").lower()
-            if target in company_ind or company_ind in target:
-                score += 0.3
-        
-        # Location match
-        if params.get("filters", {}).get("location"):
-            target_loc = params["filters"]["location"].lower()
-            company_loc = (company.get("location") or "").lower()
-            if target_loc in company_loc:
-                score += 0.2
-        
-        # Data completeness
-        required_fields = ["name", "industry", "location", "description"]
-        completeness = sum(1 for f in required_fields if company.get(f)) / len(required_fields)
-        score += completeness * 0.1
-        
-        company["relevance_score"] = min(score, 1.0)
+    # Get user dimensions and profile from context
+    dimensions = context.get("dimensions", {})
+    profile = context.get("user_profile", {})
     
-    # Sort with database companies first, then by relevance within each group
-    db_companies = [c for c in companies if c.get("source") == "database"]
-    llm_companies = [c for c in companies if c.get("source") == "llm_generated"]
+    logger.info(f"[{thread_id}] Applying multi-dimensional scoring to {len(companies)} companies")
+    logger.info(f"[{thread_id}] Active dimensions: {len([d for d in dimensions.values() if d.get('score', 0) > 0.2])}")
     
+    # Apply multi-dimensional scoring to each company
+    scored_companies = []
     
-    # Sort each group by relevance score
-    db_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
-    llm_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+    for i, company in enumerate(companies):
+        try:
+            # Calculate comprehensive multi-dimensional score
+            scoring_result = calculate_multi_dimensional_score(
+                company, dimensions, profile, thread_id
+            )
+            
+            # Legacy compatibility - keep old relevance_score field
+            legacy_score = _calculate_legacy_relevance_score(company, params)
+            
+            # Combine multi-dimensional score with legacy adjustments
+            final_score = _combine_scores(scoring_result, legacy_score, company)
+            
+            # Enrich company data with scoring information
+            company.update({
+                # Core scoring data
+                "relevance_score": final_score,
+                "multi_dimensional_score": scoring_result["overall_score"],
+                "match_quality": scoring_result["match_quality"],
+                
+                # Detailed scoring breakdown (for debugging and explainability)
+                "scoring_details": {
+                    "dimension_scores": scoring_result["dimension_scores"],
+                    "active_dimensions": scoring_result["active_dimensions"],
+                    "multi_dimension_bonus": scoring_result["multi_dimension_bonus"],
+                    "profile_alignment_bonus": scoring_result["profile_alignment_bonus"],
+                    "legacy_score": legacy_score,
+                    "final_combined_score": final_score
+                },
+                
+                # User-facing explanation
+                "match_explanation": scoring_result["explanation"],
+                
+                # Technical metadata
+                "scoring_metadata": scoring_result["scoring_metadata"]
+            })
+            
+            scored_companies.append(company)
+            
+            # Log top companies for debugging
+            if i < 3:
+                logger.info(f"[{thread_id}] Company '{company.get('name', 'Unknown')}': "
+                          f"multi-dim={scoring_result['overall_score']:.3f}, "
+                          f"final={final_score:.3f}, quality={scoring_result['match_quality']}")
+                
+        except Exception as e:
+            # Fallback scoring if multi-dimensional scoring fails
+            logger.warning(f"[{thread_id}] Multi-dimensional scoring failed for company "
+                         f"'{company.get('name', 'Unknown')}': {e}")
+            
+            fallback_score = _calculate_legacy_relevance_score(company, params)
+            company.update({
+                "relevance_score": fallback_score,
+                "multi_dimensional_score": fallback_score,
+                "match_quality": "unknown",
+                "match_explanation": "Scoring temporarily unavailable",
+                "scoring_error": str(e)
+            })
+            scored_companies.append(company)
     
-    # Combine: database companies first, then LLM companies
-    ranked = db_companies + llm_companies
+    # Sort companies by final relevance score (highest first)
+    # Also maintain source preference: database > LLM within same score bands
+    def sort_key(company):
+        score = company.get("relevance_score", 0.0)
+        source_bonus = 0.001 if company.get("source") == "database" else 0.0
+        return score + source_bonus
     
-    logger.info(f"[{thread_id}] RANKING RESULT: Final order: {[c.get('name') for c in ranked[:5]]}")
-    return ranked
+    ranked_companies = sorted(scored_companies, key=sort_key, reverse=True)
+    
+    # Log ranking summary
+    if ranked_companies:
+        top_company = ranked_companies[0]
+        logger.info(f"[{thread_id}] Top ranked company: '{top_company.get('name', 'Unknown')}' "
+                  f"(score: {top_company.get('relevance_score', 0):.3f}, "
+                  f"quality: {top_company.get('match_quality', 'unknown')})")
+    
+    logger.info(f"[{thread_id}] Multi-dimensional ranking complete")
+    
+    return ranked_companies
+
+def _calculate_legacy_relevance_score(company: Dict[str, Any], params: Dict[str, Any]) -> float:
+    """Calculate legacy relevance score for backward compatibility and fallback"""
+    score = 0.3  # Lower base score since multi-dimensional scoring is primary
+    
+    # Source preference
+    if company.get("source") != "llm_generated":
+        score += 0.2  # Reduced from 0.5 since multi-dim scoring is primary
+    
+    # Strategy weight
+    strategy_weight = company.get("strategy_weight", 0.5)
+    score += strategy_weight * 0.1
+    
+    # Basic field matching (simplified)
+    filters = params.get("filters", {})
+    
+    if filters.get("industry"):
+        target = filters["industry"].lower()
+        company_ind = (company.get("industry") or "").lower()
+        if target in company_ind or company_ind in target:
+            score += 0.2
+    
+    if filters.get("location"):
+        target_loc = filters["location"].lower()
+        company_loc = (company.get("location") or "").lower()
+        if target_loc in company_loc:
+            score += 0.1
+    
+    # Data completeness bonus
+    required_fields = ["name", "industry", "location", "description"]
+    completeness = sum(1 for f in required_fields if company.get(f)) / len(required_fields)
+    score += completeness * 0.05
+    
+    return min(1.0, score)
+
+def _combine_scores(scoring_result: Dict[str, Any], legacy_score: float, company: Dict[str, Any]) -> float:
+    """Combine multi-dimensional score with legacy score for final ranking"""
+    
+    multi_dim_score = scoring_result["overall_score"]
+    
+    # Weight combination: 80% multi-dimensional, 20% legacy
+    # This maintains backward compatibility while prioritizing the new system
+    combined_score = (multi_dim_score * 0.8) + (legacy_score * 0.2)
+    
+    # Source bonus for database companies (small)
+    if company.get("source") == "database":
+        combined_score += 0.02
+    
+    # Clamp to [0, 1] range
+    return max(0.0, min(1.0, combined_score))
 
 def _update_state_with_search_results(
     state: ConversationState,

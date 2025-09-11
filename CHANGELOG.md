@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Multi-Dimensional Search Engine with Intelligent Company Scoring (2025-09-11)
+- **Completely rewrote search.py with sophisticated multi-dimensional scoring system for personalized company matching**
+  - **14-Dimension Scoring System**: Comprehensive scoring across all career preference dimensions with weighted importance
+    - Industry Alignment (18%), Compensation Package (12%), Work-Life Balance (10%), Location Flexibility (9%)
+    - Career Growth (8%), Company Stability (8%), Tech Stack (7%), Purpose Culture (7%)
+    - Diversity/Inclusion (6%), Leadership Management (5%), Client Projects (5%), Reputation (4%), Role Fit (4%), Team Dynamics (2%)
+  - **Intelligent Ranking Algorithm**: Combines multi-dimensional scores with profile alignment and legacy compatibility
+    - 80% multi-dimensional scoring + 20% legacy compatibility for smooth transition
+    - Profile alignment bonuses for industry/location matches and strong dimension alignment
+    - Multi-dimension bonus system rewarding comprehensive preference alignment
+  - **Company-Dimension Alignment Logic**: Sophisticated matching algorithms for each dimension
+    - Industry alignment with profile matching and tech sector bonuses
+    - Compensation alignment detecting high-pay indicators (unicorn, well-funded, series funding)  
+    - Work-life balance scoring based on company policies and size factors
+    - Location flexibility detecting remote-friendly companies and geographic diversity
+    - Career growth opportunities in fast-growing and established companies
+  - **Match Quality Classification**: Automatic categorization of company matches
+    - Excellent (0.85+), Good (0.70+), Decent (0.55+), Poor (0.40+), Minimal (0.25+)
+    - User-facing match explanations showing strongest alignments and bonuses
+  - **Enhanced Company Data**: Enriches each company result with comprehensive scoring metadata
+    - Multi-dimensional breakdown, active dimensions count, explanation text
+    - Technical metadata for debugging and performance analysis
+  - **Fallback System**: Graceful degradation with legacy scoring when multi-dimensional scoring fails
+  - **Files Enhanced**: `backend/graph/nodes/search.py:55-1687` (1600+ lines of sophisticated scoring logic)
+  - **Results**: Personalized company ranking based on user's career preferences with transparent explanations
+
 #### Multi-Dimensional Pattern Detection with Explainability and Semantic Fallback (2025-09-11)
 - **Implemented comprehensive explainability metadata system for dimension detection with semantic fallback layer achieving 33.3% semantic impact**
   - **Explainability System**: Added user-facing explanations for why each dimension was detected to build trust and transparency

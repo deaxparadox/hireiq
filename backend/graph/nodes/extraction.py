@@ -2514,7 +2514,7 @@ def _build_actionable_insights(dim_name: str, template_data: Dict[str, str]) -> 
 
 
 def _apply_semantic_fallback(message: str, pattern_dimensions: Dict[str, Any], 
-                           threshold: float = 0.55) -> Dict[str, Any]:
+                           threshold: float = 0.45) -> Dict[str, Any]:
     """
     Apply semantic fallback using embeddings to detect dimensions missed by pattern matching
     
@@ -2550,21 +2550,30 @@ def _apply_semantic_fallback(message: str, pattern_dimensions: Dict[str, Any],
             if semantic_score > threshold:
                 # Either enhance existing weak detection or add new dimension
                 if dim_name in enhanced_dimensions:
-                    # Combine pattern + semantic scores
-                    combined_score = min(1.0, existing_score + (semantic_score * 0.6))
+                    # GPT-5 weighted scoring: Pattern (0.5) + Semantic (0.25) approach
+                    # Pattern score gets full weight, semantic adds 0.5x multiplier 
+                    pattern_weighted = existing_score * 1.0  # Full pattern weight
+                    semantic_weighted = semantic_score * 0.5  # 0.5x semantic weight (0.25/0.5 ratio)
+                    combined_score = min(1.0, pattern_weighted + semantic_weighted)
+                    
                     enhanced_dimensions[dim_name]['score'] = combined_score
                     enhanced_dimensions[dim_name]['detected_via'] = 'pattern+semantic'
                     enhanced_dimensions[dim_name]['semantic_score'] = semantic_score
+                    enhanced_dimensions[dim_name]['pattern_weight'] = pattern_weighted
+                    enhanced_dimensions[dim_name]['semantic_weight'] = semantic_weighted
                 else:
-                    # Add new semantically detected dimension
+                    # Add new semantically detected dimension with lower weight
+                    # Semantic-only gets 0.5x multiplier (equivalent to 0.25 in GPT-5's 0.5:0.25 ratio)
+                    semantic_weighted_score = semantic_score * 0.5
                     enhanced_dimensions[dim_name] = {
-                        'score': semantic_score * 0.8,  # Slightly lower confidence for semantic-only
-                        'confidence': semantic_score,
+                        'score': semantic_weighted_score,
+                        'confidence': semantic_score,  # Keep original confidence for transparency
                         'weight': 1.0 / len(semantic_phrases),  # Normalized weight
                         'matches': [],
                         'field_triggers': [],
                         'detected_via': 'semantic',
-                        'semantic_score': semantic_score
+                        'semantic_score': semantic_score,
+                        'semantic_weight': semantic_weighted_score
                     }
                 
                 logger.debug(f"Semantic fallback enhanced {dim_name}: score={semantic_score:.3f}")
@@ -2618,19 +2627,28 @@ def _get_semantic_phrase_banks() -> Dict[str, List[str]]:
             "technology sector", "financial services", "healthcare industry", "consulting field",
             "startup environment", "enterprise companies", "product companies", "service firms",
             "B2B companies", "B2C businesses", "SaaS companies", "fintech sector",
-            "biotech industry", "automotive sector", "aerospace field", "energy industry"
+            "biotech industry", "automotive sector", "aerospace field", "energy industry",
+            # GPT-5 Phase 2: Colloquial/slang mappings for blind spots
+            "digital health", "life sciences outfits", "green-tech ventures", "cleantech space",
+            "healthtech companies", "medtech field", "life sciences firms", "digital medicine"
         ],
         'compensation_package': [
             "competitive salary", "high compensation", "good pay", "attractive benefits",
             "stock options", "equity compensation", "performance bonuses", "signing bonus",
             "comprehensive benefits", "retirement plans", "health coverage", "well compensated",
-            "above market rate", "lucrative opportunities", "financial rewards"
+            "above market rate", "lucrative opportunities", "financial rewards",
+            # GPT-5 Phase 2: Colloquial/slang compensation terms
+            "cushy gigs", "fat paycheck jobs", "big bucks", "cha-ching", "bread",
+            "money maker", "cash cow", "well-paying roles", "lucrative positions"
         ],
         'work_life_balance': [
             "flexible schedules", "work life balance", "reasonable hours", "time off",
             "vacation policies", "mental health support", "wellness programs", "flexible time",
             "good work environment", "sustainable pace", "healthy culture", "life balance",
-            "personal time", "family friendly", "flexibility at work"
+            "personal time", "family friendly", "flexibility at work",
+            # GPT-5 Phase 2: Colloquial work-life balance terms
+            "chill workplaces", "no grind culture", "unplug after work", "laid back",
+            "work-life harmony", "flexible lifestyle", "relaxed environment"
         ],
         'location_flexibility': [
             "remote work", "flexible location", "work from anywhere", "distributed teams",
@@ -2648,7 +2666,10 @@ def _get_semantic_phrase_banks() -> Dict[str, List[str]]:
             "career advancement", "professional development", "growth opportunities", "skill building",
             "learning experiences", "mentorship programs", "career progression", "promotion paths",
             "professional growth", "skill development", "career trajectory", "advancement potential",
-            "learning culture", "development programs", "growth mindset"
+            "learning culture", "development programs", "growth mindset",
+            # GPT-5 Phase 2: Colloquial career growth terms
+            "rocketship startups", "fast-track careers", "climb the ladder", "move up quick",
+            "career boost", "rocket ship companies", "fast growth", "quick advancement"
         ],
         'tech_stack': [
             "modern technology", "cutting edge tech", "technical environment", "engineering culture",
@@ -2666,7 +2687,10 @@ def _get_semantic_phrase_banks() -> Dict[str, List[str]]:
             "diverse workplace", "inclusive environment", "diversity programs", "equal opportunities",
             "inclusive culture", "diverse teams", "belonging initiatives", "equity programs",
             "diverse hiring", "inclusive policies", "workplace diversity", "cultural diversity",
-            "inclusive practices", "diverse leadership", "equality initiatives"
+            "inclusive practices", "diverse leadership", "equality initiatives",
+            # GPT-5 Phase 2: Colloquial diversity terms
+            "no boys club", "culturally rich companies", "diverse backgrounds", "inclusive workplace",
+            "everyone feels represented", "embrace different backgrounds", "welcoming environment"
         ],
         'leadership_management': [
             "good management", "strong leadership", "supportive managers", "effective leadership",
@@ -2678,13 +2702,19 @@ def _get_semantic_phrase_banks() -> Dict[str, List[str]]:
             "reputable companies", "well known firms", "industry leaders", "respected organizations",
             "brand recognition", "market leaders", "prestigious companies", "industry reputation",
             "well regarded", "established reputation", "respected brands", "industry standing",
-            "company prestige", "market position", "recognized leaders"
+            "company prestige", "market position", "recognized leaders",
+            # GPT-5 Phase 2: Colloquial reputation terms  
+            "blue-chip names", "household name companies", "big league", "major player",
+            "industry giant", "household brands", "name recognition", "marquee companies"
         ],
         'client_base_projects': [
             "interesting projects", "challenging work", "impactful projects", "engaging clients",
             "meaningful projects", "diverse projects", "complex challenges", "project variety",
             "client diversity", "project impact", "challenging problems", "interesting challenges",
-            "project opportunities", "client work", "project complexity"
+            "project opportunities", "client work", "project complexity",
+            # GPT-5 Phase 2: Colloquial client/project terms
+            "marquee accounts", "flagship projects", "big-name customers", "top-tier clients",
+            "high-profile projects", "enterprise clients", "premium accounts"
         ],
         'role_fit': [
             "role alignment", "skill match", "experience fit", "career fit", "position match",
