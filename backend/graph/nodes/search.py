@@ -8,6 +8,7 @@ from graph.state import ConversationState
 from core.llm import llm
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
+from services.explainability_service import get_explainability_engine
 from typing import Dict, Any, List, Optional, Tuple
 import json
 import logging
@@ -616,6 +617,51 @@ def _generate_score_explanation(dimension_scores: Dict[str, Dict], overall_score
         explanation_parts.append(f"Profile alignment bonus: +{profile_bonus:.2f}")
     
     return ". ".join(explanation_parts)
+
+
+def _generate_comprehensive_explanation(company: Dict, dimension_scores: Dict[str, Dict], 
+                                      user_profile: Dict, context: Dict, thread_id: str) -> Dict[str, Any]:
+    """Generate comprehensive match explanation using ExplainabilityEngine"""
+    
+    try:
+        # Get explainability engine
+        explainability_engine = get_explainability_engine()
+        
+        # Prepare company data with dimension scores
+        enhanced_company = company.copy()
+        enhanced_company["dimension_scores"] = {
+            dim: data["score"] for dim, data in dimension_scores.items()
+        }
+        
+        # Add overall score
+        overall_score = enhanced_company.get("multi_dimensional_score", enhanced_company.get("relevance_score", 0))
+        enhanced_company["multi_dimensional_score"] = overall_score
+        
+        # Generate comprehensive explanation
+        explanation = explainability_engine.generate_match_explanation(
+            enhanced_company, user_profile, context
+        )
+        
+        logger.debug(f"[{thread_id}] Generated comprehensive explanation for '{company.get('name', 'Unknown')}'")
+        
+        return explanation
+        
+    except Exception as e:
+        logger.warning(f"[{thread_id}] Failed to generate comprehensive explanation: {e}")
+        
+        # Fallback to basic explanation
+        basic_explanation = _generate_score_explanation(
+            dimension_scores, 
+            company.get("multi_dimensional_score", 0.5),
+            0, 0, len(dimension_scores)
+        )
+        
+        return {
+            "summary": basic_explanation,
+            "match_quality": _determine_match_quality(company.get("multi_dimensional_score", 0.5)),
+            "primary_reasons": [],
+            "fallback": True
+        }
 
 @track_node_execution("search")
 async def search_companies_supabase(state: ConversationState) -> ConversationState:
@@ -1578,12 +1624,21 @@ def _rank_companies(
             # Combine multi-dimensional score with legacy adjustments
             final_score = _combine_scores(scoring_result, legacy_score, company)
             
+            # Generate comprehensive explanation using ExplainabilityEngine
+            comprehensive_explanation = _generate_comprehensive_explanation(
+                company, scoring_result["dimension_scores"], profile, context, thread_id
+            )
+            
             # Enrich company data with scoring information
             company.update({
                 # Core scoring data
                 "relevance_score": final_score,
                 "multi_dimensional_score": scoring_result["overall_score"],
                 "match_quality": scoring_result["match_quality"],
+                
+                # Enhanced explanations
+                "match_explanation": comprehensive_explanation.get("summary", scoring_result["explanation"]),
+                "explanation_details": comprehensive_explanation,
                 
                 # Detailed scoring breakdown (for debugging and explainability)
                 "scoring_details": {
@@ -1594,9 +1649,6 @@ def _rank_companies(
                     "legacy_score": legacy_score,
                     "final_combined_score": final_score
                 },
-                
-                # User-facing explanation
-                "match_explanation": scoring_result["explanation"],
                 
                 # Technical metadata
                 "scoring_metadata": scoring_result["scoring_metadata"]
@@ -1634,6 +1686,27 @@ def _rank_companies(
     
     ranked_companies = sorted(scored_companies, key=sort_key, reverse=True)
     
+    # Generate comparative analysis for top companies
+    if len(ranked_companies) >= 2:
+        try:
+            explainability_engine = get_explainability_engine()
+            comparative_explanation = explainability_engine.generate_comparative_explanation(
+                ranked_companies[:5], profile  # Compare top 5 companies
+            )
+            
+            # Add comparative analysis to the top companies
+            for i, company in enumerate(ranked_companies[:3]):  # Top 3 get comparative analysis
+                company["comparative_analysis"] = {
+                    "ranking_position": i + 1,
+                    "ranking_explanation": comparative_explanation.get("ranking_explanation", ""),
+                    "vs_others": comparative_explanation.get("pairwise_comparisons", [])
+                }
+            
+            logger.debug(f"[{thread_id}] Generated comparative analysis for top {min(5, len(ranked_companies))} companies")
+            
+        except Exception as e:
+            logger.warning(f"[{thread_id}] Failed to generate comparative analysis: {e}")
+    
     # Log ranking summary
     if ranked_companies:
         top_company = ranked_companies[0]
@@ -1641,7 +1714,7 @@ def _rank_companies(
                   f"(score: {top_company.get('relevance_score', 0):.3f}, "
                   f"quality: {top_company.get('match_quality', 'unknown')})")
     
-    logger.info(f"[{thread_id}] Multi-dimensional ranking complete")
+    logger.info(f"[{thread_id}] Multi-dimensional ranking complete with enhanced explainability")
     
     return ranked_companies
 
