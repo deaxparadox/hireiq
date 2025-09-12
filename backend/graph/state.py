@@ -73,10 +73,10 @@ class ConversationState(TypedDict):
     # NEW: Pending profile suggestions (not auto-saved)
     pending_profile_suggestions: List[Dict[str, Any]]
     
-    # Extraction results
-    extracted_fields: Dict[str, Any]
-    normalized_fields: Dict[str, Any]
-    extraction_metadata: Dict[str, Any]
+    # Extraction results - flexible Dict to allow all extraction fields
+    extracted_fields: Dict[str, Any]  # Includes: company, target_industry, etc.
+    normalized_fields: Dict[str, Any]  # Includes: normalized versions of extracted fields
+    extraction_metadata: Dict[str, Any]  # Includes: intent, confidence, dimensions, etc.
     
     # NEW: Dimension mapping results (persistent across turns)
     dimensions: Dict[str, Any]

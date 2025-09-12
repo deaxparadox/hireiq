@@ -202,7 +202,12 @@ def _fast_industry_lookup(field_value_lower: str, original_value: Any, industrie
                     }
                 }
     
-    return {"success": False, "reason": "No fast industry match found"}
+    return {
+        "success": False, 
+        "normalized_value": original_value,  # Preserve original value when no match
+        "confidence": 0.5,
+        "metadata": {"method": "fast_industry_fallback", "reason": "No fast industry match found"}
+    }
 
 def _fast_education_lookup(field_value_lower: str, original_value: Any, education_fields: Dict[str, Any]) -> Dict[str, Any]:
     """Fast education lookup using pre-loaded taxonomy data"""
@@ -235,7 +240,12 @@ def _fast_education_lookup(field_value_lower: str, original_value: Any, educatio
                     }
                 }
     
-    return {"success": False, "reason": "No fast education match found"}
+    return {
+        "success": False,
+        "normalized_value": original_value,  # Preserve original value when no match
+        "confidence": 0.5,
+        "metadata": {"method": "fast_education_fallback", "reason": "No fast education match found"}
+    }
 
 def _fast_profession_lookup(field_value_lower: str, original_value: Any, professions: Dict[str, Any]) -> Dict[str, Any]:
     """Fast profession lookup using pre-loaded taxonomy data"""
@@ -269,7 +279,12 @@ def _fast_profession_lookup(field_value_lower: str, original_value: Any, profess
                     }
                 }
     
-    return {"success": False, "reason": "No fast profession match found"}
+    return {
+        "success": False,
+        "normalized_value": original_value,  # Preserve original value when no match  
+        "confidence": 0.5,
+        "metadata": {"method": "fast_profession_fallback", "reason": "No fast profession match found"}
+    }
 
 def _get_schema_manager():
     """Get schema manager instance with cached data if available"""

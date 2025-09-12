@@ -1,5 +1,17 @@
 # CLAUDE.md
 
+🚨🚨🚨 **CLAUDE CODE: MANDATORY FIRST STEP FOR ALL PYTHON OPERATIONS** 🚨🚨🚨
+
+**BEFORE EVERY SINGLE PYTHON COMMAND/TEST/SERVER START:**
+1. Check directory: `pwd` (must be `/Users/amritabhui/Desktop/career-advisor-bot/backend`)
+2. Navigate if needed: `cd backend` 
+3. ACTIVATE VENV: `source venv/bin/activate`
+4. THEN run your Python command
+
+**YOU HAVE MADE THIS MISTAKE MULTIPLE TIMES. NEVER SKIP THIS STEP AGAIN.**
+
+---
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## 🚨 IMPORTANT: Required Reading Before Starting Any Task

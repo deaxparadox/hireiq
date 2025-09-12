@@ -833,18 +833,37 @@ def _update_dimensions(current_dimensions: Dict, inputs: Dict[str, Any], context
         if dimension_name in merged_dimensions:
             # Dimension already exists - merge with higher confidence/score
             existing_data = merged_dimensions[dimension_name]
-            new_score = dimension_data.get('score', 0.0)
-            existing_score = existing_data.get('score', 0.0)
+            
+            # Defensive type checking for scores - ensure they are floats
+            new_score_raw = dimension_data.get('score', 0.0)
+            existing_score_raw = existing_data.get('score', 0.0)
+            
+            # Convert to float, handle dict/object cases
+            try:
+                new_score = float(new_score_raw) if not isinstance(new_score_raw, dict) else 0.0
+                existing_score = float(existing_score_raw) if not isinstance(existing_score_raw, dict) else 0.0
+            except (ValueError, TypeError):
+                logger.warning(f"[{thread_id}] Invalid score types for dimension '{dimension_name}': existing={type(existing_score_raw)}, new={type(new_score_raw)}")
+                new_score = 0.0
+                existing_score = 0.0
             
             # Use additive scoring - combine confidence across turns
             if new_score > 0.0:
                 # Additive confidence: combine scores but cap at 1.0
                 combined_score = min(1.0, existing_score + (new_score * 0.5))  # 50% weight for new evidence
                 
-                # Update with combined data
+                # Update with combined data  
+                # Defensive type checking for confidence values too
+                try:
+                    existing_conf = float(existing_data.get('confidence', 0.0))
+                    new_conf = float(dimension_data.get('confidence', 0.0))
+                    max_confidence = max(existing_conf, new_conf)
+                except (ValueError, TypeError):
+                    max_confidence = 0.5  # Default confidence
+                
                 merged_dimensions[dimension_name] = {
                     'score': combined_score,
-                    'confidence': max(existing_data.get('confidence', 0.0), dimension_data.get('confidence', 0.0)),
+                    'confidence': max_confidence,
                     'weight': dimension_data.get('weight', existing_data.get('weight', 1.0)),
                     'triggers': list(set(
                         existing_data.get('triggers', []) + dimension_data.get('triggers', [])

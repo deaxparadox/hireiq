@@ -144,6 +144,7 @@ EXTRACTION_SCHEMA = {
                 "target_company_type": {"type": ["string", "null"]},
                 "company_size": {"type": ["string", "null"]},
                 "work_arrangement": {"type": ["string", "null"]},
+                "company": {"type": ["string", "null"]},  # Add company field to schema
                 
                 # Profile entities
                 "current_role": {"type": ["string", "null"]},

@@ -431,13 +431,37 @@ class FuzzyMatcher:
     
     def __init__(self):
         self.common_misspellings = {
+            # Basic typos
             'teh': 'the',
             'adn': 'and',
             'compnay': 'company',
             'conpany': 'company',
             'salray': 'salary',
             'rmeote': 'remote',
-            'strat': 'startup'
+            'strat': 'startup',
+            
+            # Common company name typos
+            'googel': 'google',
+            'gogle': 'google',
+            'amazone': 'amazon',
+            'amazom': 'amazon',
+            'microsft': 'microsoft',
+            'microsofy': 'microsoft',
+            'aplpe': 'apple',
+            'aplle': 'apple',
+            'meta': 'facebook',
+            'tesle': 'tesla',
+            'netlix': 'netflix',
+            'uber': 'uber',
+            'aribnb': 'airbnb',
+            
+            # Technology/skill typos
+            'machien': 'machine',
+            'lerning': 'learning',
+            'artifical': 'artificial',
+            'inteligence': 'intelligence',
+            'developement': 'development',
+            'companyes': 'companies'
         }
         
         self.abbreviations = {
