@@ -12,7 +12,6 @@ import {
   LightBulbIcon,
   ArrowPathIcon
 } from '@heroicons/react/24/outline';
-import '../../styles/ProfileModal.css';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 
 interface ProfileModalProps {
@@ -219,62 +218,87 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="profile-modal-overlay">
-      <div className="profile-modal">
+    <div className="fixed inset-0 bg-white z-[100] flex flex-col">
         {/* Header */}
-        <div className="modal-header">
+        <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <div>
-            <h2 className="modal-title">Your Professional Profile</h2>
-            <p className="modal-subtitle">Build your profile through conversation or manual input</p>
+            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+              <UserCircleIcon className="w-6 h-6 text-blue-500" />
+              Your Professional Profile
+            </h2>
+            <p className="text-gray-600 mt-1">Build your profile through conversation or manual input</p>
           </div>
           
-          <div className="modal-tabs">
+          <div className="flex bg-gray-100 rounded-lg p-1">
             <button
-              className={`modal-tab ${activeTab === 'fields' ? 'active' : ''}`}
+              className={`px-4 py-2 rounded-md font-medium transition-colors ${
+                activeTab === 'fields' 
+                  ? 'bg-white text-blue-600 shadow-sm' 
+                  : 'text-gray-600 hover:text-gray-800'
+              }`}
               onClick={() => setActiveTab('fields')}
             >
               Fields
             </button>
             <button
-              className={`modal-tab ${activeTab === 'present' ? 'active' : ''}`}
+              className={`px-4 py-2 rounded-md font-medium transition-colors ${
+                activeTab === 'present' 
+                  ? 'bg-white text-blue-600 shadow-sm' 
+                  : 'text-gray-600 hover:text-gray-800'
+              }`}
               onClick={() => setActiveTab('present')}
             >
               Present
             </button>
           </div>
           
-          <button onClick={onClose} className="modal-close">
-            <XMarkIcon className="close-icon" />
+          <button 
+            onClick={onClose} 
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <XMarkIcon className="w-6 h-6 text-gray-500" />
           </button>
         </div>
 
         {/* Profile Completion - Only show in Fields tab */}
         {activeTab === 'fields' && (
-          <div className="profile-completion">
-            <div className="completion-title">Profile Completion</div>
-            <div className="completion-percentages">
-              <span className="overall-percentage">{profileCompletion}% Complete</span>
+          <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
+            <div className="text-lg font-semibold text-gray-900 mb-2">Profile Completion</div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-2xl font-bold text-blue-600">{profileCompletion}% Complete</span>
             </div>
-            <div className="progress-bar">
-              <div className="progress-fill" style={{ width: `${profileCompletion}%` }} />
+            <div className="w-full bg-gray-200 rounded-full h-3 mb-4">
+              <div 
+                className="bg-blue-600 h-3 rounded-full transition-all duration-300" 
+                style={{ width: `${profileCompletion}%` }} 
+              />
             </div>
-            <div className="completion-bars">
-              <div className="completion-section">
-                <span className="section-label">Essential</span>
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: `${profileCompletion}%` }} />
+            <div className="grid grid-cols-3 gap-4">
+              <div className="text-center">
+                <span className="text-sm font-medium text-gray-600 block mb-1">Essential</span>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-green-500 h-2 rounded-full transition-all duration-300" 
+                    style={{ width: `${profileCompletion}%` }} 
+                  />
                 </div>
               </div>
-              <div className="completion-section">
-                <span className="section-label">Soft Skills</span>
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: `${profileCompletion}%` }} />
+              <div className="text-center">
+                <span className="text-sm font-medium text-gray-600 block mb-1">Soft Skills</span>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-yellow-500 h-2 rounded-full transition-all duration-300" 
+                    style={{ width: `${profileCompletion}%` }} 
+                  />
                 </div>
               </div>
-              <div className="completion-section">
-                <span className="section-label">Extended</span>
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: `${profileCompletion}%` }} />
+              <div className="text-center">
+                <span className="text-sm font-medium text-gray-600 block mb-1">Extended</span>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-purple-500 h-2 rounded-full transition-all duration-300" 
+                    style={{ width: `${profileCompletion}%` }} 
+                  />
                 </div>
               </div>
             </div>
@@ -285,54 +309,67 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
         {/* Section Tabs */}
         {activeTab === 'fields' && (
-          <div className="section-tabs">
+          <div className="flex border-b border-gray-200 bg-white">
             <button
-              className={`section-tab ${activeSection === 'essential' ? 'active' : ''}`}
+              className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
+                activeSection === 'essential' 
+                  ? 'text-blue-600 border-blue-600' 
+                  : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
+              }`}
               onClick={() => setActiveSection('essential')}
             >
-              <UserCircleIcon className="tab-icon" />
+              <UserCircleIcon className="w-5 h-5" />
               Essential Info
             </button>
             <button
-              className={`section-tab ${activeSection === 'softSkills' ? 'active' : ''}`}
+              className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
+                activeSection === 'softSkills' 
+                  ? 'text-blue-600 border-blue-600' 
+                  : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
+              }`}
               onClick={() => setActiveSection('softSkills')}
             >
-              <SparklesIcon className="tab-icon" />
+              <SparklesIcon className="w-5 h-5" />
               Soft Skills
             </button>
             <button
-              className={`section-tab ${activeSection === 'extended' ? 'active' : ''}`}
+              className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
+                activeSection === 'extended' 
+                  ? 'text-blue-600 border-blue-600' 
+                  : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
+              }`}
               onClick={() => setActiveSection('extended')}
             >
-              <DocumentTextIcon className="tab-icon" />
+              <DocumentTextIcon className="w-5 h-5" />
               Extended Info
             </button>
           </div>
         )}
 
         {/* Modal Body */}
-        <div className="modal-body">
+        <div className="flex-1 overflow-hidden">
           {activeTab === 'fields' ? (
-            <div className="section-content">
-              <h3 className="section-title">
-                {PROFILE_FIELDS[activeSection].title}
-              </h3>
-              <p className="section-subtitle">
-                Fill in your professional information to help us match you with relevant opportunities
-              </p>
-              
-              <div className="fields-container">
+            <div className="h-full overflow-y-auto">
+              <div className="p-6">
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                  {PROFILE_FIELDS[activeSection].title}
+                </h3>
+                <p className="text-gray-600 mb-6">
+                  Fill in your professional information to help us match you with relevant opportunities
+                </p>
+                
+                <div className="space-y-6">
                 {PROFILE_FIELDS[activeSection].fields.map((field) => {
                   return (
-                    <div key={field.key} className="profile-field">
-                      <label className="field-label">
+                    <div key={field.key} className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700">
                         {field.label}
-                        {field.required && <span className="required-indicator"> *</span>}
+                        {field.required && <span className="text-red-500 ml-1">*</span>}
                       </label>
                       
                       {field.type === 'textarea' ? (
                         <textarea
-                          className="field-input field-textarea"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-vertical min-h-[100px]"
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           placeholder={`Enter your ${field.label.toLowerCase()}`}
@@ -340,7 +377,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       ) : (
                         <input
                           type="text"
-                          className="field-input"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           placeholder={`Enter your ${field.label.toLowerCase()}`}
@@ -348,15 +385,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       )}
                       
                       {field.hint && (
-                        <span className="field-hint">{field.hint}</span>
+                        <span className="text-sm text-gray-500">{field.hint}</span>
                       )}
                     </div>
                   );
                 })}
+                </div>
               </div>
             </div>
           ) : (
-            <div className="present-view">
+            <div className="h-full overflow-y-auto">
               <PortfolioRenderer
                 profileData={profileData}
                 sessionId={sessionId}
@@ -373,21 +411,25 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="modal-footer">
-          <button className="btn-cancel" onClick={onClose}>
-            Cancel
-          </button>
-          {activeTab === 'fields' && (
-            <button
-              className="btn-save"
-              onClick={handleSave}
-              disabled={isSaving}
+        <div className="border-t border-gray-200 p-6 bg-gray-50">
+          <div className="flex justify-end gap-3">
+            <button 
+              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+              onClick={onClose}
             >
-              {isSaving ? 'Saving...' : 'Save Profile'}
+              Cancel
             </button>
-          )}
+            {activeTab === 'fields' && (
+              <button
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                onClick={handleSave}
+                disabled={isSaving}
+              >
+                {isSaving ? 'Saving...' : 'Save Profile'}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
     </div>
   );
 };

@@ -3,7 +3,9 @@
 import React, { useEffect, useRef } from 'react';
 import { 
   ExclamationTriangleIcon, 
-  TrashIcon 
+  TrashIcon,
+  DocumentTextIcon,
+  BookmarkIcon
 } from '@heroicons/react/24/outline';
 
 interface BreadcrumbsMenuProps {
@@ -11,13 +13,19 @@ interface BreadcrumbsMenuProps {
   onDelete: () => void;
   onClose: () => void;
   isUser: boolean;
+  onSources?: () => void;
+  onBookmark?: () => void;
+  onDeleteMessage?: (messageId: number) => void;
 }
 
 const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({ 
   onReport, 
   onDelete, 
   onClose, 
-  isUser 
+  isUser,
+  onSources,
+  onBookmark,
+  onDeleteMessage
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -43,15 +51,39 @@ const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({
   return (
     <div
       ref={menuRef}
-      className="absolute right-0 top-full mt-1 w-48 py-2 rounded-lg shadow-lg border z-50 breadcrumbs-menu-container"
+      className="absolute right-0 top-full mt-1 w-48 py-2 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
       role="menu"
       aria-orientation="vertical"
       onKeyDown={handleKeyDown}
     >
+      {!isUser && onBookmark && (
+        <button
+          onClick={onBookmark}
+          className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-gray-50 text-gray-700"
+          role="menuitem"
+          aria-label="Bookmark this answer"
+        >
+          <BookmarkIcon className="w-4 h-4" />
+          <span>Bookmark</span>
+        </button>
+      )}
+
+      {!isUser && onSources && (
+        <button
+          onClick={onSources}
+          className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-gray-50 text-gray-700"
+          role="menuitem"
+          aria-label="View sources"
+        >
+          <DocumentTextIcon className="w-4 h-4" />
+          <span>Sources</span>
+        </button>
+      )}
+
       {!isUser && (
         <button
           onClick={onReport}
-          className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-gray-50 breadcrumbs-menu-item"
+          className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-gray-50 text-gray-700"
           role="menuitem"
           aria-label="Report this message"
         >
@@ -62,7 +94,7 @@ const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({
       
       <button
         onClick={onDelete}
-        className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-red-50 breadcrumbs-menu-item-danger"
+        className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-red-50 text-red-600"
         role="menuitem"
         aria-label="Delete this message"
       >

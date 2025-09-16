@@ -655,6 +655,7 @@ async def log_user_interaction(thread_id: str, user_id: Optional[str], interacti
         'thread_id': thread_id,
         'user_id': user_id,
         'timestamp': datetime.utcnow().isoformat(),
+        'turn_number': 1,  # Default value for required field
         **interaction_data
     }
     return await db_auth_manager.create_interaction_log(full_data)

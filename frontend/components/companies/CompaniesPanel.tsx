@@ -455,23 +455,15 @@ export default function CompaniesPanel({
 
       {/* Footer - Fixed */}
       <div className="p-4 border-t bg-gray-50">
-        <div className="flex gap-3">
-          <button 
-            className="flex-1 py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-            onClick={() => {
-              console.log('Load more companies clicked');
-              // This should trigger "show me more" in the chat
-            }}
-          >
-            Load More Companies
-          </button>
-          <button 
-            onClick={onClose}
-            className="py-2 px-4 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
-          >
-            Close
-          </button>
-        </div>
+        <button 
+          className="w-full py-3 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          onClick={() => {
+            console.log('Load more companies clicked');
+            // This should trigger "show me more" in the chat
+          }}
+        >
+          Load More Companies
+        </button>
       </div>
     </div>
   );

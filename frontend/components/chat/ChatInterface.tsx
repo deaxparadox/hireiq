@@ -148,20 +148,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   return (
     <div className="flex-1 flex flex-col h-screen relative layout-background">
       
-      {/* NEW: Panel Toggle Button - Show when companies are available */}
-      {hasMessages && panelCompanies.length > 0 && (
-        <div className="absolute top-4 right-4 z-30">
-          <button
-            onClick={() => setIsPanelOpen(!panelOpen)}
-            className="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors flex items-center gap-2 shadow-sm"
-          >
-            <span>{panelOpen ? 'Hide' : 'Show'} Companies</span>
-            <span className="bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs font-medium">
-              {panelCompanies.length}
-            </span>
-          </button>
-        </div>
-      )}
+      {/* Removed redundant Hide/Show Companies button - users can use the X in the panel header */}
       
       {/* Chat Messages Area - Only visible when there are messages */}
       {hasMessages && (

@@ -133,7 +133,10 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
     OPTIONAL_AUTH_ROUTES = {
         "/chat",
         "/chat/initialize",
-        "/chat/upload"
+        "/chat/upload",
+        "/api/feedback",
+        "/api/bookmarks", 
+        "/api/reports"
     }
     
     async def dispatch(self, request: Request, call_next):
@@ -157,7 +160,9 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                 logger.warning(f"Invalid token for request: {request.url.path}")
         
         # For optional auth routes, continue regardless of auth status
-        if request.url.path.startswith("/chat") or request.url.path in self.OPTIONAL_AUTH_ROUTES:
+        if (request.url.path.startswith("/chat") or 
+            request.url.path in self.OPTIONAL_AUTH_ROUTES or
+            request.url.path.startswith("/api/")):  # Allow all user interactions API routes
             # Add user to request state (None if not authenticated)
             request.state.user = user
             request.state.authenticated = user is not None
