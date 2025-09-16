@@ -118,6 +118,7 @@ const MainLayout = () => {
                 setPanelData(null);
               }}
               panelData={panelData}
+              chatId={sessionId}
             />
           )}
         </div>

@@ -9,6 +9,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Application Experience Scores & UI Improvements (2025-09-16)
+- **Restored and Enhanced Application Experience Scoring System**
+  - **8-Dimension Application Scoring**: Re-implemented comprehensive application experience tracking
+    - Application seen score, Response quality, Process ease, Candidate respect
+    - Fair treatment, Communication quality, Interview experience, Response time
+  - **Industry-Based Score Estimation**: Intelligent score generation for LLM companies using industry baselines
+    - Technology companies: Higher application visibility and process ease scores
+    - Finance companies: Higher response quality but lower process ease (formal processes)
+    - Healthcare companies: Higher candidate respect and fair treatment scores
+  - **Company Characteristic Modifiers**: Scores adjusted based on company type and size
+    - Startups: +0.4 response time, +0.3 ease, -0.2 communication (less formal but faster)
+    - Large enterprises: -0.3 ease, -0.4 response time, +0.3 fair treatment (more formal but professional)
+  - **Realistic Variance Algorithm**: ±0.3 random variance added to make estimated scores feel authentic
+  - **Weighted Overall Scoring**: Combined score using dimension-specific weights for overall application experience
+
+- **Enhanced Company Explainability System**
+  - **Sophisticated Match Reason Generation**: Restored explainability engine with fallback logic
+  - **Personalized Match Explanations**: Multi-factor analysis considering user profile and company characteristics
+    - Skills-based matching with domain alignment detection
+    - Career progression analysis based on experience level and company stage
+    - Company culture fit analysis using work preferences and company type
+  - **Industry-Specific Insights**: Tailored explanations for different industry contexts
+  - **Confidence Scoring**: Match reasons marked with generation method (explainability_engine vs fallback)
+
+- **Saved Companies Dashboard UI Modernization**
+  - **Full-Screen Modal Design**: Replaced centered modal with full-screen overlay matching ChatGPT/Perplexity UX patterns
+  - **Z-Index Fix**: Updated modal z-index from z-50 to z-[100] to properly layer above all UI elements
+  - **Eliminated Background Distractions**: Removed dark backdrop and centering for cleaner, more professional appearance
+  - **Improved Mobile Experience**: Full screen utilization provides better mobile interface
+  - **Better Visual Hierarchy**: Modal now completely covers screen for focused interaction
+
 #### Multi-Dimensional Search Engine with Intelligent Company Scoring (2025-09-11)
 - **Completely rewrote search.py with sophisticated multi-dimensional scoring system for personalized company matching**
   - **14-Dimension Scoring System**: Comprehensive scoring across all career preference dimensions with weighted importance

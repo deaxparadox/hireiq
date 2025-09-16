@@ -1,12 +1,13 @@
 # backend/graph/nodes/enrichment.py
 """
-Enhanced enrichment with intelligent insights generation
+Enhanced enrichment with intelligent insights generation and explainability
 """
 
 from graph.state import ConversationState
 from core.llm import llm
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
+from services.explainability_service import get_explainability_engine
 from typing import Dict, List
 import logging
 
@@ -38,6 +39,9 @@ async def enrich_results(state: ConversationState) -> ConversationState:
         
         enriched = []
         
+        # Get explainability engine
+        explainability_engine = get_explainability_engine()
+        
         for company in companies:
             enriched_company = company.copy()
             
@@ -49,13 +53,41 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             else:
                 logger.info(f"[{thread_id}] ✅ Company {company_name} ready for enrichment (no existing match_reasons)")
             
-            # Add match reasons
-            match_reasons = _generate_match_reasons(company, search_params, profile)
-            enriched_company["match_reasons"] = match_reasons
-            
-            # DEBUG: Log enhanced match reasons for verification
-            company_name = company.get("name", "Unknown")
-            logger.info(f"[{thread_id}] ✨ ENHANCED MATCH REASONS for {company_name}: {match_reasons}")
+            try:
+                # Use sophisticated explainability service for match reasons
+                conversation_context = state.get("conversation_context", {})
+                
+                # Generate comprehensive match explanation using the explainability engine
+                explanation = explainability_engine.generate_match_explanation(
+                    company, profile, conversation_context
+                )
+                
+                # Extract match reasons from explanation
+                match_reasons = explanation.get("primary_reasons", [])
+                if not match_reasons:
+                    # Fallback to basic match reasons if explainability fails
+                    match_reasons = _generate_match_reasons(company, search_params, profile)
+                
+                enriched_company["match_reasons"] = match_reasons
+                
+                # Add full explanation metadata for debugging
+                enriched_company["explanation_metadata"] = {
+                    "quality_score": explanation.get("quality_score", 0.0),
+                    "confidence_factors": explanation.get("confidence_factors", {}),
+                    "method": "explainability_engine"
+                }
+                
+                logger.info(f"[{thread_id}] 🧠 EXPLAINABILITY ENGINE - {company_name}: {match_reasons}")
+                
+            except Exception as e:
+                logger.warning(f"[{thread_id}] Explainability engine failed for {company_name}: {e}")
+                
+                # Fallback to basic match reasons
+                match_reasons = _generate_match_reasons(company, search_params, profile)
+                enriched_company["match_reasons"] = match_reasons
+                enriched_company["explanation_metadata"] = {"method": "fallback"}
+                
+                logger.info(f"[{thread_id}] 📝 FALLBACK REASONS - {company_name}: {match_reasons}")
             
             # Calculate relevance score
             relevance_score = _calculate_relevance_score(company, search_params, profile)

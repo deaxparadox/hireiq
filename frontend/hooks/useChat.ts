@@ -115,7 +115,7 @@ export const useChat = () => {
       }
       console.log('Existing session from localStorage:', existingSessionId);
       
-      const response = await fetch('http://localhost:8000/chat/initialize', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chat/initialize`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -185,7 +185,7 @@ export const useChat = () => {
 
     try {
       console.log('Sending message with session_id:', sessionId);
-      const response = await fetch('http://localhost:8000/chat', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chat`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -269,7 +269,7 @@ export const useChat = () => {
         headers['Authorization'] = `Bearer ${session.access_token}`;
       }
 
-      const response = await fetch('http://localhost:8000/chat/upload', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chat/upload`, {
         method: 'POST',
         headers,
         body: formData,

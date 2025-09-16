@@ -1,7 +1,8 @@
 // frontend/components/companies/CompaniesPanel.tsx
 
 import React, { useState } from 'react';
-import { X, Star, ExternalLink, MapPin, Building, Users, ChevronRight, Sparkles, History } from 'lucide-react';
+import { X, Star, ExternalLink, MapPin, Building, Users, ChevronRight, Sparkles, History, ChevronDown } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
 
 interface Company {
   id?: string;
@@ -17,6 +18,17 @@ interface Company {
   match_reasons?: string[];
   relevance_score?: number;
   source?: string;
+  // Application Experience Scores
+  application_seen_score?: number;
+  response_quality_score?: number;
+  application_ease_score?: number;
+  candidate_respect_score?: number;
+  fair_treatment_score?: number;
+  communication_score?: number;
+  interview_experience_score?: number;
+  response_time_score?: number;
+  overall_application_score?: number;
+  _score_confidence?: 'actual' | 'estimated';
 }
 
 interface PanelData {
@@ -31,6 +43,8 @@ interface PanelData {
     continuation: boolean;
     hasNewResults?: boolean;
     source?: string;
+    query?: string;
+    filters?: any;
   };
 }
 
@@ -38,32 +52,169 @@ interface CompaniesPanelProps {
   isOpen: boolean;
   onClose: () => void;
   panelData: PanelData | null;
+  chatId?: string;
+}
+
+// Score configuration
+const SCORE_LABELS: Record<string, string> = {
+  application_seen_score: 'Application seen',
+  response_quality_score: 'Response quality',
+  application_ease_score: 'Process ease',
+  candidate_respect_score: 'Candidate respect',
+  fair_treatment_score: 'Fair treatment',
+  communication_score: 'Communication',
+  interview_experience_score: 'Interview experience',
+  response_time_score: 'Response time'
+};
+
+// ScoreBar component
+interface ScoreBarProps {
+  label: string;
+  score: number;
+  maxScore?: number;
+}
+
+function ScoreBar({ label, score, maxScore = 5 }: ScoreBarProps) {
+  const percentage = (score / maxScore) * 100;
+  const colorClass = score >= 4.0 ? 'bg-green-500' : 
+                     score >= 3.0 ? 'bg-yellow-500' : 'bg-red-500';
+  
+  return (
+    <div className="flex items-center justify-between text-xs">
+      <span className="text-gray-600 w-32 text-left">{label}:</span>
+      <div className="flex items-center gap-2 flex-1">
+        <div className="bg-gray-200 rounded-full h-2 flex-1 overflow-hidden">
+          <div 
+            className={`h-full rounded-full transition-all duration-300 ${colorClass}`}
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
+        <span className="text-gray-700 font-medium w-8 text-right">{score.toFixed(1)}</span>
+      </div>
+    </div>
+  );
 }
 
 export default function CompaniesPanel({ 
   isOpen, 
   onClose, 
-  panelData
+  panelData,
+  chatId
 }: CompaniesPanelProps) {
   const [savedCompanies, setSavedCompanies] = useState<Set<string>>(new Set());
   const [expandedCompany, setExpandedCompany] = useState<string | null>(null);
+  const [expandedScores, setExpandedScores] = useState<Set<string>>(new Set());
+  const [savingCompanies, setSavingCompanies] = useState<Set<string>>(new Set());
+  const { session } = useAuth();
 
-  const toggleSave = (companyName: string) => {
-    setSavedCompanies(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(companyName)) {
+  const toggleSave = async (company: Company) => {
+    const companyName = company.name;
+    const isSaved = savedCompanies.has(companyName);
+    
+    // If unsaving, just update UI (you could add DELETE endpoint later)
+    if (isSaved) {
+      setSavedCompanies(prev => {
+        const newSet = new Set(prev);
         newSet.delete(companyName);
-        console.log('⭐ Unsaved company:', companyName);
+        return newSet;
+      });
+      console.log('⭐ Unsaved company:', companyName);
+      return;
+    }
+    
+    // For saving, call the backend API
+    if (!session?.access_token) {
+      alert('Please log in to save companies');
+      return;
+    }
+    
+    if (!chatId) {
+      alert('Chat session not available. Please start a new conversation.');
+      return;
+    }
+    
+    setSavingCompanies(prev => new Set(prev).add(companyName));
+    
+    try {
+      const saveData = {
+        company_data: {
+          id: company.id,
+          name: company.name,
+          industry: company.industry,
+          location: company.location,
+          company_type: company.company_type,
+          size: company.size,
+          description: company.description,
+          website: company.website,
+          employee_count: company.employee_count,
+          founded: company.founded,
+          match_reasons: company.match_reasons,
+          relevance_score: company.relevance_score,
+          source: company.source
+        },
+        chat_id: chatId,
+        search_context: {
+          query: panelData?.searchContext?.query || 'Unknown',
+          intent: panelData?.searchContext?.intent || 'search_companies',
+          filters: panelData?.searchContext?.filters || {}
+        },
+        status: 'interested',
+        source: company.source === 'llm_generated' ? 'llm' : 'db',
+        company_id: company.source === 'llm_generated' ? null : company.id
+      };
+      
+      console.log('💾 Saving company data:', saveData);
+      
+      const response = await fetch('http://localhost:8000/api/companies/save', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify(saveData)
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        console.log('✅ Company saved successfully:', result);
+        
+        // Update UI
+        setSavedCompanies(prev => new Set(prev).add(companyName));
+        
+        // Show success message
+        // You could add a toast notification here
+        console.log(`🎉 ${result.message}`);
       } else {
-        newSet.add(companyName);
-        console.log('⭐ Saved company:', companyName);
+        const error = await response.json();
+        console.error('❌ Failed to save company:', error);
+        alert(`Failed to save company: ${error.detail || 'Unknown error'}`);
       }
-      return newSet;
-    });
+    } catch (error) {
+      console.error('❌ Error saving company:', error);
+      alert('Failed to save company. Please try again.');
+    } finally {
+      setSavingCompanies(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(companyName);
+        return newSet;
+      });
+    }
   };
 
   const toggleExpand = (companyName: string) => {
     setExpandedCompany(prev => prev === companyName ? null : companyName);
+  };
+
+  const toggleScoreExpansion = (companyName: string) => {
+    setExpandedScores(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(companyName)) {
+        newSet.delete(companyName);
+      } else {
+        newSet.add(companyName);
+      }
+      return newSet;
+    });
   };
 
   if (!panelData) return null;
@@ -105,48 +256,82 @@ export default function CompaniesPanel({
               <p className="text-sm text-gray-600 mt-1">{company.industry}</p>
             </div>
             <button
-              onClick={() => toggleSave(company.name)}
+              onClick={() => toggleSave(company)}
+              disabled={savingCompanies.has(company.name)}
               className={`
-                p-2 rounded-lg transition-all duration-200
+                p-2 rounded-lg transition-all duration-200 relative
                 ${isSaved 
                   ? 'bg-blue-100 text-blue-600 hover:bg-blue-200' 
                   : 'bg-gray-100 text-gray-400 hover:text-gray-600 hover:bg-gray-200'
                 }
+                ${savingCompanies.has(company.name) ? 'opacity-50 cursor-wait' : ''}
               `}
               aria-label={isSaved ? 'Unsave company' : 'Save company'}
             >
-              <Star 
-                className="w-4 h-4" 
-                fill={isSaved ? 'currentColor' : 'none'}
-              />
+              {savingCompanies.has(company.name) ? (
+                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Star 
+                  className="w-4 h-4" 
+                  fill={isSaved ? 'currentColor' : 'none'}
+                />
+              )}
             </button>
           </div>
 
-          <div className="space-y-2 text-sm">
-            {company.location && (
-              <div className="flex items-center gap-2 text-gray-600">
-                <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                <span>{company.location}</span>
-              </div>
-            )}
-            {company.company_type && (
-              <div className="flex items-center gap-2 text-gray-600">
-                <Building className="w-3.5 h-3.5 text-gray-400" />
-                <span className="capitalize">{company.company_type}</span>
-              </div>
-            )}
-            {(company.size || company.employee_count) && (
-              <div className="flex items-center gap-2 text-gray-600">
-                <Users className="w-3.5 h-3.5 text-gray-400" />
-                <span className="capitalize">{company.size || company.employee_count}</span>
-              </div>
-            )}
+          <div className="text-sm text-gray-500 mt-0.5">
+            {[
+              company.location,
+              company.company_type,
+              company.size || company.employee_count
+            ].filter(Boolean).join(' | ')}
           </div>
 
           {company.match_reasons && company.match_reasons.length > 0 && (
             <div className="mt-3 p-2 bg-blue-50 rounded-lg">
               <p className="text-xs text-blue-700 font-medium">Why this match:</p>
               <p className="text-xs text-blue-600 mt-1">{company.match_reasons[0]}</p>
+            </div>
+          )}
+
+          {/* Application Experience Scores Section */}
+          {company.overall_application_score && (
+            <div className="mt-3 bg-gray-50 rounded-lg p-3">
+              <div 
+                className="flex items-center justify-between cursor-pointer"
+                onClick={() => toggleScoreExpansion(company.name)}
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-gray-700">
+                    📊 Application Experience: {company.overall_application_score.toFixed(1)}/5
+                  </span>
+                  <span className={`text-xs px-2 py-1 rounded ${
+                    company._score_confidence === 'actual' 
+                      ? 'bg-green-100 text-green-700' 
+                      : 'bg-blue-100 text-blue-700'
+                  }`}>
+                    {company._score_confidence === 'actual' ? 'Real Data' : 'Estimated'}
+                  </span>
+                </div>
+                <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${
+                  expandedScores.has(company.name) ? 'rotate-180' : ''
+                }`} />
+              </div>
+              
+              {expandedScores.has(company.name) && (
+                <div className="mt-3 space-y-2">
+                  {Object.entries(SCORE_LABELS).map(([scoreKey, label]) => {
+                    const scoreValue = company[scoreKey as keyof Company] as number;
+                    return scoreValue ? (
+                      <ScoreBar 
+                        key={scoreKey}
+                        label={label}
+                        score={scoreValue}
+                      />
+                    ) : null;
+                  })}
+                </div>
+              )}
             </div>
           )}
 

@@ -25,6 +25,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../hooks/useAuth';
 import ProfileModal from '../profile/ProfileModal';
+import SavedCompaniesKanban from '../dashboard/SavedCompaniesKanban';
 import '../../styles/Sidebar.css';  // Import the CSS file
 
 interface SidebarProps {
@@ -44,6 +45,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const profileButtonRef = useRef<HTMLButtonElement>(null);
+  const [showKanban, setShowKanban] = useState(false);
   
   // GET SESSION FROM useAuth
   const { user, signOut, session } = useAuth();
@@ -311,6 +313,22 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
       {/* Bottom Section */}
       <div className={`border-t sidebar-header-border ${collapsed ? 'p-2' : 'p-4'}`}>
         <div className={collapsed ? 'space-y-2' : 'space-y-1'}>
+          {/* Saved Companies Dashboard Button */}
+          <div className="relative">
+            <button
+              onClick={() => setShowKanban(true)}
+              className={`
+                w-full flex items-center rounded-lg transition-colors
+                hover:bg-gray-50 sidebar-text-secondary
+                ${collapsed ? 'justify-center p-3' : 'gap-3 p-3'}
+              `}
+              title="Saved Companies Dashboard"
+            >
+              <BuildingOfficeIcon className={collapsed ? "w-8 h-8" : "w-5 h-5"} />
+              {!collapsed && <span>Saved Companies</span>}
+            </button>
+          </div>
+
           {/* Profile button with tooltip */}
           <div className="relative">
             <button
@@ -569,6 +587,12 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
           console.log('✅ Profile updated in Sidebar');
         }}
         userToken={session?.access_token}
+      />
+      
+      {/* Saved Companies Kanban Dashboard */}
+      <SavedCompaniesKanban
+        isOpen={showKanban}
+        onClose={() => setShowKanban(false)}
       />
     </div>
   );

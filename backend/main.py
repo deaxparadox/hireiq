@@ -32,7 +32,8 @@ from routes import portfolio_routes
 from config.settings import settings
 from models.profile import ChatMessage, ChatResponse
 from langchain_core.messages import HumanMessage, AIMessage
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+import json
 
 # Import profile utilities with fallback
 try:
@@ -71,7 +72,13 @@ logger = logging.getLogger(__name__)
 class InitializeRequest(BaseModel):
     session_id: Optional[str] = None
 
-# REMOVED: ApproveSuggestionRequest - no longer needed
+class SaveCompanyRequest(BaseModel):
+    company_data: Dict[str, Any] = Field(..., description="Complete company card data as JSON")
+    chat_id: str = Field(..., description="Chat conversation ID for context")
+    search_context: Dict[str, Any] = Field(..., description="Search context: {query, intent, filters}")
+    status: str = Field(default="interested", description="Application status")
+    source: str = Field(..., description="Source: 'db' or 'llm'")
+    company_id: Optional[str] = Field(None, description="Database company ID if source is 'db'")
 
 # ============================================
 # FASTAPI APPLICATION SETUP
@@ -760,6 +767,263 @@ async def chat(message: ChatMessage, request: Request):
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Chat processing failed: {str(e)}")
+# ============================================
+# CRM: SAVE COMPANY ENDPOINT
+# ============================================
+
+@app.post("/api/companies/save")
+async def save_company(request: SaveCompanyRequest, http_request: Request):
+    """
+    Save company from chat interface for CRM tracking
+    Saves complete card data as JSON to handle both DB and LLM companies
+    """
+    try:
+        # Extract user information
+        current_user = get_current_user(http_request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to save companies")
+        
+        user_id = current_user.id
+        
+        logger.info(f"💾 SAVE_COMPANY: Starting save for user {current_user.email}")
+        logger.info(f"   - Company: {request.company_data.get('name', 'Unknown')}")
+        logger.info(f"   - Source: {request.source}")
+        logger.info(f"   - Chat ID: {request.chat_id}")
+        
+        # Validate required fields in company_data
+        company_name = request.company_data.get('name')
+        company_industry = request.company_data.get('industry')
+        
+        if not company_name:
+            raise HTTPException(status_code=400, detail="Company data must include 'name' field")
+        # Industry is optional - some LLM-generated companies may not have this field
+        # if not company_industry:
+        #     raise HTTPException(status_code=400, detail="Company data must include 'industry' field")
+        
+        # Graceful fallback: populate industry from search context if missing
+        if not company_industry:
+            search_filters = request.search_context.get('filters', {})
+            fallback_industry = search_filters.get('industry') or search_filters.get('target_industry')
+            if fallback_industry:
+                request.company_data['industry'] = fallback_industry
+                logger.info(f"   - Industry fallback applied: {fallback_industry}")
+        
+        # Validate search_context
+        if not request.search_context.get('query'):
+            raise HTTPException(status_code=400, detail="Search context must include 'query' field")
+        if not request.search_context.get('intent'):
+            raise HTTPException(status_code=400, detail="Search context must include 'intent' field")
+        
+        # Validate status
+        allowed_statuses = ['interested', 'applied', 'interviewing', 'offer', 'rejected']
+        if request.status not in allowed_statuses:
+            raise HTTPException(status_code=400, detail=f"Status must be one of: {allowed_statuses}")
+        
+        # Validate source
+        if request.source not in ['db', 'llm']:
+            raise HTTPException(status_code=400, detail="Source must be 'db' or 'llm'")
+        
+        # Import database manager
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=500, detail="Database not available")
+        
+        # Check for existing save (prevent duplicates)
+        existing_query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).eq('chat_id', request.chat_id)
+        
+        # Add company-specific filter based on source
+        if request.source == 'db' and request.company_id:
+            existing_query = existing_query.eq('company_id', request.company_id)
+        else:
+            # For LLM companies, check by company name
+            existing_query = existing_query.eq('company_data->>name', company_name)
+        
+        existing_result = existing_query.execute()
+        
+        if existing_result.data:
+            logger.info(f"   - Company already saved, updating status")
+            existing_id = existing_result.data[0]['id']
+            
+            # Update existing entry
+            update_data = {
+                'status': request.status,
+                'status_updated_at': datetime.utcnow().isoformat(),
+                'company_data': request.company_data,  # Update company data
+                'search_context': request.search_context  # Update search context
+            }
+            
+            result = db_auth_manager.supabase.table('saved_companies').update(update_data).eq('id', existing_id).execute()
+            
+            if result.data:
+                logger.info(f"✅ Company updated successfully: {company_name}")
+                return {
+                    "success": True,
+                    "message": f"Updated {company_name} status to {request.status}",
+                    "action": "updated",
+                    "company_name": company_name,
+                    "status": request.status
+                }
+            else:
+                raise HTTPException(status_code=500, detail="Failed to update saved company")
+        
+        # Create new save entry
+        save_data = {
+            'user_id': user_id,
+            'company_id': request.company_id if request.source == 'db' else None,
+            'company_data': request.company_data,
+            'chat_id': request.chat_id,
+            'search_context': request.search_context,
+            'status': request.status,
+            'source': request.source,
+            'saved_at': datetime.utcnow().isoformat(),
+            'status_updated_at': datetime.utcnow().isoformat()
+        }
+        
+        logger.info(f"   - Inserting new save record")
+        result = db_auth_manager.supabase.table('saved_companies').insert(save_data).execute()
+        
+        if result.data:
+            logger.info(f"✅ Company saved successfully: {company_name}")
+            return {
+                "success": True,
+                "message": f"Saved {company_name} to your list",
+                "action": "saved",
+                "company_name": company_name,
+                "status": request.status,
+                "id": result.data[0]['id']
+            }
+        else:
+            raise HTTPException(status_code=500, detail="Failed to save company")
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ SAVE_COMPANY FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to save company: {str(e)}")
+
+@app.get("/api/companies/saved")
+async def get_saved_companies(request: Request, limit: int = 100):
+    """
+    Get user's saved companies for CRM dashboard
+    Returns companies organized by status with complete data
+    """
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to view saved companies")
+        
+        user_id = current_user.id
+        
+        logger.info(f"📊 GET_SAVED_COMPANIES: Fetching for user {current_user.email}")
+        logger.info(f"   - Limit: {limit}")
+        
+        # Import database manager
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=500, detail="Database not available")
+        
+        # Query saved companies for user
+        result = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).order('saved_at', desc=True).limit(limit).execute()
+        
+        companies = result.data or []
+        
+        logger.info(f"   - Found: {len(companies)} saved companies")
+        
+        # Group by status for dashboard
+        status_counts = {}
+        for company in companies:
+            status = company.get('status', 'interested')
+            status_counts[status] = status_counts.get(status, 0) + 1
+        
+        logger.info(f"   - Status breakdown: {status_counts}")
+        
+        return {
+            "success": True,
+            "companies": companies,
+            "total": len(companies),
+            "status_counts": status_counts,
+            "user_email": current_user.email
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ GET_SAVED_COMPANIES FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to get saved companies: {str(e)}")
+
+@app.patch("/api/companies/saved/{company_id}/status")
+async def update_company_status(company_id: str, request: Request):
+    """
+    Update the status of a saved company (for kanban drag-and-drop)
+    """
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        
+        user_id = current_user.id
+        
+        # Parse request body
+        body = await request.json()
+        new_status = body.get("status")
+        
+        if not new_status:
+            raise HTTPException(status_code=400, detail="Status is required")
+        
+        # Validate status
+        allowed_statuses = ['interested', 'applied', 'interviewing', 'offer', 'rejected']
+        if new_status not in allowed_statuses:
+            raise HTTPException(status_code=400, detail=f"Status must be one of: {allowed_statuses}")
+        
+        logger.info(f"🔄 UPDATE_COMPANY_STATUS: {company_id} → {new_status}")
+        logger.info(f"   - User: {current_user.email}")
+        
+        # Import database manager
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=500, detail="Database not available")
+        
+        # Verify ownership and update
+        result = db_auth_manager.supabase.table('saved_companies').update({
+            'status': new_status,
+            'status_updated_at': datetime.utcnow().isoformat()
+        }).eq('id', company_id).eq('user_id', user_id).execute()
+        
+        if result.data:
+            logger.info(f"✅ Company status updated successfully")
+            return {
+                "success": True,
+                "message": f"Status updated to {new_status}",
+                "company_id": company_id,
+                "new_status": new_status
+            }
+        else:
+            logger.error(f"❌ Company not found or access denied")
+            raise HTTPException(status_code=404, detail="Company not found or access denied")
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ UPDATE_COMPANY_STATUS FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to update status: {str(e)}")
+
+# ============================================
+# CRM: SAVED COMPANIES DASHBOARD ACCESS
+# ============================================
+
+# Note: Saved companies endpoints are defined above in the CRM section
+
 # ============================================
 # NEW: PROFILE SUGGESTION APPROVAL ENDPOINT
 # ============================================

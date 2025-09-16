@@ -1,189 +1,392 @@
-# Current Architecture Overview
+🔄 Complete System Architecture Flow
 
-## LangGraph Workflow - 10 Nodes
+  Let me trace through a realistic multi-turn conversation to show every component in action:
 
-```
-Entry → check_user → extraction → normalization → context_memory → routing → [search|clarification|response_generation] → response_generation → feedback → END
-```
+  Example: Multi-Turn Fintech Career Search
 
-## Node Summaries
+  User: "Show me fintech companies" → "With good work-life balance" → "And high salaries"
 
-### **Node 1: check_user**
-- **Purpose**: Determines if user is new or returning
-- **File**: `backend/graph/nodes/user_check.py`
-- **Routes**: New users → `extraction`, Returning users → `response_generation`
+  ---
+  🚀 Turn 1: "Show me fintech companies"
 
-### **Node 2: extraction**
-- **Purpose**: Uses Gemini LLM to extract intent and entities from user message
-- **File**: `backend/graph/nodes/extraction.py`
-- **Process**: Extracts 27 different profile fields, performs intent classification, assigns confidence scores
-- **LLM Used**: Google Gemini 2.5 Flash-Lite
-- **Routes to**: → `normalization`
+  1. Request Processing (main.py)
 
-### **Node 3: normalization**
-- **Purpose**: Normalizes extracted fields using comprehensive taxonomy system
-- **File**: `backend/graph/nodes/normalization.py`
-- **Process**: Maps raw values to standardized forms using international standards
-- **Ontology Files Used**:
-  - **Core Schema Manager**: `backend/ontologies/schema_manager.py`
-  - **Education Taxonomy**: `backend/ontologies/education_taxonomy_comprehensive.json` (180+ fields, ISCED-F 2013)
-  - **Industry Taxonomy**: `backend/ontologies/industry_taxonomy_comprehensive.json` (1200+ industries, NAICS 2022 & NACE Rev.2.1)
-  - **Education-to-Profession Mapping**: `backend/ontologies/education_to_profession_comprehensive.json` (850+ pathways)
-  - **Profession-to-Industry Mapping**: `backend/ontologies/profession_to_industry_comprehensive.json`
-  - **Professional Domains**: `backend/ontologies/professional_domains.json`
-- **Example**: "civil engineering" → "Civil Engineering", "fintech" → "Financial Technology"
-- **Routes to**: → `context_memory`
+  POST /chat
+  {
+    "message": "Show me fintech companies",
+    "thread_id": "user-123-conv"
+  }
+  - FastAPI receives request
+  - Initializes/resumes conversation with LangGraph checkpointing
+  - Thread-based state persistence activated
 
-### **Node 4: context_memory**
-- **Purpose**: Updates conversation context and manages state
-- **Process**: Increments turn count, manages search context, stores extracted fields for search use only
-- **File**: `backend/graph/nodes/context_memory.py`
-- **Routes to**: → `routing`
+  2. Workflow Orchestration (workflow_refactored.py)
 
-### **Node 5: routing**
-- **Purpose**: Makes intelligent routing decisions based on intent and context
-- **File**: `backend/graph/nodes/routing.py`
-- **Routes**:
-  - **High confidence + search intent** → `search`
-  - **Low confidence or missing info** → `clarification`
-  - **Non-search intents** → `response_generation`
+  check_user → extraction → normalization → context_memory →
+  semantic_parser → action_inference → reference_resolver → 
+  hybrid_routing → search → post_search_context → enrichment →
+  response_generation → feedback → END
 
-### **Node 6: search** (Primary Route)
-- **Purpose**: Multi-strategy company search with ontology-enhanced matching
-- **File**: `backend/graph/nodes/search.py`
-- **Process**: Supabase database search → LLM fallback → Local JSON fallback
-- **Ontology Files Used**:
-  - **Professional Context Service**: `backend/services/professional_context_service.py`
-  - **Industry Schema**: `backend/ontologies/industry_schema.json` (legacy compatibility)
-  - **Comprehensive taxonomies** for enhanced matching and fallback
-- **Output**: Up to 10 companies with search metadata and relevance scores
-- **Routes to**: → `post_search_context`
+  3. User Check Node (nodes/user_check.py)
 
-### **Node 7: post_search_context**
-- **Purpose**: Updates context after search completion
-- **File**: `backend/graph/nodes/post_search_context.py`
-- **Key Fix**: Prevents "show me more" from repeating same companies
-- **Routes to**: → `enrichment` (FORCED)
+  # Detects returning vs new user
+  state = {
+    "thread_id": "user-123-conv",
+    "is_returning_user": True,  # Found in database
+    "user_greeting": "Welcome back!"
+  }
 
-### **Node 8: enrichment**
-- **Purpose**: Enhances search results with personalized match reasons and insights
-- **File**: `backend/graph/nodes/enrichment.py`
-- **Process**: Uses professional context to generate match reasons, calculates relevance scores, sorts by relevance
-- **Services Used**:
-  - **Professional Context Service**: `backend/services/professional_context_service.py`
-  - Leverages comprehensive taxonomies for personalized matching explanations
-- **Routes to**: → `response_generation`
+  4. Extraction Node (nodes/extraction.py)
 
-### **Node 9: response_generation**
-- **Purpose**: Generates contextual natural language responses
-- **File**: `backend/graph/nodes/response.py`
-- **Process**: Uses LLM to generate personalized responses, creates panel_data for frontend
-- **LLM Used**: Google Gemini 2.5 Flash-Lite
-- **Routes to**: → `feedback`
+  🧠 Google Gemini LLM Call:
+  # LLM prompt to Gemini 2.5 Flash-Lite
+  message = "Show me fintech companies"
+  entities = await extract_with_gemini(message)
 
-### **Node 10: feedback**
-- **Purpose**: Processes interaction completion and learning
-- **File**: `backend/graph/nodes/feedback.py`
-- **Process**: Adds AI response to messages, cleans up temporary state, tracks metrics
-- **Routes to**: → **END**
+  # Result:
+  extracted_fields = {
+    "target_industry": "fintech",
+    "intent": "search_companies",
+    "confidence": 0.89
+  }
 
-## Example Processing Flow
+  # ✨ DIMENSION MAPPING - This is where 14 dimensions are created
+  dimensions = map_to_10_dimensions(extracted_fields, message)
+  # Uses pattern matching + semantic analysis
+  dimensions = {
+    "industry_alignment": {
+      "score": 0.85,
+      "confidence": 0.9,
+      "triggers": ["fintech", "financial technology"],
+      "field_triggers": ["target_industry"]
+    },
+    "reputation": {
+      "score": 0.7,
+      "confidence": 0.8,
+      "triggers": ["companies", "established"],
+      "field_triggers": ["company_search"]
+    }
+  }
 
-**User Input**: "I have studied civil engineering and wanted to work for the government sector in the netherlands. Where can I find jobs for me?"
+  5. Normalization Node (nodes/normalization.py)
 
-1. **check_user**: Routes to extraction (new user)
-2. **extraction**: Gemini extracts education="civil engineering", industry="government", location="netherlands"
-3. **normalization**: Uses comprehensive taxonomies:
-   - education="civil engineering" → normalized using education_taxonomy_comprehensive.json
-   - industry="government" → "Government & Public Administration" (NAICS/NACE standards)
-   - location="netherlands" → "Netherlands" (standardized)
-4. **context_memory**: Updates conversation context, stores normalized fields for search context
-5. **routing**: High confidence + search intent → routes to search  
-6. **search**: Multi-strategy search with ontology enhancement:
-   - Uses professional_context_service.py to map civil engineering + government sector
-   - Searches Supabase database for relevant companies in Netherlands
-   - Finds 15 government infrastructure companies
-7. **post_search_context**: Updates shown companies list to prevent duplicates in future searches
-8. **enrichment**: Uses professional context to generate match reasons:
-   - "Infrastructure expertise matches government sector needs"
-   - "Civil engineering background aligns with public works projects"
-9. **response_generation**: Creates personalized response highlighting relevant companies
-10. **feedback**: Logs interaction metrics and completes workflow
+  🗃️ Ontology Cache Integration:
+  # Uses cached ontology data from core/ontology_cache.py
+  normalized_fields = normalize_fields(extracted_fields)
 
-## Comprehensive Ontology System
+  # Ontology lookup:
+  # "fintech" → NAICS 2022 mapping → "Financial Technology"
+  # Uses industry_schema.json for standardization
 
-### **Core Files and Their Usage:**
+  normalized_fields = {
+    "target_industry": "Financial Technology",  # Standardized
+    "search_type": "industry_based"
+  }
 
-#### **1. Schema Manager** (`backend/ontologies/schema_manager.py`)
-- **Used in**: Node 3 (normalization)
-- **Purpose**: Central orchestrator for all taxonomy operations
-- **Features**: 4-level fallback system, confidence scoring, field validation
-- **Integration**: Called by normalization node to process all extracted fields
+  🔧 Fuzzy Correction Integration (if needed):
+  # From core/fuzzy_correction.py - called during normalization
+  if typos_detected:
+    fuzzy_matcher = get_fuzzy_matcher()
+    corrected = fuzzy_matcher.correct_text("fintech", "industry")
+    # Uses ontology-based correction, not hardcoded typos
 
-#### **2. Education Taxonomy** (`backend/ontologies/education_taxonomy_comprehensive.json`)
-- **Standard**: ISCED-F 2013 (International Standard Classification of Education - Fields)
-- **Contains**: 180+ education fields with detailed classifications
-- **Used in**: Normalization node when processing education-related fields
-- **Example**: "civil engineering" → "Engineering and engineering trades > Civil engineering"
+  6. Context Memory Node (nodes/context_memory.py)
 
-#### **3. Industry Taxonomy** (`backend/ontologies/industry_taxonomy_comprehensive.json`)
-- **Standards**: NAICS 2022 (North American) & NACE Rev.2.1 (European)
-- **Contains**: 1200+ industries with hierarchical classifications
-- **Used in**: Normalization and search nodes for industry matching
-- **Example**: "fintech" → "Financial Technology" with NAICS code 541511
+  💾 The Heart of Multi-Turn State Management:
+  # Get existing persistent dimensions (empty on turn 1)
+  existing_dimensions = context.get("persistent_dimensions", {})
 
-#### **4. Education-to-Profession Mapping** (`backend/ontologies/education_to_profession_comprehensive.json`)
-- **Contains**: 850+ pathways linking education fields to career paths
-- **Used in**: Search and enrichment nodes for contextual matching
-- **Example**: "Civil Engineering" → ["Infrastructure Engineer", "Project Manager", "Structural Engineer"]
+  # Merge new dimensions with existing (additive accumulation)
+  merged_dimensions = _update_dimensions(
+      existing_dimensions,  # {}
+      {"new_dimensions": dimensions},  # From extraction
+      context,
+      thread_id
+  )
 
-#### **5. Profession-to-Industry Mapping** (`backend/ontologies/profession_to_industry_comprehensive.json`)
-- **Purpose**: Maps specific professions to relevant industries
-- **Used in**: Search node to expand search scope intelligently
-- **Example**: "Civil Engineer" → ["Construction", "Government & Public Administration", "Utilities"]
+  # Save persistent dimensions to conversation context
+  context["persistent_dimensions"] = merged_dimensions
 
-#### **6. Professional Domains** (`backend/ontologies/professional_domains.json`)
-- **Purpose**: High-level domain categorizations for broad matching
-- **Used in**: Enrichment node for generating contextual insights
-- **Contains**: Cross-cutting professional themes and specializations
+  # Update state for next nodes
+  state["dimensions"] = merged_dimensions
+  state["conversation_context"] = context
 
-#### **7. Professional Context Service** (`backend/services/professional_context_service.py`)
-- **Used in**: Search and enrichment nodes
-- **Purpose**: Leverages all taxonomies to provide intelligent context
-- **Features**: Career pathway analysis, skill gap identification, industry transition recommendations
+  7. Semantic Parser Node (nodes/semantic_parser.py)
 
-### **Ontology Usage Flow:**
-1. **Extraction** → Raw user input parsed
-2. **Normalization** → Schema manager + taxonomies clean and standardize fields  
-3. **Search** → Professional context service uses mappings to find relevant companies
-4. **Enrichment** → Context service generates personalized match explanations
+  🧮 Embeddings Integration:
+  # Uses core/embeddings.py for semantic analysis
+  from sentence_transformers import SentenceTransformer
 
-## Key Strengths of Current System
+  message_embedding = get_embedding("Show me fintech companies")
+  similarity_scores = calculate_semantic_similarity(
+      message_embedding,
+      previous_context_embeddings
+  )
 
-1. **Mature Framework**: Uses battle-tested LangGraph with 10-node pipeline
-2. **Comprehensive Ontologies**: International standards (NAICS, NACE, ISCED-F) eliminate tech bias
-3. **State Persistence**: LangGraph handles checkpointing automatically
-4. **Error Resilience**: Each node has error handling and graceful fallbacks
-5. **Intelligent Normalization**: 4-level fallback system ensures field standardization
-6. **Multi-Strategy Search**: Database + LLM + local fallbacks with ontology enhancement
-7. **Context-Aware Routing**: Intelligent routing based on intent and confidence
-8. **Personalized Enrichment**: Professional context service provides relevant match explanations
-9. **Simplified UX**: Immediate search results without complex approval workflows
-10. **Rich Context**: Full conversation history and context tracking
+  semantic_analysis = {
+    "action_signals": ["search", "browse"],
+    "reference_patterns": [],
+    "confidence_factors": {
+      "semantic_clarity": 0.85,
+      "intent_confidence": 0.89
+    }
+  }
 
-## Technical Architecture Highlights
+  8. Action Inference Node (nodes/action_inference.py)
 
-### **Data Flow:**
-- **Input**: Natural language queries
-- **Processing**: LLM extraction → Ontology normalization → Context-aware search
-- **Output**: Ranked companies with personalized match reasons
+  # Analyzes conversation trajectory for intelligent routing
+  trajectory_analysis = {
+    "suggested_action": "search",
+    "confidence": 0.92,
+    "reasoning": "Clear industry specification, no previous context"
+  }
 
-### **Ontology Integration:**
-- **Normalization Layer**: Standardizes all extracted fields using comprehensive taxonomies
-- **Search Enhancement**: Professional context service maps education → profession → industry
-- **Personalization**: Context-aware matching explanations based on user background
+  9. Hybrid Routing Node (nodes/hybrid_routing.py)
 
-### **Profile Management:**
-- **Search Context**: Extracted fields used for immediate search personalization
-- **Manual Entry**: Users control profile data through 27-field organized modal
-- **Database Persistence**: Direct save via PUT `/user/profile` endpoint
+  # Multi-factor decision making
+  routing_factors = {
+    "intent_confidence": 0.89,    # 30% weight
+    "semantic_analysis": 0.85,    # 25% weight  
+    "action_inference": 0.92,     # 25% weight
+    "context_state": 0.8          # 20% weight
+  }
+
+  # Decision: Route to SEARCH
+  next_action = "search"
+
+  10. Search Node (nodes/search.py)
+
+  🔍 Multi-Strategy Company Search with 58-Column Comparison:
+  # Search parameters from normalized fields + dimensions
+  search_params = {
+    "industry": "Financial Technology",
+    "dimensions": merged_dimensions,  # Used for ranking
+    "limit": 10
+  }
+
+  # 🗄️ Supabase Query with 58-Column Schema
+  query = """
+  SELECT companies.*, 
+         industry_mappings.normalized_industry,
+         company_metrics.*
+  FROM companies 
+  JOIN industry_mappings ON companies.industry_id = industry_mappings.id
+  LEFT JOIN company_metrics ON companies.id = company_metrics.company_id
+  WHERE industry_mappings.normalized_industry ILIKE '%Financial Technology%'
+  """
+
+  raw_companies = await supabase.rpc('search_companies_advanced', search_params)
+
+  # 📊 DIMENSION-BASED SCORING (Key Innovation!)
+  for company in raw_companies:
+    # Score against each dimension using 58 company columns
+    dimension_scores = {}
+
+    for dim_name, dim_data in dimensions.items():
+      if dim_name == "industry_alignment":
+        # Use columns: industry, sub_industry, tags, description
+        industry_score = calculate_industry_match(
+          company['industry'],
+          company['sub_industry'],
+          company['tags'],
+          dim_data['triggers']
+        )
+      elif dim_name == "reputation":
+        # Use columns: funding_stage, employee_count, founded_year
+        reputation_score = calculate_reputation_score(
+          company['funding_stage'],
+          company['employee_count'],
+          company['founded_year']
+        )
+
+      dimension_scores[dim_name] = {
+        "company_alignment": industry_score,
+        "dimension_weight": dim_data['score']
+      }
+
+    # Final company score = weighted sum of dimension scores
+    company['match_score'] = calculate_weighted_score(dimension_scores)
+
+  # Sort by match_score and return top results
+  companies = sorted(raw_companies, key=lambda x: x['match_score'], reverse=True)[:10]
+
+  11. Response Generation (nodes/response.py)
+
+  response = f"""
+  I found {len(companies)} fintech companies that match your interests:
+
+  🏢 **Top Matches:**
+  1. Stripe - Payment processing leader (Match: 94%)
+  2. Revolut - Digital banking platform (Match: 91%) 
+  3. Plaid - Financial data connectivity (Match: 88%)
+
+  These companies align well with financial technology and show strong market reputation. Would you like to refine your search or 
+  learn more about any of these companies?
+  """
+
+  Turn 1 Final State:
+  state = {
+    "dimensions": {
+      "industry_alignment": {"score": 0.85, "accumulated_turns": 1},
+      "reputation": {"score": 0.7, "accumulated_turns": 1}
+    },
+    "query_results": {"companies": [10 companies]},
+    "conversation_context": {
+      "persistent_dimensions": {...},  # Saved for next turn
+      "shown_companies": [10 companies],
+      "search_history": [...]
+    }
+  }
+
+  ---
+  🔄 Turn 2: "With good work-life balance"
+
+  LangGraph State Persistence
+
+  - Automatic: Previous state loaded from SQLite checkpointer
+  - Key: persistent_dimensions from context_memory preserved
+
+  Extraction → New Dimensions
+
+  extracted_fields = {
+    "work_arrangement": "flexible",
+    "company_culture": "work-life balance"
+  }
+
+  # NEW dimensions created
+  new_dimensions = {
+    "work_life_balance": {
+      "score": 0.8,
+      "confidence": 0.85,
+      "triggers": ["work-life balance", "flexible", "balance"]
+    }
+  }
+
+  Context Memory - CRITICAL ACCUMULATION
+
+  # Load existing persistent dimensions
+  existing_dimensions = {
+    "industry_alignment": {"score": 0.85, "accumulated_turns": 1},
+    "reputation": {"score": 0.7, "accumulated_turns": 1}
+  }
+
+  # ✨ ADDITIVE MERGING (The Fix!)
+  merged_dimensions = _update_dimensions(existing_dimensions, new_dimensions)
+
+  # Result: ACCUMULATED dimensions
+  merged_dimensions = {
+    "industry_alignment": {
+      "score": 0.85,
+      "accumulated_turns": 1  # Preserved from Turn 1
+    },
+    "reputation": {
+      "score": 0.7,
+      "accumulated_turns": 1  # Preserved from Turn 1  
+    },
+    "work_life_balance": {
+      "score": 0.8,
+      "accumulated_turns": 1  # New from Turn 2
+    }
+  }
+
+  Search with Accumulated Dimensions
+
+  # Now searches with ALL 3 dimensions
+  search_params = {
+    "industry": "Financial Technology",  # From turn 1
+    "dimensions": merged_dimensions,     # All 3 dimensions!
+    "refinement": "work_life_balance"
+  }
+
+  # Multi-dimensional scoring against 58 columns
+  for company in companies:
+    scores = {}
+
+    # Industry alignment (from Turn 1)
+    scores["industry_alignment"] = score_industry_match(company)
+
+    # Reputation (from Turn 1)  
+    scores["reputation"] = score_reputation(company)
+
+    # Work-life balance (from Turn 2) - NEW!
+    scores["work_life_balance"] = score_work_life_balance(
+      company['benefits'],           # Column 23
+      company['remote_policy'],      # Column 31
+      company['culture_tags'],       # Column 44
+      company['glassdoor_rating']    # Column 52
+    )
+
+    # Weighted final score using ALL dimensions
+    company['match_score'] = calculate_multi_dimensional_score(scores)
+
+  ---
+  🔄 Turn 3: "And high salaries"
+
+  Full Accumulation - All 3 Turns Combined
+
+  # Final accumulated dimensions after all turns
+  final_dimensions = {
+    "industry_alignment": {"score": 0.85, "accumulated_turns": 1},
+    "reputation": {"score": 0.7, "accumulated_turns": 1},
+    "work_life_balance": {"score": 0.8, "accumulated_turns": 1},
+    "compensation": {"score": 0.9, "accumulated_turns": 1}  # New from Turn 3
+  }
+
+  # Search uses ALL 4 dimensions for comprehensive matching
+
+  ---
+  🗃️ 58-Column Company Schema Integration
+
+  The search node scores companies against accumulated dimensions using all available data:
+
+  -- Sample of the 58 columns used for dimension scoring
+  SELECT
+    -- Basic Info (Columns 1-8)
+    name, industry, sub_industry, description, founded_year, headquarters, website, logo_url,
+
+    -- Size & Stage (Columns 9-16)
+    employee_count, funding_stage, total_funding, valuation, revenue, growth_rate, market_cap, public_status,
+
+    -- Culture & Benefits (Columns 17-24)  
+    remote_policy, work_life_rating, benefits_rating, diversity_rating, culture_tags, glassdoor_rating, indeed_rating,
+  benefits_list,
+
+    -- Compensation (Columns 25-32)
+    salary_min, salary_max, equity_offered, bonus_structure, compensation_rating, stock_options, pension_plan, insurance_coverage,
+
+    -- Location & Flexibility (Columns 33-40)
+    office_locations, remote_first, hybrid_policy, relocation_assistance, visa_sponsorship, international_presence, time_zones,
+  travel_requirements,
+
+    -- Technical & Innovation (Columns 41-48)
+    tech_stack, innovation_score, rd_investment, patent_count, technology_focus, ai_usage, cloud_infrastructure,
+  security_certifications,
+
+    -- Market & Performance (Columns 49-56)
+    market_position, competitive_advantage, customer_satisfaction, retention_rate, expansion_plans, partnership_network,
+  acquisition_history, ipo_plans,
+
+    -- Meta Information (Columns 57-58)
+    last_updated, data_quality_score
+
+  FROM companies;
+
+  🎯 Key System Innovations
+
+  1. Multi-Turn Dimension Accumulation: Dimensions persist and combine across turns
+  2. Ontology-Based Normalization: Uses international standards (NAICS, ISCED-F)
+  3. Fuzzy Correction: Ontology-aware typo correction, not hardcoded dictionaries
+  4. 58-Column Comprehensive Scoring: Full company profile evaluation
+  5. Embedding-Based Semantic Analysis: Context understanding beyond keywords
+  6. LangGraph State Persistence: Automatic conversation state management
+  7. Multi-Factor Routing: Intelligent decision making across multiple signals
+
+  🚀 Result
+
+  The user gets progressively refined results that satisfy ALL accumulated criteria:
+  - ✅ Fintech companies (Turn 1)
+  - ✅ With good work-life balance (Turn 2)
+  - ✅ And high salaries (Turn 3)
+
+  Each company is scored against all 4 dimensions using the comprehensive 58-column dataset, providing highly relevant,
+  personalized career recommendations that evolve with the conversation!
