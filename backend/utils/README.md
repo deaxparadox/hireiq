@@ -260,24 +260,30 @@ tests/
 
 ## 🚢 Deployment
 
-### Docker Deployment
+### Local Development
 
 ```bash
-# Build image
-docker build -t career-advisor-bot .
+# Backend
+cd backend
+source venv/bin/activate
+python main.py
 
-# Run container
-docker run -p 8000:8000 --env-file .env career-advisor-bot
+# Frontend (separate terminal)
+cd frontend
+npm run dev
 ```
 
-### Docker Compose
+### Using Scripts
 
 ```bash
-# Start all services
-docker-compose up -d
+# Start both services
+./scripts/deploy.sh
 
-# View logs
-docker-compose logs -f api
+# Check health
+./scripts/health-check.sh
+
+# Stop services
+./scripts/stop.sh
 ```
 
 ### Production Considerations

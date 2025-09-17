@@ -188,16 +188,16 @@ npm run lint
 
 ### Full Stack Development
 
-Use Docker Compose for full stack development:
+For full stack development, run both backend and frontend separately:
 ```bash
-# Start all services
-make up
+# Backend (Terminal 1)
+cd backend
+source venv/bin/activate
+python main.py
 
-# Stop all services
-make down
-
-# View logs
-make logs
+# Frontend (Terminal 2)  
+cd frontend
+npm run dev
 ```
 
 ## Workflow Architecture
@@ -374,22 +374,24 @@ Enable debug mode by setting `DEBUG=true` in environment variables.
 
 ## Deployment
 
-### Docker Development
+### Local Development
+
+For local development and testing:
 
 ```bash
-# Build and run with Docker Compose
-make up
+# Backend
+cd backend
+source venv/bin/activate
+python main.py
 
-# View logs
-make logs
-
-# Stop services  
-make down
+# Frontend (separate terminal)
+cd frontend
+npm run dev
 ```
 
 ### Production Deployment
 
-The project includes Kubernetes manifests in `kubernetes/` directory and monitoring configuration in `monitoring/` for production deployment.
+The application can be deployed to any cloud platform that supports Node.js and Python applications. Configure environment variables and database connections as needed for your deployment target.
 
 ## Major Entry Points by File
 

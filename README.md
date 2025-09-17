@@ -260,25 +260,25 @@ tests/
 
 ## 🚢 Deployment
 
-### Docker Deployment
+### Local Development
 
 ```bash
-# Build image
-docker build -t career-advisor-bot .
+# Backend
+cd backend
+source venv/bin/activate
+python main.py
 
-# Run container
-docker run -p 8000:8000 --env-file .env career-advisor-bot
+# Frontend (separate terminal)
+cd frontend
+npm run dev
 ```
 
-### Docker Compose
+### Production Deployment
 
-```bash
-# Start all services
-docker-compose up -d
-
-# View logs
-docker-compose logs -f api
-```
+Deploy to any cloud platform supporting Node.js and Python:
+- **Vercel/Netlify**: Frontend deployment
+- **Railway/Render/Heroku**: Backend API deployment  
+- **Supabase**: Managed PostgreSQL database
 
 ### Production Considerations
 

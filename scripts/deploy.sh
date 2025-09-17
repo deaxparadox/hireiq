@@ -1,14 +1,8 @@
-# scripts/deploy.sh
 #!/bin/bash
 set -e
 
-# Career Advisor Bot Deployment Script
-echo "🚀 Deploying Career Advisor Bot..."
-
-# Configuration
-NAMESPACE="career-advisor"
-DOCKER_IMAGE="career-advisor-bot:latest"
-KUBECTL_CONTEXT="production"
+# Career Advisor Bot Simple Deployment Script
+echo "🚀 Starting Career Advisor Bot..."
 
 # Colors for output
 RED='\033[0;31m'
@@ -28,103 +22,77 @@ log_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
-# Verify prerequisites
+# Check prerequisites
 check_prerequisites() {
     log_info "Checking prerequisites..."
     
-    if ! command -v kubectl &> /dev/null; then
-        log_error "kubectl is not installed"
+    if [ ! -f "backend/.env" ]; then
+        log_error "backend/.env file not found. Please create it from backend/.env.example"
         exit 1
     fi
     
-    if ! command -v docker &> /dev/null; then
-        log_error "docker is not installed"
+    if [ ! -d "backend/venv" ]; then
+        log_error "Python virtual environment not found. Please run: cd backend && python -m venv venv"
         exit 1
     fi
     
-    # Check if secrets exist
-    if [ ! -f ".env" ]; then
-        log_error ".env file not found. Please create it from .env.example"
+    if [ ! -d "frontend/node_modules" ]; then
+        log_error "Node modules not found. Please run: cd frontend && npm install"
         exit 1
     fi
     
     log_info "Prerequisites check passed"
 }
 
-# Build Docker image
-build_image() {
-    log_info "Building Docker image..."
-    docker build -t $DOCKER_IMAGE .
+# Start backend server
+start_backend() {
+    log_info "Starting backend server..."
     
-    if [ $? -eq 0 ]; then
-        log_info "Docker image built successfully"
+    cd backend
+    source venv/bin/activate
+    
+    # Check if server is already running
+    if curl -s http://localhost:8000/health >/dev/null 2>&1; then
+        log_warn "Backend server already running on port 8000"
     else
-        log_error "Docker build failed"
-        exit 1
-    fi
-}
-
-# Create Kubernetes secrets from .env file
-create_secrets() {
-    log_info "Creating Kubernetes secrets..."
-    
-    # Create namespace if it doesn't exist
-    kubectl create namespace $NAMESPACE --dry-run=client -o yaml | kubectl apply -f -
-    
-    # Delete existing secret if it exists
-    kubectl delete secret career-advisor-secrets -n $NAMESPACE --ignore-not-found
-    
-    # Create secret from .env file
-    kubectl create secret generic career-advisor-secrets \
-        --from-env-file=.env \
-        -n $NAMESPACE
-    
-    log_info "Secrets created successfully"
-}
-
-# Deploy to Kubernetes
-deploy_k8s() {
-    log_info "Deploying to Kubernetes..."
-    
-    # Apply all Kubernetes manifests
-    kubectl apply -f kubernetes/ -n $NAMESPACE
-    
-    # Wait for deployment to be ready
-    log_info "Waiting for deployment to be ready..."
-    kubectl rollout status deployment/career-advisor-api -n $NAMESPACE --timeout=300s
-    
-    if [ $? -eq 0 ]; then
-        log_info "Deployment successful"
-    else
-        log_error "Deployment failed"
-        exit 1
-    fi
-}
-
-# Verify deployment
-verify_deployment() {
-    log_info "Verifying deployment..."
-    
-    # Check pod status
-    kubectl get pods -n $NAMESPACE
-    
-    # Test health endpoint
-    log_info "Testing health endpoint..."
-    
-    # Port forward for testing
-    kubectl port-forward service/career-advisor-service 8080:80 -n $NAMESPACE &
-    PF_PID=$!
-    
-    sleep 5
-    
-    if curl -f http://localhost:8080/health > /dev/null 2>&1; then
-        log_info "Health check passed"
-    else
-        log_warn "Health check failed - check logs"
+        log_info "Starting backend on port 8000..."
+        python main.py &
+        BACKEND_PID=$!
+        echo $BACKEND_PID > ../backend.pid
+        
+        # Wait for server to start
+        sleep 5
+        
+        if curl -s http://localhost:8000/health >/dev/null 2>&1; then
+            log_info "Backend started successfully (PID: $BACKEND_PID)"
+        else
+            log_error "Backend failed to start"
+            exit 1
+        fi
     fi
     
-    # Kill port forward
-    kill $PF_PID 2>/dev/null || true
+    cd ..
+}
+
+# Start frontend server
+start_frontend() {
+    log_info "Starting frontend server..."
+    
+    cd frontend
+    
+    # Check if server is already running
+    if curl -s http://localhost:3000 >/dev/null 2>&1; then
+        log_warn "Frontend server already running on port 3000"
+    else
+        log_info "Starting frontend on port 3000..."
+        npm run dev &
+        FRONTEND_PID=$!
+        echo $FRONTEND_PID > ../frontend.pid
+        
+        log_info "Frontend started (PID: $FRONTEND_PID)"
+    fi
+    
+    cd ..
 }
 
 # Main deployment flow
@@ -132,15 +100,18 @@ main() {
     log_info "Starting deployment process..."
     
     check_prerequisites
-    build_image
-    create_secrets
-    deploy_k8s
-    verify_deployment
+    start_backend
+    start_frontend
     
-    log_info "🎉 Deployment completed successfully!"
-    log_info "Monitor your deployment with:"
-    log_info "  kubectl get pods -n $NAMESPACE"
-    log_info "  kubectl logs -f deployment/career-advisor-api -n $NAMESPACE"
+    log_info "🎉 Career Advisor Bot started successfully!"
+    log_info ""
+    log_info "Access your application:"
+    log_info "  Frontend: http://localhost:3000"
+    log_info "  Backend API: http://localhost:8000"
+    log_info "  API Docs: http://localhost:8000/docs"
+    log_info ""
+    log_info "To stop the servers:"
+    log_info "  ./scripts/stop.sh"
 }
 
 # Run deployment

@@ -28,11 +28,6 @@ help:
 	@echo "  format      - Format code with black and isort"
 	@echo "  type-check  - Run mypy type checking"
 	@echo ""
-	@echo "$(YELLOW)Docker:$(NC)"
-	@echo "  build       - Build Docker image"
-	@echo "  up          - Start with docker-compose"
-	@echo "  down        - Stop docker-compose"
-	@echo ""
 	@echo "$(YELLOW)Utilities:$(NC)"
 	@echo "  clean       - Clean up build artifacts"
 	@echo "  logs        - View application logs"
@@ -93,22 +88,9 @@ type-check:
 	@echo "$(GREEN)Running type checks...$(NC)"
 	mypy backend/
 
-# Docker
-build:
-	@echo "$(GREEN)Building Docker image...$(NC)"
-	docker build -t career-advisor-bot:latest .
-
-up:
-	@echo "$(GREEN)Starting services with docker-compose...$(NC)"
-	docker-compose up -d
-
-down:
-	@echo "$(GREEN)Stopping docker-compose services...$(NC)"
-	docker-compose down
-
 logs:
 	@echo "$(GREEN)Viewing application logs...$(NC)"
-	docker-compose logs -f career-advisor-api
+	cd backend && tail -f career_advisor.log 2>/dev/null || echo "No log file found"
 
 # Database
 migrate:
@@ -150,9 +132,9 @@ perf:
 # Show current status
 status:
 	@echo "$(GREEN)System Status:$(NC)"
-	@echo "Docker containers:"
-	@docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" || echo "Docker not running"
-	@echo ""
 	@echo "Python environment:"
 	@which python
 	@python --version
+	@echo ""
+	@echo "Backend server status:"
+	@curl -s http://localhost:8000/health && echo " - Backend running" || echo "Backend not running"

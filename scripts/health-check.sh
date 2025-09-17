@@ -1,11 +1,7 @@
-# scripts/health-check.sh
 #!/bin/bash
 
-# Comprehensive health check script
+# Simple health check script for local development
 echo "🏥 Performing health checks..."
-
-NAMESPACE="career-advisor"
-API_URL="http://localhost:8080"
 
 # Colors
 RED='\033[0;31m'
@@ -24,73 +20,73 @@ check_status() {
     fi
 }
 
-# Check Kubernetes deployment
-check_k8s() {
-    echo "Checking Kubernetes deployment..."
-    
-    # Check pods
-    PODS_READY=$(kubectl get pods -n $NAMESPACE -l app=career-advisor-api --no-headers | grep "Running" | wc -l)
-    PODS_TOTAL=$(kubectl get pods -n $NAMESPACE -l app=career-advisor-api --no-headers | wc -l)
-    
-    if [ "$PODS_READY" -eq "$PODS_TOTAL" ] && [ "$PODS_READY" -gt 0 ]; then
-        check_status "Pods ($PODS_READY/$PODS_TOTAL)" "OK"
-    else
-        check_status "Pods ($PODS_READY/$PODS_TOTAL)" "FAILED"
-    fi
-    
-    # Check service
-    SERVICE_STATUS=$(kubectl get service career-advisor-service -n $NAMESPACE -o jsonpath='{.status}' 2>/dev/null)
-    if [ -n "$SERVICE_STATUS" ]; then
-        check_status "Service" "OK"
-    else
-        check_status "Service" "FAILED"
-    fi
-}
-
-# Check API endpoints
-check_api() {
-    echo "Checking API endpoints..."
-    
-    # Port forward for testing
-    kubectl port-forward service/career-advisor-service 8080:80 -n $NAMESPACE &
-    PF_PID=$!
-    sleep 3
+# Check backend API
+check_backend() {
+    echo "Checking backend API..."
     
     # Health endpoint
-    if curl -s -f "$API_URL/health" > /dev/null; then
-        check_status "Health endpoint" "OK"
+    if curl -s -f "http://localhost:8000/health" > /dev/null; then
+        check_status "Backend health endpoint" "OK"
     else
-        check_status "Health endpoint" "FAILED"
+        check_status "Backend health endpoint" "FAILED - Is the backend running?"
     fi
     
     # Initialize endpoint
-    INIT_RESPONSE=$(curl -s -X POST "$API_URL/chat/initialize" -H "Content-Type: application/json" -d '{}')
+    INIT_RESPONSE=$(curl -s -X POST "http://localhost:8000/chat/initialize" -H "Content-Type: application/json" -d '{}' 2>/dev/null)
     if echo "$INIT_RESPONSE" | grep -q "session_id"; then
-        check_status "Initialize endpoint" "OK"
+        check_status "Chat initialize endpoint" "OK"
     else
-        check_status "Initialize endpoint" "FAILED"
+        check_status "Chat initialize endpoint" "FAILED"
     fi
-    
-    # Kill port forward
-    kill $PF_PID 2>/dev/null || true
 }
 
-# Check external dependencies
-check_dependencies() {
-    echo "Checking external dependencies..."
+# Check frontend
+check_frontend() {
+    echo "Checking frontend..."
     
-    # Google API (if configured)
-    if [ -n "$GOOGLE_API_KEY" ]; then
-        check_status "Google API Key" "CONFIGURED"
+    if curl -s "http://localhost:3000" > /dev/null 2>&1; then
+        check_status "Frontend server" "OK"
     else
-        check_status "Google API Key" "MISSING"
+        check_status "Frontend server" "FAILED - Is the frontend running?"
+    fi
+}
+
+# Check environment configuration
+check_config() {
+    echo "Checking configuration..."
+    
+    # Check backend .env
+    if [ -f "backend/.env" ]; then
+        check_status "Backend .env file" "OK"
+        
+        # Check required environment variables
+        if grep -q "GOOGLE_API_KEY" backend/.env; then
+            check_status "Google API Key" "CONFIGURED"
+        else
+            check_status "Google API Key" "MISSING"
+        fi
+        
+        if grep -q "SUPABASE_URL" backend/.env && grep -q "SUPABASE_ANON_KEY" backend/.env; then
+            check_status "Supabase configuration" "CONFIGURED"
+        else
+            check_status "Supabase configuration" "LOCAL FALLBACK"
+        fi
+    else
+        check_status "Backend .env file" "MISSING"
     fi
     
-    # Supabase (if configured)
-    if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
-        check_status "Supabase" "CONFIGURED"
+    # Check virtual environment
+    if [ -d "backend/venv" ]; then
+        check_status "Python virtual environment" "OK"
     else
-        check_status "Supabase" "LOCAL FALLBACK"
+        check_status "Python virtual environment" "MISSING"
+    fi
+    
+    # Check node modules
+    if [ -d "frontend/node_modules" ]; then
+        check_status "Frontend dependencies" "OK"
+    else
+        check_status "Frontend dependencies" "MISSING"
     fi
 }
 
@@ -99,14 +95,17 @@ main() {
     echo "🏥 Career Advisor Bot Health Check"
     echo "=================================="
     
-    check_k8s
+    check_config
     echo
-    check_api
+    check_backend
     echo
-    check_dependencies
+    check_frontend
     echo
     
     echo "Health check completed!"
+    echo ""
+    echo "If services are not running, use: ./scripts/deploy.sh"
+    echo "To stop services, use: ./scripts/stop.sh"
 }
 
 main "$@"
