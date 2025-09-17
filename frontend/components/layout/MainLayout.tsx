@@ -61,6 +61,29 @@ const MainLayout = () => {
     }
   }, []);
 
+  // Handle artifact clicks - restore company panel with historical data
+  const handleArtifactClick = useCallback((artifact: any) => {
+    console.log('🎨 MainLayout: Artifact clicked:', artifact);
+    
+    if (artifact.type === 'company_results') {
+      // Create panel data from artifact
+      const restoredPanelData = {
+        action: 'show_companies',
+        companies: artifact.companies,
+        isNewSearch: false, // Mark as restored, not new search
+        totalShown: artifact.companies.length,
+        searchQuery: artifact.searchQuery,
+        restoredAt: new Date()
+      };
+      
+      // Open panel with restored data
+      setPanelData(restoredPanelData);
+      setIsPanelOpen(true);
+      
+      console.log('📦 Panel restored from artifact with', artifact.companies.length, 'companies');
+    }
+  }, []);
+
   // Show loading spinner while authentication is initializing
   if (authLoading) {
     return (
@@ -102,6 +125,7 @@ const MainLayout = () => {
             onSessionIdUpdate={handleSessionIdUpdate}
             onPanelData={handlePanelData}
             isPanelOpen={isPanelOpen}
+            onArtifactClick={handleArtifactClick}
           />
         </div>
 

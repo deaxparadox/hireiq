@@ -5,6 +5,15 @@ interface Message {
   id: number;
   type: 'user' | 'bot';
   content: string;
+  artifact?: Artifact;
+}
+
+interface Artifact {
+  type: 'company_results';
+  companies: Company[];
+  searchQuery?: string;
+  timestamp: Date;
+  created_by_intent: string;
 }
 
 interface Profile {
@@ -62,6 +71,27 @@ export const useChat = () => {
   // NEW: Get authentication context
   const { session } = useAuth();
 
+  // Save messages and artifacts to sessionStorage (separate to avoid size limits)
+  useEffect(() => {
+    if (messages.length > 0) {
+      // Store messages without artifacts (lightweight)
+      const lightMessages = messages.map(m => ({...m, artifact: undefined}));
+      
+      // Store artifacts separately with message ID reference
+      const artifacts = messages
+        .filter(m => m.artifact)
+        .map(m => ({
+          messageId: m.id,
+          artifact: m.artifact
+        }));
+      
+      sessionStorage.setItem('chat_messages', JSON.stringify(lightMessages));
+      sessionStorage.setItem('chat_artifacts', JSON.stringify(artifacts));
+      
+      console.log('💾 Saved to sessionStorage:', lightMessages.length, 'messages,', artifacts.length, 'artifacts');
+    }
+  }, [messages]);
+
   // PRESERVED: Your initialization logic
   useEffect(() => {
     if (typeof window !== 'undefined' && localStorage.getItem('career_advisor_session')) {
@@ -87,6 +117,34 @@ export const useChat = () => {
     }
 
     return headers;
+  };
+
+  // Load messages and artifacts from sessionStorage
+  const loadMessagesFromStorage = (): Message[] => {
+    try {
+      const savedMessages = sessionStorage.getItem('chat_messages');
+      const savedArtifacts = sessionStorage.getItem('chat_artifacts');
+      
+      if (savedMessages && savedArtifacts) {
+        const messages = JSON.parse(savedMessages);
+        const artifacts = JSON.parse(savedArtifacts);
+        
+        // Rejoin artifacts with messages
+        const restoredMessages = messages.map((message: any) => {
+          const artifactData = artifacts.find((a: any) => a.messageId === message.id);
+          if (artifactData) {
+            return {...message, artifact: artifactData.artifact};
+          }
+          return message;
+        });
+        
+        console.log('💾 Restored from sessionStorage:', restoredMessages.length, 'messages with', artifacts.length, 'artifacts');
+        return restoredMessages;
+      }
+    } catch (error) {
+      console.error('Error loading from sessionStorage:', error);
+    }
+    return [];
   };
 
   // PRESERVED: Your helper functions
@@ -143,6 +201,13 @@ export const useChat = () => {
         content: greeting
       }]);
       
+      // Try to restore additional messages from sessionStorage (but preserve session initialization)
+      const restoredMessages = loadMessagesFromStorage();
+      if (restoredMessages.length > 1) { // More than just greeting
+        console.log('🔄 Restoring additional messages from sessionStorage');
+        setMessages(restoredMessages);
+      }
+      
       setSessionId(data.session_id);
       
       if (data.profile && Object.keys(data.profile).length > 0) {
@@ -158,11 +223,20 @@ export const useChat = () => {
       if (typeof window !== 'undefined') {
         localStorage.removeItem('career_advisor_session');
       }
+      
       setMessages([{
         id: 1,
         type: 'bot',
         content: "Hi! I'm your Career Discovery Assistant 🚀 I help professionals find amazing companies that match their skills, interests, and ambitions. Tell me about your experience or what kind of opportunities you're exploring!"
       }]);
+      
+      // Try to restore additional messages from sessionStorage (error case)
+      const restoredMessages = loadMessagesFromStorage();
+      if (restoredMessages.length > 1) {
+        console.log('🔄 Restoring messages from sessionStorage (error case)');
+        setMessages(restoredMessages);
+      }
+      
       const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
       setSessionId(newSessionId);
     } finally {
@@ -203,7 +277,14 @@ export const useChat = () => {
       const data = await response.json();
       console.log('Response from backend:', data);
 
-      // NEW: Check for panel_data in response
+      // Create bot message with potential artifact
+      let botMessage: Message = {
+        id: messages.length + 2,
+        type: 'bot',
+        content: data.message
+      };
+
+      // NEW: Check for panel_data in response and create artifact
       if (data.panel_data && data.panel_data.action === 'show_companies') {
         console.log('🎯 Panel data detected:', data.panel_data);
         
@@ -212,15 +293,46 @@ export const useChat = () => {
         setIsNewSearch(data.panel_data.isNewSearch ?? true);
         setIsPanelOpen(true);
         
+        // Enhanced intent extraction with multiple fallback sources
+        const extractIntent = (data: any): string => {
+          const sources = [
+            data.intent_metadata?.intent,
+            data.raw_extraction?.intent, 
+            data.extracted_fields?.intent,
+            data.extraction_metadata?.intent,
+            data.intent
+          ];
+          
+          const intent = sources.find(source => source && typeof source === 'string') || 'unknown';
+          console.log('🎯 Intent extraction debug:', { 
+            sources, 
+            selectedIntent: intent,
+            dataKeys: Object.keys(data)
+          });
+          return intent;
+        };
+        
+        const intent = extractIntent(data);
+        console.log('🎯 Final intent for artifact creation:', intent);
+        
+        // Create artifact for the message WITH creation intent
+        botMessage.artifact = {
+          type: 'company_results',
+          companies: data.panel_data.companies,
+          searchQuery: content, // Use the user's original query
+          timestamp: new Date(),
+          created_by_intent: intent // Store the intent that created this artifact
+        };
+        
         // Log panel state
         console.log('📊 Panel opened with', data.panel_data.companies.length, 'companies');
+        console.log('🎨 Artifact created for message:', botMessage.artifact);
+      } else {
+        // Clear panel when no companies should be shown (prevents stale data)
+        setIsPanelOpen(false);
+        setPanelCompanies([]);
+        console.log('🔄 Panel cleared - no panel_data in response');
       }
-
-      const botMessage: Message = {
-        id: messages.length + 2,
-        type: 'bot',
-        content: data.message
-      };
       
       setMessages(prev => [...prev, botMessage]);
       

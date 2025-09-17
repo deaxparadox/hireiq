@@ -1,7 +1,7 @@
 // frontend/components/companies/CompaniesPanel.tsx
 
 import React, { useState } from 'react';
-import { X, Star, ExternalLink, MapPin, Building, Users, ChevronRight, Sparkles, History, ChevronDown } from 'lucide-react';
+import { X, Star, ExternalLink, MapPin, Building, Users, ChevronRight, Sparkles, History, ChevronDown, RotateCcw } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 interface Company {
@@ -38,6 +38,8 @@ interface PanelData {
   newCompaniesCount?: number;
   previousCompaniesCount?: number;
   totalShown: number;
+  searchQuery?: string;
+  restoredAt?: Date;
   searchContext?: {
     intent: string;
     continuation: boolean;
@@ -395,6 +397,19 @@ export default function CompaniesPanel({
           <X className="w-5 h-5 text-gray-500" />
         </button>
       </div>
+
+      {/* Restored from artifact indicator */}
+      {panelData && !panelData.isNewSearch && panelData.restoredAt && (
+        <div className="px-5 py-3 bg-amber-50 border-b border-amber-100">
+          <p className="text-sm text-amber-700 font-medium flex items-center gap-2">
+            <RotateCcw className="w-4 h-4" />
+            Restored from chat artifact
+            {panelData.searchQuery && (
+              <span className="text-amber-600 font-normal">· "{panelData.searchQuery}"</span>
+            )}
+          </p>
+        </div>
+      )}
 
       {/* Saved indicator */}
       {savedCompanies.size > 0 && (

@@ -43,7 +43,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       }
     } catch (error) {
       // Check if user canceled the share dialog (this is normal behavior)
-      if (error.name === 'AbortError' || error.message.includes('canceled') || error.message.includes('cancelled')) {
+      if (error instanceof Error && (error.name === 'AbortError' || error.message.includes('canceled') || error.message.includes('cancelled'))) {
         // User canceled share - this is normal, don't show error
         return;
       }

@@ -15,6 +15,7 @@ interface ChatInterfaceProps {
   onSessionIdUpdate?: (sessionId: string) => void;
   onPanelData?: (data: { isOpen: boolean; companies?: any[]; isNewSearch?: boolean }) => void;  // NEW: Panel data callback
   isPanelOpen?: boolean;  // NEW: Panel state from parent
+  onArtifactClick?: (artifact: any) => void;  // NEW: Artifact click handler
 }
 
 const ChatInterface: React.FC<ChatInterfaceProps> = ({ 
@@ -23,7 +24,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   onProfileUpdate,
   onSessionIdUpdate,
   onPanelData,  // NEW: Receive panel data callback
-  isPanelOpen = false  // NEW: Receive panel state
+  isPanelOpen = false,  // NEW: Receive panel state
+  onArtifactClick  // NEW: Receive artifact click handler
 }) => {
   const {
     messages,
@@ -160,6 +162,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   key={message.id}
                   message={message}
                   isUser={message.type === 'user'}
+                  onArtifactClick={onArtifactClick}
                 />
               ))}
               
