@@ -74,10 +74,17 @@ export const useChat = () => {
   // Save messages and session state to sessionStorage
   useEffect(() => {
     if (messages.length > 0) {
-      // Store messages with artifact metadata (but not full artifacts)
+      // Store messages with preserved artifact data for proper restoration
       const messagesWithMetadata = messages.map(m => ({
         ...m,
-        artifact: undefined, // Remove actual artifact to save space
+        // Keep essential artifact data for restoration, but optimize storage
+        artifact: m.artifact ? {
+          type: m.artifact.type,
+          companies: m.artifact.companies, // CRITICAL: Keep the actual companies for this artifact
+          searchQuery: m.artifact.searchQuery,
+          timestamp: m.artifact.timestamp,
+          created_by_intent: m.artifact.created_by_intent
+        } : undefined,
         // Store metadata about whether this message should have an artifact
         hadArtifact: !!m.artifact,
         artifactIntent: m.artifact?.created_by_intent
@@ -158,6 +165,66 @@ export const useChat = () => {
     }
 
     return headers;
+  };
+
+  // NEW: Session validation function
+  const validateCurrentSession = async (threadId: string): Promise<boolean> => {
+    try {
+      console.log('🔍 Validating session:', threadId);
+      
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/session/validate`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ thread_id: threadId })
+      });
+
+      if (!response.ok) {
+        console.warn('Session validation request failed:', response.status);
+        return false;
+      }
+
+      const result = await response.json();
+      console.log('🔍 Session validation result:', result);
+      
+      return result.valid === true;
+    } catch (error) {
+      console.warn('Session validation failed:', error);
+      return false;
+    }
+  };
+
+  // NEW: Handle user interaction errors with session recovery
+  const handleInteractionError = async (error: any): Promise<boolean> => {
+    console.log('🔧 Handling interaction error:', error);
+    
+    // Check if it's a session validation error
+    if (error.status === 422 && error.detail?.error === 'session_invalid') {
+      console.log('🔄 Session invalid, attempting recovery...');
+      
+      if (error.detail?.requires_refresh) {
+        // Session expired, need to refresh
+        console.log('🔄 Session expired, refreshing conversation...');
+        
+        // Clear session storage and reinitialize
+        sessionStorage.removeItem('chat_session_state');
+        localStorage.removeItem('career_advisor_session');
+        
+        // Reinitialize conversation
+        await initializeConversation();
+        
+        // Show user-friendly message
+        const errorMessage: Message = {
+          id: messages.length + 1,
+          type: 'bot',
+          content: '🔄 Session expired. I\'ve refreshed our conversation. Please try your action again.'
+        };
+        setMessages(prev => [...prev, errorMessage]);
+        
+        return true; // Indicates recovery attempted
+      }
+    }
+    
+    return false; // No recovery possible
   };
 
   // Load session state from sessionStorage with smart restoration
@@ -317,21 +384,44 @@ export const useChat = () => {
           })));
           
           const messagesWithArtifacts = restoredMessages.map((message: any, index) => {
-            // Check if this message originally had an artifact (using metadata)
-            if (message.hadArtifact && message.type === 'bot' && panelData.companies.length > 0) {
-              // Get the user message that preceded this bot response
+            // Check if this message has preserved artifact data
+            if (message.artifact) {
+              console.log('🎨 Restoring preserved artifact for message:', {
+                index,
+                contentPreview: message.content.substring(0, 50) + '...',
+                intent: message.artifact.created_by_intent,
+                searchQuery: message.artifact.searchQuery?.substring(0, 30) + '...',
+                companiesCount: message.artifact.companies?.length || 0
+              });
+              
+              // Artifact data is already preserved, just clean up metadata
+              const restoredMessage = {
+                ...message,
+                artifact: {
+                  ...message.artifact,
+                  timestamp: new Date(message.artifact.timestamp) // Ensure proper Date object
+                }
+              };
+              
+              // Clean up metadata fields
+              delete restoredMessage.hadArtifact;
+              delete restoredMessage.artifactIntent;
+              
+              return restoredMessage;
+            }
+            
+            // For messages that had artifacts but lost data (fallback to panel data)
+            else if (message.hadArtifact && message.type === 'bot' && panelData.companies.length > 0) {
               const precedingUserMessage = index > 0 ? restoredMessages[index - 1] : null;
               const userQuery = precedingUserMessage?.content || 'Previous search';
               
-              console.log('🎨 Recreating artifact for message:', {
+              console.log('🔄 Fallback: Recreating artifact with panel data for message:', {
                 index,
                 contentPreview: message.content.substring(0, 50) + '...',
                 intent: message.artifactIntent,
-                userQuery: userQuery.substring(0, 30) + '...',
                 companiesCount: panelData.companies.length
               });
               
-              // Recreate the artifact with original intent
               const recreatedMessage = {
                 ...message,
                 artifact: {
@@ -343,7 +433,6 @@ export const useChat = () => {
                 }
               };
               
-              // Clean up metadata fields
               delete recreatedMessage.hadArtifact;
               delete recreatedMessage.artifactIntent;
               
@@ -615,6 +704,10 @@ export const useChat = () => {
     // Actions
     sendMessage,
     uploadFile,
-    initializeConversation
+    initializeConversation,
+    
+    // NEW: Session management
+    validateCurrentSession,
+    handleInteractionError
   };
 };

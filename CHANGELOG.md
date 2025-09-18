@@ -18,16 +18,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Session ID Matching**: Validates restored sessions against current localStorage session
   
 - **Enhanced Session Storage Logic**: Sophisticated preservation and restoration mechanism
-  - **Metadata-Based Restoration**: Messages remember their artifact state without storing full artifact data
-  - **Company Data Preservation**: Maintains company data for restoration even when panel is hidden
+  - **Individual Artifact Data Preservation**: Each artifact now preserves its original company data in session storage
+  - **Company Data Integrity**: Maintains specific company results for each search query instead of generic restoration
   - **Search State Persistence**: Preserves `hasActiveSearch` flag when artifacts need restoration
   - **Debug Logging System**: Comprehensive logging for troubleshooting restoration flow
   - **Graceful Fallbacks**: Handles corrupted or missing session data without breaking functionality
 
 - **Frontend State Coordination**: Improved artifact and session management
-  - **Artifact Recreation Logic**: Rebuilds artifacts with original intent and company data on restoration
+  - **Artifact Recreation Logic**: Rebuilds artifacts with original intent and preserved company data on restoration
   - **Panel State Independence**: Artifacts restore correctly regardless of current panel visibility
   - **Session State Validation**: Smart detection of recent vs stale sessions for restoration
+
+### Fixed
+
+#### Artifact Data Corruption on Page Refresh (2025-09-18)
+- **CRITICAL FIX: Individual Artifact Preservation**: Fixed bug where all artifacts showed the same companies after page refresh
+  - **Root Cause**: Session storage was removing artifact company data and reconstructing all artifacts with most recent search results
+  - **Solution**: Now preserves original company data for each individual artifact in session storage
+  - **Impact**: Each search query ("show me AI companies", "show me music tech companies") now maintains its correct company results after refresh
+  - **Technical Details**: Modified useChat.ts lines 81-87 and 388-448 to store and restore individual artifact data instead of generic panel data
+
+#### User Interactions Session Validation System (2025-09-18)
+- **Comprehensive Session Validation Infrastructure**: Holistic solution for user interaction failures
+  - **Backend Session Validation**: Multi-layer validation checking both LangGraph checkpointer and database sessions
+  - **Session Recovery Mechanism**: Automatic session recovery with user-friendly error messages
+  - **Validation Endpoint**: New `/api/session/validate` endpoint for frontend session checking
+  - **Error Handling Enhancement**: Structured error responses with recovery guidance
+  - **User Interaction Protection**: All interaction endpoints (feedback, bookmarks, reports) now validate sessions before processing
+
+- **Frontend Session Management**: Enhanced session validation and recovery
+  - **Session Health Checking**: Frontend function to validate current session state
+  - **Automatic Session Recovery**: Seamless session refresh when validation fails
+  - **User-Friendly Error Handling**: Clear messaging when sessions expire with automatic recovery
+  - **Integration with useChat Hook**: Session validation functions exposed for component use
+  - **Graceful Degradation**: Maintains user experience during session transitions
+
+- **Robust Error Recovery Flow**: Complete user interaction reliability
+  - **Session Expiry Detection**: Identifies and handles expired session scenarios
+  - **Automatic Session Refresh**: Reinitializes conversation when sessions become invalid
+  - **Preserved User Context**: Maintains conversation flow during session recovery
+  - **Comprehensive Logging**: Detailed session validation and recovery logging for debugging
+  - **Database Synchronization**: Ensures LangGraph checkpointer and database sessions stay aligned
   - **Memory Optimization**: Removes actual artifact data from storage while preserving restoration metadata
 
 ### Added
