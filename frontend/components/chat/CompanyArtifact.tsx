@@ -17,7 +17,7 @@ interface Artifact {
   type: 'company_results';
   companies: Company[];
   searchQuery?: string;
-  timestamp: Date;
+  timestamp: Date | string;
   created_by_intent: string; // REQUIRED: Intent that created this artifact
 }
 
@@ -30,12 +30,25 @@ const CompanyArtifact: React.FC<CompanyArtifactProps> = ({ artifact, onClick }) 
   const { companies, searchQuery, timestamp } = artifact;
   const companyCount = companies.length;
   
-  const formatTime = (date: Date) => {
-    return new Intl.DateTimeFormat('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    }).format(date);
+  const formatTime = (date: Date | string) => {
+    try {
+      // Convert to Date object if it's a string
+      const dateObj = typeof date === 'string' ? new Date(date) : date;
+      
+      // Check if the date is valid
+      if (isNaN(dateObj.getTime())) {
+        return 'Invalid time';
+      }
+      
+      return new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }).format(dateObj);
+    } catch (error) {
+      console.error('Error formatting time:', error);
+      return 'Unknown time';
+    }
   };
 
   const getCompanyPreview = () => {

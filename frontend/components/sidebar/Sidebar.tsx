@@ -76,7 +76,11 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
 
   const handleNewChat = () => {
     if (typeof window !== 'undefined') {
+      // Clear all session data for a truly fresh chat
       localStorage.removeItem('career_advisor_session');
+      sessionStorage.removeItem('chat_session_state');
+      sessionStorage.removeItem('chat_messages'); // Legacy cleanup
+      sessionStorage.removeItem('chat_artifacts'); // Legacy cleanup
       window.location.reload();
     }
   };

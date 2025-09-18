@@ -1,0 +1,94 @@
+{
+  "timestamp": "2025-09-18T10:22:10.088597",
+  "tables": {
+    "companies": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    },
+    "conversation_sessions": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    },
+    "interaction_logs": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    },
+    "user_profiles": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    },
+    "user_feedback": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    },
+    "user_bookmarks": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    },
+    "user_reports": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    },
+    "saved_companies": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    },
+    "user_behavior_summary": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    },
+    "user_industry_patterns": {
+      "exists": false,
+      "error": "{'message': 'Could not find the function public.get_table_columns(table_name_param) in the schema cache', 'code': 'PGRST202', 'hint': 'Perhaps you meant to call the function public.get_secure_companies', 'details': 'Searched for the function public.get_table_columns with parameter table_name_param or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.'}"
+    }
+  },
+  "rls_policies": {},
+  "relationships": {
+    "user_id_tables": [],
+    "thread_id_tables": [],
+    "conversation_data_flow": {
+      "session_metadata": "conversation_sessions",
+      "message_history": "interaction_logs",
+      "user_profile": "user_profiles",
+      "user_behavior": "user_behavior_summary",
+      "industry_patterns": "user_industry_patterns",
+      "saved_companies": "saved_companies",
+      "feedback": "user_feedback"
+    }
+  },
+  "conversation_analysis": {
+    "current_columns": [],
+    "current_fields": {
+      "id": "\u274c Missing",
+      "thread_id": "\u274c Missing",
+      "user_id": "\u274c Missing",
+      "started_at": "\u274c Missing",
+      "last_activity": "\u274c Missing"
+    },
+    "required_fields": {
+      "conversation_title": "Display name for sidebar",
+      "first_message": "User's initial message",
+      "last_message_preview": "Preview of last exchange",
+      "message_count": "Total messages in conversation",
+      "has_companies": "Whether conversation found companies",
+      "conversation_summary": "AI-generated summary",
+      "is_pinned": "User can pin conversations",
+      "folder_id": "Organization into folders"
+    },
+    "missing_fields": [
+      "conversation_title",
+      "first_message",
+      "last_message_preview",
+      "message_count",
+      "has_companies",
+      "conversation_summary",
+      "is_pinned",
+      "folder_id"
+    ],
+    "conversation_ready": false
+  },
+  "security_issues": [],
+  "recommendations": [
+    "Add conversation metadata fields: conversation_title, first_message, last_message_preview, message_count, has_companies, conversation_summary, is_pinned, folder_id"
+  ]
+}

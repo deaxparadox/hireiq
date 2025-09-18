@@ -1,0 +1,810 @@
+{
+  "timestamp": "2025-09-18T10:29:35.268926",
+  "tables_found": {
+    "companies": {
+      "exists": true,
+      "columns": [
+        "id",
+        "name",
+        "industries",
+        "description",
+        "mission_statement",
+        "website",
+        "company_type",
+        "size",
+        "employee_count",
+        "founded",
+        "location",
+        "work_env_type",
+        "relocation_support",
+        "product_or_technology_area",
+        "required_skills",
+        "tech_stack",
+        "engineering_culture",
+        "functions",
+        "notable_clients",
+        "industry_impact_level",
+        "culture_keywords",
+        "leadership_style",
+        "management_transparency_score",
+        "salary_ranges",
+        "employee_benefits",
+        "perks",
+        "career_growth",
+        "learning_development",
+        "financial_health_score",
+        "revenue_stability",
+        "funding_status",
+        "recent_layoffs",
+        "hiring_trends",
+        "esg_score",
+        "diversity_inclusion",
+        "impact_summary",
+        "application_seen_score",
+        "response_quality_score",
+        "application_ease_score",
+        "candidate_respect_score",
+        "fair_treatment_score",
+        "communication_score",
+        "interview_experience_score",
+        "response_time_score",
+        "hiring_process",
+        "common_roles",
+        "review_scores",
+        "faq_links",
+        "profile_fit_tags",
+        "news_links",
+        "gics_code",
+        "tags",
+        "data_source",
+        "confidence_score",
+        "last_verified",
+        "created_at",
+        "updated_at"
+      ],
+      "sample_data": {
+        "id": "5d479c05-969d-471d-8df3-86b98b421168",
+        "name": "Monzo",
+        "industries": [
+          "Financial Technology"
+        ],
+        "description": "Digital bank focused on transparency and user experience",
+        "mission_statement": "To make money work for everyone by building the best current account in the world",
+        "website": "https://monzo.com",
+        "company_type": "startup",
+        "size": "Medium",
+        "employee_count": null,
+        "founded": 2015,
+        "location": "London, UK",
+        "work_env_type": "hybrid",
+        "relocation_support": "visa_sponsorship",
+        "product_or_technology_area": null,
+        "required_skills": [
+          "Go",
+          "React",
+          "Kubernetes",
+          "AWS"
+        ],
+        "tech_stack": [
+          "Go",
+          "React",
+          "Kubernetes",
+          "AWS",
+          "PostgreSQL",
+          "Cassandra",
+          "Kafka",
+          "Docker"
+        ],
+        "engineering_culture": [
+          "Microservices",
+          "Continuous deployment",
+          "Test-driven development",
+          "Transparency",
+          "Customer-focused"
+        ],
+        "functions": {},
+        "notable_clients": [
+          "5M+ UK customers",
+          "Small businesses",
+          "Freelancers"
+        ],
+        "industry_impact_level": "national",
+        "culture_keywords": [
+          "transparent",
+          "user-focused",
+          "innovative",
+          "collaborative",
+          "mission-driven"
+        ],
+        "leadership_style": "transparent flat hierarchy with open communication",
+        "management_transparency_score": 9.2,
+        "salary_ranges": {
+          "Staff Engineer": {
+            "max": 130000,
+            "min": 95000,
+            "currency": "GBP"
+          },
+          "Software Engineer": {
+            "max": 85000,
+            "min": 55000,
+            "currency": "GBP"
+          },
+          "Senior Software Engineer": {
+            "max": 105000,
+            "min": 75000,
+            "currency": "GBP"
+          }
+        },
+        "employee_benefits": {
+          "healthcare": true,
+          "parental_leave": "enhanced",
+          "learning_budget": 2000,
+          "flexible_working": true,
+          "mental_health_support": 1500
+        },
+        "perks": [
+          "Mental health support",
+          "Learning budget",
+          "Flexible working",
+          "Free lunch",
+          "Team retreats",
+          "Wellbeing allowance"
+        ],
+        "career_growth": "structured",
+        "learning_development": "Learning budget, internal tech talks, conference attendance, mentorship program, skill development time",
+        "financial_health_score": 7.5,
+        "revenue_stability": "growing",
+        "funding_status": {
+          "type": "private",
+          "runway": "3+ years",
+          "valuation": "4.5B GBP",
+          "last_round": "Series G"
+        },
+        "recent_layoffs": {
+          "context": "Sustainable growth with careful hiring",
+          "has_layoffs": false,
+          "last_layoff_date": null
+        },
+        "hiring_trends": {
+          "focus_areas": [
+            "engineering",
+            "product",
+            "compliance"
+          ],
+          "growth_rate": "25% annually",
+          "hiring_velocity": "steady",
+          "current_openings": 85
+        },
+        "esg_score": 8.1,
+        "diversity_inclusion": {
+          "programs": [
+            "inclusive hiring",
+            "diversity mentoring",
+            "accessibility focus"
+          ],
+          "pay_transparency": true,
+          "women_in_engineering": "28%"
+        },
+        "impact_summary": "Making banking transparent and accessible, helping people manage money better",
+        "application_seen_score": 1.0,
+        "response_quality_score": 1.0,
+        "application_ease_score": 2.0,
+        "candidate_respect_score": 1.0,
+        "fair_treatment_score": 1.0,
+        "communication_score": 1.0,
+        "interview_experience_score": 5.0,
+        "response_time_score": 5.0,
+        "hiring_process": [
+          "Initial screening",
+          "Technical challenge",
+          "Technical interview",
+          "Cultural fit interview",
+          "Team meet"
+        ],
+        "common_roles": [
+          "Software Engineer",
+          "Backend Engineer",
+          "Product Manager",
+          "Data Scientist",
+          "Mobile Engineer",
+          "Platform Engineer"
+        ],
+        "review_scores": {
+          "blind": 4.1,
+          "builtin": 4.4,
+          "glassdoor": 4.3
+        },
+        "faq_links": [
+          "https://monzo.com/careers",
+          "https://monzo.com/blog/technology"
+        ],
+        "profile_fit_tags": [
+          "Fintech passionate",
+          "User-focused",
+          "Startup mentality",
+          "Transparency advocates",
+          "Problem solvers"
+        ],
+        "news_links": [
+          {
+            "url": "https://monzo.com/blog",
+            "date": "2024-02-01",
+            "title": "Monzo business banking expansion"
+          },
+          {
+            "url": "https://monzo.com/news",
+            "date": "2024-01-18",
+            "title": "New financial wellness features"
+          }
+        ],
+        "gics_code": null,
+        "tags": [
+          "fintech",
+          "banking",
+          "mobile"
+        ],
+        "data_source": "manual",
+        "confidence_score": 1.0,
+        "last_verified": "2025-07-26T10:08:21.421202",
+        "created_at": "2025-07-26T10:08:21.421202",
+        "updated_at": "2025-08-29T21:57:06.846724"
+      },
+      "record_count": 10,
+      "has_user_id": false,
+      "has_thread_id": false
+    },
+    "conversation_sessions": {
+      "exists": true,
+      "columns": [
+        "id",
+        "thread_id",
+        "user_profile",
+        "conversation_context",
+        "total_turns",
+        "successful_turns",
+        "searches_performed",
+        "companies_explored",
+        "started_at",
+        "last_activity",
+        "ended_at",
+        "user_agent",
+        "ip_address",
+        "session_duration_seconds",
+        "user_id",
+        "is_anonymous",
+        "migrated_from_anonymous"
+      ],
+      "sample_data": {
+        "id": "ef1bdbd5-6337-4a78-afc4-c0d0eed6cbfc",
+        "thread_id": "a0d9cc42-1fbe-4ea1-9623-d821eb4971c1",
+        "user_profile": null,
+        "conversation_context": null,
+        "total_turns": 0,
+        "successful_turns": 0,
+        "searches_performed": 0,
+        "companies_explored": 0,
+        "started_at": "2025-08-07T09:45:14.475275",
+        "last_activity": "2025-08-07T09:45:14.475291",
+        "ended_at": null,
+        "user_agent": null,
+        "ip_address": null,
+        "session_duration_seconds": null,
+        "user_id": "3cb40cf2-6baf-4f18-b905-83ea04fc47ee",
+        "is_anonymous": false,
+        "migrated_from_anonymous": false
+      },
+      "record_count": 179,
+      "has_user_id": true,
+      "has_thread_id": true
+    },
+    "interaction_logs": {
+      "exists": true,
+      "columns": [
+        "id",
+        "thread_id",
+        "turn_number",
+        "user_message",
+        "bot_response",
+        "intent",
+        "confidence_score",
+        "extraction_success",
+        "search_performed",
+        "companies_returned",
+        "response_time_ms",
+        "errors",
+        "warnings",
+        "timestamp",
+        "processing_node",
+        "model_version",
+        "user_id",
+        "feedback_given",
+        "bookmark_created",
+        "report_submitted",
+        "interaction_type",
+        "ui_interaction_data"
+      ],
+      "sample_data": {
+        "id": "0dd471c8-f3a9-45ed-a39b-3dbd72cff124",
+        "thread_id": "a0d9cc42-1fbe-4ea1-9623-d821eb4971c1",
+        "turn_number": 1,
+        "user_message": "Show me companies in AI",
+        "bot_response": "Great news! I've identified a couple of promising companies in the AI space that I think you'll find interesting. You'll see their details pop up in the side panel.\n\nTake a moment to browse through them. If you'd like to delve deeper into these, or perhaps explore more options, just let me know! We can always refine your search or look into other areas.\n\n\ud83d\udca1 **What would you like to do?**\n\u2022 **See more** \u2192 Say 'show me more' for additional companies\n\u2022 **Narrow down** \u2192 Add location or company type\n\u2022 **Learn about specific company** \u2192 Ask about any company in the panel\n\u2022 **Save favorites** \u2192 Click the star icon next to companies you like!",
+        "intent": "search_companies",
+        "confidence_score": 1.0,
+        "extraction_success": true,
+        "search_performed": true,
+        "companies_returned": 2,
+        "response_time_ms": 0,
+        "errors": [],
+        "warnings": [],
+        "timestamp": "2025-08-07T09:45:39.682498",
+        "processing_node": "chat_endpoint",
+        "model_version": "gemini-1.5-pro",
+        "user_id": "3cb40cf2-6baf-4f18-b905-83ea04fc47ee",
+        "feedback_given": false,
+        "bookmark_created": false,
+        "report_submitted": false,
+        "interaction_type": null,
+        "ui_interaction_data": null
+      },
+      "record_count": 454,
+      "has_user_id": true,
+      "has_thread_id": true
+    },
+    "user_profiles": {
+      "exists": true,
+      "columns": [
+        "id",
+        "user_id",
+        "current_role",
+        "career_goal",
+        "years_experience",
+        "skills",
+        "education",
+        "location",
+        "work_preferences",
+        "target_industry",
+        "target_company_type",
+        "current_company",
+        "profile_completeness",
+        "confidence_scores",
+        "created_at",
+        "updated_at",
+        "last_active",
+        "sync_version",
+        "last_sync",
+        "target_company",
+        "target_role",
+        "communication_style",
+        "teamwork_leadership",
+        "adaptability_creativity",
+        "personality_type",
+        "project_experience",
+        "certifications",
+        "languages",
+        "interests_hobbies",
+        "achievements",
+        "portfolio_links",
+        "published_works"
+      ],
+      "sample_data": {
+        "id": "d2587886-03d9-4dae-9a64-9aff68d9a0e8",
+        "user_id": "3cb40cf2-6baf-4f18-b905-83ea04fc47ee",
+        "current_role": "software engineer",
+        "career_goal": "try a startup",
+        "years_experience": 5,
+        "skills": [
+          "backend development"
+        ],
+        "education": "aerospace engineering",
+        "location": "Netherlands",
+        "work_preferences": null,
+        "target_industry": "banking",
+        "target_company_type": "startup",
+        "current_company": "AI company",
+        "profile_completeness": 0.0,
+        "confidence_scores": {},
+        "created_at": "2025-08-07T10:13:07.872492",
+        "updated_at": "2025-08-25T11:57:24.916051",
+        "last_active": "2025-08-25T11:57:24.916051",
+        "sync_version": 1,
+        "last_sync": "2025-08-07T10:13:07.872492",
+        "target_company": null,
+        "target_role": null,
+        "communication_style": null,
+        "teamwork_leadership": null,
+        "adaptability_creativity": null,
+        "personality_type": null,
+        "project_experience": null,
+        "certifications": null,
+        "languages": null,
+        "interests_hobbies": null,
+        "achievements": null,
+        "portfolio_links": [],
+        "published_works": []
+      },
+      "record_count": 1,
+      "has_user_id": true,
+      "has_thread_id": false
+    },
+    "user_feedback": {
+      "exists": true,
+      "columns": [
+        "id",
+        "user_id",
+        "thread_id",
+        "message_id",
+        "feedback_type",
+        "feedback_value",
+        "previous_value",
+        "message_content",
+        "response_context",
+        "user_intent",
+        "created_at",
+        "updated_at"
+      ],
+      "sample_data": {
+        "id": "ae59e8ac-9d93-4cfe-ab10-04d405d6a172",
+        "user_id": null,
+        "thread_id": "test-thread",
+        "message_id": 1001,
+        "feedback_type": "thumbs_up",
+        "feedback_value": true,
+        "previous_value": null,
+        "message_content": null,
+        "response_context": null,
+        "user_intent": null,
+        "created_at": "2025-09-16T09:20:16.334936",
+        "updated_at": "2025-09-16T09:20:16.334936"
+      },
+      "record_count": 9,
+      "has_user_id": true,
+      "has_thread_id": true
+    },
+    "user_bookmarks": {
+      "exists": true,
+      "columns": [
+        "id",
+        "user_id",
+        "thread_id",
+        "message_id",
+        "message_content",
+        "message_type",
+        "bookmark_title",
+        "user_notes",
+        "tags",
+        "category",
+        "conversation_context",
+        "companies_shown",
+        "created_at",
+        "updated_at",
+        "is_deleted"
+      ],
+      "sample_data": {
+        "id": "ddaa05f0-b2fc-4ca4-b159-851a1932158f",
+        "user_id": null,
+        "thread_id": "test-thread-bookmark",
+        "message_id": 2001,
+        "message_content": "Here are 10 great fintech companies in San Francisco...",
+        "message_type": "bot",
+        "bookmark_title": "SF Fintech Companies",
+        "user_notes": "Great list for my job search",
+        "tags": [
+          "fintech",
+          "san-francisco",
+          "job-search"
+        ],
+        "category": "companies",
+        "conversation_context": null,
+        "companies_shown": 0,
+        "created_at": "2025-09-16T09:21:11.17613",
+        "updated_at": "2025-09-16T09:21:11.17613",
+        "is_deleted": false
+      },
+      "record_count": 5,
+      "has_user_id": true,
+      "has_thread_id": true
+    },
+    "user_reports": {
+      "exists": true,
+      "columns": [
+        "id",
+        "user_id",
+        "thread_id",
+        "message_id",
+        "report_type",
+        "report_reason",
+        "severity",
+        "reported_content",
+        "content_type",
+        "status",
+        "admin_user_id",
+        "admin_notes",
+        "resolution_action",
+        "created_at",
+        "updated_at",
+        "resolved_at",
+        "review_priority",
+        "auto_flagged"
+      ],
+      "sample_data": {
+        "id": "cabc0808-9cee-4c93-bfba-db94786166e0",
+        "user_id": null,
+        "thread_id": "test-thread-report",
+        "message_id": 3001,
+        "report_type": "incorrect_information",
+        "report_reason": "The company information provided seems outdated",
+        "severity": "medium",
+        "reported_content": "XYZ Company is a startup with 10 employees",
+        "content_type": "bot_response",
+        "status": "pending",
+        "admin_user_id": null,
+        "admin_notes": null,
+        "resolution_action": null,
+        "created_at": "2025-09-16T09:21:11.332168",
+        "updated_at": "2025-09-16T09:21:11.332168",
+        "resolved_at": null,
+        "review_priority": 3,
+        "auto_flagged": false
+      },
+      "record_count": 13,
+      "has_user_id": true,
+      "has_thread_id": true
+    },
+    "saved_companies": {
+      "exists": true,
+      "columns": [
+        "id",
+        "user_id",
+        "company_id",
+        "company_data",
+        "chat_id",
+        "search_context",
+        "status",
+        "previous_status",
+        "source",
+        "saved_at",
+        "status_updated_at"
+      ],
+      "sample_data": {
+        "id": "b109f657-432c-4382-ba41-e674e6c5d291",
+        "user_id": "3cb40cf2-6baf-4f18-b905-83ea04fc47ee",
+        "company_id": null,
+        "company_data": {
+          "name": "Xomnia",
+          "size": "SME",
+          "source": "llm_generated",
+          "website": "https://xomnia.com",
+          "industry": "Artificial Intelligence & Machine Learning",
+          "location": "Amsterdam, Netherlands",
+          "description": "A leading AI consultancy firm in the Netherlands, specializing in data science, machine learning, and AI implementation for businesses across sectors.",
+          "company_type": "private",
+          "match_reasons": [
+            "Industry match: Active in Artificial Intelligence & Machine Learning sector as you requested",
+            "Location preference: Based in Netherlands region"
+          ],
+          "relevance_score": 1
+        },
+        "chat_id": "7ddd35ef-d938-4afe-a490-01d4f1bd870d",
+        "search_context": {
+          "query": "Unknown",
+          "intent": "search_companies",
+          "filters": {}
+        },
+        "status": "offer",
+        "previous_status": "interviewing",
+        "source": "llm",
+        "saved_at": "2025-09-15T13:46:40.316604+00:00",
+        "status_updated_at": "2025-09-15T13:46:57.316469+00:00"
+      },
+      "record_count": 4,
+      "has_user_id": true,
+      "has_thread_id": false
+    },
+    "user_behavior_summary": {
+      "exists": true,
+      "columns": [
+        "user_id",
+        "total_interactions",
+        "search_interactions",
+        "info_sharing_interactions",
+        "avg_confidence",
+        "total_companies_shown",
+        "successful_searches",
+        "total_searches",
+        "first_interaction",
+        "last_interaction",
+        "session_count",
+        "updated_at"
+      ],
+      "sample_data": {
+        "user_id": "3cb40cf2-6baf-4f18-b905-83ea04fc47ee",
+        "total_interactions": 438,
+        "search_interactions": 352,
+        "info_sharing_interactions": 29,
+        "avg_confidence": 0.8694292237442922,
+        "total_companies_shown": 3142,
+        "successful_searches": 373,
+        "total_searches": 373,
+        "first_interaction": "2025-08-07T09:45:39.682498",
+        "last_interaction": "2025-09-18T08:03:53.663436",
+        "session_count": 176,
+        "updated_at": "2025-09-18T08:03:53.780951"
+      },
+      "record_count": 1,
+      "has_user_id": true,
+      "has_thread_id": false
+    },
+    "user_industry_patterns": {
+      "exists": true,
+      "columns": [
+        "id",
+        "user_id",
+        "industry_category",
+        "mention_count",
+        "first_mention",
+        "last_mention",
+        "updated_at"
+      ],
+      "sample_data": {
+        "id": "9c2999ca-e936-4794-87ad-b8eb947ff6ca",
+        "user_id": "3cb40cf2-6baf-4f18-b905-83ea04fc47ee",
+        "industry_category": "ai",
+        "mention_count": 160,
+        "first_mention": "2025-08-07T09:45:39.682498",
+        "last_mention": "2025-09-17T22:37:20.752857",
+        "updated_at": "2025-09-18T08:03:53.780951"
+      },
+      "record_count": 4,
+      "has_user_id": true,
+      "has_thread_id": false
+    }
+  },
+  "tables_missing": [],
+  "rls_analysis": {
+    "companies": {
+      "query_succeeds": true,
+      "has_user_id": false,
+      "rls_recommendation": "Not needed (no user data)"
+    },
+    "conversation_sessions": {
+      "query_succeeds": true,
+      "has_user_id": true,
+      "rls_recommendation": "Enable RLS"
+    },
+    "interaction_logs": {
+      "query_succeeds": true,
+      "has_user_id": true,
+      "rls_recommendation": "Enable RLS"
+    },
+    "user_profiles": {
+      "query_succeeds": true,
+      "has_user_id": true,
+      "rls_recommendation": "Enable RLS"
+    },
+    "user_feedback": {
+      "query_succeeds": true,
+      "has_user_id": true,
+      "rls_recommendation": "Enable RLS"
+    },
+    "user_bookmarks": {
+      "query_succeeds": true,
+      "has_user_id": true,
+      "rls_recommendation": "Enable RLS"
+    },
+    "user_reports": {
+      "query_succeeds": true,
+      "has_user_id": true,
+      "rls_recommendation": "Enable RLS"
+    },
+    "saved_companies": {
+      "query_succeeds": true,
+      "has_user_id": true,
+      "rls_recommendation": "Enable RLS"
+    },
+    "user_behavior_summary": {
+      "query_succeeds": true,
+      "has_user_id": true,
+      "rls_recommendation": "Enable RLS"
+    },
+    "user_industry_patterns": {
+      "query_succeeds": true,
+      "has_user_id": true,
+      "rls_recommendation": "Enable RLS"
+    }
+  },
+  "conversation_sessions_analysis": {
+    "current_columns": [
+      "id",
+      "thread_id",
+      "user_profile",
+      "conversation_context",
+      "total_turns",
+      "successful_turns",
+      "searches_performed",
+      "companies_explored",
+      "started_at",
+      "last_activity",
+      "ended_at",
+      "user_agent",
+      "ip_address",
+      "session_duration_seconds",
+      "user_id",
+      "is_anonymous",
+      "migrated_from_anonymous"
+    ],
+    "current_essential": {
+      "id": "\u2705",
+      "thread_id": "\u2705",
+      "user_id": "\u2705",
+      "started_at": "\u2705",
+      "last_activity": "\u2705"
+    },
+    "required_for_sidebar": {
+      "conversation_title": "Display name for conversations",
+      "first_message": "User's opening message",
+      "last_message_preview": "Preview of last exchange",
+      "message_count": "Total messages in conversation",
+      "has_companies": "Whether conversation found companies",
+      "conversation_summary": "AI-generated summary",
+      "is_pinned": "User can pin important conversations",
+      "folder_id": "Organization into folders"
+    },
+    "missing_fields": [
+      "conversation_title",
+      "first_message",
+      "last_message_preview",
+      "message_count",
+      "has_companies",
+      "conversation_summary",
+      "is_pinned",
+      "folder_id"
+    ],
+    "can_generate_from_existing": {
+      "conversation_title": true,
+      "message_count": true,
+      "has_companies": true,
+      "first_message": true,
+      "last_message_preview": true
+    },
+    "sidebar_ready": false
+  },
+  "relationships": {
+    "user_id_tables": [
+      "conversation_sessions",
+      "interaction_logs",
+      "user_profiles",
+      "user_feedback",
+      "user_bookmarks",
+      "user_reports",
+      "saved_companies",
+      "user_behavior_summary",
+      "user_industry_patterns"
+    ],
+    "thread_id_tables": [
+      "conversation_sessions",
+      "interaction_logs",
+      "user_feedback",
+      "user_bookmarks",
+      "user_reports"
+    ],
+    "conversation_data_sources": {
+      "message_history": "interaction_logs",
+      "conversation_title_source": "interaction_logs.user_message (first)",
+      "message_count_source": "COUNT(interaction_logs)",
+      "user_context": "user_profiles",
+      "company_activity": "saved_companies"
+    }
+  },
+  "security_recommendations": [
+    "\ud83d\udea8 CRITICAL: Enable RLS on conversation_sessions (contains user data)",
+    "\ud83d\udea8 CRITICAL: Enable RLS on interaction_logs (contains user data)",
+    "\ud83d\udea8 CRITICAL: Enable RLS on user_profiles (contains user data)",
+    "\ud83d\udea8 CRITICAL: Enable RLS on user_feedback (contains user data)",
+    "\ud83d\udea8 CRITICAL: Enable RLS on user_bookmarks (contains user data)",
+    "\ud83d\udea8 CRITICAL: Enable RLS on user_reports (contains user data)",
+    "\ud83d\udea8 CRITICAL: Enable RLS on saved_companies (contains user data)",
+    "\ud83d\udea8 CRITICAL: Enable RLS on user_behavior_summary (contains user data)",
+    "\ud83d\udea8 CRITICAL: Enable RLS on user_industry_patterns (contains user data)"
+  ]
+}

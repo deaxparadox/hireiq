@@ -9,6 +9,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Artifact Restoration System (2025-09-18)
+- **Persistent Artifact Display on Page Refresh**: Complete solution for artifact restoration after browser refresh
+  - **Smart Session State Management**: Enhanced sessionStorage preservation with artifact metadata tracking
+  - **Selective State Updates**: Prevents overwriting of restoration data when panel state changes
+  - **Artifact Metadata Preservation**: Stores `hadArtifact` and `artifactIntent` flags for accurate restoration
+  - **Time-Based Session Validation**: 30-minute session freshness check for restoration eligibility
+  - **Session ID Matching**: Validates restored sessions against current localStorage session
+  
+- **Enhanced Session Storage Logic**: Sophisticated preservation and restoration mechanism
+  - **Metadata-Based Restoration**: Messages remember their artifact state without storing full artifact data
+  - **Company Data Preservation**: Maintains company data for restoration even when panel is hidden
+  - **Search State Persistence**: Preserves `hasActiveSearch` flag when artifacts need restoration
+  - **Debug Logging System**: Comprehensive logging for troubleshooting restoration flow
+  - **Graceful Fallbacks**: Handles corrupted or missing session data without breaking functionality
+
+- **Frontend State Coordination**: Improved artifact and session management
+  - **Artifact Recreation Logic**: Rebuilds artifacts with original intent and company data on restoration
+  - **Panel State Independence**: Artifacts restore correctly regardless of current panel visibility
+  - **Session State Validation**: Smart detection of recent vs stale sessions for restoration
+  - **Memory Optimization**: Removes actual artifact data from storage while preserving restoration metadata
+
+### Added
+
+#### Company Artifact System Implementation (2025-09-17)
+- **New CompanyArtifact Component**: Interactive artifact display for search results
+  - **Intent-Based Visibility**: Artifacts only shown for search intents (`search_companies`, `get_more_results`, `context_filter`)
+  - **Rich Company Data Display**: Shows company count, preview, search query, industries, and timestamp
+  - **Click-to-Panel Integration**: Seamless connection with companies panel for detailed view
+  - **Responsive Design**: Mobile-friendly layout with hover states and visual feedback
+
+- **Enhanced Chat Interface**: Artifact integration with message flow
+  - **Artifact Creation Logic**: Automatic artifact generation based on intent detection
+  - **SessionStorage Persistence**: Artifacts persist across browser sessions and page refreshes
+  - **Message Artifact Association**: Each artifact linked to originating message with intent tracking
+  - **Conditional Rendering**: Smart visibility logic prevents artifacts on information-only responses
+
+- **Updated Message Components**: Support for artifact display and interaction
+  - **MessageBubble Enhancements**: Intent-based artifact visibility with comprehensive logging
+  - **ActionBar Integration**: Export and share functionality for messages with artifacts
+  - **TypeScript Safety**: Strong typing for artifact interfaces and message structures
+
+- **Frontend State Management**: Improved artifact and panel coordination
+  - **useChat Hook Updates**: Enhanced intent extraction with multiple fallback sources
+  - **Panel State Sync**: Artifact clicks automatically open companies panel with data
+  - **Context Preservation**: Search context maintained across artifact interactions
+
 #### Comprehensive Artifact System Testing (2025-09-17)
 - **50 Comprehensive Test Scenarios Executed**: Complete validation of artifact system and user feedback functionality
   - **Intent Classification Testing**: 100% accuracy across all query types (search vs information intents)

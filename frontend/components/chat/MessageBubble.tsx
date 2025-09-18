@@ -20,7 +20,7 @@ interface Artifact {
   type: 'company_results';
   companies: Company[];
   searchQuery?: string;
-  timestamp: Date;
+  timestamp: Date | string;
   created_by_intent: string;
 }
 

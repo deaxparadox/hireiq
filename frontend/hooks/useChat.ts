@@ -12,7 +12,7 @@ interface Artifact {
   type: 'company_results';
   companies: Company[];
   searchQuery?: string;
-  timestamp: Date;
+  timestamp: Date | string;
   created_by_intent: string;
 }
 
@@ -71,26 +71,67 @@ export const useChat = () => {
   // NEW: Get authentication context
   const { session } = useAuth();
 
-  // Save messages and artifacts to sessionStorage (separate to avoid size limits)
+  // Save messages and session state to sessionStorage
   useEffect(() => {
     if (messages.length > 0) {
-      // Store messages without artifacts (lightweight)
-      const lightMessages = messages.map(m => ({...m, artifact: undefined}));
+      // Store messages with artifact metadata (but not full artifacts)
+      const messagesWithMetadata = messages.map(m => ({
+        ...m,
+        artifact: undefined, // Remove actual artifact to save space
+        // Store metadata about whether this message should have an artifact
+        hadArtifact: !!m.artifact,
+        artifactIntent: m.artifact?.created_by_intent
+      }));
       
-      // Store artifacts separately with message ID reference
-      const artifacts = messages
-        .filter(m => m.artifact)
-        .map(m => ({
-          messageId: m.id,
-          artifact: m.artifact
-        }));
+      // Get existing session state to preserve artifact restoration data
+      let existingState = null;
+      try {
+        const saved = sessionStorage.getItem('chat_session_state');
+        if (saved) {
+          existingState = JSON.parse(saved);
+        }
+      } catch (error) {
+        console.warn('Failed to parse existing session state:', error);
+      }
       
-      sessionStorage.setItem('chat_messages', JSON.stringify(lightMessages));
-      sessionStorage.setItem('chat_artifacts', JSON.stringify(artifacts));
+      // Determine if we ever had search results (for artifact restoration)
+      const hasArtifactMessages = messagesWithMetadata.some(m => m.hadArtifact);
+      const currentlyHasSearch = isPanelOpen && panelCompanies.length > 0;
+      const previouslyHadSearch = existingState?.hasActiveSearch || false;
       
-      console.log('💾 Saved to sessionStorage:', lightMessages.length, 'messages,', artifacts.length, 'artifacts');
+      // Preserve search state if we have artifacts, even if panel is currently hidden
+      const preservedSearchState = hasArtifactMessages || currentlyHasSearch || previouslyHadSearch;
+      
+      // Preserve company data for artifact restoration if we have artifacts
+      const preservedCompanies = hasArtifactMessages && panelCompanies.length === 0 
+        ? (existingState?.panelCompanies || [])  // Keep previous companies for restoration
+        : panelCompanies;  // Use current companies
+      
+      // Store current session state for restoration
+      const sessionState = {
+        messages: messagesWithMetadata,
+        panelOpen: isPanelOpen,
+        panelCompanies: preservedCompanies,  // Preserve for artifact restoration
+        isNewSearch: isNewSearch,
+        sessionId: sessionId,
+        lastActivity: new Date().toISOString(),
+        // Preserve search state if we have artifacts that need restoration
+        hasActiveSearch: preservedSearchState && (preservedCompanies.length > 0 || hasArtifactMessages)
+      };
+      
+      sessionStorage.setItem('chat_session_state', JSON.stringify(sessionState));
+      
+      console.log('💾 Saved session state (selective):', {
+        messages: messagesWithMetadata.length,
+        messagesWithArtifacts: messagesWithMetadata.filter(m => m.hadArtifact).length,
+        panelOpen: isPanelOpen,
+        currentCompanies: panelCompanies.length,
+        preservedCompanies: preservedCompanies.length,
+        hasActiveSearch: sessionState.hasActiveSearch,
+        preservedSearchState
+      });
     }
-  }, [messages]);
+  }, [messages, isPanelOpen, panelCompanies, isNewSearch, sessionId]);
 
   // PRESERVED: Your initialization logic
   useEffect(() => {
@@ -119,32 +160,75 @@ export const useChat = () => {
     return headers;
   };
 
-  // Load messages and artifacts from sessionStorage
-  const loadMessagesFromStorage = (): Message[] => {
+  // Load session state from sessionStorage with smart restoration
+  const loadSessionFromStorage = (): { messages: Message[], shouldRestorePanel: boolean, panelData?: any } => {
+    console.log('🔍 DEBUG: Loading session from storage...');
+    
     try {
-      const savedMessages = sessionStorage.getItem('chat_messages');
-      const savedArtifacts = sessionStorage.getItem('chat_artifacts');
+      const savedState = sessionStorage.getItem('chat_session_state');
       
-      if (savedMessages && savedArtifacts) {
-        const messages = JSON.parse(savedMessages);
-        const artifacts = JSON.parse(savedArtifacts);
+      console.log('🔍 DEBUG: Raw saved state:', savedState ? 'Found' : 'Not found');
+      
+      if (savedState) {
+        const sessionState = JSON.parse(savedState);
         
-        // Rejoin artifacts with messages
-        const restoredMessages = messages.map((message: any) => {
-          const artifactData = artifacts.find((a: any) => a.messageId === message.id);
-          if (artifactData) {
-            return {...message, artifact: artifactData.artifact};
-          }
-          return message;
+        console.log('🔍 DEBUG: Parsed session state:', {
+          messages: sessionState.messages?.length || 0,
+          messagesWithArtifacts: sessionState.messages?.filter((m: any) => m.hadArtifact)?.length || 0,
+          panelOpen: sessionState.panelOpen,
+          panelCompanies: sessionState.panelCompanies?.length || 0,
+          hasActiveSearch: sessionState.hasActiveSearch,
+          sessionId: sessionState.sessionId
         });
         
-        console.log('💾 Restored from sessionStorage:', restoredMessages.length, 'messages with', artifacts.length, 'artifacts');
-        return restoredMessages;
+        // Check if session is recent (within last 30 minutes for page refresh)
+        const lastActivity = new Date(sessionState.lastActivity);
+        const now = new Date();
+        const timeDiff = now.getTime() - lastActivity.getTime();
+        const isRecentSession = timeDiff < 30 * 60 * 1000; // 30 minutes
+        
+        console.log('💾 Session state found:', {
+          messages: sessionState.messages?.length || 0,
+          hasActiveSearch: sessionState.hasActiveSearch,
+          isRecent: isRecentSession,
+          timeSinceLastActivity: Math.round(timeDiff / 1000) + 's'
+        });
+        
+        // Only restore panel if:
+        // 1. Session is recent (page refresh, not stale)
+        // 2. Had an active search with companies
+        // 3. Session ID matches current localStorage session
+        const currentSessionId = localStorage.getItem('career_advisor_session');
+        const sessionMatches = sessionState.sessionId === currentSessionId;
+        
+        const shouldRestorePanel = isRecentSession && 
+                                 sessionState.hasActiveSearch && 
+                                 sessionMatches;
+        
+        console.log('🔄 Panel restoration decision:', {
+          shouldRestore: shouldRestorePanel,
+          isRecent: isRecentSession,
+          hasActiveSearch: sessionState.hasActiveSearch,
+          sessionMatches: sessionMatches,
+          currentSessionId,
+          storedSessionId: sessionState.sessionId
+        });
+        
+        return {
+          messages: sessionState.messages || [],
+          shouldRestorePanel,
+          panelData: shouldRestorePanel ? {
+            companies: sessionState.panelCompanies || [],
+            isNewSearch: sessionState.isNewSearch !== undefined ? sessionState.isNewSearch : false
+          } : undefined
+        };
       }
     } catch (error) {
-      console.error('Error loading from sessionStorage:', error);
+      console.error('🔍 DEBUG: Error loading session state:', error);
     }
-    return [];
+    
+    console.log('🔍 DEBUG: No session state found, returning empty');
+    return { messages: [], shouldRestorePanel: false };
   };
 
   // PRESERVED: Your helper functions
@@ -201,12 +285,92 @@ export const useChat = () => {
         content: greeting
       }]);
       
-      // Try to restore additional messages from sessionStorage (but preserve session initialization)
-      const restoredMessages = loadMessagesFromStorage();
+      // Try to restore session state from sessionStorage
+      console.log('🔄 DEBUG: About to load session from storage...');
+      const { messages: restoredMessages, shouldRestorePanel, panelData } = loadSessionFromStorage();
+      
+      console.log('🔄 DEBUG: Loaded session result:', {
+        restoredMessages: restoredMessages.length,
+        shouldRestorePanel,
+        panelData: panelData ? `${panelData.companies.length} companies` : 'none'
+      });
+      
       if (restoredMessages.length > 1) { // More than just greeting
-        console.log('🔄 Restoring additional messages from sessionStorage');
+        console.log('🔄 Restoring session state with', restoredMessages.length, 'messages');
         setMessages(restoredMessages);
+        
+        // Restore panel state if appropriate (recent session with search results)
+        if (shouldRestorePanel && panelData) {
+          console.log('🔄 Restoring panel state with', panelData.companies.length, 'companies');
+          setPanelCompanies(panelData.companies);
+          setIsNewSearch(panelData.isNewSearch);
+          setIsPanelOpen(true);
+          
+          // Recreate artifacts for messages that originally had them
+          console.log('🎨 DEBUG: Starting artifact recreation...');
+          console.log('🎨 DEBUG: Messages to process:', restoredMessages.map((m: any, i) => ({
+            index: i,
+            type: m.type,
+            hadArtifact: m.hadArtifact,
+            artifactIntent: m.artifactIntent,
+            contentPreview: m.content.substring(0, 30) + '...'
+          })));
+          
+          const messagesWithArtifacts = restoredMessages.map((message: any, index) => {
+            // Check if this message originally had an artifact (using metadata)
+            if (message.hadArtifact && message.type === 'bot' && panelData.companies.length > 0) {
+              // Get the user message that preceded this bot response
+              const precedingUserMessage = index > 0 ? restoredMessages[index - 1] : null;
+              const userQuery = precedingUserMessage?.content || 'Previous search';
+              
+              console.log('🎨 Recreating artifact for message:', {
+                index,
+                contentPreview: message.content.substring(0, 50) + '...',
+                intent: message.artifactIntent,
+                userQuery: userQuery.substring(0, 30) + '...',
+                companiesCount: panelData.companies.length
+              });
+              
+              // Recreate the artifact with original intent
+              const recreatedMessage = {
+                ...message,
+                artifact: {
+                  type: 'company_results' as const,
+                  companies: panelData.companies,
+                  searchQuery: userQuery,
+                  timestamp: new Date(),
+                  created_by_intent: message.artifactIntent || 'search_companies'
+                }
+              };
+              
+              // Clean up metadata fields
+              delete recreatedMessage.hadArtifact;
+              delete recreatedMessage.artifactIntent;
+              
+              return recreatedMessage;
+            }
+            
+            // Clean up metadata for messages without artifacts
+            const cleanMessage = { ...message };
+            delete cleanMessage.hadArtifact;
+            delete cleanMessage.artifactIntent;
+            
+            return cleanMessage;
+          });
+          
+          setMessages(messagesWithArtifacts);
+          const artifactCount = messagesWithArtifacts.filter(m => m.artifact).length;
+          console.log('🎨 DEBUG: Artifact recreation complete:', {
+            totalMessages: messagesWithArtifacts.length,
+            messagesWithArtifacts: artifactCount,
+            recreatedSuccessfully: artifactCount > 0
+          });
+        }
       }
+      
+      // Clean up old storage formats
+      sessionStorage.removeItem('chat_artifacts');
+      sessionStorage.removeItem('chat_messages');
       
       setSessionId(data.session_id);
       
@@ -230,12 +394,24 @@ export const useChat = () => {
         content: "Hi! I'm your Career Discovery Assistant 🚀 I help professionals find amazing companies that match their skills, interests, and ambitions. Tell me about your experience or what kind of opportunities you're exploring!"
       }]);
       
-      // Try to restore additional messages from sessionStorage (error case)
-      const restoredMessages = loadMessagesFromStorage();
+      // Try to restore session state from sessionStorage (error case)
+      const { messages: restoredMessages, shouldRestorePanel, panelData } = loadSessionFromStorage();
       if (restoredMessages.length > 1) {
-        console.log('🔄 Restoring messages from sessionStorage (error case)');
+        console.log('🔄 Restoring session state (error case) with', restoredMessages.length, 'messages');
         setMessages(restoredMessages);
+        
+        // Restore panel state even in error case if appropriate
+        if (shouldRestorePanel && panelData) {
+          console.log('🔄 Restoring panel state (error case) with', panelData.companies.length, 'companies');
+          setPanelCompanies(panelData.companies);
+          setIsNewSearch(panelData.isNewSearch);
+          setIsPanelOpen(true);
+        }
       }
+      
+      // Clean up old storage formats
+      sessionStorage.removeItem('chat_artifacts');
+      sessionStorage.removeItem('chat_messages');
       
       const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
       setSessionId(newSessionId);
