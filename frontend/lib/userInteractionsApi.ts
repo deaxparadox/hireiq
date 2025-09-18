@@ -254,6 +254,7 @@ export function showNotification(message: string, type: 'success' | 'error' | 'i
 
 /**
  * Get current session/thread ID from the page context
+ * @deprecated Use the sessionId from useChat hook instead
  */
 export function getCurrentThreadId(): string | null {
   if (typeof window === 'undefined') return null;
@@ -265,7 +266,7 @@ export function getCurrentThreadId(): string | null {
   if (threadId) return threadId;
   
   // 2. Local storage
-  const storedThreadId = localStorage.getItem('current_thread_id') || localStorage.getItem('session_id');
+  const storedThreadId = localStorage.getItem('current_thread_id') || localStorage.getItem('career_advisor_session');
   if (storedThreadId) return storedThreadId;
   
   // 3. Global context (if available)
@@ -292,7 +293,7 @@ export function extractMessageContent(message: any): string {
 /**
  * Validate that required data is available before making API calls
  */
-export function validateInteractionData(messageId: number, threadId: string): boolean {
+export function validateInteractionData(messageId: number, threadId: string | null): boolean {
   if (!messageId || messageId <= 0) {
     showNotification('Invalid message ID', 'error');
     return false;
@@ -313,9 +314,13 @@ export function validateInteractionData(messageId: number, threadId: string): bo
 /**
  * Submit thumbs up feedback with error handling
  */
-export async function submitThumbsUp(messageId: number, messageContent: string, userIntent?: string) {
-  const threadId = getCurrentThreadId();
-  if (!validateInteractionData(messageId, threadId!)) return false;
+export async function submitThumbsUp(
+  messageId: number, 
+  messageContent: string, 
+  threadId: string | null,
+  userIntent?: string
+) {
+  if (!validateInteractionData(messageId, threadId)) return false;
   
   const result = await userInteractionsApi.submitFeedback({
     message_id: messageId,
@@ -338,9 +343,13 @@ export async function submitThumbsUp(messageId: number, messageContent: string, 
 /**
  * Submit thumbs down feedback with error handling
  */
-export async function submitThumbsDown(messageId: number, messageContent: string, userIntent?: string) {
-  const threadId = getCurrentThreadId();
-  if (!validateInteractionData(messageId, threadId!)) return false;
+export async function submitThumbsDown(
+  messageId: number, 
+  messageContent: string, 
+  threadId: string | null,
+  userIntent?: string
+) {
+  if (!validateInteractionData(messageId, threadId)) return false;
   
   const result = await userInteractionsApi.submitFeedback({
     message_id: messageId,
@@ -366,11 +375,11 @@ export async function submitThumbsDown(messageId: number, messageContent: string
 export async function createBookmark(
   messageId: number, 
   messageContent: string, 
+  threadId: string | null,
   messageType: 'user' | 'bot' = 'bot',
   options: Partial<BookmarkRequest> = {}
 ) {
-  const threadId = getCurrentThreadId();
-  if (!validateInteractionData(messageId, threadId!)) return false;
+  if (!validateInteractionData(messageId, threadId)) return false;
   
   const result = await userInteractionsApi.createBookmark({
     message_id: messageId,
@@ -396,9 +405,8 @@ export async function createBookmark(
 /**
  * Submit report with user input
  */
-export async function submitReport(messageId: number, messageContent: string) {
-  const threadId = getCurrentThreadId();
-  if (!validateInteractionData(messageId, threadId!)) return false;
+export async function submitReport(messageId: number, messageContent: string, threadId: string | null) {
+  if (!validateInteractionData(messageId, threadId)) return false;
   
   const reason = prompt('Please describe the issue with this response:');
   

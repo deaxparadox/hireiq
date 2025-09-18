@@ -283,7 +283,7 @@ def health_check():
     return {
         "status": "healthy",
         "version": "6.1.0",
-        "timestamp": datetime.now().isoformat(),
+        "timestamp": datetime.utcnow().isoformat(),
         "configuration": {
             "google_api_configured": bool(settings.google_api_key),
             "supabase_configured": bool(settings.supabase_url and settings.supabase_key),

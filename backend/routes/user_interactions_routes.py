@@ -31,6 +31,84 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["user-interactions"])
 
 # ============================================
+# SESSION VALIDATION INFRASTRUCTURE
+# ============================================
+
+async def validate_session(thread_id: str, user_id: Optional[str] = None):
+    """
+    Validate thread_id exists in both checkpointer and database
+    
+    Returns:
+        tuple: (is_valid: bool, message: str)
+    """
+    try:
+        # Import here to avoid circular imports
+        from graph.workflow_refactored import get_enhanced_workflow
+        
+        # Check LangGraph checkpointer first (most critical)
+        workflow = await get_enhanced_workflow()
+        config = {"configurable": {"thread_id": thread_id}}
+        checkpointer_state = await workflow.aget_state(config)
+        
+        if not checkpointer_state or not checkpointer_state.values:
+            logger.warning(f"Session validation failed: thread_id {thread_id} not found in checkpointer")
+            return False, "Session not found in conversation state"
+        
+        # Check database session if user is authenticated
+        if user_id:
+            try:
+                from utils.db_auth import db_auth_manager
+                if db_auth_manager.is_available():
+                    # Query conversation_sessions table for this user/thread combo
+                    db = db_auth_manager.supabase
+                    result = db.table('conversation_sessions')\
+                        .select('id, thread_id')\
+                        .eq('thread_id', thread_id)\
+                        .eq('user_id', user_id)\
+                        .execute()
+                    
+                    if not result.data:
+                        logger.warning(f"Session validation failed: thread_id {thread_id} not found in database for user {user_id}")
+                        return False, "Session not found in database"
+                        
+            except Exception as db_error:
+                logger.warning(f"Database session validation failed, but checkpointer is valid: {db_error}")
+                # Continue if database check fails but checkpointer is valid
+        
+        logger.debug(f"Session validation successful for thread_id: {thread_id}")
+        return True, "Session valid"
+        
+    except Exception as e:
+        logger.error(f"Session validation error for thread_id {thread_id}: {e}")
+        return False, f"Session validation error: {str(e)}"
+
+
+async def recover_or_create_session(thread_id: str, user_id: Optional[str]):
+    """
+    Attempt session recovery or create new session guidance
+    
+    Returns:
+        tuple: (new_thread_id: str, status: str, message: str)
+    """
+    try:
+        # Try to validate existing session
+        is_valid, message = await validate_session(thread_id, user_id)
+        
+        if is_valid:
+            return thread_id, "existing", "Session is valid"
+        
+        # For invalid sessions, we can't create new ones here since that requires
+        # the full chat initialization flow. Instead, provide guidance.
+        logger.info(f"Session recovery needed for thread_id: {thread_id}")
+        
+        return None, "requires_initialization", "Session expired, please refresh and start a new conversation"
+        
+    except Exception as e:
+        logger.error(f"Session recovery error: {e}")
+        return None, "error", f"Session recovery failed: {str(e)}"
+
+
+# ============================================
 # DATABASE CONNECTION HELPER
 # ============================================
 
@@ -70,10 +148,34 @@ async def submit_feedback(
     - **thread_id**: Conversation thread ID
     """
     try:
-        db = get_db_connection()
-        
-        # Get user ID (null for anonymous users)
+        # Validate session before processing feedback
         user_id = user_info.get("user_id") if user_info else None
+        session_valid, error_msg = await validate_session(feedback.thread_id, user_id)
+        
+        if not session_valid:
+            logger.warning(f"Feedback submission failed: {error_msg} for thread_id {feedback.thread_id}")
+            # Attempt session recovery
+            new_thread_id, recovery_status, recovery_msg = await recover_or_create_session(feedback.thread_id, user_id)
+            
+            if recovery_status == "requires_initialization":
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "error": "session_invalid",
+                        "message": "Session expired. Please refresh the page and start a new conversation.",
+                        "requires_refresh": True
+                    }
+                )
+            else:
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "error": "session_recovery_failed", 
+                        "message": recovery_msg
+                    }
+                )
+        
+        db = get_db_connection()
         
         # Check if feedback already exists
         existing_feedback = db.table('user_feedback')\
@@ -290,10 +392,34 @@ async def create_bookmark(
     - **message_type**: Type of message (user/bot)
     """
     try:
-        db = get_db_connection()
-        
-        # Get user ID (null for anonymous users)
+        # Validate session before creating bookmark
         user_id = user_info.get("user_id") if user_info else None
+        session_valid, error_msg = await validate_session(bookmark.thread_id, user_id)
+        
+        if not session_valid:
+            logger.warning(f"Bookmark creation failed: {error_msg} for thread_id {bookmark.thread_id}")
+            # Attempt session recovery
+            new_thread_id, recovery_status, recovery_msg = await recover_or_create_session(bookmark.thread_id, user_id)
+            
+            if recovery_status == "requires_initialization":
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "error": "session_invalid",
+                        "message": "Session expired. Please refresh the page and start a new conversation.",
+                        "requires_refresh": True
+                    }
+                )
+            else:
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "error": "session_recovery_failed",
+                        "message": recovery_msg
+                    }
+                )
+        
+        db = get_db_connection()
         
         # Check if bookmark already exists
         existing_bookmark = db.table('user_bookmarks')\
@@ -597,10 +723,34 @@ async def submit_report(
     - **reported_content**: Content being reported
     """
     try:
-        db = get_db_connection()
-        
-        # Get user ID (null for anonymous users)
+        # Validate session before submitting report
         user_id = user_info.get("user_id") if user_info else None
+        session_valid, error_msg = await validate_session(report.thread_id, user_id)
+        
+        if not session_valid:
+            logger.warning(f"Report submission failed: {error_msg} for thread_id {report.thread_id}")
+            # Attempt session recovery
+            new_thread_id, recovery_status, recovery_msg = await recover_or_create_session(report.thread_id, user_id)
+            
+            if recovery_status == "requires_initialization":
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "error": "session_invalid",
+                        "message": "Session expired. Please refresh the page and start a new conversation.",
+                        "requires_refresh": True
+                    }
+                )
+            else:
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "error": "session_recovery_failed",
+                        "message": recovery_msg
+                    }
+                )
+        
+        db = get_db_connection()
         
         # Create report
         report_id = str(uuid.uuid4())
@@ -869,6 +1019,53 @@ async def get_interaction_analytics(
     except Exception as e:
         logger.error(f"Failed to get interaction analytics: {e}")
         raise HTTPException(status_code=500, detail="Failed to retrieve analytics")
+
+# ============================================
+# SESSION VALIDATION ENDPOINT
+# ============================================
+
+@router.post("/session/validate")
+async def validate_session_endpoint(
+    request: Request,
+    validation_request: dict,
+    user_info: Optional[Dict] = Depends(get_current_user)
+):
+    """
+    Validate if a thread_id exists and is accessible
+    
+    - **thread_id**: Session thread ID to validate
+    """
+    try:
+        thread_id = validation_request.get("thread_id")
+        if not thread_id:
+            raise HTTPException(status_code=400, detail="thread_id is required")
+        
+        user_id = user_info.get("user_id") if user_info else None
+        session_valid, error_msg = await validate_session(thread_id, user_id)
+        
+        logger.info(f"Session validation request: thread_id={thread_id}, user_id={user_id}, valid={session_valid}")
+        
+        if session_valid:
+            return {
+                "valid": True,
+                "message": "Session is valid",
+                "thread_id": thread_id
+            }
+        else:
+            return {
+                "valid": False,
+                "message": error_msg,
+                "thread_id": thread_id,
+                "requires_refresh": True
+            }
+            
+    except Exception as e:
+        logger.error(f"Session validation endpoint error: {e}")
+        return {
+            "valid": False,
+            "message": f"Validation error: {str(e)}",
+            "requires_refresh": True
+        }
 
 # ============================================
 # HEALTH CHECK

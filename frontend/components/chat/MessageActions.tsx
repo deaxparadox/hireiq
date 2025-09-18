@@ -13,6 +13,7 @@ import {
 } from '@heroicons/react/24/solid';
 import BreadcrumbsMenu from './BreadcrumbsMenu';
 import { submitThumbsUp, submitThumbsDown, createBookmark, submitReport } from '../../lib/userInteractionsApi';
+import { useChat } from '../../hooks/useChat';
 
 interface MessageActionsProps {
   messageId: number;
@@ -25,13 +26,16 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [showMenu, setShowMenu] = useState(false);
   const [copied, setCopied] = useState(false);
+  
+  // Get session ID from useChat hook
+  const { sessionId } = useChat();
 
   const handleThumbsUp = async () => {
     const newFeedback = feedback === 'up' ? null : 'up';
     
     try {
       if (newFeedback === 'up') {
-        const success = await submitThumbsUp(messageId, messageContent);
+        const success = await submitThumbsUp(messageId, messageContent, sessionId);
         if (success) {
           setFeedback(newFeedback);
         }
@@ -50,7 +54,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
     
     try {
       if (newFeedback === 'down') {
-        const success = await submitThumbsDown(messageId, messageContent);
+        const success = await submitThumbsDown(messageId, messageContent, sessionId);
         if (success) {
           setFeedback(newFeedback);
         }
@@ -85,7 +89,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
 
   const handleReport = async () => {
     try {
-      await submitReport(messageId, messageContent);
+      await submitReport(messageId, messageContent, sessionId);
     } catch (error) {
       console.error('Failed to submit report:', error);
     }
@@ -214,7 +218,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
 
   const handleBookmark = async () => {
     try {
-      await createBookmark(messageId, messageContent, 'bot', {
+      await createBookmark(messageId, messageContent, sessionId, 'bot', {
         category: 'saved_responses'
       });
     } catch (error) {

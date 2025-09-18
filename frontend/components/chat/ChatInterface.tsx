@@ -139,6 +139,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     await uploadFile(file);
   };
 
+  const handleEditMessage = async (messageId: number, newContent: string) => {
+    console.log('🔧 Edit message requested:', { messageId, newContent });
+    
+    // When user edits a message, send the new content as a fresh message
+    // This is how ChatGPT/Claude work - editing regenerates the conversation
+    await sendMessage(newContent);
+  };
+
   if (isLoading) {
     return (
       <div className="flex-1 flex items-center justify-center layout-background">
@@ -163,6 +171,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   message={message}
                   isUser={message.type === 'user'}
                   onArtifactClick={onArtifactClick}
+                  onEditMessage={handleEditMessage}
                 />
               ))}
               
