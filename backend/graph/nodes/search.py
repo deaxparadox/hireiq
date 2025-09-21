@@ -1041,7 +1041,32 @@ async def _execute_multi_strategy_search_simplified(
                     combined_exclusions.append(company["name"])
             
             # Generate companies via LLM (only the needed amount) - ENHANCED with professional context
-            user_profile = context.get("user_profile", {})  # Get from search context
+            base_user_profile = context.get("user_profile", {})  # Get from search context
+            
+            # PHASE 2 ENHANCEMENT: Enrich user_profile with normalized/semantic data for LLM generation
+            user_profile = base_user_profile.copy()
+            
+            # Add normalized fields if available (highest priority)
+            normalized_fields = state.get("normalized_fields", {})
+            if normalized_fields:
+                user_profile.update({
+                    "skills": normalized_fields.get("skills", user_profile.get("skills", [])),
+                    "current_role": normalized_fields.get("current_role", user_profile.get("current_role", "")),
+                    "target_industry": normalized_fields.get("target_industry", user_profile.get("target_industry", "")),
+                    "years_experience": normalized_fields.get("years_experience", user_profile.get("years_experience", "")),
+                    "career_goal": normalized_fields.get("career_goal", user_profile.get("career_goal", ""))
+                })
+            
+            # Add semantic analysis data for richer context
+            semantic_analysis = state.get("semantic_analysis", {})
+            if semantic_analysis:
+                user_profile["semantic_entities"] = semantic_analysis.get("entities", [])
+                user_profile["semantic_intent"] = semantic_analysis.get("intent", "")
+            
+            # Add dimension scores for even richer context
+            dimensions = state.get("dimensions", {})
+            if dimensions:
+                user_profile["dimensions_scores"] = dimensions
             # STRUCTURAL FIX: Prepare context change information for LLM prompt
             # Note: force_fresh_search is set in conversation_context by context_memory.py
             conversation_context = state.get("conversation_context", {})
@@ -1526,7 +1551,7 @@ Requirements:
 5. Consider the user's professional background when selecting relevant companies
 6. Diverse locations if no location specified{exclusions_text}
 
-For each company provide EXACTLY this JSON structure (no additional fields):
+For each company provide EXACTLY this JSON structure (PHASE 2 ENHANCEMENT - now includes rich structured parameters):
 {{
   "name": "Exact Company Name", 
   "industry": "{industry}",
@@ -1534,13 +1559,21 @@ For each company provide EXACTLY this JSON structure (no additional fields):
   "company_type": "private" or "public",
   "size": "{company_type if company_type else 'startup'}",
   "description": "Brief 1-2 sentence description",
-  "website": "https://company.com"
+  "website": "https://company.com",
+  "tech_stack": ["technology1", "technology2", "technology3"],
+  "required_skills": ["skill1", "skill2", "skill3"],
+  "seniority_level": "junior/mid/senior",
+  "experience_range": "2-5 years",
+  "funding_status": {{"stage": "series-a/series-b/bootstrap", "amount": "funding amount if known"}},
+  "employee_benefits": ["benefit1", "benefit2"],
+  "work_arrangement": "remote/hybrid/onsite",
+  "founded": 2020
 }}
 
 IMPORTANT: 
 - Do NOT include match_reasons, relevance_score, or any other fields
 - Match reasons will be generated separately by our matching system
-- Return ONLY a JSON array of {limit} companies with the exact fields above."""
+- Return ONLY a JSON array of {limit} companies with ALL the structured fields above for rich matching."""
 
     try:
         response = await llm.ainvoke(prompt)
@@ -1886,6 +1919,13 @@ def _rank_companies(
             comprehensive_explanation = _generate_comprehensive_explanation(
                 company, scoring_result["dimension_scores"], profile, context, thread_id
             )
+            
+            # PHASE 2 FIX: Remove premature match_reasons generation from search
+            # Let the enrichment process handle ALL match reason generation with full context
+            # This prevents placeholder text issues with minimal user profiles
+            logger.info(f"[{thread_id}] 🔧 Deferring match_reasons generation to enrichment process for {company.get('name')}")
+            
+            # Don't set match_reasons here - let enrichment handle it with full context
             
             # Enrich company data with scoring information
             company.update({

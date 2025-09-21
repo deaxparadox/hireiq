@@ -8,6 +8,7 @@ from graph.state import ConversationState, ConversationPhase
 from core.llm import llm
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
+from utils.workflow_monitor import track_node, log_workflow_summary
 from typing import Dict, Any, List, Optional
 import json
 import logging
@@ -157,6 +158,9 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         # Log response completion
         _log_response_completion(validated_response, response_start_time, thread_id)
         
+        # Log complete workflow execution path for monitoring
+        log_workflow_summary(thread_id)
+        
         return state
         
     except Exception as e:
@@ -190,24 +194,56 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     query_results = state.get("query_results", {})
     companies_from_query = query_results.get("companies", [])
     
+    # DEBUGGING: Force logging the decision path
+    logger.info(f"[{thread_id}] 🔍 RESPONSE DATA SELECTION DEBUG:")
+    logger.info(f"   - force_fresh_search: {force_fresh_search}")
+    logger.info(f"   - enriched_results count: {len(enriched_results)}")
+    logger.info(f"   - companies_from_query count: {len(companies_from_query)}")
+    
     # STRUCTURAL FIX: When force_fresh_search is True, ALWAYS prioritize fresh results
+    # BUT ensure we preserve match_reasons from enriched_results if available
     if force_fresh_search and companies_from_query:
-        # Force fresh search was triggered - use fresh results from query_results
-        companies_to_display = companies_from_query
+        companies_to_display = companies_from_query.copy()
+        
+        # CRITICAL FIX: Merge match_reasons from enriched_results into fresh results
+        if enriched_results:
+            # Create a lookup map by company name for enriched results
+            enriched_lookup = {comp.get("name", ""): comp for comp in enriched_results}
+            
+            # For each fresh company, try to get match_reasons from enriched version
+            for i, company in enumerate(companies_to_display):
+                company_name = company.get("name", "")
+                if company_name in enriched_lookup:
+                    enriched_version = enriched_lookup[company_name]
+                    enriched_match_reasons = enriched_version.get("match_reasons")
+                    
+                    # Only update if enriched version has better match_reasons
+                    if enriched_match_reasons and len(enriched_match_reasons) > 0:
+                        companies_to_display[i]["match_reasons"] = enriched_match_reasons
+                        logger.info(f"[{thread_id}] 🔧 Merged match_reasons for {company_name}: {enriched_match_reasons}")
+        
         logger.info(f"[{thread_id}] 🔄 FORCE FRESH SEARCH - Using fresh query results: {len(companies_from_query)} companies")
         
         # Log first company for debugging
         if companies_from_query:
-            first_company = companies_from_query[0].get('name', 'Unknown')
-            logger.info(f"[{thread_id}] 🔄 First fresh company: {first_company}")
+            first_company = companies_to_display[0].get('name', 'Unknown')
+            has_match_reasons = 'match_reasons' in companies_to_display[0]
+            actual_match_reasons = companies_to_display[0].get('match_reasons', [])
+            logger.info(f"[{thread_id}] 🔄 First fresh company: {first_company} (has match_reasons: {has_match_reasons}, reasons: {actual_match_reasons})")
     else:
         # Normal flow: Use enriched_results first, fall back to query_results
         companies_to_display = enriched_results or companies_from_query
         
         if enriched_results:
+            first_company = enriched_results[0].get('name', 'Unknown')
+            has_match_reasons = 'match_reasons' in enriched_results[0]
             logger.info(f"[{thread_id}] ✅ Using enriched results: {len(enriched_results)} companies")
+            logger.info(f"[{thread_id}] ✅ First enriched company: {first_company} (has match_reasons: {has_match_reasons})")
         elif companies_from_query:
+            first_company = companies_from_query[0].get('name', 'Unknown')
+            has_match_reasons = 'match_reasons' in companies_from_query[0]
             logger.info(f"[{thread_id}] ✅ Using query results: {len(companies_from_query)} companies")
+            logger.info(f"[{thread_id}] ✅ First query company: {first_company} (has match_reasons: {has_match_reasons})")
     
     if companies_to_display:
         context = state.get("conversation_context", {})
