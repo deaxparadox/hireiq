@@ -7,6 +7,7 @@ Implements sophisticated memory management with full observability
 from graph.state import ConversationState, ConversationPhase
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
+from utils.state_validation import validate_state, StateCorruptionError
 from typing import Dict, Any, List, Optional, Set
 import logging
 import json
@@ -78,6 +79,11 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
     memory_start_time = datetime.now()
     
     try:
+        # STRUCTURAL FIX: Validate state before context updates
+        is_valid_before, issues_before = validate_state(state, "context_memory_before", thread_id)
+        if not is_valid_before:
+            logger.warning(f"[{thread_id}] State validation issues before context memory: {issues_before}")
+        
         # Initialize context if needed
         if not state.get("conversation_context"):
             state["conversation_context"] = _initialize_conversation_context()
@@ -142,6 +148,25 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
         
         # Log memory update completion
         _log_memory_completion(context, profile, memory_stats, thread_id)
+        
+        # STRUCTURAL FIX: Validate state after context updates
+        is_valid_after, issues_after = validate_state(state, "context_memory_after", thread_id)
+        if not is_valid_after:
+            logger.error(f"[{thread_id}] CRITICAL: State corruption detected after context memory updates!")
+            for issue in issues_after:
+                logger.error(f"[{thread_id}] State corruption issue: {issue}")
+            
+            # Log corruption details for debugging
+            corruption_details = {
+                "issues_before": issues_before,
+                "issues_after": issues_after,
+                "context_keys": list(context.keys()),
+                "current_search": context.get("current_search"),
+                "force_fresh_search": context.get("force_fresh_search"),
+                "extracted_fields": state.get("extracted_fields"),
+                "normalized_fields": state.get("normalized_fields")
+            }
+            logger.error(f"[{thread_id}] Corruption details: {json.dumps(corruption_details, indent=2)}")
         
         return state
         
@@ -459,12 +484,45 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             # NEW SEARCH - Check if this is a context change
             logger.info(f"[{thread_id}] NEW SEARCH - Analyzing search context")
             
-            # PROPER FIX: Use state-based context change detection
+            # CRITICAL FIX: Check for semantic context change in the original message
+            current_message = inputs.get("current_message", "").lower()
+            
+            # ENHANCED CONTEXT CHANGE DETECTION: Look for industry keywords in the message
+            previous_industry = previous_search.get("industry", "") if previous_search else ""
+            message_industry_keywords = _extract_industry_from_message(current_message)
+            
+            # Force context change if the message clearly indicates a different industry
+            force_context_change = False
+            if message_industry_keywords and previous_industry:
+                # Check if the message contains industry terms that are different from previous search
+                prev_keywords = set(previous_industry.lower().replace(" and ", " ").replace(" & ", " ").split())
+                msg_keywords = set(message_industry_keywords)
+                
+                # If message has specific industry terms that don't overlap with previous, force change
+                if msg_keywords and not (msg_keywords & prev_keywords):
+                    force_context_change = True
+                    logger.info(f"[{thread_id}] 🚨 FORCED CONTEXT CHANGE: Message '{current_message}' indicates different industry")
+                    logger.info(f"[{thread_id}] Previous industry keywords: {prev_keywords}")
+                    logger.info(f"[{thread_id}] Message industry keywords: {msg_keywords}")
+            
+            # Use state-based context change detection
             context_changed = _detect_search_context_change(previous_search, normalized, extracted, thread_id)
             
+            # Override context change if we detected semantic change
+            if force_context_change:
+                context_changed = True
+            
+            # STRUCTURAL FIX: Set force_fresh_search flag when context changes are detected
+            if context_changed:
+                context["force_fresh_search"] = True
+                logger.info(f"🚨 CONTEXT CHANGE DETECTED [{thread_id}]: Setting force_fresh_search=True")
+            else:
+                # Ensure flag is cleared when no context change
+                context["force_fresh_search"] = False
+            
             print(f"🔍 Creating new search context...")
-            # FIXED: Pass previous context to merge instead of replace
-            search_context = _create_search_context(normalized, extracted, previous_search)
+            # FIXED: Pass previous context to merge instead of replace, but force new if context changed
+            search_context = _create_search_context(normalized, extracted, None if context_changed else previous_search)
             print(f"🔍 Created search_context: {search_context}")
             
             # Add to search history
@@ -474,7 +532,8 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
                 "timestamp": inputs["timestamp"],
                 "turn": context["turn_count"],
                 "results_count": len(search_results) if search_performed else 0,
-                "context_change": context_changed
+                "context_change": context_changed,
+                "forced_change": force_context_change
             })
             print(f"🔍 Search history length: {len(search_history)}")
             
@@ -527,7 +586,70 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
     elif intent == "explore_company":
         # COMPANY EXPLORATION - Don't change search context
         logger.debug(f"[{thread_id}] COMPANY EXPLORATION - Preserving search context")
-        pass
+        
+    elif intent == "share_info":
+        # CRITICAL FIX: EXPLICIT HANDLING FOR share_info INTENT
+        logger.info(f"[{thread_id}] SHARE_INFO INTENT - Checking for company search context")
+        
+        # Check if share_info contains company search criteria
+        has_company_search_criteria = (
+            extracted.get("target_industry") or 
+            extracted.get("location") or 
+            extracted.get("target_company_type") or
+            extracted.get("company_type") or
+            extracted.get("skills") or
+            normalized.get("target_industry") or
+            normalized.get("location") or
+            normalized.get("target_company_type") or
+            normalized.get("company_type") or
+            normalized.get("skills")
+        )
+        
+        if has_company_search_criteria:
+            # share_info contains search criteria - create search context
+            logger.info(f"[{thread_id}] share_info contains company search criteria - creating search context")
+            
+            # Check for context change and detect if force fresh search is needed
+            previous_search = context.get("current_search", {})
+            context_changed = _detect_search_context_change(previous_search, normalized, extracted, thread_id)
+            
+            # STRUCTURAL FIX: Set force_fresh_search flag when context changes are detected
+            if context_changed:
+                context["force_fresh_search"] = True
+                logger.info(f"🚨 CONTEXT CHANGE DETECTED [{thread_id}]: Setting force_fresh_search=True")
+            else:
+                # Ensure flag is cleared when no context change
+                context["force_fresh_search"] = False
+            
+            # Create new search context
+            search_context = _create_search_context(normalized, extracted, previous_search)
+            
+            # Add to search history
+            search_history = context.get("search_history", [])
+            search_history.append({
+                "search_context": search_context.copy(),
+                "timestamp": inputs["timestamp"],
+                "turn": context["turn_count"],
+                "results_count": 0,  # No search performed yet
+                "context_change": context_changed,
+                "intent": "share_info_with_search"
+            })
+            
+            context["search_history"] = search_history[-CONTEXT_RETENTION_POLICIES["search_context"]["max_history_size"]:]
+            context["current_search"] = search_context
+            
+            # Reset shown companies if context changed
+            if context_changed:
+                logger.info(f"[{thread_id}] share_info context change detected - Resetting shown companies")
+                context["shown_companies"] = []
+                context["shown_company_names"] = set()
+            
+            context["search_context_age"] = 0
+        else:
+            # share_info without search criteria - preserve existing context
+            logger.info(f"[{thread_id}] share_info without search criteria - preserving existing context")
+            # Age the search context slightly
+            context["search_context_age"] = context.get("search_context_age", 0) + 1
     
     # Update shown companies if we have new results
     if search_performed and search_results:
@@ -592,6 +714,35 @@ def _create_fallback_search_context() -> Dict[str, Any]:
         "created_at": datetime.now().isoformat()
     }
 
+def _extract_industry_from_message(message: str) -> List[str]:
+    """Extract industry keywords from the message text"""
+    
+    # Industry keyword mapping
+    industry_keywords = {
+        "ai": ["ai", "artificial intelligence", "machine learning", "ml", "neural", "deep learning"],
+        "fintech": ["fintech", "financial", "banking", "payments", "crypto", "blockchain", "finance"],
+        "healthtech": ["healthtech", "health", "medical", "healthcare", "biotech", "pharma"],
+        "edtech": ["edtech", "education", "learning", "teaching", "academic"],
+        "gaming": ["gaming", "games", "esports", "entertainment"],
+        "social": ["social", "social media", "networking", "community"],
+        "ecommerce": ["ecommerce", "e-commerce", "retail", "shopping", "marketplace"],
+        "enterprise": ["enterprise", "b2b", "business", "saas", "software"],
+        "web3": ["web3", "blockchain", "crypto", "defi", "nft", "decentralized"],
+        "music": ["music", "audio", "streaming", "spotify", "entertainment"],
+        "travel": ["travel", "booking", "hotel", "flight", "tourism"],
+        "food": ["food", "delivery", "restaurant", "dining"],
+        "transportation": ["transportation", "mobility", "ride", "logistics", "shipping"]
+    }
+    
+    message_lower = message.lower()
+    found_industries = []
+    
+    for industry, keywords in industry_keywords.items():
+        if any(keyword in message_lower for keyword in keywords):
+            found_industries.append(industry)
+    
+    return found_industries
+
 def _merge_search_criteria(existing: Dict, normalized: Dict, extracted: Dict) -> Dict[str, Any]:
     """Intelligently merge new search criteria with existing"""
     
@@ -645,11 +796,28 @@ def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict
     context_changed = False
     change_reasons = []
     
-    # Industry change detection - FIXED: Only trigger on actual value changes, not None
+    # ENHANCED Industry change detection - More aggressive detection of industry changes
     if new_industry and previous_industry:
-        if new_industry.lower().strip() != previous_industry.lower().strip():
+        # Normalize for comparison
+        new_industry_norm = new_industry.lower().strip()
+        previous_industry_norm = previous_industry.lower().strip()
+        
+        # Exact match check first
+        if new_industry_norm != previous_industry_norm:
             context_changed = True
             change_reasons.append(f"industry: '{previous_industry}' → '{new_industry}'")
+        else:
+            # Check for semantic differences even if strings are similar
+            industry_keywords_new = set(new_industry_norm.replace(" and ", " ").replace(" & ", " ").split())
+            industry_keywords_prev = set(previous_industry_norm.replace(" and ", " ").replace(" & ", " ").split())
+            
+            # If the core industry focus has changed (e.g., "AI and Web3" vs "AI")
+            if len(industry_keywords_new.symmetric_difference(industry_keywords_prev)) > 0:
+                # Allow some flexibility but detect major differences
+                overlap_ratio = len(industry_keywords_new & industry_keywords_prev) / max(len(industry_keywords_new), len(industry_keywords_prev))
+                if overlap_ratio < 0.8:  # Less than 80% overlap = context change
+                    context_changed = True
+                    change_reasons.append(f"industry focus change: '{previous_industry}' → '{new_industry}' (overlap: {overlap_ratio:.2f})")
     elif new_industry and not previous_industry:
         # NEW industry specified where there was none before
         context_changed = True

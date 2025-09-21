@@ -177,17 +177,37 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
 
 def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     """
-    FIXED: Always update panel_data when new companies are available
-    For continuations, this will replace the old panel_data with new companies
+    CRITICAL FIX: Always use fresh search results when available
+    This fixes state corruption where cached companies were shown instead of fresh search results
     """
+    
+    # Get context to check for force_fresh_search flag
+    context = state.get("conversation_context", {})
+    force_fresh_search = context.get("force_fresh_search", False)
     
     # Get current companies from the search
     enriched_results = state.get("enriched_results", [])
     query_results = state.get("query_results", {})
     companies_from_query = query_results.get("companies", [])
     
-    # Use enriched_results first, fall back to query_results if needed
-    companies_to_display = enriched_results or companies_from_query
+    # STRUCTURAL FIX: When force_fresh_search is True, ALWAYS prioritize fresh results
+    if force_fresh_search and companies_from_query:
+        # Force fresh search was triggered - use fresh results from query_results
+        companies_to_display = companies_from_query
+        logger.info(f"[{thread_id}] 🔄 FORCE FRESH SEARCH - Using fresh query results: {len(companies_from_query)} companies")
+        
+        # Log first company for debugging
+        if companies_from_query:
+            first_company = companies_from_query[0].get('name', 'Unknown')
+            logger.info(f"[{thread_id}] 🔄 First fresh company: {first_company}")
+    else:
+        # Normal flow: Use enriched_results first, fall back to query_results
+        companies_to_display = enriched_results or companies_from_query
+        
+        if enriched_results:
+            logger.info(f"[{thread_id}] ✅ Using enriched results: {len(enriched_results)} companies")
+        elif companies_from_query:
+            logger.info(f"[{thread_id}] ✅ Using query results: {len(companies_from_query)} companies")
     
     if companies_to_display:
         context = state.get("conversation_context", {})

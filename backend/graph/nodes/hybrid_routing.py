@@ -312,14 +312,18 @@ def _analyze_intent_factor(intent_data: Dict[str, Any], thread_id: str) -> Dict[
         route_preferences["response_generation"] = route_preferences.get("response_generation", 0) + (confidence * 0.9)
         
     elif intent == "unclear":
-        # Enhanced vague query handling - prioritize clarification for unclear intents
-        route_preferences["clarification"] = confidence * 0.9  # Increased from 0.8
-        route_preferences["response_generation"] = confidence * 0.1  # Decreased from 0.2
+        # CRITICAL FIX: Enhanced vague query handling - prioritize clarification for unclear intents
+        # Base clarification score should be high for unclear intents
+        base_clarification_score = max(0.8, confidence * 0.95)  # Ensure minimum 0.8 for unclear
+        route_preferences["clarification"] = base_clarification_score
+        route_preferences["response_generation"] = confidence * 0.1  # Very low fallback
+        route_preferences["search"] = 0.0  # NEVER search for unclear queries
         
-        # If confidence is very high (>0.7), it's likely a genuinely vague query
+        # If confidence is very high (>0.7), it's definitely a vague query requiring clarification
         if confidence > 0.7:
-            route_preferences["clarification"] = confidence * 0.95
-            route_preferences["search"] = 0.0  # Don't search for unclear queries
+            route_preferences["clarification"] = 0.95  # Very high clarification score
+            route_preferences["search"] = 0.0  # Absolutely no search
+            route_preferences["response_generation"] = 0.05  # Minimal fallback
     
     logger.debug(f"[{thread_id}] Intent analysis: {intent} -> {route_preferences}")
     
@@ -461,9 +465,9 @@ def _analyze_context_factor(context_data: Dict[str, Any], thread_id: str) -> Dic
         route_preferences["response_generation"] = 0.2  # Can discuss results
         reasoning.append(f"has_shown_companies: {shown_companies}")
     else:
-        # No results - favor new search or clarification
-        route_preferences["search"] = 0.6
-        route_preferences["clarification"] = 0.3
+        # No results - favor clarification over search for early conversation
+        route_preferences["search"] = 0.4  # Reduced from 0.6
+        route_preferences["clarification"] = 0.5  # Increased from 0.3
         reasoning.append("no_shown_companies")
     
     if has_search_history:
@@ -529,8 +533,15 @@ def _calculate_weighted_scores(factor_analyses: Dict[str, Any], thread_id: str) 
             route_preference = analysis.get("route_preferences", {}).get(route, 0.0)
             factor_confidence = analysis.get("factor_confidence", 0.0)
             
-            # Weight by both route preference and factor confidence
-            weighted_contribution = factor_weight * route_preference * factor_confidence
+            # FIXED: Weight by both route preference and factor confidence
+            # For high route preferences, factor confidence matters less
+            if route_preference > 0.8:
+                # High preference routes get boosted confidence
+                effective_confidence = max(factor_confidence, 0.7)
+            else:
+                effective_confidence = factor_confidence
+            
+            weighted_contribution = factor_weight * route_preference * effective_confidence
             total_score += weighted_contribution
             
             if weighted_contribution > 0.01:  # Only log significant contributions
@@ -860,7 +871,6 @@ def _make_calibrated_decision(routing_analysis: Dict[str, Any],
         )
         
         if context_met:
-            # Use enhanced route mapping
             enhanced_route = route_config["primary_route"]
             base_confidence = route_config["confidence_base"]
             

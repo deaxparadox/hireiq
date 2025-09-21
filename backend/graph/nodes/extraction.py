@@ -1053,9 +1053,22 @@ CONVERSATION FLOW DETECTION (PRIORITY RULE):
 - "Actually, I meant Berlin not Amsterdam" → conversation_flow (correction)
 - Look for: Hi, Hello, Hey, Good morning/afternoon, Greetings, Thanks, Actually at the START
 
-INTENT OPTIONS: search_companies, get_more_results, share_info, ask_information, conversation_flow
+INTENT OPTIONS: search_companies, get_more_results, share_info, ask_information, conversation_flow, unclear
 
 INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES AND REFINEMENTS):
+
+🚨🚨🚨 CRITICAL: VAGUE QUERY DETECTION - HIGHEST PRIORITY 🚨🚨🚨
+• unclear: User request is too vague to take specific action
+  - "I want to find some companies" → unclear (NO industry, location, or company type specified)
+  - "Help me with my career" → unclear (NO specific request)
+  - "I need help" → unclear (too general)
+  - "What should I do" → unclear (no context)
+  - "Can you help me" → unclear (no specific action)
+  - "Looking for opportunities" → unclear (no specifics about industry, location, etc.)
+  - "Show me companies" → unclear (no specific criteria)
+  - "Find me jobs" → unclear (no specific criteria)
+  ⚠️ MANDATORY RULE: If user mentions "companies", "jobs", "opportunities" BUT provides ZERO criteria (no industry, no location, no company type, no role), it is ALWAYS unclear - NEVER search_companies!
+  ⚠️ ONLY classify as search_companies if user provides AT LEAST ONE specific criterion (industry OR location OR company type OR role)
 • search_companies: User wants to find companies/opportunities OR refine existing search
   - NEW SEARCH: "show me", "find", "what companies", "looking for", "interested in"
   - "starting to look for", "looking for opportunities", "want to explore", "want to find"
@@ -1120,7 +1133,7 @@ When user mentions their profession and ANY search intent, ALWAYS extract BOTH c
 
 REQUIRED JSON SCHEMA (STRICT FORMAT):
 {{
-    "intent": "string (one of: search_companies, get_more_results, share_info, ask_information, conversation_flow)",
+    "intent": "string (one of: search_companies, get_more_results, share_info, ask_information, conversation_flow, unclear)",
     "confidence": "number (0.0-1.0)",
     "entities": {{
         "target_industry": "string or null (REQUIRED if profession mentioned + search intent)",
@@ -1145,7 +1158,14 @@ REQUIRED JSON SCHEMA (STRICT FORMAT):
 
 EXAMPLES (INCLUDING COMPLEX COMPOUND QUERIES):
 
-Simple search:
+🚨 VAGUE QUERY (CRITICAL EXAMPLE):
+"I want to find some companies" → {{
+    "intent": "unclear",
+    "confidence": 0.9,
+    "entities": {{}}
+}}
+
+Simple search with criteria:
 "Show me companies in AI" → {{
     "intent": "search_companies",
     "confidence": 0.9,

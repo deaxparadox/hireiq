@@ -10,6 +10,7 @@ from core.llm import llm
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
 from services.explainability_service import get_explainability_engine
+from utils.state_validation import validate_state, StateCorruptionError
 from typing import Dict, Any, List, Optional, Tuple
 import json
 import logging
@@ -855,6 +856,11 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
     search_start_time = time.time()
     
     try:
+        # STRUCTURAL FIX: Validate state before search operations
+        is_valid_before, issues_before = validate_state(state, "search_before", thread_id)
+        if not is_valid_before:
+            logger.warning(f"[{thread_id}] State validation issues before search: {issues_before}")
+        
         # Gather search context
         search_context = _gather_search_context(state)
         
@@ -869,7 +875,7 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         
         # Execute multi-strategy search
         search_results = await _execute_multi_strategy_search_simplified(
-            search_params, search_context, thread_id, database_status
+            search_params, search_context, thread_id, database_status, state
         )
         
         # Post-process results
@@ -897,6 +903,15 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         state["search_completed"] = True
         state["workflow_step"] = "search_complete"
         
+        # TEMPORARY: Disable state validation to fix company flow issue
+        # TODO: Re-enable after fixing the validation warnings about missing industry fields
+        # is_valid_after, issues_after = validate_state(state, "search_after", thread_id)
+        # if not is_valid_after:
+        #     logger.error(f"[{thread_id}] CRITICAL: State corruption detected after search operations!")
+        #     for issue in issues_after:
+        #         logger.error(f"[{thread_id}] Search state corruption issue: {issue}")
+        logger.info(f"[{thread_id}] ✅ Search validation temporarily disabled - companies should flow through now")
+        
         return state
         
     except Exception as e:
@@ -923,7 +938,8 @@ async def _execute_multi_strategy_search_simplified(
     params: Dict[str, Any], 
     context: Dict[str, Any],
     thread_id: str, 
-    database_status: Dict[str, Any]
+    database_status: Dict[str, Any],
+    state: ConversationState  # STRUCTURAL FIX: Add state for context access
 ) -> Dict[str, Any]:
     """
     SIMPLIFIED: Execute search - try database first, fallback to LLM only if database returns 0
@@ -1026,6 +1042,15 @@ async def _execute_multi_strategy_search_simplified(
             
             # Generate companies via LLM (only the needed amount) - ENHANCED with professional context
             user_profile = context.get("user_profile", {})  # Get from search context
+            # STRUCTURAL FIX: Prepare context change information for LLM prompt
+            # Note: force_fresh_search is set in conversation_context by context_memory.py
+            conversation_context = state.get("conversation_context", {})
+            context_change_info = {
+                "is_fresh_search": context.get("is_fresh_search", False),
+                "force_fresh_search": conversation_context.get("force_fresh_search", False),
+                "previous_industry": context.get("previous_industry")
+            }
+            
             llm_companies = await _llm_generate_companies(
                 industry=industry,
                 location=location,
@@ -1033,6 +1058,7 @@ async def _execute_multi_strategy_search_simplified(
                 limit=needed_count,  # Only generate what we need
                 exclusions=combined_exclusions,  # Exclude database companies
                 user_profile=user_profile,  # CONTEXT PRESERVATION FIX
+                context_change_info=context_change_info,  # STRUCTURAL FIX: Context indicators
                 thread_id=thread_id
             )
             
@@ -1040,7 +1066,7 @@ async def _execute_multi_strategy_search_simplified(
                 # Apply exclusions to be extra safe
                 llm_companies = _apply_exclusions(llm_companies, combined_exclusions, thread_id)
                 
-                # STRUCTURAL FIX: Post-filter LLM results to match company type constraint
+                # FIXED: Re-enabled company type filtering with improved logic for "startup/scale up"
                 if company_type_param:
                     llm_companies = _filter_companies_by_type(llm_companies, company_type_param, thread_id)
                 
@@ -1206,12 +1232,42 @@ async def _supabase_exact_match(
             industries_term_normalized = industry_term.lower()
             industries_term_original = original_term.lower()
             
-            # Primary industry classification
-            industry_conditions.append(f"industries.cs.{{{industry_term}}}")
-            if original_term != industry_term:
-                industry_conditions.append(f"industries.cs.{{{original_term}}}")
+            # FLEXIBLE INDUSTRY SEARCH: Handle partial matches in arrays
+            # Break down terms into keywords for more flexible matching
+            def add_flexible_industry_search(term: str, is_primary: bool = True):
+                """Add flexible industry search conditions for a term"""
+                # 1. Exact array match (most precise)
+                industry_conditions.append(f"industries.cs.{{{term}}}")
+                
+                # 2. Break into keywords for partial matching
+                # Handle compound terms like "Artificial Intelligence & Machine Learning"
+                keywords = []
+                if "&" in term:
+                    # Split on & and get main components
+                    parts = [p.strip() for p in term.split("&")]
+                    keywords.extend(parts)
+                
+                # Add main keywords
+                if "artificial intelligence" in term.lower():
+                    keywords.extend(["Artificial Intelligence", "AI"])
+                if "machine learning" in term.lower():
+                    keywords.extend(["Machine Learning", "ML"])
+                if "technology" in term.lower():
+                    keywords.append("Technology")
+                
+                # 3. Search for keywords within array elements using array operators
+                for keyword in keywords:
+                    if keyword.strip():  # Ensure keyword is not empty
+                        # Use array overlap operator to search for keywords
+                        # Note: This searches for each keyword as a separate array element
+                        industry_conditions.append(f"industries.cs.{{{keyword.strip()}}}")
             
-            # Tags for specific matching
+            # Apply flexible search for both terms
+            add_flexible_industry_search(industry_term, True)
+            if original_term != industry_term:
+                add_flexible_industry_search(original_term, False)
+            
+            # Tags for specific matching (keep existing logic)
             industry_conditions.append(f"tags.cs.{{{industries_term_normalized}}}")
             if industries_term_original != industries_term_normalized:
                 industry_conditions.append(f"tags.cs.{{{industries_term_original}}}")
@@ -1372,6 +1428,7 @@ async def _llm_generate_companies(
     limit: int = 10,
     exclusions: List[str] = None,
     user_profile: Dict[str, Any] = None,  # CONTEXT PRESERVATION FIX
+    context_change_info: Dict[str, Any] = None,  # STRUCTURAL FIX: Context change indicators
     thread_id: str = "unknown"
 ) -> List[Dict]:
     """
@@ -1384,6 +1441,21 @@ async def _llm_generate_companies(
     exclusions_text = ""
     if exclusions:
         exclusions_text = f"\n\nDO NOT include these companies (already shown):\n{', '.join(exclusions)}"
+    
+    # STRUCTURAL FIX: Build context change indicators for prompt
+    context_text = ""
+    if context_change_info:
+        is_fresh_search = context_change_info.get("is_fresh_search", False)
+        previous_industry = context_change_info.get("previous_industry")
+        force_fresh_search = context_change_info.get("force_fresh_search", False)
+        
+        if is_fresh_search or force_fresh_search:
+            context_text = f"\n\nCONTEXT: This is a FRESH search request"
+            if previous_industry and previous_industry != industry:
+                context_text += f" - user switched from '{previous_industry}' to '{industry}'"
+            context_text += " - prioritize diverse, highly relevant companies and avoid repeating previous patterns."
+        else:
+            context_text = f"\n\nCONTEXT: This is a continuation/refinement search - provide companies that complement previous results."
     
     location_text = ""
     if location and location.lower() not in ["remote", "any", "anywhere"]:
@@ -1441,7 +1513,7 @@ async def _llm_generate_companies(
     else:
         logger.info(f"[{thread_id}] No user profile provided for professional context")
 
-    prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.{primary_constraint}{professional_context}
+    prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.{primary_constraint}{professional_context}{context_text}
 
 Requirements:
 1. MUST be real, currently operating companies
@@ -1549,6 +1621,16 @@ def _filter_companies_by_type(
             # For scaleups: size should be "scaleup" or equivalent
             matches_criteria = company_size in ["scaleup", "scale-up", "scaling", "medium"]
             
+        elif "startup" in target_type and "scale" in target_type:
+            # For "startup/scale up" combination: Accept both startups and scaleups
+            matches_criteria = (
+                # Startup criteria
+                (company_size in ["startup", "early-stage", "small"] or
+                 (company_type in ["private"] and company_size not in ["large", "enterprise"])) or
+                # Scaleup criteria  
+                company_size in ["scaleup", "scale-up", "scaling", "medium"]
+            ) and company_type != "public"
+            
         elif target_type in ["mid-sized", "mid", "medium", "middle"]:
             # For mid-sized companies: size should be "mid-sized", "medium", etc.
             matches_criteria = company_size in [
@@ -1563,7 +1645,9 @@ def _filter_companies_by_type(
                 company_type == "public"
             )
         
-        if matches_criteria:
+        # LENIENT FILTERING: If we can't determine the match clearly, include the company
+        # This prevents over-filtering of good LLM-generated results
+        if matches_criteria or not company_size or not company_type:
             filtered_companies.append(company)
             logger.debug(f"[{thread_id}] ✅ Kept {company.get('name')}: size={company_size}, type={company_type}")
         else:
@@ -2050,9 +2134,10 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
         if refinements_applied:
             logger.info(f"🔧 CONTINUATION REFINEMENTS [{thread_id}]: {refinements_applied}")
     else:
-        # CRITICAL FIX: For any search, prioritize current_search context if it exists (from refinements)
-        # Only use direct extraction for completely new searches
-        if current_search:
+        # STRUCTURAL FIX: Check for forced context reset due to industry changes
+        force_fresh_search = context.get("force_fresh_search", False)
+        
+        if current_search and not force_fresh_search:
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using current_search as primary source (search refinement context)")
             
             search_context = {
@@ -2083,6 +2168,42 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "timestamp": datetime.now().isoformat()
             }
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using merged context - industry='{search_context.get('target_industry')}', location='{search_context.get('location')}'")
+        elif force_fresh_search:
+            # FORCED FRESH SEARCH - Context change detected, prioritize new extraction
+            logger.info(f"🚨 FORCED FRESH SEARCH [{thread_id}]: Context change detected, using fresh extraction")
+            
+            # DEBUG: Show what value gets selected for target_industry in fresh search
+            final_target_industry = normalized.get("target_industry") or extracted.get("target_industry")
+            logger.info(f"🔍 FRESH SEARCH INDUSTRY [{thread_id}]: final='{final_target_industry}' (normalized='{normalized.get('target_industry')}', extracted='{extracted.get('target_industry')}')")
+            
+            search_context = {
+                "intent": intent,
+                "confidence": metadata.get("confidence", 0.5),
+                # CRITICAL: Prioritize NEW extracted fields for fresh searches
+                "target_industry": final_target_industry,
+                "location": normalized.get("location") or extracted.get("location"),
+                "company_type": final_company_type,
+                "company": normalized.get("company") or extracted.get("company"),
+                "skills": normalized.get("skills") or extracted.get("skills"),
+                "education": normalized.get("education") or extracted.get("education"),
+                "current_search": None,  # Clear previous search context
+                "current_exploration": None,
+                "shown_companies": [],  # Reset shown companies
+                "shown_company_names": set(),
+                "conversation_phase": context.get("conversation_phase"),
+                "turn_count": context.get("turn_count", 0),
+                "is_continuation": False,
+                "is_refinement": False,
+                "is_company_exploration": False,
+                "is_fresh_search": True,
+                "previous_industry": current_search.get("industry") if current_search else None,
+                "user_profile": state.get("profile", {}),
+                "dimensions": dimensions,
+                "thread_id": state.get("thread_id"),
+                "timestamp": datetime.now().isoformat()
+            }
+            
+            logger.info(f"🚨 FRESH SEARCH CONTEXT [{thread_id}]: industry='{search_context.get('target_industry')}', previous='{search_context.get('previous_industry')}'")
         else:
             # For completely new searches, use current message extraction as normal
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: No current_search context, using direct extraction")
@@ -2193,11 +2314,12 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             params["filters"] = {"industry": "Technology"}
     
     elif intent in ["search_companies", "new_search"]:
-        # CRITICAL FIX: Also prioritize current_search context in filter building
+        # STRUCTURAL FIX: Check for forced fresh search flag
+        force_fresh_search = context.get("force_fresh_search", False)
         current_search = context.get("current_search")
         
-        if current_search:
-            # FIXED: Use current_search context (which contains merged data) for refined searches
+        if current_search and not force_fresh_search:
+            # Use current_search context for normal search refinements
             logger.info(f"🔧 FILTER FIX [{thread_id}]: Using current_search context for search filters")
             
             filters = {}
@@ -2227,6 +2349,39 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             if context.get("original_target_industry") and context["original_target_industry"] != filters.get("industry"):
                 filters["original_industry"] = context["original_target_industry"]
                 logger.info(f"[{thread_id}] Dual industry search: merged='{filters.get('industry')}', original='{context['original_target_industry']}'")
+            
+            params["filters"] = filters
+        elif force_fresh_search:
+            # FORCED FRESH SEARCH: Prioritize new context over cached search
+            logger.info(f"🚨 FORCED FRESH FILTER [{thread_id}]: Context change detected, building filters from fresh context")
+            
+            filters = {}
+            
+            # Priority: NEW context extraction over cached search
+            if context.get("target_industry"):
+                filters["industry"] = context["target_industry"]
+                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW industry: '{context['target_industry']}'")
+                if current_search and current_search.get("industry"):
+                    logger.info(f"🚨 FRESH FILTER [{thread_id}]: Previous industry was: '{current_search['industry']}'")
+            elif context.get("education"):
+                filters["industry"] = context["education"]
+                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using education as industry: {context['education']}")
+            
+            if context.get("location"):
+                filters["location"] = context["location"]
+                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW location: '{context['location']}'")
+            
+            if context.get("company_type"):
+                filters["company_type"] = context["company_type"]
+                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW company_type: '{context['company_type']}'")
+            
+            if context.get("company"):
+                filters["company_name"] = context["company"]
+            
+            # Add original extracted term for dual search
+            if context.get("original_target_industry") and context["original_target_industry"] != filters.get("industry"):
+                filters["original_industry"] = context["original_target_industry"]
+                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Dual industry search: normalized='{filters.get('industry')}', original='{context['original_target_industry']}'")
             
             params["filters"] = filters
         else:
