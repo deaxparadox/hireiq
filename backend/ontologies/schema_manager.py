@@ -30,6 +30,26 @@ class NormalizationResult:
         if self.metadata is None:
             self.metadata = {}
 
+@dataclass
+class LocationNormalizationResult:
+    """Result of location normalization"""
+    normalized_locations: list  # List of database location strings
+    original: str
+    confidence: float
+    method: str = 'exact'
+    region_type: Optional[str] = None  # 'city', 'region', 'country', 'remote'
+    country: Optional[str] = None
+    synonyms: list = None
+    metadata: Dict[str, Any] = None
+    
+    def __post_init__(self):
+        if self.synonyms is None:
+            self.synonyms = []
+        if self.metadata is None:
+            self.metadata = {}
+        if self.normalized_locations is None:
+            self.normalized_locations = []
+
 class IndustrySchemaManager:
     """Basic industry schema manager with optional cached data support"""
     
@@ -450,8 +470,247 @@ class IndustrySchemaManager:
             'top_normalizations': []
         }
 
-# Global instance - initialized with file loading, can be replaced with cached version
+
+class LocationSchemaManager:
+    """Location schema manager for mapping user location terms to database locations"""
+    
+    def __init__(self, schema_path: str = "ontologies/locations.json", cached_data: Dict[str, Any] = None):
+        self.schema_path = Path(schema_path)
+        self.schema = {}
+        
+        # Use cached data if provided for better performance
+        if cached_data:
+            self._load_from_cache(cached_data)
+        else:
+            self._load_schema()
+    
+    def _load_from_cache(self, cached_data: Dict[str, Any]):
+        """Load schema data from pre-loaded cache for high performance"""
+        try:
+            self.schema = cached_data.get('locations', {})
+            logger.info(f"✅ Location schema manager loaded from cache - locations: {len(self.schema.get('locations', {}))}") 
+        except Exception as e:
+            logger.error(f"❌ Failed to load location schema from cache: {e}")
+            # Fall back to file loading
+            self._load_schema()
+    
+    def _load_schema(self):
+        """Load schema from file"""
+        try:
+            if self.schema_path.exists():
+                with open(self.schema_path, 'r', encoding='utf-8') as f:
+                    self.schema = json.load(f)
+                logger.info(f"Loaded location schema from {self.schema_path}")
+            else:
+                logger.warning(f"Location schema file not found: {self.schema_path}")
+                self.schema = self._create_default_schema()
+        except Exception as e:
+            logger.error(f"Failed to load location schema: {e}")
+            self.schema = self._create_default_schema()
+    
+    def _create_default_schema(self):
+        """Create default location schema"""
+        return {
+            "locations": {
+                "united_states": {
+                    "canonical_name": "United States",
+                    "synonyms": ["usa", "us", "america"],
+                    "regions": {
+                        "silicon_valley": {
+                            "canonical_name": "Silicon Valley",
+                            "database_locations": ["San Francisco, CA, USA"],
+                            "synonyms": ["silicon valley", "bay area"],
+                            "confidence": 0.95
+                        }
+                    }
+                }
+            }
+        }
+    
+    def normalize(self, term: str) -> LocationNormalizationResult:
+        """Normalize a location term using the locations schema"""
+        if not term:
+            return LocationNormalizationResult(
+                normalized_locations=[],
+                original=term,
+                confidence=0.0,
+                method='empty'
+            )
+        
+        term_lower = term.lower().strip()
+        
+        try:
+            # LEVEL 1: Try exact location schema matching (primary method)
+            result = self._normalize_locations_schema(term_lower, term)
+            if result.confidence >= 0.8:
+                return result
+                
+            # LEVEL 2: Try cross-location themes (remote work, tech hubs, etc.)
+            result = self._normalize_cross_location_themes(term_lower, term)
+            if result.confidence >= 0.6:
+                return result
+            
+            # LEVEL 3: Final fallback - treat as direct location
+            return self._normalize_fallback(term)
+            
+        except Exception as e:
+            logger.error(f"❌ Error during location normalization of '{term}': {e}")
+            return self._normalize_fallback(term)
+    
+    def _normalize_locations_schema(self, term_lower: str, original_term: str) -> LocationNormalizationResult:
+        """Normalize using locations schema (countries, regions, cities)"""
+        if not self.schema:
+            return LocationNormalizationResult(
+                normalized_locations=[], 
+                original=original_term, 
+                confidence=0.0, 
+                method='locations_schema_unavailable'
+            )
+        
+        locations = self.schema.get('locations', {})
+        
+        # LEVEL 1: Check country-level mapping first
+        for country_key, country_data in locations.items():
+            canonical_name = country_data.get('canonical_name', '')
+            synonyms = country_data.get('synonyms', [])
+            
+            # Exact match on country name or synonyms
+            if (canonical_name.lower() == term_lower or 
+                any(syn.lower() == term_lower for syn in synonyms)):
+                
+                # Return all cities in that country
+                country_mapping = country_data.get('country_mapping', {})
+                if country_mapping.get('includes_all_regions'):
+                    return LocationNormalizationResult(
+                        normalized_locations=country_mapping.get('database_locations', []),
+                        original=original_term,
+                        confidence=0.95,
+                        method='country_exact_match',
+                        region_type='country',
+                        country=canonical_name,
+                        synonyms=synonyms
+                    )
+        
+        # LEVEL 2: Check regional mappings
+        for country_key, country_data in locations.items():
+            regions = country_data.get('regions', {})
+            country_name = country_data.get('canonical_name', '')
+            
+            for region_key, region_data in regions.items():
+                region_canonical = region_data.get('canonical_name', '')
+                region_synonyms = region_data.get('synonyms', [])
+                region_keywords = region_data.get('keywords', [])
+                
+                # Exact match on region name
+                if region_canonical.lower() == term_lower:
+                    return LocationNormalizationResult(
+                        normalized_locations=region_data.get('database_locations', []),
+                        original=original_term,
+                        confidence=0.95,
+                        method='region_exact_match',
+                        region_type='region', 
+                        country=country_name,
+                        synonyms=region_synonyms
+                    )
+                
+                # Synonym matching on region
+                if any(syn.lower() == term_lower for syn in region_synonyms):
+                    return LocationNormalizationResult(
+                        normalized_locations=region_data.get('database_locations', []),
+                        original=original_term,
+                        confidence=0.90,
+                        method='region_synonym_match',
+                        region_type='region',
+                        country=country_name,
+                        synonyms=region_synonyms
+                    )
+                
+                # Keyword fuzzy matching
+                if any(keyword.lower() in term_lower for keyword in region_keywords if len(keyword) > 2):
+                    return LocationNormalizationResult(
+                        normalized_locations=region_data.get('database_locations', []),
+                        original=original_term,
+                        confidence=0.80,
+                        method='region_keyword_match',
+                        region_type='region',
+                        country=country_name,
+                        synonyms=region_synonyms
+                    )
+        
+        return LocationNormalizationResult(
+            normalized_locations=[], 
+            original=original_term, 
+            confidence=0.0, 
+            method='locations_schema_no_match'
+        )
+    
+    def _normalize_cross_location_themes(self, term_lower: str, original_term: str) -> LocationNormalizationResult:
+        """Normalize using cross-location themes (remote work, tech hubs)"""
+        cross_themes = self.schema.get('cross_location_themes', {})
+        
+        for theme_key, theme_data in cross_themes.items():
+            canonical_name = theme_data.get('canonical_name', '')
+            synonyms = theme_data.get('synonyms', [])
+            keywords = theme_data.get('keywords', [])
+            
+            # Exact match on theme name
+            if canonical_name.lower() == term_lower:
+                return self._create_theme_result(theme_data, original_term, 0.95, 'cross_theme_exact')
+            
+            # Synonym matching
+            if any(syn.lower() == term_lower for syn in synonyms):
+                return self._create_theme_result(theme_data, original_term, 0.90, 'cross_theme_synonym')
+            
+            # Keyword matching
+            if any(keyword.lower() in term_lower for keyword in keywords if len(keyword) > 2):
+                return self._create_theme_result(theme_data, original_term, 0.75, 'cross_theme_keyword')
+        
+        return LocationNormalizationResult(
+            normalized_locations=[], 
+            original=original_term, 
+            confidence=0.0, 
+            method='cross_themes_no_match'
+        )
+    
+    def _create_theme_result(self, theme_data: Dict, original_term: str, confidence: float, method: str) -> LocationNormalizationResult:
+        """Create result for cross-location theme"""
+        database_behavior = theme_data.get('database_behavior', 'normal')
+        
+        if database_behavior == 'no_location_filter':
+            # For remote work - return empty list to indicate no location filtering
+            return LocationNormalizationResult(
+                normalized_locations=[],
+                original=original_term,
+                confidence=confidence,
+                method=method,
+                region_type='remote',
+                synonyms=theme_data.get('synonyms', []),
+                metadata={'no_location_filter': True}
+            )
+        else:
+            # For tech hubs etc - return specific locations
+            return LocationNormalizationResult(
+                normalized_locations=theme_data.get('database_locations', []),
+                original=original_term,
+                confidence=confidence,
+                method=method,
+                region_type='theme',
+                synonyms=theme_data.get('synonyms', [])
+            )
+    
+    def _normalize_fallback(self, original_term: str) -> LocationNormalizationResult:
+        """Final fallback - treat as direct database location"""
+        return LocationNormalizationResult(
+            normalized_locations=[original_term.title()],
+            original=original_term,
+            confidence=0.5,
+            method='final_fallback',
+            region_type='unknown'
+        )
+
+# Global instances - initialized with file loading, can be replaced with cached version
 industry_schema = IndustrySchemaManager()
+location_schema = LocationSchemaManager()
 
 def get_cached_schema_manager():
     """Get schema manager with cached data if available"""
@@ -469,3 +728,20 @@ def get_cached_schema_manager():
     
     # Fallback to global instance
     return industry_schema
+
+def get_cached_location_schema_manager():
+    """Get location schema manager with cached data if available"""
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        
+        if cache and cache.is_loaded():
+            cached_data = {
+                'locations': cache.get_locations() if hasattr(cache, 'get_locations') else {}
+            }
+            return LocationSchemaManager(cached_data=cached_data)
+    except Exception as e:
+        logger.debug(f"Could not create cached location schema manager: {e}")
+    
+    # Fallback to global instance
+    return location_schema

@@ -819,33 +819,66 @@ async def _cached_profession_normalization(field_value_lower: str, original_valu
     return {"success": False, "reason": "No cached profession match found"}
 
 async def _cached_location_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
-    """Fast location normalization using cached data"""
+    """Fast location normalization using LocationSchemaManager"""
     
-    # Simple geographic mappings (can be expanded with cached geographic data)
-    geo_mappings = {
-        "nyc": "New York",
-        "sf": "San Francisco", 
-        "la": "Los Angeles",
-        "chicago": "Chicago",
-        "boston": "Boston",
-        "london": "London, UK",
-        "paris": "Paris, France",
-        "berlin": "Berlin, Germany",
-        "amsterdam": "Amsterdam, Netherlands",
-        "tokyo": "Tokyo, Japan",
-        "singapore": "Singapore",
-        "sydney": "Sydney, Australia"
-    }
-    
-    if field_value_lower in geo_mappings:
+    try:
+        # Import location schema manager
+        from ontologies.schema_manager import get_cached_location_schema_manager, LocationNormalizationResult
+        
+        # Get location schema manager (with cache if available)
+        location_schema = get_cached_location_schema_manager()
+        
+        # Normalize using comprehensive schema
+        result: LocationNormalizationResult = location_schema.normalize(str(original_value))
+        
+        logger.info(f"🗺️ LOCATION NORMALIZATION: '{original_value}' → {len(result.normalized_locations)} locations, confidence: {result.confidence:.2f}, method: {result.method}")
+        logger.info(f"🗺️ Normalized locations: {result.normalized_locations[:3]}{'...' if len(result.normalized_locations) > 3 else ''}")
+        
+        if result.confidence >= 0.6:
+            # For single location results, use the first normalized location
+            # For multi-location results (like country searches), store as list for search node
+            if len(result.normalized_locations) == 1:
+                normalized_value = result.normalized_locations[0]
+            elif len(result.normalized_locations) > 1:
+                # For multi-location (like "Netherlands"), store list for search filtering
+                normalized_value = result.normalized_locations
+            else:
+                # Handle remote/no-location-filter cases
+                if result.metadata and result.metadata.get('no_location_filter'):
+                    normalized_value = None  # No location filtering needed
+                else:
+                    normalized_value = str(original_value).title()
+            
+            return {
+                "success": True,
+                "normalized_value": normalized_value,
+                "confidence": result.confidence,
+                "metadata": {
+                    "method": f"location_schema_{result.method}",
+                    "region_type": result.region_type,
+                    "country": result.country,
+                    "synonyms": result.synonyms,
+                    "original_locations_count": len(result.normalized_locations),
+                    "no_location_filter": result.metadata.get('no_location_filter', False) if result.metadata else False
+                }
+            }
+        
+        # Fallback to simple title case if schema doesn't match
+        return {
+            "success": True, 
+            "normalized_value": str(original_value).title(),
+            "confidence": 0.5,
+            "metadata": {"method": "location_fallback_title_case"}
+        }
+        
+    except Exception as e:
+        logger.error(f"❌ Location normalization error: {e}")
         return {
             "success": True,
-            "normalized_value": geo_mappings[field_value_lower],
-            "confidence": 0.95,
-            "metadata": {"method": "cached_location_mapping"}
+            "normalized_value": str(original_value).title(), 
+            "confidence": 0.3,
+            "metadata": {"method": "location_error_fallback", "error": str(e)}
         }
-    
-    return {"success": False, "reason": "No cached location match found"}
 
 async def _cached_skills_normalization(field_value: Any, ontology_cache) -> Dict[str, Any]:
     """Fast skills normalization using cached data"""
@@ -892,7 +925,12 @@ async def _schema_exact_normalization(field_name: str, field_value: Any, schema_
             if result["success"]:
                 return result
         
-        # Fallback to schema manager for exact normalization
+        # LOCATION FIELDS: Use location schema manager when cache is not available
+        if field_name == "location":
+            logger.info(f"[{thread_id}] Using location schema for field: {field_name}")
+            return await _cached_location_normalization(str(field_value).lower(), field_value, ontology_cache)
+        
+        # Fallback to schema manager for exact normalization (non-location fields)
         if hasattr(schema_manager, 'normalize'):
             normalization_result = schema_manager.normalize(str(field_value))
             

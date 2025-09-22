@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Location Normalization Not Applied in Search Queries (2025-09-22) ✅ RESOLVED
+- **Root Cause**: Location normalization system was not being applied during search due to schema manager mismatch
+  - The `_schema_exact_normalization` function was using `IndustrySchemaManager` to normalize location fields
+  - Location fields require `LocationSchemaManager` but fallback was using wrong schema type
+  - Result: "Silicon Valley" searched literally instead of expanding to Bay Area cities
+  - Database returned 0 results, forcing LLM fallback with inconsistent location adherence
+  
+- **Solution Implemented**: Fixed normalization node to use LocationSchemaManager for location fields
+  - Modified `_schema_exact_normalization` in `backend/graph/nodes/normalization.py` (lines 928-931)
+  - Added specific handling for location fields to call `_cached_location_normalization` directly
+  - Location normalization now works: "Silicon Valley" → 8 Bay Area cities, "Netherlands" → 8 Dutch cities
+  - Database searches now use normalized location lists for accurate geographic matching
+  
+- **Verification**: End-to-end testing confirms proper location expansion
+  - Silicon Valley queries return companies in San Francisco, Mountain View, Sunnyvale (correct Bay Area cities)
+  - Netherlands queries return companies in Amsterdam, Utrecht, Delft (correct Dutch cities)
+  - Eliminated dependency on LLM fallback for location-based searches
+  - Location normalization now "production ready" and working as intended
+
 #### Database Company Saving Issue - Industries Array Handling (2025-09-22) ✅ RESOLVED
 - **Root Cause**: Database companies return `industries` array field while LLM companies have `industry` string field
   - Database table `saved_companies` has CHECK constraint requiring `industry` field to be present
@@ -28,6 +47,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - This issue had occurred and been fixed before - now properly documented and tested
 
 ### Added
+
+#### Comprehensive Global Location Schema (2025-09-22) 🌍 NEW
+- **Feature**: Massively expanded location normalization coverage from 5 to 25+ countries/territories
+  - **Previous Coverage**: US (7 regions), Netherlands (4), UK (1), Sweden (1), Germany (2) = 15 total regions
+  - **New Coverage**: 25+ countries with 80+ regions covering all major global tech hubs and business centers
+  
+- **New Geographic Coverage**:
+  - **🇺🇸 United States**: Enhanced from 7 to 11 regions (added DC/NoVA, Chicago, Denver, Atlanta, Research Triangle)
+  - **🇨🇦 Canada**: Toronto/GTA, Vancouver, Montreal
+  - **🇪🇺 Europe**: Expanded from 4 to 12 countries (France, Spain, Italy, Switzerland, Ireland, Denmark, Finland, Norway + enhanced existing)
+  - **🇦🇸 Asia-Pacific**: 8 new countries including comprehensive India coverage
+  - **🌍 Other**: UAE, Brazil
+  
+- **India Deep Coverage** 🇮🇳: 6 major tech cities
+  - Bangalore/Bengaluru (Silicon Valley of India), Mumbai (financial capital)
+  - Delhi/NCR (includes Gurgaon, Noida), Hyderabad (Cyberabad), Pune, Chennai
+  
+- **Asian Tech Hubs**: Singapore, Tokyo, Seoul, Hong Kong, Taipei, Tel Aviv, Sydney, Melbourne
+  
+- **Enhanced Regional Search Terms**:
+  - "Tech Hubs" → Global top tech cities, "Emerging Tech Hubs" → Austin, Denver, Dublin, etc.
+  - "Fintech Hubs" → London, NYC, Singapore, etc., "EU/Europe" → All European cities
+  - "APAC/Asia Pacific" → All Asian cities, "Nordics" → Scandinavian countries
+  
+- **User Experience Impact**: Users can now search globally with region-aware precision
+  - "AI companies in India" → All 6 major Indian tech cities
+  - "Fintech jobs in Asia" → Singapore, Hong Kong, Tokyo, etc.
+  - "Startups in Nordic countries" → Stockholm, Copenhagen, Helsinki, Oslo
+  - Created as `locations_comprehensive.json` - ready for deployment
+
+### Enhanced
 
 #### LLM Company Data Validation System (2025-09-22)
 - **CompanyValidationService**: Comprehensive async website validation service for LLM-generated companies

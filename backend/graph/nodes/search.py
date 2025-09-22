@@ -96,6 +96,58 @@ INDUSTRY_SCORE_BASELINES = {
     }
 }
 
+def _apply_location_filter(query, location_filter, thread_id: str):
+    """Apply location filtering with support for multi-location and advanced normalization"""
+    
+    logger.info(f"🔍 [{thread_id}] _apply_location_filter called with: {location_filter} (type: {type(location_filter)})")
+    
+    if not location_filter:
+        return query
+    
+    try:
+        # Handle case where location_filter is None (remote work)
+        if location_filter is None:
+            logger.info(f"[{thread_id}] 🌐 No location filter applied - remote work detected")
+            return query
+        
+        # Handle single location string
+        if isinstance(location_filter, str):
+            logger.info(f"[{thread_id}] 🗺️ Applying single location filter: '{location_filter}'")
+            return query.ilike("location", f"%{location_filter}%")
+        
+        # Handle multi-location list (e.g., Netherlands -> ["Amsterdam, Netherlands", "Rotterdam, Netherlands"])
+        elif isinstance(location_filter, list):
+            if len(location_filter) == 0:
+                return query
+            elif len(location_filter) == 1:
+                logger.info(f"[{thread_id}] 🗺️ Applying single location from list: '{location_filter[0]}'")
+                return query.ilike("location", f"%{location_filter[0]}%")
+            else:
+                # Multi-location OR query
+                location_conditions = []
+                for loc in location_filter:
+                    location_conditions.append(f"location.ilike.%{loc}%")
+                
+                combined_location_query = ",".join(location_conditions)
+                logger.info(f"[{thread_id}] 🗺️ Applying multi-location filter: {len(location_filter)} locations ({location_filter[:3]}{'...' if len(location_filter) > 3 else ''})")
+                logger.debug(f"[{thread_id}] Multi-location query: {combined_location_query}")
+                
+                return query.or_(combined_location_query)
+        
+        # Fallback: convert to string and apply
+        else:
+            location_str = str(location_filter)
+            logger.info(f"[{thread_id}] 🗺️ Applying converted location filter: '{location_str}'")
+            return query.ilike("location", f"%{location_str}%")
+            
+    except Exception as e:
+        logger.error(f"❌ [{thread_id}] Location filtering error: {e}")
+        # Fallback to simple string filtering
+        location_str = str(location_filter) if location_filter is not None else ""
+        if location_str:
+            return query.ilike("location", f"%{location_str}%")
+        return query
+
 def _safe_lower(value):
     """Safely convert value to lowercase string"""
     if value is None:
@@ -1313,7 +1365,7 @@ async def _supabase_exact_match(
             query = query.or_(combined_industry_query)
         
         if filters.get("location"):
-            query = query.ilike("location", f"%{filters['location']}%")
+            query = _apply_location_filter(query, filters["location"], thread_id)
         
         if filters.get("company_type"):
             query = query.eq("company_type", filters["company_type"])
@@ -1408,7 +1460,7 @@ async def _supabase_semantic_search(
         
         # Apply other filters
         if filters.get("location"):
-            query = query.ilike("location", f"%{filters['location']}%")
+            query = _apply_location_filter(query, filters["location"], thread_id)
         
         query = query.range(offset, offset + limit - 1)
         
@@ -1436,7 +1488,7 @@ async def _supabase_broad_search(
         
         # Very broad criteria
         if filters.get("location"):
-            query = query.ilike("location", f"%{filters['location']}%")
+            query = _apply_location_filter(query, filters["location"], thread_id)
         elif filters.get("company_type"):
             query = query.eq("company_type", filters["company_type"])
         else:
