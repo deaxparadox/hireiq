@@ -8,7 +8,8 @@ from core.llm import llm
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import track_node
-from typing import Dict, List
+from utils.db_auth import get_user_profile
+from typing import Dict, List, Optional
 import logging
 
 logger = logging.getLogger(__name__)
@@ -28,6 +29,23 @@ async def enrich_results(state: ConversationState) -> ConversationState:
     current_message = conversation_context.get("current_message", "")
     extracted_fields = state.get("extracted_fields", {})
     
+    # SECURITY FIX: Fetch fresh user profile from database for personalized matching
+    user_id = state.get("user_id")
+    authenticated = state.get("authenticated", False)
+    fresh_db_profile = {}
+    
+    if authenticated and user_id:
+        try:
+            fresh_db_profile = await get_user_profile(user_id) or {}
+            logger.info(f"[{thread_id}] 💾 Fetched fresh profile from database: {len(fresh_db_profile)} fields")
+            logger.info(f"[{thread_id}] 💾 Database profile keys: {list(fresh_db_profile.keys())}")
+        except Exception as e:
+            logger.warning(f"[{thread_id}] ⚠️ Failed to fetch user profile from database: {e}")
+            fresh_db_profile = {}
+    else:
+        logger.info(f"[{thread_id}] 👤 No authentication - using conversation state profile")
+        fresh_db_profile = profile  # Fallback to conversation state for anonymous users
+    
     logger.info(f"🚨🚨🚨 ENRICHMENT FUNCTION CALLED: Thread {thread_id}, Companies: {len(companies)}")
     
     # Track enrichment execution
@@ -35,7 +53,8 @@ async def enrich_results(state: ConversationState) -> ConversationState:
     
     logger.info(f"🔥🔥🔥 ENRICHMENT NODE CALLED: Thread {thread_id}")
     logger.info(f"[{thread_id}] Enriching {len(companies)} companies")
-    logger.info(f"[{thread_id}] Profile keys: {list(profile.keys()) if profile else 'Empty'}")
+    logger.info(f"[{thread_id}] Conversation profile keys: {list(profile.keys()) if profile else 'Empty'}")
+    logger.info(f"[{thread_id}] Fresh database profile keys: {list(fresh_db_profile.keys()) if fresh_db_profile else 'Empty'}")
     logger.info(f"[{thread_id}] Search params: {search_params}")
     
     try:
@@ -78,7 +97,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                 
                 # Build comprehensive user context with normalized/semantic data
                 comprehensive_context = {
-                    "profile": profile,
+                    "profile": fresh_db_profile,  # SECURITY FIX: Use fresh database profile
                     "current_message": current_message,
                     "extracted_fields": extracted_fields,
                     "search_params": search_params,
@@ -155,7 +174,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             # Generate basic match reasons using fallback function
             try:
                 comprehensive_context = {
-                    "profile": profile,
+                    "profile": fresh_db_profile,  # SECURITY FIX: Use fresh database profile
                     "current_message": current_message,
                     "extracted_fields": extracted_fields,
                     "search_params": search_params,
