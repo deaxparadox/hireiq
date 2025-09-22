@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### LLM Company Data Validation System (2025-09-22)
+- **CompanyValidationService**: Comprehensive async website validation service for LLM-generated companies
+  - **Async HTTP Validation**: aiohttp-based concurrent website accessibility validation with 10s timeout and 2 retries
+  - **24-Hour Caching System**: Intelligent validation result caching to prevent redundant validation requests
+  - **Fake Domain Detection**: Built-in filtering for obviously fake domains (example.com, company.com, etc.)
+  - **Graceful Error Handling**: Comprehensive exception handling with detailed logging for all validation failures
+  
+- **Quality Assurance Integration**: Seamless integration into LLM company generation pipeline
+  - **Phase 2 Validation**: All LLM-generated companies now validated before presentation to users
+  - **Complete Filtering**: Dead websites, 404 errors, and inaccessible sites completely removed from results
+  - **User-Requested Zero Tolerance**: "I don't even want to see the unverified ones" - fulfilled with 100% filtering
+  - **Enhanced Debugging**: Comprehensive logging system for validation execution tracking and troubleshooting
+  
+- **Configuration and Performance**: Environment-based validation settings with performance optimization
+  - **Configurable Settings**: `COMPANY_VALIDATION_ENABLED`, timeout, retry, and cache duration settings
+  - **Concurrent Processing**: Parallel validation of multiple company websites for optimal performance
+  - **Validation Metadata**: Timestamp and verification status added to all validated company records
+  - **Success Rate Tracking**: Real-time validation success rate monitoring and reporting
+
+### Fixed
+
+#### LLM Company Website Quality Issues (2025-09-22)
+- **Dead Link Prevention**: Eliminated companies with non-functional websites (404 errors, domain not found, timeouts)
+- **Irrelevant Website Filtering**: Prevented irrelevant websites (gym sites for immigration consultants) from appearing in results  
+- **JSON Parsing Debugging**: Added comprehensive debugging to LLM response processing pipeline
+- **Validation Execution Issues**: Fixed validation code not being reached due to indentation and exception handling problems
+- **Data Quality Assurance**: Transformed from 10 unverified companies to 3 verified, high-quality companies with working websites
+
 #### Database Profile Integration Testing Framework (2025-09-22)
 - **Comprehensive Testing Infrastructure**: Complete test suite for validating database profile integration in the enrichment system
   - **Mock-Based Unit Tests**: Created `test_database_profile_integration.py` with 8 comprehensive test methods covering authentication flows, error handling, and personalization

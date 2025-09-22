@@ -48,6 +48,12 @@ class Settings(BaseSettings):
     
     # Database settings for checkpointing (relative to backend directory)
     database_url: Optional[str] = os.getenv("DATABASE_URL", "sqlite:///career_advisor.db")
+    
+    # Company Validation Settings
+    company_validation_enabled: bool = os.getenv("COMPANY_VALIDATION_ENABLED", "True").lower() == "true"
+    validation_timeout_seconds: int = int(os.getenv("VALIDATION_TIMEOUT_SECONDS", "10"))
+    validation_max_retries: int = int(os.getenv("VALIDATION_MAX_RETRIES", "2"))
+    validation_cache_hours: int = int(os.getenv("VALIDATION_CACHE_HOURS", "24"))
 
     @property
     def backend_database_key(self) -> str:

@@ -21,7 +21,7 @@ from models.user_interactions import (
 )
 
 # Import authentication and database utilities
-from middleware.auth import get_current_user, is_authenticated
+from middleware.auth import get_current_user, is_authenticated, AuthenticatedUser
 from utils.db_auth import is_database_available
 from config.settings import settings
 
@@ -137,7 +137,7 @@ def get_db_connection():
 async def submit_feedback(
     feedback: FeedbackRequest,
     request: Request,
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Submit user feedback (thumbs up/down) for a bot response
@@ -149,7 +149,7 @@ async def submit_feedback(
     """
     try:
         # Validate session before processing feedback
-        user_id = user_info.get("user_id") if user_info else None
+        user_id = user_info.id if user_info else None
         session_valid, error_msg = await validate_session(feedback.thread_id, user_id)
         
         if not session_valid:
@@ -270,7 +270,7 @@ async def submit_feedback(
 async def get_feedback_history(
     request: Request,
     limit: int = Query(50, description="Maximum number of feedback items to return", ge=1, le=100),
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Get user's feedback history with analytics
@@ -282,7 +282,7 @@ async def get_feedback_history(
             raise HTTPException(status_code=401, detail="Authentication required")
         
         db = get_db_connection()
-        user_id = user_info["user_id"]
+        user_id = user_info.id
         
         # Get user's feedback history
         result = db.table('user_feedback')\
@@ -329,7 +329,7 @@ async def get_feedback_history(
 @router.get("/feedback/analytics")
 async def get_feedback_analytics(
     request: Request,
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Get feedback analytics for the user or global analytics
@@ -338,7 +338,7 @@ async def get_feedback_analytics(
         db = get_db_connection()
         
         # Get user ID (null for anonymous users)
-        user_id = user_info.get("user_id") if user_info else None
+        user_id = user_info.id if user_info else None
         
         # Build query - if user is authenticated, show only their data
         # If anonymous, show global public analytics
@@ -381,7 +381,7 @@ async def get_feedback_analytics(
 async def create_bookmark(
     bookmark: BookmarkRequest,
     request: Request,
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Create a new bookmark for a message
@@ -393,7 +393,7 @@ async def create_bookmark(
     """
     try:
         # Validate session before creating bookmark
-        user_id = user_info.get("user_id") if user_info else None
+        user_id = user_info.id if user_info else None
         session_valid, error_msg = await validate_session(bookmark.thread_id, user_id)
         
         if not session_valid:
@@ -511,7 +511,7 @@ async def get_bookmarks(
     tag: Optional[str] = Query(None, description="Filter by tag"),
     page: int = Query(1, description="Page number", ge=1),
     per_page: int = Query(20, description="Items per page", ge=1, le=100),
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Get user's bookmarks with filtering and pagination
@@ -526,7 +526,7 @@ async def get_bookmarks(
             raise HTTPException(status_code=401, detail="Authentication required")
         
         db = get_db_connection()
-        user_id = user_info["user_id"]
+        user_id = user_info.id
         
         # Build query
         query = db.table('user_bookmarks')\
@@ -589,7 +589,7 @@ async def update_bookmark(
     bookmark_id: str,
     update_data: BookmarkUpdateRequest,
     request: Request,
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Update an existing bookmark
@@ -605,7 +605,7 @@ async def update_bookmark(
             raise HTTPException(status_code=401, detail="Authentication required")
         
         db = get_db_connection()
-        user_id = user_info["user_id"]
+        user_id = user_info.id
         
         # Check if bookmark exists and belongs to user
         existing = db.table('user_bookmarks')\
@@ -655,7 +655,7 @@ async def update_bookmark(
 async def delete_bookmark(
     bookmark_id: str,
     request: Request,
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Delete a bookmark (soft delete)
@@ -667,7 +667,7 @@ async def delete_bookmark(
             raise HTTPException(status_code=401, detail="Authentication required")
         
         db = get_db_connection()
-        user_id = user_info["user_id"]
+        user_id = user_info.id
         
         # Check if bookmark exists and belongs to user
         existing = db.table('user_bookmarks')\
@@ -711,7 +711,7 @@ async def delete_bookmark(
 async def submit_report(
     report: ReportRequest,
     request: Request,
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Submit a content report for inappropriate or incorrect content
@@ -724,7 +724,7 @@ async def submit_report(
     """
     try:
         # Validate session before submitting report
-        user_id = user_info.get("user_id") if user_info else None
+        user_id = user_info.id if user_info else None
         session_valid, error_msg = await validate_session(report.thread_id, user_id)
         
         if not session_valid:
@@ -835,7 +835,7 @@ async def submit_report(
 async def get_report_status(
     report_id: str,
     request: Request,
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Get the status of a submitted report
@@ -847,7 +847,7 @@ async def get_report_status(
             raise HTTPException(status_code=401, detail="Authentication required")
         
         db = get_db_connection()
-        user_id = user_info["user_id"]
+        user_id = user_info.id
         
         # Get report (ensure it belongs to the user)
         result = db.table('user_reports')\
@@ -891,7 +891,7 @@ async def get_user_reports(
     page: int = Query(1, ge=1, description="Page number"),
     per_page: int = Query(10, ge=1, le=50, description="Items per page"),
     status_filter: Optional[str] = Query(None, description="Filter by status"),
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Get user's submitted reports
@@ -905,7 +905,7 @@ async def get_user_reports(
             raise HTTPException(status_code=401, detail="Authentication required")
         
         db = get_db_connection()
-        user_id = user_info["user_id"]
+        user_id = user_info.id
         
         # Build query
         query = db.table('user_reports')\
@@ -963,7 +963,7 @@ async def get_user_reports(
 @router.get("/interactions/analytics", response_model=InteractionAnalytics)
 async def get_interaction_analytics(
     request: Request,
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Get user's interaction analytics and patterns
@@ -973,7 +973,7 @@ async def get_interaction_analytics(
             raise HTTPException(status_code=401, detail="Authentication required")
         
         db = get_db_connection()
-        user_id = user_info["user_id"]
+        user_id = user_info.id
         
         # Get interaction summary using the database function
         result = db.rpc('get_user_interaction_summary', {'target_user_id': user_id}).execute()
@@ -1028,7 +1028,7 @@ async def get_interaction_analytics(
 async def validate_session_endpoint(
     request: Request,
     validation_request: dict,
-    user_info: Optional[Dict] = Depends(get_current_user)
+    user_info: Optional[AuthenticatedUser] = Depends(get_current_user)
 ):
     """
     Validate if a thread_id exists and is accessible
@@ -1040,7 +1040,7 @@ async def validate_session_endpoint(
         if not thread_id:
             raise HTTPException(status_code=400, detail="thread_id is required")
         
-        user_id = user_info.get("user_id") if user_info else None
+        user_id = user_info.id if user_info else None
         session_valid, error_msg = await validate_session(thread_id, user_id)
         
         logger.info(f"Session validation request: thread_id={thread_id}, user_id={user_id}, valid={session_valid}")

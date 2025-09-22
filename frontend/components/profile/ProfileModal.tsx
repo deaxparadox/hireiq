@@ -42,43 +42,43 @@ const PROFILE_FIELDS = {
   essential: {
     title: "Essential Information",
     fields: [
-      { key: 'current_role', label: 'Current Role', type: 'text', required: true },
-      { key: 'current_company', label: 'Current Company', type: 'text' },
-      { key: 'target_industry', label: 'Target Industry', type: 'text' },
-      { key: 'target_company', label: 'Target Company', type: 'text' },
-      { key: 'work_preferences', label: 'Work Preferences', type: 'text' },
-      { key: 'target_company_type', label: 'Target Company Type', type: 'text' },
-      { key: 'target_role', label: 'Target Role', type: 'text' },
-      { key: 'career_goal', label: 'Career Goal', type: 'textarea', required: true },
-      { key: 'years_experience', label: 'Years of Experience', type: 'text' },
-      { key: 'skills', label: 'Skills', type: 'text', hint: 'Comma-separated list' },
-      { key: 'education', label: 'Education', type: 'text' },
-      { key: 'location', label: 'Location', type: 'text' }
+      { key: 'career_goal', label: 'Career Goal', type: 'textarea', required: true, hint: 'Describe your long-term career aspirations and what you want to achieve professionally' },
+      { key: 'target_role', label: 'Target Role', type: 'text', hint: 'The specific job title or position you are seeking (e.g., "Senior Software Engineer", "Product Manager")' },
+      { key: 'target_industry', label: 'Target Industry', type: 'text', hint: 'The industry you want to work in (e.g., "Technology", "Healthcare", "Finance")' },
+      { key: 'target_company', label: 'Target Company', type: 'text', hint: 'Specific companies you are interested in or company names (e.g., "Google", "Meta", "Early-stage startups")' },
+      { key: 'target_company_type', label: 'Target Company Type', type: 'text', hint: 'Type and size of companies you prefer (e.g., "Fortune 500", "Startup", "Mid-size", "Remote-first")' },
+      { key: 'location', label: 'Location', type: 'text', hint: 'Your preferred work location (e.g., "San Francisco, CA", "Remote", "New York City", "Europe")' },
+      { key: 'work_preferences', label: 'Work Preferences', type: 'text', hint: 'Your work style and environment preferences (e.g., "Remote work", "Hybrid", "Collaborative teams", "Flexible hours")' },
+      { key: 'current_role', label: 'Current Role', type: 'text', required: true, hint: 'Your current job title and what you do (e.g., "Software Engineer at ABC Corp", "Marketing Manager")' },
+      { key: 'current_company', label: 'Current Company', type: 'text', hint: 'The name of your current employer or "Freelance", "Self-employed", "Between jobs"' },
+      { key: 'years_experience', label: 'Years of Experience', type: 'text', hint: 'Total years of professional experience in your field (e.g., "5 years", "2-3 years", "Entry level")' },
+      { key: 'education', label: 'Education', type: 'text', hint: 'Your highest degree and field of study (e.g., "BS Computer Science", "MBA", "Self-taught")' },
+      { key: 'skills', label: 'Skills', type: 'text', hint: 'Key technical and professional skills, separated by commas (e.g., "Python, React, Project Management, Team Leadership")' }
     ]
   },
   softSkills: {
-    title: "Soft Skills",
+    title: "Power Skills",
     fields: [
-      { key: 'communication_style', label: 'Communication Style', type: 'text' },
-      { key: 'teamwork_leadership', label: 'Teamwork & Leadership', type: 'text' },
-      { key: 'adaptability_creativity', label: 'Adaptability & Creativity', type: 'text' },
-      { key: 'personality_type', label: 'Personality Type', type: 'text' }
+      { key: 'communication_style', label: 'Communication Style', type: 'text', hint: 'How you communicate with others (e.g., "Direct and clear", "Collaborative", "Detail-oriented", "Persuasive")' },
+      { key: 'teamwork_leadership', label: 'Teamwork & Leadership', type: 'text', hint: 'Your approach to working with teams and leading others (e.g., "Mentor junior developers", "Lead by example", "Cross-functional collaboration")' },
+      { key: 'adaptability_creativity', label: 'Adaptability & Creativity', type: 'text', hint: 'How you handle change and approach creative problem-solving (e.g., "Quick to learn new technologies", "Innovative solutions", "Thrives in ambiguous situations")' },
+      { key: 'personality_type', label: 'Personality Type', type: 'text', hint: 'Your personality characteristics that affect your work style (e.g., "ENFP", "Analytical thinker", "People-oriented", "Detail-focused")' }
     ]
   },
   extended: {
     title: "Extended Information",
     fields: [
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'project_experience', label: 'Project Experience', type: 'textarea' },
-      { key: 'certifications', label: 'Certifications', type: 'text', hint: 'Comma-separated list' },
-      { key: 'languages', label: 'Languages', type: 'text', hint: 'Comma-separated list' },
-      { key: 'interests_hobbies', label: 'Interests & Hobbies', type: 'text' },
-      { key: 'achievements', label: 'Achievements', type: 'textarea' },
-      { key: 'portfolio_links', label: 'Portfolio Links', type: 'text', hint: 'Comma-separated URLs' },
-      { key: 'published_works', label: 'Published Works', type: 'text' },
-      { key: 'references', label: 'References', type: 'textarea' },
-      { key: 'motivation_drivers', label: 'Motivation Drivers', type: 'text' },
-      { key: 'problem_solving_approach', label: 'Problem Solving Approach', type: 'text' }
+      { key: 'name', label: 'Name', type: 'text', hint: 'Your full name as you would like it to appear professionally' },
+      { key: 'project_experience', label: 'Project Experience', type: 'textarea', hint: 'Describe 2-3 key projects you have worked on, including your role, technologies used, and impact/results achieved' },
+      { key: 'certifications', label: 'Certifications', type: 'text', hint: 'Professional certifications, separated by commas (e.g., "AWS Certified Solutions Architect", "PMP", "Google Analytics Certified")' },
+      { key: 'languages', label: 'Languages', type: 'text', hint: 'Languages you speak and proficiency level, separated by commas (e.g., "English (Native)", "Spanish (Fluent)", "French (Conversational)")' },
+      { key: 'interests_hobbies', label: 'Interests & Hobbies', type: 'text', hint: 'Personal interests that showcase your personality and skills (e.g., "Open source contributing", "Photography", "Marathon running", "Mentoring")' },
+      { key: 'achievements', label: 'Achievements', type: 'textarea', hint: 'Notable accomplishments, awards, or recognition you have received in your career or education' },
+      { key: 'portfolio_links', label: 'Portfolio Links', type: 'text', hint: 'URLs to your work, separated by commas (e.g., "https://github.com/username", "https://portfolio.com", "https://linkedin.com/in/profile")' },
+      { key: 'published_works', label: 'Published Works', type: 'text', hint: 'Articles, papers, blog posts, or other published content you have created (include titles and where they were published)' },
+      { key: 'references', label: 'References', type: 'textarea', hint: 'Professional references with their name, title, company, and contact information (or "Available upon request")' },
+      { key: 'motivation_drivers', label: 'Motivation Drivers', type: 'text', hint: 'What motivates you at work (e.g., "Solving complex problems", "Making an impact", "Learning new technologies", "Helping others grow")' },
+      { key: 'problem_solving_approach', label: 'Problem Solving Approach', type: 'text', hint: 'How you typically approach and solve problems (e.g., "Data-driven analysis", "Collaborative brainstorming", "Systematic debugging", "User-centric design thinking")' }
     ]
   }
 };
@@ -330,7 +330,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               onClick={() => setActiveSection('softSkills')}
             >
               <SparklesIcon className="w-5 h-5" />
-              Soft Skills
+              Power Skills
             </button>
             <button
               className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
@@ -369,23 +369,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       
                       {field.type === 'textarea' ? (
                         <textarea
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-vertical min-h-[100px]"
+                          className="w-full px-3 py-2 !border-2 !border-gray-300 rounded-md focus:outline-none focus:!border-blue-500 resize-vertical min-h-[100px] placeholder-gray-400"
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder={`Enter your ${field.label.toLowerCase()}`}
+                          placeholder={field.hint || `Enter your ${field.label.toLowerCase()}`}
                         />
                       ) : (
                         <input
                           type="text"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-md focus:outline-none focus:border-blue-500 placeholder-gray-400"
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder={`Enter your ${field.label.toLowerCase()}`}
+                          placeholder={field.hint || `Enter your ${field.label.toLowerCase()}`}
                         />
-                      )}
-                      
-                      {field.hint && (
-                        <span className="text-sm text-gray-500">{field.hint}</span>
                       )}
                     </div>
                   );

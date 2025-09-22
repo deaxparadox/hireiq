@@ -418,6 +418,115 @@ class DatabaseAuthManager:
             logger.error(f"Failed to create interaction log: {e}")
             return False
     
+    async def update_conversation_session(
+        self, 
+        thread_id: str, 
+        updates: Dict[str, Any]
+    ) -> bool:
+        """Update conversation session with rich context data"""
+        print(f"🔄 DB: update_conversation_session called for {thread_id}")
+        
+        if not self.supabase:
+            print(f"❌ DB: No Supabase client for session update")
+            return False
+        
+        try:
+            # Prepare update data with proper field handling
+            update_data = {}
+            
+            # Handle JSONB fields
+            if 'user_profile' in updates and updates['user_profile']:
+                update_data['user_profile'] = updates['user_profile']
+            
+            if 'conversation_context' in updates and updates['conversation_context']:
+                update_data['conversation_context'] = updates['conversation_context']
+            
+            # Handle string fields
+            for field in ['first_message', 'last_message_preview', 'conversation_summary', 'conversation_title']:
+                if field in updates and updates[field]:
+                    update_data[field] = updates[field]
+            
+            # Handle numeric fields
+            for field in ['total_turns', 'successful_turns', 'searches_performed', 'companies_explored', 'message_count']:
+                if field in updates and updates[field] is not None:
+                    update_data[field] = updates[field]
+            
+            # Handle boolean fields
+            for field in ['has_companies', 'is_pinned']:
+                if field in updates and updates[field] is not None:
+                    update_data[field] = updates[field]
+            
+            # Always update last_activity
+            update_data['last_activity'] = datetime.utcnow().isoformat()
+            
+            print(f"🔍 DB: Updating session {thread_id} with {len(update_data)} fields")
+            print(f"🔍 DB: Update fields: {list(update_data.keys())}")
+            
+            result = self.supabase.table('conversation_sessions')\
+                .update(update_data)\
+                .eq('thread_id', thread_id)\
+                .execute()
+            
+            if result.data:
+                print(f"✅ DB: Successfully updated session {thread_id}")
+                return True
+            else:
+                print(f"❌ DB: Failed to update session {thread_id} - no data returned")
+                return False
+                
+        except Exception as e:
+            print(f"❌ DB: Failed to update session {thread_id}: {e}")
+            logger.error(f"Failed to update session {thread_id}: {e}")
+            return False
+    
+    async def end_conversation_session(self, thread_id: str, summary: str = None) -> bool:
+        """Mark conversation session as ended with optional summary"""
+        print(f"🏁 DB: end_conversation_session called for {thread_id}")
+        
+        if not self.supabase:
+            print(f"❌ DB: No Supabase client for session end")
+            return False
+        
+        try:
+            # Get session start time to calculate duration
+            session_result = self.supabase.table('conversation_sessions')\
+                .select('started_at')\
+                .eq('thread_id', thread_id)\
+                .execute()
+            
+            update_data = {
+                'ended_at': datetime.utcnow().isoformat(),
+                'last_activity': datetime.utcnow().isoformat()
+            }
+            
+            if summary:
+                update_data['conversation_summary'] = summary
+            
+            # Calculate session duration if we have start time
+            if session_result.data and len(session_result.data) > 0:
+                started_at = session_result.data[0].get('started_at')
+                if started_at:
+                    start_time = datetime.fromisoformat(started_at.replace('Z', '+00:00'))
+                    duration = (datetime.utcnow() - start_time.replace(tzinfo=None)).total_seconds()
+                    update_data['session_duration_seconds'] = int(duration)
+            
+            result = self.supabase.table('conversation_sessions')\
+                .update(update_data)\
+                .eq('thread_id', thread_id)\
+                .execute()
+            
+            if result.data:
+                print(f"✅ DB: Successfully ended session {thread_id}")
+                return True
+            else:
+                print(f"❌ DB: Failed to end session {thread_id}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ DB: Failed to end session {thread_id}: {e}")
+            logger.error(f"Failed to end session {thread_id}: {e}")
+            return False
+
     # ============================================
     # CROSS-SESSION FUNCTIONS (PRESERVED)
     # ============================================
@@ -500,23 +609,48 @@ class DatabaseAuthManager:
             
             interactions = result.data if result.data else []
             
-            # Simple industry keyword analysis
+            # Enhanced industry keyword analysis
             industry_mentions = {}
             industry_keywords = {
-                'technology': ['tech', 'software', 'engineering', 'it'],
-                'finance': ['fintech', 'banking', 'finance', 'financial'],
-                'healthcare': ['health', 'medical', 'biotech', 'pharma'],
-                'ai': ['ai', 'artificial intelligence', 'machine learning', 'ml'],
-                'design': ['design', 'ux', 'ui', 'creative'],
-                'marketing': ['marketing', 'digital marketing', 'advertising'],
-                'sales': ['sales', 'business development', 'account management']
+                'technology': ['tech', 'software', 'engineering', 'it', 'saas', 'platform', 'digital', 'startup', 'programming'],
+                'finance': ['fintech', 'banking', 'finance', 'financial', 'payment', 'trading', 'investment', 'crypto', 'blockchain'],
+                'healthcare': ['health', 'medical', 'biotech', 'pharma', 'clinical', 'therapeutics', 'hospital', 'patient'],
+                'ai_ml': ['ai', 'artificial intelligence', 'machine learning', 'ml', 'deep learning', 'neural', 'data science'],
+                'design': ['design', 'ux', 'ui', 'creative', 'graphic', 'visual', 'product design', 'user experience'],
+                'marketing': ['marketing', 'digital marketing', 'advertising', 'growth', 'brand', 'content', 'social media'],
+                'sales': ['sales', 'business development', 'account management', 'revenue', 'customer success'],
+                'ecommerce': ['ecommerce', 'e-commerce', 'retail', 'marketplace', 'online shopping', 'shopify', 'amazon'],
+                'gaming': ['gaming', 'game', 'esports', 'entertainment', 'mobile games', 'unity', 'unreal'],
+                'renewable_energy': ['renewable', 'solar', 'wind', 'clean energy', 'sustainability', 'green tech', 'climate'],
+                'biotech': ['biotech', 'biotechnology', 'life sciences', 'genomics', 'drug discovery', 'crispr'],
+                'cybersecurity': ['cybersecurity', 'security', 'infosec', 'threat', 'privacy', 'penetration testing'],
+                'blockchain': ['blockchain', 'crypto', 'cryptocurrency', 'web3', 'defi', 'nft', 'ethereum'],
+                'education': ['education', 'edtech', 'learning', 'training', 'academic', 'university', 'school'],
+                'transportation': ['transportation', 'logistics', 'mobility', 'automotive', 'shipping', 'uber', 'tesla'],
+                'real_estate': ['real estate', 'property', 'construction', 'housing', 'commercial', 'proptech'],
+                'food_beverage': ['food', 'beverage', 'restaurant', 'culinary', 'hospitality', 'delivery', 'agriculture'],
+                'media': ['media', 'publishing', 'content', 'journalism', 'broadcast', 'streaming', 'netflix'],
+                'aerospace': ['aerospace', 'aviation', 'space', 'defense', 'satellite', 'spacex', 'boeing'],
+                'manufacturing': ['manufacturing', 'industrial', 'production', 'automation', 'factory', 'robotics'],
+                'consulting': ['consulting', 'consultant', 'advisory', 'strategy', 'management consulting'],
+                'music': ['music', 'audio', 'sound', 'recording', 'streaming', 'spotify', 'musician', 'band'],
+                'fashion': ['fashion', 'clothing', 'apparel', 'luxury', 'textile', 'retail fashion'],
+                'travel': ['travel', 'tourism', 'hospitality', 'airline', 'hotel', 'booking', 'airbnb'],
+                'sports': ['sports', 'fitness', 'athletic', 'gym', 'wellness', 'health club', 'training'],
+                'non_profit': ['non-profit', 'nonprofit', 'charity', 'foundation', 'social impact', 'ngo'],
+                'government': ['government', 'public sector', 'municipal', 'federal', 'state', 'civil service'],
+                'legal': ['legal', 'law', 'attorney', 'lawyer', 'paralegal', 'court', 'litigation'],
+                'insurance': ['insurance', 'actuarial', 'risk management', 'claims', 'underwriting'],
+                'telecommunications': ['telecom', 'telecommunications', 'wireless', 'network', 'internet provider']
             }
             
             for interaction in interactions:
-                message = interaction.get('user_message', '').lower()
-                for industry, keywords in industry_keywords.items():
-                    if any(keyword in message for keyword in keywords):
-                        industry_mentions[industry] = industry_mentions.get(industry, 0) + 1
+                message = interaction.get('user_message', '')
+                if message and isinstance(message, str):  # Fix: Handle null/None messages
+                    message = message.lower()
+                    for industry, keywords in industry_keywords.items():
+                        if any(keyword in message for keyword in keywords):
+                            industry_mentions[industry] = industry_mentions.get(industry, 0) + 1
             
             # Sort by frequency
             sorted_industries = sorted(industry_mentions.items(), key=lambda x: x[1], reverse=True)
@@ -724,3 +858,17 @@ async def get_user_engagement_metrics(user_id: str) -> Dict[str, Any]:
 def is_database_available() -> bool:
     """Check if database operations are available (PRESERVED)"""
     return db_auth_manager.is_available()
+
+# ============================================
+# SESSION MANAGEMENT CONVENIENCE FUNCTIONS
+# ============================================
+
+async def update_conversation_session(thread_id: str, updates: Dict[str, Any]) -> bool:
+    """Update conversation session with context data"""
+    print(f"🔄 MAIN->DB: update_conversation_session({thread_id}, {list(updates.keys())})")
+    return await db_auth_manager.update_conversation_session(thread_id, updates)
+
+async def end_conversation_session(thread_id: str, summary: str = None) -> bool:
+    """End conversation session with summary"""
+    print(f"🏁 MAIN->DB: end_conversation_session({thread_id})")
+    return await db_auth_manager.end_conversation_session(thread_id, summary)

@@ -58,7 +58,9 @@ from utils.db_auth import (
     get_user_profile,
     log_user_interaction,
     is_database_available,
-    get_user_conversations
+    get_user_conversations,
+    update_conversation_session,
+    end_conversation_session
 )
 
 # Enhanced error handling
@@ -433,6 +435,22 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
             logger.info(f"🔄 INIT: Creating session record for authenticated user")
             session_created = await create_user_session(thread_id, user_id)
             logger.info(f"   - Session creation result: {session_created}")
+            
+            # Update session with initialization data
+            try:
+                session_updates = {
+                    'conversation_title': 'New Conversation',
+                    'first_message': 'Conversation initialized',
+                    'total_turns': 0,
+                    'message_count': 0,
+                    'has_companies': False
+                }
+                
+                session_updated = await update_conversation_session(thread_id, session_updates)
+                logger.info(f"   - Session initialization update result: {session_updated}")
+                
+            except Exception as e:
+                logger.error(f"⚠️ INIT: Failed to update session: {e}")
         
         logger.info(f"✅ INIT: New user conversation initialized")
         
@@ -728,6 +746,41 @@ async def chat(message: ChatMessage, request: Request):
             except Exception as e:
                 logger.error(f"⚠️ CHAT: Failed to log interaction: {e}")
                 # Don't fail the request if logging fails
+        
+        # Update conversation session with rich context data (only for authenticated users)
+        if is_auth and current_user:
+            try:
+                logger.info(f"📝 CHAT: Updating conversation session with context data")
+                
+                # Extract rich session data from conversation state
+                conversation_context = saved_state.values.get('conversation_context', {}) if saved_state and saved_state.values else {}
+                current_profile = saved_state.values.get('profile', {}) if saved_state and saved_state.values else {}
+                
+                # Prepare session update data
+                session_updates = {
+                    'conversation_context': conversation_context,
+                    'user_profile': current_profile if current_profile else None,
+                    'total_turns': conversation_context.get('turn_count', 0),
+                    'message_count': len(saved_state.values.get('messages', [])) if saved_state and saved_state.values else 1,
+                    'has_companies': bool(panel_data and panel_data.get('companies')),
+                    'companies_explored': len(panel_data.get('companies', [])) if panel_data else 0,
+                    'last_message_preview': message.content[:200] if message.content else None,
+                    'conversation_title': f"Chat {datetime.now().strftime('%m/%d %H:%M')}"
+                }
+            
+                # Add first message if this is the start of conversation
+                if conversation_context.get('turn_count', 0) <= 1:
+                    session_updates['first_message'] = message.content[:500] if message.content else None
+                
+                # Update the session
+                session_updated = await update_conversation_session(thread_id, session_updates)
+                logger.info(f"   - Session update result: {session_updated}")
+                
+            except Exception as e:
+                logger.error(f"⚠️ CHAT: Failed to update session: {e}")
+                # Don't fail the request if session update fails
+        else:
+            logger.info(f"📝 CHAT: Skipping session update (user not authenticated)")
         
         # Create response with pending suggestions AND panel_data
         response = ChatResponse(
