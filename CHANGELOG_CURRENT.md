@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - September 2025
 
+### Fixed
+
+#### Database Company Saving Issue - Industries Array Handling (2025-09-22) ✅ RESOLVED
+- **Root Cause**: Database companies return `industries` array field while LLM companies have `industry` string field
+  - Database table `saved_companies` has CHECK constraint requiring `industry` field to be present
+  - Frontend was sending database companies with `industries` array, causing constraint violation
+  - Error: "Failed to save company: Unknown error" when starring database companies
+  
+- **Solution Implemented**: Convert `industries` array to single `industry` field in search node
+  - Added logic in search node (`backend/graph/nodes/search.py` lines 989-994) to convert `industries[0]` to `industry` for database companies
+  - Ensures database companies have proper `industry` field before reaching frontend
+  - Maintains backward compatibility with LLM companies that already have `industry` field
+  - Fixes issue at the source (search processing) rather than at save time
+  
+- **Additional Improvements**:
+  - Fixed Supabase query for duplicate checking (removed problematic JSON operator syntax)
+  - Ensure UUID company_id is properly converted to string for database operations
+  - Added comprehensive error logging for better debugging of constraint violations
+  - This issue had occurred and been fixed before - now properly documented and tested
+
 ### Added
 
 #### LLM Company Data Validation System (2025-09-22)

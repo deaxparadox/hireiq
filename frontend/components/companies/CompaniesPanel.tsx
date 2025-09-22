@@ -138,6 +138,16 @@ export default function CompaniesPanel({
     setSavingCompanies(prev => new Set(prev).add(companyName));
     
     try {
+      // DEBUGGING: Log company source and ID details
+      console.log('🔍 FRONTEND DEBUG: Company save details:');
+      console.log('  Company name:', company.name);
+      console.log('  Company source:', company.source);
+      console.log('  Company id field:', company.id);
+      console.log('  Company id type:', typeof company.id);
+      console.log('  Is LLM generated?', company.source === 'llm_generated');
+      console.log('  Is Database?', company.source === 'database');
+      console.log('  All company keys:', Object.keys(company));
+      
       const saveData = {
         company_data: {
           id: company.id,
@@ -165,7 +175,9 @@ export default function CompaniesPanel({
         company_id: company.source === 'llm_generated' ? null : company.id
       };
       
-      console.log('💾 Saving company data:', saveData);
+      console.log('💾 FRONTEND DEBUG: Final save data:', saveData);
+      console.log('💾 FRONTEND DEBUG: Calculated source:', saveData.source);
+      console.log('💾 FRONTEND DEBUG: Calculated company_id:', saveData.company_id);
       
       const response = await fetch('http://localhost:8000/api/companies/save', {
         method: 'POST',

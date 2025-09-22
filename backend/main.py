@@ -25,6 +25,7 @@ from typing import Dict, Any, Optional
 from datetime import datetime
 import uuid
 import logging
+import json
 
 from routes import portfolio_routes
 from routes import user_interactions_routes
@@ -849,6 +850,16 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         logger.info(f"   - Company: {request.company_data.get('name', 'Unknown')}")
         logger.info(f"   - Source: {request.source}")
         logger.info(f"   - Chat ID: {request.chat_id}")
+        logger.info(f"   - Company ID: {request.company_id}")
+        logger.info(f"   - Company Data Keys: {list(request.company_data.keys())}")
+        
+        # DEBUGGING: Log full request for database companies
+        if request.source == "db":
+            logger.info(f"🔍 SAVE_COMPANY DB: Full company_data: {request.company_data}")
+            if not request.company_id:
+                logger.error(f"❌ SAVE_COMPANY DB: Missing company_id for database company!")
+            else:
+                logger.info(f"✅ SAVE_COMPANY DB: Valid company_id: {request.company_id}")
         
         # Validate required fields in company_data
         company_name = request.company_data.get('name')
@@ -856,11 +867,17 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         
         if not company_name:
             raise HTTPException(status_code=400, detail="Company data must include 'name' field")
-        # Industry is optional - some LLM-generated companies may not have this field
-        # if not company_industry:
-        #     raise HTTPException(status_code=400, detail="Company data must include 'industry' field")
         
-        # Graceful fallback: populate industry from search context if missing
+        # FIX: Handle database companies that have 'industries' array instead of 'industry' string
+        if not company_industry and request.company_data.get('industries'):
+            # Database companies use 'industries' array - take first element
+            industries_array = request.company_data.get('industries', [])
+            if industries_array and len(industries_array) > 0:
+                request.company_data['industry'] = industries_array[0]
+                company_industry = industries_array[0]
+                logger.info(f"   - Converted industries array to industry: {company_industry}")
+        
+        # Graceful fallback: populate industry from search context if still missing
         if not company_industry:
             search_filters = request.search_context.get('filters', {})
             fallback_industry = search_filters.get('industry') or search_filters.get('target_industry')
@@ -894,12 +911,21 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         
         # Add company-specific filter based on source
         if request.source == 'db' and request.company_id:
-            existing_query = existing_query.eq('company_id', request.company_id)
+            # For database companies, check by company_id (ensure it's a string)
+            existing_query = existing_query.eq('company_id', str(request.company_id))
         else:
-            # For LLM companies, check by company name
-            existing_query = existing_query.eq('company_data->>name', company_name)
+            # For LLM companies, we can't use JSON operators with Supabase client
+            # Instead, fetch all and filter in Python
+            pass  # We'll filter after fetching
         
         existing_result = existing_query.execute()
+        
+        # For LLM companies, filter by name in Python
+        if request.source == 'llm' and existing_result.data:
+            existing_result.data = [
+                item for item in existing_result.data 
+                if item.get('company_data', {}).get('name') == company_name
+            ]
         
         if existing_result.data:
             logger.info(f"   - Company already saved, updating status")
@@ -930,7 +956,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         # Create new save entry
         save_data = {
             'user_id': user_id,
-            'company_id': request.company_id if request.source == 'db' else None,
+            'company_id': str(request.company_id) if request.source == 'db' and request.company_id else None,
             'company_data': request.company_data,
             'chat_id': request.chat_id,
             'search_context': request.search_context,
@@ -941,7 +967,23 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         }
         
         logger.info(f"   - Inserting new save record")
-        result = db_auth_manager.supabase.table('saved_companies').insert(save_data).execute()
+        logger.info(f"   - Save data structure: user_id={type(save_data['user_id'])}, company_id={type(save_data.get('company_id'))}, source={save_data['source']}")
+        
+        try:
+            result = db_auth_manager.supabase.table('saved_companies').insert(save_data).execute()
+        except Exception as db_error:
+            logger.error(f"❌ Database insert error: {str(db_error)}")
+            logger.error(f"   - Error type: {type(db_error).__name__}")
+            logger.error(f"   - Save data: {json.dumps({k: str(v)[:100] if v else v for k, v in save_data.items()})}")
+            
+            # Provide more helpful error message
+            if "violates check constraint" in str(db_error).lower():
+                if "valid_company_data" in str(db_error).lower():
+                    raise HTTPException(status_code=400, detail="Company data must include 'name' and 'industry' fields")
+                elif "valid_search_context" in str(db_error).lower():
+                    raise HTTPException(status_code=400, detail="Search context must include 'query' and 'intent' fields")
+            
+            raise HTTPException(status_code=500, detail=f"Database error: {str(db_error)}")
         
         if result.data:
             logger.info(f"✅ Company saved successfully: {company_name}")
@@ -960,9 +1002,12 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         raise
     except Exception as e:
         logger.error(f"❌ SAVE_COMPANY FAILED: {str(e)}")
+        logger.error(f"❌ SAVE_COMPANY ERROR TYPE: {type(e).__name__}")
         import traceback
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Failed to save company: {str(e)}")
+        # Return more detailed error information
+        error_detail = f"Save failed: {type(e).__name__}: {str(e)}"
+        raise HTTPException(status_code=500, detail=error_detail)
 
 @app.get("/api/companies/saved")
 async def get_saved_companies(request: Request, limit: int = 100):

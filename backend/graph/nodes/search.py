@@ -986,6 +986,13 @@ async def _execute_multi_strategy_search_simplified(
                 for company in db_companies:
                     company["source"] = "database"
                     
+                    # FIX: Convert industries array to industry field for consistency
+                    if not company.get("industry") and company.get("industries"):
+                        industries_array = company.get("industries", [])
+                        if industries_array and len(industries_array) > 0:
+                            company["industry"] = industries_array[0]
+                            logger.debug(f"[{thread_id}] Converted industries to industry for {company.get('name')}: {company['industry']}")
+                    
                     # Add application experience scores for database companies
                     scores = _process_database_company_scores(company)
                     company.update(scores)
