@@ -12,6 +12,7 @@ from middleware.error_handler import get_error_handler
 from services.explainability_service import get_explainability_engine
 from utils.state_validation import validate_state, StateCorruptionError
 from services.company_validation_service import validation_service
+from services.intelligent_display_service import IntelligentDisplayService
 from config.settings import settings
 from typing import Dict, Any, List, Optional, Tuple
 import json
@@ -28,71 +29,90 @@ logger = logging.getLogger(__name__)
 # CONFIGURATION
 MAX_COMPANIES_PER_SEARCH = 10  # Maximum companies to return per search
 
-# Application Experience Score Configuration
-APPLICATION_SCORE_FIELDS = [
-    'application_seen_score',
+# 8-Category Company Display Score Configuration
+COMPANY_DISPLAY_FIELDS = [
     'response_quality_score', 
     'application_ease_score',
     'candidate_respect_score',
     'fair_treatment_score',
     'communication_score',
-    'interview_experience_score',
-    'response_time_score'
+    'response_time_score',
+    'flexibility',  # Renamed from application_seen_score
+    'working_language'  # Renamed from interview_experience_score
 ]
 
-# Weights for calculating overall application experience score
-APPLICATION_SCORE_WEIGHTS = {
-    'application_seen_score': 0.15,
-    'response_quality_score': 0.15,
-    'application_ease_score': 0.10,
-    'candidate_respect_score': 0.10,
-    'fair_treatment_score': 0.15,
-    'communication_score': 0.15,
-    'interview_experience_score': 0.10,
-    'response_time_score': 0.10
+# 8-Category Company Display Weights
+COMPANY_CATEGORY_WEIGHTS = {
+    # Application Experience (4 metrics)
+    'application_experience': {
+        'application_ease_score': 0.25,
+        'response_quality_score': 0.25,
+        'response_time_score': 0.25,
+        'communication_score': 0.25
+    },
+    # Interview Experience (2 metrics)
+    'interview_experience': {
+        'fair_treatment_score': 0.5,
+        'communication_score': 0.5
+    },
+    # Compensation & Benefits (from JSONB fields)
+    'compensation_benefits': 1.0,
+    # Job Stability (from JSONB + score fields)
+    'job_stability': 1.0,
+    # Career Growth (from text + enum fields)
+    'career_growth': 1.0,
+    # Company Reputation (from review_scores + sentiment)
+    'company_reputation': 1.0,
+    # Work Life Balance (from enum + categorical)
+    'work_life_balance': {
+        'work_env_type': 0.7,
+        'flexibility': 0.3  # New categorical field
+    },
+    # Working Language (categorical field)
+    'working_language': 1.0
 }
 
-# Industry-based score baselines for LLM-generated companies
-INDUSTRY_SCORE_BASELINES = {
+# Industry-based categorical baselines for LLM-generated companies
+INDUSTRY_CATEGORY_BASELINES = {
     'technology': {
-        'application_seen_score': 4.2,
         'response_quality_score': 4.0,
         'application_ease_score': 3.8,
         'candidate_respect_score': 4.1,
         'fair_treatment_score': 4.0,
         'communication_score': 4.3,
-        'interview_experience_score': 3.9,
-        'response_time_score': 4.1
+        'response_time_score': 4.1,
+        'flexibility': 'high',  # Tech companies typically offer high flexibility
+        'working_language': 'English'  # Default for most tech companies
     },
     'finance': {
-        'application_seen_score': 4.0,
         'response_quality_score': 4.2,
         'application_ease_score': 3.5,
         'candidate_respect_score': 3.9,
         'fair_treatment_score': 4.1,
         'communication_score': 4.0,
-        'interview_experience_score': 3.7,
-        'response_time_score': 3.6
+        'response_time_score': 3.6,
+        'flexibility': 'medium',  # Finance typically more structured
+        'working_language': 'English'
     },
     'healthcare': {
-        'application_seen_score': 3.8,
         'response_quality_score': 3.9,
         'application_ease_score': 3.4,
         'candidate_respect_score': 4.2,
         'fair_treatment_score': 4.3,
         'communication_score': 3.8,
-        'interview_experience_score': 3.6,
-        'response_time_score': 3.5
+        'response_time_score': 3.5,
+        'flexibility': 'medium',  # Healthcare has structured schedules
+        'working_language': 'English'
     },
     'default': {
-        'application_seen_score': 3.9,
         'response_quality_score': 3.8,
         'application_ease_score': 3.6,
         'candidate_respect_score': 3.8,
         'fair_treatment_score': 3.9,
         'communication_score': 3.7,
-        'interview_experience_score': 3.5,
-        'response_time_score': 3.6
+        'response_time_score': 3.6,
+        'flexibility': 'medium',  # Default to medium flexibility
+        'working_language': 'English'  # Default to English
     }
 }
 
@@ -165,12 +185,12 @@ def _generate_application_experience_scores(company: Dict[str, Any]) -> Dict[str
     
     # Determine industry baseline
     industry_key = 'default'
-    for key in INDUSTRY_SCORE_BASELINES.keys():
+    for key in INDUSTRY_CATEGORY_BASELINES.keys():
         if key != 'default' and key in industry:
             industry_key = key
             break
     
-    baseline_scores = INDUSTRY_SCORE_BASELINES[industry_key].copy()
+    baseline_scores = INDUSTRY_CATEGORY_BASELINES[industry_key].copy()
     
     # Apply company size modifiers
     size_modifier = 0.0
@@ -192,21 +212,27 @@ def _generate_application_experience_scores(company: Dict[str, Any]) -> Dict[str
     
     # Generate scores with realistic variance
     generated_scores = {}
-    for score_field in APPLICATION_SCORE_FIELDS:
-        base_score = baseline_scores[score_field]
-        
-        # Apply modifiers
-        modified_score = base_score + size_modifier + type_modifier
-        
-        # Add realistic random variance (±0.3)
-        variance = random.uniform(-0.3, 0.3)
-        final_score = modified_score + variance
-        
-        # Clamp to reasonable range (2.0 - 5.0)
-        final_score = max(2.0, min(5.0, final_score))
-        
-        # Round to 1 decimal place
-        generated_scores[score_field] = round(final_score, 1)
+    for score_field in COMPANY_DISPLAY_FIELDS:
+        if score_field in baseline_scores:
+            base_value = baseline_scores[score_field]
+            
+            # Handle numeric scores with modifiers and variance
+            if isinstance(base_value, (int, float)):
+                # Apply modifiers
+                modified_score = base_value + size_modifier + type_modifier
+                
+                # Add realistic random variance (±0.3)
+                variance = random.uniform(-0.3, 0.3)
+                final_score = modified_score + variance
+                
+                # Clamp to reasonable range (2.0 - 5.0)
+                final_score = max(2.0, min(5.0, final_score))
+                
+                # Round to 1 decimal place
+                generated_scores[score_field] = round(final_score, 1)
+            else:
+                # For categorical values (flexibility, working_language)
+                generated_scores[score_field] = base_value
     
     return generated_scores
 
@@ -215,7 +241,7 @@ def _calculate_overall_application_score(scores: Dict[str, float]) -> float:
     total_score = 0.0
     total_weight = 0.0
     
-    for score_field, weight in APPLICATION_SCORE_WEIGHTS.items():
+    for score_field, weight in COMPANY_CATEGORY_WEIGHTS.items():
         if score_field in scores and scores[score_field] is not None:
             total_score += scores[score_field] * weight
             total_weight += weight
@@ -227,19 +253,26 @@ def _calculate_overall_application_score(scores: Dict[str, float]) -> float:
     return round(overall_score, 1)
 
 def _process_database_company_scores(company: Dict[str, Any]) -> Dict[str, Any]:
-    """Process application experience scores for database companies"""
-    # Extract application scores from database company
-    application_scores = {}
-    for score_field in APPLICATION_SCORE_FIELDS:
+    """Process company display scores for database companies"""
+    # Extract display scores from database company
+    display_scores = {}
+    for score_field in COMPANY_DISPLAY_FIELDS:
         score_value = company.get(score_field)
         if score_value is not None:
-            try:
-                application_scores[score_field] = float(score_value)
-            except (ValueError, TypeError):
-                application_scores[score_field] = None
+            # Handle numeric scores
+            if score_field in ['response_quality_score', 'application_ease_score', 
+                             'candidate_respect_score', 'fair_treatment_score', 
+                             'communication_score', 'response_time_score']:
+                try:
+                    display_scores[score_field] = float(score_value)
+                except (ValueError, TypeError):
+                    display_scores[score_field] = None
+            else:
+                # Handle categorical values (flexibility, working_language)
+                display_scores[score_field] = score_value
     
     # Calculate overall score
-    overall_score = _calculate_overall_application_score(application_scores)
+    overall_score = _calculate_overall_application_score(display_scores)
     
     # Add to company data
     company['overall_application_score'] = overall_score if overall_score > 0 else None
@@ -2078,6 +2111,34 @@ def _rank_companies(
             })
             scored_companies.append(company)
     
+    # Generate intelligent display metrics for each company
+    logger.info(f"[{thread_id}] Generating intelligent display metrics for {len(scored_companies)} companies")
+    
+    for company in scored_companies:
+        try:
+            # Generate world-class display metrics
+            display_metrics = IntelligentDisplayService.generate_display_metrics(
+                company, profile
+            )
+            company["display_metrics"] = display_metrics
+            
+            logger.debug(f"[{thread_id}] Generated display metrics for {company.get('name')}")
+            
+        except Exception as e:
+            logger.warning(f"[{thread_id}] Display metrics generation failed for {company.get('name')}: {e}")
+            # Add minimal fallback display metrics
+            company["display_metrics"] = {
+                'application_experience': {'score': 3.0, 'indicator': 'yellow', 'display': '3.0/5'},
+                'interview_experience': {'score': 3.0, 'stars': '⭐⭐⭐☆☆', 'display': '3.0/5'},
+                'compensation': {'range': 'Not available', 'indicator': 'gray', 'level': 'unknown'},
+                'benefits': {'highlights': ['Benefits available'], 'count': 1},
+                'job_stability': {'status': 'Unknown', 'indicator': 'gray', 'confidence': 'low'},
+                'career_growth': {'score': 3.0, 'stars': '⭐⭐⭐☆☆', 'description': 'Standard growth'},
+                'work_life_balance': {'level': 'Standard Balance', 'indicator': 'yellow'},
+                'working_language': {'languages': ['English']},
+                'company_reputation': {'score': 3.0, 'stars': '⭐⭐⭐☆☆', 'display': '3.0/5'}
+            }
+    
     # Sort companies by final relevance score (highest first)
     # Also maintain source preference: database > LLM within same score bands
     def sort_key(company):
@@ -2757,128 +2818,104 @@ def _generate_application_experience_scores(company: Dict, user_profile: Dict = 
     
     return all_scores
 
-def _get_industry_baseline_scores(industry: str) -> Dict[str, float]:
-    """Get baseline scores for different industries"""
-    
-    # Industry baselines based on real market data and reputation
-    baselines = {
-        "technology": {
-            "application_seen_score": 4.2,
-            "response_quality_score": 3.8,
-            "application_ease_score": 4.0,
-            "candidate_respect_score": 3.9,
-            "fair_treatment_score": 3.7,
-            "communication_score": 3.6,
-            "interview_experience_score": 3.8,
-            "response_time_score": 3.5
-        },
-        "finance": {
-            "application_seen_score": 4.5,
-            "response_quality_score": 4.1,
-            "application_ease_score": 3.2,
-            "candidate_respect_score": 3.4,
-            "fair_treatment_score": 3.3,
-            "communication_score": 3.8,
-            "interview_experience_score": 3.6,
-            "response_time_score": 3.9
-        },
-        "healthcare": {
-            "application_seen_score": 4.0,
-            "response_quality_score": 3.6,
-            "application_ease_score": 3.4,
-            "candidate_respect_score": 4.2,
-            "fair_treatment_score": 4.0,
-            "communication_score": 3.7,
-            "interview_experience_score": 3.9,
-            "response_time_score": 3.2
-        }
-    }
+def _get_industry_baseline_scores(industry: str) -> Dict[str, Any]:
+    """Get baseline scores for different industries with new categorical system"""
     
     # Match industry with known patterns
-    for key, scores in baselines.items():
-        if key in industry or industry in key:
+    for key, scores in INDUSTRY_CATEGORY_BASELINES.items():
+        if key in industry.lower() or industry.lower() in key:
             return scores.copy()
     
     # Default baseline for unknown industries
-    return {
-        "application_seen_score": 3.8,
-        "response_quality_score": 3.5,
-        "application_ease_score": 3.6,
-        "candidate_respect_score": 3.7,
-        "fair_treatment_score": 3.6,
-        "communication_score": 3.5,
-        "interview_experience_score": 3.6,
-        "response_time_score": 3.4
-    }
+    return INDUSTRY_CATEGORY_BASELINES["default"].copy()
 
-def _apply_company_modifiers(scores: Dict[str, float], company_type: str, size: str) -> Dict[str, float]:
+def _apply_company_modifiers(scores: Dict[str, Any], company_type: str, size: str) -> Dict[str, Any]:
     """Apply company characteristic modifiers to baseline scores"""
     
     modified_scores = scores.copy()
     
+    # Apply modifiers to numeric scores only (categorical values remain unchanged)
+    numeric_fields = ['response_quality_score', 'application_ease_score', 
+                     'candidate_respect_score', 'fair_treatment_score', 
+                     'communication_score', 'response_time_score']
+    
     # Company type modifiers
     if "startup" in size or "early" in size:
         # Startups: faster response, less formal process, but more chaotic
-        modified_scores["response_time_score"] += 0.4
-        modified_scores["application_ease_score"] += 0.3
-        modified_scores["communication_score"] -= 0.2
-        modified_scores["fair_treatment_score"] -= 0.1
+        for field in numeric_fields:
+            if field in modified_scores:
+                if field == "response_time_score":
+                    modified_scores[field] += 0.4
+                elif field == "application_ease_score":
+                    modified_scores[field] += 0.3
+                elif field == "communication_score":
+                    modified_scores[field] -= 0.2
+                elif field == "fair_treatment_score":
+                    modified_scores[field] -= 0.1
+        
+        # Startup-specific categorical adjustments
+        modified_scores["flexibility"] = "high"  # Startups usually more flexible
         
     elif "large" in size or "enterprise" in size or company_type == "public":
         # Large companies: more formal, slower but more professional
-        modified_scores["application_ease_score"] -= 0.3
-        modified_scores["response_time_score"] -= 0.4
-        modified_scores["fair_treatment_score"] += 0.3
-        modified_scores["communication_score"] += 0.2
+        for field in numeric_fields:
+            if field in modified_scores:
+                if field == "application_ease_score":
+                    modified_scores[field] -= 0.3
+                elif field == "response_time_score":
+                    modified_scores[field] -= 0.4
+                elif field == "fair_treatment_score":
+                    modified_scores[field] += 0.3
+                elif field == "communication_score":
+                    modified_scores[field] += 0.2
+                    
+        # Large company-specific categorical adjustments
+        modified_scores["flexibility"] = "medium"  # Large companies usually structured
         
     elif "mid" in size or "medium" in size:
         # Mid-sized: balanced approach
-        modified_scores["application_ease_score"] += 0.1
-        modified_scores["fair_treatment_score"] += 0.1
+        for field in numeric_fields:
+            if field in modified_scores:
+                if field in ["application_ease_score", "fair_treatment_score"]:
+                    modified_scores[field] += 0.1
     
     return modified_scores
 
-def _add_realistic_variance(scores: Dict[str, float]) -> Dict[str, float]:
+def _add_realistic_variance(scores: Dict[str, Any]) -> Dict[str, Any]:
     """Add realistic variance to make scores feel authentic"""
     
     import random
     
     final_scores = {}
     
-    for key, base_score in scores.items():
-        # Add random variance (±0.3 points)
-        variance = random.uniform(-0.3, 0.3)
-        new_score = base_score + variance
-        
-        # Clamp to realistic range (2.0 - 5.0)
-        new_score = max(2.0, min(5.0, new_score))
-        
-        final_scores[key] = round(new_score, 1)
+    for key, base_value in scores.items():
+        if isinstance(base_value, (int, float)):
+            # Add random variance (±0.3 points) to numeric scores
+            variance = random.uniform(-0.3, 0.3)
+            new_score = base_value + variance
+            
+            # Clamp to realistic range (2.0 - 5.0)
+            new_score = max(2.0, min(5.0, new_score))
+            
+            final_scores[key] = round(new_score, 1)
+        else:
+            # Keep categorical values unchanged
+            final_scores[key] = base_value
     
     return final_scores
 
-def _calculate_overall_application_score(scores: Dict[str, float]) -> float:
-    """Calculate weighted overall application score"""
-    
-    # Weights for different score components
-    weights = {
-        "application_seen_score": 0.15,
-        "response_quality_score": 0.15,
-        "application_ease_score": 0.15,
-        "candidate_respect_score": 0.15,
-        "fair_treatment_score": 0.15,
-        "communication_score": 0.10,
-        "interview_experience_score": 0.10,
-        "response_time_score": 0.05
-    }
+def _calculate_overall_application_score(scores: Dict[str, Any]) -> float:
+    """Calculate weighted overall application score using new category system"""
     
     weighted_sum = 0.0
     total_weight = 0.0
     
-    for score_key, weight in weights.items():
+    for score_key, weight in COMPANY_CATEGORY_WEIGHTS.items():
         if score_key in scores and scores[score_key] is not None:
-            weighted_sum += scores[score_key] * weight
-            total_weight += weight
+            # Only calculate for numeric scores (skip categorical values)
+            if isinstance(scores[score_key], (int, float)):
+                weighted_sum += scores[score_key] * weight
+                total_weight += weight
     
     if total_weight > 0:
         overall = weighted_sum / total_weight
@@ -2886,39 +2923,3 @@ def _calculate_overall_application_score(scores: Dict[str, float]) -> float:
     
     return 3.5  # Default if no scores available
 
-def _process_database_company_scores(company: Dict) -> Dict:
-    """
-    Process scores for companies from the database.
-    Database companies might have actual scores or need estimation.
-    """
-    
-    # Application experience score fields
-    score_fields = [
-        "application_seen_score", "response_quality_score", "application_ease_score",
-        "candidate_respect_score", "fair_treatment_score", "communication_score", 
-        "interview_experience_score", "response_time_score"
-    ]
-    
-    # Check if company has any actual scores
-    has_actual_scores = any(company.get(field) is not None for field in score_fields)
-    
-    if has_actual_scores:
-        # Use actual scores but fill in missing ones
-        scores = {}
-        for field in score_fields:
-            if company.get(field) is not None:
-                scores[field] = float(company[field])
-        
-        # Calculate overall score from available actual scores
-        if scores:
-            overall_score = _calculate_overall_application_score(scores)
-            scores["overall_application_score"] = overall_score
-            scores["_score_confidence"] = "actual"
-        
-        return scores
-    
-    else:
-        # Generate estimated scores for database company
-        estimated_scores = _generate_application_experience_scores(company)
-        estimated_scores["_score_confidence"] = "estimated"
-        return estimated_scores

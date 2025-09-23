@@ -130,6 +130,57 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     }
   };
 
+  // Delete company from saved list
+  const deleteCompany = async (companyId: string) => {
+    if (!session?.access_token) return;
+
+    // Find the company to get required data
+    const company = companies.find(c => c.id === companyId);
+    if (!company) {
+      console.error('Company not found for deletion');
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:8000/api/companies/saved/remove', {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          company_name: company.company_data.name,
+          chat_id: company.chat_id,
+          source: company.source,
+          company_id: company.company_id
+        })
+      });
+
+      if (response.ok) {
+        // Remove from local state
+        setCompanies(prev => prev.filter(c => c.id !== companyId));
+        console.log(`✅ Deleted company "${company.company_data.name}" from saved list`);
+      } else {
+        const errorData = await response.json();
+        console.error('Failed to delete company:', errorData.detail || 'Unknown error');
+      }
+    } catch (err) {
+      console.error('Error deleting company:', err);
+    }
+  };
+
+  // Handle status/delete change
+  const handleStatusChange = (companyId: string, value: string) => {
+    if (value === 'delete') {
+      // Confirm deletion
+      if (window.confirm('Are you sure you want to delete this company from your saved list?')) {
+        deleteCompany(companyId);
+      }
+    } else {
+      updateCompanyStatus(companyId, value);
+    }
+  };
+
   // Filter companies based on search and industry
   const filteredCompanies = companies.filter(company => {
     const matchesSearch = !searchQuery || 
@@ -301,7 +352,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                           <div className="mt-3 pt-3 border-t border-gray-100">
                             <select
                               value={company.status}
-                              onChange={(e) => updateCompanyStatus(company.id, e.target.value)}
+                              onChange={(e) => handleStatusChange(company.id, e.target.value)}
                               className="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
                             >
                               <option value="interested">Interested</option>
@@ -309,6 +360,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                               <option value="interviewing">Interviewing</option>
                               <option value="offer">Offer</option>
                               <option value="rejected">Rejected</option>
+                              <option value="delete" className="text-red-600">Delete</option>
                             </select>
                           </div>
                         </div>

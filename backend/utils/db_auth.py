@@ -160,28 +160,25 @@ class DatabaseAuthManager:
             print(f"🔄 DB: Syncing expanded profile for user {email}")
             logger.info(f"Syncing expanded profile for user {email}")
             
-            # FIXED: Map fields correctly to database schema
-            # NOTE: 'email' field REMOVED - it doesn't exist in user_profiles table
-            # FIXED: 'current_role' mapped to 'user_role' as per DB schema
+            # FIXED: Map fields correctly to actual Supabase table schema
+            # Based on actual table inspection: no 'name' or 'email' fields
             db_profile_data = {
                 'user_id': user_id,  # Always include user_id
-                # NO EMAIL FIELD - removed as it doesn't exist in table
                 
-                # Basic Profile Information
-                'name': profile_data.get('name'),
-                'current_role': profile_data.get('current_role'),  # FIXED: Keep as current_role - this is the actual DB column name
-                'career_goal': profile_data.get('career_goal'),
-                'years_experience': profile_data.get('years_experience'),
-                'education': profile_data.get('education'),
-                'current_company': profile_data.get('current_company'),
+                # Basic Profile Information (matching actual table schema)
+                'current_role': profile_data.get('current_role'),  # ✅ Exists in table
+                'career_goal': profile_data.get('career_goal'),    # ✅ Exists in table
+                'years_experience': profile_data.get('years_experience'),  # ✅ Exists in table
+                'education': profile_data.get('education'),        # ✅ Exists in table
+                'current_company': profile_data.get('current_company'),  # ✅ Exists in table
                 
-                # Skills and Experience
+                # Skills and Experience - ✅ All exist in table
                 'skills': profile_data.get('skills', []),
                 'certifications': profile_data.get('certifications'),
                 'languages': profile_data.get('languages'),
                 'project_experience': profile_data.get('project_experience'),
                 
-                # Work Preferences and Targets
+                # Work Preferences and Targets - ✅ All exist in table
                 'location': profile_data.get('location'),
                 'work_preferences': profile_data.get('work_preferences'),
                 'target_industry': profile_data.get('target_industry'),
@@ -189,112 +186,106 @@ class DatabaseAuthManager:
                 'target_company': profile_data.get('target_company'),
                 'target_role': profile_data.get('target_role'),
                 
-                # Personality and Style Fields
+                # Personality and Style Fields - ✅ All exist in table
                 'communication_style': profile_data.get('communication_style'),
                 'teamwork_leadership': profile_data.get('teamwork_leadership'),
                 'adaptability_creativity': profile_data.get('adaptability_creativity'),
                 'personality_type': profile_data.get('personality_type'),
                 
-                # Personal Information
+                # Personal Information - ✅ All exist in table
                 'interests_hobbies': profile_data.get('interests_hobbies'),
                 'achievements': profile_data.get('achievements'),
                 
-                # Portfolio and Published Works
+                # Portfolio and Published Works - ✅ All exist in table
                 'portfolio_links': profile_data.get('portfolio_links', []),
-                'published_works': profile_data.get('published_works', []),
+                'published_works': profile_data.get('published_works', [])
                 
-                # Additional fields from extended schema
-                'problem_solving_approach': profile_data.get('problem_solving_approach'),
-                'work_style': profile_data.get('work_style'),
-                'motivation_drivers': profile_data.get('motivation_drivers'),
-                'references': profile_data.get('references')
+                # REMOVED: Fields that don't exist in actual table:
+                # - problem_solving_approach
+                # - work_style  
+                # - motivation_drivers
+                # - references
             }
             
-            # Define ENUM mappings for constrained fields based on database schema
-            ENUM_MAPPINGS = {
-                'work_preferences': {
-                    'remote': 'remote',
-                    'hybrid': 'hybrid', 
-                    'onsite': 'onsite',
-                    'office': 'onsite',
-                    'cross-functional': 'hybrid',  # Map free-form to valid value
-                    'cross-functional environments': 'hybrid',
-                    'flexible': 'hybrid',
-                    'default': 'hybrid'
-                },
-                'teamwork_leadership': {
-                    'team_player': 'team_player',
-                    'independent': 'independent',
-                    'collaborative': 'team_player',  # Map to valid value
-                    'collaborative team leader': 'team_player',
-                    'leader': 'team_player',
-                    'default': 'team_player'
-                },
-                'communication_style': {
-                    'direct': 'direct',
-                    'diplomatic': 'direct',  # Map to closest valid value
-                    'assertive': 'direct',
-                    'collaborative': 'direct',
-                    'default': 'direct'
-                },
-                'adaptability_creativity': {
-                    'highly_adaptable': 'highly_adaptable',
-                    'moderate': 'moderate',
-                    'structured': 'structured',
-                    'default': 'moderate'
-                }
-            }
+            # NO MORE ENUM MAPPINGS - Users can type whatever they want!
             
             # Clean the data - remove None values but keep empty strings and empty arrays
             cleaned_profile_data = {}
             for key, value in db_profile_data.items():
                 if value is not None:
-                    # Handle ENUM fields with mapping
-                    if key in ENUM_MAPPINGS:
-                        if isinstance(value, str):
-                            # Try to map the value to a valid ENUM
-                            mapped_value = ENUM_MAPPINGS[key].get(value.lower(), ENUM_MAPPINGS[key]['default'])
-                            cleaned_profile_data[key] = mapped_value
-                            if value.lower() not in ENUM_MAPPINGS[key]:
-                                print(f"⚠️ DB: Mapped '{value}' to '{mapped_value}' for {key}")
-                        else:
-                            cleaned_profile_data[key] = ENUM_MAPPINGS[key]['default']
-                    # Special handling for array fields
-                    elif key in ['skills', 'languages', 'portfolio_links', 'published_works', 'certifications']:
+                    # CRITICAL: Handle PostgreSQL TEXT[] array fields correctly FIRST
+                    if key in ['skills', 'languages', 'portfolio_links', 'published_works', 'certifications', 'interests_hobbies']:
+                        # DEBUGGING: Log what we received
+                        print(f"🔧 DB: Processing array field '{key}': {type(value)} = {value}")
+                        
                         if isinstance(value, list):
-                            # Clean each item in the list
+                            # Already a list - clean each item
                             clean_items = []
                             for item in value:
-                                # Remove verbose LLM output patterns
-                                clean_item = str(item).strip()
-                                if '**Normalized Value:**' in clean_item:
-                                    # Extract the actual value after the marker
-                                    parts = clean_item.split('"')
-                                    if len(parts) >= 2:
-                                        clean_item = parts[1]
-                                    else:
-                                        clean_item = clean_item.replace('**Normalized Value:**', '').strip()
-                                # Remove markdown formatting
-                                clean_item = clean_item.replace('**', '').replace('*', '').strip()
-                                if clean_item and clean_item not in ['', 'None', 'null']:
+                                clean_item = str(item).strip() if item else ''
+                                if clean_item and clean_item not in ['', 'None', 'null', 'undefined']:
                                     clean_items.append(clean_item)
-                            cleaned_profile_data[key] = clean_items
-                        elif isinstance(value, str) and value.strip():
-                            # Convert comma-separated string to array for consistency
-                            clean_items = []
-                            for item in value.split(','):
-                                clean_item = item.strip()
-                                # Remove verbose patterns
-                                if '**Normalized Value:**' in clean_item:
-                                    parts = clean_item.split('"')
-                                    if len(parts) >= 2:
-                                        clean_item = parts[1]
-                                clean_item = clean_item.replace('**', '').replace('*', '').strip()
-                                if clean_item:
-                                    clean_items.append(clean_item)
-                            cleaned_profile_data[key] = clean_items
+                            cleaned_profile_data[key] = clean_items if clean_items else None
+                            print(f"🔧 DB: List '{key}': {value} → {clean_items}")
+                            
+                        elif isinstance(value, str):
+                            # Check for problematic string values
+                            if value.strip() in ['', 'None', 'null', 'undefined', 'none']:
+                                # Explicitly set to None for empty/null string values
+                                cleaned_profile_data[key] = None
+                                print(f"🔧 DB: Empty string '{key}': '{value}' → None")
+                            else:
+                                # Convert valid string to PostgreSQL array format
+                                clean_items = []
+                                
+                                # Split by comma if it contains commas, otherwise treat as single item
+                                if ',' in value:
+                                    items = [item.strip() for item in value.split(',')]
+                                else:
+                                    items = [value.strip()]
+                                
+                                for item in items:
+                                    clean_item = item.strip()
+                                    if clean_item and clean_item not in ['', 'None', 'null', 'undefined', 'none']:
+                                        clean_items.append(clean_item)
+                                
+                                # IMPORTANT: Always save as array for PostgreSQL TEXT[] fields
+                                cleaned_profile_data[key] = clean_items if clean_items else None
+                                print(f"🔧 DB: String '{key}': '{value}' → {clean_items}")
+                            
                         else:
-                            cleaned_profile_data[key] = []  # Empty array for list fields
+                            # None or other type - explicitly set to None
+                            cleaned_profile_data[key] = None
+                            print(f"🔧 DB: Other type '{key}': {type(value)} {value} → None")
+                    
+                    # Handle all text fields - constraints removed, users can type anything!
+                    elif isinstance(value, str) and key in ['communication_style', 'teamwork_leadership', 'adaptability_creativity', 'work_preferences', 'personality_type', 'achievements', 'project_experience']:
+                        # Save any text value - no more restrictions!
+                        cleaned_profile_data[key] = value.strip() if value.strip() else None
+                        print(f"💬 DB: Saving text field '{key}': '{value}'")
+                    
+                    # Handle integer fields (like years_experience)
+                    elif key == 'years_experience':
+                        if isinstance(value, int):
+                            cleaned_profile_data[key] = value
+                        elif isinstance(value, str):
+                            # Try to convert string to integer
+                            if value.strip().isdigit():
+                                cleaned_profile_data[key] = int(value.strip())
+                                print(f"🔧 DB: Converted '{key}' string to int: '{value}' → {int(value.strip())}")
+                            else:
+                                # Invalid integer string - skip this field
+                                print(f"🔧 DB: Skipping invalid integer '{key}': '{value}' (not a number)")
+                                # Don't include this field in the update
+                        else:
+                            # None or other type - skip
+                            print(f"🔧 DB: Skipping '{key}': {type(value)} {value} (not a valid integer)")
+                    
+                    # Handle other text fields normally
+                    elif isinstance(value, str):
+                        cleaned_profile_data[key] = value.strip() if value.strip() else None
+                    
+                    # Handle other types (like int, dict, etc.)
                     else:
                         cleaned_profile_data[key] = value
             

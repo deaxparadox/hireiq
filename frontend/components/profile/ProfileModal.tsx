@@ -23,7 +23,7 @@ interface ProfileModalProps {
   userToken?: string;
 }
 
-// All 27 fields for accurate completion calculation
+// All 23 fields for accurate completion calculation (only fields that exist in database)
 const ALL_PROFILE_FIELDS = [
   // Essential (12)
   'current_role', 'current_company', 'target_industry', 'target_company',
@@ -31,10 +31,9 @@ const ALL_PROFILE_FIELDS = [
   'years_experience', 'skills', 'education', 'location',
   // Soft Skills (4)
   'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type',
-  // Extended (11)
-  'name', 'project_experience', 'certifications', 'languages',
-  'interests_hobbies', 'achievements', 'portfolio_links', 'published_works',
-  'references', 'motivation_drivers', 'problem_solving_approach'
+  // Extended (7) - only fields that exist in database
+  'project_experience', 'certifications', 'languages',
+  'interests_hobbies', 'achievements', 'portfolio_links', 'published_works'
 ];
 
 // Field categorization for UI display
@@ -68,17 +67,13 @@ const PROFILE_FIELDS = {
   extended: {
     title: "Extended Information",
     fields: [
-      { key: 'name', label: 'Name', type: 'text', hint: 'Your full name as you would like it to appear professionally' },
       { key: 'project_experience', label: 'Project Experience', type: 'textarea', hint: 'Describe 2-3 key projects you have worked on, including your role, technologies used, and impact/results achieved' },
       { key: 'certifications', label: 'Certifications', type: 'text', hint: 'Professional certifications, separated by commas (e.g., "AWS Certified Solutions Architect", "PMP", "Google Analytics Certified")' },
       { key: 'languages', label: 'Languages', type: 'text', hint: 'Languages you speak and proficiency level, separated by commas (e.g., "English (Native)", "Spanish (Fluent)", "French (Conversational)")' },
       { key: 'interests_hobbies', label: 'Interests & Hobbies', type: 'text', hint: 'Personal interests that showcase your personality and skills (e.g., "Open source contributing", "Photography", "Marathon running", "Mentoring")' },
       { key: 'achievements', label: 'Achievements', type: 'textarea', hint: 'Notable accomplishments, awards, or recognition you have received in your career or education' },
       { key: 'portfolio_links', label: 'Portfolio Links', type: 'text', hint: 'URLs to your work, separated by commas (e.g., "https://github.com/username", "https://portfolio.com", "https://linkedin.com/in/profile")' },
-      { key: 'published_works', label: 'Published Works', type: 'text', hint: 'Articles, papers, blog posts, or other published content you have created (include titles and where they were published)' },
-      { key: 'references', label: 'References', type: 'textarea', hint: 'Professional references with their name, title, company, and contact information (or "Available upon request")' },
-      { key: 'motivation_drivers', label: 'Motivation Drivers', type: 'text', hint: 'What motivates you at work (e.g., "Solving complex problems", "Making an impact", "Learning new technologies", "Helping others grow")' },
-      { key: 'problem_solving_approach', label: 'Problem Solving Approach', type: 'text', hint: 'How you typically approach and solve problems (e.g., "Data-driven analysis", "Collaborative brainstorming", "Systematic debugging", "User-centric design thinking")' }
+      { key: 'published_works', label: 'Published Works', type: 'text', hint: 'Articles, papers, blog posts, or other published content you have created (include titles and where they were published)' }
     ]
   }
 };

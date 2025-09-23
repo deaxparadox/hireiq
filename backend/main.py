@@ -1123,6 +1123,89 @@ async def update_company_status(company_id: str, request: Request):
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Failed to update status: {str(e)}")
 
+@app.delete("/api/companies/saved/remove")
+async def delete_saved_company(request: Request):
+    """
+    Delete a saved company from user's dashboard by company name and chat_id
+    """
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to delete saved companies")
+        
+        user_id = current_user.id
+        
+        # Parse request body
+        body = await request.json()
+        company_name = body.get("company_name")
+        chat_id = body.get("chat_id")
+        source = body.get("source")
+        company_id = body.get("company_id")  # For database companies
+        
+        if not company_name:
+            raise HTTPException(status_code=400, detail="company_name is required")
+        
+        if not chat_id:
+            raise HTTPException(status_code=400, detail="chat_id is required")
+        
+        logger.info(f"🗑️ DELETE_SAVED_COMPANY: Starting delete for user {current_user.email}")
+        logger.info(f"   - Company: {company_name}")
+        logger.info(f"   - Chat ID: {chat_id}")
+        logger.info(f"   - Source: {source}")
+        
+        # Import database manager
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=503, detail="Database unavailable")
+        
+        # Find the saved company using the same logic as the save endpoint
+        query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).eq('chat_id', chat_id)
+        
+        # Add company-specific filter based on source
+        if source == 'database' and company_id:
+            # For database companies, check by company_id
+            query = query.eq('company_id', str(company_id))
+        
+        existing_result = query.execute()
+        
+        # For LLM companies, filter by name in Python (same as save logic)
+        if source == 'llm_generated' and existing_result.data:
+            existing_result.data = [
+                item for item in existing_result.data 
+                if item.get('company_data', {}).get('name') == company_name
+            ]
+        
+        if not existing_result.data:
+            logger.error(f"❌ Saved company not found: {company_name}")
+            raise HTTPException(status_code=404, detail=f"Saved company '{company_name}' not found")
+        
+        saved_company_id = existing_result.data[0]['id']
+        
+        # Delete the saved company
+        result = db_auth_manager.supabase.table('saved_companies').delete().eq('id', saved_company_id).eq('user_id', user_id).execute()
+        
+        if result.data:
+            logger.info(f"✅ Company deleted successfully: {company_name}")
+            return {
+                "success": True,
+                "message": f"Removed {company_name} from saved companies",
+                "company_name": company_name,
+                "deleted_id": saved_company_id
+            }
+        else:
+            logger.error(f"❌ Failed to delete company")
+            raise HTTPException(status_code=500, detail="Failed to delete company")
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ DELETE_SAVED_COMPANY FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to delete company: {str(e)}")
+
 # ============================================
 # CRM: SAVED COMPANIES DASHBOARD ACCESS
 # ============================================
@@ -1307,15 +1390,29 @@ async def update_user_profile_endpoint(request: Request):
         logger.info(f"   - Fields to update: {len(profile_data)}")
         logger.info(f"   - Field keys: {list(profile_data.keys())}")
         
-        # Clean profile data - remove empty values
+        # Clean profile data - handle all values properly including None
         cleaned_profile = {}
         for key, value in profile_data.items():
-            if value is not None and value != "" and value != []:
-                # ADD THIS: Handle array fields
-                if key in ['skills', 'languages', 'certifications', 'portfolio_links'] and isinstance(value, str):
-                    # Convert comma-separated string to array
-                    cleaned_profile[key] = [item.strip() for item in value.split(',') if item.strip()]
+            # Handle array fields for PostgreSQL TEXT[] columns
+            if key in ['skills', 'languages', 'certifications', 'portfolio_links', 'published_works', 'interests_hobbies']:
+                if isinstance(value, str):
+                    # Check for problematic string values first
+                    if value.strip() in ['', 'None', 'null', 'undefined', 'none']:
+                        cleaned_profile[key] = None
+                    else:
+                        # Convert comma-separated string to array
+                        items = [item.strip() for item in value.split(',') if item.strip()]
+                        cleaned_profile[key] = items if items else None
+                elif isinstance(value, list):
+                    # Already a list - clean it
+                    items = [str(item).strip() for item in value if item and str(item).strip() not in ['', 'None', 'null', 'undefined', 'none']]
+                    cleaned_profile[key] = items if items else None
                 else:
+                    # None or other type
+                    cleaned_profile[key] = None
+            else:
+                # Non-array fields - only include if not empty
+                if value is not None and value != "" and value != []:
                     cleaned_profile[key] = value
         
         logger.info(f"   - Cleaned fields: {len(cleaned_profile)}")

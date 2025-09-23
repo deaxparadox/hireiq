@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Profile Saving Issues with Achievements and Project Experience Fields (2025-09-23) ✅ RESOLVED
+- **Root Cause**: Achievements and project_experience fields had database schema mismatch
+  - Database schema defined these fields as TEXT[] arrays but user interface treated them as TEXT narratives
+  - Users wanted to write natural stories: "1. ASML\n2. PHilips\nhmmm" for project experience
+  - Backend was forcing array conversion causing "malformed array literal" PostgreSQL errors
+  - Hardcoded enum mappings prevented users from typing freely in Power Skills fields
+  
+- **Solution Implemented**: Converted fields to TEXT for natural narrative input
+  - **Database**: Manually deleted TEXT[] columns and recreated as TEXT columns via Supabase dashboard
+  - **Backend**: Updated field processing in `backend/utils/db_auth.py` and `backend/main.py` to handle as text fields
+  - **Database Constraints**: Removed CHECK constraints on Power Skills fields to allow free text input
+  - **Architecture Decision**: Chose TEXT over TEXT[] arrays for better user experience and search capabilities
+  
+- **User Experience Improvements**:
+  - Users can now write natural narratives in achievements and project experience fields
+  - Power Skills fields (communication_style, teamwork_leadership, adaptability_creativity) accept any text input
+  - No more forced categorization - users type whatever they want
+  - Better for storytelling, formatting preservation, and full-text search
+  
+- **Files Modified**:
+  - `backend/utils/db_auth.py`: Removed enum mappings, updated field processing logic
+  - `backend/main.py`: Updated profile endpoint array field handling
+  - `database/add_text_columns.sql`: SQL script for recreating TEXT columns
+
 #### Location Normalization Not Applied in Search Queries (2025-09-22) ✅ RESOLVED
 - **Root Cause**: Location normalization system was not being applied during search due to schema manager mismatch
   - The `_schema_exact_normalization` function was using `IndustrySchemaManager` to normalize location fields
@@ -48,6 +72,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Delete Option for Saved Companies in Dashboard (2025-09-23) 🗑️ NEW
+- **Feature**: Added delete functionality to saved companies kanban dashboard
+  - Users can now permanently remove companies from their saved list using status dropdown
+  - Delete option appears after "Rejected" status in company card dropdown
+  - Includes confirmation dialog to prevent accidental deletions
+  - Integrates with existing backend DELETE endpoint `/api/companies/saved/remove`
+  
+- **User Experience**:
+  - Clean removal from saved companies dashboard
+  - Immediate UI update without page refresh
+  - Clear confirmation workflow for safety
+  - Better organization of saved companies list
+  
+- **Files Modified**:
+  - `frontend/components/dashboard/SavedCompaniesKanban.tsx`: Added delete functionality and UI option
+
 #### Comprehensive Global Location Schema (2025-09-22) 🌍 NEW
 - **Feature**: Massively expanded location normalization coverage from 5 to 25+ countries/territories
   - **Previous Coverage**: US (7 regions), Netherlands (4), UK (1), Sweden (1), Germany (2) = 15 total regions
@@ -76,6 +116,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - "Fintech jobs in Asia" → Singapore, Hong Kong, Tokyo, etc.
   - "Startups in Nordic countries" → Stockholm, Copenhagen, Helsinki, Oslo
   - Created as `locations_comprehensive.json` - ready for deployment
+
+### Changed
+
+#### Company Panel UI Improvements (2025-09-23) ✨ IMPROVED
+- **User Interface**: Removed overall score display from company cards for cleaner appearance
+  - Removed "B+ Very Good 3.9/5 Overall Score" section from company cards
+  - Removed "✓ Based on Real Data" / "⚠ Estimated Data" confidence indicators
+  - Kept all other useful information: company details, key highlights, metrics
+  - Results in cleaner, less cluttered company card design
+  
+- **Files Modified**:
+  - `frontend/components/companies/CompaniesPanel.tsx`: Removed overall score and confidence indicator sections
 
 ### Enhanced
 
