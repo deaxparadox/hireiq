@@ -123,6 +123,7 @@ async def _process_strategy_batch(strategy_name: str, field_batch: Dict[str, Any
 async def _process_cached_batch(field_batch: Dict[str, Any], ontology_cache, thread_id: str) -> Dict[str, Dict[str, Any]]:
     """High-performance batch processing using cached ontologies"""
     
+    logger.info(f"🔧 BATCH DEBUG: Processing {len(field_batch)} fields: {list(field_batch.keys())}")
     batch_results = {}
     
     # Pre-load all cached taxonomies once for the entire batch
@@ -145,6 +146,11 @@ async def _process_cached_batch(field_batch: Dict[str, Any], ontology_cache, thr
                 result = _fast_education_lookup(field_value_lower, field_value, education_fields)
             elif field_name in ["profession", "job_title", "role", "target_role"]:
                 result = _fast_profession_lookup(field_value_lower, field_value, professions)
+            elif field_name == "location":
+                # LOCATION FIX: Use ontology-based location normalization
+                logger.info(f"🔧 BATCH DEBUG: Processing location field '{field_value}' -> '{field_value_lower}'")
+                result = await _cached_location_normalization(field_value_lower, field_value, ontology_cache)
+                logger.info(f"🔧 BATCH DEBUG: Location normalization result: {result}")
             else:
                 result = {"success": False, "reason": "No batch processing for field type"}
             
@@ -821,6 +827,7 @@ async def _cached_profession_normalization(field_value_lower: str, original_valu
 async def _cached_location_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
     """Fast location normalization using LocationSchemaManager"""
     
+    logger.info(f"🔧 LOCATION DEBUG: Starting normalization for '{original_value}' -> '{field_value_lower}'")
     try:
         # Import location schema manager
         from ontologies.schema_manager import get_cached_location_schema_manager, LocationNormalizationResult
@@ -829,8 +836,10 @@ async def _cached_location_normalization(field_value_lower: str, original_value:
         location_schema = get_cached_location_schema_manager()
         
         # Normalize using comprehensive schema
+        logger.info(f"🔧 LOCATION DEBUG: About to call location_schema.normalize('{str(original_value)}')")
         result: LocationNormalizationResult = location_schema.normalize(str(original_value))
         
+        logger.info(f"🔧 LOCATION DEBUG: Raw result - confidence: {result.confidence}, method: {result.method}, locations: {result.normalized_locations}")
         logger.info(f"🗺️ LOCATION NORMALIZATION: '{original_value}' → {len(result.normalized_locations)} locations, confidence: {result.confidence:.2f}, method: {result.method}")
         logger.info(f"🗺️ Normalized locations: {result.normalized_locations[:3]}{'...' if len(result.normalized_locations) > 3 else ''}")
         

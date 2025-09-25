@@ -41,6 +41,7 @@ class OntologyCache:
         self.profession_to_industry: Dict[str, Any] = {}
         self.professional_domains: Dict[str, Any] = {}
         self.industry_schema: Dict[str, Any] = {}
+        self.locations: Dict[str, Any] = {}
         
         self._cache_stats: Optional[CacheStats] = None
         self._loaded = False
@@ -64,6 +65,7 @@ class OntologyCache:
             self._load_profession_to_industry(base_path)
             self._load_professional_domains(base_path)
             self._load_industry_schema(base_path)
+            self._load_locations(base_path)
             
             # Calculate cache statistics
             load_time = time.time() - start_time
@@ -268,7 +270,17 @@ class OntologyCache:
             logger.warning(f"   ⚠️ Professional domains not found: {file_path}")
             self.professional_domains = {"domains": {}}
     
-    
+    def _load_locations(self, base_path: Path):
+        """Load locations ontology for geographic normalization"""
+        file_path = base_path / "locations.json"
+        
+        if file_path.exists():
+            with open(file_path, 'r', encoding='utf-8') as f:
+                self.locations = json.load(f)
+            logger.info(f"   ✅ Locations: {len(self.locations.get('locations', {})):,} location regions")
+        else:
+            logger.warning(f"   ⚠️ Locations file not found: {file_path}")
+            self.locations = {"locations": {}}
     
     def _calculate_stats(self, load_time: float) -> CacheStats:
         """Calculate cache statistics for monitoring"""
@@ -341,7 +353,11 @@ class OntologyCache:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
         return self.professional_domains
     
-    
+    def get_locations(self) -> Dict[str, Any]:
+        """Get cached locations ontology"""
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self.locations
     
     def get_cache_stats(self) -> Optional[CacheStats]:
         """Get cache statistics for monitoring"""

@@ -1122,10 +1122,36 @@ async def _execute_multi_strategy_search_simplified(
             # Get search criteria for LLM
             filters = params.get("filters", {})
             industry = filters.get("industry", "Technology")
-            location = filters.get("location")
+            raw_location = filters.get("location")
             company_type_param = filters.get("company_type")
             
-            logger.info(f"[{thread_id}] 🔍 LLM supplementation params: industry={industry}, location={location}, company_type={company_type_param}")
+            # ONTOLOGY INTEGRATION FIX: Use normalized locations from ontology when available
+            location_for_llm = raw_location
+            ontology_cities = None
+            
+            if raw_location:
+                if isinstance(raw_location, list):
+                    # Location is already ontology-normalized (list of cities)
+                    location_for_llm = raw_location[0] if raw_location else None  # Use first city as primary
+                    ontology_cities = raw_location  # Keep full list for detailed constraints
+                    logger.info(f"[{thread_id}] 🗺️ ONTOLOGY: Using normalized cities: {ontology_cities[:3]}{'...' if len(ontology_cities) > 3 else ''}")
+                else:
+                    # Single location string - check if we can get ontology data
+                    try:
+                        from ontologies.schema_manager import get_cached_location_schema_manager
+                        location_schema = get_cached_location_schema_manager()
+                        normalization_result = location_schema.normalize(str(raw_location))
+                        
+                        if normalization_result.confidence >= 0.8 and normalization_result.normalized_locations:
+                            ontology_cities = normalization_result.normalized_locations
+                            location_for_llm = raw_location  # Keep original term for LLM context
+                            logger.info(f"[{thread_id}] 🗺️ ONTOLOGY: '{raw_location}' mapped to {len(ontology_cities)} cities")
+                        else:
+                            logger.info(f"[{thread_id}] 🗺️ ONTOLOGY: No mapping found for '{raw_location}', using as-is")
+                    except Exception as e:
+                        logger.warning(f"[{thread_id}] ⚠️ Could not access location ontology: {e}")
+            
+            logger.info(f"[{thread_id}] 🔍 LLM supplementation params: industry={industry}, location={location_for_llm}, ontology_cities={len(ontology_cities) if ontology_cities else 0}, company_type={company_type_param}")
             logger.info(f"[{thread_id}] 🔍 Full search filters: {filters}")
             
             # Build exclusions from database companies to prevent duplicates
@@ -1172,12 +1198,13 @@ async def _execute_multi_strategy_search_simplified(
             
             llm_companies = await _llm_generate_companies(
                 industry=industry,
-                location=location,
+                location=location_for_llm,
                 company_type=company_type_param,
                 limit=needed_count,  # Only generate what we need
                 exclusions=combined_exclusions,  # Exclude database companies
                 user_profile=user_profile,  # CONTEXT PRESERVATION FIX
                 context_change_info=context_change_info,  # STRUCTURAL FIX: Context indicators
+                ontology_cities=ontology_cities,  # ONTOLOGY INTEGRATION: Pass normalized cities
                 thread_id=thread_id
             )
             
@@ -1548,6 +1575,7 @@ async def _llm_generate_companies(
     exclusions: List[str] = None,
     user_profile: Dict[str, Any] = None,  # CONTEXT PRESERVATION FIX
     context_change_info: Dict[str, Any] = None,  # STRUCTURAL FIX: Context change indicators
+    ontology_cities: Optional[List[str]] = None,  # ONTOLOGY INTEGRATION: Normalized city list
     thread_id: str = "unknown"
 ) -> List[Dict]:
     """
@@ -1576,9 +1604,41 @@ async def _llm_generate_companies(
         else:
             context_text = f"\n\nCONTEXT: This is a continuation/refinement search - provide companies that complement previous results."
     
+    # Build strong location constraint - ONTOLOGY INTEGRATION: Use precise city lists when available
     location_text = ""
+    location_constraint = ""
     if location and location.lower() not in ["remote", "any", "anywhere"]:
         location_text = f" in {location}"
+        
+        # ONTOLOGY INTEGRATION: Use expanded city list for maximum precision
+        if ontology_cities and len(ontology_cities) > 0:
+            # Use ontology-normalized cities for ultra-precise constraints
+            cities_list = ", ".join(ontology_cities[:8])  # Show first 8 cities
+            more_cities_text = f" (and {len(ontology_cities) - 8} more cities)" if len(ontology_cities) > 8 else ""
+            
+            location_constraint = f"\n\n🚨🚨🚨 MANDATORY LOCATION REQUIREMENT: SPECIFIC CITIES ONLY 🚨🚨🚨\n" \
+                                f"✅ ONLY companies located in these exact cities: {cities_list}{more_cities_text}\n" \
+                                f"⛔ REJECT ALL companies from ANY other cities or regions\n" \
+                                f"⛔ NO EXCEPTIONS - even if industry-relevant companies exist elsewhere\n" \
+                                f"⛔ Berlin, New York, London, etc. are FORBIDDEN unless listed above\n" \
+                                f"✅ Each company MUST be physically located in one of the specified cities\n" \
+                                f"⚠️  VERIFY: Does the company have offices/presence in the specified cities?\n" \
+                                f"⚠️  BETTER TO RETURN FEWER COMPANIES THAN VIOLATE CITY CONSTRAINTS"
+            
+            logger.info(f"[{thread_id}] 🗺️ Using ONTOLOGY location constraint with {len(ontology_cities)} specific cities")
+        else:
+            # Fallback to original constraint for non-ontology locations
+            location_constraint = f"\n\n🚨🚨🚨 MANDATORY LOCATION REQUIREMENT: {location.upper()} ONLY 🚨🚨🚨\n" \
+                                f"⛔ REJECT ALL COMPANIES NOT LOCATED IN {location.upper()}\n" \
+                                f"⛔ NO EXCEPTIONS FOR INDUSTRY RELEVANCE OR COMPANY QUALITY\n" \
+                                f"⛔ COMPANIES IN OTHER CITIES/COUNTRIES ARE ABSOLUTELY FORBIDDEN\n" \
+                                f"✅ ONLY accept companies with verified presence in {location}\n" \
+                                f"✅ Silicon Valley = Palo Alto, Mountain View, San Francisco, San Jose, Cupertino, Sunnyvale, Redwood City\n" \
+                                f"✅ Bay Area = San Francisco, Oakland, San Jose, Berkeley, Fremont and immediate surrounding cities\n" \
+                                f"⚠️  IF A COMPANY IS NOT IN {location.upper()}, DO NOT INCLUDE IT - PERIOD\n" \
+                                f"⚠️  BETTER TO RETURN FEWER COMPANIES THAN VIOLATE LOCATION CONSTRAINTS"
+            
+            logger.info(f"[{thread_id}] 🗺️ Using FALLBACK location constraint for non-ontology location: {location}")
     
     # Build primary constraint text - HANDLE ALL COMPANY TYPES ROBUSTLY
     primary_constraint = ""
@@ -1632,18 +1692,19 @@ async def _llm_generate_companies(
     else:
         logger.info(f"[{thread_id}] No user profile provided for professional context")
 
-    prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.{primary_constraint}{professional_context}{context_text}
+    prompt = f"""Generate {limit} real companies that are specifically relevant to {industry}{location_text}.{location_constraint}{primary_constraint}{professional_context}{context_text}
 
 Requirements:
-1. MUST be real, currently operating companies
-2. MUST be specifically relevant to {industry} field/industry (not random companies)
-3. If {industry} is an academic field (like "product design", "physics", "engineering"), find companies that:
+1. 🚨 FIRST AND MOST IMPORTANT: STRICTLY respect the location constraint above - NO EXCEPTIONS{' (verify each company is actually located in the specified area)' if location_constraint else ''}
+2. MUST be real, currently operating companies
+3. MUST be specifically relevant to {industry} field/industry (not random companies)
+4. If {industry} is an academic field (like "product design", "physics", "engineering"), find companies that:
    - Hire people with that background
    - Work in that field
    - Are known for that specialization
-4. STRICTLY respect the company size/type constraint above
-5. Consider the user's professional background when selecting relevant companies
-6. Diverse locations if no location specified{exclusions_text}
+5. STRICTLY respect the company size/type constraint above
+6. Consider the user's professional background when selecting relevant companies
+7. Diverse locations if no location specified{exclusions_text}
 
 For each company provide EXACTLY this JSON structure (PHASE 2 ENHANCEMENT - now includes rich structured parameters):
 {{
