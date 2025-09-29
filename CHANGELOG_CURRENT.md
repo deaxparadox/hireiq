@@ -129,6 +129,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Saved Companies Dashboard Simplification with Jobs Integration (2025-09-29) 📊 NEW
+- **Dashboard Streamlining**: Simplified kanban dashboard from 5 columns to 2 focused columns
+  - **Column Reduction**: Changed from "Interested, Applied, Interviewing, Offer, Rejected" to "Interested, Shortlist" 
+  - **Status Options**: Three dropdown options: "Interested", "Shortlist", "Delete" for cleaner workflow
+  - **UI Consistency**: Renamed "Applied" column to "Shortlist" throughout frontend and maintained backend compatibility
+  - **Preserved Functionality**: Existing companies with old statuses continue to work seamlessly
+
+- **Jobs Viewing Integration**: Added Gemini-powered job search functionality to company cards
+  - **Smart Placement**: "View Jobs" button only appears on companies in "Interested" column  
+  - **LLM Integration**: Calls Google Gemini API to fetch latest job openings for specific companies
+  - **Inline Display**: Jobs appear directly in company cards with scrollable text area
+  - **Loading States**: Proper loading indicators and error handling for job fetching
+  - **Authentication**: Secure API endpoint requiring user authentication for job requests
+
+- **Backend API Enhancement**: New endpoint for company-specific job searching
+  - **Endpoint**: `GET /api/companies/{company_name}/jobs` with authentication required
+  - **Gemini Integration**: Uses Gemini 1.5 Flash model for intelligent job search and formatting
+  - **Response Format**: Structured JSON with company name, jobs info, and timestamp
+  - **Error Handling**: Comprehensive error handling for API failures and invalid requests
+
+- **User Experience Improvements**: 
+  - **Reduced Cognitive Load**: Simpler two-column layout focuses on actionable decisions
+  - **Contextual Actions**: Jobs viewing only available where it makes sense (interested companies)
+  - **Immediate Feedback**: Real-time job loading with clear visual indicators
+  - **Clean Interface**: Streamlined design eliminates unnecessary complexity
+
 #### Delete Option for Saved Companies in Dashboard (2025-09-23) 🗑️ NEW
 - **Feature**: Added delete functionality to saved companies kanban dashboard
   - Users can now permanently remove companies from their saved list using status dropdown

@@ -54,15 +54,14 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndustry, setSelectedIndustry] = useState('all');
+  const [jobsLoading, setJobsLoading] = useState<string | null>(null);
+  const [jobsData, setJobsData] = useState<Record<string, string>>({});
   const { session } = useAuth();
 
-  // Kanban columns configuration
+  // Kanban columns configuration - only interested and shortlist columns
   const columns: KanbanColumn[] = [
     { id: 'interested', title: 'Interested', status: 'interested', color: 'bg-blue-50 border-blue-200', count: 0, companies: [] },
-    { id: 'applied', title: 'Applied', status: 'applied', color: 'bg-yellow-50 border-yellow-200', count: 0, companies: [] },
-    { id: 'interviewing', title: 'Interviewing', status: 'interviewing', color: 'bg-purple-50 border-purple-200', count: 0, companies: [] },
-    { id: 'offer', title: 'Offer', status: 'offer', color: 'bg-green-50 border-green-200', count: 0, companies: [] },
-    { id: 'rejected', title: 'Rejected', status: 'rejected', color: 'bg-red-50 border-red-200', count: 0, companies: [] }
+    { id: 'applied', title: 'Shortlist', status: 'applied', color: 'bg-yellow-50 border-yellow-200', count: 0, companies: [] }
   ];
 
   // Fetch saved companies from backend
@@ -178,6 +177,38 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       }
     } else {
       updateCompanyStatus(companyId, value);
+    }
+  };
+
+  // Fetch jobs for a company
+  const fetchCompanyJobs = async (companyName: string) => {
+    if (!session?.access_token) return;
+
+    setJobsLoading(companyName);
+    
+    try {
+      const response = await fetch(`http://localhost:8000/api/companies/${encodeURIComponent(companyName)}/jobs`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setJobsData(prev => ({
+          ...prev,
+          [companyName]: data.jobs_info
+        }));
+        console.log(`✅ Jobs fetched for ${companyName}`);
+      } else {
+        console.error('Failed to fetch jobs');
+      }
+    } catch (err) {
+      console.error('Error fetching jobs:', err);
+    } finally {
+      setJobsLoading(null);
     }
   };
 
@@ -335,19 +366,44 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                               Saved {new Date(company.saved_at).toLocaleDateString()}
                             </div>
                             
-                            {company.company_data.website && (
-                              <a
-                                href={company.company_data.website}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-600 hover:text-blue-700"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
+                            <div className="flex items-center gap-2">
+                              {column.status === 'interested' && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    fetchCompanyJobs(company.company_data.name);
+                                  }}
+                                  disabled={jobsLoading === company.company_data.name}
+                                  className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 disabled:opacity-50"
+                                >
+                                  {jobsLoading === company.company_data.name ? 'Loading...' : 'View Jobs'}
+                                </button>
+                              )}
+                              
+                              {company.company_data.website && (
+                                <a
+                                  href={company.company_data.website}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:text-blue-700"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              )}
+                            </div>
                           </div>
                           
+                          {/* Jobs Information */}
+                          {jobsData[company.company_data.name] && (
+                            <div className="mt-3 pt-3 border-t border-gray-100">
+                              <div className="text-xs font-medium text-gray-700 mb-2">Latest Jobs:</div>
+                              <div className="text-xs text-gray-600 max-h-32 overflow-y-auto bg-gray-50 p-2 rounded">
+                                <pre className="whitespace-pre-wrap">{jobsData[company.company_data.name]}</pre>
+                              </div>
+                            </div>
+                          )}
+
                           {/* Status Change Buttons */}
                           <div className="mt-3 pt-3 border-t border-gray-100">
                             <select
@@ -356,10 +412,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                               className="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
                             >
                               <option value="interested">Interested</option>
-                              <option value="applied">Applied</option>
-                              <option value="interviewing">Interviewing</option>
-                              <option value="offer">Offer</option>
-                              <option value="rejected">Rejected</option>
+                              <option value="applied">Shortlist</option>
                               <option value="delete" className="text-red-600">Delete</option>
                             </select>
                           </div>

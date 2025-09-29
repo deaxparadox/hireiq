@@ -1718,6 +1718,61 @@ async def test_db_connection():
 # SCHEMA ENDPOINTS (OPTIONAL - PRESERVED)
 # ============================================
 
+@app.get("/api/companies/{company_name}/jobs")
+async def get_company_jobs(company_name: str, request: Request):
+    """
+    Get latest jobs for a specific company using Gemini
+    """
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        
+        logger.info(f"🔍 GET_COMPANY_JOBS: {company_name}")
+        logger.info(f"   - User: {current_user.email}")
+        
+        # Import Gemini service
+        from google.generativeai import GenerativeModel
+        import google.generativeai as genai
+        import os
+        
+        # Configure Gemini
+        genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
+        model = GenerativeModel('gemini-1.5-flash')
+        
+        # Generate prompt for job search
+        prompt = f"""Find the latest job openings at {company_name}. 
+
+        Please provide:
+        1. Job titles available at {company_name}
+        2. Brief description of each role
+        3. Key requirements or skills needed
+        4. Location (if available)
+        5. Any application links or career page information
+
+        Format the response as a structured list that's easy to read.
+        Focus on current, active job postings.
+        If no specific jobs are found, provide general guidance on how to find jobs at this company.
+        """
+        
+        # Call Gemini
+        response = model.generate_content(prompt)
+        job_info = response.text
+        
+        logger.info(f"✅ Jobs fetched for {company_name}")
+        
+        return {
+            "success": True,
+            "company_name": company_name,
+            "jobs_info": job_info,
+            "timestamp": datetime.utcnow().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"Error fetching jobs for {company_name}: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e)}")
+
 @app.get("/api/schema/industries")
 async def list_industries():
     """List all normalized industries"""
