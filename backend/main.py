@@ -82,7 +82,9 @@ class SaveCompanyRequest(BaseModel):
     search_context: Dict[str, Any] = Field(..., description="Search context: {query, intent, filters}")
     status: str = Field(default="interested", description="Application status")
     source: str = Field(..., description="Source: 'db' or 'llm'")
-    company_id: Optional[str] = Field(None, description="Database company ID if source is 'db'")
+
+class JobsRequest(BaseModel):
+    search_context: Dict[str, Any] = Field(..., description="Original search context: {query, intent, filters}")
 
 # ============================================
 # FASTAPI APPLICATION SETUP
@@ -1718,10 +1720,10 @@ async def test_db_connection():
 # SCHEMA ENDPOINTS (OPTIONAL - PRESERVED)
 # ============================================
 
-@app.get("/api/companies/{company_name}/jobs")
-async def get_company_jobs(company_name: str, request: Request):
+@app.post("/api/companies/{company_name}/jobs")
+async def get_company_jobs_with_context(company_name: str, jobs_request: JobsRequest, request: Request):
     """
-    Get latest jobs for a specific company using Gemini
+    Get targeted jobs for a specific company using Gemini with search context
     """
     try:
         # Extract user information
@@ -1729,8 +1731,10 @@ async def get_company_jobs(company_name: str, request: Request):
         if not current_user:
             raise HTTPException(status_code=401, detail="Authentication required")
         
-        logger.info(f"🔍 GET_COMPANY_JOBS: {company_name}")
+        search_context = jobs_request.search_context
+        logger.info(f"🔍 POST_COMPANY_JOBS: {company_name}")
         logger.info(f"   - User: {current_user.email}")
+        logger.info(f"   - Search context: {search_context}")
         
         # Import Gemini service
         from google.generativeai import GenerativeModel
@@ -1739,33 +1743,54 @@ async def get_company_jobs(company_name: str, request: Request):
         
         # Configure Gemini
         genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
-        model = GenerativeModel('gemini-1.5-flash')
+        model = GenerativeModel('gemini-2.5-flash')
         
-        # Generate prompt for job search
-        prompt = f"""Find the latest job openings at {company_name}. 
+        # Extract search context details
+        original_query = search_context.get('query', '')
+        search_intent = search_context.get('intent', '')
+        search_filters = search_context.get('filters', {})
+        
+        # Build context-aware prompt
+        context_prompt = ""
+        if original_query:
+            context_prompt += f"\nIMPORTANT: The user originally searched for: '{original_query}'"
+        if search_intent:
+            context_prompt += f"\nSearch intent: {search_intent}"
+        if search_filters:
+            if search_filters.get('industry'):
+                context_prompt += f"\nFocus on {search_filters['industry']} related roles"
+            if search_filters.get('location'):
+                context_prompt += f"\nPrioritize jobs in {search_filters['location']}"
+            if search_filters.get('company_type'):
+                context_prompt += f"\nUser is interested in {search_filters['company_type']} companies"
+        
+        # Generate enhanced prompt for targeted job search
+        prompt = f"""Find the latest job openings at {company_name} that match the user's search criteria.
+{context_prompt}
 
-        Please provide:
-        1. Job titles available at {company_name}
-        2. Brief description of each role
-        3. Key requirements or skills needed
-        4. Location (if available)
-        5. Any application links or career page information
+Please provide:
+1. Job titles at {company_name} that align with the user's search context
+2. Brief description of each role and how it relates to their interests
+3. Key requirements or skills needed
+4. Location (if available)
+5. Any application links or career page information
 
-        Format the response as a structured list that's easy to read.
-        Focus on current, active job postings.
-        If no specific jobs are found, provide general guidance on how to find jobs at this company.
-        """
+Format the response as a structured list that's easy to read.
+Focus on current, active job postings that best match what the user was originally looking for.
+If no specific matching jobs are found, provide general guidance on how to find relevant jobs at this company.
+"""
         
         # Call Gemini
         response = model.generate_content(prompt)
         job_info = response.text
         
-        logger.info(f"✅ Jobs fetched for {company_name}")
+        logger.info(f"✅ Targeted jobs fetched for {company_name}")
         
         return {
             "success": True,
             "company_name": company_name,
             "jobs_info": job_info,
+            "search_context": search_context,
             "timestamp": datetime.utcnow().isoformat()
         }
         

@@ -56,6 +56,8 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const [selectedIndustry, setSelectedIndustry] = useState('all');
   const [jobsLoading, setJobsLoading] = useState<string | null>(null);
   const [jobsData, setJobsData] = useState<Record<string, string>>({});
+  const [expandedJobsCompany, setExpandedJobsCompany] = useState<string | null>(null);
+  const [parsedJobs, setParsedJobs] = useState<Array<{id: string, title: string, description: string, company: string}>>([]);
   const { session } = useAuth();
 
   // Kanban columns configuration - only interested and shortlist columns
@@ -180,19 +182,94 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     }
   };
 
-  // Fetch jobs for a company
-  const fetchCompanyJobs = async (companyName: string) => {
-    if (!session?.access_token) return;
+  // Parse jobs text into structured format
+  const parseJobsText = (jobsText: string, companyName: string) => {
+    const jobs = [];
+    const lines = jobsText.split('\n').filter(line => line.trim());
+    
+    let currentJob = null;
+    let jobId = 1;
+    
+    for (const line of lines) {
+      const trimmedLine = line.trim();
+      
+      // Check if this line looks like a job title (starts with number, bullet, or job-like keywords)
+      if (trimmedLine.match(/^\d+\.?\s/) || 
+          trimmedLine.match(/^[•\-\*]\s/) || 
+          trimmedLine.toLowerCase().includes('engineer') ||
+          trimmedLine.toLowerCase().includes('manager') ||
+          trimmedLine.toLowerCase().includes('developer') ||
+          trimmedLine.toLowerCase().includes('analyst') ||
+          trimmedLine.toLowerCase().includes('specialist')) {
+        
+        // Save previous job if exists
+        if (currentJob && currentJob.title) {
+          jobs.push({
+            ...currentJob,
+            id: `${companyName}-${jobId++}`
+          });
+        }
+        
+        // Start new job
+        currentJob = {
+          title: trimmedLine.replace(/^\d+\.?\s*/, '').replace(/^[•\-\*]\s*/, ''),
+          description: '',
+          company: companyName
+        };
+      } else if (currentJob && trimmedLine) {
+        // Add to description of current job
+        currentJob.description += (currentJob.description ? '\n' : '') + trimmedLine;
+      }
+    }
+    
+    // Add the last job
+    if (currentJob && currentJob.title) {
+      jobs.push({
+        ...currentJob,
+        id: `${companyName}-${jobId}`
+      });
+    }
+    
+    // If no structured jobs found, create a single job from the entire text
+    if (jobs.length === 0 && jobsText.trim()) {
+      jobs.push({
+        id: `${companyName}-1`,
+        title: `Open Positions at ${companyName}`,
+        description: jobsText.trim(),
+        company: companyName
+      });
+    }
+    
+    return jobs;
+  };
 
+  // Fetch jobs for a company and expand the panel
+  const fetchCompanyJobs = async (company: SavedCompany) => {
+    if (!session?.access_token) {
+      console.error('❌ No access token available for jobs request');
+      return;
+    }
+
+    const companyName = company.company_data.name;
+    const searchContext = company.search_context;
+
+    console.log('🔍 Fetching jobs for:', companyName);
+    console.log('🎯 Search context:', searchContext);
+    console.log('🔑 Access token available:', !!session.access_token);
+    console.log('🔑 Token preview:', session.access_token.substring(0, 20) + '...');
+    
     setJobsLoading(companyName);
     
     try {
       const response = await fetch(`http://localhost:8000/api/companies/${encodeURIComponent(companyName)}/jobs`, {
-        method: 'GET',
+        method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'application/json'
-        }
+        },
+        body: JSON.stringify({
+          search_context: searchContext
+        })
       });
 
       if (response.ok) {
@@ -201,7 +278,13 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           ...prev,
           [companyName]: data.jobs_info
         }));
-        console.log(`✅ Jobs fetched for ${companyName}`);
+        
+        // Parse jobs and expand panel
+        const jobs = parseJobsText(data.jobs_info, companyName);
+        setParsedJobs(jobs);
+        setExpandedJobsCompany(companyName);
+        
+        console.log(`✅ Jobs fetched for ${companyName}:`, jobs.length, 'jobs');
       } else {
         console.error('Failed to fetch jobs');
       }
@@ -210,6 +293,12 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     } finally {
       setJobsLoading(null);
     }
+  };
+
+  // Close jobs panel
+  const closeJobsPanel = () => {
+    setExpandedJobsCompany(null);
+    setParsedJobs([]);
   };
 
   // Filter companies based on search and industry
@@ -313,121 +402,291 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
             </div>
           ) : (
             <div className="flex h-full overflow-x-auto gap-4 p-4">
-              {organizedColumns.map(column => (
-                <div key={column.id} className="flex-shrink-0 w-80">
-                  {/* Column Header */}
-                  <div className={`rounded-t-lg border-t border-l border-r p-3 ${column.color}`}>
+              {/* Interested Column */}
+              <div className="flex-shrink-0 w-80">
+                {(() => {
+                  const interestedColumn = organizedColumns.find(col => col.status === 'interested');
+                  if (!interestedColumn) return null;
+                  
+                  return (
+                    <>
+                      {/* Column Header */}
+                      <div className={`rounded-t-lg border-t border-l border-r p-3 ${interestedColumn.color}`}>
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-semibold text-gray-800">{interestedColumn.title}</h3>
+                          <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
+                            {interestedColumn.count}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Column Content */}
+                      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-60px)] overflow-y-auto p-2">
+                        <div className="space-y-3">
+                          {interestedColumn.companies.map(company => (
+                            <div
+                              key={company.id}
+                              className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
+                            >
+                              <div className="flex items-start justify-between mb-2">
+                                <h4 className="font-semibold text-gray-900 text-sm">
+                                  {company.company_data.name}
+                                </h4>
+                                {company.source === 'llm' && (
+                                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
+                                    AI Generated
+                                  </span>
+                                )}
+                              </div>
+                              
+                              <p className="text-xs text-gray-600 mb-2">
+                                {company.company_data.industry}
+                              </p>
+                              
+                              {company.company_data.location && (
+                                <div className="flex items-center gap-1 text-xs text-gray-500 mb-2">
+                                  <MapPin className="w-3 h-3" />
+                                  {company.company_data.location}
+                                </div>
+                              )}
+                              
+                              {company.company_data.description && (
+                                <p className="text-xs text-gray-600 line-clamp-2 mb-3">
+                                  {company.company_data.description}
+                                </p>
+                              )}
+                              
+                              <div className="flex items-center justify-between">
+                                <div className="text-xs text-gray-500">
+                                  Saved {new Date(company.saved_at).toLocaleDateString()}
+                                </div>
+                                
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      fetchCompanyJobs(company);
+                                    }}
+                                    disabled={jobsLoading === company.company_data.name}
+                                    className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 disabled:opacity-50"
+                                  >
+                                    {jobsLoading === company.company_data.name ? 'Loading...' : 'View Jobs'}
+                                  </button>
+                                  
+                                  {company.company_data.website && (
+                                    <a
+                                      href={company.company_data.website}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 hover:text-blue-700"
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <ExternalLink className="w-3 h-3" />
+                                    </a>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Status Change Buttons */}
+                              <div className="mt-3 pt-3 border-t border-gray-100">
+                                <select
+                                  value={company.status}
+                                  onChange={(e) => handleStatusChange(company.id, e.target.value)}
+                                  className="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                >
+                                  <option value="interested">Interested</option>
+                                  <option value="applied">Shortlist</option>
+                                  <option value="delete" className="text-red-600">Delete</option>
+                                </select>
+                              </div>
+                            </div>
+                          ))}
+                          
+                          {interestedColumn.companies.length === 0 && (
+                            <div className="text-center py-8 text-gray-500">
+                              <p className="text-sm">No companies in this stage</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()
+                }
+              </div>
+
+              {/* Jobs Expansion Panel */}
+              {expandedJobsCompany && (
+                <div className="flex-shrink-0 w-96 transition-all duration-300 ease-in-out">
+                  {/* Panel Header */}
+                  <div className="rounded-t-lg border-t border-l border-r p-3 bg-green-50 border-green-200">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-semibold text-gray-800">{column.title}</h3>
-                      <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
-                        {column.count}
-                      </span>
+                      <h3 className="font-semibold text-gray-800">Jobs at {expandedJobsCompany}</h3>
+                      <button
+                        onClick={closeJobsPanel}
+                        className="text-gray-500 hover:text-gray-700 p-1"
+                      >
+                        <Plus className="w-4 h-4 rotate-45" />
+                      </button>
                     </div>
                   </div>
 
-                  {/* Column Content */}
+                  {/* Panel Content */}
                   <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-60px)] overflow-y-auto p-2">
                     <div className="space-y-3">
-                      {column.companies.map(company => (
-                        <div
-                          key={company.id}
-                          className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
-                        >
-                          <div className="flex items-start justify-between mb-2">
-                            <h4 className="font-semibold text-gray-900 text-sm">
-                              {company.company_data.name}
-                            </h4>
-                            {company.source === 'llm' && (
-                              <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
-                                AI Generated
-                              </span>
-                            )}
-                          </div>
-                          
-                          <p className="text-xs text-gray-600 mb-2">
-                            {company.company_data.industry}
-                          </p>
-                          
-                          {company.company_data.location && (
-                            <div className="flex items-center gap-1 text-xs text-gray-500 mb-2">
-                              <MapPin className="w-3 h-3" />
-                              {company.company_data.location}
-                            </div>
-                          )}
-                          
-                          {company.company_data.description && (
-                            <p className="text-xs text-gray-600 line-clamp-2 mb-3">
-                              {company.company_data.description}
-                            </p>
-                          )}
-                          
-                          <div className="flex items-center justify-between">
-                            <div className="text-xs text-gray-500">
-                              Saved {new Date(company.saved_at).toLocaleDateString()}
-                            </div>
-                            
-                            <div className="flex items-center gap-2">
-                              {column.status === 'interested' && (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    fetchCompanyJobs(company.company_data.name);
-                                  }}
-                                  disabled={jobsLoading === company.company_data.name}
-                                  className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 disabled:opacity-50"
-                                >
-                                  {jobsLoading === company.company_data.name ? 'Loading...' : 'View Jobs'}
-                                </button>
-                              )}
-                              
-                              {company.company_data.website && (
-                                <a
-                                  href={company.company_data.website}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-blue-600 hover:text-blue-700"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <ExternalLink className="w-3 h-3" />
-                                </a>
-                              )}
-                            </div>
-                          </div>
-                          
-                          {/* Jobs Information */}
-                          {jobsData[company.company_data.name] && (
-                            <div className="mt-3 pt-3 border-t border-gray-100">
-                              <div className="text-xs font-medium text-gray-700 mb-2">Latest Jobs:</div>
-                              <div className="text-xs text-gray-600 max-h-32 overflow-y-auto bg-gray-50 p-2 rounded">
-                                <pre className="whitespace-pre-wrap">{jobsData[company.company_data.name]}</pre>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Status Change Buttons */}
-                          <div className="mt-3 pt-3 border-t border-gray-100">
-                            <select
-                              value={company.status}
-                              onChange={(e) => handleStatusChange(company.id, e.target.value)}
-                              className="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                            >
-                              <option value="interested">Interested</option>
-                              <option value="applied">Shortlist</option>
-                              <option value="delete" className="text-red-600">Delete</option>
-                            </select>
+                      {jobsLoading === expandedJobsCompany ? (
+                        <div className="flex items-center justify-center py-8">
+                          <div className="text-center">
+                            <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                            <p className="text-sm text-gray-600">Loading jobs...</p>
                           </div>
                         </div>
-                      ))}
+                      ) : (
+                        parsedJobs.map(job => (
+                          <div
+                            key={job.id}
+                            className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer hover:border-blue-300"
+                          >
+                            <div className="flex items-start justify-between mb-2">
+                              <h4 className="font-semibold text-gray-900 text-sm line-clamp-2">
+                                {job.title}
+                              </h4>
+                              <button
+                                className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200 ml-2 flex-shrink-0"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  // TODO: Add to shortlist functionality
+                                  console.log('Add job to shortlist:', job.id);
+                                }}
+                              >
+                                Shortlist
+                              </button>
+                            </div>
+                            
+                            <p className="text-xs text-gray-500 mb-2">
+                              {job.company}
+                            </p>
+                            
+                            {job.description && (
+                              <p className="text-xs text-gray-600 line-clamp-3">
+                                {job.description}
+                              </p>
+                            )}
+                          </div>
+                        ))
+                      )}
                       
-                      {column.companies.length === 0 && (
+                      {!jobsLoading && parsedJobs.length === 0 && expandedJobsCompany && (
                         <div className="text-center py-8 text-gray-500">
-                          <p className="text-sm">No companies in this stage</p>
+                          <p className="text-sm">No jobs found for {expandedJobsCompany}</p>
                         </div>
                       )}
                     </div>
                   </div>
                 </div>
-              ))}
+              )}
+
+              {/* Shortlist Column */}
+              <div className={`flex-shrink-0 w-80 transition-all duration-300 ease-in-out ${expandedJobsCompany ? 'transform translate-x-0' : ''}`}>
+                {(() => {
+                  const shortlistColumn = organizedColumns.find(col => col.status === 'applied');
+                  if (!shortlistColumn) return null;
+                  
+                  return (
+                    <>
+                      {/* Column Header */}
+                      <div className={`rounded-t-lg border-t border-l border-r p-3 ${shortlistColumn.color}`}>
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-semibold text-gray-800">{shortlistColumn.title}</h3>
+                          <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
+                            {shortlistColumn.count}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Column Content */}
+                      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-60px)] overflow-y-auto p-2">
+                        <div className="space-y-3">
+                          {shortlistColumn.companies.map(company => (
+                            <div
+                              key={company.id}
+                              className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
+                            >
+                              <div className="flex items-start justify-between mb-2">
+                                <h4 className="font-semibold text-gray-900 text-sm">
+                                  {company.company_data.name}
+                                </h4>
+                                {company.source === 'llm' && (
+                                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
+                                    AI Generated
+                                  </span>
+                                )}
+                              </div>
+                              
+                              <p className="text-xs text-gray-600 mb-2">
+                                {company.company_data.industry}
+                              </p>
+                              
+                              {company.company_data.location && (
+                                <div className="flex items-center gap-1 text-xs text-gray-500 mb-2">
+                                  <MapPin className="w-3 h-3" />
+                                  {company.company_data.location}
+                                </div>
+                              )}
+                              
+                              {company.company_data.description && (
+                                <p className="text-xs text-gray-600 line-clamp-2 mb-3">
+                                  {company.company_data.description}
+                                </p>
+                              )}
+                              
+                              <div className="flex items-center justify-between">
+                                <div className="text-xs text-gray-500">
+                                  Saved {new Date(company.saved_at).toLocaleDateString()}
+                                </div>
+                                
+                                <div className="flex items-center gap-2">
+                                  {company.company_data.website && (
+                                    <a
+                                      href={company.company_data.website}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 hover:text-blue-700"
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <ExternalLink className="w-3 h-3" />
+                                    </a>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Status Change Buttons */}
+                              <div className="mt-3 pt-3 border-t border-gray-100">
+                                <select
+                                  value={company.status}
+                                  onChange={(e) => handleStatusChange(company.id, e.target.value)}
+                                  className="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                >
+                                  <option value="interested">Interested</option>
+                                  <option value="applied">Shortlist</option>
+                                  <option value="delete" className="text-red-600">Delete</option>
+                                </select>
+                              </div>
+                            </div>
+                          ))}
+                          
+                          {shortlistColumn.companies.length === 0 && (
+                            <div className="text-center py-8 text-gray-500">
+                              <p className="text-sm">No companies in this stage</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()
+                }
+              </div>
             </div>
           )}
         </div>
