@@ -139,17 +139,360 @@ JSON Response:"""
         template: str,
         include_narrative: bool
     ) -> List[PortfolioSection]:
-        """Generate portfolio sections based on template"""
+        """Generate strategic portfolio sections for all templates"""
         
-        # Get template-specific sections
-        if template == "engineer_profile":
-            return await self._generate_engineer_sections(profile_data, include_narrative)
-        elif template == "designer_profile":
-            return await self._generate_designer_sections(profile_data, include_narrative)
-        elif template == "manager_profile":
-            return await self._generate_manager_sections(profile_data, include_narrative)
-        else:
-            return await self._generate_dynamic_sections(profile_data, include_narrative)
+        # Generate the 4 new strategic sections for all templates
+        return await self._generate_strategic_sections(profile_data, include_narrative)
+    
+    async def _generate_strategic_sections(
+        self,
+        profile_data: Dict[str, Any],
+        include_narrative: bool
+    ) -> List[PortfolioSection]:
+        """Generate the 4 new strategic sections for all profiles"""
+        
+        sections = []
+        
+        # 1. Skill Fluidity Map
+        skill_fluidity = await self._generate_skill_fluidity_map(profile_data)
+        if skill_fluidity:
+            section = PortfolioSection(
+                title="Skill Fluidity Map",
+                fields=["skills", "project_experience", "achievements"],
+                layout="table",
+                priority=1,
+                icon="arrows-right-left",
+                text="How my strengths translate across roles"
+            )
+            section.data = skill_fluidity  # Add generated data
+            sections.append(section)
+        
+        # 2. Industry Fit Matrix
+        industry_fit = await self._generate_industry_fit_matrix(profile_data)
+        if industry_fit:
+            section = PortfolioSection(
+                title="Industry Fit Matrix",
+                fields=["target_industry", "skills", "experience"],
+                layout="matrix",
+                priority=2,
+                icon="chart-bar",
+                text="Where my profile creates unique value"
+            )
+            section.data = industry_fit  # Add generated data
+            sections.append(section)
+        
+        # 3. Leadership DNA
+        leadership_dna = await self._generate_leadership_dna(profile_data)
+        if leadership_dna:
+            section = PortfolioSection(
+                title="Leadership DNA",
+                fields=["personality_type", "teamwork_leadership", "communication_style"],
+                layout="dna",
+                priority=3,
+                icon="brain",
+                text=""
+            )
+            section.data = leadership_dna  # Add generated data
+            sections.append(section)
+        
+        # 4. Hidden Assets
+        hidden_assets = await self._generate_hidden_assets(profile_data)
+        if hidden_assets:
+            section = PortfolioSection(
+                title="Hidden Assets",
+                fields=["languages", "interests_hobbies", "location", "work_preferences"],
+                layout="assets",
+                priority=4,
+                icon="gem",
+                text="Underrated strengths that make me stand out"
+            )
+            section.data = hidden_assets  # Add generated data
+            sections.append(section)
+        
+        # 5. Aspirational Path
+        aspirational_path = await self._generate_aspirational_path(profile_data)
+        if aspirational_path:
+            section = PortfolioSection(
+                title="Aspirational Path",
+                fields=["career_goal", "target_role", "target_industry", "current_role"],
+                layout="path",
+                priority=5,
+                icon="rocket",
+                text="Strategic career progression pathway"
+            )
+            section.data = aspirational_path  # Add generated data
+            sections.append(section)
+        
+        return sorted(sections, key=lambda x: x.priority)
+    
+    async def _generate_skill_fluidity_map(self, profile_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate skill fluidity map using LLM"""
+        
+        # Skip if not enough data
+        if not any([profile_data.get("skills"), profile_data.get("project_experience"), profile_data.get("achievements")]):
+            return None
+            
+        profile_summary = self._create_profile_summary(profile_data)
+        
+        # Check if user has provided actual proof & impact data
+        user_proof_impact = profile_data.get('project_experience', '').strip()
+        
+        prompt = f"""Analyze this professional profile and create a skill fluidity map showing how 4-5 core skills translate across different contexts.
+
+Profile Data:
+{profile_summary}
+
+For each skill, create:
+1. **Core Skill Name** (2-4 words, specific and actionable)
+2. **Proof & Impact** (Follow strict rules below)
+3. **Transferable Trait** (The deeper capability/mindset, start with action words)
+4. **Applies To** (3-4 specific roles/domains, use bullet format like "Startups • Crisis management • Product ops • Field logistics")
+
+**CRITICAL RULES FOR PROOF & IMPACT:**
+{f'- User provided this data: "{user_proof_impact}" - Extract and use ONLY relevant parts from these exact statements for each skill' if user_proof_impact else '- No user data provided - Use generic descriptions like "Applied [skill] in professional operations" WITHOUT specific numbers or achievements'}
+- NEVER invent: percentages, dollar amounts, team sizes, company names, project names, timelines, or performance metrics
+- NEVER add fake achievements or results that the user did not explicitly provide
+- Keep proof statements simple and factual, based only on what the user actually shared
+
+Examples of good "Applies To" formats:
+- "Startups • Crisis management • Product ops • Field logistics"  
+- "UX research • Healthcare ops • Supply chain • Public policy"
+- "Technical leadership • Product strategy • DevOps • Engineering management"
+
+Make each skill distinct and avoid generic phrases. Focus on transferable value.
+
+CRITICAL: Return ONLY a valid JSON object with this structure:
+{{"skill_matrix": [{{"skill": "Operations Management", "proof_impact": "Real achievement from user's experience or general skill description without fake numbers", "transferable_trait": "Capability mindset", "applies_to": "Industry • Domain • Role • Context"}}]}}
+
+JSON Response:"""
+
+        try:
+            logger.info("🤖 Generating Skill Fluidity Map...")
+            response = await self.llm.ainvoke(prompt)
+            content = response.content.strip()
+            
+            # Clean JSON response
+            if content.startswith("```json"):
+                content = content[7:]
+            if content.startswith("```"):
+                content = content[3:]
+            if content.endswith("```"):
+                content = content[:-3]
+            content = content.strip()
+            
+            result = json.loads(content)
+            logger.info(f"✅ Skill Fluidity Map generated with {len(result.get('skill_matrix', []))} skills")
+            return result
+            
+        except Exception as e:
+            logger.warning(f"Failed to generate Skill Fluidity Map: {e}")
+            return None
+    
+    async def _generate_industry_fit_matrix(self, profile_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate industry fit matrix using LLM"""
+        
+        # Skip if not enough data
+        if not any([profile_data.get("skills"), profile_data.get("target_industry"), profile_data.get("current_role")]):
+            return None
+            
+        profile_summary = self._create_profile_summary(profile_data)
+        
+        prompt = f"""Analyze this professional profile and create an industry fit matrix showing where this person's profile creates unique value across 4-5 different industries.
+
+Profile Data:
+{profile_summary}
+
+For each industry, provide:
+- Industry name
+- Fit rating (1-5 stars, where 5 is perfect fit)
+- Unique value proposition (why this profile is valuable in this industry)
+- Key insight or connection
+
+Include the user's target industry if specified, plus 3-4 other relevant industries based on their background.
+
+CRITICAL: Return ONLY a valid JSON object with this structure:
+{{"industry_matrix": [{{"industry": "Deep Tech Startups", "stars": 5, "value_prop": "Ops rigor + Python + CTO ambition = ideal for scaling infrastructure", "insight": "Technical depth with business acumen"}}]}}
+
+JSON Response:"""
+
+        try:
+            logger.info("🤖 Generating Industry Fit Matrix...")
+            response = await self.llm.ainvoke(prompt)
+            content = response.content.strip()
+            
+            # Clean JSON response
+            if content.startswith("```json"):
+                content = content[7:]
+            if content.startswith("```"):
+                content = content[3:]
+            if content.endswith("```"):
+                content = content[:-3]
+            content = content.strip()
+            
+            result = json.loads(content)
+            logger.info(f"✅ Industry Fit Matrix generated with {len(result.get('industry_matrix', []))} industries")
+            return result
+            
+        except Exception as e:
+            logger.warning(f"Failed to generate Industry Fit Matrix: {e}")
+            return None
+    
+    async def _generate_leadership_dna(self, profile_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate leadership DNA using LLM"""
+        
+        # Skip if not enough data - be more flexible
+        filled_fields = {k: v for k, v in profile_data.items() if v}
+        if len(filled_fields) < 3:
+            return None
+            
+        profile_summary = self._create_profile_summary(profile_data)
+        
+        prompt = f"""Analyze this professional profile and create a Leadership DNA analysis showing their leadership personality and capabilities.
+
+Profile Data:
+{profile_summary}
+
+Create a leadership profile with:
+- Personality type (infer from available data or use provided type)
+- 3 Leadership Superpowers (with emojis, specific to their style)
+- 2 Growth Edge areas (development opportunities)
+
+Focus on their unique leadership approach based on their background, personality, and experience.
+
+CRITICAL: Return ONLY a valid JSON object with this structure:
+{{"personality": "ENFP-p (The Turbulent Campaigner)", "superpowers": ["🔥 Inspires through vision—turns strategy into team purpose", "🌉 Bridges tech + business—speaks both languages fluently"], "growth_edge": ["Balance big ideas with tactical follow-through", "Protect focus—say no to good ideas to pursue great ones"]}}
+
+JSON Response:"""
+
+        try:
+            logger.info("🤖 Generating Leadership DNA...")
+            response = await self.llm.ainvoke(prompt)
+            content = response.content.strip()
+            
+            # Clean JSON response
+            if content.startswith("```json"):
+                content = content[7:]
+            if content.startswith("```"):
+                content = content[3:]
+            if content.endswith("```"):
+                content = content[:-3]
+            content = content.strip()
+            
+            result = json.loads(content)
+            logger.info("✅ Leadership DNA generated")
+            return result
+            
+        except Exception as e:
+            logger.warning(f"Failed to generate Leadership DNA: {e}")
+            return None
+    
+    async def _generate_hidden_assets(self, profile_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate hidden assets using LLM"""
+        
+        # Skip if not enough data
+        filled_fields = {k: v for k, v in profile_data.items() if v}
+        if len(filled_fields) < 3:
+            return None
+            
+        profile_summary = self._create_profile_summary(profile_data)
+        
+        prompt = f"""Analyze this professional profile and identify 4-5 hidden assets - unique differentiators that make this person stand out but might be undervalued.
+
+Profile Data:
+{profile_summary}
+
+Look for:
+- Language combinations that open global opportunities
+- Unique skill combinations (technical + business, etc.)
+- Location + work preferences advantages
+- Interests that translate to professional strengths
+- Experience combinations that are rare/valuable
+
+For each asset, explain the strategic value it provides.
+
+CRITICAL: Return ONLY a valid JSON object with this structure:
+{{"hidden_assets": [
+  {{"asset": "Bilingual: English + Spanish", "value": "can lead LATAM/global remote teams"}}, 
+  {{"asset": "MBA + Ops + Python", "value": "Rare hybrid of business strategy, execution, and technical fluency"}}
+]}}
+
+JSON Response:"""
+
+        try:
+            logger.info("🤖 Generating Hidden Assets...")
+            response = await self.llm.ainvoke(prompt)
+            content = response.content.strip()
+            
+            # Clean JSON response
+            if content.startswith("```json"):
+                content = content[7:]
+            if content.startswith("```"):
+                content = content[3:]
+            if content.endswith("```"):
+                content = content[:-3]
+            content = content.strip()
+            
+            result = json.loads(content)
+            logger.info(f"✅ Hidden Assets generated with {len(result.get('hidden_assets', []))} assets")
+            return result
+            
+        except Exception as e:
+            logger.warning(f"Failed to generate Hidden Assets: {e}")
+            return None
+    
+    async def _generate_aspirational_path(self, profile_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate aspirational career path using LLM"""
+        
+        # Skip if not enough data
+        if not any([profile_data.get("career_goal"), profile_data.get("target_role"), profile_data.get("current_role")]):
+            return None
+            
+        profile_summary = self._create_profile_summary(profile_data)
+        
+        prompt = f"""Analyze this professional profile and create an aspirational career progression path with specific next steps.
+
+Profile Data:
+{profile_summary}
+
+Create a career path showing:
+1. **Career Progression Path**: 3-4 realistic career steps from current position to ultimate goal, with timeframes
+2. **Accelerators**: 3-4 specific, actionable steps to close the gap between current and next role
+
+Format the path like: Current Role → Next Role (timeframe) → Future Role → Ultimate Goal
+
+For accelerators, use status indicators:
+- ✅ for completed/in progress items
+- 🔄 for planned/started items  
+- 🎯 for future planned items
+
+Make it specific, realistic, and actionable based on their background and goals.
+
+CRITICAL: Return ONLY a valid JSON object with this structure:
+{{"career_path": "Director of Ops → Engineering Manager (1-2 yrs) → Head of Engineering → CTO @ Tech Startup", "path_steps": [{{"current": "Director of Ops", "next": "Engineering Manager", "timeframe": "1-2 yrs", "next_after": "Head of Engineering"}}, {{"current": "Head of Engineering", "next": "CTO @ Tech Startup", "timeframe": "3-5 yrs", "next_after": null}}], "accelerators": [{{"action": "Lead a technical project with engineers", "status": "✅", "note": "in progress"}}, {{"action": "Contribute to an open-source Python tool", "status": "🔄", "note": "planned Q3"}}, {{"action": "Mentor 1 junior engineer", "status": "🎯", "note": "planned Q3"}}]}}
+
+JSON Response:"""
+
+        try:
+            logger.info("🤖 Generating Aspirational Path...")
+            response = await self.llm.ainvoke(prompt)
+            content = response.content.strip()
+            
+            # Clean JSON response
+            if content.startswith("```json"):
+                content = content[7:]
+            if content.startswith("```"):
+                content = content[3:]
+            if content.endswith("```"):
+                content = content[:-3]
+            content = content.strip()
+            
+            result = json.loads(content)
+            logger.info(f"✅ Aspirational Path generated with {len(result.get('accelerators', []))} accelerators")
+            return result
+            
+        except Exception as e:
+            logger.warning(f"Failed to generate Aspirational Path: {e}")
+            return None
     
     async def _generate_engineer_sections(
         self, 
@@ -345,21 +688,25 @@ JSON Response:"""
         if len(profile_summary) < 50:
             return f"Experienced {persona} actively seeking new opportunities."
         
-        prompt = f"""Create a compelling professional summary for this {persona}.
+        prompt = f"""Create a punchy elevator pitch for this {persona} that will grab recruiter attention in 10 seconds.
 
 Profile:
 {profile_summary}
 
-Write a 2-3 paragraph professional narrative that:
-1. Highlights their current position and expertise
-2. Showcases their key skills and achievements
-3. Articulates their career goals and aspirations
-4. Maintains a professional yet engaging tone
+Write a concise 2-sentence elevator pitch that:
+1. Opens with their current role + years of experience + company (if impressive)
+2. Immediately states their target role and 2-3 most relevant skills/achievements
+3. Maximum 50 words total
+4. Sounds confident and results-focused
+
+Examples of good elevator pitches:
+- "Operations Director with 15 years at EVBox, expert in scaling operations and program management. Seeking Engineering Manager roles where I can drive team efficiency and deliver measurable business impact."
+- "Senior Software Engineer with 8 years building scalable systems at tech startups. Looking for Staff Engineer opportunities to architect solutions and mentor teams in high-growth environments."
 
 Do not use first person. Write as a professional profile description.
-Be concise but impactful. Focus on facts from the profile.
+Keep it under 50 words. Be direct and impactful.
 
-Professional Summary:"""
+Elevator Pitch:"""
 
         try:
             logger.info("🤖 Main-LLM call starting...")

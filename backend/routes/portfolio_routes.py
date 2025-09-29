@@ -1,8 +1,11 @@
 # backend/routes/portfolio_routes.py
 
 import logging
+import hashlib
+import json
+from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException, Request
-from typing import Optional
+from typing import Optional, Dict, Any
 from models.portfolio_schemas import PortfolioRequest, PortfolioResponse, PortfolioTemplate, FIELD_DISPLAY_MAP
 from services.portfolio_service import portfolio_service
 from utils.db_auth import get_user_profile
@@ -11,6 +14,49 @@ from utils.db_auth import get_user_profile
 from middleware.auth import get_current_user
 
 logger = logging.getLogger(__name__)
+
+# Simple in-memory cache for portfolios
+portfolio_cache: Dict[str, Dict[str, Any]] = {}
+CACHE_EXPIRY_HOURS = 168  # 7 days
+
+def get_cache_key(user_id: str, profile_data: Dict[str, Any]) -> str:
+    """Generate cache key based on user ID and profile hash"""
+    profile_json = json.dumps(profile_data, sort_keys=True)
+    profile_hash = hashlib.md5(profile_json.encode()).hexdigest()[:8]
+    return f"portfolio_{user_id}_{profile_hash}"
+
+def get_cached_portfolio(cache_key: str) -> Optional[PortfolioResponse]:
+    """Get cached portfolio if not expired"""
+    if cache_key not in portfolio_cache:
+        logger.info(f"📭 No cache entry found for: {cache_key}")
+        return None
+    
+    cached_data = portfolio_cache[cache_key]
+    cached_at = datetime.fromisoformat(cached_data['cached_at'])
+    expiry_time = cached_at + timedelta(hours=CACHE_EXPIRY_HOURS)
+    
+    if datetime.now() > expiry_time:
+        logger.info(f"⏰ Cache expired for: {cache_key}")
+        del portfolio_cache[cache_key]
+        return None
+    
+    logger.info(f"✅ Cache hit for: {cache_key}")
+    # Convert dict back to PortfolioResponse
+    try:
+        from models.portfolio_schemas import PortfolioResponse
+        return PortfolioResponse(**cached_data['portfolio'])
+    except Exception as e:
+        logger.warning(f"Failed to deserialize cached portfolio: {e}")
+        del portfolio_cache[cache_key]
+        return None
+
+def cache_portfolio(cache_key: str, portfolio: PortfolioResponse) -> None:
+    """Cache portfolio response"""
+    portfolio_cache[cache_key] = {
+        'portfolio': portfolio.dict(),
+        'cached_at': datetime.now().isoformat()
+    }
+    logger.info(f"💾 Cached portfolio: {cache_key}")
 
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
 
@@ -86,12 +132,24 @@ async def generate_portfolio(
         logger.info(f"   - Filled fields: {len(filled_fields)}")
         logger.info(f"   - Key fields: {filled_fields[:10]}")
         
-        # Generate portfolio using the service
-        portfolio = await portfolio_service.generate_portfolio(
-            profile_data=profile_data,
-            include_narrative=portfolio_request.include_narrative,
-            template_override=portfolio_request.template_override
-        )
+        # Check cache first (only for authenticated users)
+        portfolio = None
+        if current_user:
+            cache_key = get_cache_key(current_user.id, profile_data)
+            portfolio = get_cached_portfolio(cache_key)
+        
+        if not portfolio:
+            # Generate portfolio using the service
+            logger.info("🚀 Generating new portfolio...")
+            portfolio = await portfolio_service.generate_portfolio(
+                profile_data=profile_data,
+                include_narrative=portfolio_request.include_narrative,
+                template_override=portfolio_request.template_override
+            )
+            
+            # Cache the result (only for authenticated users)
+            if current_user:
+                cache_portfolio(cache_key, portfolio)
         
         logger.info(f"✅ Portfolio generated successfully:")
         logger.info(f"   - Template: {portfolio.template}")
@@ -109,6 +167,85 @@ async def generate_portfolio(
         raise HTTPException(
             status_code=500,
             detail=f"Failed to generate portfolio: {str(e)}"
+        )
+
+@router.post("/regenerate", response_model=PortfolioResponse)
+async def regenerate_portfolio(
+    portfolio_request: PortfolioRequest,
+    request: Request
+):
+    """
+    Force regeneration of portfolio, bypassing cache.
+    Useful when user wants fresh insights or updated analysis.
+    """
+    
+    try:
+        logger.info(f"🔄 Portfolio regeneration requested")
+        
+        profile_data = portfolio_request.profile_data or {}
+        
+        # Get current user
+        current_user = get_current_user(request)
+        
+        if current_user:
+            user_id = current_user.id
+            user_email = current_user.email
+            
+            logger.info(f"👤 Regenerating for user: {user_email} (ID: {user_id})")
+            
+            # Fetch and merge profile data (same logic as generate)
+            try:
+                db_profile = await get_user_profile(user_id)
+                
+                if db_profile:
+                    # Remove metadata fields
+                    metadata_fields = ['id', 'user_id', 'created_at', 'updated_at', 'email']
+                    for field in metadata_fields:
+                        db_profile.pop(field, None)
+                    
+                    # Merge profiles
+                    profile_data = {**db_profile, **profile_data}
+                    logger.info(f"🔄 Merged profile for regeneration")
+                    
+            except Exception as e:
+                logger.warning(f"⚠️ Could not fetch database profile for regeneration: {e}")
+        else:
+            logger.info("📭 Anonymous regeneration request")
+        
+        # Clear any existing cache for this user/profile combination
+        if current_user:
+            cache_key = get_cache_key(current_user.id, profile_data)
+            if cache_key in portfolio_cache:
+                del portfolio_cache[cache_key]
+                logger.info(f"🗑️ Cleared cache for regeneration: {cache_key}")
+        
+        # Force fresh generation
+        logger.info("🚀 Forcing fresh portfolio generation...")
+        portfolio = await portfolio_service.generate_portfolio(
+            profile_data=profile_data,
+            include_narrative=portfolio_request.include_narrative,
+            template_override=portfolio_request.template_override
+        )
+        
+        # Cache the new result
+        if current_user:
+            cache_portfolio(cache_key, portfolio)
+            logger.info("💾 Cached regenerated portfolio")
+        
+        logger.info(f"✅ Portfolio regenerated successfully:")
+        logger.info(f"   - Template: {portfolio.template}")
+        logger.info(f"   - Persona: {portfolio.persona}")
+        logger.info(f"   - Sections: {len(portfolio.sections)}")
+        
+        return portfolio
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ Portfolio regeneration failed: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to regenerate portfolio: {str(e)}"
         )
 
 @router.get("/templates")

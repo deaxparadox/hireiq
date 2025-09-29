@@ -1410,6 +1410,25 @@ async def update_user_profile_endpoint(request: Request):
                 else:
                     # None or other type
                     cleaned_profile[key] = None
+            # Handle enum fields that need lowercase normalization
+            elif key in ['work_preferences', 'target_company_type']:
+                if value is not None and value != "" and value != []:
+                    # Normalize to lowercase to match database constraints
+                    cleaned_value = str(value).lower().strip()
+                    
+                    # Validate against allowed values
+                    if key == 'work_preferences':
+                        allowed_values = ['remote', 'hybrid', 'onsite', 'flexible']
+                        if cleaned_value in allowed_values:
+                            cleaned_profile[key] = cleaned_value
+                        else:
+                            logger.warning(f"Invalid work_preferences value: {value}. Allowed: {allowed_values}")
+                    elif key == 'target_company_type':
+                        allowed_values = ['startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private']
+                        if cleaned_value in allowed_values:
+                            cleaned_profile[key] = cleaned_value
+                        else:
+                            logger.warning(f"Invalid target_company_type value: {value}. Allowed: {allowed_values}")
             else:
                 # Non-array fields - only include if not empty
                 if value is not None and value != "" and value != []:

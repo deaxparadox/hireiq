@@ -81,6 +81,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   const [portfolioData, setPortfolioData] = useState<PortfolioData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastProfileHash, setLastProfileHash] = useState<string>('');
+
+  // Helper function to generate profile hash
+  const generateProfileHash = (profile: Record<string, any>) => {
+    const profileString = JSON.stringify(profile, Object.keys(profile).sort());
+    return btoa(profileString).slice(0, 16); // Simple hash for frontend
+  };
 
   console.log('🎨 PortfolioRenderer rendered with:', {
     profileDataKeys: Object.keys(profileData).length,
@@ -90,8 +97,8 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   });
 
   // Function to generate portfolio
-  const generatePortfolio = async () => {
-    console.log('🚀 generatePortfolio called');
+  const generatePortfolio = async (forceRegenerate: boolean = false) => {
+    console.log('🚀 generatePortfolio called', { forceRegenerate });
     
     // Don't generate if already loading
     if (isLoading) {
@@ -99,9 +106,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       return;
     }
 
-    // Don't generate if we already have data
-    if (portfolioData) {
-      console.log('✅ Already have portfolio data, skipping');
+    // Check if profile data has changed
+    const currentProfileHash = generateProfileHash(profileData);
+    
+    if (!forceRegenerate && portfolioData && lastProfileHash === currentProfileHash) {
+      console.log('✅ Profile unchanged and have portfolio data, skipping');
       return;
     }
 
@@ -139,9 +148,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       const data = await response.json();
       console.log('✅ Portfolio data received:', data);
       
-      // Set the data
+      // Set the data and update hash
       setPortfolioData(data);
-      console.log('✅ Portfolio data set in state');
+      setLastProfileHash(currentProfileHash);
+      console.log('✅ Portfolio data set in state and hash updated');
+      
       
     } catch (err: any) {
       console.error('❌ Portfolio generation failed:', err);
@@ -156,7 +167,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     }
   };
 
-  // Effect to trigger generation on mount
+  // Effect to trigger generation when profile changes significantly
   useEffect(() => {
     console.log('📍 useEffect triggered');
     
@@ -168,19 +179,25 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     console.log('📊 Profile has', filledFields, 'filled fields');
     
     if (filledFields >= 5) {
-      console.log('✅ Enough data, calling generatePortfolio');
-      generatePortfolio();
+      console.log('✅ Enough data, checking if generation needed');
+      generatePortfolio(false); // Don't force, let the function decide based on hash
     } else {
       console.log('⚠️ Not enough data (need at least 5 fields)');
+      // Clear portfolio if we no longer have enough data
+      if (portfolioData) {
+        setPortfolioData(null);
+        setLastProfileHash('');
+      }
     }
-  }, []); // Run once on mount
+  }, [JSON.stringify(profileData)]); // Only trigger when actual content changes
 
   // Manual retry button handler
   const handleRetry = () => {
     console.log('🔄 Manual retry triggered');
     setPortfolioData(null); // Clear existing data
     setError(null); // Clear error
-    generatePortfolio();
+    setLastProfileHash(''); // Reset hash to force regeneration
+    generatePortfolio(true); // Force regeneration
   };
 
   // Count filled fields for display
@@ -273,28 +290,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   
   return (
     <div className="portfolio-container">
-      <div className="portfolio-header">
-        <div className="portfolio-header-content">
-          <div className="portfolio-header-left">
-            <h2 className="portfolio-title">
-              {portfolioData.persona} Portfolio
-            </h2>
-            <p className="portfolio-subtitle">
-              Template: {portfolioData.template.replace('_profile', '').replace('_', ' ').toUpperCase()} • 
-              Confidence: {Math.round(portfolioData.confidence * 100)}%
-            </p>
-          </div>
-          <div className="portfolio-header-right">
-            <p className="portfolio-completion">
-              Profile Completion: {portfolioData.metadata.completion_percentage}%
-            </p>
-            <p className="portfolio-fields">
-              {portfolioData.metadata.filled_fields} of {portfolioData.metadata.total_fields} fields
-            </p>
-          </div>
-        </div>
-      </div>
-
       <div className={`${portfolioData.template.replace('_profile', '')}-portfolio`}>
         <TemplateComponent 
           portfolioData={portfolioData}

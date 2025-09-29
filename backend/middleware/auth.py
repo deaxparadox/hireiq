@@ -136,7 +136,11 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         "/chat/upload",
         "/api/feedback",
         "/api/bookmarks", 
-        "/api/reports"
+        "/api/reports",
+        "/portfolio/generate",
+        "/portfolio/regenerate",
+        "/portfolio/templates",
+        "/portfolio/field-mappings"
     }
     
     async def dispatch(self, request: Request, call_next):

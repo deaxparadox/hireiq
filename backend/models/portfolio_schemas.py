@@ -25,9 +25,10 @@ class PortfolioSection(BaseModel):
     title: str  # e.g., "Technical Skills", "Professional Experience"
     fields: List[str]  # Profile field keys to display
     text: Optional[str] = None  # Optional narrative for this section
-    layout: str = "list"  # "list", "grid", "narrative", "badges"
+    layout: str = "list"  # "list", "grid", "narrative", "badges", "table", "matrix", "dna", "assets", "path"
     priority: int = 0  # Display order priority
     icon: Optional[str] = None  # Optional icon identifier
+    data: Optional[Dict[str, Any]] = None  # Generated data for strategic sections
 
 class PortfolioRequest(BaseModel):
     """Request model for portfolio generation"""

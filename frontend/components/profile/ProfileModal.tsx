@@ -10,7 +10,6 @@ import {
   ExclamationTriangleIcon,
   DocumentTextIcon,
   LightBulbIcon,
-  ArrowPathIcon
 } from '@heroicons/react/24/outline';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 
@@ -109,10 +108,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [profileCompletion, setProfileCompletion] = useState(0);
   
-  // Cache for portfolio data
-  const [cachedPortfolioData, setCachedPortfolioData] = useState<any>(null);
-  const portfolioGeneratedRef = useRef(false);
-  const lastProfileHashRef = useRef<string>('');
 
   // Initialize data when modal opens or props change
   useEffect(() => {
@@ -128,19 +123,10 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     setProfileCompletion(completion);
   }, [currentProfile]);
 
-  // Track profile changes for portfolio regeneration
+  // Recalculate completion when profile data changes
   useEffect(() => {
-    const profileHash = JSON.stringify(profileData);
-    if (profileHash !== lastProfileHashRef.current) {
-      console.log('📝 Profile data changed, clearing portfolio cache');
-      setCachedPortfolioData(null);
-      portfolioGeneratedRef.current = false;
-      lastProfileHashRef.current = profileHash;
-      
-      // Recalculate completion
-      const completion = calculateProfileCompletion(profileData);
-      setProfileCompletion(completion);
-    }
+    const completion = calculateProfileCompletion(profileData);
+    setProfileCompletion(completion);
   }, [profileData]);
 
   // REMOVED: Suggestion counting - no longer needed
@@ -203,12 +189,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
   };
 
-  // Handle portfolio data generation callback
-  const handlePortfolioGenerated = (data: any) => {
-    console.log('🎨 Portfolio generated and cached');
-    setCachedPortfolioData(data);
-    portfolioGeneratedRef.current = true;
-  };
 
   if (!isOpen) return null;
 
@@ -219,40 +199,42 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <div>
             <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
               <UserCircleIcon className="w-6 h-6 text-blue-500" />
-              Your Professional Profile
+              Your Professional Persona
             </h2>
-            <p className="text-gray-600 mt-1">Build your profile through conversation or manual input</p>
+            <p className="text-gray-600 mt-1">Build your persona through the "Fields" section</p>
           </div>
           
-          <div className="flex bg-gray-100 rounded-lg p-1">
-            <button
-              className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                activeTab === 'fields' 
-                  ? 'bg-white text-blue-600 shadow-sm' 
-                  : 'text-gray-600 hover:text-gray-800'
-              }`}
-              onClick={() => setActiveTab('fields')}
+          <div className="flex items-center gap-4">
+            <div className="flex bg-gray-100 rounded-lg p-1">
+              <button
+                className={`px-4 py-2 rounded-md font-medium transition-colors ${
+                  activeTab === 'fields' 
+                    ? 'bg-white text-blue-600 shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-800'
+                }`}
+                onClick={() => setActiveTab('fields')}
+              >
+                Fields
+              </button>
+              <button
+                className={`px-4 py-2 rounded-md font-medium transition-colors ${
+                  activeTab === 'present' 
+                    ? 'bg-white text-blue-600 shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-800'
+                }`}
+                onClick={() => setActiveTab('present')}
+              >
+                Persona
+              </button>
+            </div>
+            
+            <button 
+              onClick={onClose} 
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              Fields
-            </button>
-            <button
-              className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                activeTab === 'present' 
-                  ? 'bg-white text-blue-600 shadow-sm' 
-                  : 'text-gray-600 hover:text-gray-800'
-              }`}
-              onClick={() => setActiveTab('present')}
-            >
-              Present
+              <XMarkIcon className="w-6 h-6 text-gray-500" />
             </button>
           </div>
-          
-          <button 
-            onClick={onClose} 
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <XMarkIcon className="w-6 h-6 text-gray-500" />
-          </button>
         </div>
 
         {/* Profile Completion - Only show in Fields tab */}
@@ -390,9 +372,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 profileData={profileData}
                 sessionId={sessionId}
                 userToken={userToken}
-                cachedData={cachedPortfolioData}
-                onDataGenerated={handlePortfolioGenerated}
-                profileCompletion={profileCompletion}
                 onError={(error) => {
                   console.error('Portfolio generation error:', error);
                 }}
@@ -402,15 +381,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-200 p-6 bg-gray-50">
-          <div className="flex justify-end gap-3">
-            <button 
-              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-              onClick={onClose}
-            >
-              Cancel
-            </button>
-            {activeTab === 'fields' && (
+        {activeTab === 'fields' && (
+          <div className="border-t border-gray-200 p-6 bg-gray-50">
+            <div className="flex justify-end gap-3">
               <button
                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 onClick={handleSave}
@@ -418,9 +391,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               >
                 {isSaving ? 'Saving...' : 'Save Profile'}
               </button>
-            )}
+            </div>
           </div>
-        </div>
+        )}
     </div>
   );
 };
