@@ -82,6 +82,7 @@ class SaveCompanyRequest(BaseModel):
     search_context: Dict[str, Any] = Field(..., description="Search context: {query, intent, filters}")
     status: str = Field(default="interested", description="Application status")
     source: str = Field(..., description="Source: 'db' or 'llm'")
+    company_id: Optional[str] = Field(None, description="Database company ID if source is 'db'")
 
 class JobsRequest(BaseModel):
     search_context: Dict[str, Any] = Field(..., description="Original search context: {query, intent, filters}")
@@ -1750,46 +1751,131 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         search_intent = search_context.get('intent', '')
         search_filters = search_context.get('filters', {})
         
-        # Build context-aware prompt
+        # Build enhanced context-aware prompt with priorities and constraints
         context_prompt = ""
         if original_query:
-            context_prompt += f"\nIMPORTANT: The user originally searched for: '{original_query}'"
+            context_prompt += f"\nUSER'S ORIGINAL SEARCH: '{original_query}'"
         if search_intent:
             context_prompt += f"\nSearch intent: {search_intent}"
+        
+        # Priority ranking system
+        priorities = []
+        constraints = []
+        
         if search_filters:
             if search_filters.get('industry'):
-                context_prompt += f"\nFocus on {search_filters['industry']} related roles"
+                priorities.append(f"PRIMARY PRIORITY: {search_filters['industry']} related roles")
             if search_filters.get('location'):
-                context_prompt += f"\nPrioritize jobs in {search_filters['location']}"
+                priorities.append(f"SECONDARY PRIORITY: Jobs in {search_filters['location']}")
             if search_filters.get('company_type'):
-                context_prompt += f"\nUser is interested in {search_filters['company_type']} companies"
+                priorities.append(f"Company type preference: {search_filters['company_type']} companies")
         
-        # Generate enhanced prompt for targeted job search
-        prompt = f"""Find the latest job openings at {company_name} that match the user's search criteria.
+        # Add negative constraints
+        constraints.extend([
+            "EXCLUDE: Internships unless explicitly requested",
+            "EXCLUDE: Jobs requiring more than 10 years of experience unless user specified senior roles",
+            "EXCLUDE: Unpaid positions or volunteer work"
+        ])
+        
+        if priorities:
+            context_prompt += f"\n\nPRIORITIES (in order of importance):\n" + "\n".join(f"- {p}" for p in priorities)
+        
+        if constraints:
+            context_prompt += f"\n\nCONSTRAINTS:\n" + "\n".join(f"- {c}" for c in constraints)
+        
+        # Generate enhanced prompt for structured JSON job search with improved guidance
+        prompt = f"""I need you to find the latest, most relevant job openings at {company_name} based on the user's search criteria.
 {context_prompt}
 
-Please provide:
-1. Job titles at {company_name} that align with the user's search context
-2. Brief description of each role and how it relates to their interests
-3. Key requirements or skills needed
-4. Location (if available)
-5. Any application links or career page information
+To find this information, please search the company's official career page and cross-reference with major job boards like LinkedIn, Indeed, and Glassdoor to get a comprehensive view.
 
-Format the response as a structured list that's easy to read.
-Focus on current, active job postings that best match what the user was originally looking for.
-If no specific matching jobs are found, provide general guidance on how to find relevant jobs at this company.
+If a job is found, provide a comprehensive response by filling the JSON object. If a specific data point is not available (e.g., a direct application URL), use `null`.
+
+IMPORTANT: Return your response as a valid JSON object with this exact structure:
+{{
+  "jobs": [
+    {{
+      "title": "Job Title",
+      "description": "Comprehensive summary of the role, responsibilities, and how it directly relates to the user's search intent.",
+      "requirements": "Key skills, qualifications, and experience level needed for the role.",
+      "location": "Job location if available (e.g., 'San Francisco, CA' or 'Remote'). Use `null` if not found.",
+      "application_url": "Direct application link. Use `null` if not found.",
+      "relevance_reason": "A clear, concise explanation of why this job is a strong match for the user's criteria (e.g., 'This is a Senior AI Engineer role located in San Francisco, which matches the user's interest in AI roles in that city.')."
+    }}
+  ],
+  "company_info": {{
+    "name": "{company_name}",
+    "career_page": "Link to the company's primary career page.",
+    "general_advice": "General guidance or tips for finding and applying for jobs at this company.",
+    "search_status": "A brief summary of the search results, e.g., 'Found 3 relevant jobs.' or 'No matching jobs found, providing general advice.'"
+  }}
+}}
+
+Focus on current, active job postings that best match the user's original search. If no specific matching jobs are found, include general advice and set the 'jobs' array to empty `[]`. Ensure the JSON is valid and properly formatted.
 """
         
-        # Call Gemini
+        # Call Gemini with structured output attempt
         response = model.generate_content(prompt)
-        job_info = response.text
+        raw_response = response.text
+        
+        # 🔍 SYSTEM AUDIT: Complete response logging
+        print("\n" + "="*100)
+        print(f"🔍 SYSTEM AUDIT: GEMINI API RESPONSE for {company_name}")
+        print("="*100)
+        print(f"📝 FULL RAW RESPONSE:\n{raw_response}")
+        print("="*100)
+        
+        logger.info(f"🤖 Raw Gemini response length: {len(raw_response)} characters")
+        
+        # Try to parse JSON response with detailed debugging
+        structured_jobs = None
+        try:
+            # Clean the response to extract JSON
+            json_start = raw_response.find('{')
+            json_end = raw_response.rfind('}') + 1
+            
+            print(f"\n🔍 JSON EXTRACTION AUDIT:")
+            print(f"   - JSON start position: {json_start}")
+            print(f"   - JSON end position: {json_end}")
+            
+            if json_start != -1 and json_end > json_start:
+                json_text = raw_response[json_start:json_end]
+                print(f"   - Extracted JSON text length: {len(json_text)}")
+                print(f"   - Extracted JSON preview: {json_text[:200]}...")
+                
+                structured_jobs = json.loads(json_text)
+                print(f"   ✅ JSON parsing successful!")
+                print(f"   - Jobs found: {len(structured_jobs.get('jobs', []))}")
+                print(f"   - Company info available: {'company_info' in structured_jobs}")
+                
+                if 'jobs' in structured_jobs:
+                    for i, job in enumerate(structured_jobs['jobs']):
+                        print(f"   - Job {i+1}: {job.get('title', 'No title')}")
+                
+                logger.info(f"✅ Successfully parsed structured jobs for {company_name}")
+            else:
+                print(f"   ❌ No valid JSON brackets found in response")
+                logger.warning(f"⚠️ No valid JSON found in response for {company_name}")
+        
+        except json.JSONDecodeError as e:
+            print(f"   ❌ JSON parsing failed: {e}")
+            print(f"   - Error at position: {getattr(e, 'pos', 'unknown')}")
+            logger.warning(f"⚠️ Failed to parse JSON response for {company_name}: {e}")
+        except Exception as e:
+            print(f"   ❌ Unexpected error: {e}")
+            logger.warning(f"⚠️ Unexpected error parsing response for {company_name}: {e}")
+        
+        print("\n" + "="*100)
+        print(f"🔍 AUDIT COMPLETE for {company_name}")
+        print("="*100 + "\n")
         
         logger.info(f"✅ Targeted jobs fetched for {company_name}")
         
         return {
             "success": True,
             "company_name": company_name,
-            "jobs_info": job_info,
+            "structured_jobs": structured_jobs,  # New: structured job data
+            "jobs_info": raw_response,  # Fallback: raw text for manual parsing
             "search_context": search_context,
             "timestamp": datetime.utcnow().isoformat()
         }

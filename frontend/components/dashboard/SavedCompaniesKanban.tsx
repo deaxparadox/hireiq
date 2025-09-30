@@ -57,13 +57,13 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const [jobsLoading, setJobsLoading] = useState<string | null>(null);
   const [jobsData, setJobsData] = useState<Record<string, string>>({});
   const [expandedJobsCompany, setExpandedJobsCompany] = useState<string | null>(null);
-  const [parsedJobs, setParsedJobs] = useState<Array<{id: string, title: string, description: string, company: string}>>([]);
+  const [parsedJobs, setParsedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string}>>([]);
+  const [expandedJobDescriptions, setExpandedJobDescriptions] = useState<Set<string>>(new Set());
   const { session } = useAuth();
 
-  // Kanban columns configuration - only interested and shortlist columns
+  // Kanban columns configuration - only interested column
   const columns: KanbanColumn[] = [
-    { id: 'interested', title: 'Interested', status: 'interested', color: 'bg-blue-50 border-blue-200', count: 0, companies: [] },
-    { id: 'applied', title: 'Shortlist', status: 'applied', color: 'bg-yellow-50 border-yellow-200', count: 0, companies: [] }
+    { id: 'interested', title: 'Interested', status: 'interested', color: 'bg-blue-50 border-blue-200', count: 0, companies: [] }
   ];
 
   // Fetch saved companies from backend
@@ -182,7 +182,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     }
   };
 
-  // Parse jobs text into structured format
+  // Parse jobs text into structured format with better job title detection
   const parseJobsText = (jobsText: string, companyName: string) => {
     const jobs = [];
     const lines = jobsText.split('\n').filter(line => line.trim());
@@ -193,15 +193,19 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     for (const line of lines) {
       const trimmedLine = line.trim();
       
-      // Check if this line looks like a job title (starts with number, bullet, or job-like keywords)
-      if (trimmedLine.match(/^\d+\.?\s/) || 
-          trimmedLine.match(/^[•\-\*]\s/) || 
-          trimmedLine.toLowerCase().includes('engineer') ||
-          trimmedLine.toLowerCase().includes('manager') ||
-          trimmedLine.toLowerCase().includes('developer') ||
-          trimmedLine.toLowerCase().includes('analyst') ||
-          trimmedLine.toLowerCase().includes('specialist')) {
-        
+      // Enhanced job title detection - more strict criteria
+      const isJobTitle = (
+        // Numbered list items (1. Software Engineer, 2. Product Manager)
+        trimmedLine.match(/^\d+\.\s+[A-Z]/) ||
+        // Bullet points with job titles (• Senior Developer, - Data Scientist)
+        trimmedLine.match(/^[•\-\*]\s+[A-Z]/) ||
+        // Lines that start with common job title patterns
+        trimmedLine.match(/^(Senior|Junior|Lead|Principal|Staff|Director|Manager|Head of|VP of|Chief)\s+/) ||
+        // Common job title endings
+        trimmedLine.match(/(Engineer|Developer|Manager|Analyst|Specialist|Coordinator|Associate|Intern)\s*$/i)
+      );
+      
+      if (isJobTitle && trimmedLine.length < 100) { // Job titles shouldn't be too long
         // Save previous job if exists
         if (currentJob && currentJob.title) {
           jobs.push({
@@ -210,15 +214,28 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           });
         }
         
-        // Start new job
+        // Start new job with cleaned title
+        const cleanTitle = trimmedLine
+          .replace(/^\d+\.\s*/, '') // Remove numbering
+          .replace(/^[•\-\*]\s*/, '') // Remove bullets
+          .replace(/^#+\s*/, '') // Remove markdown headers
+          .trim();
+        
         currentJob = {
-          title: trimmedLine.replace(/^\d+\.?\s*/, '').replace(/^[•\-\*]\s*/, ''),
+          title: cleanTitle,
           description: '',
           company: companyName
         };
       } else if (currentJob && trimmedLine) {
         // Add to description of current job
         currentJob.description += (currentJob.description ? '\n' : '') + trimmedLine;
+      } else if (!currentJob && trimmedLine) {
+        // If no job detected yet, start a general job
+        currentJob = {
+          title: `Open Position at ${companyName}`,
+          description: trimmedLine,
+          company: companyName
+        };
       }
     }
     
@@ -234,7 +251,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     if (jobs.length === 0 && jobsText.trim()) {
       jobs.push({
         id: `${companyName}-1`,
-        title: `Open Positions at ${companyName}`,
+        title: `Available Positions at ${companyName}`,
         description: jobsText.trim(),
         company: companyName
       });
@@ -274,17 +291,58 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
       if (response.ok) {
         const data = await response.json();
+        
+        // 🔍 FRONTEND AUDIT: Log complete response
+        console.log('\n' + '='.repeat(80));
+        console.log(`🔍 FRONTEND AUDIT: API Response for ${companyName}`);
+        console.log('='.repeat(80));
+        console.log('📝 Complete API Response:', data);
+        console.log('📊 Response Keys:', Object.keys(data));
+        console.log('🏗️ Structured Jobs Available:', !!data.structured_jobs);
+        if (data.structured_jobs) {
+          console.log('📄 Structured Jobs Content:', data.structured_jobs);
+        }
+        console.log('📝 Raw Jobs Info Length:', data.jobs_info?.length || 0);
+        console.log('='.repeat(80) + '\n');
+        
         setJobsData(prev => ({
           ...prev,
           [companyName]: data.jobs_info
         }));
         
-        // Parse jobs and expand panel
-        const jobs = parseJobsText(data.jobs_info, companyName);
+        // Try to use structured jobs from LLM first, fallback to manual parsing
+        let jobs = [];
+        
+        if (data.structured_jobs && data.structured_jobs.jobs) {
+          console.log('🤖 Using LLM-structured job data for:', companyName);
+          
+          // Log search status for debugging
+          if (data.structured_jobs.company_info?.search_status) {
+            console.log('📊 Search status:', data.structured_jobs.company_info.search_status);
+          }
+          
+          // Convert LLM structured data to our format
+          jobs = data.structured_jobs.jobs.map((job: any, index: number) => ({
+            id: `${companyName}-llm-${index + 1}`,
+            title: job.title || 'Position Available',
+            description: job.description || '',
+            company: companyName,
+            requirements: job.requirements === null ? '' : (job.requirements || ''),
+            location: job.location === null ? '' : (job.location || ''),
+            application_url: job.application_url === null ? '' : (job.application_url || ''),
+            relevance_reason: job.relevance_reason || ''
+          }));
+          
+          console.log(`✅ LLM-structured jobs for ${companyName}:`, jobs.length, 'jobs');
+        } else {
+          console.log('📝 Falling back to manual parsing for:', companyName);
+          // Fallback to manual parsing
+          jobs = parseJobsText(data.jobs_info, companyName);
+          console.log(`✅ Manually parsed jobs for ${companyName}:`, jobs.length, 'jobs');
+        }
+        
         setParsedJobs(jobs);
         setExpandedJobsCompany(companyName);
-        
-        console.log(`✅ Jobs fetched for ${companyName}:`, jobs.length, 'jobs');
       } else {
         console.error('Failed to fetch jobs');
       }
@@ -299,7 +357,22 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const closeJobsPanel = () => {
     setExpandedJobsCompany(null);
     setParsedJobs([]);
+    setExpandedJobDescriptions(new Set());
   };
+
+  // Toggle job description expansion
+  const toggleJobDescription = (jobId: string) => {
+    setExpandedJobDescriptions(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(jobId)) {
+        newSet.delete(jobId);
+      } else {
+        newSet.add(jobId);
+      }
+      return newSet;
+    });
+  };
+
 
   // Filter companies based on search and industry
   const filteredCompanies = companies.filter(company => {
@@ -495,7 +568,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                                   className="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
                                 >
                                   <option value="interested">Interested</option>
-                                  <option value="applied">Shortlist</option>
                                   <option value="delete" className="text-red-600">Delete</option>
                                 </select>
                               </div>
@@ -542,38 +614,116 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                           </div>
                         </div>
                       ) : (
-                        parsedJobs.map(job => (
-                          <div
-                            key={job.id}
-                            className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer hover:border-blue-300"
-                          >
-                            <div className="flex items-start justify-between mb-2">
-                              <h4 className="font-semibold text-gray-900 text-sm line-clamp-2">
-                                {job.title}
-                              </h4>
-                              <button
-                                className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200 ml-2 flex-shrink-0"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  // TODO: Add to shortlist functionality
-                                  console.log('Add job to shortlist:', job.id);
-                                }}
-                              >
-                                Shortlist
-                              </button>
+                        parsedJobs.map(job => {
+                          const isExpanded = expandedJobDescriptions.has(job.id);
+                          const hasLongDescription = job.description && job.description.length > 150;
+                          
+                          return (
+                            <div
+                              key={job.id}
+                              className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-blue-300"
+                            >
+                              {/* Job Header */}
+                              <div className="flex items-start justify-between mb-3">
+                                <div className="flex-1 mr-2">
+                                  <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">
+                                    {job.title}
+                                  </h4>
+                                  <p className="text-xs text-gray-500 font-medium">
+                                    {job.company}
+                                  </p>
+                                </div>
+                              </div>
+                              
+                              {/* Job Details */}
+                              {(job.description || job.requirements || job.location || job.relevance_reason) && (
+                                <div className="border-t border-gray-100 pt-3 space-y-2">
+                                  
+                                  {/* Location */}
+                                  {job.location && (
+                                    <div className="flex items-center gap-1 text-xs text-gray-500">
+                                      <MapPin className="w-3 h-3" />
+                                      <span className="font-medium">{job.location}</span>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Relevance Reason (from LLM) */}
+                                  {job.relevance_reason && (
+                                    <div className="bg-blue-50 border border-blue-200 rounded-md p-2">
+                                      <div className="text-xs font-medium text-blue-700 mb-1">Why this matches your search:</div>
+                                      <div className="text-xs text-blue-600">{job.relevance_reason}</div>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Job Description */}
+                                  {job.description && (
+                                    <div>
+                                      <div className="text-xs font-medium text-gray-700 mb-1">Description:</div>
+                                      <div 
+                                        className={`text-xs text-gray-600 leading-relaxed ${
+                                          isExpanded || !hasLongDescription 
+                                            ? '' 
+                                            : 'line-clamp-3'
+                                        }`}
+                                      >
+                                        {job.description}
+                                      </div>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Requirements */}
+                                  {job.requirements && (
+                                    <div>
+                                      <div className="text-xs font-medium text-gray-700 mb-1">Requirements:</div>
+                                      <div className="text-xs text-gray-600 leading-relaxed">
+                                        {job.requirements}
+                                      </div>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Application URL */}
+                                  {job.application_url && (
+                                    <div>
+                                      <a
+                                        href={job.application_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
+                                        onClick={(e) => e.stopPropagation()}
+                                      >
+                                        <ExternalLink className="w-3 h-3" />
+                                        Apply Now
+                                      </a>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Show More/Less Button (only for long descriptions) */}
+                                  {hasLongDescription && job.description && (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleJobDescription(job.id);
+                                      }}
+                                      className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center"
+                                    >
+                                      {isExpanded ? (
+                                        <>
+                                          <span>Show Less</span>
+                                          <span className="ml-1">↑</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <span>Show More</span>
+                                          <span className="ml-1">↓</span>
+                                        </>
+                                      )}
+                                    </button>
+                                  )}
+                                </div>
+                              )}
                             </div>
-                            
-                            <p className="text-xs text-gray-500 mb-2">
-                              {job.company}
-                            </p>
-                            
-                            {job.description && (
-                              <p className="text-xs text-gray-600 line-clamp-3">
-                                {job.description}
-                              </p>
-                            )}
-                          </div>
-                        ))
+                          );
+                        })
                       )}
                       
                       {!jobsLoading && parsedJobs.length === 0 && expandedJobsCompany && (
@@ -586,107 +736,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                 </div>
               )}
 
-              {/* Shortlist Column */}
-              <div className={`flex-shrink-0 w-80 transition-all duration-300 ease-in-out ${expandedJobsCompany ? 'transform translate-x-0' : ''}`}>
-                {(() => {
-                  const shortlistColumn = organizedColumns.find(col => col.status === 'applied');
-                  if (!shortlistColumn) return null;
-                  
-                  return (
-                    <>
-                      {/* Column Header */}
-                      <div className={`rounded-t-lg border-t border-l border-r p-3 ${shortlistColumn.color}`}>
-                        <div className="flex items-center justify-between">
-                          <h3 className="font-semibold text-gray-800">{shortlistColumn.title}</h3>
-                          <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
-                            {shortlistColumn.count}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Column Content */}
-                      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-60px)] overflow-y-auto p-2">
-                        <div className="space-y-3">
-                          {shortlistColumn.companies.map(company => (
-                            <div
-                              key={company.id}
-                              className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
-                            >
-                              <div className="flex items-start justify-between mb-2">
-                                <h4 className="font-semibold text-gray-900 text-sm">
-                                  {company.company_data.name}
-                                </h4>
-                                {company.source === 'llm' && (
-                                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
-                                    AI Generated
-                                  </span>
-                                )}
-                              </div>
-                              
-                              <p className="text-xs text-gray-600 mb-2">
-                                {company.company_data.industry}
-                              </p>
-                              
-                              {company.company_data.location && (
-                                <div className="flex items-center gap-1 text-xs text-gray-500 mb-2">
-                                  <MapPin className="w-3 h-3" />
-                                  {company.company_data.location}
-                                </div>
-                              )}
-                              
-                              {company.company_data.description && (
-                                <p className="text-xs text-gray-600 line-clamp-2 mb-3">
-                                  {company.company_data.description}
-                                </p>
-                              )}
-                              
-                              <div className="flex items-center justify-between">
-                                <div className="text-xs text-gray-500">
-                                  Saved {new Date(company.saved_at).toLocaleDateString()}
-                                </div>
-                                
-                                <div className="flex items-center gap-2">
-                                  {company.company_data.website && (
-                                    <a
-                                      href={company.company_data.website}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="text-blue-600 hover:text-blue-700"
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      <ExternalLink className="w-3 h-3" />
-                                    </a>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Status Change Buttons */}
-                              <div className="mt-3 pt-3 border-t border-gray-100">
-                                <select
-                                  value={company.status}
-                                  onChange={(e) => handleStatusChange(company.id, e.target.value)}
-                                  className="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                >
-                                  <option value="interested">Interested</option>
-                                  <option value="applied">Shortlist</option>
-                                  <option value="delete" className="text-red-600">Delete</option>
-                                </select>
-                              </div>
-                            </div>
-                          ))}
-                          
-                          {shortlistColumn.companies.length === 0 && (
-                            <div className="text-center py-8 text-gray-500">
-                              <p className="text-sm">No companies in this stage</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  );
-                })()
-                }
-              </div>
             </div>
           )}
         </div>
