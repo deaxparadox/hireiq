@@ -1884,6 +1884,202 @@ Focus on current, active job postings that best match the user's original search
         logger.error(f"Error fetching jobs for {company_name}: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e)}")
 
+# ============================================
+# JOB SHORTLIST ENDPOINTS
+# ============================================
+
+class ShortlistJobRequest(BaseModel):
+    job_id: str = Field(..., description="Frontend-generated unique job identifier")
+    job_data: Dict[str, Any] = Field(..., description="Complete job data from frontend")
+    company_name: str = Field(..., description="Company name for the job")
+    company_id: Optional[str] = Field(None, description="Database company ID if source is 'db'")
+    chat_id: str = Field(..., description="Chat session ID for context")
+    search_context: Dict[str, Any] = Field(..., description="Search context when job was found")
+    source: str = Field(..., description="Source type: 'db' or 'llm'")
+
+class BulkDeleteRequest(BaseModel):
+    action: str = Field(..., description="Action type: 'clear_all'")
+
+
+@app.post("/api/jobs/shortlist")
+async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: Request):
+    """Add a job to user's persistent shortlist"""
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to shortlist jobs")
+        
+        user_id = current_user.id
+        
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=503, detail="Database service unavailable")
+        
+        # Check if job already shortlisted
+        existing = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
+            'user_id', user_id
+        ).eq('job_id', shortlist_request.job_id).execute()
+        
+        if existing.data:
+            raise HTTPException(status_code=409, detail="Job already shortlisted")
+        
+        # Insert new shortlisted job
+        shortlist_data = {
+            'user_id': user_id,
+            'job_id': shortlist_request.job_id,
+            'job_data': shortlist_request.job_data,
+            'company_name': shortlist_request.company_name,
+            'company_id': shortlist_request.company_id,
+            'chat_id': shortlist_request.chat_id,
+            'search_context': shortlist_request.search_context,
+            'source': shortlist_request.source
+        }
+        
+        result = db_auth_manager.supabase.table('shortlisted_jobs').insert(shortlist_data).execute()
+        
+        if result.data:
+            logger.info(f"✅ SHORTLIST_ADD: Added job {shortlist_request.job_id} for user {user_id}")
+            return {
+                "message": "Job added to shortlist successfully",
+                "job_id": shortlist_request.job_id,
+                "shortlist_id": result.data[0]['id']
+            }
+        else:
+            raise HTTPException(status_code=500, detail="Failed to add job to shortlist")
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ SHORTLIST_ADD_ERROR: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to add job to shortlist: {str(e)}")
+
+@app.get("/api/jobs/shortlist")
+async def get_shortlisted_jobs(request: Request):
+    """Get user's shortlisted jobs with e-commerce cart persistence"""
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to view shortlisted jobs")
+        
+        user_id = current_user.id
+        
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=503, detail="Database service unavailable")
+        
+        # Get all shortlisted jobs for user, ordered by most recent first
+        result = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
+            'user_id', user_id
+        ).order('shortlisted_at', desc=True).execute()
+        
+        shortlisted_jobs = []
+        for item in result.data:
+            # Convert database record to frontend format
+            job = {
+                "id": item['job_id'],
+                "title": item['job_data'].get('title', 'Position Available'),
+                "description": item['job_data'].get('description', ''),
+                "company": item['company_name'],
+                "requirements": item['job_data'].get('requirements', ''),
+                "location": item['job_data'].get('location', ''),
+                "application_url": item['job_data'].get('application_url', ''),
+                "relevance_reason": item['job_data'].get('relevance_reason', ''),
+                "shortlisted_at": item['shortlisted_at'],
+                "shortlist_id": item['id']  # Database ID for deletion
+            }
+            shortlisted_jobs.append(job)
+        
+        logger.info(f"✅ SHORTLIST_GET: Retrieved {len(shortlisted_jobs)} jobs for user {user_id}")
+        
+        return {
+            "shortlisted_jobs": shortlisted_jobs,
+            "count": len(shortlisted_jobs),
+            "message": f"Retrieved {len(shortlisted_jobs)} shortlisted jobs"
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ SHORTLIST_GET_ERROR: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to retrieve shortlisted jobs: {str(e)}")
+
+@app.delete("/api/jobs/shortlist/{job_id}")
+async def remove_job_from_shortlist(job_id: str, request: Request):
+    """Remove a specific job from user's shortlist"""
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to remove shortlisted jobs")
+        
+        user_id = current_user.id
+        
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=503, detail="Database service unavailable")
+        
+        # Delete the specific job for this user
+        result = db_auth_manager.supabase.table('shortlisted_jobs').delete().eq(
+            'user_id', user_id
+        ).eq('job_id', job_id).execute()
+        
+        if result.data:
+            logger.info(f"✅ SHORTLIST_REMOVE: Removed job {job_id} for user {user_id}")
+            return {
+                "message": "Job removed from shortlist successfully",
+                "job_id": job_id
+            }
+        else:
+            raise HTTPException(status_code=404, detail="Job not found in shortlist")
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ SHORTLIST_REMOVE_ERROR: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to remove job from shortlist: {str(e)}")
+
+@app.delete("/api/jobs/shortlist")
+async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request: Request):
+    """Bulk delete operations for shortlisted jobs"""
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to clear shortlisted jobs")
+        
+        user_id = current_user.id
+        
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=503, detail="Database service unavailable")
+        
+        if bulk_request.action != "clear_all":
+            raise HTTPException(status_code=400, detail="Invalid action. Only 'clear_all' is supported")
+        
+        # Delete all shortlisted jobs for this user
+        result = db_auth_manager.supabase.table('shortlisted_jobs').delete().eq('user_id', user_id).execute()
+        
+        deleted_count = len(result.data) if result.data else 0
+        
+        logger.info(f"✅ SHORTLIST_CLEAR_ALL: Removed {deleted_count} jobs for user {user_id}")
+        
+        return {
+            "message": f"Cleared all shortlisted jobs successfully",
+            "deleted_count": deleted_count
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ SHORTLIST_CLEAR_ALL_ERROR: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to clear shortlisted jobs: {str(e)}")
+
 @app.get("/api/schema/industries")
 async def list_industries():
     """List all normalized industries"""

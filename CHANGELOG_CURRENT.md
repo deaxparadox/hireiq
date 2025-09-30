@@ -9,23 +9,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-#### Job-Driven Shortlisting with Dynamic Always-Rendered Layout (2025-09-30) ✅ IMPLEMENTED
-- **Purpose**: Implement intuitive job-level shortlisting system with instant, smooth UI interactions for enhanced user experience
-  - **User Flow**: Companies in interested column → View jobs (context-aware) → Shortlist individual jobs → Jobs appear in shortlist column
-  - **Performance First**: Always-rendered layout with CSS-based visibility control for sub-50ms response times
-  - **Production Ready**: Zero mounting delays, smooth animations, and reliable interactions
+#### E-Commerce Cart-Style Persistent Job Shortlisting System (2025-09-30) ✅ IMPLEMENTED
+- **Purpose**: Complete e-commerce cart-like job shortlisting with full database persistence and polished UI/UX
+  - **Database Persistence**: Jobs persist across browser sessions using Supabase `shortlisted_jobs` table
+  - **CRUD Operations**: Full Create, Read, Update, Delete operations with proper authentication
+  - **Cross-Session Continuity**: Shortlisted jobs survive browser refreshes, tab closures, and device switches
 
-- **Dynamic Layout Implementation**:
-  - **Always-Rendered Architecture**: All columns exist in DOM with CSS visibility control (`w-96 opacity-100` vs `w-0 opacity-0`)
-  - **Smooth Transitions**: 300ms CSS transitions (`transition-all duration-300 ease-in-out`) for professional animations
-  - **Responsive Column Management**: `[Interested w-80]` when closed → `[Interested w-80] [Jobs w-96] [Shortlist w-80]` when expanded
-  - **Overflow Handling**: Proper `overflow-hidden` during transitions to prevent content spillage
+- **Backend Infrastructure**:
+  - **New Database Table**: `shortlisted_jobs` with comprehensive RLS policies for data security
+  - **JWT Authentication**: Proper user authentication using Supabase JWT tokens with service role fallback
+  - **API Endpoints**: Complete REST API with `/api/jobs/shortlist` for all operations
+  - **Error Handling**: Robust error handling with detailed logging and user feedback
+
+- **Frontend Job Shortlisting**:
+  - **Visual Feedback**: "✓ Shortlisted" state prevents duplicate additions with clear visual indicators
+  - **Individual Removal**: "✕ Remove" buttons with hover effects and confirmation feedback
+  - **Bulk Operations**: "Clear All" functionality with confirmation dialogs for bulk shortlist management
+  - **Loading States**: Proper loading indicators during database operations
+
+- **Enhanced UI Consistency**:
+  - **Formatted Job Cards**: Shortlist column now matches jobs panel formatting exactly
+  - **Structured Sections**: Description, Requirements, Location, and Application URL sections
+  - **Expandable Content**: "Show More/Show Less" functionality for long job descriptions (>150 chars)
+  - **Professional Styling**: Consistent typography, spacing, and interaction patterns
 
 - **Job-Level Shortlisting Logic**:
   - **Individual Job Shortlisting**: Each job has dedicated shortlist button with visual feedback system
   - **Smart Duplicate Prevention**: Button shows "✓ Shortlisted" with disabled state for already-shortlisted jobs
   - **Job Metadata Preservation**: Complete job data (title, description, company, location, relevance_reason) maintained in shortlist
-  - **Remove Functionality**: Clean removal from shortlist with ✕ button and instant state updates
+  - **Context Preservation**: Original search context and chat ID maintained for traceability
 
 - **Context-Aware Job Search Integration**:
   - **Search Context Propagation**: Jobs panel uses company's original search context for targeted results

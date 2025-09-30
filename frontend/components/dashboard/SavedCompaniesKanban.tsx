@@ -59,7 +59,10 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const [expandedJobsCompany, setExpandedJobsCompany] = useState<string | null>(null);
   const [parsedJobs, setParsedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string}>>([]);
   const [expandedJobDescriptions, setExpandedJobDescriptions] = useState<Set<string>>(new Set());
-  const [shortlistedJobs, setShortlistedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string}>>([]);
+  const [expandedShortlistDescriptions, setExpandedShortlistDescriptions] = useState<Set<string>>(new Set());
+  const [shortlistedJobs, setShortlistedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string, shortlist_id?: string}>>([]);
+  const [shortlistLoading, setShortlistLoading] = useState(false);
+  const [shortlistError, setShortlistError] = useState<string | null>(null);
   const { session } = useAuth();
 
   // Kanban columns configuration - interested and shortlist columns (shortlist always rendered but hidden)
@@ -375,8 +378,71 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     });
   };
 
-  // Add job to shortlist functionality
-  const addJobToShortlist = (job: {id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string}) => {
+  // Toggle shortlist job description expansion
+  const toggleShortlistDescription = (jobId: string) => {
+    setExpandedShortlistDescriptions(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(jobId)) {
+        newSet.delete(jobId);
+      } else {
+        newSet.add(jobId);
+      }
+      return newSet;
+    });
+  };
+
+  // Fetch shortlisted jobs from database
+  const fetchShortlistedJobs = async () => {
+    if (!session?.access_token) {
+      console.log('❌ No access token for shortlist fetch');
+      return;
+    }
+
+    setShortlistLoading(true);
+    setShortlistError(null);
+
+    try {
+      const response = await fetch('http://localhost:8000/api/jobs/shortlist', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setShortlistedJobs(data.shortlisted_jobs || []);
+        console.log('✅ Fetched shortlisted jobs:', data.shortlisted_jobs?.length || 0);
+      } else {
+        const errorData = await response.json();
+        setShortlistError(errorData.detail || 'Failed to fetch shortlisted jobs');
+        console.error('Error: Failed to fetch shortlisted jobs:', errorData.detail);
+      }
+    } catch (err) {
+      console.error('Error fetching shortlisted jobs:', err);
+      setShortlistError('Failed to fetch shortlisted jobs');
+    } finally {
+      setShortlistLoading(false);
+    }
+  };
+
+  // Add job to shortlist with database persistence
+  const addJobToShortlist = async (job: {
+    id: string;
+    title: string;
+    description: string;
+    company: string;
+    requirements?: string;
+    location?: string;
+    application_url?: string;
+    relevance_reason?: string;
+  }) => {
+    if (!session?.access_token) {
+      console.error('No access token available for shortlist add');
+      return;
+    }
+
     // Check if job is already shortlisted
     const isAlreadyShortlisted = shortlistedJobs.some(shortlistedJob => shortlistedJob.id === job.id);
     
@@ -384,10 +450,127 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       console.log('📌 Job already in shortlist:', job.title);
       return;
     }
-    
-    // Add job to shortlist
-    setShortlistedJobs(prev => [...prev, job]);
-    console.log('✅ Added job to shortlist:', job.title, 'at', job.company);
+
+    // Find the company that contains this job for context
+    const sourceCompany = companies.find(company => 
+      expandedJobsCompany === company.company_data.name
+    );
+
+    if (!sourceCompany) {
+      console.error('Could not find source company for job context');
+      return;
+    }
+
+    try {
+      const shortlistRequest = {
+        job_id: job.id,
+        job_data: {
+          title: job.title,
+          description: job.description,
+          company: job.company,
+          requirements: job.requirements || '',
+          location: job.location || '',
+          application_url: job.application_url || '',
+          relevance_reason: job.relevance_reason || ''
+        },
+        company_name: job.company,
+        company_id: sourceCompany.company_id || null,
+        chat_id: sourceCompany.chat_id,
+        search_context: sourceCompany.search_context,
+        source: sourceCompany.source
+      };
+
+      const response = await fetch('http://localhost:8000/api/jobs/shortlist', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(shortlistRequest)
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        // Add to local state with shortlist_id from database
+        const jobWithId = { ...job, shortlist_id: result.shortlist_id };
+        setShortlistedJobs(prev => [...prev, jobWithId]);
+        console.log('✅ Added job to persistent shortlist:', job.title, 'at', job.company);
+      } else {
+        const errorData = await response.json();
+        if (response.status === 409) {
+          console.log('📌 Job already in database shortlist:', job.title);
+          // Refresh from database to sync state
+          fetchShortlistedJobs();
+        } else {
+          console.error('Failed to add job to shortlist:', errorData.detail);
+        }
+      }
+    } catch (err) {
+      console.error('Error adding job to shortlist:', err);
+    }
+  };
+
+  // Remove job from shortlist with database persistence
+  const removeJobFromShortlist = async (jobId: string) => {
+    if (!session?.access_token) {
+      console.error('No access token available for shortlist remove');
+      return;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:8000/api/jobs/shortlist/${encodeURIComponent(jobId)}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        // Remove from local state
+        setShortlistedJobs(prev => prev.filter(job => job.id !== jobId));
+        console.log('✅ Removed job from persistent shortlist:', jobId);
+      } else {
+        const errorData = await response.json();
+        console.error('Failed to remove job from shortlist:', errorData.detail);
+      }
+    } catch (err) {
+      console.error('Error removing job from shortlist:', err);
+    }
+  };
+
+  // Clear all shortlisted jobs
+  const clearAllShortlistedJobs = async () => {
+    if (!session?.access_token) {
+      console.error('No access token available for shortlist clear');
+      return;
+    }
+
+    if (!window.confirm('Are you sure you want to clear all shortlisted jobs? This cannot be undone.')) {
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:8000/api/jobs/shortlist', {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ action: 'clear_all' })
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        setShortlistedJobs([]);
+        console.log('✅ Cleared all shortlisted jobs:', result.deleted_count, 'jobs removed');
+      } else {
+        const errorData = await response.json();
+        console.error('Error: Failed to clear shortlisted jobs:', errorData.detail);
+      }
+    } catch (err) {
+      console.error('Error clearing shortlisted jobs:', err);
+    }
   };
 
   // Filter companies based on search and industry
@@ -415,6 +598,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   useEffect(() => {
     if (isOpen) {
       fetchSavedCompanies();
+      fetchShortlistedJobs();
     }
   }, [isOpen, session?.access_token]);
 
@@ -787,66 +971,170 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                       <div className={`rounded-t-lg border-t border-l border-r p-3 ${shortlistColumn.color}`}>
                         <div className="flex items-center justify-between">
                           <h3 className="font-semibold text-gray-800">{shortlistColumn.title}</h3>
-                          <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
-                            {shortlistedJobs.length}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            {shortlistedJobs.length > 0 && (
+                              <button
+                                onClick={clearAllShortlistedJobs}
+                                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
+                                title="Clear all shortlisted jobs"
+                              >
+                                Clear All
+                              </button>
+                            )}
+                            <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
+                              {shortlistedJobs.length}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
                       {/* Column Content */}
                       <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-60px)] overflow-y-auto p-2">
                         <div className="space-y-3">
-                          {shortlistedJobs.map(job => (
+                          {shortlistLoading ? (
+                            <div className="flex items-center justify-center py-8">
+                              <div className="text-center">
+                                <div className="w-6 h-6 border-2 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                                <p className="text-sm text-gray-600">Loading shortlist...</p>
+                              </div>
+                            </div>
+                          ) : shortlistError ? (
+                            <div className="text-center py-8 text-red-500">
+                              <p className="text-sm">{shortlistError}</p>
+                              <button
+                                onClick={fetchShortlistedJobs}
+                                className="text-xs text-blue-600 hover:text-blue-700 mt-2"
+                              >
+                                Retry
+                              </button>
+                            </div>
+                          ) : (
+                            shortlistedJobs.map(job => {
+                              const isExpanded = expandedShortlistDescriptions.has(job.id);
+                              const hasLongDescription = job.description && job.description.length > 150;
+                              
+                              return (
                             <div
                               key={job.id}
-                              className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow"
+                              className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-green-300"
                             >
-                              <div className="flex items-start justify-between mb-2">
-                                <div>
-                                  <h4 className="font-semibold text-gray-900 text-sm">
+                              {/* Job Header */}
+                              <div className="flex items-start justify-between mb-3">
+                                <div className="flex-1 mr-2">
+                                  <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">
                                     {job.title}
                                   </h4>
-                                  <p className="text-xs text-gray-600 mt-1">
+                                  <p className="text-xs text-gray-500 font-medium">
                                     {job.company}
                                   </p>
                                 </div>
                                 <button
                                   onClick={() => {
-                                    setShortlistedJobs(prev => prev.filter(j => j.id !== job.id));
+                                    removeJobFromShortlist(job.id);
                                   }}
-                                  className="text-xs text-red-600 hover:text-red-700 p-1"
+                                  className="text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 flex-shrink-0"
                                   title="Remove from shortlist"
                                 >
-                                  ✕
+                                  ✕ Remove
                                 </button>
                               </div>
                               
-                              {job.location && (
-                                <div className="flex items-center gap-1 text-xs text-gray-500 mb-2">
-                                  <MapPin className="w-3 h-3" />
-                                  {job.location}
+                              {/* Job Details */}
+                              {(job.description || job.requirements || job.location || job.relevance_reason || job.application_url) && (
+                                <div className="border-t border-gray-100 pt-3 space-y-2">
+                                  
+                                  {/* Location */}
+                                  {job.location && (
+                                    <div className="flex items-center gap-1 text-xs text-gray-500">
+                                      <MapPin className="w-3 h-3" />
+                                      <span className="font-medium">{job.location}</span>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Relevance Reason (from LLM) */}
+                                  {job.relevance_reason && (
+                                    <div className="bg-green-50 border border-green-200 rounded-md p-2">
+                                      <div className="text-xs font-medium text-green-700 mb-1">Why shortlisted:</div>
+                                      <div className="text-xs text-green-600">{job.relevance_reason}</div>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Job Description */}
+                                  {job.description && (
+                                    <div>
+                                      <div className="text-xs font-medium text-gray-700 mb-1">Description:</div>
+                                      <div 
+                                        className={`text-xs text-gray-600 leading-relaxed ${
+                                          isExpanded || !hasLongDescription 
+                                            ? '' 
+                                            : 'line-clamp-3'
+                                        }`}
+                                      >
+                                        {job.description}
+                                      </div>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Requirements */}
+                                  {job.requirements && (
+                                    <div>
+                                      <div className="text-xs font-medium text-gray-700 mb-1">Requirements:</div>
+                                      <div className="text-xs text-gray-600 leading-relaxed line-clamp-2">
+                                        {job.requirements}
+                                      </div>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Application URL */}
+                                  {job.application_url && (
+                                    <div>
+                                      <a
+                                        href={job.application_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs text-green-600 hover:text-green-700 font-medium"
+                                        onClick={(e) => e.stopPropagation()}
+                                      >
+                                        <ExternalLink className="w-3 h-3" />
+                                        Apply Now
+                                      </a>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Show More/Less Button (only for long descriptions) */}
+                                  {hasLongDescription && job.description && (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleShortlistDescription(job.id);
+                                      }}
+                                      className="text-xs text-green-600 hover:text-green-700 font-medium flex items-center"
+                                    >
+                                      {isExpanded ? (
+                                        <>
+                                          <span>Show Less</span>
+                                          <span className="ml-1">↑</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <span>Show More</span>
+                                          <span className="ml-1">↓</span>
+                                        </>
+                                      )}
+                                    </button>
+                                  )}
                                 </div>
-                              )}
-                              
-                              {job.relevance_reason && (
-                                <div className="bg-green-50 border border-green-200 rounded-md p-2 mb-2">
-                                  <div className="text-xs font-medium text-green-700 mb-1">Why shortlisted:</div>
-                                  <div className="text-xs text-green-600">{job.relevance_reason}</div>
-                                </div>
-                              )}
-                              
-                              {job.description && (
-                                <p className="text-xs text-gray-600 line-clamp-2">
-                                  {job.description}
-                                </p>
                               )}
                             </div>
-                          ))}
+                          );
+                        })
+                          )}
                           
-                          {shortlistedJobs.length === 0 && (
+                          {!shortlistLoading && !shortlistError && shortlistedJobs.length === 0 && (
                             <div className="text-center py-8 text-gray-500">
                               <p className="text-sm">No jobs shortlisted yet</p>
                               <p className="text-xs mt-1">Click "Shortlist" on jobs you're interested in</p>
+                              <p className="text-xs mt-1 text-green-600">💡 Jobs persist across sessions like a shopping cart</p>
                             </div>
                           )}
                         </div>
