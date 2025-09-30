@@ -59,11 +59,13 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const [expandedJobsCompany, setExpandedJobsCompany] = useState<string | null>(null);
   const [parsedJobs, setParsedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string}>>([]);
   const [expandedJobDescriptions, setExpandedJobDescriptions] = useState<Set<string>>(new Set());
+  const [shortlistedJobs, setShortlistedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string}>>([]);
   const { session } = useAuth();
 
-  // Kanban columns configuration - only interested column
+  // Kanban columns configuration - interested and shortlist columns (shortlist always rendered but hidden)
   const columns: KanbanColumn[] = [
-    { id: 'interested', title: 'Interested', status: 'interested', color: 'bg-blue-50 border-blue-200', count: 0, companies: [] }
+    { id: 'interested', title: 'Interested', status: 'interested', color: 'bg-blue-50 border-blue-200', count: 0, companies: [] },
+    { id: 'shortlist', title: 'Shortlist', status: 'shortlist', color: 'bg-green-50 border-green-200', count: 0, companies: [] }
   ];
 
   // Fetch saved companies from backend
@@ -373,6 +375,20 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     });
   };
 
+  // Add job to shortlist functionality
+  const addJobToShortlist = (job: {id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string}) => {
+    // Check if job is already shortlisted
+    const isAlreadyShortlisted = shortlistedJobs.some(shortlistedJob => shortlistedJob.id === job.id);
+    
+    if (isAlreadyShortlisted) {
+      console.log('📌 Job already in shortlist:', job.title);
+      return;
+    }
+    
+    // Add job to shortlist
+    setShortlistedJobs(prev => [...prev, job]);
+    console.log('✅ Added job to shortlist:', job.title, 'at', job.company);
+  };
 
   // Filter companies based on search and industry
   const filteredCompanies = companies.filter(company => {
@@ -475,7 +491,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
             </div>
           ) : (
             <div className="flex h-full overflow-x-auto gap-4 p-4">
-              {/* Interested Column */}
+              {/* Interested Column - Always Visible */}
               <div className="flex-shrink-0 w-80">
                 {(() => {
                   const interestedColumn = organizedColumns.find(col => col.status === 'interested');
@@ -587,9 +603,10 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                 }
               </div>
 
-              {/* Jobs Expansion Panel */}
-              {expandedJobsCompany && (
-                <div className="flex-shrink-0 w-96 transition-all duration-300 ease-in-out">
+              {/* Jobs Panel - Always Rendered, CSS Visibility Control */}
+              <div className={`flex-shrink-0 transition-all duration-300 ease-in-out overflow-hidden ${
+                expandedJobsCompany ? 'w-96 opacity-100' : 'w-0 opacity-0'
+              }`}>
                   {/* Panel Header */}
                   <div className="rounded-t-lg border-t border-l border-r p-3 bg-green-50 border-green-200">
                     <div className="flex items-center justify-between">
@@ -633,6 +650,27 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                                     {job.company}
                                   </p>
                                 </div>
+                                {(() => {
+                                  const isShortlisted = shortlistedJobs.some(shortlistedJob => shortlistedJob.id === job.id);
+                                  return (
+                                    <button
+                                      className={`text-xs px-3 py-1.5 rounded-md transition-colors font-medium flex-shrink-0 ${
+                                        isShortlisted 
+                                          ? 'bg-gray-100 text-gray-500 cursor-not-allowed' 
+                                          : 'bg-green-100 text-green-700 hover:bg-green-200'
+                                      }`}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (!isShortlisted) {
+                                          addJobToShortlist(job);
+                                        }
+                                      }}
+                                      disabled={isShortlisted}
+                                    >
+                                      {isShortlisted ? '✓ Shortlisted' : '+ Shortlist'}
+                                    </button>
+                                  );
+                                })()}
                               </div>
                               
                               {/* Job Details */}
@@ -733,8 +771,90 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                       )}
                     </div>
                   </div>
-                </div>
-              )}
+              </div>
+
+              {/* Shortlist Column - Always Rendered, CSS Visibility Control */}
+              <div className={`flex-shrink-0 transition-all duration-300 ease-in-out overflow-hidden ${
+                expandedJobsCompany ? 'w-80 opacity-100' : 'w-0 opacity-0'
+              }`}>
+                {(() => {
+                  const shortlistColumn = organizedColumns.find(col => col.status === 'shortlist');
+                  if (!shortlistColumn) return null;
+                  
+                  return (
+                    <>
+                      {/* Column Header */}
+                      <div className={`rounded-t-lg border-t border-l border-r p-3 ${shortlistColumn.color}`}>
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-semibold text-gray-800">{shortlistColumn.title}</h3>
+                          <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
+                            {shortlistedJobs.length}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Column Content */}
+                      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-60px)] overflow-y-auto p-2">
+                        <div className="space-y-3">
+                          {shortlistedJobs.map(job => (
+                            <div
+                              key={job.id}
+                              className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow"
+                            >
+                              <div className="flex items-start justify-between mb-2">
+                                <div>
+                                  <h4 className="font-semibold text-gray-900 text-sm">
+                                    {job.title}
+                                  </h4>
+                                  <p className="text-xs text-gray-600 mt-1">
+                                    {job.company}
+                                  </p>
+                                </div>
+                                <button
+                                  onClick={() => {
+                                    setShortlistedJobs(prev => prev.filter(j => j.id !== job.id));
+                                  }}
+                                  className="text-xs text-red-600 hover:text-red-700 p-1"
+                                  title="Remove from shortlist"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                              
+                              {job.location && (
+                                <div className="flex items-center gap-1 text-xs text-gray-500 mb-2">
+                                  <MapPin className="w-3 h-3" />
+                                  {job.location}
+                                </div>
+                              )}
+                              
+                              {job.relevance_reason && (
+                                <div className="bg-green-50 border border-green-200 rounded-md p-2 mb-2">
+                                  <div className="text-xs font-medium text-green-700 mb-1">Why shortlisted:</div>
+                                  <div className="text-xs text-green-600">{job.relevance_reason}</div>
+                                </div>
+                              )}
+                              
+                              {job.description && (
+                                <p className="text-xs text-gray-600 line-clamp-2">
+                                  {job.description}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                          
+                          {shortlistedJobs.length === 0 && (
+                            <div className="text-center py-8 text-gray-500">
+                              <p className="text-sm">No jobs shortlisted yet</p>
+                              <p className="text-xs mt-1">Click "Shortlist" on jobs you're interested in</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
 
             </div>
           )}

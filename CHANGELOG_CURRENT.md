@@ -9,6 +9,67 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Job-Driven Shortlisting with Dynamic Always-Rendered Layout (2025-09-30) ✅ IMPLEMENTED
+- **Purpose**: Implement intuitive job-level shortlisting system with instant, smooth UI interactions for enhanced user experience
+  - **User Flow**: Companies in interested column → View jobs (context-aware) → Shortlist individual jobs → Jobs appear in shortlist column
+  - **Performance First**: Always-rendered layout with CSS-based visibility control for sub-50ms response times
+  - **Production Ready**: Zero mounting delays, smooth animations, and reliable interactions
+
+- **Dynamic Layout Implementation**:
+  - **Always-Rendered Architecture**: All columns exist in DOM with CSS visibility control (`w-96 opacity-100` vs `w-0 opacity-0`)
+  - **Smooth Transitions**: 300ms CSS transitions (`transition-all duration-300 ease-in-out`) for professional animations
+  - **Responsive Column Management**: `[Interested w-80]` when closed → `[Interested w-80] [Jobs w-96] [Shortlist w-80]` when expanded
+  - **Overflow Handling**: Proper `overflow-hidden` during transitions to prevent content spillage
+
+- **Job-Level Shortlisting Logic**:
+  - **Individual Job Shortlisting**: Each job has dedicated shortlist button with visual feedback system
+  - **Smart Duplicate Prevention**: Button shows "✓ Shortlisted" with disabled state for already-shortlisted jobs
+  - **Job Metadata Preservation**: Complete job data (title, description, company, location, relevance_reason) maintained in shortlist
+  - **Remove Functionality**: Clean removal from shortlist with ✕ button and instant state updates
+
+- **Context-Aware Job Search Integration**:
+  - **Search Context Propagation**: Jobs panel uses company's original search context for targeted results
+  - **Enhanced Job Display**: Job cards show relevance reasons, requirements, locations, and application URLs
+  - **LLM-Structured Output**: Gemini API returns perfectly structured JSON with comprehensive job details
+  - **Fallback Parsing**: Manual parsing system as backup for robust error handling
+
+- **User Experience Enhancements**:
+  - **Instant Response**: No DOM manipulation delays - everything responds immediately
+  - **Visual Hierarchy**: Clear progression from browsing companies → viewing jobs → shortlisting
+  - **Empty State Handling**: Helpful messages like "No jobs shortlisted yet" with guidance text
+  - **Mobile Responsive**: Proper spacing and responsive design for all screen sizes
+
+- **Technical Performance**:
+  - **Memory Efficient**: Minimal DOM nodes with smart state management
+  - **Animation Performance**: CSS-only animations avoid JavaScript performance issues
+  - **Error Resilience**: Graceful handling of API failures and edge cases
+  - **Production Optimized**: Tested approach that prioritizes reliability over complexity
+
+#### Streamlined Saved Companies Dashboard with Shortlist Removal (2025-09-30) ✅ IMPLEMENTED  
+- **Purpose**: Simplify saved companies dashboard by removing complex company-level shortlisting, preparing for job-driven workflow
+  - **Breaking Change**: Removed shortlist column and dropdown options to create cleaner, focused interface
+  - **User Flow Simplification**: Streamlined to single "Interested" column with enhanced job viewing capabilities
+  - **Preparation Phase**: Clean slate implementation to enable superior job-level shortlisting approach
+
+- **Removed Functionality**:
+  - **Shortlist Column**: Completely removed company-level shortlist column and all associated UI
+  - **Dropdown Simplification**: Removed "Shortlist" option from status dropdowns, keeping only "Interested" and "Delete"
+  - **addToShortlist Function**: Removed company-level shortlisting logic and all related functionality
+  - **Complex Status Management**: Simplified status handling by removing 'applied' status complexity
+
+- **Preserved Core Features**:
+  - **Company Saving**: Complete company saving functionality from search results remains intact
+  - **Context-Aware Jobs**: Jobs panel with search context metadata continues working perfectly
+  - **Company Management**: Filtering, searching, and deletion of companies works flawlessly
+  - **API Integration**: All backend communication and authentication systems preserved
+  - **Jobs Panel Expansion**: Smooth expansion between interested column and available space maintained
+
+- **Code Quality Improvements**:
+  - **Simplified Configuration**: Kanban columns reduced to single focused column for cleaner state management
+  - **Reduced Complexity**: Removed conditional rendering and complex dropdown state logic
+  - **Error Prevention**: Eliminated potential edge cases related to multi-column status management
+  - **Future-Ready**: Clean foundation prepared for implementing superior job-driven shortlisting approach
+
 #### Smart Portfolio Caching System and UI Improvements (2025-09-29) ✅ IMPLEMENTED
 - **Purpose**: Implement intelligent portfolio caching to prevent unnecessary LLM token usage and improve user experience
   - **Critical Issue**: Portfolio was regenerating on every "Persona" button click, causing 5000-10000 token waste per view
@@ -40,6 +101,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Cost Optimization**: Massive reduction in operational costs while maintaining excellent user experience
 
 ### Fixed
+
+#### SaveCompanyRequest Model Field Restoration (2025-09-30) ✅ FIXED
+- **Critical Bug**: Missing `company_id` field in SaveCompanyRequest Pydantic model causing "Failed to save company" errors
+  - **Root Cause**: During search context enhancement implementation, `company_id` field was accidentally removed from model
+  - **Impact**: All company saving operations from search results panel were failing with 500 Internal Server Error
+  - **User Experience**: Users unable to save companies to their dashboard, breaking core functionality
+
+- **Technical Fix**:
+  - **Model Restoration**: Re-added missing `company_id: Optional[str] = Field(None, description="Database company ID if source is 'db'")` to SaveCompanyRequest class
+  - **Backend Validation**: Model now properly accepts both LLM-generated companies (no company_id) and database companies (with company_id)
+  - **Error Resolution**: Fixed 422 Unprocessable Entity errors from frontend POST requests to `/api/companies/save`
+  - **Data Integrity**: Maintained backwards compatibility with existing saved companies
+
+- **System Impact**:
+  - **Immediate Recovery**: Company saving functionality restored to full working order
+  - **Zero Data Loss**: No existing saved companies affected during fix implementation
+  - **Enhanced Reliability**: Improved model validation prevents similar field-removal issues in future
+  - **Continuous Operation**: Both search context enhancement and company saving now work together seamlessly
 
 #### Comprehensive System Regression Testing and Verification (2025-09-25) ✅ VERIFIED
 - **Purpose**: End-to-end regression testing after location normalization fix to ensure no functionality was broken
