@@ -1739,11 +1739,9 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         
         # Import Gemini service
         from google.generativeai import GenerativeModel
-        import google.generativeai as genai
         import os
         
-        # Configure Gemini
-        genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
+        # Use existing Gemini configuration (already configured in core/llm.py)
         model = GenerativeModel('gemini-2.5-flash')
         
         # Extract search context details
