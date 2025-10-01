@@ -55,6 +55,28 @@ Critical Rules : Code Review & Improvement 1. Do not delete or shorten functions
 3. Then run your command
 **NO EXCEPTIONS. This rule applies to ALL Python execution in this project.**
 
+🚨 **CRITICAL: Gemini Configuration Anti-Pattern - NEVER DO THIS:**
+**When adding new endpoints that use Google Gemini:**
+- ❌ **NEVER** call `genai.configure()` in individual endpoints or functions
+- ❌ **NEVER** create multiple Gemini configuration instances
+- ✅ **ALWAYS** use the existing configuration from `backend/core/llm.py`
+- ✅ **ALWAYS** import and use pre-configured model instances
+
+**Why This Matters:**
+Duplicate `genai.configure()` calls create global state pollution that causes search context contamination between different API endpoints. This was the root cause of a critical bug where "Show me companies in semiconductor" returned mechanical engineering companies due to previous search context bleeding through shared Gemini configuration state.
+
+**Correct Pattern:**
+```python
+# ❌ WRONG - Don't do this in endpoints
+import google.generativeai as genai
+genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
+model = GenerativeModel('gemini-2.5-flash')
+
+# ✅ CORRECT - Use existing configuration
+from google.generativeai import GenerativeModel
+model = GenerativeModel('gemini-2.5-flash')  # Uses config from core/llm.py
+```
+
 ## 📚 Documentation Index
 
 This project has comprehensive module-specific documentation to help you understand each component:
