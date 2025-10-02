@@ -192,7 +192,7 @@ class IntelligentDisplayService:
             # Try to match user's role or pick most relevant
             user_role = None
             if user_profile:
-                user_role = user_profile.get('current_role', '').lower()
+                user_role = str(user_profile.get('current_role', '')).lower()
             
             # Find best matching salary range
             best_match = None
@@ -371,7 +371,7 @@ class IntelligentDisplayService:
             # Analyze funding
             funding_score = 0
             if isinstance(funding_status, dict):
-                funding_type = funding_status.get('type', '').lower()
+                funding_type = str(funding_status.get('type', '')).lower()
                 runway = str(funding_status.get('runway', '')).lower()
                 
                 if funding_type == 'public' or '3+ years' in runway:
@@ -509,8 +509,8 @@ class IntelligentDisplayService:
         Returns: {"level": "High Flexibility", "indicator": "green"}
         """
         try:
-            flexibility = company.get('flexibility', '').lower()
-            work_env_type = company.get('work_env_type', '').lower()
+            flexibility = str(company.get('flexibility', '')).lower()
+            work_env_type = str(company.get('work_env_type', '')).lower()
             
             # Determine level and indicator
             if flexibility == 'high':

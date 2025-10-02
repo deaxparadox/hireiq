@@ -727,10 +727,10 @@ class InsightGenerator:
         if "diversity" in description or "inclusion" in description:
             indicators.append("Focus on diversity and inclusion")
         
-        if any("learning" in benefit.lower() for benefit in benefits):
+        if any("learning" in str(benefit).lower() for benefit in benefits if benefit):
             indicators.append("Learning-oriented environment")
         
-        if any("wellness" in benefit.lower() for benefit in benefits):
+        if any("wellness" in str(benefit).lower() for benefit in benefits if benefit):
             indicators.append("Employee wellness focus")
         
         return indicators

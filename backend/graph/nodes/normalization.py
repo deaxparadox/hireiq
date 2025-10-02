@@ -379,10 +379,11 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             
             # Merge batch results
             for field_name, result in batch_results.items():
-                normalized_value = result["normalized_value"]
+                # Handle missing normalized_value key gracefully
+                normalized_value = result.get("normalized_value", extracted[field_name])
                 normalization_results[field_name] = normalized_value
                 normalization_metadata["field_results"][field_name] = result
-                normalization_metadata["strategies_used"].add(result["metadata"].get("method", strategy_name))
+                normalization_metadata["strategies_used"].add(result.get("metadata", {}).get("method", strategy_name))
                 
                 
         # Process remaining individual fields that couldn't be batched
@@ -708,11 +709,23 @@ async def _cached_normalization(field_name: str, field_value: Any, ontology_cach
             return await _cached_skills_normalization(field_value, ontology_cache)
         else:
             # Generic cached normalization
-            return {"success": False, "reason": "No cached normalization for field type"}
+            return {
+                "success": False, 
+                "normalized_value": field_value,  # Preserve original value
+                "confidence": 0.5,
+                "metadata": {"method": "cached_fallback"},
+                "reason": "No cached normalization for field type"
+            }
             
     except Exception as e:
         logger.debug(f"[{thread_id}] Cached normalization failed: {e}")
-        return {"success": False, "reason": str(e)}
+        return {
+            "success": False, 
+            "normalized_value": field_value,  # Preserve original value
+            "confidence": 0.5,
+            "metadata": {"method": "cached_error_fallback"},
+            "reason": str(e)
+        }
 
 async def _cached_industry_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
     """Fast industry normalization using cached taxonomy"""

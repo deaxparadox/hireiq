@@ -11,6 +11,15 @@ import json
 
 logger = logging.getLogger(__name__)
 
+def _safe_location_str(value):
+    """Safely convert location field (string or list) to lowercase string for comparison"""
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        # Convert list to string representation for comparison
+        return " ".join(str(item) for item in value).lower().strip()
+    return str(value).lower().strip()
+
 class StateCorruptionError(Exception):
     """Raised when state corruption is detected"""
     pass
@@ -158,8 +167,18 @@ class StateValidator:
             prev_search = recent_searches[0].get("search_context", {})
             curr_search = recent_searches[1].get("search_context", {})
             
-            prev_industry = prev_search.get("industry", "").lower().strip()
-            curr_industry = curr_search.get("industry", "").lower().strip()
+            # Handle both string and list cases safely
+            prev_industry_raw = prev_search.get("industry", "")
+            if isinstance(prev_industry_raw, list):
+                prev_industry = str(prev_industry_raw[0]).lower().strip() if prev_industry_raw else ""
+            else:
+                prev_industry = str(prev_industry_raw).lower().strip()
+                
+            curr_industry_raw = curr_search.get("industry", "")
+            if isinstance(curr_industry_raw, list):
+                curr_industry = str(curr_industry_raw[0]).lower().strip() if curr_industry_raw else ""
+            else:
+                curr_industry = str(curr_industry_raw).lower().strip()
             
             # Detect suspicious same-industry consecutive searches
             # This could indicate state corruption where context wasn't properly updated
@@ -224,19 +243,25 @@ class StateValidator:
         
         # If force_fresh_search is True, validate that there's a good reason
         if force_fresh_search:
-            search_industry = current_search.get("industry", "").lower().strip()
-            new_industry = (normalized_fields.get("target_industry") or 
+            # Handle both string and list cases safely  
+            search_industry_raw = current_search.get("industry", "")
+            if isinstance(search_industry_raw, list):
+                search_industry = str(search_industry_raw[0]).lower().strip() if search_industry_raw else ""
+            else:
+                search_industry = str(search_industry_raw).lower().strip()
+                
+            new_industry = str(normalized_fields.get("target_industry") or 
                           extracted_fields.get("target_industry") or "").lower().strip()
             
             # Check that there's actually a context change justifying the force refresh
             if search_industry and new_industry and search_industry == new_industry:
                 # Same industry but force refresh - check for other changes
-                search_location = current_search.get("location", "").lower().strip()
-                new_location = (normalized_fields.get("location") or 
-                              extracted_fields.get("location") or "").lower().strip()
+                search_location = _safe_location_str(current_search.get("location", ""))
+                new_location = _safe_location_str(normalized_fields.get("location") or 
+                              extracted_fields.get("location") or "")
                 
-                search_company_type = current_search.get("company_type", "").lower().strip()
-                new_company_type = (normalized_fields.get("target_company_type") or 
+                search_company_type = str(current_search.get("company_type", "")).lower().strip()
+                new_company_type = str(normalized_fields.get("target_company_type") or 
                                   extracted_fields.get("target_company_type") or "").lower().strip()
                 
                 if (search_location == new_location and 

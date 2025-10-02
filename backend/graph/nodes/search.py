@@ -143,16 +143,17 @@ def _apply_location_filter(query, location_filter, thread_id: str):
                 logger.info(f"[{thread_id}] 🗺️ Applying single location from list: '{location_filter[0]}'")
                 return query.ilike("location", f"%{location_filter[0]}%")
             else:
-                # Multi-location OR query
-                location_conditions = []
+                # Multi-location OR query - Fixed PostgREST syntax with proper URL encoding
+                or_conditions = []
                 for loc in location_filter:
-                    location_conditions.append(f"location.ilike.%{loc}%")
-                
-                combined_location_query = ",".join(location_conditions)
+                    # URL encode the location to handle commas and spaces properly
+                    encoded_loc = loc.replace(",", "%2C").replace(" ", "+")
+                    or_conditions.append(f"location.ilike.%{encoded_loc}%")
+                or_filter = ",".join(or_conditions)  # PostgREST uses comma separation for .or_()
                 logger.info(f"[{thread_id}] 🗺️ Applying multi-location filter: {len(location_filter)} locations ({location_filter[:3]}{'...' if len(location_filter) > 3 else ''})")
-                logger.debug(f"[{thread_id}] Multi-location query: {combined_location_query}")
+                logger.debug(f"[{thread_id}] Multi-location query: {or_filter}")
                 
-                return query.or_(combined_location_query)
+                return query.or_(or_filter)
         
         # Fallback: convert to string and apply
         else:
@@ -169,10 +170,13 @@ def _apply_location_filter(query, location_filter, thread_id: str):
         return query
 
 def _safe_lower(value):
-    """Safely convert value to lowercase string"""
+    """Safely convert value to lowercase string, handling lists and arrays"""
     if value is None:
         return ""
-    return str(value).lower() if value else ""
+    if isinstance(value, list):
+        # Convert list to string representation - join with space
+        return " ".join(str(item) for item in value).lower().strip()
+    return str(value).lower().strip()
 
 def _generate_application_experience_scores(company: Dict[str, Any]) -> Dict[str, Any]:
     """Generate realistic application experience scores for LLM-generated companies"""
@@ -280,9 +284,6 @@ def _process_database_company_scores(company: Dict[str, Any]) -> Dict[str, Any]:
     
     return company
 
-def _safe_str_lower(value):
-    """Safely convert value to lowercase string"""
-    return str(value).lower() if value else ""
 
 def _safe_str(value, default=""):
     """Safely convert value to string"""
@@ -445,11 +446,11 @@ def _calculate_company_dimension_alignment(company: Dict[str, Any], dimension: s
                                          user_strength: float, profile: Dict[str, Any]) -> float:
     """Calculate how well a company aligns with a specific user dimension"""
     
-    company_name = company.get("name", "").lower()
-    company_industry = company.get("industry", "").lower()
-    company_description = company.get("description", "").lower()
-    company_size = _safe_str(company.get("employees")).lower()
-    company_location = _safe_str(company.get("location")).lower()
+    company_name = _safe_lower(company.get("name", ""))
+    company_industry = _safe_lower(company.get("industry", ""))
+    company_description = _safe_lower(company.get("description", ""))
+    company_size = _safe_lower(company.get("size", ""))
+    company_location = _safe_lower(company.get("location", ""))
     
     # Dimension-specific alignment logic
     if dimension == "industry_alignment":
@@ -883,9 +884,17 @@ def _generate_comprehensive_explanation(company: Dict, dimension_scores: Dict[st
         
         # Prepare company data with dimension scores
         enhanced_company = company.copy()
-        enhanced_company["dimension_scores"] = {
-            dim: data["score"] for dim, data in dimension_scores.items()
-        }
+        
+        # CRITICAL FIX: Handle missing score keys safely
+        enhanced_company["dimension_scores"] = {}
+        for dim, data in dimension_scores.items():
+            if isinstance(data, dict) and "score" in data:
+                enhanced_company["dimension_scores"][dim] = data["score"]
+            elif isinstance(data, (int, float)):
+                enhanced_company["dimension_scores"][dim] = data
+            else:
+                logger.warning(f"[{thread_id}] Invalid dimension score for {dim}: {data}")
+                enhanced_company["dimension_scores"][dim] = 0.0
         
         # Add overall score
         overall_score = enhanced_company.get("multi_dimensional_score", enhanced_company.get("relevance_score", 0))
@@ -1163,19 +1172,23 @@ async def _execute_multi_strategy_search_simplified(
             # Generate companies via LLM (only the needed amount) - ENHANCED with professional context
             base_user_profile = context.get("user_profile", {})  # Get from search context
             
-            # PHASE 2 ENHANCEMENT: Enrich user_profile with normalized/semantic data for LLM generation
+            # FIXED: Don't pollute user_profile with transient search criteria
             user_profile = base_user_profile.copy()
             
-            # Add normalized fields if available (highest priority)
+            # Add ONLY persistent profile data from normalized fields
             normalized_fields = state.get("normalized_fields", {})
             if normalized_fields:
-                user_profile.update({
+                # Update ONLY stable profile fields (not search criteria)
+                stable_profile_fields = {
                     "skills": normalized_fields.get("skills", user_profile.get("skills", [])),
                     "current_role": normalized_fields.get("current_role", user_profile.get("current_role", "")),
-                    "target_industry": normalized_fields.get("target_industry", user_profile.get("target_industry", "")),
                     "years_experience": normalized_fields.get("years_experience", user_profile.get("years_experience", "")),
                     "career_goal": normalized_fields.get("career_goal", user_profile.get("career_goal", ""))
-                })
+                }
+                user_profile.update(stable_profile_fields)
+                
+                # ✅ FIX: target_industry is SEARCH CRITERIA, not profile data
+                # Use ONLY current search context for industry, never profile history
             
             # Add semantic analysis data for richer context
             semantic_analysis = state.get("semantic_analysis", {})
@@ -1643,7 +1656,7 @@ async def _llm_generate_companies(
     # Build primary constraint text - HANDLE ALL COMPANY TYPES ROBUSTLY
     primary_constraint = ""
     if company_type:
-        company_type_lower = company_type.lower()
+        company_type_lower = _safe_lower(company_type)
         
         if "startup" in company_type_lower or "early" in company_type_lower:
             primary_constraint = f"\n\n🚨 CONSTRAINT: ONLY STARTUPS/EARLY-STAGE COMPANIES 🚨\nInclude: Early-stage companies, startups, small innovative firms\nExclude: Large corporations, public companies, established enterprises"
@@ -1712,7 +1725,8 @@ For each company provide EXACTLY this JSON structure (PHASE 2 ENHANCEMENT - now 
   "industry": "{industry}",
   "location": "City, Country",
   "company_type": "private" or "public",
-  "size": "{company_type if company_type else 'startup'}",
+  "size": "startup" or "small" or "medium" or "large" or "enterprise",
+  "employee_count": 50,
   "description": "Brief 1-2 sentence description",
   "website": "https://company.com",
   "tech_stack": ["technology1", "technology2", "technology3"],
@@ -1724,6 +1738,12 @@ For each company provide EXACTLY this JSON structure (PHASE 2 ENHANCEMENT - now 
   "work_arrangement": "remote/hybrid/onsite",
   "founded": 2020
 }}
+
+CRITICAL DATA TYPE REQUIREMENTS:
+- "size" MUST be exactly one word: startup, small, medium, large, or enterprise (NO ARRAYS/LISTS)
+- "employee_count" MUST be a number representing approximate headcount
+- "company_type" MUST be a single string: private or public (NO ARRAYS/LISTS)
+- "location" MUST be a single string: "City, Country" format (NO ARRAYS/LISTS)
 
 IMPORTANT: 
 - Do NOT include match_reasons, relevance_score, or any other fields
@@ -1774,8 +1794,18 @@ IMPORTANT:
                 
                 # Note: Match reasons will be generated by enrichment.py with comprehensive analysis
             
-            logger.info(f"✅ [{thread_id}] LLM generated {len(companies)} companies")
-            logger.info(f"🔧 [{thread_id}] DEBUG: About to check validation logic")
+            # PHASE 1 VALIDATION: Filter out companies with invalid data types
+            logger.info(f"🔍 [{thread_id}] Starting data type validation for {len(companies)} companies")
+            validated_companies = []
+            for company in companies:
+                if _validate_llm_company_data_types(company, thread_id):
+                    validated_companies.append(company)
+                else:
+                    logger.warning(f"[{thread_id}] 🚫 Removed company '{company.get('name')}' due to invalid data types")
+            
+            companies = validated_companies
+            logger.info(f"✅ [{thread_id}] Data type validation complete: {len(companies)} companies passed validation")
+            logger.info(f"🔧 [{thread_id}] DEBUG: About to check website validation logic")
             
             # PHASE 2 VALIDATION: Filter out companies with invalid websites
             logger.info(f"🔧 [{thread_id}] DEBUG: validation_enabled={settings.company_validation_enabled}, companies_count={len(companies)}")
@@ -1815,6 +1845,40 @@ IMPORTANT:
     
     return []
 
+def _validate_llm_company_data_types(company: Dict[str, Any], thread_id: str) -> bool:
+    """
+    Validate that LLM-generated company has correct data types
+    Prevents crashes from malformed LLM responses
+    """
+    company_name = company.get("name", "unknown")
+    
+    # Check size field - must be string
+    size_field = company.get("size")
+    if size_field is not None and not isinstance(size_field, str):
+        logger.warning(f"[{thread_id}] ❌ Company '{company_name}' has invalid size type: {type(size_field)} (expected str)")
+        return False
+    
+    # Check employee_count field - must be number if present
+    employee_count = company.get("employee_count")
+    if employee_count is not None and not isinstance(employee_count, (int, float)):
+        logger.warning(f"[{thread_id}] ❌ Company '{company_name}' has invalid employee_count type: {type(employee_count)} (expected number)")
+        return False
+    
+    # Check location field - must be string
+    location_field = company.get("location")
+    if location_field is not None and not isinstance(location_field, str):
+        logger.warning(f"[{thread_id}] ❌ Company '{company_name}' has invalid location type: {type(location_field)} (expected str)")
+        return False
+    
+    # Check company_type field - must be string
+    company_type_field = company.get("company_type")
+    if company_type_field is not None and not isinstance(company_type_field, str):
+        logger.warning(f"[{thread_id}] ❌ Company '{company_name}' has invalid company_type type: {type(company_type_field)} (expected str)")
+        return False
+    
+    logger.debug(f"[{thread_id}] ✅ Company '{company_name}' passed data type validation")
+    return True
+
 def _filter_companies_by_type(
     companies: List[Dict], 
     target_company_type: str,
@@ -1828,14 +1892,14 @@ def _filter_companies_by_type(
     if not companies or not target_company_type:
         return companies
     
-    target_type = target_company_type.lower().strip()
+    target_type = _safe_lower(target_company_type)
     filtered_companies = []
     
     logger.info(f"[{thread_id}] 🔧 Filtering {len(companies)} companies for type '{target_type}'")
     
     for company in companies:
-        company_size = company.get("size", "").lower().strip()
-        company_type = company.get("company_type", "").lower().strip()
+        company_size = _safe_lower(company.get("size", ""))
+        company_type = _safe_lower(company.get("company_type", ""))
         
         # Define matching criteria for different target types
         matches_criteria = False
@@ -1875,13 +1939,22 @@ def _filter_companies_by_type(
                 company_type == "public"
             )
         
-        # LENIENT FILTERING: If we can't determine the match clearly, include the company
+        # LENIENT FILTERING: Default to including companies unless we have a clear reason to exclude
         # This prevents over-filtering of good LLM-generated results
-        if matches_criteria or not company_size or not company_type:
+        should_include = True
+        
+        # Only exclude if we have a very strong mismatch (e.g., explicitly looking for startups but company is clearly enterprise)
+        if target_type in ["startup", "startups"] and company_type == "public" and company_size in ["large", "enterprise"]:
+            should_include = False
+        elif target_type in ["enterprise", "large"] and company_size in ["startup", "early-stage"] and company_type == "private":
+            should_include = False
+        # For all other cases, include the company (lenient approach)
+        
+        if should_include:
             filtered_companies.append(company)
             logger.debug(f"[{thread_id}] ✅ Kept {company.get('name')}: size={company_size}, type={company_type}")
         else:
-            logger.debug(f"[{thread_id}] ❌ Filtered out {company.get('name')}: size={company_size}, type={company_type} (doesn't match '{target_type}')")
+            logger.debug(f"[{thread_id}] ❌ Filtered out {company.get('name')}: size={company_size}, type={company_type} (strong mismatch with '{target_type}')")
     
     logger.info(f"[{thread_id}] 🔧 Company type filtering: {len(companies)} → {len(filtered_companies)} companies")
     return filtered_companies
@@ -1900,7 +1973,7 @@ def _apply_exclusions(
     normalized_exclusions = set()
     for name in exclusions:
         if name:
-            clean = name.lower().strip()
+            clean = _safe_lower(name)
             normalized_exclusions.add(clean)
             # Also add without common suffixes
             for suffix in [" inc", " ltd", " llc", " corp", " b.v.", " gmbh", " ag"]:
@@ -1911,7 +1984,7 @@ def _apply_exclusions(
     excluded_count = 0
     
     for company in companies:
-        company_name = company.get("name", "").lower().strip()
+        company_name = _safe_lower(company.get("name", ""))
         if not company_name:
             continue
         
@@ -1965,7 +2038,7 @@ def _normalize_company_name(name: str) -> str:
     """Aggressively normalize company name for duplicate detection"""
     
     # Convert to lowercase
-    normalized = name.lower().strip()
+    normalized = _safe_lower(name)
     
     # Remove common company suffixes
     suffixes = [
@@ -2159,8 +2232,10 @@ def _rank_companies(
                 
         except Exception as e:
             # Fallback scoring if multi-dimensional scoring fails
-            logger.warning(f"[{thread_id}] Multi-dimensional scoring failed for company "
+            import traceback
+            logger.error(f"[{thread_id}] Multi-dimensional scoring failed for company "
                          f"'{company.get('name', 'Unknown')}': {e}")
+            logger.error(f"[{thread_id}] Full stack trace: {traceback.format_exc()}")
             
             fallback_score = _calculate_legacy_relevance_score(company, params)
             company.update({
@@ -2257,14 +2332,14 @@ def _calculate_legacy_relevance_score(company: Dict[str, Any], params: Dict[str,
     filters = params.get("filters", {})
     
     if filters.get("industry"):
-        target = filters["industry"].lower()
-        company_ind = (company.get("industry") or "").lower()
+        target = _safe_lower(filters["industry"])
+        company_ind = _safe_lower(company.get("industry") or "")
         if target in company_ind or company_ind in target:
             score += 0.2
     
     if filters.get("location"):
-        target_loc = filters["location"].lower()
-        company_loc = (company.get("location") or "").lower()
+        target_loc = _safe_lower(filters["location"])
+        company_loc = _safe_lower(company.get("location") or "")
         if target_loc in company_loc:
             score += 0.1
     
@@ -2315,8 +2390,12 @@ def _update_state_with_search_results(
     # DO NOT set enriched_results here - let the enrichment node handle that
     # This ensures proper separation of concerns: search finds companies, enrichment enhances them
     
-    logger.info(f"[{thread_id}] State updated with {len(companies)} companies")
-    logger.info(f"[{thread_id}] Source: {results.get('source')}")
+    logger.info(f"[{thread_id}] 🔧 DEBUG: State updated with {len(companies)} companies")
+    logger.info(f"[{thread_id}] 🔧 DEBUG: Source: {results.get('source')}")
+    logger.info(f"[{thread_id}] 🔧 DEBUG: results dict companies count: {len(results.get('companies', []))}")
+    logger.info(f"[{thread_id}] 🔧 DEBUG: search success: {results.get('success', False)}")
+    if len(companies) == 0:
+        logger.error(f"[{thread_id}] 🚨 CRITICAL: Search results contain 0 companies!")
 
 # Keep all other helper functions from original file...
 def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
@@ -2553,7 +2632,7 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                     if field == "target_company_type":
                         params["filters"]["company_type"] = new_value
                     elif field == "work_preferences":
-                        params["filters"]["remote_friendly"] = "remote" in new_value.lower()
+                        params["filters"]["remote_friendly"] = "remote" in _safe_lower(new_value)
                     else:
                         params["filters"][field.replace("target_", "")] = new_value
                     refinements_added.append(f"{field}: {new_value}")
@@ -2854,9 +2933,9 @@ def _generate_application_experience_scores(company: Dict, user_profile: Dict = 
     """
     
     # Get company characteristics
-    industry = company.get("industry", "").lower()
-    company_type = company.get("company_type", "").lower() 
-    size = company.get("size", "").lower()
+    industry = _safe_lower(company.get("industry", ""))
+    company_type = _safe_lower(company.get("company_type", "")) 
+    size = _safe_lower(company.get("size", ""))
     
     # Get industry baseline scores
     industry_scores = _get_industry_baseline_scores(industry)
@@ -2882,9 +2961,12 @@ def _generate_application_experience_scores(company: Dict, user_profile: Dict = 
 def _get_industry_baseline_scores(industry: str) -> Dict[str, Any]:
     """Get baseline scores for different industries with new categorical system"""
     
+    # Ensure industry is a string (handle list case)
+    industry_str = _safe_lower(industry) if industry else ""
+    
     # Match industry with known patterns
     for key, scores in INDUSTRY_CATEGORY_BASELINES.items():
-        if key in industry.lower() or industry.lower() in key:
+        if key in industry_str or industry_str in key:
             return scores.copy()
     
     # Default baseline for unknown industries

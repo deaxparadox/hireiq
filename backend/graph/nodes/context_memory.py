@@ -495,7 +495,12 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             force_context_change = False
             if message_industry_keywords and previous_industry:
                 # Check if the message contains industry terms that are different from previous search
-                prev_keywords = set(previous_industry.lower().replace(" and ", " ").replace(" & ", " ").split())
+                # FIXED: Handle case where previous_industry might be a list
+                if isinstance(previous_industry, list):
+                    previous_industry_str = " ".join(str(item) for item in previous_industry)
+                else:
+                    previous_industry_str = str(previous_industry)
+                prev_keywords = set(previous_industry_str.lower().replace(" and ", " ").replace(" & ", " ").split())
                 msg_keywords = set(message_industry_keywords)
                 
                 # If message has specific industry terms that don't overlap with previous, force change
@@ -798,9 +803,16 @@ def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict
     
     # ENHANCED Industry change detection - More aggressive detection of industry changes
     if new_industry and previous_industry:
-        # Normalize for comparison
-        new_industry_norm = new_industry.lower().strip()
-        previous_industry_norm = previous_industry.lower().strip()
+        # Normalize for comparison - handle lists safely
+        if isinstance(new_industry, list):
+            new_industry_norm = " ".join(str(item) for item in new_industry).lower().strip()
+        else:
+            new_industry_norm = str(new_industry).lower().strip()
+            
+        if isinstance(previous_industry, list):
+            previous_industry_norm = " ".join(str(item) for item in previous_industry).lower().strip()
+        else:
+            previous_industry_norm = str(previous_industry).lower().strip()
         
         # Exact match check first
         if new_industry_norm != previous_industry_norm:
@@ -841,7 +853,10 @@ def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict
     
     # Location change detection - FIXED: Only trigger on actual value changes, not None  
     if new_location and previous_location:
-        if new_location.lower().strip() != previous_location.lower().strip():
+        # Handle lists safely
+        new_loc_str = " ".join(str(item) for item in new_location) if isinstance(new_location, list) else str(new_location)
+        prev_loc_str = " ".join(str(item) for item in previous_location) if isinstance(previous_location, list) else str(previous_location)
+        if new_loc_str.lower().strip() != prev_loc_str.lower().strip():
             context_changed = True
             change_reasons.append(f"location: '{previous_location}' → '{new_location}'")
     elif new_location and not previous_location:
@@ -854,7 +869,10 @@ def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict
     
     # Company type change detection - FIXED: Only trigger on actual value changes, not None
     if new_company_type and previous_company_type:
-        if new_company_type.lower().strip() != previous_company_type.lower().strip():
+        # Handle lists safely
+        new_type_str = " ".join(str(item) for item in new_company_type) if isinstance(new_company_type, list) else str(new_company_type)
+        prev_type_str = " ".join(str(item) for item in previous_company_type) if isinstance(previous_company_type, list) else str(previous_company_type)
+        if new_type_str.lower().strip() != prev_type_str.lower().strip():
             context_changed = True
             change_reasons.append(f"company_type: '{previous_company_type}' → '{new_company_type}'")
     elif new_company_type and not previous_company_type:
@@ -867,7 +885,10 @@ def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict
     
     # Specific company search change - FIXED: Only trigger on actual value changes, not None
     if new_company_name and previous_company_name:
-        if new_company_name.lower().strip() != previous_company_name.lower().strip():
+        # Handle lists safely
+        new_name_str = " ".join(str(item) for item in new_company_name) if isinstance(new_company_name, list) else str(new_company_name)
+        prev_name_str = " ".join(str(item) for item in previous_company_name) if isinstance(previous_company_name, list) else str(previous_company_name)
+        if new_name_str.lower().strip() != prev_name_str.lower().strip():
             context_changed = True
             change_reasons.append(f"company_name: '{previous_company_name}' → '{new_company_name}'")
     elif new_company_name and not previous_company_name:
@@ -899,7 +920,12 @@ def _update_shown_companies(context: Dict[str, Any], new_companies: List[Dict], 
     
     new_count = 0
     for company in new_companies:
-        name = company.get("name", "").lower()
+        # Handle company name safely
+        raw_name = company.get("name", "")
+        if isinstance(raw_name, list):
+            name = " ".join(str(item) for item in raw_name).lower()
+        else:
+            name = str(raw_name).lower()
         if name and name not in shown_names:
             shown_companies.append(company)
             shown_names.add(name)

@@ -388,7 +388,12 @@ def _array_overlap_score(field_name: str, company_fields: List[str], company: Di
     
     # Priority 1: Normalized skills (highest quality)
     if user_profile.get("skills"):
-        user_skills.update([skill.lower().strip() for skill in user_profile["skills"] if skill])
+        skills = user_profile["skills"]
+        # Handle both string and list cases safely
+        if isinstance(skills, list):
+            user_skills.update([str(skill).lower().strip() for skill in skills if skill and isinstance(skill, (str, int, float))])
+        elif isinstance(skills, str):
+            user_skills.add(skills.lower().strip())
     
     # Priority 2: Semantic entities (extracted by NLP)
     semantic_entities = user_profile.get("semantic_entities", [])
@@ -413,7 +418,8 @@ def _array_overlap_score(field_name: str, company_fields: List[str], company: Di
     if dimensions_scores and "technical_skills" in dimensions_scores:
         dimension_skills = dimensions_scores.get("technical_skills", {}).get("extracted_values", [])
         if dimension_skills:
-            user_skills.update([skill.lower().strip() for skill in dimension_skills if skill])
+            # Handle both string and list cases safely
+            user_skills.update([str(skill).lower().strip() for skill in dimension_skills if skill and isinstance(skill, (str, int, float))])
     
     if not user_skills:
         return 0, ""
@@ -459,7 +465,7 @@ def _experience_compatibility_score(field_name: str, company_fields: List[str], 
     """Calculate experience level compatibility score"""
     
     user_years = user_profile.get("years_experience", "")
-    user_role = user_profile.get("current_role", "").lower()
+    user_role = str(user_profile.get("current_role", "")).lower()
     
     # Convert user years to int
     user_years_int = 0
@@ -492,7 +498,7 @@ def _experience_compatibility_score(field_name: str, company_fields: List[str], 
                 pass
     
     # Check seniority level
-    seniority_level = company.get("seniority_level", "").lower()
+    seniority_level = str(company.get("seniority_level", "")).lower()
     if seniority_level and user_role:
         senior_keywords = ["senior", "lead", "principal", "staff", "director", "vp", "cto", "architect"]
         mid_keywords = ["mid", "intermediate"]
@@ -518,11 +524,11 @@ def _experience_compatibility_score(field_name: str, company_fields: List[str], 
 def _company_stage_score(field_name: str, company_fields: List[str], company: Dict, user_profile: Dict, emoji: str) -> tuple:
     """Calculate company stage alignment score"""
     
-    target_company_type = user_profile.get("target_company_type", "").lower()
-    user_career_goal = user_profile.get("career_goal", "").lower()
+    target_company_type = str(user_profile.get("target_company_type", "")).lower()
+    user_career_goal = str(user_profile.get("career_goal", "")).lower()
     
     # Check company type alignment
-    company_type = company.get("company_type", "").lower()
+    company_type = str(company.get("company_type", "")).lower()
     if company_type and target_company_type:
         if company_type == target_company_type:
             stage_benefits = {
@@ -538,7 +544,7 @@ def _company_stage_score(field_name: str, company_fields: List[str], company: Di
     # Check funding status for growth-oriented users
     funding_status = company.get("funding_status", {})
     if isinstance(funding_status, dict) and funding_status:
-        funding_stage = funding_status.get("stage", "").lower()
+        funding_stage = str(funding_status.get("stage", "")).lower()
         if funding_stage and any(keyword in user_career_goal for keyword in ["growth", "scale", "equity", "leadership"]):
             growth_indicators = {
                 "series a": "early growth phase with strong leadership opportunities",
@@ -569,8 +575,13 @@ def _industry_alignment_score(field_name: str, company_fields: List[str], compan
     """Calculate industry alignment score"""
     
     # PHASE 2 ENHANCEMENT: Use normalized industry data + semantic context
-    target_industry = user_profile.get("target_industry", "").lower()
-    search_industry = filters.get("industry", "").lower()
+    target_industry = str(user_profile.get("target_industry", "")).lower()
+    search_industry_raw = filters.get("industry", "")
+    # Handle both string and list cases safely
+    if isinstance(search_industry_raw, list):
+        search_industry = str(search_industry_raw[0]).lower() if search_industry_raw else ""
+    else:
+        search_industry = str(search_industry_raw).lower()
     
     # Get semantic intent for industry preferences
     semantic_intent = user_profile.get("semantic_intent", "")
@@ -585,7 +596,7 @@ def _industry_alignment_score(field_name: str, company_fields: List[str], compan
             preferred_industries.extend([ind.lower().strip() for ind in dimension_industries if ind])
     
     # Check primary industry
-    company_industry = company.get("industry", "").lower()
+    company_industry = str(company.get("industry", "")).lower()
     if company_industry:
         if target_industry and target_industry in company_industry:
             score = 1.0
@@ -606,7 +617,7 @@ def _industry_alignment_score(field_name: str, company_fields: List[str], compan
             return score, reason
     
     # Check product area
-    product_area = company.get("product_area", "").lower()
+    product_area = str(company.get("product_area", "")).lower()
     if product_area and target_industry:
         if target_industry in product_area or any(keyword in product_area for keyword in target_industry.split()):
             score = 0.7
@@ -882,8 +893,13 @@ def _calculate_relevance_score(company: Dict, search_params: Dict, profile: Dict
     
     # Industry match (40% weight)
     if filters.get("industry") and company.get("industry"):
-        filter_industry = (filters["industry"] or "").lower()
-        company_industry = (company.get("industry") or "").lower()
+        filter_industry_raw = filters["industry"] or ""
+        # Handle both string and list cases safely
+        if isinstance(filter_industry_raw, list):
+            filter_industry = str(filter_industry_raw[0]).lower() if filter_industry_raw else ""
+        else:
+            filter_industry = str(filter_industry_raw).lower()
+        company_industry = str(company.get("industry") or "").lower()
         if filter_industry == company_industry:
             score += 0.4
         elif filter_industry in company_industry:
@@ -891,8 +907,13 @@ def _calculate_relevance_score(company: Dict, search_params: Dict, profile: Dict
     
     # Location match (30% weight)
     if filters.get("location") and company.get("location"):
-        filter_location = (filters["location"] or "").lower()
-        company_location = (company.get("location") or "").lower()
+        filter_location_raw = filters["location"] or ""
+        # Handle both string and list cases safely
+        if isinstance(filter_location_raw, list):
+            filter_location = str(filter_location_raw[0]).lower() if filter_location_raw else ""
+        else:
+            filter_location = str(filter_location_raw).lower()
+        company_location = str(company.get("location") or "").lower()
         if filter_location in company_location:
             score += 0.3
     
