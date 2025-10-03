@@ -839,12 +839,11 @@ async def chat(message: ChatMessage, request: Request):
         
         # Create response with pending suggestions AND panel_data
         response = ChatResponse(
-            message=response_content,
+            message=response_content,  # REVERTED: Back to 'message' field for compatibility
             extracted_fields=sanitized_extracted,
             profile_completion={},
             show_value=False,
             session_id=thread_id,
-            pending_suggestions=pending_suggestions,
             panel_data=panel_data  # Include panel_data in response
         )
         

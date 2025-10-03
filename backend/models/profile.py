@@ -216,11 +216,16 @@ class ConversationContext(BaseModel):
 
 class ChatResponse(BaseModel):
     """Enhanced chat response model"""
-    message: str = Field(..., min_length=1)
+    message: str = Field(..., min_length=1)  # Primary response field
     extracted_fields: Dict[str, Any] = Field(default_factory=dict)
     profile_completion: Dict[str, Any] = Field(default_factory=dict)  # Compatibility
     show_value: bool = Field(default=False)  # Compatibility
     session_id: str = Field(...)
+    
+    @property
+    def response(self) -> str:
+        """API compatibility: map 'response' property to 'message' field"""
+        return self.message
     
     # REMOVED: Pending suggestions field - simplified workflow
     

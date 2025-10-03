@@ -2606,14 +2606,14 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     
     logger.info(f"[{thread_id}] Building search parameters")
     
-    # DIAGNOSTIC: Check where force_fresh_search is being accessed from
-    logger.info(f"[{thread_id}] BUILD PARAMS DEBUG:")
-    logger.info(f"  - context dict keys: {list(context.keys())}")
-    logger.info(f"  - context.get('force_fresh_search'): {context.get('force_fresh_search')}")
-    
+    # CRITICAL FIX: Get force_fresh_search and current_search from conversation_context
+    # The 'context' parameter is search_context, NOT conversation_context
     conversation_context = state.get("conversation_context", {})
-    logger.info(f"  - conversation_context.get('force_fresh_search'): {conversation_context.get('force_fresh_search')}")
-    logger.info(f"  - conversation_context.get('current_search'): {conversation_context.get('current_search')}")
+    force_fresh_search = conversation_context.get("force_fresh_search", False)
+    current_search = conversation_context.get("current_search")
+    
+    logger.info(f"[{thread_id}] 🔍 FORCE_FRESH_SEARCH: {force_fresh_search}")
+    logger.info(f"[{thread_id}] 🔍 HAS_CURRENT_SEARCH: {bool(current_search)}")
     
     intent = context["intent"]
     
@@ -2682,10 +2682,7 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     
     elif intent in ["search_companies", "new_search"]:
         # STRUCTURAL FIX: Check for forced fresh search flag
-        # Get from conversation_context directly, not from search_context
-        conversation_context = state.get("conversation_context", {})
-        force_fresh_search = conversation_context.get("force_fresh_search", False)
-        current_search = conversation_context.get("current_search")
+        # Variables already defined at top of function from conversation_context
         
         if current_search and not force_fresh_search:
             # Use current_search context for normal search refinements
