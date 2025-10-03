@@ -305,6 +305,57 @@ def health_check():
         }
     }
 
+@app.get("/debug/context/{thread_id}")
+async def debug_get_context(thread_id: str):
+    """Debug endpoint to get conversation context for testing"""
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoints disabled")
+    
+    try:
+        from graph.workflow_refactored import get_enhanced_workflow
+        from langgraph.checkpoint.sqlite import SqliteSaver
+        
+        # Get conversation state from checkpointer
+        workflow = get_enhanced_workflow()
+        checkpointer = workflow.checkpointer
+        
+        if checkpointer:
+            # Get the latest state for this thread
+            config = {"configurable": {"thread_id": thread_id}}
+            state_snapshot = await checkpointer.aget(config)
+            
+            if state_snapshot and state_snapshot.values:
+                state = state_snapshot.values
+                
+                return {
+                    "thread_id": thread_id,
+                    "conversation_context": state.get("conversation_context", {}),
+                    "active_context": state.get("active_context", {}),
+                    "current_search": state.get("conversation_context", {}).get("current_search", {}),
+                    "shown_companies": state.get("conversation_context", {}).get("shown_companies", []),
+                    "turn_count": state.get("conversation_context", {}).get("turn_count", 0),
+                    "timestamp": datetime.utcnow().isoformat()
+                }
+        
+        # Fallback if no state found
+        return {
+            "thread_id": thread_id,
+            "conversation_context": {},
+            "active_context": {},
+            "current_search": {},
+            "shown_companies": [],
+            "turn_count": 0,
+            "error": "No conversation state found for this thread",
+            "timestamp": datetime.utcnow().isoformat()
+        }
+        
+    except Exception as e:
+        return {
+            "thread_id": thread_id,
+            "error": f"Failed to retrieve context: {str(e)}",
+            "timestamp": datetime.utcnow().isoformat()
+        }
+
 # ============================================
 # CONVERSATION INITIALIZATION WITH ENHANCED DEBUGGING
 # ============================================

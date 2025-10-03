@@ -1229,8 +1229,19 @@ async def _execute_multi_strategy_search_simplified(
                 if company_type_param:
                     llm_companies = _filter_companies_by_type(llm_companies, company_type_param, thread_id)
                 
+                # ✅ FIX Bug 3: Ensure LLM companies get correct source attribution
+                for llm_company in llm_companies:
+                    if not llm_company.get("source"):
+                        llm_company["source"] = "llm_generated"
+                        logger.debug(f"[{thread_id}] Fixed missing source for LLM company: {llm_company.get('name')}")
+                
                 # Combine database + LLM results (DB first, then LLM)
                 combined_companies = db_companies + llm_companies[:needed_count]
+                
+                # ✅ VERIFICATION: Log source attribution for debugging
+                db_count = len([c for c in combined_companies if c.get("source") == "database"])
+                llm_count = len([c for c in combined_companies if c.get("source") == "llm_generated"])
+                logger.info(f"[{thread_id}] Source verification: {db_count} database, {llm_count} llm_generated companies")
                 
                 search_results["companies"] = combined_companies
                 search_results["source"] = "hybrid_db_llm" if db_companies else "llm_fallback"
@@ -2412,11 +2423,12 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
     thread_id = state.get("thread_id", "unknown")
     
     
-    # Get search context
-    current_search = context.get("current_search")
-    current_exploration = context.get("current_exploration")
-    shown_companies = context.get("shown_companies", [])
-    shown_company_names = context.get("shown_company_names", set())
+    # Get search context from conversation_context (source of truth)
+    conversation_context = state.get("conversation_context", {})
+    current_search = conversation_context.get("current_search")
+    current_exploration = conversation_context.get("current_exploration")
+    shown_companies = conversation_context.get("shown_companies", [])
+    shown_company_names = conversation_context.get("shown_company_names", set())
     
     # DEBUGGING: Trace company_type field flow
     normalized_company_type = normalized.get("target_company_type")
@@ -2479,7 +2491,9 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             logger.info(f"🔧 CONTINUATION REFINEMENTS [{thread_id}]: {refinements_applied}")
     else:
         # STRUCTURAL FIX: Check for forced context reset due to industry changes
-        force_fresh_search = context.get("force_fresh_search", False)
+        # Get from conversation_context directly, not from context parameter
+        conversation_context = state.get("conversation_context", {})
+        force_fresh_search = conversation_context.get("force_fresh_search", False)
         
         if current_search and not force_fresh_search:
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using current_search as primary source (search refinement context)")
@@ -2592,6 +2606,15 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     
     logger.info(f"[{thread_id}] Building search parameters")
     
+    # DIAGNOSTIC: Check where force_fresh_search is being accessed from
+    logger.info(f"[{thread_id}] BUILD PARAMS DEBUG:")
+    logger.info(f"  - context dict keys: {list(context.keys())}")
+    logger.info(f"  - context.get('force_fresh_search'): {context.get('force_fresh_search')}")
+    
+    conversation_context = state.get("conversation_context", {})
+    logger.info(f"  - conversation_context.get('force_fresh_search'): {conversation_context.get('force_fresh_search')}")
+    logger.info(f"  - conversation_context.get('current_search'): {conversation_context.get('current_search')}")
+    
     intent = context["intent"]
     
     params = {
@@ -2611,7 +2634,7 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     # Handle different intents
     if intent == "get_more_results":
         # Continuation - use existing search criteria with optional refinement
-        current_search = context.get("current_search")
+        current_search = conversation_context.get("current_search")
         
         if current_search:
             # Start with existing search criteria
@@ -2659,8 +2682,10 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     
     elif intent in ["search_companies", "new_search"]:
         # STRUCTURAL FIX: Check for forced fresh search flag
-        force_fresh_search = context.get("force_fresh_search", False)
-        current_search = context.get("current_search")
+        # Get from conversation_context directly, not from search_context
+        conversation_context = state.get("conversation_context", {})
+        force_fresh_search = conversation_context.get("force_fresh_search", False)
+        current_search = conversation_context.get("current_search")
         
         if current_search and not force_fresh_search:
             # Use current_search context for normal search refinements

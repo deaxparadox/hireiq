@@ -1588,12 +1588,25 @@ async def _detect_intent_with_context(message: str, context: Dict[str, Any], ext
         return {"intent": "new_search", "confidence": 0.9, "needs_clarification": False}
     
     if any(pattern in message_lower for pattern in explore_patterns):
-        # Check if it's about a specific company
+        # ✅ FIX Bug 4: Check if it's about a specific company
         for company in shown_companies[-10:]:  # Check recent companies
             if company.get("name", "").lower() in message_lower:
-                return {"intent": "ask_information", "confidence": 0.95, "needs_clarification": False}
+                return {"intent": "explore_company", "confidence": 0.95, "needs_clarification": False}
         
-        return {"intent": "ask_information", "confidence": 0.7, "needs_clarification": False}
+        # ✅ FIX Bug 4: Also handle when company name is mentioned without being in shown_companies
+        # Extract potential company names from the message
+        company_indicators = ["tell me about", "tell me more about", "what about"]
+        for indicator in company_indicators:
+            if indicator in message_lower:
+                # Extract text after the indicator as potential company name
+                try:
+                    company_part = message_lower.split(indicator)[1].strip()
+                    if company_part and len(company_part) > 2:  # Reasonable company name length
+                        return {"intent": "explore_company", "confidence": 0.85, "needs_clarification": False}
+                except:
+                    pass
+        
+        return {"intent": "explore_company", "confidence": 0.7, "needs_clarification": False}
     
     # Now check for ambiguous cases
     if current_search and extracted_entities:

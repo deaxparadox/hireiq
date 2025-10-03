@@ -35,6 +35,17 @@ REFERENCE_PATTERNS = {
         r'\b(?:this|that)\s+(?:startup|firm|business)\b'
     ],
     
+    # ✅ FIX Bug 5: Collective and group references
+    "collective": [
+        r'\ball\s+of\s+them\b',
+        r'\ball\s+of\s+(?:these|those)\b',
+        r'\bevery\s+one\s+of\s+them\b',
+        r'\beach\s+of\s+them\b',
+        r'\bboth\s+(?:of\s+them|companies|options)\b',
+        r'\bboth\b(?!\s+\w+(?:\s+and\s+\w+))',  # "both" not followed by "X and Y" pattern
+        r'\ball\s+(?:these|those)\s+(?:companies|options)\b'
+    ],
+    
     # Similarity references
     "similarity": [
         r'\b(?:companies\s+)?(?:like|similar\s+to)\s+(?:this|that|these|those)\b',
@@ -268,16 +279,29 @@ async def _resolve_company_references(message: str, shown_companies: List[Dict],
     
     # 3. Handle "all" or "these companies" references
     if _indicates_multiple_reference(message, detected_patterns):
-        # Reference to all shown companies
-        for i, company in enumerate(shown_companies):
+        # ✅ FIX Bug 5: Handle "both" vs "all of them" differently
+        is_both_reference = "collective" in detected_patterns and any(
+            "both" in match["match"] for match in detected_patterns["collective"]
+        )
+        
+        if is_both_reference:
+            # "both" refers to first two companies only
+            companies_to_resolve = shown_companies[:2]
+            method = "both"
+        else:
+            # "all of them" refers to all shown companies
+            companies_to_resolve = shown_companies
+            method = "all"
+        
+        for i, company in enumerate(companies_to_resolve):
             resolved_companies.append({
                 "company": company,
-                "method": "multiple",
-                "confidence": 0.7,
+                "method": method,
+                "confidence": 0.9,  # Higher confidence for explicit collective references
                 "position": i
             })
-        resolution_method.append("multiple")
-        confidence_scores.append(0.7)
+        resolution_method.append(method)
+        confidence_scores.append(0.9)
     
     # Calculate overall resolution confidence
     overall_confidence = (
@@ -379,6 +403,10 @@ def _indicates_multiple_reference(message: str, patterns: Dict[str, List]) -> bo
     """Check if message indicates reference to multiple companies"""
     
     message_lower = message.lower()
+    
+    # ✅ FIX Bug 5: Check for collective patterns first
+    if "collective" in patterns:
+        return True
     
     # Multiple indicators
     multiple_indicators = [
