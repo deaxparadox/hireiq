@@ -783,7 +783,7 @@ async def _supabase_fuzzy_match(
         for variation in variations[:3]:
             try:
                 query = client.table("companies").select("*")
-                query = query.or_(f"industry.ilike.%{variation}%,product_or_technology_area.ilike.%{variation}%,description.ilike.%{variation}%")
+                query = query.or_(f"industries.cs.{{{variation}}},product_or_technology_area.ilike.%{variation}%,description.ilike.%{variation}%")
                 
                 if filters.get("location"):
                     query = query.ilike("location", f"%{filters['location']}%")
@@ -824,7 +824,7 @@ async def _supabase_semantic_search(
         
         or_conditions = []
         for keyword in semantic_keywords[:5]:
-            or_conditions.append(f"industry.ilike.%{keyword}%")
+            or_conditions.append(f"industries.cs.{{{keyword}}}")  # Fixed: industries (plural) with containment search
             or_conditions.append(f"product_or_technology_area.ilike.%{keyword}%")
             or_conditions.append(f"description.ilike.%{keyword}%")
         
@@ -863,7 +863,7 @@ async def _supabase_broad_search(
         elif filters.get("company_type"):
             query = query.eq("company_type", filters["company_type"])
         else:
-            query = query.or_("industry.ilike.%Technology%,industry.ilike.%Software%")
+            query = query.or_("industries.cs.{Technology},industries.cs.{Software}")
         
         query = query.range(offset, offset + limit - 1)
         

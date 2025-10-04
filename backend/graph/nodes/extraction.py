@@ -1153,7 +1153,8 @@ def validate_extraction(extracted_fields: Dict, message: str, thread_id: str) ->
         return {"valid": True, "confidence": confidence, "reason": "industry_words_match"}
 
     # Strategy 2: Check if message contains the acronym for this industry
-    for acronym, full_name in KNOWN_ACRONYMS.items():
+    for acronym, acronym_data in KNOWN_ACRONYMS.items():
+        full_name = acronym_data['value']  # Extract the string value from the dictionary
         if full_name.lower() == industry_lower and acronym in message_lower:
             return {"valid": True, "confidence": 1.0, "reason": "matched_acronym", "acronym": acronym}
 

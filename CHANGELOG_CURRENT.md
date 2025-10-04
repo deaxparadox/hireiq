@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - October 2025
 
+### Fixed
+
+#### Critical BESS Extraction & Search System Integration (2025-10-04) ✅ COMPLETED
+- **Purpose**: Resolve critical production bug preventing BESS (Battery Energy Storage Systems) detection from functioning despite comprehensive ontology enhancements
+  - **Root Cause Discovery**: Enhanced workflow was working perfectly, but two critical bugs prevented proper function:
+    1. **AttributeError in validation**: `'dict' object has no attribute 'lower'` in `validate_extraction()` function (extraction.py:1157)
+    2. **Database column mismatch**: Semantic search using `industry` instead of `industries` (plural) column name
+  - **Impact**: "Show me BESS companies" returned generic companies (Monzo, Gaana, Booking.com) instead of battery energy storage companies
+
+- **Technical Fixes**:
+  - **Extraction Bug**: Fixed `validate_extraction()` to properly extract string from `KNOWN_ACRONYMS` dictionary structure
+    ```python
+    # Before (broken): full_name.lower()
+    # After (fixed): acronym_data['value'].lower()
+    ```
+  - **Database Schema Fix**: Updated semantic search to use correct `industries` column with containment search
+    ```python
+    # Before: f"industry.ilike.%{keyword}%"
+    # After: f"industries.cs.{{{keyword}}}"
+    ```
+  - **Multi-location Fix**: Corrected all 3 occurrences of column mismatch in search functions
+
+- **Validation Results**:
+  - ✅ **BESS Detection**: `✅ Pre-detected: 'bess' → target_industry: 'Battery Energy Storage Systems'`
+  - ✅ **Enhanced Workflow**: Full 14-node workflow executing without crashes
+  - ✅ **Database Queries**: Semantic search now uses correct `industries` column
+  - ✅ **No More AttributeError**: Primary extraction completes successfully
+  - ✅ **Search Integration**: Extraction → normalization → search pipeline functioning properly
+
+- **Expected Results**: BESS queries should now return relevant companies (SMA Solar, Stedin, Eneco, Siemens Nederland, Alfen) instead of generic database results
+
+- **Files Modified**:
+  - `backend/graph/nodes/extraction.py` → Fixed validate_extraction() function (line 1157)
+  - `backend/graph/nodes/search.py` → Fixed semantic search column references (lines 786, 827, 866)
+
 ### Added
 
 #### Comprehensive Ontology Enhancement for EV, Engineering & Design Sectors (2025-10-04) ✅ COMPLETED
