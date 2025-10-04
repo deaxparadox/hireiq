@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Dashboard Layout & Scrolling Improvements (2025-10-04) ✅ COMPLETED
+- **Purpose**: Restructure dashboard layout to 3-column format and fix scrolling issues in center jobs area
+  - **Layout Changes**:
+    - Implemented 3-column dashboard: Interested (left), Jobs (center), Shortlist (right)
+    - Made shortlist column always visible instead of conditional display
+    - Center jobs area now uses flexible width with proper height constraints
+  - **Scrolling Fix**: Resolved scrollbar visibility and functionality in center jobs column
+    - **Root Cause**: Excessive wrapper div layers breaking `h-[calc(100%-60px)]` height calculation
+    - **Solution**: Simplified container hierarchy to match working side columns
+    - **Result**: Jobs area now scrolls properly with visible scrollbar like other columns
+  - **Visual Design**:
+    - Added distinct color coding: Interested (blue/purple), Jobs (orange), Shortlist (green)
+    - Consistent styling and layout behavior across all three columns
+
+- **Technical Implementation**:
+  - **Container Structure**: Simplified from complex flexbox chain to straightforward height management
+  - **Height Calculation**: Fixed `h-[calc(100%-60px)]` by removing interfering wrapper layers
+  - **Scrollbar Strategy**: Used consistent `overflow-y-auto` approach matching working columns
+  - **Color Scheme**: `bg-orange-50 border-orange-200` for jobs column distinctiveness
+
 #### Critical BESS Extraction & Search System Integration (2025-10-04) ✅ COMPLETED
 - **Purpose**: Resolve critical production bug preventing BESS (Battery Energy Storage Systems) detection from functioning despite comprehensive ontology enhancements
   - **Root Cause Discovery**: Enhanced workflow was working perfectly, but two critical bugs prevented proper function:

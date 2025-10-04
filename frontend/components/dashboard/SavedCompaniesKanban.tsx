@@ -56,11 +56,12 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const [selectedIndustry, setSelectedIndustry] = useState('all');
   const [jobsLoading, setJobsLoading] = useState<string | null>(null);
   const [jobsData, setJobsData] = useState<Record<string, string>>({});
+  const [companyCareerPages, setCompanyCareerPages] = useState<Record<string, string>>({});
   const [expandedJobsCompany, setExpandedJobsCompany] = useState<string | null>(null);
-  const [parsedJobs, setParsedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string}>>([]);
+  const [parsedJobs, setParsedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, stable_job_url?: string, application_url?: string, relevance_reason?: string}>>([]);
   const [expandedJobDescriptions, setExpandedJobDescriptions] = useState<Set<string>>(new Set());
   const [expandedShortlistDescriptions, setExpandedShortlistDescriptions] = useState<Set<string>>(new Set());
-  const [shortlistedJobs, setShortlistedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, application_url?: string, relevance_reason?: string, shortlist_id?: string}>>([]);
+  const [shortlistedJobs, setShortlistedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, stable_job_url?: string, application_url?: string, relevance_reason?: string, shortlist_id?: string}>>([]);
   const [shortlistLoading, setShortlistLoading] = useState(false);
   const [shortlistError, setShortlistError] = useState<string | null>(null);
   const { session } = useAuth();
@@ -320,12 +321,21 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         
         if (data.structured_jobs && data.structured_jobs.jobs) {
           console.log('🤖 Using LLM-structured job data for:', companyName);
-          
+
           // Log search status for debugging
           if (data.structured_jobs.company_info?.search_status) {
             console.log('📊 Search status:', data.structured_jobs.company_info.search_status);
           }
-          
+
+          // Store company career page for fallback use
+          if (data.structured_jobs.company_info?.career_page) {
+            setCompanyCareerPages(prev => ({
+              ...prev,
+              [companyName]: data.structured_jobs.company_info.career_page
+            }));
+            console.log('💼 Stored career page for', companyName, ':', data.structured_jobs.company_info.career_page);
+          }
+
           // Convert LLM structured data to our format
           jobs = data.structured_jobs.jobs.map((job: any, index: number) => ({
             id: `${companyName}-llm-${index + 1}`,
@@ -334,7 +344,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
             company: companyName,
             requirements: job.requirements === null ? '' : (job.requirements || ''),
             location: job.location === null ? '' : (job.location || ''),
-            application_url: job.application_url === null ? '' : (job.application_url || ''),
+            stable_job_url: job.stable_job_url === null ? '' : (job.stable_job_url || job.application_url || ''),
             relevance_reason: job.relevance_reason || ''
           }));
           
@@ -435,7 +445,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     company: string;
     requirements?: string;
     location?: string;
-    application_url?: string;
+    stable_job_url?: string;
     relevance_reason?: string;
   }) => {
     if (!session?.access_token) {
@@ -470,7 +480,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           company: job.company,
           requirements: job.requirements || '',
           location: job.location || '',
-          application_url: job.application_url || '',
+          stable_job_url: job.stable_job_url || '',
           relevance_reason: job.relevance_reason || ''
         },
         company_name: job.company,
@@ -674,8 +684,8 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
               </div>
             </div>
           ) : (
-            <div className="flex h-full overflow-x-auto gap-4 p-4">
-              {/* Interested Column - Always Visible */}
+            <div className="flex h-full gap-4 p-4">
+              {/* Left: Interested Column - Always Visible */}
               <div className="flex-shrink-0 w-80">
                 {(() => {
                   const interestedColumn = organizedColumns.find(col => col.status === 'interested');
@@ -787,12 +797,12 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                 }
               </div>
 
-              {/* Jobs Panel - Always Rendered, CSS Visibility Control */}
-              <div className={`flex-shrink-0 transition-all duration-300 ease-in-out overflow-hidden ${
-                expandedJobsCompany ? 'w-96 opacity-100' : 'w-0 opacity-0'
-              }`}>
-                  {/* Panel Header */}
-                  <div className="rounded-t-lg border-t border-l border-r p-3 bg-green-50 border-green-200">
+              {/* Center: Jobs Panel - Expands to fill available space */}
+              <div className="flex-1 mx-4">
+                {expandedJobsCompany ? (
+                  <div className="h-full">
+                    {/* Panel Header */}
+                    <div className="rounded-t-lg border-t border-l border-r p-3 bg-orange-50 border-orange-200">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold text-gray-800">Jobs at {expandedJobsCompany}</h3>
                       <button
@@ -902,22 +912,56 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                                       </div>
                                     </div>
                                   )}
-                                  
-                                  {/* Application URL */}
-                                  {job.application_url && (
-                                    <div>
+
+                                  {/* Job URL with stability-prioritized fallback logic */}
+                                  <div>
+                                    {(() => {
+                                      console.log(`🔍 DEBUG JOBS: Checking career page for ${job.company}:`, companyCareerPages[job.company]);
+                                      console.log('🔍 DEBUG JOBS: All career pages:', companyCareerPages);
+                                      console.log('🔍 DEBUG JOBS: Job URLs:', {
+                                        stable_job_url: job.stable_job_url,
+                                        application_url: job.application_url
+                                      });
+                                      return null;
+                                    })()}
+                                    {companyCareerPages[job.company] ? (
                                       <a
-                                        href={job.application_url}
+                                        href={companyCareerPages[job.company]}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
                                         onClick={(e) => e.stopPropagation()}
+                                        title="Browse all jobs at company career page"
                                       >
                                         <ExternalLink className="w-3 h-3" />
-                                        Apply Now
+                                        View {job.company} Careers
                                       </a>
-                                    </div>
-                                  )}
+                                    ) : (job.stable_job_url || job.application_url) ? (
+                                      <a
+                                        href={job.stable_job_url || job.application_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs text-blue-500 hover:text-blue-600 font-medium"
+                                        onClick={(e) => e.stopPropagation()}
+                                        title="View specific job posting (may be unstable)"
+                                      >
+                                        <ExternalLink className="w-3 h-3" />
+                                        View Specific Posting
+                                      </a>
+                                    ) : (
+                                      <a
+                                        href={`https://www.google.com/search?q=${encodeURIComponent(`${job.title} ${job.company} jobs`)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-gray-700 font-medium"
+                                        onClick={(e) => e.stopPropagation()}
+                                        title="Search for this job on Google"
+                                      >
+                                        <Search className="w-3 h-3" />
+                                        Search Jobs at {job.company}
+                                      </a>
+                                    )}
+                                  </div>
                                   
                                   {/* Show More/Less Button (only for long descriptions) */}
                                   {hasLongDescription && job.description && (
@@ -955,12 +999,20 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                       )}
                     </div>
                   </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center h-full min-h-96 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg">
+                    <div className="text-center text-gray-500">
+                      <div className="text-4xl mb-4">👔</div>
+                      <p className="text-lg font-medium mb-2">Select a Company</p>
+                      <p className="text-sm">Click "View Jobs" on any company to see available positions</p>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Shortlist Column - Always Rendered, CSS Visibility Control */}
-              <div className={`flex-shrink-0 transition-all duration-300 ease-in-out overflow-hidden ${
-                expandedJobsCompany ? 'w-80 opacity-100' : 'w-0 opacity-0'
-              }`}>
+              {/* Right: Shortlist Column - Always Visible */}
+              <div className="flex-shrink-0 w-80">
                 {(() => {
                   const shortlistColumn = organizedColumns.find(col => col.status === 'shortlist');
                   if (!shortlistColumn) return null;
@@ -1040,7 +1092,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                               </div>
                               
                               {/* Job Details */}
-                              {(job.description || job.requirements || job.location || job.relevance_reason || job.application_url) && (
+                              {(job.description || job.requirements || job.location || job.relevance_reason || job.stable_job_url) && (
                                 <div className="border-t border-gray-100 pt-3 space-y-2">
                                   
                                   {/* Location */}
@@ -1084,22 +1136,55 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                                       </div>
                                     </div>
                                   )}
-                                  
-                                  {/* Application URL */}
-                                  {job.application_url && (
-                                    <div>
+                                  {/* Job URL with stability-prioritized fallback logic */}
+                                  <div>
+                                    {(() => {
+                                      console.log(`🔍 DEBUG SHORTLIST: Checking career page for ${job.company}:`, companyCareerPages[job.company]);
+                                      console.log('🔍 DEBUG SHORTLIST: All career pages:', companyCareerPages);
+                                      console.log('🔍 DEBUG SHORTLIST: Job URLs:', {
+                                        stable_job_url: job.stable_job_url,
+                                        application_url: job.application_url
+                                      });
+                                      return null;
+                                    })()}
+                                    {companyCareerPages[job.company] ? (
                                       <a
-                                        href={job.application_url}
+                                        href={companyCareerPages[job.company]}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1 text-xs text-green-600 hover:text-green-700 font-medium"
                                         onClick={(e) => e.stopPropagation()}
+                                        title="Browse all jobs at company career page"
                                       >
                                         <ExternalLink className="w-3 h-3" />
-                                        Apply Now
+                                        View {job.company} Careers
                                       </a>
-                                    </div>
-                                  )}
+                                    ) : (job.stable_job_url || job.application_url) ? (
+                                      <a
+                                        href={job.stable_job_url || job.application_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs text-green-500 hover:text-green-600 font-medium"
+                                        onClick={(e) => e.stopPropagation()}
+                                        title="View specific job posting (may be unstable)"
+                                      >
+                                        <ExternalLink className="w-3 h-3" />
+                                        View Specific Posting
+                                      </a>
+                                    ) : (
+                                      <a
+                                        href={`https://www.google.com/search?q=${encodeURIComponent(`${job.title} ${job.company} jobs`)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs text-gray-600 hover:text-gray-700 font-medium"
+                                        onClick={(e) => e.stopPropagation()}
+                                        title="Search for this job on Google"
+                                      >
+                                        <Search className="w-3 h-3" />
+                                        Search Jobs at {job.company}
+                                      </a>
+                                    )}
+                                  </div>
                                   
                                   {/* Show More/Less Button (only for long descriptions) */}
                                   {hasLongDescription && job.description && (
