@@ -121,6 +121,13 @@
           "synonyms": ["design", "applied arts", "industrial design", "fashion design", "interior design"],
           "confidence": 0.95
         },
+        "product_design": {
+          "canonical_name": "Product Design",
+          "description": "Product design, user-centered design, and design innovation methodology",
+          "isced_narrow_code": "024",
+          "synonyms": ["product design", "design innovation", "user-centered design", "design methodology"],
+          "confidence": 0.95
+        },
         "handicrafts": {
           "canonical_name": "Handicrafts",
           "description": "Traditional crafts and artisanal skills",
@@ -270,6 +277,13 @@
           "description": "Financial studies and banking",
           "isced_narrow_code": "0411",
           "synonyms": ["finance", "banking", "insurance", "financial studies"],
+          "confidence": 0.95
+        },
+        "fintech": {
+          "canonical_name": "Financial Technology (FinTech)",
+          "description": "Digital finance, financial innovation, and technology-driven financial services",
+          "isced_narrow_code": "0411",
+          "synonyms": ["fintech", "financial technology", "digital finance", "financial innovation"],
           "confidence": 0.95
         },
         "accounting_taxation": {
@@ -542,6 +556,27 @@
           "description": "Environmental and sustainability engineering",
           "isced_narrow_code": "0712",
           "synonyms": ["environmental engineering", "sustainability engineering", "green technology"],
+          "confidence": 0.95
+        },
+        "renewable_energy_engineering": {
+          "canonical_name": "Renewable Energy Engineering",
+          "description": "Solar, wind, hydroelectric, and sustainable energy systems engineering",
+          "isced_narrow_code": "0712",
+          "synonyms": ["renewable energy", "sustainable energy", "clean energy engineering", "energy systems"],
+          "confidence": 0.95
+        },
+        "electric_vehicle_engineering": {
+          "canonical_name": "Electric Vehicle Engineering",
+          "description": "Electric vehicle systems, automotive electrification, and mobility technology",
+          "isced_narrow_code": "0713",
+          "synonyms": ["electric vehicle", "ev engineering", "automotive electrification", "electric mobility"],
+          "confidence": 0.95
+        },
+        "battery_technology": {
+          "canonical_name": "Battery Technology & Energy Storage",
+          "description": "Battery systems, energy storage technology, and electrochemical engineering",
+          "isced_narrow_code": "0713",
+          "synonyms": ["battery technology", "energy storage", "electrochemical engineering", "battery systems"],
           "confidence": 0.95
         },
         "aerospace_engineering": {

@@ -1670,6 +1670,132 @@
     },
     "confidence": 0.90
   },
+  "electric_vehicle_manufacturing": {
+    "canonical_name": "Electric Vehicle Manufacturing",
+    "description": "Design, development, and production of electric vehicles and EV systems",
+    "profession_opportunities": {
+      "engineering_roles": {
+        "category_name": "Electric Vehicle Engineering",
+        "professions": [
+          {
+            "profession": "Automotive Engineers",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.25,
+            "entry_paths": ["Electric Vehicle Engineering", "Automotive Engineering", "Mechanical Engineering"],
+            "description": "Electric vehicle systems design and development"
+          },
+          {
+            "profession": "Electrical Engineers",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.20,
+            "entry_paths": ["Electrical Engineering", "Power Systems", "Electronics Engineering"],
+            "description": "EV electrical systems and power electronics"
+          },
+          {
+            "profession": "Materials Engineers",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.15,
+            "entry_paths": ["Materials Engineering", "Chemical Engineering", "Battery Technology"],
+            "description": "Battery materials and vehicle component engineering"
+          },
+          {
+            "profession": "Software & Applications Developers",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.18,
+            "entry_paths": ["Computer Science", "Software Engineering", "Automotive Software"],
+            "description": "EV software systems and autonomous driving technology"
+          }
+        ]
+      }
+    },
+    "confidence": 0.95
+  },
+  "ev_charging_infrastructure": {
+    "canonical_name": "Electric Vehicle Charging Infrastructure",
+    "description": "EV charging stations, networks, and electric vehicle supply equipment",
+    "profession_opportunities": {
+      "infrastructure_roles": {
+        "category_name": "Charging Infrastructure",
+        "professions": [
+          {
+            "profession": "Electrical Engineers",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.30,
+            "entry_paths": ["Electrical Engineering", "Power Systems", "Energy Engineering"],
+            "description": "Charging station electrical systems and grid integration"
+          },
+          {
+            "profession": "Civil Engineers",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.20,
+            "entry_paths": ["Civil Engineering", "Infrastructure Engineering", "Construction Management"],
+            "description": "Charging infrastructure site development and installation"
+          },
+          {
+            "profession": "Control Systems Engineers",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.15,
+            "entry_paths": ["Control Systems", "Automation Engineering", "Electrical Engineering"],
+            "description": "Charging station control and monitoring systems"
+          }
+        ]
+      }
+    },
+    "confidence": 0.95
+  },
+  "battery_energy_storage": {
+    "canonical_name": "Battery Energy Storage Systems",
+    "description": "Large-scale battery storage, grid energy storage, and BESS technology",
+    "profession_opportunities": {
+      "energy_storage_roles": {
+        "category_name": "Energy Storage Engineering",
+        "professions": [
+          {
+            "profession": "Materials Engineers",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.25,
+            "entry_paths": ["Materials Engineering", "Battery Technology", "Chemical Engineering"],
+            "description": "Battery materials research and development"
+          },
+          {
+            "profession": "Electrical Engineers",
+            "demand_level": "very_high",
+            "growth_trend": "explosive_growth",
+            "salary_range": "very_high",
+            "employment_share": 0.25,
+            "entry_paths": ["Electrical Engineering", "Power Systems", "Energy Systems"],
+            "description": "Grid integration and power electronics for energy storage"
+          },
+          {
+            "profession": "Chemists",
+            "demand_level": "high",
+            "growth_trend": "strong_growth",
+            "salary_range": "high",
+            "employment_share": 0.20,
+            "entry_paths": ["Chemistry", "Electrochemistry", "Materials Science"],
+            "description": "Battery chemistry research and optimization"
+          }
+        ]
+      }
+    },
+    "confidence": 0.95
+  },
   "emerging_profession_opportunities": {
     "ai_technology": {
       "category": "Artificial Intelligence & Machine Learning",

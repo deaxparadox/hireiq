@@ -199,7 +199,72 @@
           "canonical_name": "UX/UI Designers",
           "description": "Design user experiences and interfaces for digital products",
           "isco_unit_group": "2166",
-          "synonyms": ["UX designer", "UI designer", "user experience designer", "interaction designer"],
+          "synonyms": ["UX designer", "UI designer", "user experience designer"],
+          "industry_mappings": ["technology", "digital_media", "software", "fintech"],
+          "confidence": 0.95
+        },
+        "product_designers": {
+          "canonical_name": "Product Designers",
+          "description": "Design physical and digital products, focusing on user needs and business objectives",
+          "isco_unit_group": "2166",
+          "synonyms": ["product designer", "product design lead", "design lead"],
+          "industry_mappings": ["technology", "consumer_goods", "automotive", "manufacturing"],
+          "confidence": 0.95
+        },
+        "creative_directors": {
+          "canonical_name": "Creative Directors",
+          "description": "Lead creative teams and oversee the artistic vision of design projects",
+          "isco_unit_group": "2166",
+          "synonyms": ["creative director", "art director", "design director", "creative lead"],
+          "industry_mappings": ["advertising", "marketing", "digital_media", "arts_entertainment"],
+          "confidence": 0.95
+        },
+        "design_managers": {
+          "canonical_name": "Design Managers",
+          "description": "Manage design teams and coordinate design projects and processes",
+          "isco_unit_group": "1324",
+          "synonyms": ["design manager", "design team lead", "design operations manager"],
+          "industry_mappings": ["technology", "consulting", "advertising", "manufacturing"],
+          "confidence": 0.95
+        },
+        "interaction_designers": {
+          "canonical_name": "Interaction Designers",
+          "description": "Design interactive elements and user interface behaviors for digital products",
+          "isco_unit_group": "2166",
+          "synonyms": ["interaction designer", "IxD designer", "interface designer"],
+          "industry_mappings": ["technology", "digital_media", "gaming", "software"],
+          "confidence": 0.95
+        },
+        "industrial_designers": {
+          "canonical_name": "Industrial Designers",
+          "description": "Design and develop manufactured products, considering function, aesthetics, and user experience",
+          "isco_unit_group": "2163",
+          "synonyms": ["industrial designer", "product design engineer", "consumer product designer"],
+          "industry_mappings": ["manufacturing", "automotive", "consumer_goods", "furniture"],
+          "confidence": 0.95
+        },
+        "design_strategists": {
+          "canonical_name": "Design Strategists",
+          "description": "Develop design strategies that align business goals with user needs",
+          "isco_unit_group": "2166",
+          "synonyms": ["design strategist", "strategic designer", "design consultant"],
+          "industry_mappings": ["consulting", "technology", "innovation", "business_services"],
+          "confidence": 0.95
+        },
+        "visual_designers": {
+          "canonical_name": "Visual Designers",
+          "description": "Create visual concepts and designs for various media and digital platforms",
+          "isco_unit_group": "2166",
+          "synonyms": ["visual designer", "graphic designer", "digital designer"],
+          "industry_mappings": ["advertising", "marketing", "digital_media", "arts_entertainment"],
+          "confidence": 0.95
+        },
+        "brand_designers": {
+          "canonical_name": "Brand Designers",
+          "description": "Develop visual identity and branding materials for companies and products",
+          "isco_unit_group": "2166",
+          "synonyms": ["brand designer", "brand identity designer", "visual identity designer"],
+          "industry_mappings": ["advertising", "marketing", "consulting", "branding"],
           "confidence": 0.95
         },
         "digital_marketers": {
@@ -235,6 +300,78 @@
           "description": "Prepare financial records, analyze costs, and ensure compliance with regulations",
           "isco_unit_group": "2411",
           "synonyms": ["accountant", "auditor", "tax specialist", "financial controller"],
+          "confidence": 0.95
+        },
+        "sales_managers": {
+          "canonical_name": "Sales Managers",
+          "description": "Plan, organize, and coordinate sales activities and manage sales teams",
+          "isco_unit_group": "1221",
+          "synonyms": ["sales manager", "sales director", "sales team lead", "regional sales manager"],
+          "industry_mappings": ["retail", "technology", "pharmaceuticals", "automotive", "financial_services"],
+          "confidence": 0.95
+        },
+        "marketing_managers": {
+          "canonical_name": "Marketing & Advertising Managers",
+          "description": "Plan, organize, and coordinate marketing and advertising campaigns and strategies",
+          "isco_unit_group": "1431",
+          "synonyms": ["marketing manager", "advertising manager", "marketing director", "advertising executive", "brand manager"],
+          "industry_mappings": ["advertising", "marketing", "digital_media", "consumer_goods"],
+          "confidence": 0.95
+        },
+        "business_executives": {
+          "canonical_name": "Business Development & Executive Managers",
+          "description": "Develop business strategies, manage partnerships, and oversee organizational operations",
+          "isco_unit_group": "1120",
+          "synonyms": ["business executive", "business development manager", "executive manager", "general manager"],
+          "industry_mappings": ["consulting", "financial_services", "technology", "manufacturing"],
+          "confidence": 0.95
+        },
+        "market_researchers": {
+          "canonical_name": "Market Research Analysts",
+          "description": "Study market conditions, analyze consumer behavior, and provide business insights",
+          "isco_unit_group": "2413",
+          "synonyms": ["market researcher", "market research analyst", "consumer insights analyst", "business analyst"],
+          "industry_mappings": ["consulting", "marketing", "retail", "technology"],
+          "confidence": 0.95
+        },
+        "computer_programmers": {
+          "canonical_name": "Computer Programmers",
+          "description": "Write, test, and maintain computer programs and software applications",
+          "isco_unit_group": "2514",
+          "synonyms": ["computer programmer", "programmer", "software programmer", "coding specialist"],
+          "industry_mappings": ["technology", "software", "fintech", "gaming"],
+          "confidence": 0.95
+        },
+        "research_scientists": {
+          "canonical_name": "Research Scientists & Specialists",
+          "description": "Conduct scientific research, experiments, and analysis in various fields",
+          "isco_unit_group": "2110",
+          "synonyms": ["research scientist", "scientist", "researcher", "laboratory scientist"],
+          "industry_mappings": ["research", "pharmaceuticals", "biotechnology", "academia"],
+          "confidence": 0.95
+        },
+        "chemists": {
+          "canonical_name": "Chemists",
+          "description": "Study the composition, structure, and properties of matter and chemical reactions",
+          "isco_unit_group": "2113",
+          "synonyms": ["chemist", "analytical chemist", "research chemist", "industrial chemist"],
+          "industry_mappings": ["pharmaceuticals", "chemical", "research", "manufacturing"],
+          "confidence": 0.95
+        },
+        "physicists": {
+          "canonical_name": "Physicists",
+          "description": "Study matter, energy, and their interactions to understand physical phenomena",
+          "isco_unit_group": "2111",
+          "synonyms": ["physicist", "research physicist", "applied physicist", "theoretical physicist"],
+          "industry_mappings": ["research", "aerospace", "technology", "energy"],
+          "confidence": 0.95
+        },
+        "radiographers": {
+          "canonical_name": "Medical Radiographers",
+          "description": "Operate imaging equipment and perform diagnostic radiographic procedures",
+          "isco_unit_group": "2240",
+          "synonyms": ["radiographer", "medical imaging technologist", "radiology technician", "diagnostic radiographer"],
+          "industry_mappings": ["healthcare", "medical_devices", "hospitals"],
           "confidence": 0.95
         },
         "psychologists": {
@@ -328,6 +465,62 @@
           "synonyms": ["biomedical engineer", "medical engineer", "clinical engineer"],
           "confidence": 0.95
         },
+        "aerospace_engineers": {
+          "canonical_name": "Aerospace Engineers",
+          "description": "Design and develop aircraft, spacecraft, satellites, and missiles",
+          "isco_unit_group": "2149",
+          "synonyms": ["aerospace engineer", "aeronautical engineer", "astronautical engineer", "space engineer"],
+          "industry_mappings": ["aerospace", "aviation", "space_technology"],
+          "confidence": 0.95
+        },
+        "automotive_engineers": {
+          "canonical_name": "Automotive Engineers",
+          "description": "Design and develop vehicles, automotive systems, and transportation technologies",
+          "isco_unit_group": "2144",
+          "synonyms": ["automotive engineer", "vehicle engineer", "car engineer", "transportation engineer"],
+          "industry_mappings": ["automotive", "electric_vehicle_manufacturing", "transportation"],
+          "confidence": 0.95
+        },
+        "robotics_engineers": {
+          "canonical_name": "Robotics Engineers",
+          "description": "Design, build, and maintain robots and robotic systems",
+          "isco_unit_group": "2149",
+          "synonyms": ["robotics engineer", "robot engineer", "automation engineer", "robotic systems engineer"],
+          "industry_mappings": ["robotics", "automation", "manufacturing", "artificial_intelligence"],
+          "confidence": 0.95
+        },
+        "mechatronics_engineers": {
+          "canonical_name": "Mechatronics Engineers",
+          "description": "Combine mechanical, electrical, and computer engineering to design automated systems",
+          "isco_unit_group": "2149",
+          "synonyms": ["mechatronics engineer", "mechatronic engineer", "automation systems engineer"],
+          "industry_mappings": ["automation", "robotics", "manufacturing", "automotive"],
+          "confidence": 0.95
+        },
+        "materials_engineers": {
+          "canonical_name": "Materials Engineers",
+          "description": "Develop, process, and test materials used to create products and systems",
+          "isco_unit_group": "2149",
+          "synonyms": ["materials engineer", "materials science engineer", "metallurgical engineer"],
+          "industry_mappings": ["materials", "manufacturing", "aerospace", "automotive"],
+          "confidence": 0.95
+        },
+        "control_systems_engineers": {
+          "canonical_name": "Control Systems Engineers",
+          "description": "Design and develop control systems for automated processes and machinery",
+          "isco_unit_group": "2151",
+          "synonyms": ["control systems engineer", "control engineer", "instrumentation engineer", "automation engineer"],
+          "industry_mappings": ["automation", "manufacturing", "energy", "process_control"],
+          "confidence": 0.95
+        },
+        "marine_engineers": {
+          "canonical_name": "Marine Engineers",
+          "description": "Design, build, and maintain ships, boats, and other marine vessels and structures",
+          "isco_unit_group": "2149",
+          "synonyms": ["marine engineer", "naval engineer", "maritime engineer", "ship engineer"],
+          "industry_mappings": ["maritime", "shipping", "offshore", "naval"],
+          "confidence": 0.95
+        },
         "research_scientists": {
           "canonical_name": "Research Scientists",
           "description": "Conduct research and experiments to advance scientific knowledge",
@@ -340,6 +533,78 @@
           "description": "Collect, analyze, and interpret data using statistical methods",
           "isco_unit_group": "2120",
           "synonyms": ["statistician", "data analyst", "mathematical scientist", "biostatistician"],
+          "confidence": 0.95
+        },
+        "musicians": {
+          "canonical_name": "Musicians & Composers",
+          "description": "Compose, arrange, conduct, and perform musical works",
+          "isco_unit_group": "2652",
+          "synonyms": ["musician", "composer", "performer", "instrumentalist", "vocalist", "singer"],
+          "industry_mappings": ["arts_entertainment", "music", "media", "performing_arts"],
+          "confidence": 0.95
+        },
+        "actors": {
+          "canonical_name": "Actors & Theatre Performers",
+          "description": "Perform in films, television, theatre, and other dramatic productions",
+          "isco_unit_group": "2655",
+          "synonyms": ["actor", "actress", "performer", "theatre performer", "film actor", "stage actor"],
+          "industry_mappings": ["arts_entertainment", "film_television", "theatre", "performing_arts"],
+          "confidence": 0.95
+        },
+        "writers": {
+          "canonical_name": "Writers & Authors",
+          "description": "Create written content including books, articles, scripts, and other literary works",
+          "isco_unit_group": "2641",
+          "synonyms": ["writer", "author", "novelist", "screenwriter", "copywriter", "content writer"],
+          "industry_mappings": ["publishing", "media", "advertising", "entertainment"],
+          "confidence": 0.95
+        },
+        "journalists": {
+          "canonical_name": "Journalists & News Reporters",
+          "description": "Research, investigate, and report news and current events for various media",
+          "isco_unit_group": "2642",
+          "synonyms": ["journalist", "reporter", "news correspondent", "media correspondent", "news writer"],
+          "industry_mappings": ["media", "news", "broadcasting", "digital_media"],
+          "confidence": 0.95
+        },
+        "photographers": {
+          "canonical_name": "Professional Photographers",
+          "description": "Take and edit photographs for commercial, artistic, or documentary purposes",
+          "isco_unit_group": "2654",
+          "synonyms": ["photographer", "commercial photographer", "portrait photographer", "photojournalist"],
+          "industry_mappings": ["photography", "media", "advertising", "arts_entertainment"],
+          "confidence": 0.95
+        },
+        "content_marketers": {
+          "canonical_name": "Content Marketing Specialists",
+          "description": "Create and manage content strategies to engage audiences and drive business objectives",
+          "isco_unit_group": "2431",
+          "synonyms": ["content marketer", "content strategist", "content marketing manager", "digital content specialist"],
+          "industry_mappings": ["marketing", "digital_media", "advertising", "technology"],
+          "confidence": 0.95
+        },
+        "archaeologists": {
+          "canonical_name": "Archaeologists",
+          "description": "Study human history and prehistory through excavation and analysis of artifacts",
+          "isco_unit_group": "2632",
+          "synonyms": ["archaeologist", "field archaeologist", "prehistoric archaeologist", "cultural resource specialist"],
+          "industry_mappings": ["research", "academia", "museums", "cultural_heritage"],
+          "confidence": 0.95
+        },
+        "astronomers": {
+          "canonical_name": "Astronomers & Astrophysicists",
+          "description": "Study celestial objects, space, and the physical universe beyond Earth",
+          "isco_unit_group": "2111",
+          "synonyms": ["astronomer", "astrophysicist", "space scientist", "planetary scientist"],
+          "industry_mappings": ["research", "academia", "space_technology", "aerospace"],
+          "confidence": 0.95
+        },
+        "agricultural_scientists": {
+          "canonical_name": "Agricultural Scientists",
+          "description": "Study and develop methods to improve agricultural production and sustainability",
+          "isco_unit_group": "2132",
+          "synonyms": ["agricultural scientist", "agronomist", "crop scientist", "soil scientist", "agricultural researcher"],
+          "industry_mappings": ["agriculture", "research", "agtech", "sustainability"],
           "confidence": 0.95
         }
       },
@@ -613,6 +878,54 @@
           "isco_unit_group": "3431",
           "synonyms": ["travel agent", "travel consultant", "travel advisor", "tour operator"],
           "confidence": 0.95
+        },
+        "bakers": {
+          "canonical_name": "Bakers & Pastry Chefs",
+          "description": "Prepare bread, cakes, pastries, and other baked goods",
+          "isco_unit_group": "7512",
+          "synonyms": ["baker", "pastry chef", "bread maker", "cake decorator"],
+          "industry_mappings": ["food_service", "hospitality", "retail", "manufacturing"],
+          "confidence": 0.95
+        },
+        "retail_assistants": {
+          "canonical_name": "Retail Sales Assistants",
+          "description": "Assist customers with purchases and maintain retail store operations",
+          "isco_unit_group": "5223",
+          "synonyms": ["retail assistant", "sales assistant", "shop assistant", "store clerk"],
+          "industry_mappings": ["retail", "consumer_goods", "fashion", "electronics"],
+          "confidence": 0.95
+        },
+        "educational_coordinators": {
+          "canonical_name": "Educational Coordinators",
+          "description": "Plan, coordinate, and oversee educational programs and activities",
+          "isco_unit_group": "2359",
+          "synonyms": ["educational coordinator", "program coordinator", "academic coordinator", "curriculum coordinator"],
+          "industry_mappings": ["education", "training", "nonprofits", "government"],
+          "confidence": 0.95
+        },
+        "coaches": {
+          "canonical_name": "Sports & Fitness Coaches",
+          "description": "Train athletes and individuals in sports, fitness, and physical activities",
+          "isco_unit_group": "3422",
+          "synonyms": ["coach", "trainer", "fitness coach", "sports coach", "athletic trainer"],
+          "industry_mappings": ["sports", "fitness", "education", "recreation"],
+          "confidence": 0.95
+        },
+        "army_soldiers": {
+          "canonical_name": "Military Personnel",
+          "description": "Serve in armed forces, maintain national security, and perform military operations",
+          "isco_unit_group": "0110",
+          "synonyms": ["army soldier", "military personnel", "service member", "soldier"],
+          "industry_mappings": ["defense", "government", "security", "military"],
+          "confidence": 0.95
+        },
+        "air_traffic_controllers": {
+          "canonical_name": "Air Traffic Controllers",
+          "description": "Direct aircraft movements and ensure safe air traffic operations",
+          "isco_unit_group": "3154",
+          "synonyms": ["air traffic controller", "atc", "flight controller", "aviation controller"],
+          "industry_mappings": ["aviation", "transportation", "government", "aerospace"],
+          "confidence": 0.95
         }
       },
       "confidence": 0.95
@@ -707,6 +1020,14 @@
           "description": "Perform specialized craft and trade work",
           "isco_minor_group": "75",
           "synonyms": ["specialized craftsmen", "trade specialists"],
+          "confidence": 0.95
+        },
+        "plumbers": {
+          "canonical_name": "Plumbers & Pipefitters",
+          "description": "Install, maintain, and repair water supply and drainage systems",
+          "isco_unit_group": "7126",
+          "synonyms": ["plumber", "pipefitter", "pipe installer", "drainage specialist"],
+          "industry_mappings": ["construction", "maintenance", "utilities", "residential_services"],
           "confidence": 0.95
         }
       },

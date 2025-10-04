@@ -315,6 +315,40 @@
           "naics_codes": ["336"],
           "synonyms": ["automotive", "vehicles", "transportation equipment", "auto manufacturing"],
           "keywords": ["automotive", "cars", "vehicles", "transportation", "electric vehicles"],
+          "subcategories": {
+            "electric_vehicle_manufacturing": {
+              "canonical_name": "Electric Vehicle Manufacturing",
+              "description": "Design, development, and production of electric vehicles, EVs, and electric automotive systems",
+              "naics_codes": ["336111", "336112"],
+              "synonyms": ["ev manufacturing", "electric car production", "ev production", "electric vehicle manufacturing"],
+              "keywords": ["electric vehicles", "ev", "electric cars", "automotive electric", "ev manufacturing", "tesla", "rivian"],
+              "confidence": 0.95
+            },
+            "ev_charging_infrastructure": {
+              "canonical_name": "Electric Vehicle Charging Infrastructure",
+              "description": "EV charging stations, charging networks, and electric vehicle supply equipment (EVSE)",
+              "naics_codes": ["237130", "221111"],
+              "synonyms": ["ev charging", "charging stations", "ev infrastructure", "evse", "charging networks"],
+              "keywords": ["ev charging", "charging stations", "evse", "charging infrastructure", "supercharger", "fast charging"],
+              "confidence": 0.95
+            },
+            "ev_battery_technology": {
+              "canonical_name": "Electric Vehicle Battery Technology",
+              "description": "EV battery development, manufacturing, and battery management systems for electric vehicles",
+              "naics_codes": ["335911", "335912"],
+              "synonyms": ["ev battery", "electric vehicle battery", "automotive battery", "ev battery systems"],
+              "keywords": ["ev battery", "lithium ion", "battery management", "automotive battery", "battery cells"],
+              "confidence": 0.95
+            },
+            "traditional_automotive": {
+              "canonical_name": "Traditional Automotive Manufacturing",
+              "description": "Internal combustion engine vehicles, automotive parts, and traditional automotive systems",
+              "naics_codes": ["336111", "336112", "336300"],
+              "synonyms": ["automotive manufacturing", "car manufacturing", "vehicle production", "auto parts"],
+              "keywords": ["automotive", "cars", "vehicles", "auto parts", "manufacturing"],
+              "confidence": 0.95
+            }
+          },
           "confidence": 0.95
         },
         "furniture": {
@@ -1265,6 +1299,40 @@
           "naics_codes": ["221117", "221118", "237130"],
           "synonyms": ["renewable energy", "clean energy", "solar energy", "wind energy", "green energy"],
           "keywords": ["solar panels", "wind turbines", "renewable technology", "clean power", "energy storage"],
+          "subcategories": {
+            "battery_energy_storage": {
+              "canonical_name": "Battery Energy Storage Systems",
+              "description": "Large-scale battery storage systems, grid energy storage, and battery energy storage systems (BESS)",
+              "naics_codes": ["221111", "335911"],
+              "synonyms": ["battery storage", "energy storage", "grid storage", "bess", "battery energy storage systems"],
+              "keywords": ["battery storage", "energy storage", "bess", "grid battery", "utility scale storage", "grid storage"],
+              "confidence": 0.95
+            },
+            "solar_energy_systems": {
+              "canonical_name": "Solar Energy Systems & Technology",
+              "description": "Solar panel manufacturing, solar installation, and photovoltaic systems",
+              "naics_codes": ["221117", "237130"],
+              "synonyms": ["solar energy", "solar panels", "photovoltaic", "solar power", "solar systems"],
+              "keywords": ["solar panels", "photovoltaic", "solar installation", "solar power", "renewable solar"],
+              "confidence": 0.95
+            },
+            "wind_energy_systems": {
+              "canonical_name": "Wind Energy Systems & Technology",
+              "description": "Wind turbine manufacturing, wind farm development, and wind power systems",
+              "naics_codes": ["221118", "237130"],
+              "synonyms": ["wind energy", "wind turbines", "wind power", "wind systems", "wind farms"],
+              "keywords": ["wind turbines", "wind power", "wind farms", "offshore wind", "wind technology"],
+              "confidence": 0.95
+            },
+            "hydroelectric_systems": {
+              "canonical_name": "Hydroelectric & Water Energy Systems",
+              "description": "Hydroelectric power generation, water energy systems, and hydropower technology",
+              "naics_codes": ["221111", "237110"],
+              "synonyms": ["hydroelectric", "hydropower", "water energy", "hydro systems"],
+              "keywords": ["hydroelectric", "hydropower", "water energy", "hydro turbines", "renewable water"],
+              "confidence": 0.95
+            }
+          },
           "confidence": 0.95
         },
         "sustainable_materials": {

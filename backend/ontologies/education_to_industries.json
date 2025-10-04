@@ -1,10 +1,10 @@
 {
   "schema_metadata": {
-    "version": "3.0.0",
-    "last_updated": "2025-01-27T21:55:00Z",
-    "total_mappings": 445,
-    "total_education_fields": 67,
-    "total_industry_connections": 178,
+    "version": "3.1.0",
+    "last_updated": "2025-10-04T15:45:00Z",
+    "total_mappings": 465,
+    "total_education_fields": 71,
+    "total_industry_connections": 195,
     "description": "Direct mapping from educational fields to relevant industries for career guidance",
     "standards_basis": ["ISCED-F 2013", "NAICS 2022", "NACE Rev.2.1"],
     "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
@@ -117,6 +117,39 @@
               "entry_level": "bachelor",
               "typical_roles": ["Artist", "Performer", "Cultural coordinator"],
               "description": "Entertainment, cultural institutions, and arts organizations"
+            }
+          ]
+        },
+        "product_design": {
+          "category_name": "Product Design & Innovation",
+          "industries": [
+            {
+              "industry": "Manufacturing",
+              "relevance": 0.88,
+              "entry_level": "bachelor",
+              "typical_roles": ["Product designer", "Industrial designer", "Design engineer"],
+              "description": "Product development and industrial design in manufacturing"
+            },
+            {
+              "industry": "Information",
+              "relevance": 0.85,
+              "entry_level": "bachelor",
+              "typical_roles": ["Product designer", "UX designer", "Interaction designer"],
+              "description": "Digital product design and user experience"
+            },
+            {
+              "industry": "Electric Vehicle Manufacturing",
+              "relevance": 0.82,
+              "entry_level": "bachelor",
+              "typical_roles": ["EV product designer", "Automotive designer", "Vehicle interface designer"],
+              "description": "Electric vehicle design and automotive innovation"
+            },
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.80,
+              "entry_level": "bachelor",
+              "typical_roles": ["Design consultant", "Product strategist", "Innovation specialist"],
+              "description": "Design consulting and product strategy services"
             }
           ]
         },
@@ -233,6 +266,32 @@
               "entry_level": "bachelor",
               "typical_roles": ["Real estate analyst", "Property manager", "Investment advisor"],
               "description": "Real estate finance and property management"
+            }
+          ]
+        },
+        "fintech": {
+          "category_name": "Financial Technology",
+          "industries": [
+            {
+              "industry": "Finance & Insurance",
+              "relevance": 0.92,
+              "entry_level": "bachelor",
+              "typical_roles": ["Fintech analyst", "Digital banking specialist", "Payment systems analyst"],
+              "description": "Financial technology and digital banking innovation"
+            },
+            {
+              "industry": "Information",
+              "relevance": 0.88,
+              "entry_level": "bachelor",
+              "typical_roles": ["Fintech developer", "Blockchain developer", "Payment platform engineer"],
+              "description": "Financial technology platforms and cryptocurrency systems"
+            },
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.80,
+              "entry_level": "bachelor",
+              "typical_roles": ["Fintech consultant", "Financial technology strategist", "Digital finance advisor"],
+              "description": "Fintech consulting and financial innovation services"
             }
           ]
         },
@@ -531,6 +590,105 @@
               "entry_level": "bachelor",
               "typical_roles": ["Petroleum engineer", "Mining engineer", "Extraction specialist"],
               "description": "Oil & gas, mining, and natural resource extraction"
+            }
+          ]
+        },
+        "sustainable_energy_engineering": {
+          "category_name": "Sustainable Energy & Renewable Systems",
+          "industries": [
+            {
+              "industry": "Energy & Utilities",
+              "relevance": 0.95,
+              "entry_level": "bachelor",
+              "typical_roles": ["Renewable energy engineer", "Solar systems engineer", "Wind energy specialist"],
+              "description": "Primary destination for renewable energy engineering graduates"
+            },
+            {
+              "industry": "Battery Energy Storage",
+              "relevance": 0.88,
+              "entry_level": "bachelor",
+              "typical_roles": ["Energy storage engineer", "Battery systems engineer", "Grid integration specialist"],
+              "description": "Large-scale battery storage and grid energy systems"
+            },
+            {
+              "industry": "Manufacturing",
+              "relevance": 0.82,
+              "entry_level": "bachelor",
+              "typical_roles": ["Renewable energy equipment engineer", "Solar panel engineer", "Wind turbine engineer"],
+              "description": "Manufacturing of renewable energy equipment and systems"
+            },
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.78,
+              "entry_level": "bachelor",
+              "typical_roles": ["Energy consultant", "Sustainability engineer", "Renewable energy analyst"],
+              "description": "Energy consulting and renewable systems design services"
+            }
+          ]
+        },
+        "electric_vehicle_engineering": {
+          "category_name": "Electric Vehicle Technology",
+          "industries": [
+            {
+              "industry": "Electric Vehicle Manufacturing",
+              "relevance": 0.95,
+              "entry_level": "bachelor",
+              "typical_roles": ["EV systems engineer", "Electric drivetrain engineer", "Vehicle software engineer"],
+              "description": "Primary destination for electric vehicle engineering graduates"
+            },
+            {
+              "industry": "EV Charging Infrastructure",
+              "relevance": 0.88,
+              "entry_level": "bachelor",
+              "typical_roles": ["Charging systems engineer", "EV infrastructure engineer", "Grid integration specialist"],
+              "description": "Electric vehicle charging networks and infrastructure"
+            },
+            {
+              "industry": "Battery Energy Storage",
+              "relevance": 0.85,
+              "entry_level": "bachelor",
+              "typical_roles": ["Battery systems engineer", "Energy storage specialist", "Battery management engineer"],
+              "description": "EV battery technology and energy storage systems"
+            },
+            {
+              "industry": "Manufacturing",
+              "relevance": 0.80,
+              "entry_level": "bachelor",
+              "typical_roles": ["EV component engineer", "Electric motor engineer", "Production engineer"],
+              "description": "Manufacturing of electric vehicle components and systems"
+            }
+          ]
+        },
+        "battery_technology": {
+          "category_name": "Battery Technology & Energy Storage",
+          "industries": [
+            {
+              "industry": "Battery Energy Storage",
+              "relevance": 0.95,
+              "entry_level": "bachelor",
+              "typical_roles": ["Battery engineer", "Energy storage systems engineer", "Battery chemistry researcher"],
+              "description": "Primary destination for battery technology graduates"
+            },
+            {
+              "industry": "Electric Vehicle Manufacturing",
+              "relevance": 0.90,
+              "entry_level": "bachelor",
+              "typical_roles": ["EV battery engineer", "Battery pack designer", "Battery management systems engineer"],
+              "description": "Electric vehicle battery systems and technology"
+            },
+            {
+              "industry": "Manufacturing",
+              "relevance": 0.85,
+              "entry_level": "bachelor",
+              "typical_roles": ["Battery manufacturing engineer", "Materials engineer", "Quality control specialist"],
+              "description": "Battery production and manufacturing processes"
+            },
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.78,
+              "entry_level": "master",
+              "typical_roles": ["Battery research scientist", "Energy storage consultant", "Battery technology analyst"],
+              "description": "Battery technology research and consulting services"
             }
           ]
         },
