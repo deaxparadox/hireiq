@@ -188,21 +188,610 @@ CONFIDENCE_FACTORS = {
     "strong_pattern_match": 0.15,
     "moderate_pattern_match": 0.10,
     "weak_pattern_match": 0.05,
-    
+
     # Context alignment
     "context_support": 0.10,
     "context_neutral": 0.00,
     "context_conflict": -0.10,
-    
+
     # Message characteristics
     "clear_structure": 0.08,
     "specific_entities": 0.07,
     "complete_information": 0.05,
-    
-    # Position and timing 
+
+    # Position and timing
     "appropriate_position": 0.05,
     "conversation_flow": 0.03
 }
+
+# Known acronyms for deterministic pre-detection
+# Multi-word technical phrases (check these first - longer matches win)
+KNOWN_PHRASES = {
+    # EV-related
+    'ev charging': {'field': 'target_industry', 'value': 'Electric Vehicle Charging'},
+    'ev infrastructure': {'field': 'target_industry', 'value': 'Electric Vehicle Infrastructure'},
+    'ev infra': {'field': 'target_industry', 'value': 'Electric Vehicle Infrastructure'},
+    'ev battery': {'field': 'target_industry', 'value': 'Electric Vehicle Battery'},
+
+    # AI/ML combinations
+    'ai ml': {'field': 'target_industry', 'value': 'Artificial Intelligence and Machine Learning'},
+    'ai/ml': {'field': 'target_industry', 'value': 'Artificial Intelligence and Machine Learning'},
+    'machine learning': {'field': 'target_industry', 'value': 'Machine Learning'},
+    'artificial intelligence': {'field': 'target_industry', 'value': 'Artificial Intelligence'},
+    'deep learning': {'field': 'target_industry', 'value': 'Deep Learning'},
+
+    # Cloud/SaaS combinations
+    'b2b saas': {'field': 'target_industry', 'value': 'Business-to-Business Software as a Service'},
+    'b2c saas': {'field': 'target_industry', 'value': 'Business-to-Consumer Software as a Service'},
+    'cloud computing': {'field': 'target_industry', 'value': 'Cloud Computing'},
+    'cloud infrastructure': {'field': 'target_industry', 'value': 'Cloud Infrastructure'},
+
+    # Supply chain
+    'supply chain': {'field': 'target_industry', 'value': 'Supply Chain Management'},
+    'supply chain management': {'field': 'target_industry', 'value': 'Supply Chain Management'},
+
+    # Customer/Product
+    'customer success': {'field': 'current_role', 'value': 'Customer Success'},
+    'product management': {'field': 'current_role', 'value': 'Product Management'},
+    'product marketing': {'field': 'current_role', 'value': 'Product Marketing'},
+
+    # Healthcare Professionals
+    'registered nurse': {'field': 'current_role', 'value': 'Nurse'},
+    'medical technician': {'field': 'current_role', 'value': 'Medical Technician'},
+    'research chemist': {'field': 'current_role', 'value': 'Chemist'},
+    'financial analyst': {'field': 'current_role', 'value': 'Financial Analyst'},
+    'sales manager': {'field': 'current_role', 'value': 'Sales Manager'},
+    'advertising executive': {'field': 'current_role', 'value': 'Advertising Executive'},
+    'business executive': {'field': 'current_role', 'value': 'Business Executive'},
+    'market researcher': {'field': 'current_role', 'value': 'Market Researcher'},
+    'graphic designer': {'field': 'current_role', 'value': 'Graphic Designer'},
+    'ux designer': {'field': 'current_role', 'value': 'User Experience Designer'},
+    'ui designer': {'field': 'current_role', 'value': 'User Interface Designer'},
+    'product designer': {'field': 'current_role', 'value': 'Product Designer'},
+    'creative director': {'field': 'current_role', 'value': 'Creative Director'},
+    'design manager': {'field': 'current_role', 'value': 'Design Manager'},
+    'interaction designer': {'field': 'current_role', 'value': 'Interaction Designer'},
+    'industrial designer': {'field': 'current_role', 'value': 'Industrial Designer'},
+    'design strategist': {'field': 'current_role', 'value': 'Design Strategist'},
+    'interior designer': {'field': 'current_role', 'value': 'Interior Designer'},
+    'experience designer': {'field': 'current_role', 'value': 'Experience Designer'},
+    'design researcher': {'field': 'current_role', 'value': 'Design Researcher'},
+    'prototype specialist': {'field': 'current_role', 'value': 'Prototype Specialist'},
+    'visual designer': {'field': 'current_role', 'value': 'Visual Designer'},
+    'brand designer': {'field': 'current_role', 'value': 'Brand Designer'},
+    'content marketer': {'field': 'current_role', 'value': 'Content Marketer'},
+    # Engineering Specializations - Software/Computing
+    'software engineer': {'field': 'current_role', 'value': 'Software Engineer'},
+    'systems software engineer': {'field': 'current_role', 'value': 'Systems Software Engineer'},
+    'firmware engineer': {'field': 'current_role', 'value': 'Firmware Engineer'},
+    'devops engineer': {'field': 'current_role', 'value': 'DevOps Engineer'},
+    'machine learning engineer': {'field': 'current_role', 'value': 'Machine Learning Engineer'},
+    'data engineer': {'field': 'current_role', 'value': 'Data Engineer'},
+    'ai engineer': {'field': 'current_role', 'value': 'AI Engineer'},
+    'artificial intelligence engineer': {'field': 'current_role', 'value': 'Artificial Intelligence Engineer'},
+    'embedded software engineer': {'field': 'current_role', 'value': 'Embedded Software Engineer'},
+    'full stack engineer': {'field': 'current_role', 'value': 'Full Stack Engineer'},
+    'cloud infrastructure engineer': {'field': 'current_role', 'value': 'Cloud Infrastructure Engineer'},
+
+    # Engineering Specializations - Mechanical/Industrial
+    'mechanical engineer': {'field': 'current_role', 'value': 'Mechanical Engineer'},
+    'mechatronics engineer': {'field': 'current_role', 'value': 'Mechatronics Engineer'},
+    'aerospace engineer': {'field': 'current_role', 'value': 'Aerospace Engineer'},
+    'automotive engineer': {'field': 'current_role', 'value': 'Automotive Engineer'},
+    'robotics engineer': {'field': 'current_role', 'value': 'Robotics Engineer'},
+    'industrial engineer': {'field': 'current_role', 'value': 'Industrial Engineer'},
+    'manufacturing engineer': {'field': 'current_role', 'value': 'Manufacturing Engineer'},
+    'product design engineer': {'field': 'current_role', 'value': 'Product Design Engineer'},
+    'process engineer': {'field': 'current_role', 'value': 'Process Engineer'},
+    'hvac engineer': {'field': 'current_role', 'value': 'HVAC Engineer'},
+    'materials engineer': {'field': 'current_role', 'value': 'Materials Engineer'},
+    'materials science engineer': {'field': 'current_role', 'value': 'Materials Science Engineer'},
+
+    # Engineering Specializations - Electrical/Electronics
+    'electrical engineer': {'field': 'current_role', 'value': 'Electrical Engineer'},
+    'electronics engineer': {'field': 'current_role', 'value': 'Electronics Engineer'},
+    'control systems engineer': {'field': 'current_role', 'value': 'Control Systems Engineer'},
+    'power systems engineer': {'field': 'current_role', 'value': 'Power Systems Engineer'},
+    'embedded systems engineer': {'field': 'current_role', 'value': 'Embedded Systems Engineer'},
+    'instrumentation engineer': {'field': 'current_role', 'value': 'Instrumentation Engineer'},
+    'energy systems engineer': {'field': 'current_role', 'value': 'Energy Systems Engineer'},
+
+    # Engineering Specializations - Civil/Structural
+    'civil engineer': {'field': 'current_role', 'value': 'Civil Engineer'},
+    'structural engineer': {'field': 'current_role', 'value': 'Structural Engineer'},
+    'geotechnical engineer': {'field': 'current_role', 'value': 'Geotechnical Engineer'},
+    'construction engineer': {'field': 'current_role', 'value': 'Construction Engineer'},
+    'water resources engineer': {'field': 'current_role', 'value': 'Water Resources Engineer'},
+    'environmental engineer': {'field': 'current_role', 'value': 'Environmental Engineer'},
+
+    # Engineering Specializations - Chemical/Biomedical/Specialized
+    'chemical engineer': {'field': 'current_role', 'value': 'Chemical Engineer'},
+    'biomedical engineer': {'field': 'current_role', 'value': 'Biomedical Engineer'},
+    'marine engineer': {'field': 'current_role', 'value': 'Marine Engineer'},
+    'aerospace propulsion engineer': {'field': 'current_role', 'value': 'Aerospace Propulsion Engineer'},
+    'control engineer': {'field': 'current_role', 'value': 'Control Engineer'},
+    'reliability engineer': {'field': 'current_role', 'value': 'Reliability Engineer'},
+    'test engineer': {'field': 'current_role', 'value': 'Test Engineer'},
+    'qa engineer': {'field': 'current_role', 'value': 'QA Engineer'},
+    'automation engineer': {'field': 'current_role', 'value': 'Automation Engineer'},
+    'simulation engineer': {'field': 'current_role', 'value': 'Simulation Engineer'},
+    'computer programmer': {'field': 'current_role', 'value': 'Computer Programmer'},
+    'educational coordinator': {'field': 'current_role', 'value': 'Educational Coordinator'},
+    'police officer': {'field': 'current_role', 'value': 'Police Officer'},
+    'army soldier': {'field': 'current_role', 'value': 'Army Soldier'},
+    'air traffic controller': {'field': 'current_role', 'value': 'Air Traffic Controller'},
+
+    # Data
+    'data analytics': {'field': 'target_industry', 'value': 'Data Analytics'},
+    'data science': {'field': 'target_industry', 'value': 'Data Science'},
+    'data scientists': {'field': 'target_industry', 'value': 'Data Science'},
+    'big data': {'field': 'target_industry', 'value': 'Big Data'},
+
+    # Renewable Energy
+    'renewable energy': {'field': 'target_industry', 'value': 'Renewable Energy'},
+    'clean energy': {'field': 'target_industry', 'value': 'Clean Energy'},
+    'solar energy': {'field': 'target_industry', 'value': 'Solar Energy'},
+    'wind energy': {'field': 'target_industry', 'value': 'Wind Energy'},
+    'energy sector': {'field': 'target_industry', 'value': 'Energy Technology'},
+
+    # IoT variations
+    'industrial iot': {'field': 'target_industry', 'value': 'Industrial Internet of Things'},
+
+    # Law & Legal
+    'corporate law': {'field': 'target_industry', 'value': 'Corporate Law'},
+    'intellectual property': {'field': 'target_industry', 'value': 'Intellectual Property Law'},
+    'ip law': {'field': 'target_industry', 'value': 'Intellectual Property Law'},
+    'legal services': {'field': 'target_industry', 'value': 'Legal Services'},
+    'legal tech': {'field': 'target_industry', 'value': 'Legal Technology'},
+    'compliance law': {'field': 'target_industry', 'value': 'Compliance Law'},
+    'tax law': {'field': 'target_industry', 'value': 'Tax Law'},
+
+    # Finance & Banking
+    'investment banking': {'field': 'target_industry', 'value': 'Investment Banking'},
+    'asset management': {'field': 'target_industry', 'value': 'Asset Management'},
+    'wealth management': {'field': 'target_industry', 'value': 'Wealth Management'},
+    'hedge fund': {'field': 'target_industry', 'value': 'Hedge Fund'},
+    'private banking': {'field': 'target_industry', 'value': 'Private Banking'},
+    'retail banking': {'field': 'target_industry', 'value': 'Retail Banking'},
+    'commercial banking': {'field': 'target_industry', 'value': 'Commercial Banking'},
+    'financial services': {'field': 'target_industry', 'value': 'Financial Services'},
+    'financial planning': {'field': 'target_industry', 'value': 'Financial Planning'},
+
+    # Marketing & Content
+    'content creation': {'field': 'target_industry', 'value': 'Content Creation'},
+    'social media': {'field': 'target_industry', 'value': 'Social Media'},
+    'digital marketing': {'field': 'target_industry', 'value': 'Digital Marketing'},
+    'performance marketing': {'field': 'target_industry', 'value': 'Performance Marketing'},
+    'influencer marketing': {'field': 'target_industry', 'value': 'Influencer Marketing'},
+    'content marketing': {'field': 'target_industry', 'value': 'Content Marketing'},
+    'brand marketing': {'field': 'target_industry', 'value': 'Brand Marketing'},
+    'growth marketing': {'field': 'target_industry', 'value': 'Growth Marketing'},
+
+    # Education & Training
+    'higher education': {'field': 'target_industry', 'value': 'Higher Education'},
+    'online learning': {'field': 'target_industry', 'value': 'Online Learning'},
+    'e-learning': {'field': 'target_industry', 'value': 'E-Learning'},
+    'corporate training': {'field': 'target_industry', 'value': 'Corporate Training'},
+    'educational technology': {'field': 'target_industry', 'value': 'Educational Technology'},
+    'vocational training': {'field': 'target_industry', 'value': 'Vocational Training'},
+
+    # Design & Creative
+    'design thinking': {'field': 'target_industry', 'value': 'Design Thinking'},
+    'design excellence': {'field': 'target_industry', 'value': 'Design Excellence'},
+    'user-centered design': {'field': 'target_industry', 'value': 'User-Centered Design'},
+    'design research': {'field': 'target_industry', 'value': 'Design Research'},
+    'prototyping': {'field': 'target_industry', 'value': 'Prototyping'},
+
+    # ESG / Sustainability / Social Impact
+    'environmental social governance': {'field': 'target_industry', 'value': 'Environmental, Social & Governance'},
+    'sustainable business': {'field': 'target_industry', 'value': 'Sustainable Business'},
+    'green tech': {'field': 'target_industry', 'value': 'Green Technology'},
+    'social impact': {'field': 'target_industry', 'value': 'Social Impact'},
+    'social enterprise': {'field': 'target_industry', 'value': 'Social Enterprise'},
+    'ethical business': {'field': 'target_industry', 'value': 'Ethical Business'},
+    'corporate social responsibility': {'field': 'target_industry', 'value': 'Corporate Social Responsibility'},
+    'climate action': {'field': 'target_industry', 'value': 'Climate Action'},
+    'clean energy': {'field': 'target_industry', 'value': 'Clean Energy'},
+    'renewable energy': {'field': 'target_industry', 'value': 'Renewable Energy'},
+    'diversity equity inclusion': {'field': 'target_industry', 'value': 'Diversity, Equity & Inclusion'},
+    'impact investing': {'field': 'target_industry', 'value': 'Impact Investing'},
+    'social finance': {'field': 'target_industry', 'value': 'Social Finance'},
+    'not-for-profit': {'field': 'target_company_type', 'value': 'Not-for-Profit'},
+    'non-governmental organization': {'field': 'target_company_type', 'value': 'Non-Governmental Organization'},
+
+    # Healthcare
+    'mental health': {'field': 'target_industry', 'value': 'Mental Health'},
+    'digital health': {'field': 'target_industry', 'value': 'Digital Health'},
+    'healthcare services': {'field': 'target_industry', 'value': 'Healthcare Services'},
+    'medical devices': {'field': 'target_industry', 'value': 'Medical Devices'},
+    'pharmaceutical': {'field': 'target_industry', 'value': 'Pharmaceutical'},
+    'clinical research': {'field': 'target_industry', 'value': 'Clinical Research'},
+
+    # Real Estate & Construction
+    'real estate': {'field': 'target_industry', 'value': 'Real Estate'},
+    'commercial real estate': {'field': 'target_industry', 'value': 'Commercial Real Estate'},
+    'property development': {'field': 'target_industry', 'value': 'Property Development'},
+    'construction management': {'field': 'target_industry', 'value': 'Construction Management'},
+
+    # Manufacturing & Industrial
+    'advanced manufacturing': {'field': 'target_industry', 'value': 'Advanced Manufacturing'},
+    'industrial automation': {'field': 'target_industry', 'value': 'Industrial Automation'},
+    'process engineering': {'field': 'target_industry', 'value': 'Process Engineering'},
+
+    # Experience Level Phrases
+    'entry level': {'field': 'years_experience', 'value': '0-2'},
+    'junior level': {'field': 'years_experience', 'value': '0-2'},
+    'mid level': {'field': 'years_experience', 'value': '3-5'},
+    'senior level': {'field': 'years_experience', 'value': '6+'},
+    'graduate program': {'field': 'years_experience', 'value': '0'},
+    'fresh graduate': {'field': 'years_experience', 'value': '0'},
+    'fresh grad': {'field': 'years_experience', 'value': '0'},
+    'internship': {'field': 'years_experience', 'value': '0'},
+
+    # Work Arrangements
+    'remote work': {'field': 'work_arrangement', 'value': 'remote'},
+    'hybrid work': {'field': 'work_arrangement', 'value': 'hybrid'},
+    'work from home': {'field': 'work_arrangement', 'value': 'remote'},
+    'flexible work': {'field': 'work_arrangement', 'value': 'flexible'},
+
+    # Other multi-word
+    'cyber security': {'field': 'target_industry', 'value': 'Cybersecurity'},
+    'venture capital': {'field': 'target_industry', 'value': 'Venture Capital'},
+    'private equity': {'field': 'target_industry', 'value': 'Private Equity'},
+
+    # NGO variations (missing patterns)
+    'non governmental organization': {'field': 'target_company_type', 'value': 'Non-Governmental Organization'},
+}
+
+# Known acronyms with field categorization (single words)
+KNOWN_ACRONYMS = {
+    # — INDUSTRIES / VERTICALS / TECH DOMAINS
+    'bess': {'field': 'target_industry', 'value': 'Battery Energy Storage Systems'},
+    'ev': {'field': 'target_industry', 'value': 'Electric Vehicles'},
+    'evs': {'field': 'target_industry', 'value': 'Electric Vehicles'},
+    'evse': {'field': 'target_industry', 'value': 'Electric Vehicle Supply Equipment'},
+    'ev charging': {'field': 'target_industry', 'value': 'Electric Vehicle Charging'},
+    'ai': {'field': 'target_industry', 'value': 'Artificial Intelligence'},
+    'ml': {'field': 'target_industry', 'value': 'Machine Learning'},
+    'dl': {'field': 'target_industry', 'value': 'Deep Learning'},
+    'iot': {'field': 'target_industry', 'value': 'Internet of Things'},
+    'iiot': {'field': 'target_industry', 'value': 'Industrial Internet of Things'},
+    'fintech': {'field': 'target_industry', 'value': 'Financial Technology'},
+    'insurtech': {'field': 'target_industry', 'value': 'Insurance Technology'},
+    'regtech': {'field': 'target_industry', 'value': 'Regulatory Technology'},
+    'healthtech': {'field': 'target_industry', 'value': 'Health Technology'},
+    'medtech': {'field': 'target_industry', 'value': 'Medical Technology'},
+    'biotech': {'field': 'target_industry', 'value': 'Biotechnology'},
+    'agritech': {'field': 'target_industry', 'value': 'Agricultural Technology'},
+    'foodtech': {'field': 'target_industry', 'value': 'Food Technology'},
+    'edtech': {'field': 'target_industry', 'value': 'Education Technology'},
+    'proptech': {'field': 'target_industry', 'value': 'Property Technology'},
+    'govtech': {'field': 'target_industry', 'value': 'Government Technology'},
+    'cybersecurity': {'field': 'target_industry', 'value': 'Cybersecurity'},
+    'martech': {'field': 'target_industry', 'value': 'Marketing Technology'},
+    'adtech': {'field': 'target_industry', 'value': 'Advertising Technology'},
+    'hrtech': {'field': 'target_industry', 'value': 'Human Resources Technology'},
+    'logtech': {'field': 'target_industry', 'value': 'Logistics Technology'},
+    'cleantech': {'field': 'target_industry', 'value': 'Clean Technology'},
+    'greentech': {'field': 'target_industry', 'value': 'Green Technology'},
+    'aerospace': {'field': 'target_industry', 'value': 'Aerospace'},
+    'energytech': {'field': 'target_industry', 'value': 'Energy Technology'},
+    'mobilitytech': {'field': 'target_industry', 'value': 'Mobility Technology'},
+    'autotech': {'field': 'target_industry', 'value': 'Automotive Technology'},
+    'web3': {'field': 'target_industry', 'value': 'Web3 / Decentralized Web'},
+    'defi': {'field': 'target_industry', 'value': 'Decentralized Finance'},
+    'blockchain': {'field': 'target_industry', 'value': 'Blockchain'},
+    'crypto': {'field': 'target_industry', 'value': 'Cryptocurrency'},
+    'nft': {'field': 'target_industry', 'value': 'Non-Fungible Token'},
+    'ar': {'field': 'target_industry', 'value': 'Augmented Reality'},
+    'vr': {'field': 'target_industry', 'value': 'Virtual Reality'},
+    'xr': {'field': 'target_industry', 'value': 'Extended Reality'},
+
+    # — BUSINESS MODELS / SECTORS
+    'b2b': {'field': 'target_company_type', 'value': 'Business-to-Business'},
+    'b2c': {'field': 'target_company_type', 'value': 'Business-to-Consumer'},
+    'b2g': {'field': 'target_company_type', 'value': 'Business-to-Government'},
+    'cpg': {'field': 'target_industry', 'value': 'Consumer Packaged Goods'},
+    'fmcg': {'field': 'target_industry', 'value': 'Fast-Moving Consumer Goods'},
+    'saas': {'field': 'target_company_type', 'value': 'Software as a Service'},
+    'paas': {'field': 'target_industry', 'value': 'Platform as a Service'},
+    'iaas': {'field': 'target_industry', 'value': 'Infrastructure as a Service'},
+    'dbaas': {'field': 'target_industry', 'value': 'Database as a Service'},
+    'xaas': {'field': 'target_industry', 'value': 'Anything as a Service'},
+    'crm': {'field': 'target_industry', 'value': 'Customer Relationship Management'},
+    'scm': {'field': 'target_industry', 'value': 'Supply Chain Management'},
+    'cybersec': {'field': 'target_industry', 'value': 'Cybersecurity'},
+    'infosec': {'field': 'target_industry', 'value': 'Information Security'},
+    'ot': {'field': 'target_industry', 'value': 'Operational Technology'},
+
+    # — ESG / SUSTAINABILITY / SOCIAL IMPACT
+    'esg': {'field': 'target_industry', 'value': 'Environmental, Social & Governance'},
+    'csr': {'field': 'target_industry', 'value': 'Corporate Social Responsibility'},
+    'dei': {'field': 'target_industry', 'value': 'Diversity, Equity & Inclusion'},
+    'sustainability': {'field': 'target_industry', 'value': 'Sustainability'},
+    'nonprofit': {'field': 'target_company_type', 'value': 'Non-Profit Organization'},
+
+    # — FINANCE / MARKETS
+    'vc': {'field': 'target_industry', 'value': 'Venture Capital'},
+    'pe': {'field': 'target_industry', 'value': 'Private Equity'},
+    'hft': {'field': 'target_industry', 'value': 'High-Frequency Trading'},
+    'fx': {'field': 'target_industry', 'value': 'Foreign Exchange'},
+    'ins': {'field': 'target_industry', 'value': 'Insurance'},
+
+    # — ROLES / PROFESSIONS (C-Suite)
+    'ceo': {'field': 'target_role', 'value': 'Chief Executive Officer'},
+    'cto': {'field': 'target_role', 'value': 'Chief Technology Officer'},
+    'cfo': {'field': 'target_role', 'value': 'Chief Financial Officer'},
+    'coo': {'field': 'target_role', 'value': 'Chief Operating Officer'},
+    'cpo': {'field': 'target_role', 'value': 'Chief Product Officer'},
+    'cmo': {'field': 'target_role', 'value': 'Chief Marketing Officer'},
+    'cio': {'field': 'target_role', 'value': 'Chief Information Officer'},
+    'chro': {'field': 'target_role', 'value': 'Chief Human Resources Officer'},
+    'cso': {'field': 'target_role', 'value': 'Chief Security Officer'},
+    'vp': {'field': 'current_role', 'value': 'Vice President'},
+    'svp': {'field': 'current_role', 'value': 'Senior Vice President'},
+    'evp': {'field': 'current_role', 'value': 'Executive Vice President'},
+    'md': {'field': 'current_role', 'value': 'Managing Director'},
+    'gm': {'field': 'current_role', 'value': 'General Manager'},
+    'dir': {'field': 'current_role', 'value': 'Director'},
+
+    # — ROLES / PROFESSIONS (Product/Tech)
+    'pm': {'field': 'current_role', 'value': 'Product Manager'},
+    'po': {'field': 'current_role', 'value': 'Product Owner'},
+    'pmc': {'field': 'current_role', 'value': 'Program Manager'},
+    'sre': {'field': 'current_role', 'value': 'Site Reliability Engineer'},
+    'swe': {'field': 'current_role', 'value': 'Software Engineer'},
+    'devops': {'field': 'current_role', 'value': 'DevOps Engineer'},
+    'mle': {'field': 'current_role', 'value': 'Machine Learning Engineer'},
+    'de': {'field': 'current_role', 'value': 'Data Engineer'},
+    'ds': {'field': 'current_role', 'value': 'Data Scientist'},
+    'da': {'field': 'current_role', 'value': 'Data Analyst'},
+    'ux': {'field': 'current_role', 'value': 'User Experience Designer'},
+    'ui': {'field': 'current_role', 'value': 'User Interface Designer'},
+    'qa': {'field': 'current_role', 'value': 'Quality Assurance'},
+
+    # — ROLES / PROFESSIONS (Sales/Marketing/CS)
+    'pmr': {'field': 'current_role', 'value': 'Product Marketing'},
+    'bd': {'field': 'current_role', 'value': 'Business Development'},
+
+    # — PROFESSIONAL ROLES (Single Words)
+    'doctor': {'field': 'current_role', 'value': 'Doctor'},
+    'doctors': {'field': 'current_role', 'value': 'Doctor'},
+    'nurse': {'field': 'current_role', 'value': 'Nurse'},
+    'nurses': {'field': 'current_role', 'value': 'Nurse'},
+    'pharmacist': {'field': 'current_role', 'value': 'Pharmacist'},
+    'pharmacists': {'field': 'current_role', 'value': 'Pharmacist'},
+    'therapist': {'field': 'current_role', 'value': 'Therapist'},
+    'therapists': {'field': 'current_role', 'value': 'Therapist'},
+    'radiographer': {'field': 'current_role', 'value': 'Radiographer'},
+    'radiographers': {'field': 'current_role', 'value': 'Radiographer'},
+    'engineer': {'field': 'current_role', 'value': 'Engineer'},
+    'engineers': {'field': 'current_role', 'value': 'Engineer'},
+    'scientist': {'field': 'current_role', 'value': 'Scientist'},
+    'scientists': {'field': 'current_role', 'value': 'Scientist'},
+    'chemist': {'field': 'current_role', 'value': 'Chemist'},
+    'chemists': {'field': 'current_role', 'value': 'Chemist'},
+    'physicist': {'field': 'current_role', 'value': 'Physicist'},
+    'physicists': {'field': 'current_role', 'value': 'Physicist'},
+    'accountant': {'field': 'current_role', 'value': 'Accountant'},
+    'accountants': {'field': 'current_role', 'value': 'Accountant'},
+    'photographer': {'field': 'current_role', 'value': 'Photographer'},
+    'photographers': {'field': 'current_role', 'value': 'Photographer'},
+    'artist': {'field': 'current_role', 'value': 'Artist'},
+    'artists': {'field': 'current_role', 'value': 'Artist'},
+    'musician': {'field': 'current_role', 'value': 'Musician'},
+    'musicians': {'field': 'current_role', 'value': 'Musician'},
+    'actor': {'field': 'current_role', 'value': 'Actor'},
+    'actors': {'field': 'current_role', 'value': 'Actor'},
+    'journalist': {'field': 'current_role', 'value': 'Journalist'},
+    'journalists': {'field': 'current_role', 'value': 'Journalist'},
+    'writer': {'field': 'current_role', 'value': 'Writer'},
+    'writers': {'field': 'current_role', 'value': 'Writer'},
+    'teacher': {'field': 'current_role', 'value': 'Teacher'},
+    'teachers': {'field': 'current_role', 'value': 'Teacher'},
+    'professor': {'field': 'current_role', 'value': 'Professor'},
+    'professors': {'field': 'current_role', 'value': 'Professor'},
+    'coach': {'field': 'current_role', 'value': 'Coach'},
+    'coaches': {'field': 'current_role', 'value': 'Coach'},
+    'carpenter': {'field': 'current_role', 'value': 'Carpenter'},
+    'carpenters': {'field': 'current_role', 'value': 'Carpenter'},
+    'builder': {'field': 'current_role', 'value': 'Builder'},
+    'builders': {'field': 'current_role', 'value': 'Builder'},
+    'electrician': {'field': 'current_role', 'value': 'Electrician'},
+    'electricians': {'field': 'current_role', 'value': 'Electrician'},
+    'plumber': {'field': 'current_role', 'value': 'Plumber'},
+    'plumbers': {'field': 'current_role', 'value': 'Plumber'},
+    'architect': {'field': 'current_role', 'value': 'Architect'},
+    'architects': {'field': 'current_role', 'value': 'Architect'},
+    'firefighter': {'field': 'current_role', 'value': 'Firefighter'},
+    'firefighters': {'field': 'current_role', 'value': 'Firefighter'},
+    'designer': {'field': 'current_role', 'value': 'Designer'},
+    'designers': {'field': 'current_role', 'value': 'Designer'},
+    'consultant': {'field': 'current_role', 'value': 'Consultant'},
+    'consultants': {'field': 'current_role', 'value': 'Consultant'},
+    'analyst': {'field': 'current_role', 'value': 'Analyst'},
+    'analysts': {'field': 'current_role', 'value': 'Analyst'},
+    'chef': {'field': 'current_role', 'value': 'Chef'},
+    'chefs': {'field': 'current_role', 'value': 'Chef'},
+    'pilot': {'field': 'current_role', 'value': 'Pilot'},
+    'pilots': {'field': 'current_role', 'value': 'Pilot'},
+    'mechanic': {'field': 'current_role', 'value': 'Mechanic'},
+    'mechanics': {'field': 'current_role', 'value': 'Mechanic'},
+    'lawyer': {'field': 'current_role', 'value': 'Lawyer'},
+    'lawyers': {'field': 'current_role', 'value': 'Lawyer'},
+    'administrator': {'field': 'current_role', 'value': 'Administrator'},
+    'administrators': {'field': 'current_role', 'value': 'Administrator'},
+    'manager': {'field': 'current_role', 'value': 'Manager'},
+    'managers': {'field': 'current_role', 'value': 'Manager'},
+    'marketer': {'field': 'current_role', 'value': 'Marketer'},
+    'marketers': {'field': 'current_role', 'value': 'Marketer'},
+    'developer': {'field': 'current_role', 'value': 'Developer'},
+    'developers': {'field': 'current_role', 'value': 'Developer'},
+    'programmer': {'field': 'current_role', 'value': 'Programmer'},
+    'programmers': {'field': 'current_role', 'value': 'Programmer'},
+    'bdm': {'field': 'current_role', 'value': 'Business Development Manager'},
+    'sdr': {'field': 'current_role', 'value': 'Sales Development Representative'},
+    'ae': {'field': 'current_role', 'value': 'Account Executive'},
+    'csm': {'field': 'current_role', 'value': 'Customer Success Manager'},
+    'hrbp': {'field': 'current_role', 'value': 'HR Business Partner'},
+
+    # — DEGREES / EDUCATION (Bachelor's)
+    'ba': {'field': 'education', 'value': 'Bachelor of Arts'},
+    'bsc': {'field': 'education', 'value': 'Bachelor of Science'},
+    'bs': {'field': 'education', 'value': 'Bachelor of Science'},
+    'bba': {'field': 'education', 'value': 'Bachelor of Business Administration'},
+    'beng': {'field': 'education', 'value': 'Bachelor of Engineering'},
+
+    # — DEGREES / EDUCATION (Master's)
+    'mba': {'field': 'education', 'value': 'Master of Business Administration'},
+    'msc': {'field': 'education', 'value': 'Master of Science'},
+    'ms': {'field': 'education', 'value': 'Master of Science'},
+    'ma': {'field': 'education', 'value': 'Master of Arts'},
+    'meng': {'field': 'education', 'value': 'Master of Engineering'},
+    'mphil': {'field': 'education', 'value': 'Master of Philosophy'},
+
+    # — DEGREES / EDUCATION (Doctorate/Professional)
+    'phd': {'field': 'education', 'value': 'Doctor of Philosophy'},
+    'edd': {'field': 'education', 'value': 'Doctor of Education'},
+    'jd': {'field': 'education', 'value': 'Juris Doctor'},
+    'llm': {'field': 'education', 'value': 'Master of Laws'},
+    'llb': {'field': 'education', 'value': 'Bachelor of Laws'},
+
+    # — OTHERS / ORG TYPES
+    'ngo': {'field': 'target_company_type', 'value': 'Non-Governmental Organization'},
+    'ngos': {'field': 'target_company_type', 'value': 'Non-Governmental Organization'},
+    'npo': {'field': 'target_company_type', 'value': 'Not-for-Profit Organization'},
+    'npos': {'field': 'target_company_type', 'value': 'Not-for-Profit Organization'},
+    'sme': {'field': 'target_company_type', 'value': 'Small and Medium-sized Enterprise'},
+    'smb': {'field': 'target_company_type', 'value': 'Small and Medium Business'},
+    'rnd': {'field': 'target_industry', 'value': 'Research & Development'},
+
+    # — WORK ARRANGEMENTS
+    'wfh': {'field': 'work_arrangement', 'value': 'remote'},
+    'wfo': {'field': 'work_arrangement', 'value': 'onsite'},
+    'remote': {'field': 'work_arrangement', 'value': 'remote'},
+    'onsite': {'field': 'work_arrangement', 'value': 'onsite'},
+    'hybrid': {'field': 'work_arrangement', 'value': 'hybrid'},
+    'flexible': {'field': 'work_arrangement', 'value': 'flexible'},
+}
+
+def detect_known_acronyms(message: str) -> Dict[str, str]:
+    """
+    Detect known acronyms AND multi-word phrases.
+    Multi-word phrases checked first (longer matches win).
+    Enhanced with negative context detection to prevent false positives.
+    """
+    message_lower = message.lower()
+    extracted = {}
+
+    # Negative context patterns that should block detection
+    negative_patterns = [
+        # Direct negation patterns
+        r'\bnot\s+(\w+)',  # "not ev", "not mba", etc.
+        r'(\w+)\s+not\b',  # "ev not", "mba not", etc.
+        r'\bno\s+(\w+)',   # "no ev", "no mba", etc.
+        r"isn't\s+(\w+)",  # "isn't ev", "isn't mba", etc.
+        r'\bnot\s+\w+\s+for\s+(\w+)',  # "not looking for saas", etc.
+        r'\bnot\s+\w+\s+(\w+)',  # "not related ev", "not about ai", etc.
+        r'\bnot\s+interested\s+in\s+(\w+)',  # "not interested in ev", etc.
+        r'\bno\s+experience\s+with\s+(\w+)',  # "no experience with iot", etc.
+        r'\bnot\s+related\s+to\s+(\w+)',  # "not related to ai", etc.
+
+        # Metaphorical/casual context patterns
+        r'\ban?\s+(\w+)\s+at\s+heart',  # "an artist at heart", "a musician at heart"
+        r'(\w+)\s+at\s+heart',  # "artist at heart", "musician at heart"
+        r'\bsoul\s+of\s+an?\s+(\w+)',  # "soul of a musician", "soul of an artist"
+        r'\bhas\s+the\s+soul\s+of\s+an?\s+(\w+)',  # "has the soul of a musician"
+        r'\bthinks?\s+like\s+an?\s+(\w+)',  # "thinks like an engineer", "think like a designer"
+        r'\ban?\s+natural\s+(\w+)',  # "a natural teacher", "an natural leader"
+        r'\bnatural\s+(\w+)',  # "natural teacher", "natural leader"
+        r'\bdream\s+of\s+being\s+an?\s+(\w+)',  # "dream of being a doctor"
+        r'\bpassionate\s+about\s+being\s+an?\s+(\w+)',  # "passionate about being a teacher"
+        r'\bwannabe\s+(\w+)',  # "wannabe musician"
+        # Note: "aspiring" removed as it's often legitimate career intent
+
+        # Service/appointment context patterns (more specific to avoid blocking legitimate intent)
+        r'\bneed\s+to\s+see\s+an?\s+(\w+)',  # "need to see a doctor"
+        r'\bneed\s+(\w+)\s+appointment',  # "need doctor appointment"
+        r'\bwant\s+an?\s+(\w+)\s+appointment',  # "want a doctor appointment"
+        r'\bsee\s+an?\s+(\w+)\s+(today|tomorrow|soon|urgently)',  # "see a doctor today"
+        r'\bcall\s+an?\s+(\w+)\s+(today|now|asap)',  # "call a lawyer now"
+        r'\bfind\s+an?\s+(\w+)\s+near\s+me',  # "find a doctor near me"
+        r'\bbook\s+an?\s+(\w+)\s+appointment',  # "book a doctor appointment"
+
+        # Possessive/third person context (sometimes false positives)
+        r'\bmy\s+(\w+)\s+said',  # "my doctor said", "my lawyer said"
+        r'\bthe\s+(\w+)\s+(said|told|mentioned)',  # "the doctor said", "the lawyer told"
+    ]
+
+    def has_negative_context(term: str) -> bool:
+        """Check if term appears in negative context"""
+        for pattern in negative_patterns:
+            matches = re.finditer(pattern, message_lower)
+            for match in matches:
+                if match.group(1).lower() == term.lower():
+                    return True
+        return False
+
+    # Step 1: Check multi-word phrases first (longer matches)
+    for phrase, mapping in sorted(KNOWN_PHRASES.items(), key=lambda x: -len(x[0])):
+        if phrase in message_lower:
+            # Skip if phrase appears in negative context
+            if has_negative_context(phrase):
+                continue
+
+            field = mapping['field']
+            value = mapping['value']
+
+            if field not in extracted:
+                extracted[field] = value
+                logger.info(f"✅ Pre-detected phrase: '{phrase}' → {field}: '{value}'")
+
+    # Step 2: Check single-word acronyms with transition detection
+    transition_patterns = [
+        r'looking for', r'seeking', r'interested in', r'transitioning to', r'moving to',
+        r'opportunities in', r'switching to', r'pivot to', r'career change to'
+    ]
+
+    # Detect transition context
+    has_transition_language = any(re.search(pattern, message_lower) for pattern in transition_patterns)
+
+    for acronym, mapping in KNOWN_ACRONYMS.items():
+        # Skip if acronym appears in negative context
+        if has_negative_context(acronym):
+            continue
+
+        # Handle both regular and punctuation-separated versions (e.g., "BESS", "B.E.S.S.", "A.I.", "U.X.")
+        # More robust punctuation tolerance
+        regular_pattern = rf'\b{acronym}\b'
+
+        # Pattern for separated letters with dots: B.E.S.S., A.I., U.X., etc.
+        separated_pattern = r'\b' + r'\.?\s*'.join(acronym.upper()) + r'\.?\b'
+
+        # Pattern that allows optional dots after each character
+        char_dot_pattern = r'\b' + r'\.?'.join(list(acronym.upper())) + r'\.?\b'
+
+        if (re.search(regular_pattern, message_lower) or
+            re.search(separated_pattern, message_lower, re.IGNORECASE) or
+            re.search(char_dot_pattern, message_lower, re.IGNORECASE)):
+            field = mapping['field']
+            value = mapping['value']
+
+            # Enhanced detection logic for transition scenarios
+            if field not in extracted:
+                extracted[field] = value
+                logger.info(f"✅ Pre-detected acronym: '{acronym}' → {field}: '{value}'")
+            elif has_transition_language and field == 'target_industry':
+                # Special handling for transition scenarios - check position in message
+                acronym_position = message_lower.find(acronym)
+                transition_position = min([message_lower.find(pattern) for pattern in transition_patterns if pattern in message_lower])
+
+                # If acronym appears after transition language, it's likely the target
+                if acronym_position > transition_position:
+                    extracted[field] = value
+                    logger.info(f"✅ Pre-detected transition target: '{acronym}' → {field}: '{value}' (overriding previous)")
+
+    return extracted
 
 def detect_intent_patterns(message: str, conversation_context: Dict = None) -> Dict[str, Any]:
     """
@@ -535,6 +1124,61 @@ def enhance_entity_extraction(entities: Dict[str, Any], message: str, intent: st
     
     return enhanced_entities
 
+def validate_extraction(extracted_fields: Dict, message: str, thread_id: str) -> Dict[str, Any]:
+    """
+    Validate that extracted industry actually appears in user's message.
+    This catches cases where LLM hallucinates or uses profile fallback incorrectly.
+
+    Args:
+        extracted_fields: Fields extracted by LLM
+        message: Original user message
+        thread_id: Thread ID for logging
+
+    Returns:
+        Validation result with 'valid' boolean and metadata
+    """
+    industry = extracted_fields.get('target_industry')
+    if not industry:
+        return {"valid": True, "reason": "no_industry_extracted"}
+
+    message_lower = message.lower()
+    industry_lower = industry.lower()
+
+    # Strategy 1: Check if any word from industry appears in message
+    industry_words = [w for w in industry_lower.split() if len(w) > 2]  # Skip short words like "as"
+    matches = sum(1 for word in industry_words if word in message_lower)
+
+    if matches > 0:
+        confidence = matches / len(industry_words) if industry_words else 0
+        return {"valid": True, "confidence": confidence, "reason": "industry_words_match"}
+
+    # Strategy 2: Check if message contains the acronym for this industry
+    for acronym, full_name in KNOWN_ACRONYMS.items():
+        if full_name.lower() == industry_lower and acronym in message_lower:
+            return {"valid": True, "confidence": 1.0, "reason": "matched_acronym", "acronym": acronym}
+
+    # Strategy 3: Check common synonyms
+    industry_synonyms = {
+        'technology': ['tech', 'software', 'digital'],
+        'artificial intelligence': ['ai', 'machine learning', 'ml'],
+        'financial technology': ['fintech', 'finance'],
+    }
+
+    synonyms = industry_synonyms.get(industry_lower, [])
+    for synonym in synonyms:
+        if synonym in message_lower:
+            return {"valid": True, "confidence": 0.8, "reason": "synonym_match", "synonym": synonym}
+
+    # Validation failed
+    logger.warning(f"[{thread_id}] ⚠️ Validation FAILED: industry '{industry}' not found in message '{message}'")
+    return {
+        "valid": False,
+        "reason": "industry_not_in_message",
+        "confidence": 0.0,
+        "extracted_industry": industry,
+        "message_preview": message[:100]
+    }
+
 def clean_llm_response_value(value: Any, field_name: str) -> Any:
     """
     ENHANCED: More aggressive cleaning of verbose LLM responses
@@ -739,11 +1383,21 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             # Step 4: Enhanced entity extraction
             logger.info(f"[{thread_id}] Enhancing entity extraction structurally")
             enhanced_entities = enhance_entity_extraction(
-                llm_result.get('extracted_fields', {}), 
-                message, 
+                llm_result.get('extracted_fields', {}),
+                message,
                 calibrated_result['intent']
             )
-            
+
+            # Validate extraction to catch LLM hallucinations or false profile fallbacks
+            validation = validate_extraction(enhanced_entities, message, thread_id)
+            if not validation["valid"]:
+                logger.error(f"[{thread_id}] ❌ EXTRACTION VALIDATION FAILED: {validation['reason']}")
+                logger.error(f"[{thread_id}] Extracted '{validation.get('extracted_industry')}' but not in message")
+                # Clear the invalid extraction - downstream nodes will handle missing industry
+                enhanced_entities.pop('target_industry', None)
+            else:
+                logger.info(f"[{thread_id}] ✅ Extraction validated (confidence: {validation.get('confidence', 1.0):.2f})")
+
             # Compile final results (include all required fields for _update_state_with_results)
             extraction_results = {
                 "success": True,
@@ -1022,14 +1676,22 @@ async def _perform_primary_extraction(message: str, context: str, thread_id: str
     """
     Perform primary Gemini extraction with expanded 27-field capability
     """
-    
+
     logger.info(f"[{thread_id}] Starting primary extraction")
-    
+
+    # Pre-detect known acronyms before LLM call
+    pre_detected = detect_known_acronyms(message)
+    acronym_hint = ""
+    if pre_detected:
+        detected_industry = pre_detected['target_industry']
+        acronym_hint = f"\n\n🔍 CRITICAL: Detected technical term '{detected_industry}' in query - MUST extract as target_industry"
+        logger.info(f"[{thread_id}] Injecting acronym hint into LLM prompt: {detected_industry}")
+
     # Build the extraction prompt
     prompt = f"""Extract career information from the user message. Be fast and accurate.
 
 CONTEXT: {context[:500]}
-MESSAGE: "{message}"
+MESSAGE: "{message}"{acronym_hint}
 
 IMPORTANT EXTRACTION RULES:
 - "Show me companies in X" → extract X as target_industry
@@ -1381,13 +2043,21 @@ Education-based search:
         
         logger.info(f"[{thread_id}] Extraction successful - Intent: {result['intent']}, Fields: {list(mapped_fields.keys())}")
         
+        # Merge pre-detected acronyms (they override LLM if present)
+        if pre_detected:
+            mapped_fields.update(pre_detected)
+            logger.info(f"[{thread_id}] Merged pre-detected acronym into extraction result")
+
+        # Update extraction result with merged fields
+        extraction_result["extracted_fields"] = mapped_fields
+
         # Detect and flag ambiguities
         ambiguities = _detect_ambiguities(mapped_fields, thread_id)
         if ambiguities:
             extraction_result["ambiguities"] = ambiguities
             extraction_result["needs_clarification"] = True
             logger.info(f"[{thread_id}] Detected {len(ambiguities)} ambiguities: {[a['field'] for a in ambiguities]}")
-        
+
         return extraction_result
         
     except Exception as e:
