@@ -843,9 +843,74 @@
         },
         "specialized_design": {
           "canonical_name": "Specialized Design Services",
-          "description": "Interior design, industrial design, and graphic design",
+          "description": "Comprehensive design services including product, industrial, graphic, digital, and spatial design",
           "naics_codes": ["5414"],
-          "synonyms": ["design", "graphic design", "industrial design", "interior design"],
+          "synonyms": [
+            "design", "design services", "creative services",
+            "product design", "industrial design", "graphic design", "interior design",
+            "web design", "ui/ux design", "user experience design", "user interface design",
+            "fashion design", "game design", "service design", "brand design",
+            "advertising design", "design technology", "design engineering",
+            "design consulting", "architectural design", "landscape architecture",
+            "urban planning", "creative design", "visual design", "digital design"
+          ],
+          "subcategories": {
+            "product_design": {
+              "canonical_name": "Product Design",
+              "description": "Design and development of consumer and industrial products",
+              "synonyms": ["product design", "product development design", "consumer product design"]
+            },
+            "industrial_design": {
+              "canonical_name": "Industrial Design",
+              "description": "Design of manufactured products focusing on function and aesthetics",
+              "synonyms": ["industrial design", "product industrial design"]
+            },
+            "graphic_design": {
+              "canonical_name": "Graphic Design",
+              "description": "Visual communication design for print and digital media",
+              "synonyms": ["graphic design", "visual design", "print design"]
+            },
+            "digital_design": {
+              "canonical_name": "Digital Design",
+              "description": "User interface and user experience design for digital products",
+              "synonyms": ["web design", "ui design", "ux design", "ui/ux design", "digital design", "user experience design", "user interface design"]
+            },
+            "interior_design": {
+              "canonical_name": "Interior Design",
+              "description": "Design of interior spaces for residential and commercial use",
+              "synonyms": ["interior design", "space design", "interior architecture"]
+            },
+            "fashion_design": {
+              "canonical_name": "Fashion Design",
+              "description": "Design of clothing, accessories, and fashion products",
+              "synonyms": ["fashion design", "clothing design", "apparel design"]
+            },
+            "game_design": {
+              "canonical_name": "Game Design",
+              "description": "Design of video games, gameplay mechanics, and interactive experiences",
+              "synonyms": ["game design", "video game design", "interactive design"]
+            },
+            "service_design": {
+              "canonical_name": "Service Design",
+              "description": "Design of service experiences and customer journey optimization",
+              "synonyms": ["service design", "experience design", "customer experience design"]
+            },
+            "brand_design": {
+              "canonical_name": "Brand Design",
+              "description": "Visual identity and brand experience design",
+              "synonyms": ["brand design", "branding", "visual identity design", "advertising design"]
+            },
+            "architecture_design": {
+              "canonical_name": "Architecture & Planning",
+              "description": "Architectural design, landscape architecture, and urban planning",
+              "synonyms": ["architecture", "architectural design", "landscape architecture", "urban planning", "city planning"]
+            },
+            "design_technology": {
+              "canonical_name": "Design Technology",
+              "description": "Technology-enabled design services and design engineering",
+              "synonyms": ["design technology", "design engineering", "technical design", "design consulting"]
+            }
+          },
           "confidence": 0.95
         },
         "computer_systems": {

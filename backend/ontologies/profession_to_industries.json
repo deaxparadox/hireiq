@@ -669,6 +669,126 @@
       },
       "confidence": 0.87
     },
+    "product_designers": {
+      "canonical_name": "Product Designers",
+      "description": "Design physical and digital products, focusing on user needs and business objectives",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Specialized Design Services",
+            "employment_share": 0.30,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Design consultancies, product design agencies"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.25,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Consumer products, industrial products, manufacturing companies"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.20,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Technology companies, software product development"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.15,
+            "confidence": 0.88,
+            "role_type": "core",
+            "description": "Engineering services, product development consultancies"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Arts, Entertainment & Recreation",
+            "employment_share": 0.05,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Gaming, entertainment product design"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.03,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "Automotive design, transportation product development"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Medical device design, healthcare product development"
+          }
+        ]
+      },
+      "confidence": 0.90
+    },
+    "industrial_designers": {
+      "canonical_name": "Industrial Designers",
+      "description": "Design and develop manufactured products, considering function, aesthetics, and user experience",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.35,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Automotive, consumer goods, industrial equipment manufacturing"
+          },
+          {
+            "industry": "Specialized Design Services",
+            "employment_share": 0.25,
+            "confidence": 0.93,
+            "role_type": "core",
+            "description": "Industrial design consultancies, design agencies"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.20,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Engineering consultancies, product development services"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.10,
+            "confidence": 0.88,
+            "role_type": "core",
+            "description": "Automotive design, transportation equipment design"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.05,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Technology hardware design, consumer electronics"
+          },
+          {
+            "industry": "Construction",
+            "employment_share": 0.03,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Construction equipment design, building materials"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Medical equipment design, assistive devices"
+          }
+        ]
+      },
+      "confidence": 0.92
+    },
     "digital_marketers": {
       "canonical_name": "Digital Marketing Specialists",
       "description": "Digital marketing and online customer acquisition",

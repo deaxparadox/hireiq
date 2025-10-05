@@ -1830,10 +1830,104 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         
         if constraints:
             context_prompt += f"\n\nCONSTRAINTS:\n" + "\n".join(f"- {c}" for c in constraints)
-        
+
+        # Smart Profile-Based Job Matching Enhancement
+        profile_context = ""
+        if current_user:
+            try:
+                user_profile = await get_user_profile(current_user.id)
+                if user_profile:
+                    # Helper function to determine seniority level
+                    def get_seniority_level(years_exp):
+                        if years_exp is None:
+                            return "any level"
+                        elif years_exp <= 2:
+                            return "entry-level to junior"
+                        elif years_exp <= 5:
+                            return "mid-level to specialist"
+                        elif years_exp <= 10:
+                            return "senior to lead"
+                        elif years_exp <= 15:
+                            return "principal to manager/director"
+                        else:
+                            return "senior leadership to executive"
+
+                    # Helper function to detect role family
+                    def get_role_family(role):
+                        if not role:
+                            return None
+                        role_lower = role.lower()
+                        if any(keyword in role_lower for keyword in ['engineer', 'developer', 'architect', 'technical', 'software', 'data scientist']):
+                            return "engineering/technical"
+                        elif any(keyword in role_lower for keyword in ['manager', 'director', 'vp', 'head', 'chief', 'lead']):
+                            return "management/leadership"
+                        elif any(keyword in role_lower for keyword in ['product', 'pm', 'strategy']):
+                            return "product/strategy"
+                        elif any(keyword in role_lower for keyword in ['sales', 'business', 'account', 'commercial']):
+                            return "business/sales"
+                        elif any(keyword in role_lower for keyword in ['marketing', 'communications', 'content']):
+                            return "marketing/communications"
+                        elif any(keyword in role_lower for keyword in ['operations', 'ops', 'supply', 'logistics']):
+                            return "operations"
+                        return "general"
+
+                    # Build profile context
+                    profile_parts = []
+
+                    if user_profile.get('current_role'):
+                        role_family = get_role_family(user_profile['current_role'])
+                        profile_parts.append(f"Current Role: {user_profile['current_role']}")
+                        if role_family:
+                            profile_parts.append(f"Role Family: {role_family}")
+
+                    if user_profile.get('years_experience') is not None:
+                        seniority = get_seniority_level(user_profile['years_experience'])
+                        profile_parts.append(f"Experience Level: {user_profile['years_experience']} years ({seniority})")
+
+                    if user_profile.get('skills'):
+                        skills_list = user_profile['skills'][:8]  # Limit to top 8 skills
+                        profile_parts.append(f"Key Skills: {', '.join(skills_list)}")
+
+                    if user_profile.get('education'):
+                        profile_parts.append(f"Education: {user_profile['education']}")
+
+                    if user_profile.get('career_goal'):
+                        profile_parts.append(f"Career Goal: {user_profile['career_goal']}")
+
+                    if profile_parts:
+                        profile_context = f"\n\nUSER PROFILE CONTEXT:\n" + "\n".join(f"- {part}" for part in profile_parts)
+
+                        # Add smart exclusion rules based on profile
+                        profile_exclusions = []
+
+                        # Experience-based exclusions
+                        years_exp = user_profile.get('years_experience', 0) or 0
+                        if years_exp >= 10:
+                            profile_exclusions.append("EXCLUDE entry-level or junior positions unless explicitly requested")
+                        elif years_exp >= 5:
+                            profile_exclusions.append("EXCLUDE intern positions and roles requiring <2 years experience")
+                        elif years_exp <= 2:
+                            profile_exclusions.append("EXCLUDE senior management roles requiring >7 years experience")
+
+                        # Role family-based exclusions
+                        current_role = user_profile.get('current_role', '').lower()
+                        if any(keyword in current_role for keyword in ['director', 'vp', 'head', 'chief']):
+                            profile_exclusions.append("EXCLUDE non-leadership roles unless transitional")
+                        elif any(keyword in current_role for keyword in ['engineer', 'developer', 'architect']):
+                            profile_exclusions.append("PRIORITIZE technical roles; DEPRIORITIZE pure management roles unless career goal indicates transition")
+
+                        if profile_exclusions:
+                            profile_context += f"\n\nPROFILE-BASED EXCLUSIONS:\n" + "\n".join(f"- {exc}" for exc in profile_exclusions)
+
+                    logger.info(f"   - Profile context built for {current_user.email}: {len(profile_parts)} profile elements")
+                else:
+                    logger.info(f"   - No profile found for {current_user.email}")
+            except Exception as e:
+                logger.warning(f"   - Failed to load profile for {current_user.email}: {e}")
+
         # Generate enhanced prompt for structured JSON job search with improved guidance
         prompt = f"""I need you to find the latest, most relevant job openings at {company_name} based on the user's search criteria.
-{context_prompt}
+{context_prompt}{profile_context}
 
 To find this information, please search the company's official career page and cross-reference with major job boards like LinkedIn, Indeed, and Glassdoor to get a comprehensive view.
 
@@ -1859,7 +1953,7 @@ IMPORTANT: Return your response as a valid JSON object with this exact structure
   }}
 }}
 
-Focus on current, active job postings that best match the user's original search. If no specific matching jobs are found, include general advice and set the 'jobs' array to empty `[]`. Ensure the JSON is valid and properly formatted.
+Find 8-12 current, active job postings that match the user's search criteria and profile. Include a diverse range of relevant positions, not just the top few matches. If fewer than 8 relevant jobs are available, include all available matches. If no specific matching jobs are found, include general advice and set the 'jobs' array to empty `[]`. Ensure the JSON is valid and properly formatted.
 """
         
         # Call Gemini with structured output attempt
@@ -1929,8 +2023,16 @@ Focus on current, active job postings that best match the user's original search
         }
         
     except Exception as e:
+        import traceback
+        error_traceback = traceback.format_exc()
         logger.error(f"Error fetching jobs for {company_name}: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e)}")
+        logger.error(f"Full traceback: {error_traceback}")
+        print(f"🚨 DETAILED ERROR DEBUG for {company_name}:")
+        print(f"   Exception type: {type(e).__name__}")
+        print(f"   Exception message: '{str(e)}'")
+        print(f"   Exception repr: {repr(e)}")
+        print(f"   Full traceback:\n{error_traceback}")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e) if str(e) else f'{type(e).__name__}: No error message'}")
 
 # ============================================
 # JOB SHORTLIST ENDPOINTS

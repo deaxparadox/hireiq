@@ -382,6 +382,31 @@ KNOWN_PHRASES = {
     'design research': {'field': 'target_industry', 'value': 'Design Research'},
     'prototyping': {'field': 'target_industry', 'value': 'Prototyping'},
 
+    # Core Design Industries (FIX for product design KeyError)
+    'product design': {'field': 'target_industry', 'value': 'Product Design'},
+    'industrial design': {'field': 'target_industry', 'value': 'Industrial Design'},
+    'graphic design': {'field': 'target_industry', 'value': 'Graphic Design'},
+    'web design': {'field': 'target_industry', 'value': 'Web Design'},
+    'ui/ux design': {'field': 'target_industry', 'value': 'UI/UX Design'},
+    'interior design': {'field': 'target_industry', 'value': 'Interior Design'},
+    'fashion design': {'field': 'target_industry', 'value': 'Fashion Design'},
+    'game design': {'field': 'target_industry', 'value': 'Game Design'},
+    'service design': {'field': 'target_industry', 'value': 'Service Design'},
+    'creative services': {'field': 'target_industry', 'value': 'Creative Services'},
+    'advertising design': {'field': 'target_industry', 'value': 'Advertising Design'},
+    'brand design': {'field': 'target_industry', 'value': 'Brand Design'},
+
+    # Architecture & Planning
+    'architecture': {'field': 'target_industry', 'value': 'Architecture'},
+    'landscape architecture': {'field': 'target_industry', 'value': 'Landscape Architecture'},
+    'urban planning': {'field': 'target_industry', 'value': 'Urban Planning'},
+    'architectural design': {'field': 'target_industry', 'value': 'Architectural Design'},
+
+    # Design + Technology combinations
+    'design technology': {'field': 'target_industry', 'value': 'Design Technology'},
+    'design engineering': {'field': 'target_industry', 'value': 'Design Engineering'},
+    'design consulting': {'field': 'target_industry', 'value': 'Design Consulting'},
+
     # ESG / Sustainability / Social Impact
     'environmental social governance': {'field': 'target_industry', 'value': 'Environmental, Social & Governance'},
     'sustainable business': {'field': 'target_industry', 'value': 'Sustainable Business'},
@@ -1683,8 +1708,10 @@ async def _perform_primary_extraction(message: str, context: str, thread_id: str
     # Pre-detect known acronyms before LLM call
     pre_detected = detect_known_acronyms(message)
     acronym_hint = ""
-    if pre_detected:
-        detected_industry = pre_detected['target_industry']
+
+    # Safe access - only add hint if we specifically detected an industry
+    detected_industry = pre_detected.get('target_industry')
+    if detected_industry:
         acronym_hint = f"\n\n🔍 CRITICAL: Detected technical term '{detected_industry}' in query - MUST extract as target_industry"
         logger.info(f"[{thread_id}] Injecting acronym hint into LLM prompt: {detected_industry}")
 
