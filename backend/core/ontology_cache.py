@@ -39,6 +39,8 @@ class OntologyCache:
         self.profession_taxonomy: Dict[str, Any] = {}
         self.education_to_profession: Dict[str, Any] = {}
         self.profession_to_industry: Dict[str, Any] = {}
+        self.industry_to_profession: Dict[str, Any] = {}
+        self.education_to_industry: Dict[str, Any] = {}
         self.professional_domains: Dict[str, Any] = {}
         self.industry_schema: Dict[str, Any] = {}
         self.locations: Dict[str, Any] = {}
@@ -63,6 +65,8 @@ class OntologyCache:
             self._load_profession_taxonomy(base_path)
             self._load_education_to_profession(base_path)
             self._load_profession_to_industry(base_path)
+            self._load_industry_to_profession(base_path)
+            self._load_education_to_industry(base_path)
             self._load_professional_domains(base_path)
             self._load_industry_schema(base_path)
             self._load_locations(base_path)
@@ -245,7 +249,7 @@ class OntologyCache:
     def _load_profession_to_industry(self, base_path: Path):
         """Load profession to industry mappings"""
         file_path = base_path / "profession_to_industries.json"
-        
+
         if file_path.exists():
             try:
                 with open(file_path, 'r', encoding='utf-8') as f:
@@ -257,6 +261,38 @@ class OntologyCache:
         else:
             logger.warning(f"   ⚠️ Profession to industry mappings not found: {file_path}")
             self.profession_to_industry = {"mappings": {}}
+
+    def _load_industry_to_profession(self, base_path: Path):
+        """Load industry to profession mappings"""
+        file_path = base_path / "industry_to_professions.json"
+
+        if file_path.exists():
+            try:
+                with open(file_path, 'r', encoding='utf-8') as f:
+                    self.industry_to_profession = json.load(f)
+                logger.info(f"   ✅ Industry→Profession: {len(self.industry_to_profession.get('mappings', {})):,} mappings")
+            except json.JSONDecodeError as e:
+                logger.warning(f"   ⚠️ JSON error in industry to profession file: {e}")
+                self.industry_to_profession = {"mappings": {}}
+        else:
+            logger.warning(f"   ⚠️ Industry to profession mappings not found: {file_path}")
+            self.industry_to_profession = {"mappings": {}}
+
+    def _load_education_to_industry(self, base_path: Path):
+        """Load education to industry mappings"""
+        file_path = base_path / "education_to_industries.json"
+
+        if file_path.exists():
+            try:
+                with open(file_path, 'r', encoding='utf-8') as f:
+                    self.education_to_industry = json.load(f)
+                logger.info(f"   ✅ Education→Industry: {len(self.education_to_industry.get('mappings', {})):,} mappings")
+            except json.JSONDecodeError as e:
+                logger.warning(f"   ⚠️ JSON error in education to industry file: {e}")
+                self.education_to_industry = {"mappings": {}}
+        else:
+            logger.warning(f"   ⚠️ Education to industry mappings not found: {file_path}")
+            self.education_to_industry = {"mappings": {}}
     
     def _load_professional_domains(self, base_path: Path):
         """Load professional domains for contextual understanding"""
@@ -299,7 +335,7 @@ class OntologyCache:
         
         return CacheStats(
             load_time=load_time,
-            total_files=7,  # Number of files loaded
+            total_files=10,  # Number of files loaded (now includes all mapping files)
             cache_size_mb=total_size,
             education_entries=len(self.education_taxonomy.get('fields', {})),
             industry_entries=len(self.industry_taxonomy.get('industries', {})),
@@ -346,6 +382,18 @@ class OntologyCache:
         if not self._loaded:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
         return self.profession_to_industry
+
+    def get_industry_to_profession_mappings(self) -> Dict[str, Any]:
+        """Get cached industry to profession mappings"""
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self.industry_to_profession
+
+    def get_education_to_industry_mappings(self) -> Dict[str, Any]:
+        """Get cached education to industry mappings"""
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self.education_to_industry
     
     def get_professional_domains(self) -> Dict[str, Any]:
         """Get cached professional domains"""

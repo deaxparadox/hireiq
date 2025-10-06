@@ -1802,13 +1802,26 @@ CRITICAL: SEPARATE COMPANY SIZE FROM OTHER ATTRIBUTES
 • If user says "early stage startups in biotech" → target_company_type: "startup", target_industry: "biotech"  
 • Extract ONLY the size/stage for target_company_type, put other attributes in appropriate fields
 
-🚨 PROFESSION-TO-INDUSTRY INFERENCE (CRITICAL - NEVER MISS THIS):
-When user mentions their profession and ANY search intent, ALWAYS extract BOTH current_role AND target_industry:
-• "I am an architect" + ANY search phrase → MUST extract current_role: "architect" AND target_industry: "Architecture"
-• "I'm a doctor" + ANY search phrase → MUST extract current_role: "doctor" AND target_industry: "Healthcare"  
-• "I'm a lawyer" + ANY search phrase → MUST extract current_role: "lawyer" AND target_industry: "Legal Services"
-• "I'm a teacher" + ANY search phrase → MUST extract current_role: "teacher" AND target_industry: "Education"
-• "I'm an engineer" + ANY search phrase → MUST extract current_role: "engineer" AND target_industry: "Engineering"
+🚨 PROFESSION-TO-INDUSTRY INFERENCE (CRITICAL - SMART CAPABILITY DETECTION):
+When user mentions their profession and ANY search intent, CAREFULLY DISTINGUISH between SPECIFIC INDUSTRIES vs CROSS-INDUSTRY CAPABILITIES:
+
+🎯 SPECIFIC INDUSTRIES (Extract both current_role AND target_industry):
+• "I am an architect" + ANY search phrase → current_role: "architect" AND target_industry: "Architecture"
+• "I'm a doctor" + ANY search phrase → current_role: "doctor" AND target_industry: "Healthcare"
+• "I'm a lawyer" + ANY search phrase → current_role: "lawyer" AND target_industry: "Legal Services"
+• "I'm a teacher" + ANY search phrase → current_role: "teacher" AND target_industry: "Education"
+
+🔄 CROSS-INDUSTRY CAPABILITIES (Extract ONLY current_role, NO target_industry for cross-industry discovery):
+• "I am an industrial designer" + ANY search phrase → current_role: "Industrial Designer" (NO target_industry - enables cross-industry discovery)
+• "I do product design" + ANY search phrase → current_role: "Product Designer" (NO target_industry - enables cross-industry discovery)
+• "I'm a UX designer" + ANY search phrase → current_role: "UX Designer" (NO target_industry - enables cross-industry discovery)
+• "I'm a mechanical engineer" + ANY search phrase → current_role: "Mechanical Engineer" (NO target_industry - enables cross-industry discovery)
+• "I'm a data scientist" + ANY search phrase → current_role: "Data Scientist" (NO target_industry - enables cross-industry discovery)
+• "I'm a product manager" + ANY search phrase → current_role: "Product Manager" (NO target_industry - enables cross-industry discovery)
+• "I'm a software engineer" + ANY search phrase → current_role: "Software Engineer" (NO target_industry - enables cross-industry discovery)
+
+⚠️ CRITICAL: Capabilities like "product design", "UX design", "mechanical engineering", "data science" exist across MULTIPLE industries.
+⚠️ DO NOT automatically infer target_industry for these roles - let the cross-industry discovery system find opportunities across ALL industries!
 
 🎭 ARTS & ENTERTAINMENT PROFESSIONS (CRITICAL FOR PERFORMING ARTS):
 • "I am a trained actor" + ANY search/teaching phrase → current_role: "Actor", target_industry: "Arts & Entertainment"
@@ -1874,6 +1887,25 @@ Complex search with background context:
     "intent": "search_companies",
     "confidence": 0.9,
     "entities": {{ "current_role": "Data Scientist", "skills": ["Python"], "target_industry": "climate tech" }}
+}}
+
+🔄 CROSS-INDUSTRY CAPABILITY EXAMPLES (NO target_industry for discovery):
+"I am an industrial designer with product design focus. Show me companies that do product design" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Industrial Designer" }}
+}}
+
+"I do UX design and looking for opportunities" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "UX Designer" }}
+}}
+
+"I'm a mechanical engineer and want to explore companies" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Mechanical Engineer" }}
 }}
 
 Search refinement patterns (when user has existing search results):

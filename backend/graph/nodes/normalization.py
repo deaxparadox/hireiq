@@ -384,6 +384,22 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
                 normalization_results[field_name] = normalized_value
                 normalization_metadata["field_results"][field_name] = result
                 normalization_metadata["strategies_used"].add(result.get("metadata", {}).get("method", strategy_name))
+
+        # CRITICAL FIX: Apply cross-industry enrichments to all processed fields
+        # (This was missing for batch-processed fields, causing cross-industry discovery to fail)
+        enrichment_results = {}
+        for field_name, normalized_value in normalization_results.items():
+            if normalized_value:  # Only enrich non-empty values
+                enrichment_result = await _apply_cross_industry_enrichments(
+                    field_name, normalized_value, normalization_context, thread_id
+                )
+                if enrichment_result:
+                    enrichment_results[field_name] = enrichment_result
+
+        # Store enrichment results in context for search node
+        if enrichment_results:
+            normalization_metadata["cross_industry_enrichments"] = enrichment_results
+            logger.info(f"[{thread_id}] Applied cross-industry enrichments to {len(enrichment_results)} batch-processed fields")
                 
                 
         # Process remaining individual fields that couldn't be batched
@@ -515,13 +531,31 @@ async def _normalize_single_field(field_name: str, field_value: Any, context: Di
         result["validation_errors"] = validation_result["errors"]
         result["confidence"] *= validation_result["confidence_multiplier"]
     
-    # Apply enhancements
+    # Apply cross-industry enrichments (NEW for cross-industry discovery)
+    if result["success"]:
+        logger.info(f"[{thread_id}] CROSS-INDUSTRY DEBUG: Attempting enrichment for {field_name}='{result['normalized_value']}'")
+        cross_industry_enrichments = await _apply_cross_industry_enrichments(
+            field_name, result["normalized_value"], context, thread_id
+        )
+        if cross_industry_enrichments:
+            result["enrichments"] = cross_industry_enrichments
+            logger.info(f"[{thread_id}] CROSS-INDUSTRY SUCCESS: Added enrichments for {field_name}: {cross_industry_enrichments}")
+        else:
+            logger.info(f"[{thread_id}] CROSS-INDUSTRY SKIP: No enrichments for {field_name}='{result['normalized_value']}'")
+
+    # Apply regular enhancements
     if result["success"] and field_rules.get("enhancements"):
-        enhancements = await _apply_field_enhancements(
+        regular_enhancements = await _apply_field_enhancements(
             field_name, result["normalized_value"], field_rules["enhancements"], schema_manager, thread_id
         )
-        result["enhancements"] = enhancements
-    
+        # Merge with cross-industry enrichments
+        if "enrichments" not in result:
+            result["enrichments"] = {}
+        if isinstance(result["enrichments"], dict) and isinstance(regular_enhancements, list):
+            result["enrichments"]["regular_enhancements"] = regular_enhancements
+        elif isinstance(regular_enhancements, list):
+            result["enrichments"] = regular_enhancements
+
     return result
 
 async def _apply_normalization_strategy(strategy_name: str, field_name: str, field_value: Any, context: Dict, schema_manager, thread_id: str) -> Dict[str, Any]:
@@ -1313,5 +1347,116 @@ def _log_normalization_completion(results: Dict, metadata: Dict, thread_id: str)
     
     if metadata["enhancements_applied"]:
         logger.info(f"Enhancements Applied: {len(metadata['enhancements_applied'])}")
-    
+
     logger.info(f"{'='*60}\n")
+
+
+# NEW: Cross-Industry Enrichment Functions
+
+async def _apply_cross_industry_enrichments(field_name: str, normalized_value: str, context: Dict, thread_id: str) -> Dict[str, Any]:
+    """
+    Apply cross-industry enrichments based on profession-to-industry mappings.
+
+    This follows Claude 4.5's architecture:
+    - Normalization enriches the state with cross-industry data
+    - Search reads the enriched state (doesn't load files directly)
+    """
+    try:
+        from ontologies.schema_manager import get_cached_cross_industry_schema_manager
+
+        cross_industry_manager = get_cached_cross_industry_schema_manager()
+
+        # Handle current_role enrichment
+        if field_name == "current_role" and normalized_value:
+            return await _enrich_profession_with_industries(normalized_value, cross_industry_manager, thread_id)
+
+        # Handle target_industry enrichment
+        elif field_name == "target_industry" and normalized_value:
+            return await _enrich_industry_with_related(normalized_value, cross_industry_manager, thread_id)
+
+        # Future: Add education enrichment
+        elif field_name == "education" and normalized_value:
+            return await _enrich_education_with_career_paths(normalized_value, cross_industry_manager, thread_id)
+
+        return None
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Error in cross-industry enrichment for {field_name}: {e}")
+        return None
+
+
+async def _enrich_profession_with_industries(profession_canonical: str, cross_industry_manager, thread_id: str) -> Dict[str, Any]:
+    """
+    Enrich profession with industry distribution data.
+
+    Returns:
+    {
+        "industries_to_search": [
+            {"name": "Manufacturing", "weight": 0.35, "type": "primary"},
+            {"name": "Specialized Design Services", "weight": 0.25, "type": "primary"},
+            ...
+        ]
+    }
+    """
+    try:
+        # Get profession industry data from profession_to_industries.json
+        profession_industry_data = cross_industry_manager.get_profession_industry_data(profession_canonical)
+
+        if not profession_industry_data:
+            logger.debug(f"[{thread_id}] No cross-industry data found for profession: {profession_canonical}")
+            return None
+
+        # Flatten the primary_industries[] and secondary_industries[] structure
+        flattened_industries = cross_industry_manager.flatten_industry_data_for_search(profession_industry_data)
+
+        if not flattened_industries:
+            return None
+
+        logger.info(f"[{thread_id}] Profession '{profession_canonical}' → {len(flattened_industries)} industries for cross-industry search")
+
+        return {
+            "industries_to_search": flattened_industries
+        }
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Error enriching profession '{profession_canonical}' with industries: {e}")
+        return None
+
+
+async def _enrich_industry_with_related(industry_canonical: str, cross_industry_manager, thread_id: str) -> Dict[str, Any]:
+    """
+    Enrich target_industry with related industries where this work happens.
+
+    Returns:
+    {
+        "related_industries": ["Manufacturing", "Specialized Design Services", "Technology"]
+    }
+    """
+    try:
+        # Get related industries from industries.json subcategories
+        related_industries = cross_industry_manager.get_industry_related_industries(industry_canonical)
+
+        if len(related_industries) <= 1:  # Only the original industry
+            logger.debug(f"[{thread_id}] No related industries found for: {industry_canonical}")
+            return None
+
+        logger.info(f"[{thread_id}] Industry '{industry_canonical}' → {len(related_industries)} related industries")
+
+        return {
+            "related_industries": related_industries
+        }
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Error enriching industry '{industry_canonical}' with related industries: {e}")
+        return None
+
+
+async def _enrich_education_with_career_paths(education_canonical: str, cross_industry_manager, thread_id: str) -> Dict[str, Any]:
+    """
+    Future: Enrich education with typical professions and industries.
+
+    This would use education_to_professions.json and education_to_industries.json
+    """
+    # TODO: Implement when needed
+    logger.debug(f"[{thread_id}] Education enrichment not yet implemented for: {education_canonical}")
+    return None

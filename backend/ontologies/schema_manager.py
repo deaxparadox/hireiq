@@ -734,7 +734,7 @@ def get_cached_location_schema_manager():
     try:
         from core.ontology_cache import get_ontology_cache
         cache = get_ontology_cache()
-        
+
         if cache and cache.is_loaded():
             cached_data = {
                 'locations': cache.get_locations() if hasattr(cache, 'get_locations') else {}
@@ -742,6 +742,215 @@ def get_cached_location_schema_manager():
             return LocationSchemaManager(cached_data=cached_data)
     except Exception as e:
         logger.debug(f"Could not create cached location schema manager: {e}")
-    
+
     # Fallback to global instance
     return location_schema
+
+
+class CrossIndustrySchemaManager:
+    """Cross-industry schema manager for profession-to-industry mappings"""
+
+    def __init__(self, cached_data: Dict[str, Any] = None):
+        self.profession_to_industries = {}
+        self.industry_to_professions = {}
+        self.industries_schema = {}
+
+        if cached_data:
+            self._load_from_cache(cached_data)
+        else:
+            self._load_schemas()
+
+    def _load_from_cache(self, cached_data: Dict[str, Any]):
+        """Load schemas from pre-loaded cache for high performance"""
+        try:
+            self.profession_to_industries = cached_data.get('profession_to_industries', {})
+            self.industry_to_professions = cached_data.get('industry_to_professions', {})
+            self.industries_schema = cached_data.get('industries', {})
+            logger.info(f"✅ Cross-industry schema loaded from cache - professions: {len(self.profession_to_industries)}")
+        except Exception as e:
+            logger.error(f"❌ Failed to load cross-industry data from cache: {e}")
+            self._load_schemas()
+
+    def _load_schemas(self):
+        """Load schemas from files"""
+        try:
+            # Load profession_to_industries.json
+            prof_to_ind_path = Path("ontologies/profession_to_industries.json")
+            if prof_to_ind_path.exists():
+                with open(prof_to_ind_path, 'r', encoding='utf-8') as f:
+                    self.profession_to_industries = json.load(f)
+                logger.info(f"Loaded profession_to_industries.json")
+
+            # Load industry_to_professions.json
+            ind_to_prof_path = Path("ontologies/industry_to_professions.json")
+            if ind_to_prof_path.exists():
+                with open(ind_to_prof_path, 'r', encoding='utf-8') as f:
+                    self.industry_to_professions = json.load(f)
+                logger.info(f"Loaded industry_to_professions.json")
+
+            # Load industries.json for subcategory mapping
+            industries_path = Path("ontologies/industries.json")
+            if industries_path.exists():
+                with open(industries_path, 'r', encoding='utf-8') as f:
+                    industries_data = json.load(f)
+                    self.industries_schema = industries_data.get('industries', {})
+                logger.info(f"Loaded industries.json")
+
+        except Exception as e:
+            logger.error(f"Failed to load cross-industry schemas: {e}")
+
+    def get_profession_industry_data(self, profession_canonical: str) -> Dict[str, Any]:
+        """
+        Returns complete industry distribution data for a profession.
+
+        Example return:
+        {
+          "primary_industries": [
+            {"industry": "Manufacturing", "employment_share": 0.35, "confidence": 0.95, "role_type": "core"},
+            {"industry": "Specialized Design Services", "employment_share": 0.25, "confidence": 0.90, "role_type": "core"}
+          ],
+          "secondary_industries": [
+            {"industry": "Professional Services", "employment_share": 0.20, "confidence": 0.85, "role_type": "support"},
+            {"industry": "Transportation", "employment_share": 0.10, "confidence": 0.80, "role_type": "specialized"}
+          ]
+        }
+        """
+        if not profession_canonical:
+            return {}
+
+        # Convert to lowercase key format used in JSON files
+        profession_key = profession_canonical.lower().replace(' ', '_')
+
+        # Try to find the profession data with fallback for singular/plural forms
+        profession_data = None
+        mappings = self.profession_to_industries.get('mappings', {})
+
+        # First try exact match
+        if profession_key in mappings:
+            profession_data = mappings[profession_key]
+        # Try plural form (add 's')
+        elif f"{profession_key}s" in mappings:
+            profession_data = mappings[f"{profession_key}s"]
+        # Try singular form (remove 's' if ends with 's')
+        elif profession_key.endswith('s') and profession_key[:-1] in mappings:
+            profession_data = mappings[profession_key[:-1]]
+
+        if not profession_data:
+            logger.debug(f"No industry data found for profession: {profession_canonical} (tried keys: {profession_key}, {profession_key}s)")
+            return {}
+
+        # Extract industry distribution
+        industry_distribution = profession_data.get('industry_distribution', {})
+
+        return {
+            'primary_industries': industry_distribution.get('primary_industries', []),
+            'secondary_industries': industry_distribution.get('secondary_industries', [])
+        }
+
+    def get_industry_related_industries(self, industry_canonical: str) -> List[str]:
+        """
+        Returns industries where this work/activity happens.
+
+        Looks at:
+        - Subcategories in industries.json
+        - Cross-sector themes
+        - Related industry mappings
+        """
+        if not industry_canonical:
+            return []
+
+        related_industries = [industry_canonical]  # Always include the original
+
+        try:
+            # Convert to lowercase key format
+            industry_key = industry_canonical.lower().replace(' ', '_')
+
+            # Check if this industry has subcategories that map to other industries
+            industry_data = self.industries_schema.get(industry_key, {})
+            subcategories = industry_data.get('subcategories', {})
+
+            # Look for subcategories that might indicate cross-industry presence
+            for subcat_key, subcat_data in subcategories.items():
+                subcat_name = subcat_data.get('canonical_name', '')
+                if subcat_name and subcat_name not in related_industries:
+                    related_industries.append(subcat_name)
+
+            # Check cross-sector themes
+            cross_sector_themes = self.industries_schema.get('cross_sector_themes', {})
+            for theme_key, theme_data in cross_sector_themes.items():
+                theme_name = theme_data.get('canonical_name', '')
+                applies_to = theme_data.get('applies_to_industries', [])
+
+                if industry_canonical in applies_to and theme_name not in related_industries:
+                    related_industries.append(theme_name)
+
+        except Exception as e:
+            logger.error(f"Error finding related industries for {industry_canonical}: {e}")
+
+        return related_industries
+
+    def flatten_industry_data_for_search(self, profession_industry_data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """
+        Flattens primary_industries[] and secondary_industries[] into a single list
+        sorted by employment_share for search consumption.
+
+        Returns: [{"name": "Manufacturing", "weight": 0.35, "type": "primary"}, ...]
+        """
+        if not profession_industry_data:
+            return []
+
+        primary = profession_industry_data.get('primary_industries', [])
+        secondary = profession_industry_data.get('secondary_industries', [])
+
+        # Combine and flatten
+        all_industries = []
+
+        for item in primary:
+            all_industries.append({
+                "name": item.get("industry", ""),
+                "weight": item.get("employment_share", 0.0),
+                "type": "primary",
+                "confidence": item.get("confidence", 0.0),
+                "role_type": item.get("role_type", "")
+            })
+
+        for item in secondary:
+            all_industries.append({
+                "name": item.get("industry", ""),
+                "weight": item.get("employment_share", 0.0),
+                "type": "secondary",
+                "confidence": item.get("confidence", 0.0),
+                "role_type": item.get("role_type", "")
+            })
+
+        # Sort by employment_share descending
+        all_industries.sort(key=lambda x: x["weight"], reverse=True)
+
+        return all_industries
+
+
+# Global cross-industry schema manager instance
+cross_industry_schema = CrossIndustrySchemaManager()
+
+def get_cross_industry_schema_manager():
+    """Get cross-industry schema manager instance"""
+    return cross_industry_schema
+
+def get_cached_cross_industry_schema_manager():
+    """Get cross-industry schema manager with cached data if available"""
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        if cache and cache.is_loaded():
+            cached_data = {
+                'profession_to_industries': cache.data.get('profession_to_industries', {}),
+                'industry_to_professions': cache.data.get('industry_to_professions', {}),
+                'industries': cache.data.get('industries', {})
+            }
+            return CrossIndustrySchemaManager(cached_data=cached_data)
+    except Exception as e:
+        logger.debug(f"Could not create cached cross-industry schema manager: {e}")
+
+    # Fallback to global instance
+    return cross_industry_schema

@@ -692,53 +692,70 @@ async def _supabase_exact_match(
     try:
         query = client.table("companies").select("*")
         
-        if filters.get("industry"):
-            industry_term = filters['industry']
-            original_term = filters.get("original_industry", industry_term)
-            
-            logger.info(f"🔍 [{thread_id}] Searching for industry: '{industry_term}' (original: '{original_term}')")
-            
-            industry_conditions = []
-            
-            primary_fields = ["name", "description"]
-            for field in primary_fields:
-                industry_conditions.append(f"{field}.ilike.%{industry_term}%")
+        # Support both single industry and multiple industries (cross-industry search)
+        industry_terms = []
+        if filters.get("industries"):
+            # Multiple industries from cross-industry enrichment
+            industry_terms = filters["industries"]
+            logger.info(f"🔍 [{thread_id}] Cross-industry search: {len(industry_terms)} industries")
+        elif filters.get("industry"):
+            # Single industry (backward compatibility)
+            industry_terms = [filters["industry"]]
+            logger.info(f"🔍 [{thread_id}] Single industry search: {filters['industry']}")
+
+        if industry_terms:
+            all_industry_conditions = []
+
+            # Process each industry term (supports multiple industries for cross-industry search)
+            for industry_term in industry_terms:
+                original_term = filters.get("original_industry", industry_term)
+
+                industry_conditions = []
+
+                # Search in primary fields
+                primary_fields = ["name", "description"]
+                for field in primary_fields:
+                    industry_conditions.append(f"{field}.ilike.%{industry_term}%")
+                    if original_term != industry_term:
+                        industry_conditions.append(f"{field}.ilike.%{original_term}%")
+
+                industries_term_normalized = industry_term.lower()
+                industries_term_original = original_term.lower()
+
+                def add_flexible_industry_search(term: str):
+                    industry_conditions.append(f"industries.cs.{{{term}}}")
+
+                    keywords = []
+                    if "&" in term:
+                        parts = [p.strip() for p in term.split("&")]
+                        keywords.extend(parts)
+
+                    if "artificial intelligence" in term.lower():
+                        keywords.extend(["Artificial Intelligence", "AI"])
+                    if "machine learning" in term.lower():
+                        keywords.extend(["Machine Learning", "ML"])
+                    if "technology" in term.lower():
+                        keywords.append("Technology")
+
+                    for keyword in keywords:
+                        if keyword.strip():
+                            industry_conditions.append(f"industries.cs.{{{keyword.strip()}}}")
+
+                add_flexible_industry_search(industry_term)
                 if original_term != industry_term:
-                    industry_conditions.append(f"{field}.ilike.%{original_term}%")
-            
-            industries_term_normalized = industry_term.lower()
-            industries_term_original = original_term.lower()
-            
-            def add_flexible_industry_search(term: str):
-                industry_conditions.append(f"industries.cs.{{{term}}}")
-                
-                keywords = []
-                if "&" in term:
-                    parts = [p.strip() for p in term.split("&")]
-                    keywords.extend(parts)
-                
-                if "artificial intelligence" in term.lower():
-                    keywords.extend(["Artificial Intelligence", "AI"])
-                if "machine learning" in term.lower():
-                    keywords.extend(["Machine Learning", "ML"])
-                if "technology" in term.lower():
-                    keywords.append("Technology")
-                
-                for keyword in keywords:
-                    if keyword.strip():
-                        industry_conditions.append(f"industries.cs.{{{keyword.strip()}}}")
-            
-            add_flexible_industry_search(industry_term)
-            if original_term != industry_term:
-                add_flexible_industry_search(original_term)
-            
-            industry_conditions.append(f"tags.cs.{{{industries_term_normalized}}}")
-            if industries_term_original != industries_term_normalized:
-                industry_conditions.append(f"tags.cs.{{{industries_term_original}}}")
-            
-            combined_industry_query = ",".join(industry_conditions)
-            logger.info(f"🔍 [{thread_id}] Multi-field industry query: {combined_industry_query}")
-            
+                    add_flexible_industry_search(original_term)
+
+                industry_conditions.append(f"tags.cs.{{{industries_term_normalized}}}")
+                if industries_term_original != industries_term_normalized:
+                    industry_conditions.append(f"tags.cs.{{{industries_term_original}}}")
+
+                # Add this industry's conditions to the overall list
+                all_industry_conditions.extend(industry_conditions)
+
+            # Combine all industry conditions with OR logic
+            combined_industry_query = ",".join(all_industry_conditions)
+            logger.info(f"🔍 [{thread_id}] Multi-industry query ({len(industry_terms)} industries): {combined_industry_query[:200]}...")
+
             query = query.or_(combined_industry_query)
         
         if filters.get("location"):
@@ -772,32 +789,45 @@ async def _supabase_fuzzy_match(
     """Fuzzy match with industry variations"""
     
     companies = []
-    
-    if not filters.get("industry"):
+
+    # Support both single industry and multiple industries (cross-industry search)
+    industry_terms = []
+    if filters.get("industries"):
+        # Multiple industries from cross-industry enrichment
+        industry_terms = filters["industries"]
+        logger.info(f"🔍 [{thread_id}] Cross-industry fuzzy search: {len(industry_terms)} industries")
+    elif filters.get("industry"):
+        # Single industry (backward compatibility)
+        industry_terms = [filters["industry"]]
+        logger.info(f"🔍 [{thread_id}] Single industry fuzzy search: {filters['industry']}")
+
+    if not industry_terms:
         return []
-    
+
     try:
-        variations = await _get_industry_variations(filters["industry"])
-        logger.info(f"🔍 [{thread_id}] Fuzzy match with {len(variations)} variations")
-        
-        for variation in variations[:3]:
-            try:
-                query = client.table("companies").select("*")
-                query = query.or_(f"industries.cs.{{{variation}}},product_or_technology_area.ilike.%{variation}%,description.ilike.%{variation}%")
-                
-                if filters.get("location"):
-                    query = query.ilike("location", f"%{filters['location']}%")
-                
-                query = query.range(offset, offset + limit - 1)
-                
-                result = query.execute()
-                variation_companies = result.data or []
-                companies.extend(variation_companies)
-                
-                logger.info(f"   Variation '{variation}': {len(variation_companies)} companies")
-                
-            except Exception as e:
-                logger.warning(f"⚠️ [{thread_id}] Variation '{variation}' failed: {e}")
+        # Process each industry term
+        for industry_term in industry_terms:
+            variations = await _get_industry_variations(industry_term)
+            logger.info(f"🔍 [{thread_id}] Fuzzy match with {len(variations)} variations for '{industry_term}'")
+
+            for variation in variations[:3]:
+                try:
+                    query = client.table("companies").select("*")
+                    query = query.or_(f"industries.cs.{{{variation}}},product_or_technology_area.ilike.%{variation}%,description.ilike.%{variation}%")
+
+                    if filters.get("location"):
+                        query = query.ilike("location", f"%{filters['location']}%")
+
+                    query = query.range(offset, offset + limit - 1)
+
+                    result = query.execute()
+                    variation_companies = result.data or []
+                    companies.extend(variation_companies)
+
+                    logger.info(f"   Industry '{industry_term}' variation '{variation}': {len(variation_companies)} companies")
+
+                except Exception as e:
+                    logger.warning(f"⚠️ [{thread_id}] Industry '{industry_term}' variation '{variation}' failed: {e}")
         
     except Exception as e:
         logger.error(f"❌ [{thread_id}] Fuzzy match failed: {e}")
@@ -813,20 +843,34 @@ async def _supabase_semantic_search(
 ) -> List[Dict]:
     """Semantic search with related keywords"""
     
-    if not filters.get("industry"):
+    # Support both single industry and multiple industries (cross-industry search)
+    industry_terms = []
+    if filters.get("industries"):
+        # Multiple industries from cross-industry enrichment
+        industry_terms = filters["industries"]
+        logger.info(f"🔍 [{thread_id}] Cross-industry semantic search: {len(industry_terms)} industries")
+    elif filters.get("industry"):
+        # Single industry (backward compatibility)
+        industry_terms = [filters["industry"]]
+        logger.info(f"🔍 [{thread_id}] Single industry semantic search: {filters['industry']}")
+
+    if not industry_terms:
         return []
-    
+
     try:
-        semantic_keywords = await _generate_semantic_keywords(filters["industry"])
-        logger.info(f"🔍 [{thread_id}] Semantic search with {len(semantic_keywords)} keywords")
-        
         query = client.table("companies").select("*")
-        
+
         or_conditions = []
-        for keyword in semantic_keywords[:5]:
-            or_conditions.append(f"industries.cs.{{{keyword}}}")  # Fixed: industries (plural) with containment search
-            or_conditions.append(f"product_or_technology_area.ilike.%{keyword}%")
-            or_conditions.append(f"description.ilike.%{keyword}%")
+
+        # Process each industry term
+        for industry_term in industry_terms:
+            semantic_keywords = await _generate_semantic_keywords(industry_term)
+            logger.info(f"🔍 [{thread_id}] Semantic search for '{industry_term}' with {len(semantic_keywords)} keywords")
+
+            for keyword in semantic_keywords[:5]:
+                or_conditions.append(f"industries.cs.{{{keyword}}}")  # Fixed: industries (plural) with containment search
+                or_conditions.append(f"product_or_technology_area.ilike.%{keyword}%")
+                or_conditions.append(f"description.ilike.%{keyword}%")
         
         if or_conditions:
             query = query.or_(",".join(or_conditions))
@@ -1530,15 +1574,121 @@ def _rank_companies(
 # SEARCH CONTEXT & PARAMETERS
 # ============================================
 
+def _extract_cross_industry_enrichments(state: ConversationState, thread_id: str) -> Dict[str, Any]:
+    """Extract cross-industry enrichments from normalization metadata for search expansion
+
+    Implements smart enrichment logic:
+    - If user explicitly specified target_industry → Skip enrichments (respect user intent)
+    - If user only described current_role/education → Apply enrichments (discovery mode)
+    """
+
+    enrichments = {
+        "industries_to_search": [],
+        "primary_industries": [],
+        "secondary_industries": [],
+        "source_fields": []
+    }
+
+    # INTENT-BASED DECISION LOGIC: Check if user explicitly specified what they want
+    extracted_fields = state.get("extracted_fields", {})
+    normalized_fields = state.get("normalized_fields", {})
+
+    # If user explicitly specified target_industry, respect their intent
+    has_explicit_target = (
+        extracted_fields.get("target_industry") is not None or
+        normalized_fields.get("target_industry") is not None
+    )
+
+    if has_explicit_target:
+        target_industry = extracted_fields.get("target_industry") or normalized_fields.get("target_industry")
+        logger.info(f"[{thread_id}] 🎯 EXPLICIT TARGET: User specified '{target_industry}' - skipping cross-industry enrichments to respect user intent")
+        enrichments["skip_reason"] = "explicit_target_industry"
+        enrichments["explicit_target"] = target_industry
+        return enrichments
+
+    # User only described who they are - help with discovery
+    logger.info(f"[{thread_id}] 🔍 DISCOVERY MODE: No explicit target industry - applying cross-industry enrichments for discovery")
+
+    normalization_metadata = state.get("normalization_metadata", {})
+    field_results = normalization_metadata.get("field_results", {})
+
+    # Check for cross-industry enrichments in discovery fields (current_role, education)
+    # Note: target_industry is excluded since we're in discovery mode
+    for field_name in ["current_role", "education"]:
+        field_result = field_results.get(field_name, {})
+        field_enrichments = field_result.get("enrichments", {})
+
+        if field_enrichments and isinstance(field_enrichments, dict):
+            # Extract industries from the enrichment structure
+            industries_list = field_enrichments.get("industries_to_search", [])
+            primary_industries = field_enrichments.get("primary_industries", [])
+            secondary_industries = field_enrichments.get("secondary_industries", [])
+
+            if industries_list:
+                enrichments["industries_to_search"].extend(industries_list)
+                enrichments["source_fields"].append(field_name)
+                logger.info(f"[{thread_id}] 🎯 Found {len(industries_list)} cross-industry enrichments from {field_name}: {industries_list[:3]}{'...' if len(industries_list) > 3 else ''}")
+
+            if primary_industries:
+                enrichments["primary_industries"].extend(primary_industries)
+
+            if secondary_industries:
+                enrichments["secondary_industries"].extend(secondary_industries)
+
+    # Remove duplicates while preserving order
+    enrichments["industries_to_search"] = list(dict.fromkeys(enrichments["industries_to_search"]))
+    enrichments["primary_industries"] = list(dict.fromkeys(enrichments["primary_industries"]))
+    enrichments["secondary_industries"] = list(dict.fromkeys(enrichments["secondary_industries"]))
+
+    total_industries = len(enrichments["industries_to_search"])
+    if total_industries > 0:
+        logger.info(f"[{thread_id}] ✅ DISCOVERY SUCCESS: Extracted {total_industries} industries from {enrichments['source_fields']} → Cross-industry discovery enabled")
+    else:
+        logger.info(f"[{thread_id}] ❌ CROSS-INDUSTRY EXTRACTION: No enrichments found")
+
+    return enrichments
+
+def _apply_cross_industry_filter_enrichment(filters: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> None:
+    """Apply cross-industry enrichments to filters, modifying the single industry to multiple industries"""
+
+    cross_industry_enrichments = context.get("cross_industry_enrichments", {})
+    enriched_industries = cross_industry_enrichments.get("industries_to_search", [])
+
+    if enriched_industries:
+        # Get the current industry (if any) to preserve as primary
+        current_industry = filters.get("industry")
+
+        # Use multiple industries instead of single industry
+        filters["industries"] = enriched_industries  # Use plural 'industries' for multiple
+
+        # Keep track of the original single industry for backward compatibility
+        if current_industry:
+            filters["primary_industry"] = current_industry
+            # Ensure primary industry is first in the list
+            if current_industry in enriched_industries:
+                enriched_industries.remove(current_industry)
+            filters["industries"] = [current_industry] + enriched_industries
+
+        # Remove the single industry field since we're using multiple now
+        if "industry" in filters:
+            del filters["industry"]
+
+        logger.info(f"[{thread_id}] ✅ CROSS-INDUSTRY FILTER: Expanded search to {len(filters['industries'])} industries: {filters['industries'][:3]}{'...' if len(filters['industries']) > 3 else ''}")
+    else:
+        logger.info(f"[{thread_id}] ❌ CROSS-INDUSTRY FILTER: No enrichments available, using single industry")
+
 def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
-    """Gather comprehensive search context including accumulated dimensions"""
-    
+    """Gather comprehensive search context including accumulated dimensions and cross-industry enrichments"""
+
     normalized = state.get("normalized_fields", {})
     extracted = state.get("extracted_fields", {})
     context = state.get("conversation_context", {})
     metadata = state.get("extraction_metadata", {})
     dimensions = state.get("dimensions", {})
     thread_id = state.get("thread_id", "unknown")
+
+    # NEW: Read cross-industry enrichments from normalization state
+    cross_industry_enrichments = _extract_cross_industry_enrichments(state, thread_id)
     
     conversation_context = state.get("conversation_context", {})
     current_search = conversation_context.get("current_search")
@@ -1581,7 +1731,8 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "is_company_exploration": metadata.get("intent") == "explore_company",
             "user_profile": state.get("profile", {}),
             "thread_id": state.get("thread_id"),
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
+            "cross_industry_enrichments": cross_industry_enrichments
         }
         
         refinements_applied = []
@@ -1629,7 +1780,8 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "user_profile": state.get("profile", {}),
                 "dimensions": dimensions,
                 "thread_id": state.get("thread_id"),
-                "timestamp": datetime.now().isoformat()
+                "timestamp": datetime.now().isoformat(),
+                "cross_industry_enrichments": cross_industry_enrichments
             }
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using merged context - industry='{search_context.get('target_industry')}', location='{search_context.get('location')}'")
         elif force_fresh_search:
@@ -1661,9 +1813,10 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "user_profile": state.get("profile", {}),
                 "dimensions": dimensions,
                 "thread_id": state.get("thread_id"),
-                "timestamp": datetime.now().isoformat()
+                "timestamp": datetime.now().isoformat(),
+                "cross_industry_enrichments": cross_industry_enrichments
             }
-            
+
             logger.info(f"🚨 FRESH SEARCH CONTEXT [{thread_id}]: industry='{search_context.get('target_industry')}', previous='{search_context.get('previous_industry')}'")
         else:
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: No current_search context, using direct extraction")
@@ -1694,11 +1847,12 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "user_profile": state.get("profile", {}),
                 "dimensions": dimensions,
                 "thread_id": state.get("thread_id"),
-                "timestamp": datetime.now().isoformat()
+                "timestamp": datetime.now().isoformat(),
+                "cross_industry_enrichments": cross_industry_enrichments
             }
-    
+
     logger.info(f"🔍 SEARCH_CONTEXT [{thread_id}]: company_type='{search_context.get('company_type')}', location='{search_context.get('location')}'")
-    
+
     return search_context
 
 def _build_search_parameters(context: Dict[str, Any], state: ConversationState, thread_id: str) -> Dict[str, Any]:
@@ -1801,7 +1955,10 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             if context.get("original_target_industry") and context["original_target_industry"] != filters.get("industry"):
                 filters["original_industry"] = context["original_target_industry"]
                 logger.info(f"[{thread_id}] Dual industry search: merged='{filters.get('industry')}', original='{context['original_target_industry']}'")
-            
+
+            # Apply cross-industry enrichments to expand search
+            _apply_cross_industry_filter_enrichment(filters, context, thread_id)
+
             params["filters"] = filters
         elif force_fresh_search:
             logger.info(f"🚨 FORCED FRESH FILTER [{thread_id}]: Context change detected, building filters from fresh context")
@@ -1831,7 +1988,10 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             if context.get("original_target_industry") and context["original_target_industry"] != filters.get("industry"):
                 filters["original_industry"] = context["original_target_industry"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Dual industry search: normalized='{filters.get('industry')}', original='{context['original_target_industry']}'")
-            
+
+            # Apply cross-industry enrichments to expand search
+            _apply_cross_industry_filter_enrichment(filters, context, thread_id)
+
             params["filters"] = filters
         else:
             logger.info(f"🔧 FILTER FIX [{thread_id}]: No current_search context, using direct extraction")
@@ -1860,7 +2020,10 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                 logger.info(f"[{thread_id}] ✅ Added company_type filter: '{context['company_type']}'")
             else:
                 logger.warning(f"[{thread_id}] ❌ No company_type in context: {list(context.keys())}")
-            
+
+            # Apply cross-industry enrichments to expand search
+            _apply_cross_industry_filter_enrichment(filters, context, thread_id)
+
             params["filters"] = filters
     
     params["filters"] = {k: v for k, v in params["filters"].items() if v}
