@@ -49,6 +49,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Multi-Turn Continuation Bug Resolution (2025-10-06) ✅ RESOLVED
+- **Critical Issue**: Multi-turn conversations losing context in role addition scenarios
+  - **Problem**: "Show me fintech companies" → "What about ones hiring data scientists?" would extract `target_industry: "Data Science"` instead of preserving fintech + adding `current_role: "Data Scientist"`
+  - **Root Cause Analysis**: Multiple systematic issues in extraction pipeline
+
+- **Comprehensive Fix Implementation**:
+  - **Dictionary Mapping Fix** (`backend/graph/nodes/extraction.py:327`): Corrected 'data scientists' mapping from `target_industry` to `current_role` field
+  - **Parameter Threading** (`backend/graph/nodes/extraction.py:1265`): Added `continuation_metadata` parameter to all extraction functions
+  - **Validation Bypass** (`backend/graph/nodes/extraction.py:1270-1275`): Implemented logic to skip validation for preserved context fields
+  - **Context Merging Logic** (`backend/graph/nodes/extraction.py:1564-1587`): Added critical missing piece - merge preserved fields from conversation context into final extraction results
+  - **Location Pattern Fix** (`backend/graph/nodes/extraction.py:847-849`): Made location patterns case-insensitive (`[A-Z][a-z]+` → `[a-zA-Z]+`)
+
+- **Comprehensive Testing & Validation**:
+  - **3-Turn Conversation Flow** (`tests/test_full_multiturn_flow.py`): Complete end-to-end testing
+    - Turn 1: "Show me fintech companies" → `{'target_industry': 'Financial Technology'}` ✅
+    - Turn 2: "What about ones hiring data scientists?" → `{'target_industry': 'Financial Technology', 'current_role': 'Data Scientist'}` ✅
+    - Turn 3: "Just in Amsterdam" → `{'location': 'Amsterdam', 'target_industry': 'Financial Technology', 'current_role': 'Data Scientist'}` ✅
+  - **Industry Switch Validation** (`tests/test_full_multiturn_flow.py:137`): Verified explicit industry changes clear old context correctly
+  - **Core Continuation Logic** (`tests/test_continuation_context.py`): Focused testing of preservation vs. addition logic
+
+- **Technical Architecture Improvements**:
+  - **Field Mapping Consistency**: Resolved `target_role` vs `current_role` field naming discrepancies
+  - **Continuation Detection**: Enhanced regex patterns for location refinement ("Just in X", "Only in Y")
+  - **Context Preservation Rules**: Implemented sophisticated logic to distinguish preservation vs. replacement intents
+  - **Validation Intelligence**: Context-aware validation that bypasses checks for preserved fields
+
+- **Impact**: Multi-turn conversations now correctly accumulate context (industry + role + location) while handling explicit changes appropriately. Core conversation intelligence fully functional.
+
 #### Comprehensive Design Industry Search System & Multi-Turn Conversation Testing (2025-10-05) ✅ COMPLETED
 - **Purpose**: Resolve complete design industry search failures and implement comprehensive multi-turn conversation testing framework
   - **Critical Issue**: "I am an industrial designer with product design focus. Show me companies that do product design" returned random companies (Monzo, Gaana, Spotify) instead of design companies

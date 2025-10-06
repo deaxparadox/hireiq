@@ -25,13 +25,13 @@ class BESSMultiTurnTestClient:
     
     def initialize_conversation(self) -> str:
         """Initialize a new conversation and return thread_id"""
-        response = self.session.post(f"{self.base_url}/chat/initialize")
+        response = self.session.post(f"{self.base_url}/chat/initialize", json={})
         assert response.status_code == 200, f"Initialize failed: {response.text}"
         
         data = response.json()
-        thread_id = data.get("thread_id")
-        assert thread_id, "No thread_id returned from initialize"
-        
+        thread_id = data.get("session_id")  # API returns session_id, not thread_id
+        assert thread_id, "No session_id returned from initialize"
+
         return thread_id
     
     def send_message(self, thread_id: str, message: str, turn_number: int) -> Dict[str, Any]:

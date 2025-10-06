@@ -324,7 +324,7 @@ KNOWN_PHRASES = {
     # Data
     'data analytics': {'field': 'target_industry', 'value': 'Data Analytics'},
     'data science': {'field': 'target_industry', 'value': 'Data Science'},
-    'data scientists': {'field': 'target_industry', 'value': 'Data Science'},
+    'data scientists': {'field': 'current_role', 'value': 'Data Scientist'},
     'big data': {'field': 'target_industry', 'value': 'Big Data'},
 
     # Renewable Energy
@@ -818,6 +818,111 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
 
     return extracted
 
+def detect_continuation_context(message: str, conversation_context: Dict = None) -> Dict[str, Any]:
+    """
+    Detect if this message is a continuation/refinement of previous search context.
+    Returns continuation metadata to guide context merging.
+    """
+    # ADD MINIMAL LOGGING TO DEBUG
+    logger.info(f"🔍 CONTINUATION CHECK - Message: '{message}' | Context: {conversation_context}")
+
+    message_lower = message.lower().strip()
+    continuation_metadata = {
+        'is_continuation': False,
+        'continuation_type': None,
+        'preserve_context': [],
+        'merge_strategy': 'replace'
+    }
+
+    # Role addition patterns - "what about ones hiring X", "show me companies that need Y"
+    role_addition_patterns = [
+        r'(?:what about|show me|find)\s+(?:ones?|companies?)\s+(?:hiring|looking for|need|want|seeking)\s+([a-z\s]+)',
+        r'(?:companies?|ones?)\s+(?:that\s+)?(?:hire|need|want|are looking for)\s+([a-z\s]+)',
+        r'(?:with|for)\s+([a-z\s]+)\s+(?:roles?|positions?|jobs?)',
+        r'(?:hiring|recruiting)\s+([a-z\s]+)'
+    ]
+
+    # Location refinement patterns - "just in X", "only in Y", "specifically for Z"
+    location_refinement_patterns = [
+        r'(?:just|only|specifically)\s+(?:in|at|for)\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)',
+        r'(?:based|located)\s+(?:in|at)\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)',
+        r'(?:in|at)\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\s+(?:area|region|market)'
+    ]
+
+    # Size/type refinement patterns - "larger ones", "startups only", "established companies"
+    size_refinement_patterns = [
+        r'(?:larger|bigger|smaller)\s+(?:ones?|companies?)',
+        r'(?:startups?|enterprises?|established|mature)\s+(?:only|companies?)',
+        r'(?:public|private)\s+companies?',
+        r'(?:fortune\s+\d+|big\s+tech|faang)'
+    ]
+
+    # Industry switch patterns - "what about fintech", "how about healthcare"
+    industry_switch_patterns = [
+        r'(?:what about|how about|show me)\s+([a-z\s]+)\s+(?:companies?|industry|sector)',
+        r'(?:in|for)\s+([a-z\s]+)\s+(?:instead|space|field)'
+    ]
+
+    # Check for role addition
+    logger.info(f"🔍 Testing {len(role_addition_patterns)} role addition patterns against: '{message_lower}'")
+    for pattern in role_addition_patterns:
+        match = re.search(pattern, message_lower)
+        if match:
+            role_term = match.group(1).strip()
+            continuation_metadata.update({
+                'is_continuation': True,
+                'continuation_type': 'role_addition',
+                'preserve_context': ['target_industry', 'location', 'company_size'],
+                'merge_strategy': 'additive',
+                'extracted_role': role_term
+            })
+            logger.info(f"🔄 Detected role addition continuation: '{role_term}'")
+            return continuation_metadata
+
+    # Check for location refinement
+    for pattern in location_refinement_patterns:
+        match = re.search(pattern, message_lower)
+        if match:
+            location_term = match.group(1).strip()
+            continuation_metadata.update({
+                'is_continuation': True,
+                'continuation_type': 'location_refinement',
+                'preserve_context': ['target_industry', 'target_role', 'company_size'],
+                'merge_strategy': 'override_location',
+                'extracted_location': location_term
+            })
+            logger.info(f"🔄 Detected location refinement continuation: '{location_term}'")
+            return continuation_metadata
+
+    # Check for size/type refinement
+    for pattern in size_refinement_patterns:
+        if re.search(pattern, message_lower):
+            continuation_metadata.update({
+                'is_continuation': True,
+                'continuation_type': 'size_refinement',
+                'preserve_context': ['target_industry', 'target_role', 'location'],
+                'merge_strategy': 'additive'
+            })
+            logger.info(f"🔄 Detected size/type refinement continuation")
+            return continuation_metadata
+
+    # Check for industry switch (preserve only minimal context)
+    for pattern in industry_switch_patterns:
+        match = re.search(pattern, message_lower)
+        if match:
+            industry_term = match.group(1).strip()
+            continuation_metadata.update({
+                'is_continuation': True,
+                'continuation_type': 'industry_switch',
+                'preserve_context': ['target_role'],  # Only preserve role in industry switches
+                'merge_strategy': 'industry_override',
+                'extracted_industry': industry_term
+            })
+            logger.info(f"🔄 Detected industry switch continuation: '{industry_term}'")
+            return continuation_metadata
+
+    return continuation_metadata
+
 def detect_intent_patterns(message: str, conversation_context: Dict = None) -> Dict[str, Any]:
     """
     Structural pattern-based intent detection with confidence scoring.
@@ -1033,14 +1138,22 @@ def calibrate_llm_confidence(llm_result: Dict[str, Any], pattern_result: Dict[st
         "factors": pattern_result.get("factors", []) + [f"llm_confidence_{llm_confidence:.2f}"]
     }
 
-def enhance_entity_extraction(entities: Dict[str, Any], message: str, intent: str) -> Dict[str, Any]:
+def enhance_entity_extraction(entities: Dict[str, Any], message: str, intent: str, continuation_metadata: Dict[str, Any] = None) -> Dict[str, Any]:
     """
     Structural entity extraction enhancement based on intent context.
     Adds missing entities and improves extraction quality.
+    Respects continuation context to preserve fields when needed.
     """
     message_lower = message.lower()
     enhanced_entities = entities.copy()
-    
+
+    # Check if we need to respect continuation context
+    preserve_fields = set()
+    if continuation_metadata and continuation_metadata.get('is_continuation'):
+        preserve_fields = set(continuation_metadata.get('preserve_context', []))
+        if preserve_fields:
+            logger.info(f"🔒 Pre-detection respecting continuation preserve_context: {preserve_fields}")
+
     # Intent-specific entity enhancement
     if intent == "generate_portfolio":
         # Extract portfolio-specific entities
@@ -1149,9 +1262,10 @@ def enhance_entity_extraction(entities: Dict[str, Any], message: str, intent: st
     
     return enhanced_entities
 
-def validate_extraction(extracted_fields: Dict, message: str, thread_id: str) -> Dict[str, Any]:
+def validate_extraction(extracted_fields: Dict, message: str, thread_id: str, continuation_metadata: Dict = None) -> Dict[str, Any]:
     """
     Validate that extracted industry actually appears in user's message.
+    Skip validation for fields preserved from continuation context.
     This catches cases where LLM hallucinates or uses profile fallback incorrectly.
 
     Args:
@@ -1162,9 +1276,19 @@ def validate_extraction(extracted_fields: Dict, message: str, thread_id: str) ->
     Returns:
         Validation result with 'valid' boolean and metadata
     """
+    # Get preserved fields from continuation metadata
+    preserved_fields = set()
+    if continuation_metadata and continuation_metadata.get('is_continuation'):
+        preserved_fields = set(continuation_metadata.get('preserve_context', []))
+
     industry = extracted_fields.get('target_industry')
     if not industry:
         return {"valid": True, "reason": "no_industry_extracted"}
+
+    # CRITICAL: Skip validation if this field is preserved from context
+    if 'target_industry' in preserved_fields:
+        logger.info(f"[{thread_id}] ✅ Skipping validation for preserved field: target_industry='{industry}'")
+        return {"valid": True, "confidence": 1.0, "reason": "preserved_from_context"}
 
     message_lower = message.lower()
     industry_lower = industry.lower()
@@ -1347,6 +1471,9 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
     thread_id = state.get("thread_id", "unknown")
     message = state.get("current_message", "")
     context = state.get("conversation_context", {})
+
+    # DEBUG: Track extraction entry point
+    logger.info(f"🔍 [{thread_id}] EXTRACT_WITH_GEMINI ENTRY - Message: '{message}'")
     profile = state.get("profile", {})
     messages = state.get("messages", [])
     
@@ -1383,7 +1510,16 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
         # Prepare extraction context (PRESERVED)
         extraction_context = _build_extraction_context(messages, profile, context)
         logger.info(f"[{thread_id}] Built extraction context: {len(extraction_context)} chars")
-        
+
+        # Detect continuation context (NEW - Sonnet 4.5's sequential context solution)
+        continuation_metadata = detect_continuation_context(message, context)
+        logger.info(f"[{thread_id}] Continuation check - has current_search: {bool(context.get('current_search'))}")
+        logger.info(f"[{thread_id}] Continuation metadata: {continuation_metadata}")
+        if continuation_metadata['is_continuation']:
+            logger.info(f"🔄 [{thread_id}] Continuation detected: {continuation_metadata['continuation_type']}")
+            logger.info(f"🔄 [{thread_id}] Preserve context: {continuation_metadata['preserve_context']}")
+            logger.info(f"🔄 [{thread_id}] Merge strategy: {continuation_metadata['merge_strategy']}")
+
         # Primary extraction attempt (STRUCTURAL ENHANCEMENT)
         try:
             # Parse conversation context for pattern detection
@@ -1397,7 +1533,7 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             # Step 2: LLM-based extraction (comprehensive entity extraction)
             logger.info(f"[{thread_id}] Performing LLM-based extraction")
             llm_result = await _perform_llm_extraction(
-                message, extraction_context, thread_id
+                message, extraction_context, thread_id, continuation_metadata
             )
             logger.info(f"[{thread_id}] LLM detection: {llm_result.get('intent')} (confidence: {llm_result.get('confidence', 0.5):.2f})")
             
@@ -1411,11 +1547,12 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             enhanced_entities = enhance_entity_extraction(
                 llm_result.get('extracted_fields', {}),
                 message,
-                calibrated_result['intent']
+                calibrated_result['intent'],
+                continuation_metadata
             )
 
             # Validate extraction to catch LLM hallucinations or false profile fallbacks
-            validation = validate_extraction(enhanced_entities, message, thread_id)
+            validation = validate_extraction(enhanced_entities, message, thread_id, continuation_metadata)
             if not validation["valid"]:
                 logger.error(f"[{thread_id}] ❌ EXTRACTION VALIDATION FAILED: {validation['reason']}")
                 logger.error(f"[{thread_id}] Extracted '{validation.get('extracted_industry')}' but not in message")
@@ -1423,6 +1560,31 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                 enhanced_entities.pop('target_industry', None)
             else:
                 logger.info(f"[{thread_id}] ✅ Extraction validated (confidence: {validation.get('confidence', 1.0):.2f})")
+
+            # CRITICAL: Merge preserved fields from continuation context
+            if continuation_metadata.get('is_continuation'):
+                preserve_fields = continuation_metadata.get('preserve_context', [])
+                current_search = context.get('current_search', {})
+
+                logger.info(f"[{thread_id}] 🔄 Merging preserved fields: {preserve_fields}")
+
+                # Merge preserved fields from conversation context
+                for field in preserve_fields:
+                    # Map preserve_context field names to extraction field names
+                    field_mapping = {
+                        'target_industry': 'target_industry',
+                        'target_role': 'current_role',  # Map to current_role in extraction
+                        'current_role': 'current_role',
+                        'location': 'location',
+                        'company_size': 'target_company_type',
+                        'company_type': 'target_company_type'
+                    }
+
+                    extraction_field = field_mapping.get(field, field)
+
+                    if field in current_search and extraction_field not in enhanced_entities:
+                        enhanced_entities[extraction_field] = current_search[field]
+                        logger.info(f"✅ [{thread_id}] Merged preserved field: {extraction_field}={current_search[field]}")
 
             # Compile final results (include all required fields for _update_state_with_results)
             extraction_results = {
@@ -1436,6 +1598,7 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                 "pattern_analysis": pattern_result,
                 "llm_analysis": llm_result,
                 "confidence_factors": calibrated_result['factors'],
+                "continuation_metadata": continuation_metadata,  # NEW - for context_memory
                 "processing_metadata": {
                     "pattern_matches": pattern_result.get('pattern_matches', []),
                     "mixed_intents": pattern_result.get('mixed_intents', []),
@@ -1531,12 +1694,12 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
         
         return state
 
-async def _perform_primary_extraction_with_context_fix(message: str, context: str, thread_id: str) -> Dict[str, Any]:
+async def _perform_primary_extraction_with_context_fix(message: str, context: str, thread_id: str, continuation_metadata: Dict[str, Any] = None) -> Dict[str, Any]:
     """
     Enhanced extraction with context-aware intent detection
     """
     # First, get the base extraction (existing code)
-    extraction_result = await _perform_primary_extraction(message, context, thread_id)
+    extraction_result = await _perform_primary_extraction(message, context, thread_id, continuation_metadata)
     
     # Parse conversation context for intent refinement
     try:
@@ -1618,12 +1781,12 @@ def _parse_conversation_context(context: Dict) -> Dict[str, Any]:
     
     return conversation_context
 
-async def _perform_llm_extraction(message: str, context: str, thread_id: str) -> Dict[str, Any]:
+async def _perform_llm_extraction(message: str, context: str, thread_id: str, continuation_metadata: Dict[str, Any] = None) -> Dict[str, Any]:
     """
     Renamed and enhanced version of the original _perform_primary_extraction.
     Focuses purely on LLM-based extraction without confidence override.
     """
-    return await _perform_primary_extraction(message, context, thread_id)
+    return await _perform_primary_extraction(message, context, thread_id, continuation_metadata)
 
 async def _perform_fallback_extraction(message: str, thread_id: str) -> Dict[str, Any]:
     """Perform simple fallback extraction when primary method fails (PRESERVED)"""
@@ -1698,7 +1861,7 @@ def _build_extraction_context(messages: List, profile: Dict, context: Dict) -> s
 
 # Add this function to extraction.py after _build_extraction_context (around line 350)
 
-async def _perform_primary_extraction(message: str, context: str, thread_id: str) -> Dict[str, Any]:
+async def _perform_primary_extraction(message: str, context: str, thread_id: str, continuation_metadata: Dict[str, Any] = None) -> Dict[str, Any]:
     """
     Perform primary Gemini extraction with expanded 27-field capability
     """
@@ -1789,6 +1952,14 @@ INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES AND REFINEMENTS):
   
 • conversation_flow: Greetings, thanks, corrections, conversation mechanics
   - "Hi", "Hello", "Thanks", "Actually I meant", "Sorry"
+
+🔄 CONTINUATION CONTEXT DETECTION (HIGH PRIORITY):
+When users refine their previous search with phrases like:
+• "what about ones hiring X" → MUST classify as search_companies + extract X as target_role
+• "ones that need Y" → MUST classify as search_companies + extract Y as target_role
+• "just in Z location" → MUST classify as search_companies + extract Z as location
+• "only startups" → MUST classify as search_companies + extract startup preference
+CRITICAL: "data scientists" in "ones hiring data scientists" is target_role, NOT target_industry.
 
 EXTRACT ALL IDENTIFIABLE FIELDS:
 • target_industry (AI, ML, fintech, biotech, technology, etc.)
@@ -2104,9 +2275,25 @@ Education-based search:
         logger.info(f"[{thread_id}] Extraction successful - Intent: {result['intent']}, Fields: {list(mapped_fields.keys())}")
         
         # Merge pre-detected acronyms (they override LLM if present)
+        # BUT respect continuation context preserve_context
         if pre_detected:
-            mapped_fields.update(pre_detected)
-            logger.info(f"[{thread_id}] Merged pre-detected acronym into extraction result")
+            preserve_fields = set()
+            if continuation_metadata and continuation_metadata.get('is_continuation'):
+                preserve_fields = set(continuation_metadata.get('preserve_context', []))
+
+            # Only merge pre-detected fields that are not being preserved
+            filtered_pre_detected = {}
+            for field, value in pre_detected.items():
+                if field not in preserve_fields:
+                    filtered_pre_detected[field] = value
+                else:
+                    logger.info(f"🔒 [{thread_id}] Skipping pre-detected '{field}': '{value}' due to continuation preserve_context")
+
+            if filtered_pre_detected:
+                mapped_fields.update(filtered_pre_detected)
+                logger.info(f"[{thread_id}] Merged pre-detected acronym into extraction result (filtered)")
+            else:
+                logger.info(f"[{thread_id}] No pre-detected fields merged due to continuation context")
 
         # Update extraction result with merged fields
         extraction_result["extracted_fields"] = mapped_fields

@@ -310,10 +310,18 @@ def _gather_memory_inputs(state: ConversationState) -> Dict[str, Any]:
         "intent": metadata.get("intent") or "unclear",
         "confidence": metadata.get("confidence") or 0.0,
         "extraction_success": metadata.get("success") or False,
-        
+
         # Extracted information
         "extracted_fields": extracted,
         "normalized_fields": normalized,
+
+        # Continuation metadata (NEW - for sequential context handling)
+        "continuation_metadata": metadata.get("continuation_metadata") or {
+            'is_continuation': False,
+            'continuation_type': None,
+            'preserve_context': [],
+            'merge_strategy': 'replace'
+        },
         
         # Dimension information
         "new_dimensions": state.get("dimensions") or {},
@@ -460,9 +468,10 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             logger.info(f"[{thread_id}] Previous search context: {previous_search}")
             logger.info(f"[{thread_id}] New criteria from user: {extracted}")
             
-            # Merge with existing search using preservation rules
+            # Merge with existing search using preservation rules (with continuation metadata)
+            continuation_metadata = inputs.get("continuation_metadata", {})
             merged_search = _merge_search_criteria_with_preservation(
-                previous_search, normalized, extracted, current_message, thread_id
+                previous_search, normalized, extracted, current_message, thread_id, continuation_metadata
             )
             context["current_search"] = merged_search
             
@@ -529,8 +538,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         
         current_search = context.get("current_search", {})
         if current_search:
+            continuation_metadata = inputs.get("continuation_metadata", {})
             merged_search = _merge_search_criteria_with_preservation(
-                current_search, normalized, extracted, current_message, thread_id
+                current_search, normalized, extracted, current_message, thread_id, continuation_metadata
             )
             context["current_search"] = merged_search
             
@@ -664,17 +674,22 @@ def _is_context_refinement(message: str, previous_search: Dict, extracted: Dict,
 # CONTEXT PRESERVATION DURING MERGES - NEW
 # ============================================
 
-def _merge_search_criteria_with_preservation(existing: Dict, normalized: Dict, extracted: Dict, 
-                                             message: str, thread_id: str) -> Dict[str, Any]:
+def _merge_search_criteria_with_preservation(existing: Dict, normalized: Dict, extracted: Dict,
+                                             message: str, thread_id: str, continuation_metadata: Dict = None) -> Dict[str, Any]:
     """
-    ENHANCED: Merge search criteria with intelligent preservation rules
-    
+    ENHANCED: Merge search criteria with intelligent preservation rules and continuation context
+
     Key logic:
     - Industry switch: PRESERVE location and company_type
-    - Location change: PRESERVE industry and company_type  
+    - Location change: PRESERVE industry and company_type
     - Size change: PRESERVE industry and location
+    - Continuation logic: Use metadata to guide preservation strategy
     """
-    
+
+    # Handle continuation metadata for sequential context management
+    if continuation_metadata and continuation_metadata.get('is_continuation'):
+        return _merge_with_continuation_metadata(existing, normalized, extracted, message, thread_id, continuation_metadata)
+
     merged = existing.copy()
     
     # Detect what type of change is happening
@@ -1121,6 +1136,68 @@ def _log_memory_inputs(inputs: Dict[str, Any], thread_id: str):
     logger.info(f"  Intent: {inputs['intent']} (confidence: {inputs['confidence']:.3f})")
     logger.info(f"  Extraction: {inputs['extraction_success']}")
     logger.info(f"  Search: {inputs['search_performed']}")
+
+def _merge_with_continuation_metadata(existing: Dict, normalized: Dict, extracted: Dict,
+                                      message: str, thread_id: str, continuation_metadata: Dict) -> Dict[str, Any]:
+    """
+    Merge search criteria using continuation metadata to guide preservation strategy.
+    Implements Sonnet 4.5's sequential context solution.
+    """
+    merged = existing.copy()
+    continuation_type = continuation_metadata.get('continuation_type')
+    preserve_context = continuation_metadata.get('preserve_context', [])
+    merge_strategy = continuation_metadata.get('merge_strategy', 'replace')
+
+    logger.info(f"🔄 [{thread_id}] Applying continuation merge: {continuation_type} (strategy: {merge_strategy})")
+    logger.info(f"🔄 [{thread_id}] Preserving context: {preserve_context}")
+
+    if continuation_type == 'role_addition':
+        # Preserve industry, location, company_size - only add role
+        extracted_role = continuation_metadata.get('extracted_role')
+        if extracted_role:
+            merged['target_role'] = extracted_role
+            logger.info(f"🔄 [{thread_id}] Added target_role: {extracted_role}")
+
+    elif continuation_type == 'location_refinement':
+        # Preserve industry, role, company_size - override location
+        extracted_location = continuation_metadata.get('extracted_location')
+        if extracted_location:
+            merged['location'] = extracted_location
+            logger.info(f"🔄 [{thread_id}] Overrode location: {extracted_location}")
+
+    elif continuation_type == 'size_refinement':
+        # Preserve industry, role, location - add size filters
+        for field in ['target_company_type', 'company_size']:
+            new_value = normalized.get(field) or extracted.get(field)
+            if new_value:
+                merged[field] = new_value
+                logger.info(f"🔄 [{thread_id}] Updated {field}: {new_value}")
+
+    elif continuation_type == 'industry_switch':
+        # Only preserve role - switch industry context
+        extracted_industry = continuation_metadata.get('extracted_industry')
+        if extracted_industry:
+            merged['target_industry'] = extracted_industry
+            # Clear location and company_size for fresh industry context
+            merged.pop('location', None)
+            merged.pop('target_company_type', None)
+            logger.info(f"🔄 [{thread_id}] Switched industry: {extracted_industry} (cleared location/size)")
+
+    # Apply any additional extracted/normalized fields not covered by continuation logic
+    for field, value in {**normalized, **extracted}.items():
+        if field not in merged and value:
+            merged[field] = value
+            logger.info(f"🔄 [{thread_id}] Added additional field: {field} = {value}")
+
+    # Set continuation flag for downstream nodes
+    merged['is_continuation'] = True
+    merged['continuation_metadata'] = continuation_metadata
+
+    # Update timestamp
+    merged['last_updated'] = datetime.now().isoformat()
+
+    logger.info(f"🔄 [{thread_id}] Final merged search context: {merged}")
+    return merged
 
 def _log_memory_completion(context: Dict[str, Any], profile: Dict[str, Any], stats: Dict[str, Any], thread_id: str):
     """Log memory update completion"""
