@@ -168,6 +168,10 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
         state["conversation_context"] = context
         state["profile"] = profile
         state["dimensions"] = dimensions
+
+        # CRITICAL: Log context_memory EXIT
+        current_search_exit = context.get("current_search", {})
+        logger.error(f"🟢 CONTEXT_MEMORY EXIT: current_search = {current_search_exit}")
         state["memory_metadata"] = {
             "processing_time": (datetime.now() - memory_start_time).total_seconds(),
             "context_size": len(json.dumps(context)),
@@ -456,17 +460,34 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         
     elif intent == "search_companies":
         previous_search = context.get("current_search", {})
+
+        # CRITICAL DEBUGGING: Check if previous context is actually passed
+        logger.error(f"🔍 [{thread_id}] PREVIOUS_SEARCH at start: {previous_search}")
+        logger.error(f"🔍 [{thread_id}] FULL CONTEXT KEYS: {list(context.keys())}")
+        logger.error(f"🔍 [{thread_id}] CURRENT_MESSAGE: '{inputs.get('current_message', 'NONE')}')")
         
         # CRITICAL FIX: Detect refinement vs new search
         is_search_refinement = _is_context_refinement(
             current_message, previous_search, extracted, normalized, intent, thread_id
         )
-        
-        if is_search_refinement:
+
+        # ALSO CHECK: Trust extraction's continuation detection
+        continuation_metadata = inputs.get("continuation_metadata", {})
+        is_continuation = continuation_metadata.get("is_continuation", False)
+
+        # Use either detection method (more permissive)
+        should_merge = is_search_refinement or is_continuation
+
+        # Log the decision for debugging
+        logger.error(f"🔧 [{thread_id}] REFINEMENT DECISIONS:")
+        logger.error(f"   _is_context_refinement: {is_search_refinement}")
+        logger.error(f"   continuation_metadata: {is_continuation}")
+        logger.error(f"   final decision: {should_merge}")
+
+        if should_merge:
             # SEARCH REFINEMENT - Merge with existing context
-            logger.info(f"[{thread_id}] SEARCH REFINEMENT DETECTED - Merging with existing search context")
-            logger.info(f"[{thread_id}] Previous search context: {previous_search}")
-            logger.info(f"[{thread_id}] New criteria from user: {extracted}")
+            logger.error(f"✅ [{thread_id}] MERGING - Previous: {previous_search}")
+            logger.error(f"✅ [{thread_id}] MERGING - New: {extracted}")
             
             # Merge with existing search using preservation rules (with continuation metadata)
             continuation_metadata = inputs.get("continuation_metadata", {})
@@ -474,8 +495,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
                 previous_search, normalized, extracted, current_message, thread_id, continuation_metadata
             )
             context["current_search"] = merged_search
-            
-            logger.info(f"[{thread_id}] ✅ Merged search context: {merged_search}")
+
+            logger.error(f"🎯 [{thread_id}] MERGE RESULT: {merged_search}")
+            logger.error(f"🎯 [{thread_id}] CONTEXT UPDATED: current_search = {context.get('current_search')}")
             
             # CRITICAL FIX: For refinements, ensure search node uses merged context
             context["force_fresh_search"] = False
@@ -488,7 +510,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             
         else:
             # NEW SEARCH - Check if this is a context change
-            logger.info(f"[{thread_id}] NEW SEARCH - Analyzing search context")
+            logger.error(f"❌ [{thread_id}] NOT MERGING - Creating new context")
+            logger.error(f"❌ [{thread_id}] Previous: {previous_search}")
+            logger.error(f"❌ [{thread_id}] New: {extracted}")
             
             context_changed = _detect_search_context_change(previous_search, normalized, extracted, thread_id)
             

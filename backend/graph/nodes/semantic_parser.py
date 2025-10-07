@@ -885,6 +885,10 @@ async def analyze_semantic_context(state: ConversationState) -> ConversationStat
     logger.info(f"{'='*80}")
     
     try:
+        # CRITICAL: Log semantic_parser ENTRY
+        current_search_entry = state.get("conversation_context", {}).get("current_search", {})
+        logger.error(f"🔵 SEMANTIC_PARSER ENTRY: current_search = {current_search_entry}")
+
         # Get semantic parser instance
         parser = get_semantic_parser()
         

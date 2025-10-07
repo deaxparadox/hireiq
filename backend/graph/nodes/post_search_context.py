@@ -54,25 +54,12 @@ async def update_search_context_after_search(state: ConversationState) -> Conver
     intent = metadata.get("intent", "")
     
     if intent == "search_companies":
-        # Save the search criteria for future "show me more" requests
-        normalized = state.get("normalized_fields", {})
-        extracted = state.get("extracted_fields", {})
-        
-        search_context = {}
-        for field in ["target_industry", "location", "target_company_type"]:
-            value = normalized.get(field) or extracted.get(field)
-            if value:
-                if field == "target_industry":
-                    search_context["industry"] = value
-                elif field == "target_company_type":
-                    search_context["company_type"] = value
-                else:
-                    search_context[field] = value
-        
-        if search_context:
-            search_context["created_at"] = datetime.now().isoformat()
-            context["current_search"] = search_context
-            logger.info(f"[{thread_id}] Saved search context: {search_context}")
+        # 🔧 FIX: DON'T overwrite accumulated current_search from context_memory
+        # The context_memory node already properly accumulated the search criteria
+        # This node should only handle shown_companies tracking, not search criteria
+        existing_search = context.get("current_search", {})
+        logger.info(f"[{thread_id}] Preserving accumulated search context: {existing_search}")
+        # No need to overwrite current_search - context_memory already did this correctly
     
     # Convert set to list for JSON serialization
     context["shown_company_names"] = list(context["shown_company_names"])

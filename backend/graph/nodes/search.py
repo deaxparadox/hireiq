@@ -2444,7 +2444,23 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         is_valid_before, issues_before = validate_state(state, "search_before", thread_id)
         if not is_valid_before:
             logger.warning(f"[{thread_id}] State validation issues before search: {issues_before}")
-        
+
+        # CRITICAL: Log search ENTRY
+        current_search_search = state.get("conversation_context", {}).get("current_search", {})
+        logger.error(f"🔴 SEARCH ENTRY: current_search = {current_search_search}")
+
+        # 🔍 CRITICAL DIAGNOSTIC: What does search node actually read?
+        conversation_context = state.get("conversation_context", {})
+        current_search = conversation_context.get("current_search", {})
+        extracted_fields = state.get("extracted_fields", {})
+        normalized_fields = state.get("normalized_fields", {})
+
+        logger.info(f"🔍 DIAGNOSTIC [{thread_id}] SEARCH READS FROM:")
+        logger.info(f"   current_search: {current_search}")
+        logger.info(f"   extracted_fields: {extracted_fields}")
+        logger.info(f"   normalized_fields: {normalized_fields}")
+        logger.info(f"   conversation_context keys: {list(conversation_context.keys())}")
+
         search_context = _gather_search_context(state)
         _log_search_context(search_context, thread_id)
         
