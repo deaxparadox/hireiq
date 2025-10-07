@@ -324,7 +324,8 @@ KNOWN_PHRASES = {
     # Data
     'data analytics': {'field': 'target_industry', 'value': 'Data Analytics'},
     'data science': {'field': 'target_industry', 'value': 'Data Science'},
-    'data scientists': {'field': 'current_role', 'value': 'Data Scientist'},
+    'data scientist': {'field': 'current_role', 'value': 'Data Scientist'},  # Singular form
+    'data scientists': {'field': 'current_role', 'value': 'Data Scientist'},  # Plural form
     'big data': {'field': 'target_industry', 'value': 'Big Data'},
 
     # Renewable Energy
@@ -1226,21 +1227,21 @@ def enhance_entity_extraction(entities: Dict[str, Any], message: str, intent: st
     
     # Universal entity enhancements
     
-    # Company size extraction
-    if not enhanced_entities.get("company_size"):
+    # Company size extraction - use target_company_type for consistency
+    if not enhanced_entities.get("target_company_type") and not enhanced_entities.get("company_size"):
         size_patterns = {
             r'(\d+)[-\+]\s*(?:employees|people)': 'specific_size',
             r'startup|early.?stage': 'startup',
-            r'scale.?up|series [abc]': 'scaleup', 
+            r'scale.?up|series [abc]': 'scaleup',
             r'big tech|large|enterprise': 'large',
             r'mid.?sized|medium': 'medium',
             r'small|boutique': 'small'
         }
-        
+
         for pattern, size_type in size_patterns.items():
             match = re.search(pattern, message_lower)
             if match:
-                enhanced_entities["company_size"] = size_type
+                enhanced_entities["target_company_type"] = size_type  # Use consistent field name
                 if size_type == 'specific_size' and match.group(1):
                     enhanced_entities["company_size_number"] = match.group(1)
                 break
@@ -2653,13 +2654,14 @@ def _map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
         "remote_preference": "work_preferences",         # "remote preference" → work_preferences
         
         # Company field disambiguation - context dependent
-        "company_name": "target_company",                # "I want to work at Google" → target_company
-        "target_company_name": "company",       # "Tell me about X" → company (exploration context)
+        "company_name": "company",                        # "I want to work at Google" → company (target)
+        "target_company_name": "company",                 # "Tell me about X" → company (exploration context)
+        "target_company": "company",                       # Normalize target_company to company field
         
         # Context-dependent mappings
         "role": "current_role" if intent == "share_info" else "career_goal",
         "job_title": "current_role" if intent == "share_info" else "career_goal",
-        "target_company": "company" if intent == "ask_information" else "target_company",
+        # Remove this complex conditional mapping since we standardized on 'company' field
         
         # Target role clarification  
         "target_role": "career_goal",                    # "target_role" → career_goal (DB field name)

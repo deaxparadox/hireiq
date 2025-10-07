@@ -2173,19 +2173,43 @@ async def remove_job_from_shortlist(job_id: str, request: Request):
         if not db_auth_manager.is_available():
             raise HTTPException(status_code=503, detail="Database service unavailable")
         
+        logger.info(f"🔍 SHORTLIST_REMOVE: Attempting to remove job_id='{job_id}' for user_id='{user_id}'")
+
+        # First, check if the job exists in the user's shortlist
+        existing = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
+            'user_id', user_id
+        ).eq('job_id', job_id).execute()
+
+        if not existing.data:
+            logger.warning(f"⚠️ SHORTLIST_REMOVE: Job {job_id} not found in shortlist for user {user_id}")
+
+            # Check if job exists for ANY user (debugging)
+            all_jobs = db_auth_manager.supabase.table('shortlisted_jobs').select('job_id, user_id').eq(
+                'job_id', job_id
+            ).execute()
+
+            if all_jobs.data:
+                logger.info(f"🔍 DEBUG: Job {job_id} exists for other users: {[item['user_id'] for item in all_jobs.data]}")
+            else:
+                logger.info(f"🔍 DEBUG: Job {job_id} not found in any shortlist")
+
+            raise HTTPException(status_code=404, detail="Job not found in shortlist")
+
         # Delete the specific job for this user
         result = db_auth_manager.supabase.table('shortlisted_jobs').delete().eq(
             'user_id', user_id
         ).eq('job_id', job_id).execute()
-        
+
         if result.data:
-            logger.info(f"✅ SHORTLIST_REMOVE: Removed job {job_id} for user {user_id}")
+            logger.info(f"✅ SHORTLIST_REMOVE: Successfully removed job {job_id} for user {user_id}")
             return {
                 "message": "Job removed from shortlist successfully",
-                "job_id": job_id
+                "job_id": job_id,
+                "removed_count": len(result.data)
             }
         else:
-            raise HTTPException(status_code=404, detail="Job not found in shortlist")
+            logger.error(f"❌ SHORTLIST_REMOVE: Delete operation returned no data for job {job_id}, user {user_id}")
+            raise HTTPException(status_code=500, detail="Delete operation failed unexpectedly")
             
     except HTTPException:
         raise
