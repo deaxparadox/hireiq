@@ -527,6 +527,12 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       return;
     }
 
+    console.log(`🔍 Attempting to remove job from shortlist:`, {
+      jobId,
+      encodedJobId: encodeURIComponent(jobId),
+      hasToken: !!session?.access_token
+    });
+
     try {
       const response = await fetch(`http://localhost:8000/api/jobs/shortlist/${encodeURIComponent(jobId)}`, {
         method: 'DELETE',
@@ -543,9 +549,23 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       } else {
         const errorData = await response.json();
         console.error('Failed to remove job from shortlist:', errorData.detail);
+
+        // Handle specific error cases
+        if (response.status === 404) {
+          console.warn('⚠️ Job not found in shortlist, removing from local state anyway');
+          // Remove from local state since it's not in the backend anyway
+          setShortlistedJobs(prev => prev.filter(job => job.id !== jobId));
+        } else if (response.status === 401) {
+          console.error('❌ Authentication error - user may need to log in again');
+          // Could trigger a re-authentication flow here
+        } else {
+          console.error(`❌ Server error (${response.status}):`, errorData.detail);
+        }
       }
     } catch (err) {
       console.error('Error removing job from shortlist:', err);
+      // For network errors, don't remove from local state
+      // User can try again
     }
   };
 
