@@ -64,12 +64,31 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const [shortlistedJobs, setShortlistedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, stable_job_url?: string, application_url?: string, relevance_reason?: string, shortlist_id?: string}>>([]);
   const [shortlistLoading, setShortlistLoading] = useState(false);
   const [shortlistError, setShortlistError] = useState<string | null>(null);
+
+  // Connect & Engage state variables
+  const [connectEngageLoading, setConnectEngageLoading] = useState(false);
+  const [connectEngageError, setConnectEngageError] = useState<string | null>(null);
+  const [expandedTips, setExpandedTips] = useState<Set<string>>(new Set()); // Track which job tips are expanded
+  const [networkingGuidance, setNetworkingGuidance] = useState<Array<{
+    job_id: string;
+    job_title: string;
+    company: string;
+    industry: string;
+    networking_guidance: {
+      target_connections: string[];
+      target_roles: string[];
+      connection_strategies: string[];
+      industry_events: string[];
+    };
+  }>>([]);
+
   const { session } = useAuth();
 
-  // Kanban columns configuration - interested and shortlist columns (shortlist always rendered but hidden)
+  // Kanban columns configuration - interested, shortlist, and connect & engage columns
   const columns: KanbanColumn[] = [
     { id: 'interested', title: 'Interested', status: 'interested', color: 'bg-blue-50 border-blue-200', count: 0, companies: [] },
-    { id: 'shortlist', title: 'Shortlist', status: 'shortlist', color: 'bg-green-50 border-green-200', count: 0, companies: [] }
+    { id: 'shortlist', title: 'Shortlist', status: 'shortlist', color: 'bg-green-50 border-green-200', count: 0, companies: [] },
+    { id: 'connect-engage', title: 'Connect & Engage', status: 'connect-engage', color: 'bg-purple-50 border-purple-200', count: 0, companies: [] }
   ];
 
   // Fetch saved companies from backend
@@ -603,6 +622,73 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     }
   };
 
+  // Fetch networking guidance for shortlisted jobs
+  const fetchNetworkingGuidance = async () => {
+    if (!session?.access_token) {
+      console.error('No access token available for networking guidance');
+      return;
+    }
+
+    if (shortlistedJobs.length === 0) {
+      console.log('No shortlisted jobs to generate networking guidance for');
+      setNetworkingGuidance([]);
+      return;
+    }
+
+    setConnectEngageLoading(true);
+    setConnectEngageError(null);
+
+    try {
+      console.log('🔗 Fetching networking guidance for', shortlistedJobs.length, 'shortlisted jobs');
+
+      // Extract job IDs from shortlisted jobs
+      const shortlistedJobIds = shortlistedJobs.map(job => job.id);
+
+      const response = await fetch('http://localhost:8000/api/jobs/connect-engage', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          shortlisted_job_ids: shortlistedJobIds
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setNetworkingGuidance(data);
+        console.log('✅ Fetched networking guidance for', data.length, 'jobs');
+      } else {
+        const errorData = await response.json();
+        setConnectEngageError(errorData.detail || 'Failed to fetch networking guidance');
+        console.error('Error: Failed to fetch networking guidance:', errorData.detail);
+      }
+    } catch (err) {
+      console.error('Error fetching networking guidance:', err);
+      setConnectEngageError('Failed to fetch networking guidance');
+    } finally {
+      setConnectEngageLoading(false);
+    }
+  };
+
+  // Clear networking guidance
+  const clearNetworkingGuidance = () => {
+    setNetworkingGuidance([]);
+    setConnectEngageError(null);
+  };
+
+  // Toggle tips visibility for a specific job
+  const toggleTips = (jobId: string) => {
+    const newExpandedTips = new Set(expandedTips);
+    if (newExpandedTips.has(jobId)) {
+      newExpandedTips.delete(jobId);
+    } else {
+      newExpandedTips.add(jobId);
+    }
+    setExpandedTips(newExpandedTips);
+  };
+
   // Filter companies based on search and industry
   const filteredCompanies = companies.filter(company => {
     const matchesSearch = !searchQuery || 
@@ -636,49 +722,50 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   return (
     <div className="fixed inset-0 bg-white z-[100] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Building className="w-6 h-6 text-blue-500" />
+        {/* Compact Header */}
+        <div className="border-b bg-white">
+          {/* Title Row */}
+          <div className="flex items-center justify-between px-4 pt-4 pb-2">
+            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              <Building className="w-5 h-5 text-blue-500" />
               Saved Companies Dashboard
             </h2>
-            <p className="text-gray-600 mt-1">
-              Track your job application progress across {companies.length} saved companies
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <Plus className="w-5 h-5 rotate-45 text-gray-500" />
-          </button>
-        </div>
-
-        {/* Filters */}
-        <div className="flex items-center gap-4 p-4 border-b bg-gray-50">
-          <div className="flex-1 relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search companies..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-500" />
-            <select
-              value={selectedIndustry}
-              onChange={(e) => setSelectedIndustry(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            <button
+              onClick={onClose}
+              className="p-1.5 hover:bg-gray-100 rounded-md transition-colors"
             >
-              <option value="all">All Industries</option>
-              {industries.map(industry => (
-                <option key={industry} value={industry}>{industry}</option>
-              ))}
-            </select>
+              <Plus className="w-4 h-4 rotate-45 text-gray-500" />
+            </button>
+          </div>
+
+          {/* Controls Row */}
+          <div className="flex items-center gap-3 px-4 pb-3">
+            <div className="flex-1 relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search companies..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-1.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              />
+          </div>
+            <div className="flex items-center gap-2">
+              <Filter className="w-4 h-4 text-gray-500" />
+              <select
+                value={selectedIndustry}
+                onChange={(e) => setSelectedIndustry(e.target.value)}
+                className="border border-gray-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              >
+                <option value="all">All Industries</option>
+                {industries.map(industry => (
+                  <option key={industry} value={industry}>{industry}</option>
+                ))}
+              </select>
+            </div>
+            <div className="text-xs text-gray-500">
+              {filteredCompanies.length} of {companies.length} companies
+            </div>
           </div>
         </div>
 
@@ -724,7 +811,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                       </div>
 
                       {/* Column Content */}
-                      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-60px)] overflow-y-auto p-2">
+                      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-56px)] overflow-y-auto p-2">
                         <div className="space-y-3">
                           {interestedColumn.companies.map(company => (
                             <div
@@ -835,7 +922,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                   </div>
 
                   {/* Panel Content */}
-                  <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-60px)] overflow-y-auto p-2">
+                  <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-56px)] overflow-y-auto p-2">
                     <div className="space-y-3">
                       {jobsLoading === expandedJobsCompany ? (
                         <div className="flex items-center justify-center py-8">
@@ -1036,7 +1123,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                 {(() => {
                   const shortlistColumn = organizedColumns.find(col => col.status === 'shortlist');
                   if (!shortlistColumn) return null;
-                  
+
                   return (
                     <>
                       {/* Column Header */}
@@ -1061,7 +1148,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                       </div>
 
                       {/* Column Content */}
-                      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-60px)] overflow-y-auto p-2">
+                      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-56px)] overflow-y-auto p-2">
                         <div className="space-y-3">
                           {shortlistLoading ? (
                             <div className="flex items-center justify-center py-8">
@@ -1249,25 +1336,172 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                 })()}
               </div>
 
+              {/* Far Right: Connect & Engage Column - Always Visible */}
+              <div className="flex-shrink-0 w-80">
+                {(() => {
+                  const connectEngageColumn = organizedColumns.find(col => col.status === 'connect-engage');
+                  if (!connectEngageColumn) return null;
+
+                  return (
+                    <>
+                      {/* Column Header */}
+                      <div className={`rounded-t-lg border-t border-l border-r p-3 ${connectEngageColumn.color}`}>
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-semibold text-gray-800">{connectEngageColumn.title}</h3>
+                          <div className="flex items-center gap-2">
+                            {networkingGuidance.length > 0 && (
+                              <button
+                                onClick={clearNetworkingGuidance}
+                                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
+                                title="Clear networking guidance"
+                              >
+                                Clear
+                              </button>
+                            )}
+                            <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
+                              {networkingGuidance.length}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Column Content */}
+                      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-56px)] overflow-y-auto p-2">
+                        <div className="space-y-3">
+                          {connectEngageLoading ? (
+                            <div className="flex items-center justify-center py-8">
+                              <div className="text-center">
+                                <div className="w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                                <p className="text-sm text-gray-600">Generating networking guidance...</p>
+                              </div>
+                            </div>
+                          ) : connectEngageError ? (
+                            <div className="text-center py-8 text-red-500">
+                              <p className="text-sm">{connectEngageError}</p>
+                              <button
+                                onClick={fetchNetworkingGuidance}
+                                className="text-xs text-blue-600 hover:text-blue-700 mt-2"
+                              >
+                                Retry
+                              </button>
+                            </div>
+                          ) : networkingGuidance.length > 0 ? (
+                            networkingGuidance.map(guidance => (
+                              <div
+                                key={guidance.job_id}
+                                className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-purple-300"
+                              >
+                                {/* Job Header */}
+                                <div className="mb-3">
+                                  <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">
+                                    {guidance.job_title}
+                                  </h4>
+                                  <p className="text-xs text-gray-500 font-medium">
+                                    {guidance.company} • {guidance.industry}
+                                  </p>
+                                </div>
+
+                                {/* Networking Guidance Content */}
+                                <div className="border-t border-gray-100 pt-3 space-y-3">
+                                  {/* Target Connections Section */}
+                                  {guidance.networking_guidance.target_connections && guidance.networking_guidance.target_connections.length > 0 && (
+                                    <div>
+                                      <div className="text-xs font-medium text-green-700 mb-1">🎯 Target Connections:</div>
+                                      <div className="space-y-1">
+                                        {guidance.networking_guidance.target_connections.map((connection, index) => (
+                                          <div key={index} className="text-xs text-gray-700 bg-green-50 px-2 py-1 rounded leading-relaxed">
+                                            {connection}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Dutch Recruiters Section */}
+                                  {guidance.networking_guidance.target_roles.length > 0 && (
+                                    <div>
+                                      <div className="text-xs font-medium text-purple-700 mb-1">🇳🇱 Dutch Recruiters:</div>
+                                      <div className="space-y-1">
+                                        {guidance.networking_guidance.target_roles.map((recruiter, index) => (
+                                          <div key={index} className="text-xs text-gray-700 bg-purple-50 px-2 py-1 rounded leading-relaxed">
+                                            {recruiter}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Upcoming Events Section - Concise Format */}
+                                  {guidance.networking_guidance.industry_events.length > 0 && (
+                                    <div>
+                                      <div className="text-xs font-medium text-blue-700 mb-1">📅 Upcoming Events:</div>
+                                      <div className="space-y-1">
+                                        {guidance.networking_guidance.industry_events.map((event, index) => (
+                                          <div key={index} className="text-xs text-gray-700 bg-blue-50 px-2 py-1 rounded leading-relaxed">
+                                            {event}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Collapsible Tips Section */}
+                                  {guidance.networking_guidance.connection_strategies.length > 0 && (
+                                    <div>
+                                      <button
+                                        onClick={() => toggleTips(guidance.job_id)}
+                                        className="flex items-center justify-between w-full text-xs font-medium text-gray-700 hover:text-purple-700 py-1"
+                                      >
+                                        <span>💡 Tips</span>
+                                        <span className="text-xs">
+                                          {expandedTips.has(guidance.job_id) ? '▼' : '▶'}
+                                        </span>
+                                      </button>
+                                      {expandedTips.has(guidance.job_id) && (
+                                        <div className="space-y-1 mt-1">
+                                          {guidance.networking_guidance.connection_strategies.map((tip, index) => (
+                                            <div key={index} className="text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded leading-relaxed">
+                                              • {tip}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            ))
+                          ) : shortlistedJobs.length > 0 ? (
+                            <div className="text-center py-8 text-gray-500">
+                              <div className="text-4xl mb-4">🔗</div>
+                              <p className="text-lg font-medium mb-2">Ready to Connect</p>
+                              <p className="text-sm mb-4">Click "Generate" to get networking guidance for your {shortlistedJobs.length} shortlisted job{shortlistedJobs.length !== 1 ? 's' : ''}</p>
+                              <button
+                                onClick={fetchNetworkingGuidance}
+                                disabled={connectEngageLoading}
+                                className="bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-lg transition-colors disabled:opacity-50"
+                              >
+                                {connectEngageLoading ? 'Generating...' : 'Generate Networking Guidance'}
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="text-center py-8 text-gray-500">
+                              <div className="text-4xl mb-4">🔗</div>
+                              <p className="text-lg font-medium mb-2">Connect & Engage</p>
+                              <p className="text-sm">Shortlist some jobs first to get networking guidance</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+
             </div>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t bg-gray-50">
-          <div className="flex items-center justify-between">
-            <div className="text-sm text-gray-600">
-              Total: {filteredCompanies.length} companies
-              {searchQuery && ` (filtered from ${companies.length})`}
-            </div>
-            <button
-              onClick={fetchSavedCompanies}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
-            >
-              Refresh
-            </button>
-          </div>
-        </div>
     </div>
   );
 }
