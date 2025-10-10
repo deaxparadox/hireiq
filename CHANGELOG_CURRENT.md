@@ -91,6 +91,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Target Connections Section Restoration (2025-10-10) ✅ RESOLVED
+- **Critical Issue**: Target Connections section missing from Connect & Engage feature
+  - **Problem**: Pydantic validation error preventing 4-section networking guidance display: `Field required [type=missing, input_value={'target_roles': [...], 'connection_strategies': [...], 'industry_events': [...]}, input_type=dict]`
+  - **User Impact**: Only showing 3 sections (Dutch Recruiters, Events, Tips) instead of complete 4-section structure
+
+- **Root Cause Analysis**:
+  - **Missing Field Extraction** (`backend/main.py:2433`): `NetworkingGuidance` object creation was missing `target_connections` field extraction from LLM JSON response
+  - **Incomplete Fallback** (`backend/main.py:2454`): Fallback guidance lacked `target_connections` field definition
+  - **Prompt vs Code Mismatch**: LLM prompt correctly included `target_connections` in JSON structure, but backend code failed to extract it
+
+- **Complete Fix Implementation**:
+  - **Field Extraction Fix** (`backend/main.py:2434`): Added missing `target_connections=guidance_data.get('target_connections', [])`
+  - **Fallback Enhancement** (`backend/main.py:2455`): Added meaningful `target_connections` to fallback guidance
+  - **Validation**: Both primary generation path and error fallback path now include all 4 required fields
+  - **Backward Compatibility**: Maintained optional field with default empty array to prevent future validation errors
+
+- **Restored 4-Section Structure**:
+  - **🎯 Target Connections**: Company-specific contacts with realistic names (e.g., "John Smith - Senior Director at ASML")
+  - **🇳🇱 Dutch Recruiters**: External recruiters specializing in the industry
+  - **📅 Upcoming Events**: Industry networking events and conferences
+  - **💡 Tips**: Actionable networking strategies and connection methods
+
 #### Multi-Turn Continuation Bug Resolution (2025-10-06) ✅ RESOLVED
 - **Critical Issue**: Multi-turn conversations losing context in role addition scenarios
   - **Problem**: "Show me fintech companies" → "What about ones hiring data scientists?" would extract `target_industry: "Data Science"` instead of preserving fintech + adding `current_role: "Data Scientist"`

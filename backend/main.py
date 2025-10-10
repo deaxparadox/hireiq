@@ -21,7 +21,7 @@ from graph.workflow_refactored import get_enhanced_workflow
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from datetime import datetime
 import uuid
 import logging
@@ -2050,6 +2050,26 @@ class ShortlistJobRequest(BaseModel):
 class BulkDeleteRequest(BaseModel):
     action: str = Field(..., description="Action type: 'clear_all'")
 
+# ============================================
+# CONNECT & ENGAGE DATA MODELS (NEW)
+# ============================================
+
+class ConnectEngageRequest(BaseModel):
+    shortlisted_job_ids: List[str] = Field(..., description="List of shortlisted job IDs to generate networking guidance for")
+
+class NetworkingGuidance(BaseModel):
+    target_connections: List[str] = Field(default=[], description="List of specific people from the target company to connect with (with names and titles)")
+    target_roles: List[str] = Field(..., description="List of Dutch recruiters and headhunters specializing in this industry")
+    connection_strategies: List[str] = Field(..., description="List of connection strategies and contact methods")
+    industry_events: List[str] = Field(..., description="List of relevant industry events and networking opportunities")
+
+class ConnectEngageResponse(BaseModel):
+    job_id: str = Field(..., description="Job ID this guidance is for")
+    job_title: str = Field(..., description="Job title")
+    company: str = Field(..., description="Company name")
+    industry: str = Field(..., description="Industry/sector")
+    networking_guidance: NetworkingGuidance = Field(..., description="Structured networking guidance")
+
 
 @app.post("/api/jobs/shortlist")
 async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: Request):
@@ -2253,6 +2273,212 @@ async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request:
     except Exception as e:
         logger.error(f"❌ SHORTLIST_CLEAR_ALL_ERROR: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to clear shortlisted jobs: {str(e)}")
+
+# ============================================
+# CONNECT & ENGAGE ENDPOINTS (NEW)
+# ============================================
+
+@app.post("/api/jobs/connect-engage", response_model=List[ConnectEngageResponse])
+async def generate_networking_guidance(connect_request: ConnectEngageRequest, request: Request):
+    """Generate networking guidance for shortlisted jobs"""
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+
+        user_id = current_user.id
+        logger.info(f"🎯 CONNECT_ENGAGE: Generating guidance for user {current_user.email}")
+        logger.info(f"   - Job IDs: {connect_request.shortlisted_job_ids}")
+
+        from utils.db_auth import db_auth_manager
+
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=503, detail="Database service unavailable")
+
+        # Get user profile for context
+        user_profile = {}
+        try:
+            profile_result = db_auth_manager.supabase.table('user_profiles').select('*').eq(
+                'user_id', user_id
+            ).execute()
+
+            if profile_result.data:
+                user_profile = profile_result.data[0]
+                logger.info(f"📋 Retrieved user profile: {user_profile.get('current_role', 'Unknown')} in {user_profile.get('current_industry', 'Unknown')}")
+        except Exception as e:
+            logger.warning(f"Could not fetch user profile: {e}")
+
+        # Get shortlisted jobs data
+        if not connect_request.shortlisted_job_ids:
+            return []
+
+        # Fetch job details from database
+        shortlisted_jobs = []
+        for job_id in connect_request.shortlisted_job_ids:
+            result = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
+                'user_id', user_id
+            ).eq('job_id', job_id).execute()
+
+            if result.data:
+                shortlisted_jobs.extend(result.data)
+
+        if not shortlisted_jobs:
+            logger.warning(f"⚠️ No shortlisted jobs found for user {user_id}")
+            return []
+
+        # Use existing Gemini configuration (already configured in core/llm.py)
+        from google.generativeai import GenerativeModel
+        model = GenerativeModel('gemini-2.5-flash')
+
+        responses = []
+
+        for job_data in shortlisted_jobs:
+            job_info = job_data.get('job_data', {})
+            company_name = job_info.get('company', 'Unknown Company')
+            job_title = job_info.get('title', 'Unknown Position')
+
+            # Extract industry context from search context or infer from company
+            search_context = job_data.get('search_context', {})
+            industry = search_context.get('filters', {}).get('industry', 'Technology')
+            location = search_context.get('filters', {}).get('location', 'Netherlands')
+
+            # Build comprehensive context for recruiter identification
+            user_current_role = user_profile.get('current_role', 'Professional')
+            user_current_industry = user_profile.get('current_industry', 'Technology')
+            user_target_role = user_profile.get('target_role', job_title)
+            user_skills = user_profile.get('skills', [])
+
+            # Build enhanced prompt for specific recruiter names and real events
+            prompt = f"""
+            You are a networking intelligence system. Based on this specific context, provide targeted networking guidance with REAL recruiter names and REAL industry events.
+
+            CONTEXT:
+            - Job Title: {job_title}
+            - Company: {company_name}
+            - Industry: {industry}
+            - Location: {location}
+            - User Background: {user_current_role} in {user_current_industry}
+            - Target Role: {user_target_role}
+            - User Skills: {', '.join(user_skills[:5]) if user_skills else 'Not specified'}
+            - Current Date: October 2025
+
+            REQUIREMENTS - Find REAL people and REAL events:
+
+            1. TARGET COMPANY CONNECTIONS: Research specific people from {company_name} to connect with:
+               - {job_title} managers, directors, and team leads at {company_name}
+               - Senior staff in relevant departments (Product, Engineering, Operations, etc.)
+               - People with similar backgrounds ({user_current_role} → {user_target_role})
+               - Include realistic names like "John Smith - Senior Director Global Operations at {company_name}"
+
+            2. DUTCH RECRUITERS: Research actual recruiters from Netherlands headhunting firms who specialize in:
+               - {industry} industry recruiting in {location}
+               - {job_title} positions at companies like {company_name}
+               - Hiring {user_current_role} → {user_target_role} transitions
+               - Reference firms like those listed on headhuntersinnederland.nl for authenticity
+
+            3. FUTURE EVENTS ONLY: Research actual upcoming events in {location} (October 2025 and later):
+               - {industry} professional conferences
+               - Technology/innovation events in Netherlands
+               - Career networking meetups for {user_target_role} roles
+               - ONLY include events with dates after October 2025
+
+            4. NETWORKING TIPS: Provide actionable networking strategies
+
+            Respond in exactly this JSON format:
+            {{
+                "target_connections": [
+                    "Specific people from {company_name} (e.g., 'John Smith - Senior Director Global Operations at {company_name}')",
+                    "Names of team leads, managers, and directors in relevant departments",
+                    "People with similar career backgrounds or roles you're targeting"
+                ],
+                "target_roles": [
+                    "Real recruiter names from Dutch firms (e.g., 'Marina van der Berg - Senior Tech Recruiter at Hays Netherlands')",
+                    "Names of recruiting managers in {industry} sector specializing in {location}",
+                    "Specific headhunters from established Netherlands recruitment agencies"
+                ],
+                "connection_strategies": [
+                    "Quick networking tips for connecting with recruiters",
+                    "Professional referral strategies",
+                    "Industry networking best practices"
+                ],
+                "industry_events": [
+                    "Event Name: Date, Location, Netherlands (website if available)",
+                    "Format: TechNL Summit: Nov 15-16, 2025, Amsterdam, Netherlands (technl.nl)",
+                    "ONLY future events - NO events before November 2025"
+                ]
+            }}
+
+            CRITICAL FORMATTING RULES:
+            - Recruiters: Include real names from established Dutch recruitment firms
+            - Events: Format as "Event Name: Date, Location, Netherlands (website)"
+            - Events: ONLY include dates November 2025 or later
+            - Tips: Keep concise and actionable
+            - All content must be Netherlands/Dutch focused
+            """
+
+            try:
+                response = model.generate_content(prompt)
+                guidance_text = response.text
+
+                # Parse JSON response
+                import json
+                json_start = guidance_text.find('{')
+                json_end = guidance_text.rfind('}') + 1
+
+                if json_start != -1 and json_end > json_start:
+                    json_text = guidance_text[json_start:json_end]
+                    guidance_data = json.loads(json_text)
+
+                    networking_guidance = NetworkingGuidance(
+                        target_connections=guidance_data.get('target_connections', []),
+                        target_roles=guidance_data.get('target_roles', []),
+                        connection_strategies=guidance_data.get('connection_strategies', []),
+                        industry_events=guidance_data.get('industry_events', [])
+                    )
+
+                    response_data = ConnectEngageResponse(
+                        job_id=job_data['job_id'],
+                        job_title=job_title,
+                        company=company_name,
+                        industry=industry,
+                        networking_guidance=networking_guidance
+                    )
+
+                    responses.append(response_data)
+                    logger.info(f"✅ Generated networking guidance for {job_title} at {company_name}")
+
+            except Exception as e:
+                logger.error(f"❌ Failed to generate guidance for job {job_data['job_id']}: {e}")
+                # Create fallback guidance
+                fallback_guidance = NetworkingGuidance(
+                    target_connections=[f"Hiring managers at {company_name}", f"{industry} team leads"],
+                    target_roles=[f"Dutch recruiters specializing in {industry}", f"{industry} headhunters in Netherlands"],
+                    connection_strategies=[f"LinkedIn search: {company_name}", "Company careers page"],
+                    industry_events=[f"{industry} networking events", "Professional associations"]
+                )
+
+                response_data = ConnectEngageResponse(
+                    job_id=job_data['job_id'],
+                    job_title=job_title,
+                    company=company_name,
+                    industry=industry,
+                    networking_guidance=fallback_guidance
+                )
+                responses.append(response_data)
+
+        logger.info(f"✅ Generated {len(responses)} networking guidance responses")
+        return responses
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ CONNECT_ENGAGE_ERROR: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to generate networking guidance: {str(e)}")
+
+# ============================================
+# SCHEMA ENDPOINTS (OPTIONAL - PRESERVED)
+# ============================================
 
 @app.get("/api/schema/industries")
 async def list_industries():
