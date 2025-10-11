@@ -1,7 +1,7 @@
 // frontend/components/dashboard/SavedCompaniesKanban.tsx
 
 import React, { useState, useEffect } from 'react';
-import { Building, MapPin, ExternalLink, Plus, Filter, Search, Bookmark, Users } from 'lucide-react';
+import { Building, MapPin, ExternalLink, Plus, Filter, Search, Bookmark, Users, Briefcase, Heart } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 interface SavedCompany {
@@ -699,6 +699,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     setConnectEngageError(null);
   };
 
+  // Remove individual networking guidance item
+  const removeNetworkingGuidance = (jobId: string) => {
+    setNetworkingGuidance(prev => prev.filter(guidance => guidance.job_id !== jobId));
+  };
+
   // Toggle tips visibility for a specific job
   const toggleTips = (jobId: string) => {
     const newExpandedTips = new Set(expandedTips);
@@ -822,9 +827,12 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                   return (
                     <>
                       {/* Column Header */}
-                      <div className={`rounded-t-lg border-t border-l border-r p-3 ${interestedColumn.color}`}>
+                      <div className={`rounded-t-lg border-t border-l border-r p-3 min-h-[56px] ${interestedColumn.color}`}>
                         <div className="flex items-center justify-between">
-                          <h3 className="font-semibold text-gray-800">{interestedColumn.title}</h3>
+                          <div className="flex items-center gap-2">
+                            <Heart className="w-4 h-4 text-blue-600" />
+                            <h3 className="font-semibold text-gray-800">{interestedColumn.title}</h3>
+                          </div>
                           <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
                             {interestedColumn.count}
                           </span>
@@ -927,22 +935,27 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
               {/* Center: Jobs Panel - Expands to fill available space */}
               <div className="flex-1 mx-4">
-                {expandedJobsCompany ? (
-                  <div className="h-full">
-                    {/* Panel Header */}
-                    <div className="rounded-t-lg border-t border-l border-r p-3 bg-orange-50 border-orange-200">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-semibold text-gray-800">Jobs at {expandedJobsCompany}</h3>
+                {/* Always show Jobs header */}
+                <div className="rounded-t-lg border-t border-l border-r p-3 min-h-[56px] bg-orange-50 border-orange-200">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Briefcase className="w-4 h-4 text-orange-600" />
+                      <h3 className="font-semibold text-gray-800">
+                        {expandedJobsCompany ? `Jobs at ${expandedJobsCompany}` : 'Jobs'}
+                      </h3>
+                    </div>
+                    {expandedJobsCompany && (
                       <button
                         onClick={closeJobsPanel}
                         className="text-gray-500 hover:text-gray-700 p-1"
                       >
                         <Plus className="w-4 h-4 rotate-45" />
                       </button>
-                    </div>
+                    )}
                   </div>
+                </div>
 
-                  {/* Panel Content */}
+                {expandedJobsCompany ? (
                   <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-56px)] overflow-y-auto p-2">
                     <div className="space-y-3">
                       {jobsLoading === expandedJobsCompany ? (
@@ -1119,7 +1132,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                           );
                         })
                       )}
-                      
+
                       {!jobsLoading && parsedJobs.length === 0 && expandedJobsCompany && (
                         <div className="text-center py-8 text-gray-500">
                           <p className="text-sm">No jobs found for {expandedJobsCompany}</p>
@@ -1127,13 +1140,14 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                       )}
                     </div>
                   </div>
-                  </div>
                 ) : (
-                  <div className="flex items-center justify-center h-full min-h-96 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg">
-                    <div className="text-center text-gray-500">
-                      <div className="text-4xl mb-4">👔</div>
-                      <p className="text-lg font-medium mb-2">Select a Company</p>
-                      <p className="text-sm">Click "View Jobs" on any company to see available positions</p>
+                  <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-56px)] overflow-y-auto p-2">
+                    <div className="pt-20">
+                      <div className="text-center text-gray-500">
+                        <div className="text-4xl mb-4">👔</div>
+                        <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">Select a Company</h4>
+                        <p className="text-xs text-gray-500 font-medium">Click "View Jobs" on any company to see available positions</p>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1148,7 +1162,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                   return (
                     <>
                       {/* Column Header */}
-                      <div className={`rounded-t-lg border-t border-l border-r p-3 ${shortlistColumn.color}`}>
+                      <div className={`rounded-t-lg border-t border-l border-r p-3 min-h-[56px] ${shortlistColumn.color}`}>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <Bookmark className="w-4 h-4 text-green-600" />
@@ -1347,7 +1361,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                           )}
                           
                           {!shortlistLoading && !shortlistError && shortlistedJobs.length === 0 && (
-                            <div className="flex items-center justify-center h-full min-h-96 -m-2">
+                            <div className="pt-20">
                               <div className="text-center text-gray-500">
                                 <div className="text-4xl mb-4">📋</div>
                                 <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">No jobs shortlisted yet</h4>
@@ -1372,7 +1386,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                   return (
                     <>
                       {/* Column Header */}
-                      <div className={`rounded-t-lg border-t border-l border-r p-3 ${connectEngageColumn.color}`}>
+                      <div className={`rounded-t-lg border-t border-l border-r p-3 min-h-[56px] ${connectEngageColumn.color}`}>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <Users className="w-4 h-4 text-purple-600" />
@@ -1385,7 +1399,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                                 className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
                                 title="Clear networking guidance"
                               >
-                                Clear
+                                Clear All
                               </button>
                             )}
                             <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
@@ -1422,13 +1436,24 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                                 className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-purple-300"
                               >
                                 {/* Job Header */}
-                                <div className="mb-3">
-                                  <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">
-                                    {guidance.job_title}
-                                  </h4>
-                                  <p className="text-xs text-gray-500 font-medium">
-                                    {guidance.company} • {guidance.industry}
-                                  </p>
+                                <div className="flex items-start justify-between mb-3">
+                                  <div className="flex-1 mr-2">
+                                    <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">
+                                      {guidance.job_title}
+                                    </h4>
+                                    <p className="text-xs text-gray-500 font-medium">
+                                      {guidance.company} • {guidance.industry}
+                                    </p>
+                                  </div>
+                                  <button
+                                    onClick={() => {
+                                      removeNetworkingGuidance(guidance.job_id);
+                                    }}
+                                    className="text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 flex-shrink-0"
+                                    title="Remove from networking guidance"
+                                  >
+                                    ✕ Remove
+                                  </button>
                                 </div>
 
                                 {/* Networking Guidance Content */}
@@ -1502,20 +1527,22 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                               </div>
                             ))
                           ) : shortlistedJobs.length > 0 ? (
-                            <div className="text-center py-8 text-gray-500">
-                              <div className="text-4xl mb-4">🔗</div>
-                              <p className="text-lg font-medium mb-2">Ready to Connect</p>
-                              <p className="text-sm mb-4">Click "Generate" to get networking guidance for your {shortlistedJobs.length} shortlisted job{shortlistedJobs.length !== 1 ? 's' : ''}</p>
-                              <button
-                                onClick={fetchNetworkingGuidance}
-                                disabled={connectEngageLoading}
-                                className="text-sm bg-purple-100 text-purple-700 px-4 py-2 rounded-md hover:bg-purple-200 disabled:opacity-50 font-medium transition-colors"
-                              >
-                                {connectEngageLoading ? 'Generating...' : 'Generate Networking Guidance'}
-                              </button>
+                            <div className="pt-20">
+                              <div className="text-center text-gray-500">
+                                <div className="text-4xl mb-4">🔗</div>
+                                <p className="text-lg font-medium mb-2">Ready to Connect</p>
+                                <p className="text-sm mb-4">Click "Generate" to get networking guidance for your {shortlistedJobs.length} shortlisted job{shortlistedJobs.length !== 1 ? 's' : ''}</p>
+                                <button
+                                  onClick={fetchNetworkingGuidance}
+                                  disabled={connectEngageLoading}
+                                  className="text-sm bg-purple-100 text-purple-700 px-4 py-2 rounded-md hover:bg-purple-200 disabled:opacity-50 font-medium transition-colors"
+                                >
+                                  {connectEngageLoading ? 'Generating...' : 'Generate Networking Guidance'}
+                                </button>
+                              </div>
                             </div>
                           ) : (
-                            <div className="flex items-center justify-center h-full min-h-96 -m-2">
+                            <div className="pt-20">
                               <div className="text-center text-gray-500">
                                 <div className="text-4xl mb-4">🔗</div>
                                 <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">Connect & Engage</h4>

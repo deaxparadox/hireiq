@@ -26,6 +26,8 @@ from datetime import datetime
 import uuid
 import logging
 import json
+import urllib.parse
+import re
 
 from routes import portfolio_routes
 from routes import user_interactions_routes
@@ -72,7 +74,21 @@ from utils.db_auth import (
 # Enhanced error handling
 from middleware.error_handler import ErrorHandlerMiddleware
 
+# Import ontology system for profession detection
+from ontologies.schema_manager import CrossIndustrySchemaManager
+import os
+
 logger = logging.getLogger(__name__)
+
+# Initialize schema manager for global profession ontology
+try:
+    schema_manager = CrossIndustrySchemaManager()
+    ONTOLOGY_AVAILABLE = True
+    print("✅ MAIN: CrossIndustrySchemaManager initialized successfully")
+except Exception as e:
+    ONTOLOGY_AVAILABLE = False
+    schema_manager = None
+    print(f"⚠️ MAIN: CrossIndustrySchemaManager initialization failed: {e}")
 
 # ============================================
 # REQUEST MODELS
@@ -1937,8 +1953,10 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
                 logger.warning(f"   - Failed to load profile for {current_user.email}: {e}")
 
         # Generate enhanced prompt for structured JSON job search with improved guidance
-        prompt = f"""I need you to find the latest, most relevant job openings at {company_name} based on the user's search criteria.
+        prompt = f"""Search the web to find current job openings at {company_name}. I need you to look up the latest job postings on their careers website and job boards.
 {context_prompt}{profile_context}
+
+Please search for "{company_name} jobs" and "{company_name} careers" to find their current job openings.
 
 CRITICAL: YOU MUST USE WEB SEARCH TO FIND REAL JOBS - DO NOT FABRICATE ANY LISTINGS!
 
@@ -1947,6 +1965,7 @@ MANDATORY REQUIREMENTS:
 - ONLY include REAL job postings from actual company websites or job boards
 - DO NOT generate, create, or fabricate any job listings
 - Every job MUST have a real, specific application URL (not generic company pages)
+- CRITICAL: Do NOT use Google redirect URLs (vertexaisearch.cloud.google.com) - provide direct company URLs
 - If no real jobs are found, return empty jobs array with search_status explanation
 - Verify each job posting actually exists before including it
 
@@ -1967,7 +1986,7 @@ IMPORTANT: Return your response as a valid JSON object with this exact structure
       "description": "Comprehensive summary of the role, responsibilities, and how it directly relates to the user's search intent.",
       "requirements": "Key skills, qualifications, and experience level needed for the role.",
       "location": "Job location if available (e.g., 'San Francisco, CA' or 'Remote'). Use `null` if not found.",
-      "application_url": "SPECIFIC job posting URL (NOT generic career page). Use `null` if not found.",
+      "application_url": "DIRECT job posting URL (NOT Google redirect links, NOT generic career pages). Must be the actual company URL. Use `null` if not found.",
       "posting_date": "When the job was posted (e.g., '2025-10-10' or '3 days ago'). Use `null` if not found.",
       "source": "Where this job was found (e.g., 'LinkedIn', 'Indeed', 'Company Website', 'Glassdoor')",
       "relevance_reason": "A clear, concise explanation of why this job is a strong match for the user's criteria."
@@ -2030,15 +2049,39 @@ Find 8-12 current, active job postings that match the user's search criteria and
                 logger.error(f"❌ Both grounded search and fallback LLM failed for {company_name}: {fallback_error}")
                 raise HTTPException(status_code=503, detail="Job search service temporarily unavailable")
 
-        # Log if web search was actually used (only check if grounded search was successful)
+        # 🔍 ENHANCED DEBUGGING: Inspect response object structure
         try:
-            if hasattr(response, 'grounding_metadata') and response.grounding_metadata:
-                logger.info(f"✅ Web search was used for job search at {company_name}")
-            else:
-                logger.warning(f"⚠️ Web search may not have been used for job search - check API configuration")
+            print(f"\n🔍 RESPONSE OBJECT DEBUGGING for {company_name}:")
+            print(f"   - Response type: {type(response)}")
+            print(f"   - Response attributes: {dir(response)}")
+
+            # Check for various possible grounding metadata attributes
+            grounding_found = False
+            grounding_attrs = ['grounding_metadata', 'grounding_support', 'search_metadata', 'grounding_data']
+
+            for attr in grounding_attrs:
+                if hasattr(response, attr):
+                    attr_value = getattr(response, attr)
+                    print(f"   - Found {attr}: {attr_value}")
+                    if attr_value:
+                        grounding_found = True
+                        logger.info(f"✅ Web search was used for job search at {company_name} (via {attr})")
+                        break
+
+            if not grounding_found:
+                print(f"   - No grounding metadata found in response")
+                logger.warning(f"⚠️ Web search may not have been used for job search - no grounding metadata detected")
+
+                # Additional debugging for new Google genai client
+                if hasattr(response, '_result') and response._result:
+                    print(f"   - Response._result type: {type(response._result)}")
+                    print(f"   - Response._result attributes: {dir(response._result)}")
+
         except NameError:
             # response variable not defined (fallback was used)
             logger.info(f"📝 Fallback LLM was used (no web search) for {company_name}")
+        except Exception as debug_error:
+            logger.warning(f"⚠️ Error during response debugging: {debug_error}")
         
         # 🔍 SYSTEM AUDIT: Complete response logging
         print("\n" + "="*100)
@@ -2070,33 +2113,105 @@ Find 8-12 current, active job postings that match the user's search criteria and
                 print(f"   - Jobs found: {len(structured_jobs.get('jobs', []))}")
                 print(f"   - Company info available: {'company_info' in structured_jobs}")
 
-                # 🔍 VALIDATE REAL JOBS: Filter out fake/generated job listings
+                # 🔍 VALIDATE REAL JOBS: Enhanced detection of fake/generated job listings
                 if 'jobs' in structured_jobs and structured_jobs['jobs']:
                     original_count = len(structured_jobs['jobs'])
                     validated_jobs = []
 
+                    # Enhanced fake job detection based on evidence from ING example
                     for i, job in enumerate(structured_jobs['jobs']):
                         print(f"   - Job {i+1}: {job.get('title', 'No title')}")
 
                         # Check if job appears to be real vs generated
                         application_url = job.get('application_url', '')
+                        posting_date = job.get('posting_date', '')
+                        description = job.get('description', '')
+
                         is_real_job = True
                         fake_indicators = []
 
-                        # Red flags for fake jobs
+                        # 🚨 CRITICAL: Check for future dates (like 2025-09-01 when it's Oct 2025)
+                        if posting_date:
+                            try:
+                                from datetime import datetime
+                                if '-' in posting_date and len(posting_date) >= 10:
+                                    job_date = datetime.strptime(posting_date[:10], '%Y-%m-%d')
+                                    current_date = datetime.now()
+
+                                    # Flag jobs with future posting dates (clear sign of AI generation)
+                                    if job_date > current_date:
+                                        fake_indicators.append(f"Future posting date: {posting_date}")
+                                        is_real_job = False
+
+                                    # Flag jobs older than 6 months (likely stale or generated)
+                                    days_old = (current_date - job_date).days
+                                    if days_old > 180:
+                                        fake_indicators.append(f"Very old posting: {days_old} days old")
+                                        is_real_job = False
+                            except Exception as date_error:
+                                print(f"     - Date parsing error: {date_error}")
+
+                        # 🚨 Check for AI-generated patterns in job descriptions
+                        ai_patterns = [
+                            "contribute to making.*more sustainable",
+                            "at the heart of everything we do",
+                            "demonstrated ability to.*complex.*environment",
+                            "proactive attitude.*service-oriented.*data-driven",
+                            "strong understanding.*affinity with",
+                            "Within an Integrated.*structure.*responsible for"
+                        ]
+
+                        description_lower = description.lower()
+                        ai_pattern_matches = 0
+                        for pattern in ai_patterns:
+                            import re
+                            if re.search(pattern.lower(), description_lower):
+                                ai_pattern_matches += 1
+
+                        if ai_pattern_matches >= 3:
+                            fake_indicators.append(f"AI-generated language patterns: {ai_pattern_matches}/6")
+                            is_real_job = False
+
+                        # 🚨 Enhanced URL validation for common fake patterns
+                        url_fake_patterns = [
+                            "REQ-" in application_url and len(application_url.split('REQ-')[1].split('/')[0]) < 6,  # Short REQ IDs are often fake
+                            "derived from search query" in job.get('relevance_reason', '').lower(),
+                            application_url and not any(domain in application_url for domain in [company_name.lower().replace(' ', ''), 'careers', 'jobs'])
+                        ]
+
+                        if any(url_fake_patterns):
+                            fake_indicators.append("Suspicious application URL pattern")
+
+                        # Red flags for fake jobs - refined validation
                         if not application_url or application_url == 'null':
                             fake_indicators.append("No application URL")
                             is_real_job = False
-                        elif any(generic in application_url.lower() for generic in [
-                            'careers', 'jobs', 'find-your-job', '/careers/', '/jobs/'
-                        ]) and '?' not in application_url and 'job' not in application_url.lower().split('/')[-1]:
-                            fake_indicators.append("Generic career page URL")
-                            is_real_job = False
+                        else:
+                            # More nuanced URL validation - allow legitimate career pages from known companies
+                            url_lower = application_url.lower()
 
-                        # Check for overly generic job descriptions that sound generated
+                            # Only flag as generic if it's a completely generic career page without specificity
+                            if (url_lower.endswith('/careers') or url_lower.endswith('/jobs') or
+                                url_lower.endswith('/careers/') or url_lower.endswith('/jobs/')) and \
+                               not any(specific in url_lower for specific in ['job-search', 'search-our-jobs', 'job-details', 'apply']):
+                                fake_indicators.append("Generic career page URL")
+                                is_real_job = False
+
+                        # More sophisticated description validation
                         description = job.get('description', '')
-                        if len(description) > 500 and 'this role' in description.lower():
-                            # Long, templated descriptions are often AI-generated
+                        title = job.get('title', '')
+
+                        # Flag as AI-generated only if multiple suspicious patterns exist
+                        ai_flags = 0
+                        if len(description) > 800 and description.count('the role') > 2:
+                            ai_flags += 1
+                        if len(description) > 600 and 'responsibilities include' in description.lower() and description.count('will') > 5:
+                            ai_flags += 1
+                        if 'this is a' in description.lower() and 'opportunity to' in description.lower() and len(description) > 500:
+                            ai_flags += 1
+
+                        # Only flag if multiple AI patterns detected
+                        if ai_flags >= 2:
                             fake_indicators.append("AI-generated description pattern")
                             is_real_job = False
 
@@ -2105,6 +2220,37 @@ Find 8-12 current, active job postings that match the user's search criteria and
                             print(f"     ✅ VALIDATED as real job")
                         else:
                             print(f"     ❌ FILTERED OUT: {', '.join(fake_indicators)}")
+
+                    # 🔧 FIX GOOGLE REDIRECT URLs: Replace temporary redirect URLs with company career pages
+                    print(f"\n🔧 PROCESSING JOB URLs for Google redirect fixes...")
+                    for job in validated_jobs:
+                        original_url = job.get('application_url', '')
+                        if original_url and 'vertexaisearch.cloud.google.com/grounding-api-redirect' in original_url:
+                            print(f"   🚨 DETECTED Google redirect URL: {original_url[:80]}...")
+
+                            # Get company career page as fallback
+                            company_career_page = structured_jobs.get('company_info', {}).get('career_page', '')
+
+                            # Try to construct a better career page URL if not available
+                            if not company_career_page:
+                                company_name_clean = company_name.lower().replace(' ', '').replace('.', '')
+                                # Common career page patterns
+                                career_url_patterns = [
+                                    f"https://{company_name_clean}.com/careers",
+                                    f"https://careers.{company_name_clean}.com",
+                                    f"https://www.{company_name_clean}.com/careers",
+                                    f"https://jobs.{company_name_clean}.com"
+                                ]
+                                company_career_page = career_url_patterns[0]  # Use most common pattern
+                                print(f"   🔧 Generated fallback career page: {company_career_page}")
+
+                            # Replace the redirect URL with the company career page
+                            job['application_url'] = company_career_page
+                            job['url_note'] = f"Redirected from Google temporary link to {company_name} career page"
+
+                            print(f"   ✅ FIXED URL: {company_career_page}")
+                        elif original_url:
+                            print(f"   ✅ URL OK: {original_url[:50]}...")
 
                     # Update structured_jobs with validated jobs
                     structured_jobs['jobs'] = validated_jobs
@@ -2134,9 +2280,29 @@ Find 8-12 current, active job postings that match the user's search criteria and
         print("\n" + "="*100)
         print(f"🔍 AUDIT COMPLETE for {company_name}")
         print("="*100 + "\n")
-        
+
+        # 🚨 CRITICAL: Check if grounded search is actually working or just generating fake content
+        if structured_jobs and 'jobs' in structured_jobs:
+            total_jobs_after_validation = len(structured_jobs['jobs'])
+            if total_jobs_after_validation == 0 and 'search_status' in structured_jobs.get('company_info', {}):
+                search_status = structured_jobs['company_info']['search_status']
+                if 'Filtered out' in search_status or 'AI-generated' in search_status:
+                    logger.error(f"🚨 CRITICAL: All jobs were flagged as AI-generated for {company_name}")
+                    logger.error(f"🚨 This indicates Google Gemini grounded search is NOT actually performing web searches")
+
+                    # Force fallback to manual guidance
+                    structured_jobs = {
+                        "jobs": [],
+                        "company_info": {
+                            "name": company_name,
+                            "career_page": f"https://www.{company_name.lower().replace(' ', '').replace('.', '')}.com/careers",
+                            "general_advice": f"⚠️ NOTICE: Our automated job search is currently generating artificial listings instead of real jobs. Please visit {company_name}'s official career page directly to find current, authentic job openings. Look for roles like 'Director of Operations', 'Program Manager', or 'Operations Manager' that match your 15 years of experience.",
+                            "search_status": "Automated search temporarily unavailable - please search company career page directly"
+                        }
+                    }
+
         logger.info(f"✅ Targeted jobs fetched for {company_name}")
-        
+
         return {
             "success": True,
             "company_name": company_name,
@@ -2399,6 +2565,378 @@ async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request:
         raise HTTPException(status_code=500, detail=f"Failed to clear shortlisted jobs: {str(e)}")
 
 # ============================================
+# NETWORKING GUIDANCE HELPER FUNCTIONS
+# ============================================
+
+def _determine_seniority_level(current_role: str, target_role: str) -> str:
+    """Determine appropriate seniority level for connection targeting"""
+    current_role_lower = current_role.lower() if current_role else ""
+    target_role_lower = target_role.lower() if target_role else ""
+
+    # Executive level roles (C-suite, VPs, Directors)
+    executive_keywords = ["ceo", "cto", "cfo", "vp", "vice president", "president", "director", "chief"]
+    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in executive_keywords):
+        return "executive"
+
+    # Senior management roles (but not C-suite)
+    senior_manager_keywords = ["senior manager", "senior director", "head of", "principal manager"]
+    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in senior_manager_keywords):
+        return "manager"
+
+    # Mid-level management roles (team leads, group managers, managers)
+    mid_manager_keywords = ["manager", "team lead", "group lead", "lead", "supervisor"]
+    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in mid_manager_keywords):
+        return "mid_level"
+
+    # Senior individual contributors
+    senior_keywords = ["senior", "staff", "principal", "architect"]
+    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in senior_keywords):
+        return "senior"
+
+    # Default to mid-level
+    return "mid_level"
+
+def _extract_profession_category(user_profile: dict, skills: list, education: list) -> tuple[str, list[str]]:
+    """
+    Extract user's profession category using comprehensive ontology system.
+    Returns (profession_key, primary_industries) for intelligent recruiter matching.
+    """
+    if not ONTOLOGY_AVAILABLE or not schema_manager:
+        # Fallback to legacy hardcoded approach if ontology unavailable
+        return _extract_profession_fallback(user_profile, skills, education)
+
+    # Combine all text sources for analysis
+    combined_text = _build_profession_analysis_text(user_profile, skills, education)
+
+    try:
+        # Get all available profession mappings from ontology
+        profession_mappings = schema_manager.profession_to_industries.get('mappings', {})
+
+        best_match = None
+        best_score = 0.0
+
+        # Analyze each profession category for relevance
+        for profession_key, profession_data in profession_mappings.items():
+            score = _calculate_profession_match_score(combined_text, profession_key, profession_data)
+
+            if score > best_score:
+                best_score = score
+                best_match = profession_key
+
+        # If we found a good match (confidence > 0.3), use it
+        if best_match and best_score > 0.3:
+            # Get primary industries for this profession
+            industry_data = schema_manager.get_profession_industry_data(best_match)
+            primary_industries = [
+                industry['industry']
+                for industry in industry_data.get('primary_industries', [])[:3]  # Top 3 industries
+            ]
+
+            logger.info(f"🎯 Profession analysis: {best_match} (score: {best_score:.2f}) -> industries: {primary_industries}")
+            return best_match, primary_industries
+
+        # Enhanced debugging for profession matching failure
+        logger.info(f"🤔 No strong profession match found (best: {best_match} with score {best_score:.2f}), using fallback")
+
+        # 🔍 DEBUG: Show detailed profession analysis for troubleshooting
+        print(f"\n🔍 PROFESSION DETECTION DEBUGGING:")
+        print(f"   - Combined text: '{combined_text[:200]}...'")
+        print(f"   - Available professions: {len(profession_mappings)}")
+        print(f"   - Best match: {best_match} (score: {best_score:.2f})")
+        print(f"   - Score threshold: 0.3")
+
+        # Show top 5 matches for debugging
+        top_matches = []
+        for profession_key, profession_data in profession_mappings.items():
+            score = _calculate_profession_match_score(combined_text, profession_key, profession_data)
+            top_matches.append((profession_key, score))
+
+        top_matches.sort(key=lambda x: x[1], reverse=True)
+        print(f"   - Top 5 matches:")
+        for i, (prof_key, score) in enumerate(top_matches[:5]):
+            print(f"     {i+1}. {prof_key}: {score:.2f}")
+
+        return _extract_profession_fallback(user_profile, skills, education)
+
+    except Exception as e:
+        logger.error(f"❌ Error in profession extraction: {e}")
+        return _extract_profession_fallback(user_profile, skills, education)
+
+def _build_profession_analysis_text(user_profile: dict, skills: list, education: list) -> str:
+    """Build combined text for profession analysis"""
+    text_parts = []
+
+    if user_profile.get('current_role'):
+        text_parts.append(user_profile['current_role'].lower())
+    if user_profile.get('current_industry'):
+        text_parts.append(user_profile['current_industry'].lower())
+    if user_profile.get('technical_background'):
+        text_parts.append(user_profile['technical_background'].lower())
+    if user_profile.get('target_role'):
+        text_parts.append(user_profile['target_role'].lower())
+
+    if skills:
+        text_parts.extend([str(skill).lower() for skill in skills])
+    if education:
+        text_parts.extend([str(edu).lower() for edu in education])
+
+    return " ".join(text_parts)
+
+def _calculate_profession_match_score(combined_text: str, profession_key: str, profession_data: dict) -> float:
+    """Calculate how well user profile matches a profession category"""
+    score = 0.0
+
+    # Get profession metadata
+    canonical_name = profession_data.get('canonical_name', '').lower()
+    description = profession_data.get('description', '').lower()
+
+    # Check for direct profession name matches
+    profession_terms = profession_key.replace('_', ' ').split()
+    for term in profession_terms:
+        if len(term) > 3 and term in combined_text:
+            score += 0.3
+
+    # Check canonical name
+    if canonical_name:
+        name_terms = canonical_name.replace(',', '').split()
+        for term in name_terms:
+            if len(term) > 3 and term in combined_text:
+                score += 0.2
+
+    # Check industry distribution for context
+    industry_dist = profession_data.get('industry_distribution', {})
+    primary_industries = industry_dist.get('primary_industries', [])
+    for industry_info in primary_industries[:2]:  # Check top 2 industries
+        industry = industry_info.get('industry', '').lower()
+        industry_terms = industry.split()
+        for term in industry_terms:
+            if len(term) > 4 and term in combined_text:
+                score += 0.1
+
+    return min(score, 1.0)  # Cap at 1.0
+
+def _extract_profession_fallback(user_profile: dict, skills: list, education: list) -> tuple[str, list[str]]:
+    """Fallback profession extraction when ontology is unavailable"""
+    combined_text = _build_profession_analysis_text(user_profile, skills, education)
+
+    # Basic fallback mapping with default industries
+    fallback_mappings = {
+        'software_developers': (['software', 'programming', 'developer', 'backend', 'frontend', 'devops'],
+                               ['Technology', 'Professional Services']),
+        'engineers': (['electrical', 'mechanical', 'hardware', 'engineering', 'circuit', 'automotive'],
+                     ['Manufacturing', 'Professional Services']),
+        'financial_analysts': (['finance', 'financial', 'banking', 'investment', 'accounting'],
+                              ['Finance & Insurance', 'Professional Services']),
+        'health_professionals': (['health', 'medical', 'doctor', 'nurse', 'healthcare', 'clinical'],
+                                ['Healthcare', 'Social Assistance']),
+        'teaching_professionals': (['teacher', 'education', 'professor', 'academic', 'training'],
+                                  ['Education', 'Government']),
+        'sales_workers': (['sales', 'marketing', 'business development', 'account manager'],
+                         ['Retail', 'Professional Services']),
+    }
+
+    for profession_key, (keywords, industries) in fallback_mappings.items():
+        if any(keyword in combined_text for keyword in keywords):
+            return profession_key, industries
+
+    return 'general_professional', ['Professional Services']
+
+def _generate_profession_specific_search_terms(profession_key: str, primary_industries: list[str], location: str) -> dict:
+    """Generate profession-specific search terms for recruiter matching"""
+
+    # Map profession categories to recruiter search strategies
+    search_mappings = {
+        'software_developers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter software engineering {location}",
+                f"site:linkedin.com headhunter tech developer {location}",
+                f"site:linkedin.com recruiter programming {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in tech/software recruiting",
+            'profession_display': "Software Engineering"
+        },
+        'web_developers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter web development {location}",
+                f"site:linkedin.com headhunter frontend backend {location}",
+                f"site:linkedin.com recruiter javascript react {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in web development recruiting",
+            'profession_display': "Web Development"
+        },
+        'data_scientists': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter data science {location}",
+                f"site:linkedin.com headhunter machine learning AI {location}",
+                f"site:linkedin.com recruiter analytics {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in data science/AI recruiting",
+            'profession_display': "Data Science & Analytics"
+        },
+        'ai_specialists': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter artificial intelligence {location}",
+                f"site:linkedin.com headhunter machine learning {location}",
+                f"site:linkedin.com recruiter AI specialist {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in AI/ML recruiting",
+            'profession_display': "Artificial Intelligence"
+        },
+        'cybersecurity_specialists': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter cybersecurity {location}",
+                f"site:linkedin.com headhunter security specialist {location}",
+                f"site:linkedin.com recruiter information security {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in cybersecurity recruiting",
+            'profession_display': "Cybersecurity"
+        },
+        'engineers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter engineering {location}",
+                f"site:linkedin.com headhunter technical engineering {location}",
+                f"site:linkedin.com recruiter hardware engineering {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in engineering recruiting",
+            'profession_display': "Engineering"
+        },
+        'financial_analysts': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter financial analyst {location}",
+                f"site:linkedin.com headhunter finance banking {location}",
+                f"site:linkedin.com recruiter investment {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in financial services recruiting",
+            'profession_display': "Financial Services"
+        },
+        'health_professionals': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter healthcare medical {location}",
+                f"site:linkedin.com headhunter health professionals {location}",
+                f"site:linkedin.com recruiter clinical {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in healthcare recruiting",
+            'profession_display': "Healthcare & Medical"
+        },
+        'teaching_professionals': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter education teaching {location}",
+                f"site:linkedin.com headhunter academic university {location}",
+                f"site:linkedin.com recruiter professor {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in education/academic recruiting",
+            'profession_display': "Education & Academia"
+        },
+        'legal_professionals': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter legal lawyer {location}",
+                f"site:linkedin.com headhunter law firms {location}",
+                f"site:linkedin.com recruiter attorney {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in legal recruiting",
+            'profession_display': "Legal Services"
+        },
+        'sales_workers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter sales {location}",
+                f"site:linkedin.com headhunter business development {location}",
+                f"site:linkedin.com recruiter account manager {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in sales/business development recruiting",
+            'profession_display': "Sales & Business Development"
+        },
+        'digital_marketers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter digital marketing {location}",
+                f"site:linkedin.com headhunter marketing specialist {location}",
+                f"site:linkedin.com recruiter social media {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in marketing/advertising recruiting",
+            'profession_display': "Digital Marketing"
+        },
+        'product_managers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter product manager {location}",
+                f"site:linkedin.com headhunter product management {location}",
+                f"site:linkedin.com recruiter product owner {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in product management recruiting",
+            'profession_display': "Product Management"
+        },
+        'project_managers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter project manager {location}",
+                f"site:linkedin.com headhunter project management {location}",
+                f"site:linkedin.com recruiter program manager {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in project management recruiting",
+            'profession_display': "Project Management"
+        },
+        'ux_designers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter UX designer {location}",
+                f"site:linkedin.com headhunter user experience {location}",
+                f"site:linkedin.com recruiter design {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in design/UX recruiting",
+            'profession_display': "UX/UI Design"
+        },
+        'product_designers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter product designer {location}",
+                f"site:linkedin.com headhunter design specialist {location}",
+                f"site:linkedin.com recruiter creative design {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in product design recruiting",
+            'profession_display': "Product Design"
+        },
+        'industrial_designers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter industrial designer {location}",
+                f"site:linkedin.com headhunter design engineering {location}",
+                f"site:linkedin.com recruiter manufacturing design {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in industrial design recruiting",
+            'profession_display': "Industrial Design"
+        },
+        'chief_executives': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter executive search {location}",
+                f"site:linkedin.com headhunter C-level {location}",
+                f"site:linkedin.com recruiter senior executive {location}"
+            ],
+            'recruiting_firms': "Focus on executive search firms specializing in C-level recruiting",
+            'profession_display': "Executive Leadership"
+        },
+        'administrative_managers': {
+            'specific_searches': [
+                f"site:linkedin.com recruiter operations manager {location}",
+                f"site:linkedin.com headhunter administrative {location}",
+                f"site:linkedin.com recruiter business operations {location}"
+            ],
+            'recruiting_firms': "Focus on firms specializing in operations/administrative recruiting",
+            'profession_display': "Operations & Administration"
+        }
+    }
+
+    # Get specific mapping or create generic one
+    mapping = search_mappings.get(profession_key, {
+        'specific_searches': [
+            f"site:linkedin.com recruiter {profession_key.replace('_', ' ')} {location}",
+            f"site:linkedin.com headhunter {profession_key.replace('_', ' ')} {location}"
+        ],
+        'recruiting_firms': f"Focus on firms specializing in {profession_key.replace('_', ' ')} recruiting",
+        'profession_display': profession_key.replace('_', ' ').title()
+    })
+
+    # Add industry-specific searches if we have primary industries
+    if primary_industries:
+        for industry in primary_industries[:2]:  # Top 2 industries
+            mapping['specific_searches'].append(f"site:linkedin.com recruiter {industry.lower()} {location}")
+
+    return mapping
+
+# ============================================
 # CONNECT & ENGAGE ENDPOINTS (NEW)
 # ============================================
 
@@ -2473,17 +3011,35 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             # Extract industry context from search context or infer from company
             search_context = job_data.get('search_context', {})
             industry = search_context.get('filters', {}).get('industry', 'Technology')
-            location = search_context.get('filters', {}).get('location', 'Netherlands')
 
-            # Build comprehensive context for recruiter identification
+            # Enhanced location extraction with fallback hierarchy
+            location = (
+                search_context.get('filters', {}).get('location') or
+                search_context.get('location') or
+                user_profile.get('location') or
+                'Netherlands'
+            )
+
+            # Build comprehensive context for intelligent recruiter identification
             user_current_role = user_profile.get('current_role', 'Professional')
             user_current_industry = user_profile.get('current_industry', 'Technology')
             user_target_role = user_profile.get('target_role', job_title)
             user_skills = user_profile.get('skills', [])
+            user_education = user_profile.get('education', [])
+            user_technical_background = user_profile.get('technical_background', '')
 
-            # Build enhanced prompt for specific recruiter names and real events
+            # Determine seniority level for appropriate connection targeting
+            seniority_level = _determine_seniority_level(user_current_role, job_title)
+
+            # Extract profession category using comprehensive ontology system
+            profession_key, primary_industries = _extract_profession_category(user_profile, user_skills, user_education)
+
+            # Generate profession-specific search terms for recruiter matching
+            search_terms = _generate_profession_specific_search_terms(profession_key, primary_industries, location)
+
+            # Build enhanced prompt for intelligent networking guidance
             prompt = f"""
-            You are a networking intelligence system. Based on this specific context, provide targeted networking guidance with REAL recruiter names and REAL industry events.
+            You are an intelligent networking guidance system. Provide PRACTICAL and REALISTIC networking recommendations based on the user's background and target role.
 
             CONTEXT:
             - Job Title: {job_title}
@@ -2493,27 +3049,64 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             - User Background: {user_current_role} in {user_current_industry}
             - Target Role: {user_target_role}
             - User Skills: {', '.join(user_skills[:5]) if user_skills else 'Not specified'}
+            - Profession Category: {search_terms['profession_display']}
+            - Primary Industries: {', '.join(primary_industries[:3]) if primary_industries else 'General'}
+            - Seniority Level: {seniority_level}
             - Current Date: October 2025
 
             REQUIREMENTS - Search LinkedIn for REAL employees (use web search capabilities):
 
-            1. LINKEDIN SEARCH FOR TARGET CONNECTIONS: Use web search to find actual LinkedIn profiles of people working at {company_name}:
-               - Search: "site:linkedin.com {job_title} {company_name}"
-               - Search: "site:linkedin.com director operations {company_name}"
-               - Search: "site:linkedin.com VP engineering {company_name}"
-               - Look for people with titles like: {job_title} managers, directors, team leads
-               - Find senior staff in: Product, Engineering, Operations, Supply Chain departments
-               - Prioritize people with career paths similar to: {user_current_role} → {user_target_role}
-               - RETURN ACTUAL NAMES found on LinkedIn like "Sarah Chen - VP of Engineering at {company_name}"
-               - If no specific names found, use generic titles like "VP of Engineering" or "Director of Operations"
+            1. LINKEDIN SEARCH FOR TARGET CONNECTIONS (SENIORITY-APPROPRIATE): Use web search to find actual LinkedIn profiles at {company_name}:
 
-            2. LINKEDIN SEARCH FOR DUTCH RECRUITERS: Use web search to find actual recruiters specializing in {industry}:
-               - Search: "site:linkedin.com recruiter {industry} Netherlands"
-               - Search: "site:linkedin.com headhunter technology Netherlands"
-               - Look for recruiters at firms like: Hays Netherlands, Spencer Stuart, Russell Reynolds, Egon Zehnder
-               - Find specialists in: {job_title} positions and {user_current_role} → {user_target_role} transitions
-               - RETURN ACTUAL NAMES found like "Maria van Bergen - Senior Technology Recruiter at Hays Netherlands"
-               - If no specific names found, use generic guidance like "Technology recruiters at Dutch executive search firms"
+               🚨 CRITICAL: FOR {seniority_level.upper()} LEVEL TARGET ROLE:
+               {"🚫 STRICTLY FORBIDDEN: Do NOT suggest anyone with CEO, CTO, CFO, COO, CCO, President, Co-founder, or C-level titles" if seniority_level in ["mid_level", "senior"] else ""}
+               {"✅ ONLY Target: Senior Managers, Team Leads, Group Managers, Department Managers, Senior Individual Contributors" if seniority_level in ["mid_level", "senior"] else ""}
+               {"✅ Target: Directors, VPs, senior management (but not C-level)" if seniority_level == "manager" else ""}
+               {"✅ Target: VPs, C-level executives, board members" if seniority_level == "executive" else ""}
+
+               🚨 MANDATORY EXCLUSIONS FOR MID-LEVEL ROLES:
+               {"- REJECT anyone with: CEO, CTO, CFO, COO, CCO, CRCO, President, Co-founder, Founder, Co-CEO titles" if seniority_level in ["mid_level", "senior"] else ""}
+               {"- ONLY suggest people at Manager, Senior Manager, Team Lead, Group Manager, Department Manager levels" if seniority_level in ["mid_level", "senior"] else ""}
+
+               SEARCH STRATEGIES:
+               {"- Search: 'site:linkedin.com senior manager " + job_title.split()[0] + f" {company_name}'" if seniority_level in ["mid_level", "senior"] else ""}
+               {"- Search: 'site:linkedin.com team lead " + job_title.split()[0] + f" {company_name}'" if seniority_level in ["mid_level", "senior"] else ""}
+               {"- Search: 'site:linkedin.com group manager {company_name}'" if seniority_level in ["mid_level", "senior"] else ""}
+               {"- Search: 'site:linkedin.com director " + job_title.split()[0] + f" {company_name}'" if seniority_level == "manager" else ""}
+
+               FOCUS AREAS: Find people in {job_title}-related departments at appropriate seniority levels
+               - RETURN ACTUAL NAMES found on LinkedIn like "Alex Johnson - Senior Manager {job_title} at {company_name}"
+               - If no specific names found, use realistic titles like "Senior Manager - {job_title.split()[0]}" or "Team Lead - {job_title.split()[0]}"
+
+            2. INTELLIGENT RECRUITER MATCHING FOR {search_terms['profession_display']} BACKGROUND:
+
+               PROFESSION-SPECIFIC SEARCH STRATEGIES:
+               {chr(10).join(f"               - Search: '{search}'" for search in search_terms['specific_searches'])}
+
+               GENERAL SEARCHES:
+               - Search: "site:linkedin.com recruiter {industry} {location}"
+               - Search: "site:linkedin.com headhunter {profession_key.replace('_', ' ')} {location}"
+
+               CRITICAL RECRUITER REQUIREMENTS:
+               - FIND ACTUAL RECRUITER NAMES from LinkedIn search, not generic titles
+               - SPECIFY their expertise area (e.g., "Technology", "Operations", "Engineering")
+               - INDICATE their hiring level (e.g., "Mid-level roles", "Senior positions", "Management level")
+               - FORMAT: "Name - Focus Area (Hiring Level) at Company"
+
+               🚨 DIVERSITY REQUIREMENTS:
+               - MAXIMUM 2 recruiters per recruiting firm (e.g., max 2 from Hays, max 2 from Spencer Stuart)
+               - INCLUDE 4-6 DIFFERENT recruiting firms for variety
+               - DIVERSIFY across: Hays, Spencer Stuart, Robert Walters, Russell Reynolds, Egon Zehnder, Michael Page
+
+               EXAMPLES OF PROPER FORMAT:
+               - "Sarah Johnson - Technology Recruitment (Mid-Senior level) at Hays Netherlands"
+               - "Mark de Vries - Operations & Supply Chain (Manager level) at Spencer Stuart"
+               - "Lisa Chen - Engineering Talent (Senior IC to Director) at Robert Walters"
+
+               AVOID THESE MISTAKES:
+               - Multiple recruiters from the same firm (max 2 per firm)
+               - Generic descriptions like "Executive Search Consultants at [Company]"
+               - Generic firm descriptions without specific recruiter names
 
             3. WEB SEARCH FOR UPCOMING EVENTS: Search for actual events in Netherlands (November 2025 and later):
                - Search: "{industry} conference Netherlands 2025 2026"
@@ -2534,9 +3127,9 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
                     "Fallback to role types like 'Senior Director of Operations' if search yields no specific people"
                 ],
                 "target_roles": [
-                    "ACTUAL recruiter profiles found on LinkedIn (e.g., 'Maria van Bergen - Senior Technology Recruiter at Hays Netherlands')",
-                    "Real recruiter names and firms from LinkedIn search OR generic guidance if none found",
-                    "Fallback to 'Technology recruiters at Dutch executive search firms' if search fails"
+                    "ACTUAL recruiter names with focus area and hiring level (e.g., 'Maria van Bergen - Technology (Mid-Senior level) at Hays Netherlands')",
+                    "Real recruiter names with specific expertise areas, not generic titles",
+                    "Format: 'Name - Focus Area (Hiring Level) at Company'"
                 ],
                 "connection_strategies": [
                     "Quick networking tips for connecting with recruiters",
@@ -2553,7 +3146,8 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             CRITICAL FORMATTING RULES:
             - USE WEB SEARCH: Leverage Google Search to find actual LinkedIn profiles and real events
             - Target Connections: Prioritize real LinkedIn profiles over generic titles when available
-            - Recruiters: Prioritize actual recruiter names from LinkedIn search over generic guidance
+            - Recruiters: MUST include actual names, focus areas, and hiring levels - NO generic descriptions
+            - Recruiter Format: "Name - Focus Area (Hiring Level) at Company"
             - Events: Prioritize real events with actual dates and venues from web search
             - Events: ONLY include dates November 2025 or later
             - Tips: Keep concise and actionable
@@ -2580,11 +3174,34 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
                         guidance_text = response.text
                         logger.info(f"✅ Grounded search successful using legacy model for networking guidance")
 
-                    # Log if web search was actually used
-                    if hasattr(response, 'grounding_metadata') and response.grounding_metadata:
-                        logger.info(f"✅ Web search was used for networking guidance")
+                    # 🔍 ENHANCED DEBUGGING: Inspect networking guidance response object
+                    print(f"\n🔍 NETWORKING RESPONSE DEBUGGING for {company_name}:")
+                    print(f"   - Response type: {type(response)}")
+                    print(f"   - Response attributes: {dir(response)}")
+
+                    # Check for various possible grounding metadata attributes
+                    grounding_found = False
+                    grounding_attrs = ['grounding_metadata', 'grounding_support', 'search_metadata', 'grounding_data']
+
+                    for attr in grounding_attrs:
+                        if hasattr(response, attr):
+                            attr_value = getattr(response, attr)
+                            print(f"   - Found {attr}: {attr_value}")
+                            if attr_value:
+                                grounding_found = True
+                                logger.info(f"✅ Web search was used for networking guidance (via {attr})")
+                                break
+
+                    if not grounding_found:
+                        print(f"   - No grounding metadata found in networking response")
+                        logger.warning(f"⚠️ Web search may not have been used for networking - no grounding metadata detected")
+
+                        # Additional debugging for new Google genai client
+                        if hasattr(response, '_result') and response._result:
+                            print(f"   - Response._result type: {type(response._result)}")
+                            print(f"   - Response._result attributes: {dir(response._result)}")
                     else:
-                        logger.warning(f"⚠️ Web search may not have been used - check API configuration")
+                        logger.info(f"✅ Web search was used for networking guidance")
 
                 except Exception as grounded_error:
                     # Fallback to regular LLM without grounded search
