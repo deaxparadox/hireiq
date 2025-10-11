@@ -72,9 +72,17 @@ import google.generativeai as genai
 genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
 model = GenerativeModel('gemini-2.5-flash')
 
-# ✅ CORRECT - Use existing configuration
-from google.generativeai import GenerativeModel
-model = GenerativeModel('gemini-2.5-flash')  # Uses config from core/llm.py
+# ✅ CORRECT - Use centralized LLM instances
+from core.llm import llm, structured_llm, grounded_search_model
+
+# For normal chat/generation tasks
+response = await llm.ainvoke("Your prompt here")
+
+# For structured extraction (lower temperature)
+response = await structured_llm.ainvoke("Extract structured data...")
+
+# For grounded search (web search capabilities)
+response = grounded_search_model.generate_content("Search for real data...")
 ```
 
 ## 📚 Documentation Index
@@ -119,7 +127,7 @@ This is a sophisticated career advisor bot built with LangGraph, Google Gemini L
 - **Backend**: Python FastAPI application with enhanced LangGraph workflow engine
 - **Frontend**: Next.js 15 React application with TypeScript and Tailwind CSS
 - **Database**: Supabase PostgreSQL with local SQLite fallback for conversation state
-- **LLM**: Google Gemini 2.5 Flash-Lite for entity extraction and natural language understanding
+- **LLM**: Google Gemini 2.5 Flash for entity extraction, natural language understanding, and grounded search
 - **Workflow**: LangGraph StateGraph with 15+ specialized nodes including contextual routing system
 - **Semantic Processing**: Sentence-transformers for contextual understanding and reference resolution
 

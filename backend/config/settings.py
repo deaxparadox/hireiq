@@ -40,8 +40,8 @@ class Settings(BaseSettings):
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:3000")
     
     # Model Settings
-    llm_model: str = "gemini-2.5-flash-lite"
-    temperature: float = 0.0  # Set to 0 for deterministic structured extraction
+    llm_model: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")  # Using full version for grounded search support
+    temperature: float = float(os.getenv("LLM_TEMPERATURE", "0.0"))  # Read from env or default to 0.0 for deterministic extraction
     
     # Session Settings
     session_timeout_minutes: int = 30

@@ -37,6 +37,11 @@ from langchain_core.messages import HumanMessage, AIMessage
 from pydantic import BaseModel, Field
 import json
 
+# Force core.llm import to initialize grounded search at startup
+print("🔍 MAIN: Importing core.llm to initialize grounded search configuration...")
+import core.llm
+print("✅ MAIN: core.llm imported successfully")
+
 # Import profile utilities with fallback
 try:
     from utils.profile_sanitizer import prepare_profile_for_frontend, prepare_extracted_for_profile
@@ -266,7 +271,7 @@ def read_root():
         "status": "operational",
         "features": {
             "workflow": "enhanced-profile-management",
-            "extraction": "gemini-1.5-pro",
+            "extraction": settings.llm_model,
             "search": "supabase-primary" if settings.supabase_key else "local-json",
             "context": "multi-turn-persistent",
             "memory": "checkpointed",
@@ -300,7 +305,7 @@ def health_check():
             "workflow": "enhanced-langgraph",
             "authentication": "jwt-middleware",
             "database": "supabase-postgresql" if is_database_available() else "local-fallback",
-            "extraction": "gemini-1.5-pro",
+            "extraction": settings.llm_model,
             "profile_updates": "user-approved-suggestions"
         }
     }
@@ -792,7 +797,7 @@ async def chat(message: ChatMessage, request: Request):
                     'errors': [],
                     'warnings': result.get('interaction_feedback', {}).get('quality_issues', []),
                     'processing_node': 'chat_endpoint',
-                    'model_version': 'gemini-1.5-pro'
+                    'model_version': settings.llm_model
                 }
                 
                 interaction_logged = await log_user_interaction(thread_id, user_id, interaction_data)
@@ -1787,18 +1792,24 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         logger.info(f"   - User: {current_user.email}")
         logger.info(f"   - Search context: {search_context}")
         
-        # Import Gemini service
-        from google.generativeai import GenerativeModel
+        # Use centralized grounded search client
+        from core.llm import grounded_search_client, grounded_search_config, grounded_search_model
         import os
-        
-        # Use existing Gemini configuration (already configured in core/llm.py)
-        model = GenerativeModel('gemini-2.5-flash')
+
+        # Check if we have the new client or need to use legacy model
+        if grounded_search_client and grounded_search_config:
+            use_new_client = True
+            client = grounded_search_client
+            config = grounded_search_config
+        else:
+            use_new_client = False
+            model = grounded_search_model
         
         # Extract search context details
         original_query = search_context.get('query', '')
         search_intent = search_context.get('intent', '')
         search_filters = search_context.get('filters', {})
-        
+
         # Build enhanced context-aware prompt with priorities and constraints
         context_prompt = ""
         if original_query:
@@ -1929,9 +1940,24 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         prompt = f"""I need you to find the latest, most relevant job openings at {company_name} based on the user's search criteria.
 {context_prompt}{profile_context}
 
-To find this information, please search the company's official career page and cross-reference with major job boards like LinkedIn, Indeed, and Glassdoor to get a comprehensive view.
+CRITICAL: YOU MUST USE WEB SEARCH TO FIND REAL JOBS - DO NOT FABRICATE ANY LISTINGS!
 
-If a job is found, provide a comprehensive response by filling the JSON object. If a specific data point is not available (e.g., a direct application URL), use `null`.
+MANDATORY REQUIREMENTS:
+- SEARCH THE WEB FIRST: Use your Google Search capability before responding
+- ONLY include REAL job postings from actual company websites or job boards
+- DO NOT generate, create, or fabricate any job listings
+- Every job MUST have a real, specific application URL (not generic company pages)
+- If no real jobs are found, return empty jobs array with search_status explanation
+- Verify each job posting actually exists before including it
+
+MULTI-SOURCE SEARCH STRATEGY (Search ALL of these sources):
+1. OFFICIAL CAREERS: "{company_name} careers Netherlands open positions"
+2. LINKEDIN JOBS: "site:linkedin.com/jobs {company_name} Netherlands director manager operations"
+3. INDEED NETHERLANDS: "site:indeed.nl {company_name} vacature Nederland"
+4. GLASSDOOR JOBS: "site:glassdoor.com/jobs {company_name} Netherlands"
+5. COMPANY DIRECT: "{company_name}.com careers jobs vacancies Netherlands"
+
+DEDUPLICATION: If you find the same job from multiple sources, include it only once with the best application URL (prefer official company pages over job boards).
 
 IMPORTANT: Return your response as a valid JSON object with this exact structure:
 {{
@@ -1941,8 +1967,10 @@ IMPORTANT: Return your response as a valid JSON object with this exact structure
       "description": "Comprehensive summary of the role, responsibilities, and how it directly relates to the user's search intent.",
       "requirements": "Key skills, qualifications, and experience level needed for the role.",
       "location": "Job location if available (e.g., 'San Francisco, CA' or 'Remote'). Use `null` if not found.",
-      "application_url": "Direct application link. Use `null` if not found.",
-      "relevance_reason": "A clear, concise explanation of why this job is a strong match for the user's criteria (e.g., 'This is a Senior AI Engineer role located in San Francisco, which matches the user's interest in AI roles in that city.')."
+      "application_url": "SPECIFIC job posting URL (NOT generic career page). Use `null` if not found.",
+      "posting_date": "When the job was posted (e.g., '2025-10-10' or '3 days ago'). Use `null` if not found.",
+      "source": "Where this job was found (e.g., 'LinkedIn', 'Indeed', 'Company Website', 'Glassdoor')",
+      "relevance_reason": "A clear, concise explanation of why this job is a strong match for the user's criteria."
     }}
   ],
   "company_info": {{
@@ -1955,10 +1983,62 @@ IMPORTANT: Return your response as a valid JSON object with this exact structure
 
 Find 8-12 current, active job postings that match the user's search criteria and profile. Include a diverse range of relevant positions, not just the top few matches. If fewer than 8 relevant jobs are available, include all available matches. If no specific matching jobs are found, include general advice and set the 'jobs' array to empty `[]`. Ensure the JSON is valid and properly formatted.
 """
-        
-        # Call Gemini with structured output attempt
-        response = model.generate_content(prompt)
-        raw_response = response.text
+
+        # Enable web search for finding real job postings
+        logger.info(f"🔍 Using web search to find real job postings at {company_name}")
+
+        try:
+            if use_new_client:
+                # Use new official Google genai client
+                response = client.models.generate_content(
+                    model=settings.llm_model,
+                    contents=prompt,
+                    config=config
+                )
+                raw_response = response.text
+                logger.info(f"✅ Grounded search successful using new client for {company_name}")
+            else:
+                # Use legacy GenerativeModel approach
+                response = model.generate_content(prompt)
+                raw_response = response.text
+                logger.info(f"✅ Grounded search successful using legacy model for {company_name}")
+        except Exception as grounded_error:
+            # Fallback to regular LLM without grounded search
+            logger.warning(f"⚠️ Grounded search failed for {company_name}: {grounded_error}")
+            logger.info(f"🔄 Falling back to regular LLM without web search")
+
+            # Use regular LLM from core/llm.py
+            from core.llm import llm
+
+            # Modify prompt to indicate no web search available
+            fallback_prompt = prompt.replace(
+                "Use web search to find",
+                "Based on your knowledge, suggest likely"
+            ).replace(
+                "Find 8-12 current, active job postings",
+                "Generate 3-5 typical job postings that would likely be available"
+            )
+
+            # Add disclaimer to the prompt
+            fallback_prompt += "\n\nNOTE: This response is based on general knowledge rather than live web search. Recommend the user visit the company's career page for current openings."
+
+            try:
+                fallback_response = await llm.ainvoke(fallback_prompt)
+                raw_response = fallback_response.content if hasattr(fallback_response, 'content') else str(fallback_response)
+                logger.info(f"✅ Fallback LLM successful for {company_name}")
+            except Exception as fallback_error:
+                logger.error(f"❌ Both grounded search and fallback LLM failed for {company_name}: {fallback_error}")
+                raise HTTPException(status_code=503, detail="Job search service temporarily unavailable")
+
+        # Log if web search was actually used (only check if grounded search was successful)
+        try:
+            if hasattr(response, 'grounding_metadata') and response.grounding_metadata:
+                logger.info(f"✅ Web search was used for job search at {company_name}")
+            else:
+                logger.warning(f"⚠️ Web search may not have been used for job search - check API configuration")
+        except NameError:
+            # response variable not defined (fallback was used)
+            logger.info(f"📝 Fallback LLM was used (no web search) for {company_name}")
         
         # 🔍 SYSTEM AUDIT: Complete response logging
         print("\n" + "="*100)
@@ -1989,12 +2069,56 @@ Find 8-12 current, active job postings that match the user's search criteria and
                 print(f"   ✅ JSON parsing successful!")
                 print(f"   - Jobs found: {len(structured_jobs.get('jobs', []))}")
                 print(f"   - Company info available: {'company_info' in structured_jobs}")
-                
-                if 'jobs' in structured_jobs:
+
+                # 🔍 VALIDATE REAL JOBS: Filter out fake/generated job listings
+                if 'jobs' in structured_jobs and structured_jobs['jobs']:
+                    original_count = len(structured_jobs['jobs'])
+                    validated_jobs = []
+
                     for i, job in enumerate(structured_jobs['jobs']):
                         print(f"   - Job {i+1}: {job.get('title', 'No title')}")
-                
-                logger.info(f"✅ Successfully parsed structured jobs for {company_name}")
+
+                        # Check if job appears to be real vs generated
+                        application_url = job.get('application_url', '')
+                        is_real_job = True
+                        fake_indicators = []
+
+                        # Red flags for fake jobs
+                        if not application_url or application_url == 'null':
+                            fake_indicators.append("No application URL")
+                            is_real_job = False
+                        elif any(generic in application_url.lower() for generic in [
+                            'careers', 'jobs', 'find-your-job', '/careers/', '/jobs/'
+                        ]) and '?' not in application_url and 'job' not in application_url.lower().split('/')[-1]:
+                            fake_indicators.append("Generic career page URL")
+                            is_real_job = False
+
+                        # Check for overly generic job descriptions that sound generated
+                        description = job.get('description', '')
+                        if len(description) > 500 and 'this role' in description.lower():
+                            # Long, templated descriptions are often AI-generated
+                            fake_indicators.append("AI-generated description pattern")
+                            is_real_job = False
+
+                        if is_real_job:
+                            validated_jobs.append(job)
+                            print(f"     ✅ VALIDATED as real job")
+                        else:
+                            print(f"     ❌ FILTERED OUT: {', '.join(fake_indicators)}")
+
+                    # Update structured_jobs with validated jobs
+                    structured_jobs['jobs'] = validated_jobs
+
+                    print(f"   🔍 JOB VALIDATION RESULTS:")
+                    print(f"     - Original jobs: {original_count}")
+                    print(f"     - Validated real jobs: {len(validated_jobs)}")
+                    print(f"     - Filtered out: {original_count - len(validated_jobs)}")
+
+                    if len(validated_jobs) == 0:
+                        print(f"   ⚠️ WARNING: All jobs filtered as fake/generated - may need to return empty result")
+                        structured_jobs['company_info']['search_status'] = f"No real job postings found. Filtered out {original_count} AI-generated listings."
+
+                logger.info(f"✅ Successfully parsed and validated structured jobs for {company_name}")
             else:
                 print(f"   ❌ No valid JSON brackets found in response")
                 logger.warning(f"⚠️ No valid JSON found in response for {company_name}")
@@ -2327,9 +2451,17 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             logger.warning(f"⚠️ No shortlisted jobs found for user {user_id}")
             return []
 
-        # Use existing Gemini configuration (already configured in core/llm.py)
-        from google.generativeai import GenerativeModel
-        model = GenerativeModel('gemini-2.5-flash')
+        # Use centralized grounded search client (already configured in core/llm.py)
+        from core.llm import grounded_search_client, grounded_search_config, grounded_search_model
+
+        # Check if we have the new client or need to use legacy model
+        if grounded_search_client and grounded_search_config:
+            use_new_client = True
+            client = grounded_search_client
+            config = grounded_search_config
+        else:
+            use_new_client = False
+            model = grounded_search_model
 
         responses = []
 
@@ -2363,39 +2495,48 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             - User Skills: {', '.join(user_skills[:5]) if user_skills else 'Not specified'}
             - Current Date: October 2025
 
-            REQUIREMENTS - Find REAL people and REAL events:
+            REQUIREMENTS - Search LinkedIn for REAL employees (use web search capabilities):
 
-            1. TARGET COMPANY CONNECTIONS: Research specific people from {company_name} to connect with:
-               - {job_title} managers, directors, and team leads at {company_name}
-               - Senior staff in relevant departments (Product, Engineering, Operations, etc.)
-               - People with similar backgrounds ({user_current_role} → {user_target_role})
-               - Include realistic names like "John Smith - Senior Director Global Operations at {company_name}"
+            1. LINKEDIN SEARCH FOR TARGET CONNECTIONS: Use web search to find actual LinkedIn profiles of people working at {company_name}:
+               - Search: "site:linkedin.com {job_title} {company_name}"
+               - Search: "site:linkedin.com director operations {company_name}"
+               - Search: "site:linkedin.com VP engineering {company_name}"
+               - Look for people with titles like: {job_title} managers, directors, team leads
+               - Find senior staff in: Product, Engineering, Operations, Supply Chain departments
+               - Prioritize people with career paths similar to: {user_current_role} → {user_target_role}
+               - RETURN ACTUAL NAMES found on LinkedIn like "Sarah Chen - VP of Engineering at {company_name}"
+               - If no specific names found, use generic titles like "VP of Engineering" or "Director of Operations"
 
-            2. DUTCH RECRUITERS: Research actual recruiters from Netherlands headhunting firms who specialize in:
-               - {industry} industry recruiting in {location}
-               - {job_title} positions at companies like {company_name}
-               - Hiring {user_current_role} → {user_target_role} transitions
-               - Reference firms like those listed on headhuntersinnederland.nl for authenticity
+            2. LINKEDIN SEARCH FOR DUTCH RECRUITERS: Use web search to find actual recruiters specializing in {industry}:
+               - Search: "site:linkedin.com recruiter {industry} Netherlands"
+               - Search: "site:linkedin.com headhunter technology Netherlands"
+               - Look for recruiters at firms like: Hays Netherlands, Spencer Stuart, Russell Reynolds, Egon Zehnder
+               - Find specialists in: {job_title} positions and {user_current_role} → {user_target_role} transitions
+               - RETURN ACTUAL NAMES found like "Maria van Bergen - Senior Technology Recruiter at Hays Netherlands"
+               - If no specific names found, use generic guidance like "Technology recruiters at Dutch executive search firms"
 
-            3. FUTURE EVENTS ONLY: Research actual upcoming events in {location} (October 2025 and later):
-               - {industry} professional conferences
-               - Technology/innovation events in Netherlands
-               - Career networking meetups for {user_target_role} roles
-               - ONLY include events with dates after October 2025
+            3. WEB SEARCH FOR UPCOMING EVENTS: Search for actual events in Netherlands (November 2025 and later):
+               - Search: "{industry} conference Netherlands 2025 2026"
+               - Search: "technology networking events Netherlands 2025"
+               - Search: "career fair {industry} Netherlands"
+               - Look for professional conferences, meetups, career fairs
+               - RETURN ACTUAL EVENTS found with dates, venues, websites
+               - Format: "Event Name: Date, Location, Netherlands (website if available)"
+               - If no specific events found, provide general guidance like "Look for {industry} conferences in Netherlands"
 
             4. NETWORKING TIPS: Provide actionable networking strategies
 
             Respond in exactly this JSON format:
             {{
                 "target_connections": [
-                    "Specific people from {company_name} (e.g., 'John Smith - Senior Director Global Operations at {company_name}')",
-                    "Names of team leads, managers, and directors in relevant departments",
-                    "People with similar career backgrounds or roles you're targeting"
+                    "ACTUAL LinkedIn profiles found (e.g., 'Sarah Chen - VP of Engineering at {company_name}') OR generic titles if none found",
+                    "Real names and current titles from LinkedIn search results",
+                    "Fallback to role types like 'Senior Director of Operations' if search yields no specific people"
                 ],
                 "target_roles": [
-                    "Real recruiter names from Dutch firms (e.g., 'Marina van der Berg - Senior Tech Recruiter at Hays Netherlands')",
-                    "Names of recruiting managers in {industry} sector specializing in {location}",
-                    "Specific headhunters from established Netherlands recruitment agencies"
+                    "ACTUAL recruiter profiles found on LinkedIn (e.g., 'Maria van Bergen - Senior Technology Recruiter at Hays Netherlands')",
+                    "Real recruiter names and firms from LinkedIn search OR generic guidance if none found",
+                    "Fallback to 'Technology recruiters at Dutch executive search firms' if search fails"
                 ],
                 "connection_strategies": [
                     "Quick networking tips for connecting with recruiters",
@@ -2410,16 +2551,64 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             }}
 
             CRITICAL FORMATTING RULES:
-            - Recruiters: Include real names from established Dutch recruitment firms
-            - Events: Format as "Event Name: Date, Location, Netherlands (website)"
+            - USE WEB SEARCH: Leverage Google Search to find actual LinkedIn profiles and real events
+            - Target Connections: Prioritize real LinkedIn profiles over generic titles when available
+            - Recruiters: Prioritize actual recruiter names from LinkedIn search over generic guidance
+            - Events: Prioritize real events with actual dates and venues from web search
             - Events: ONLY include dates November 2025 or later
             - Tips: Keep concise and actionable
             - All content must be Netherlands/Dutch focused
             """
 
             try:
-                response = model.generate_content(prompt)
-                guidance_text = response.text
+                # Enable web search for finding real LinkedIn profiles
+                logger.info(f"🔍 Using web search to find real LinkedIn profiles for {job_title} at {company_name}")
+
+                try:
+                    if use_new_client:
+                        # Use new official Google genai client
+                        response = client.models.generate_content(
+                            model=settings.llm_model,
+                            contents=prompt,
+                            config=config
+                        )
+                        guidance_text = response.text
+                        logger.info(f"✅ Grounded search successful using new client for networking guidance")
+                    else:
+                        # Use legacy GenerativeModel approach
+                        response = model.generate_content(prompt)
+                        guidance_text = response.text
+                        logger.info(f"✅ Grounded search successful using legacy model for networking guidance")
+
+                    # Log if web search was actually used
+                    if hasattr(response, 'grounding_metadata') and response.grounding_metadata:
+                        logger.info(f"✅ Web search was used for networking guidance")
+                    else:
+                        logger.warning(f"⚠️ Web search may not have been used - check API configuration")
+
+                except Exception as grounded_error:
+                    # Fallback to regular LLM without grounded search
+                    logger.warning(f"⚠️ Grounded search failed for networking guidance: {grounded_error}")
+                    logger.info(f"🔄 Falling back to regular LLM for networking guidance")
+
+                    # Use regular LLM from core/llm.py
+                    from core.llm import llm
+
+                    # Modify prompt to indicate no web search available
+                    fallback_prompt = prompt.replace(
+                        "Use web search capabilities",
+                        "Based on your knowledge"
+                    ).replace(
+                        "Search LinkedIn for REAL employees",
+                        "Suggest typical employees that would likely work"
+                    )
+
+                    # Add disclaimer to the prompt
+                    fallback_prompt += "\n\nNOTE: This guidance is based on general knowledge rather than live web search. Recommend the user search LinkedIn directly for current employees."
+
+                    fallback_response = await llm.ainvoke(fallback_prompt)
+                    guidance_text = fallback_response.content if hasattr(fallback_response, 'content') else str(fallback_response)
+                    logger.info(f"✅ Fallback LLM successful for networking guidance")
 
                 # Parse JSON response
                 import json
@@ -2450,12 +2639,28 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
 
             except Exception as e:
                 logger.error(f"❌ Failed to generate guidance for job {job_data['job_id']}: {e}")
-                # Create fallback guidance
+                # Create fallback guidance with generic but helpful information
                 fallback_guidance = NetworkingGuidance(
-                    target_connections=[f"Hiring managers at {company_name}", f"{industry} team leads"],
-                    target_roles=[f"Dutch recruiters specializing in {industry}", f"{industry} headhunters in Netherlands"],
-                    connection_strategies=[f"LinkedIn search: {company_name}", "Company careers page"],
-                    industry_events=[f"{industry} networking events", "Professional associations"]
+                    target_connections=[
+                        f"Search LinkedIn for: '{job_title} {company_name}'",
+                        f"Look for: VP of Engineering, Director of Operations at {company_name}",
+                        f"Target: Senior managers in {industry} departments"
+                    ],
+                    target_roles=[
+                        f"Search LinkedIn for: 'recruiter {industry} Netherlands'",
+                        f"Contact recruiters at: Hays Netherlands, Spencer Stuart Netherlands",
+                        f"Look for: Technology recruiters specializing in {industry}"
+                    ],
+                    connection_strategies=[
+                        f"Use LinkedIn search: site:linkedin.com {company_name}",
+                        f"Check company careers page and leadership team",
+                        f"Join {industry} professional groups on LinkedIn"
+                    ],
+                    industry_events=[
+                        f"Search for: '{industry} conference Netherlands 2025'",
+                        f"Look for: Technology meetups in Amsterdam/Rotterdam",
+                        f"Check: Professional associations in {industry}"
+                    ]
                 )
 
                 response_data = ConnectEngageResponse(

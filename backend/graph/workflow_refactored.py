@@ -162,7 +162,8 @@ async def extraction_node(state: ConversationState) -> ConversationState:
         logger.info(f"🧠 EXTRACTION: Processing user message")
         logger.info(f"   - Thread ID: {thread_id}")
         logger.info(f"   - Message: '{message[:100]}...' ({len(message)} chars)")
-        logger.info(f"   - Using: Gemini 1.5 Pro")
+        from config.settings import settings
+        logger.info(f"   - Using: {settings.llm_model}")
         
         result = await extract_with_gemini(state)
         

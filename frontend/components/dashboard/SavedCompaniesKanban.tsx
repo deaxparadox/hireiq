@@ -1,7 +1,7 @@
 // frontend/components/dashboard/SavedCompaniesKanban.tsx
 
 import React, { useState, useEffect } from 'react';
-import { Building, MapPin, ExternalLink, Plus, Filter, Search } from 'lucide-react';
+import { Building, MapPin, ExternalLink, Plus, Filter, Search, Bookmark, Users } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 interface SavedCompany {
@@ -287,8 +287,17 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   // Fetch jobs for a company and expand the panel
   const fetchCompanyJobs = async (company: SavedCompany) => {
-    if (!session?.access_token) {
-      console.error('❌ No access token available for jobs request');
+    // Enhanced authentication debugging
+    if (!session) {
+      console.error('❌ No session available');
+      setError('Authentication required. Please log in to view jobs.');
+      return;
+    }
+
+    if (!session.access_token) {
+      console.error('❌ No access token in session');
+      console.log('🔍 Session structure:', Object.keys(session));
+      setError('Authentication token missing. Please try logging out and back in.');
       return;
     }
 
@@ -299,9 +308,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     console.log('🎯 Search context:', searchContext);
     console.log('🔑 Access token available:', !!session.access_token);
     console.log('🔑 Token preview:', session.access_token.substring(0, 20) + '...');
-    
+    console.log('🔍 Session user:', session.user?.email);
+    console.log('🔍 Token expires at:', session.expires_at);
+
     setJobsLoading(companyName);
-    
+
     try {
       const response = await fetch(`http://localhost:8000/api/companies/${encodeURIComponent(companyName)}/jobs`, {
         method: 'POST',
@@ -379,9 +390,19 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         setExpandedJobsCompany(companyName);
       } else {
         console.error('Failed to fetch jobs');
+
+        // Handle authentication errors
+        if (response.status === 401) {
+          setError('Authentication failed. Please log out and log back in.');
+        } else if (response.status === 403) {
+          setError('Access denied. Please check your permissions.');
+        } else {
+          setError(`Failed to fetch jobs (Status: ${response.status})`);
+        }
       }
     } catch (err) {
       console.error('Error fetching jobs:', err);
+      setError('Network error while fetching jobs. Please check your connection.');
     } finally {
       setJobsLoading(null);
     }
@@ -1129,7 +1150,10 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                       {/* Column Header */}
                       <div className={`rounded-t-lg border-t border-l border-r p-3 ${shortlistColumn.color}`}>
                         <div className="flex items-center justify-between">
-                          <h3 className="font-semibold text-gray-800">{shortlistColumn.title}</h3>
+                          <div className="flex items-center gap-2">
+                            <Bookmark className="w-4 h-4 text-green-600" />
+                            <h3 className="font-semibold text-gray-800">{shortlistColumn.title}</h3>
+                          </div>
                           <div className="flex items-center gap-2">
                             {shortlistedJobs.length > 0 && (
                               <button
@@ -1323,10 +1347,13 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                           )}
                           
                           {!shortlistLoading && !shortlistError && shortlistedJobs.length === 0 && (
-                            <div className="text-center py-8 text-gray-500">
-                              <p className="text-sm">No jobs shortlisted yet</p>
-                              <p className="text-xs mt-1">Click "Shortlist" on jobs you're interested in</p>
-                              <p className="text-xs mt-1 text-green-600">💡 Jobs persist across sessions like a shopping cart</p>
+                            <div className="flex items-center justify-center h-full min-h-96 -m-2">
+                              <div className="text-center text-gray-500">
+                                <div className="text-4xl mb-4">📋</div>
+                                <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">No jobs shortlisted yet</h4>
+                                <p className="text-xs text-gray-500 font-medium">Click "Shortlist" on jobs you're interested in</p>
+                                <p className="text-xs mt-1 text-green-600">💡 Jobs persist across sessions like a shopping cart</p>
+                              </div>
                             </div>
                           )}
                         </div>
@@ -1347,7 +1374,10 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                       {/* Column Header */}
                       <div className={`rounded-t-lg border-t border-l border-r p-3 ${connectEngageColumn.color}`}>
                         <div className="flex items-center justify-between">
-                          <h3 className="font-semibold text-gray-800">{connectEngageColumn.title}</h3>
+                          <div className="flex items-center gap-2">
+                            <Users className="w-4 h-4 text-purple-600" />
+                            <h3 className="font-semibold text-gray-800">{connectEngageColumn.title}</h3>
+                          </div>
                           <div className="flex items-center gap-2">
                             {networkingGuidance.length > 0 && (
                               <button
@@ -1479,16 +1509,18 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                               <button
                                 onClick={fetchNetworkingGuidance}
                                 disabled={connectEngageLoading}
-                                className="bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-lg transition-colors disabled:opacity-50"
+                                className="text-sm bg-purple-100 text-purple-700 px-4 py-2 rounded-md hover:bg-purple-200 disabled:opacity-50 font-medium transition-colors"
                               >
                                 {connectEngageLoading ? 'Generating...' : 'Generate Networking Guidance'}
                               </button>
                             </div>
                           ) : (
-                            <div className="text-center py-8 text-gray-500">
-                              <div className="text-4xl mb-4">🔗</div>
-                              <p className="text-lg font-medium mb-2">Connect & Engage</p>
-                              <p className="text-sm">Shortlist some jobs first to get networking guidance</p>
+                            <div className="flex items-center justify-center h-full min-h-96 -m-2">
+                              <div className="text-center text-gray-500">
+                                <div className="text-4xl mb-4">🔗</div>
+                                <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">Connect & Engage</h4>
+                                <p className="text-xs text-gray-500 font-medium">Shortlist some jobs first to get networking guidance</p>
+                              </div>
                             </div>
                           )}
                         </div>
