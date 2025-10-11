@@ -9,6 +9,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### C-suite Filtering & UI Consistency Improvements (2025-10-11)
+- **Purpose**: Fix persistent C-suite executive suggestions for mid-level roles and improve Kanban UI consistency
+  - **Target Role Classification**: Fixed seniority classification to focus on target role rather than user's current role
+  - **UI Consistency**: Standardized remove buttons and clear all functionality across Kanban columns
+  - **Expandable Descriptions**: Restored show more/less functionality for company descriptions in interested column
+
+- **Seniority Classification Logic Fix** (`backend/main.py:2570-2599`):
+  - **Root Cause Resolution**: Fixed `_determine_seniority_level()` function that incorrectly classified "Program Manager" roles as executive due to user's "Director of operation" current role
+  - **Target Role Priority**: Modified logic to prioritize target role classification for filtering decisions
+    ```python
+    # Focus on TARGET ROLE for filtering - what level should this position connect with?
+    if any(keyword in target_role_lower for keyword in c_suite_keywords + executive_keywords):
+        return "executive"
+    # Smart director handling - if target role contains "manager", don't auto-classify as executive
+    if any(keyword in current_role_lower for keyword in director_keywords) and "manager" not in target_role_lower:
+        return "executive"
+    ```
+  - **Expected Behavior**: "Program Manager" roles now correctly classified as `mid_level` enabling C-suite filtering
+
+- **Kanban UI Consistency Improvements** (`frontend/components/dashboard/SavedCompaniesKanban.tsx`):
+  - **Removed Redundant Dropdowns**: Eliminated "interested" and "delete" dropdown options from interested column cards
+  - **Added Individual Remove Buttons**: Added "✕ Remove" buttons to interested column cards matching shortlist column pattern
+  - **Consistent Button Styling**: Standardized remove button appearance across all columns with red text and hover effects
+  - **Enhanced User Experience**: Users can now remove individual companies consistently across all Kanban columns
+
+- **Restored Expandable Descriptions** (`frontend/components/dashboard/SavedCompaniesKanban.tsx`):
+  - **State Management**: Added `expandedCompanyDescriptions` state to track expanded descriptions
+  - **Toggle Functionality**: Implemented `toggleCompanyDescription()` function for expand/collapse behavior
+  - **Smart Display Logic**: Show "Show more" button only for descriptions longer than 150 characters
+  - **Dynamic UI**: Descriptions conditionally show 2 lines (collapsed) or full text (expanded) with proper button text
+
 #### Production Readiness & Connect & Engage Networking Fixes (2025-10-11) 🚀 PRODUCTION READY
 - **Purpose**: Complete system validation and fix Connect & Engage networking restrictions for production deployment
   - **Connect & Engage Networking Fixes**: Fixed inappropriate C-suite executive suggestions for mid-level manager roles

@@ -61,6 +61,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const [parsedJobs, setParsedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, stable_job_url?: string, application_url?: string, relevance_reason?: string}>>([]);
   const [expandedJobDescriptions, setExpandedJobDescriptions] = useState<Set<string>>(new Set());
   const [expandedShortlistDescriptions, setExpandedShortlistDescriptions] = useState<Set<string>>(new Set());
+  const [expandedCompanyDescriptions, setExpandedCompanyDescriptions] = useState<Set<string>>(new Set());
   const [shortlistedJobs, setShortlistedJobs] = useState<Array<{id: string, title: string, description: string, company: string, requirements?: string, location?: string, stable_job_url?: string, application_url?: string, relevance_reason?: string, shortlist_id?: string}>>([]);
   const [shortlistLoading, setShortlistLoading] = useState(false);
   const [shortlistError, setShortlistError] = useState<string | null>(null);
@@ -441,6 +442,19 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     });
   };
 
+  // Toggle company description expansion
+  const toggleCompanyDescription = (companyId: string) => {
+    setExpandedCompanyDescriptions(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(companyId)) {
+        newSet.delete(companyId);
+      } else {
+        newSet.add(companyId);
+      }
+      return newSet;
+    });
+  };
+
   // Fetch shortlisted jobs from database
   const fetchShortlistedJobs = async () => {
     if (!session?.access_token) {
@@ -616,9 +630,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       return;
     }
 
-    if (!window.confirm('Are you sure you want to clear all shortlisted jobs? This cannot be undone.')) {
-      return;
-    }
 
     try {
       const response = await fetch('http://localhost:8000/api/jobs/shortlist', {
@@ -697,6 +708,46 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const clearNetworkingGuidance = () => {
     setNetworkingGuidance([]);
     setConnectEngageError(null);
+  };
+
+  // Clear jobs panel
+  const clearJobsPanel = () => {
+    setParsedJobs([]);
+    setExpandedJobsCompany(null);
+    setExpandedJobDescriptions(new Set());
+  };
+
+  // Clear all interested companies
+  const clearAllInterestedCompanies = async () => {
+    if (!session?.access_token) {
+      console.error('No access token available for clearing interested companies');
+      return;
+    }
+
+    try {
+      const interestedCompanies = companies.filter(company => company.status === 'interested');
+
+      // Update each company status to null/default to effectively remove them
+      const promises = interestedCompanies.map(company =>
+        fetch(`http://localhost:8000/api/companies/${encodeURIComponent(company.company_data.name)}/status`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ status: null })
+        })
+      );
+
+      await Promise.all(promises);
+
+      // Refresh the companies list
+      await fetchSavedCompanies();
+
+    } catch (error) {
+      console.error('Error clearing interested companies:', error);
+      setError('Failed to clear interested companies. Please try again.');
+    }
   };
 
   // Remove individual networking guidance item
@@ -833,9 +884,20 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                             <Heart className="w-4 h-4 text-blue-600" />
                             <h3 className="font-semibold text-gray-800">{interestedColumn.title}</h3>
                           </div>
-                          <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
-                            {interestedColumn.count}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            {interestedColumn.count > 0 && (
+                              <button
+                                onClick={clearAllInterestedCompanies}
+                                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
+                                title="Clear all interested companies"
+                              >
+                                Clear All
+                              </button>
+                            )}
+                            <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
+                              {interestedColumn.count}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
@@ -851,11 +913,23 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                                 <h4 className="font-semibold text-gray-900 text-sm">
                                   {company.company_data.name}
                                 </h4>
-                                {company.source === 'llm' && (
-                                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
-                                    AI Generated
-                                  </span>
-                                )}
+                                <div className="flex items-center gap-2">
+                                  {company.source === 'llm' && (
+                                    <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
+                                      AI Generated
+                                    </span>
+                                  )}
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      deleteCompany(company.id);
+                                    }}
+                                    className="text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 flex-shrink-0"
+                                    title="Remove from interested"
+                                  >
+                                    ✕ Remove
+                                  </button>
+                                </div>
                               </div>
                               
                               <p className="text-xs text-gray-600 mb-2">
@@ -870,9 +944,24 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                               )}
                               
                               {company.company_data.description && (
-                                <p className="text-xs text-gray-600 line-clamp-2 mb-3">
-                                  {company.company_data.description}
-                                </p>
+                                <div className="mb-3">
+                                  <p className={`text-xs text-gray-600 ${
+                                    expandedCompanyDescriptions.has(company.id) ? '' : 'line-clamp-2'
+                                  }`}>
+                                    {company.company_data.description}
+                                  </p>
+                                  {company.company_data.description.length > 150 && (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleCompanyDescription(company.id);
+                                      }}
+                                      className="text-xs text-blue-600 hover:text-blue-700 mt-1"
+                                    >
+                                      {expandedCompanyDescriptions.has(company.id) ? 'Show less' : 'Show more'}
+                                    </button>
+                                  )}
+                                </div>
                               )}
                               
                               <div className="flex items-center justify-between">
@@ -906,17 +995,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                                 </div>
                               </div>
 
-                              {/* Status Change Buttons */}
-                              <div className="mt-3 pt-3 border-t border-gray-100">
-                                <select
-                                  value={company.status}
-                                  onChange={(e) => handleStatusChange(company.id, e.target.value)}
-                                  className="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                >
-                                  <option value="interested">Interested</option>
-                                  <option value="delete" className="text-red-600">Delete</option>
-                                </select>
-                              </div>
                             </div>
                           ))}
                           
@@ -944,14 +1022,25 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                         {expandedJobsCompany ? `Jobs at ${expandedJobsCompany}` : 'Jobs'}
                       </h3>
                     </div>
-                    {expandedJobsCompany && (
-                      <button
-                        onClick={closeJobsPanel}
-                        className="text-gray-500 hover:text-gray-700 p-1"
-                      >
-                        <Plus className="w-4 h-4 rotate-45" />
-                      </button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {expandedJobsCompany && parsedJobs.length > 0 && (
+                        <button
+                          onClick={clearJobsPanel}
+                          className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
+                          title="Clear all jobs"
+                        >
+                          Clear All
+                        </button>
+                      )}
+                      {expandedJobsCompany && (
+                        <button
+                          onClick={closeJobsPanel}
+                          className="text-gray-500 hover:text-gray-700 p-1"
+                        >
+                          <Plus className="w-4 h-4 rotate-45" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
 

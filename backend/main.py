@@ -2133,7 +2133,6 @@ Find 8-12 current, active job postings that match the user's search criteria and
                         # 🚨 CRITICAL: Check for future dates (like 2025-09-01 when it's Oct 2025)
                         if posting_date:
                             try:
-                                from datetime import datetime
                                 if '-' in posting_date and len(posting_date) >= 10:
                                     job_date = datetime.strptime(posting_date[:10], '%Y-%m-%d')
                                     current_date = datetime.now()
@@ -2569,32 +2568,127 @@ async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request:
 # ============================================
 
 def _determine_seniority_level(current_role: str, target_role: str) -> str:
-    """Determine appropriate seniority level for connection targeting"""
+    """Determine appropriate seniority level for connection targeting
+
+    CRITICAL: This function determines the filtering level based on TARGET ROLE primarily.
+    The target role classification determines what level of connections to recommend.
+    """
     current_role_lower = current_role.lower() if current_role else ""
     target_role_lower = target_role.lower() if target_role else ""
 
-    # Executive level roles (C-suite, VPs, Directors)
-    executive_keywords = ["ceo", "cto", "cfo", "vp", "vice president", "president", "director", "chief"]
-    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in executive_keywords):
+    # 🚨 CRITICAL: Check for C-suite/Executive keywords FIRST and explicitly
+    # Focus on TARGET ROLE for filtering - what level should this position connect with?
+    c_suite_keywords = ["ceo", "cto", "cfo", "coo", "cco", "chief operating", "chief technology", "chief financial", "chief commercial"]
+    executive_keywords = ["president", "co-founder", "founder", "co-ceo", "vice president", "vp"]
+
+    # If TARGET role contains C-suite or top executive terms, it's definitely executive level
+    if any(keyword in target_role_lower for keyword in c_suite_keywords + executive_keywords):
         return "executive"
 
-    # Senior management roles (but not C-suite)
-    senior_manager_keywords = ["senior manager", "senior director", "head of", "principal manager"]
+    # If CURRENT role is C-suite but target isn't, still consider it executive for context
+    if any(keyword in current_role_lower for keyword in c_suite_keywords + executive_keywords):
+        return "executive"
+
+    # Director level - prioritize TARGET role classification
+    director_keywords = ["director", "head of"]
+    if any(keyword in target_role_lower for keyword in director_keywords):
+        return "executive"
+
+    # Only consider current role director status if target role is ambiguous
+    if any(keyword in current_role_lower for keyword in director_keywords) and "manager" not in target_role_lower:
+        return "executive"
+
+    # 🎯 EXPLICITLY handle Group Manager as MID-LEVEL (not executive!)
+    group_manager_keywords = ["group manager", "team manager", "area manager", "regional manager"]
+    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in group_manager_keywords):
+        return "mid_level"
+
+    # Senior management roles (but not C-suite or directors)
+    senior_manager_keywords = ["senior manager", "principal manager", "operations manager", "department manager"]
     if any(keyword in current_role_lower or keyword in target_role_lower for keyword in senior_manager_keywords):
         return "manager"
 
-    # Mid-level management roles (team leads, group managers, managers)
-    mid_manager_keywords = ["manager", "team lead", "group lead", "lead", "supervisor"]
+    # Mid-level management roles (team leads, managers, supervisors)
+    mid_manager_keywords = ["manager", "team lead", "group lead", "lead", "supervisor", "coordinator"]
     if any(keyword in current_role_lower or keyword in target_role_lower for keyword in mid_manager_keywords):
         return "mid_level"
 
     # Senior individual contributors
-    senior_keywords = ["senior", "staff", "principal", "architect"]
+    senior_keywords = ["senior", "staff", "principal", "architect", "specialist"]
     if any(keyword in current_role_lower or keyword in target_role_lower for keyword in senior_keywords):
         return "senior"
 
     # Default to mid-level
     return "mid_level"
+
+def _filter_inappropriate_connections(guidance_data: dict, seniority_level: str, job_title: str, company_name: str) -> dict:
+    """
+    🚨 CRITICAL VALIDATION: Filter out inappropriate C-suite connections for mid/senior level roles
+    This is a last-resort validation to catch LLM failures to follow prompt instructions
+    """
+    logger.info(f"🔥 FILTERING CONNECTIONS: Validating connections for '{job_title}' (seniority: {seniority_level})")
+
+    # Define prohibited titles for mid_level and senior roles
+    prohibited_c_suite = [
+        'ceo', 'cto', 'cfo', 'coo', 'cco', 'crco', 'chro', 'cpo', 'cmo',
+        'chief executive', 'chief operating', 'chief technology', 'chief financial',
+        'chief commercial', 'chief revenue', 'chief human resources', 'chief product',
+        'chief marketing', 'co-ceo', 'co-founder', 'founder', 'president',
+        'executive vice president', 'evp', 'board member', 'board of directors'
+    ]
+
+    # Filter target_connections
+    original_connections = guidance_data.get('target_connections', [])
+    filtered_connections = []
+    blocked_count = 0
+
+    for connection in original_connections:
+        connection_lower = connection.lower()
+        is_prohibited = any(prohibited in connection_lower for prohibited in prohibited_c_suite)
+
+        if is_prohibited:
+            blocked_count += 1
+            logger.warning(f"🚫 BLOCKED INAPPROPRIATE CONNECTION: '{connection}' (contains C-suite title)")
+        else:
+            filtered_connections.append(connection)
+            logger.info(f"✅ APPROVED CONNECTION: '{connection}'")
+
+    # Filter target_roles similarly
+    original_roles = guidance_data.get('target_roles', [])
+    filtered_roles = []
+
+    for role in original_roles:
+        role_lower = role.lower()
+        is_prohibited = any(prohibited in role_lower for prohibited in prohibited_c_suite)
+
+        if is_prohibited:
+            blocked_count += 1
+            logger.warning(f"🚫 BLOCKED INAPPROPRIATE ROLE: '{role}' (contains C-suite title)")
+        else:
+            filtered_roles.append(role)
+            logger.info(f"✅ APPROVED ROLE: '{role}'")
+
+    # Update guidance data with filtered results
+    guidance_data['target_connections'] = filtered_connections
+    guidance_data['target_roles'] = filtered_roles
+
+    logger.info(f"🎯 FILTERING COMPLETE: Blocked {blocked_count} inappropriate suggestions for {job_title}")
+
+    # Add replacement connections if we filtered out too many
+    if len(filtered_connections) < 3:
+        safe_replacements = [
+            f"Senior Manager - Operations at {company_name}",
+            f"Team Lead - {job_title.split()[0]} at {company_name}",
+            f"Group Manager - Technology at {company_name}",
+            f"Senior Analyst - Operations at {company_name}",
+            f"Principal Consultant at {company_name}"
+        ]
+
+        needed = min(3 - len(filtered_connections), len(safe_replacements))
+        guidance_data['target_connections'].extend(safe_replacements[:needed])
+        logger.info(f"🔄 ADDED {needed} safe replacement connections")
+
+    return guidance_data
 
 def _extract_profession_category(user_profile: dict, skills: list, education: list) -> tuple[str, list[str]]:
     """
@@ -3031,6 +3125,12 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             # Determine seniority level for appropriate connection targeting
             seniority_level = _determine_seniority_level(user_current_role, job_title)
 
+            # 🚨 DEBUG: Log seniority detection for Team Lead troubleshooting
+            logger.info(f"🎯 SENIORITY DEBUG for '{job_title}' at {company_name}:")
+            logger.info(f"   Current Role: '{user_current_role}' | Target Role: '{job_title}'")
+            logger.info(f"   Detected Seniority Level: '{seniority_level}'")
+            logger.info(f"   Should exclude C-suite: {seniority_level in ['mid_level', 'senior']}")
+
             # Extract profession category using comprehensive ontology system
             profession_key, primary_industries = _extract_profession_category(user_profile, user_skills, user_education)
 
@@ -3058,15 +3158,24 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
 
             1. LINKEDIN SEARCH FOR TARGET CONNECTIONS (SENIORITY-APPROPRIATE): Use web search to find actual LinkedIn profiles at {company_name}:
 
-               🚨 CRITICAL: FOR {seniority_level.upper()} LEVEL TARGET ROLE:
-               {"🚫 STRICTLY FORBIDDEN: Do NOT suggest anyone with CEO, CTO, CFO, COO, CCO, President, Co-founder, or C-level titles" if seniority_level in ["mid_level", "senior"] else ""}
-               {"✅ ONLY Target: Senior Managers, Team Leads, Group Managers, Department Managers, Senior Individual Contributors" if seniority_level in ["mid_level", "senior"] else ""}
+               🚨🚨🚨 ABSOLUTE REQUIREMENT FOR {seniority_level.upper()} LEVEL TARGET ROLE:
+               {"⛔ COMPLETELY FORBIDDEN - NEVER SUGGEST THESE TITLES:" if seniority_level in ["mid_level", "senior"] else ""}
+               {"   ❌ CEO, CTO, CFO, COO, CCO, CRCO, President, Co-founder, Founder, Co-CEO" if seniority_level in ["mid_level", "senior"] else ""}
+               {"   ❌ Chief Operating Officer, Chief Technology Officer, Chief Financial Officer" if seniority_level in ["mid_level", "senior"] else ""}
+               {"   ❌ Chief Commercial Officer, Vice President, VP, Executive Vice President" if seniority_level in ["mid_level", "senior"] else ""}
+               {"   ❌ Any title containing 'Chief' or 'President' or 'Co-founder'" if seniority_level in ["mid_level", "senior"] else ""}
+
+               {"✅ ONLY ACCEPTABLE TARGETS FOR MID-LEVEL:" if seniority_level in ["mid_level", "senior"] else ""}
+               {"   ✓ Senior Manager, Operations Manager, Department Manager" if seniority_level in ["mid_level", "senior"] else ""}
+               {"   ✓ Team Lead, Group Lead, Area Manager, Regional Manager" if seniority_level in ["mid_level", "senior"] else ""}
+               {"   ✓ Senior Analyst, Principal Consultant, Senior Specialist" if seniority_level in ["mid_level", "senior"] else ""}
+
                {"✅ Target: Directors, VPs, senior management (but not C-level)" if seniority_level == "manager" else ""}
                {"✅ Target: VPs, C-level executives, board members" if seniority_level == "executive" else ""}
 
-               🚨 MANDATORY EXCLUSIONS FOR MID-LEVEL ROLES:
-               {"- REJECT anyone with: CEO, CTO, CFO, COO, CCO, CRCO, President, Co-founder, Founder, Co-CEO titles" if seniority_level in ["mid_level", "senior"] else ""}
-               {"- ONLY suggest people at Manager, Senior Manager, Team Lead, Group Manager, Department Manager levels" if seniority_level in ["mid_level", "senior"] else ""}
+               🚨🚨🚨 DOUBLE-CHECK EVERY SUGGESTION:
+               {"IF YOU FIND ANYONE WITH CEO, CTO, CFO, COO, CCO, PRESIDENT, CO-FOUNDER - IMMEDIATELY REJECT THEM!" if seniority_level in ["mid_level", "senior"] else ""}
+               {"FOR GROUP MANAGER ROLES: NO C-SUITE EXECUTIVES EVER!" if seniority_level in ["mid_level", "senior"] else ""}
 
                SEARCH STRATEGIES:
                {"- Search: 'site:linkedin.com senior manager " + job_title.split()[0] + f" {company_name}'" if seniority_level in ["mid_level", "senior"] else ""}
@@ -3087,26 +3196,36 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
                - Search: "site:linkedin.com recruiter {industry} {location}"
                - Search: "site:linkedin.com headhunter {profession_key.replace('_', ' ')} {location}"
 
-               CRITICAL RECRUITER REQUIREMENTS:
-               - FIND ACTUAL RECRUITER NAMES from LinkedIn search, not generic titles
-               - SPECIFY their expertise area (e.g., "Technology", "Operations", "Engineering")
-               - INDICATE their hiring level (e.g., "Mid-level roles", "Senior positions", "Management level")
-               - FORMAT: "Name - Focus Area (Hiring Level) at Company"
+               🎯 SPECIFIC RECRUITER FORMAT REQUIRED:
 
-               🚨 DIVERSITY REQUIREMENTS:
-               - MAXIMUM 2 recruiters per recruiting firm (e.g., max 2 from Hays, max 2 from Spencer Stuart)
-               - INCLUDE 4-6 DIFFERENT recruiting firms for variety
-               - DIVERSIFY across: Hays, Spencer Stuart, Robert Walters, Russell Reynolds, Egon Zehnder, Michael Page
+               MANDATORY FORMAT FOR EACH RECRUITER:
+               Line 1: [Company Website] (e.g., Hays.nl, SpencerStuart.com)
+               Line 2: Focus Area: [Specific specializations]
+               Line 3: [Optional: Website link]
 
-               EXAMPLES OF PROPER FORMAT:
-               - "Sarah Johnson - Technology Recruitment (Mid-Senior level) at Hays Netherlands"
-               - "Mark de Vries - Operations & Supply Chain (Manager level) at Spencer Stuart"
-               - "Lisa Chen - Engineering Talent (Senior IC to Director) at Robert Walters"
+               EXAMPLE PROPER FORMAT:
+               ✅ "Hays.nl
+                   Focus area: IT, Management, Engineering, Healthcare
+                   Website: hays.nl"
 
-               AVOID THESE MISTAKES:
-               - Multiple recruiters from the same firm (max 2 per firm)
-               - Generic descriptions like "Executive Search Consultants at [Company]"
-               - Generic firm descriptions without specific recruiter names
+               ✅ "Spencer Stuart Netherlands
+                   Focus area: Executive Search, C-Suite, Board positions
+                   Website: spencerstuart.com"
+
+               ✅ "Robert Walters Amsterdam
+                   Focus area: Technology, Operations, Supply Chain
+                   Website: robertwalters.nl"
+
+               🚨 DIVERSITY & QUALITY REQUIREMENTS:
+               - MAXIMUM 2 recruiters per firm (e.g., max 2 from Hays)
+               - INCLUDE 4-6 DIFFERENT recruiting firms
+               - PRIORITIZE: Hays, Spencer Stuart, Robert Walters, Russell Reynolds, Egon Zehnder, Michael Page
+               - ADD LOCAL NETHERLANDS firms: Randstad, Tempo-Team, Adecco
+
+               ❌ NEVER DO THIS:
+               - "Executive recruiters at Russell Reynolds" (too generic)
+               - Multiple recruiters from same firm without names
+               - Missing focus areas or website information
 
             3. WEB SEARCH FOR UPCOMING EVENTS: Search for actual events in Netherlands (November 2025 and later):
                - Search: "{industry} conference Netherlands 2025 2026"
@@ -3235,6 +3354,10 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
                 if json_start != -1 and json_end > json_start:
                     json_text = guidance_text[json_start:json_end]
                     guidance_data = json.loads(json_text)
+
+                    # 🚨 CRITICAL VALIDATION: Filter out C-suite executives for mid/senior level roles
+                    if seniority_level in ['mid_level', 'senior']:
+                        guidance_data = _filter_inappropriate_connections(guidance_data, seniority_level, job_title, company_name)
 
                     networking_guidance = NetworkingGuidance(
                         target_connections=guidance_data.get('target_connections', []),
