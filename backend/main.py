@@ -1952,56 +1952,68 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             except Exception as e:
                 logger.warning(f"   - Failed to load profile for {current_user.email}: {e}")
 
+        # Enhanced location extraction with fallback hierarchy (prioritize search context)
+        user_location = (
+            search_context.get('filters', {}).get('location') or
+            search_context.get('location') or
+            user_profile.get('location') or
+            'global'
+        )
+        logger.info(f"   - Using location for job search: {user_location}")
+
         # Generate enhanced prompt for structured JSON job search with improved guidance
-        prompt = f"""Search the web to find current job openings at {company_name}. I need you to look up the latest job postings on their careers website and job boards.
+        prompt = f"""Search the web to find **current** and **active** job openings at {company_name}. Use the user's provided context and profile to find the best matches.
+
 {context_prompt}{profile_context}
 
-Please search for "{company_name} jobs" and "{company_name} careers" to find their current job openings.
-
-CRITICAL: YOU MUST USE WEB SEARCH TO FIND REAL JOBS - DO NOT FABRICATE ANY LISTINGS!
+CRITICAL: YOU MUST USE WEB SEARCH TO FIND REAL JOBS AND VALIDATE EACH URL. DO NOT FABRICATE ANY LISTINGS. **ONLY INCLUDE ACTIVE POSTINGS.**
 
 MANDATORY REQUIREMENTS:
-- SEARCH THE WEB FIRST: Use your Google Search capability before responding
-- ONLY include REAL job postings from actual company websites or job boards
-- DO NOT generate, create, or fabricate any job listings
-- Every job MUST have a real, specific application URL (not generic company pages)
-- CRITICAL: Do NOT use Google redirect URLs (vertexaisearch.cloud.google.com) - provide direct company URLs
-- If no real jobs are found, return empty jobs array with search_status explanation
-- Verify each job posting actually exists before including it
+- SEARCH THE WEB FIRST: Use your Google Search capability to find real job listings
+- **MAXIMUM AGE**: Only include job postings that can be verified to be posted within the **last 45 days**. If a posting date is not available, do not include the job.
+- URL VALIDATION & PREFERENCE:
+  * Find the direct, specific application URL for each job
+  * Prioritize official company career pages (e.g., company.com/careers) over all other sources
+  * If a posting date is older than 45 days, or if the page shows any indication of being closed or filled, **DO NOT INCLUDE IT**
+  * CRITICAL: Absolutely DO NOT use Google redirect URLs (vertexaisearch.cloud.google.com)
+- LOCATION ACCURACY:
+  * Use the user's location ({user_location}) in your search queries
+  * If no jobs are found for {user_location}, perform a broader search for the country or globally as a fallback
+- QUALITY OVER QUANTITY:
+  * Find up to 5 current, highly relevant, and active job postings
+  * If fewer than 5 relevant jobs are available, return all that are found
+  * If no real jobs are found, return an empty jobs array and explain the situation in search_status
 
-MULTI-SOURCE SEARCH STRATEGY (Search ALL of these sources):
-1. OFFICIAL CAREERS: "{company_name} careers Netherlands open positions"
-2. LINKEDIN JOBS: "site:linkedin.com/jobs {company_name} Netherlands director manager operations"
-3. INDEED NETHERLANDS: "site:indeed.nl {company_name} vacature Nederland"
-4. GLASSDOOR JOBS: "site:glassdoor.com/jobs {company_name} Netherlands"
-5. COMPANY DIRECT: "{company_name}.com careers jobs vacancies Netherlands"
+DEDUPLICATION: Include each unique job only once.
 
-DEDUPLICATION: If you find the same job from multiple sources, include it only once with the best application URL (prefer official company pages over job boards).
+OPTIMIZED SEARCH STRATEGY (Search in this order):
+1. OFFICIAL CAREERS: "{company_name} **latest** careers {user_location} open positions"
+2. LINKEDIN JOBS: "site:linkedin.com/jobs {company_name} {user_location}"
+3. GENERAL SEARCH: "{company_name} jobs {user_location}"
 
 IMPORTANT: Return your response as a valid JSON object with this exact structure:
 {{
   "jobs": [
     {{
       "title": "Job Title",
-      "description": "Comprehensive summary of the role, responsibilities, and how it directly relates to the user's search intent.",
-      "requirements": "Key skills, qualifications, and experience level needed for the role.",
-      "location": "Job location if available (e.g., 'San Francisco, CA' or 'Remote'). Use `null` if not found.",
-      "application_url": "DIRECT job posting URL (NOT Google redirect links, NOT generic career pages). Must be the actual company URL. Use `null` if not found.",
-      "posting_date": "When the job was posted (e.g., '2025-10-10' or '3 days ago'). Use `null` if not found.",
-      "source": "Where this job was found (e.g., 'LinkedIn', 'Indeed', 'Company Website', 'Glassdoor')",
-      "relevance_reason": "A clear, concise explanation of why this job is a strong match for the user's criteria."
+      "description": "Comprehensive summary of the role and responsibilities",
+      "requirements": "Key skills, qualifications, and experience needed",
+      "location": "Job location if available or null",
+      "application_url": "DIRECT job posting URL (NOT Google redirect links) or null",
+      "posting_date": "When posted or null",
+      "source": "Where found (LinkedIn, Indeed, Company Website, etc.)",
+      "relevance_reason": "Why this job matches the user's criteria"
     }}
   ],
   "company_info": {{
     "name": "{company_name}",
-    "career_page": "Link to the company's primary career page.",
-    "general_advice": "General guidance or tips for finding and applying for jobs at this company.",
-    "search_status": "A brief summary of the search results, e.g., 'Found 3 relevant jobs.' or 'No matching jobs found, providing general advice.'"
+    "career_page": "Link to the company's primary career page",
+    "general_advice": "Tips for finding and applying for jobs at this company",
+    "search_status": "Brief summary of search results"
   }}
 }}
 
-Find 8-12 current, active job postings that match the user's search criteria and profile. Include a diverse range of relevant positions, not just the top few matches. If fewer than 8 relevant jobs are available, include all available matches. If no specific matching jobs are found, include general advice and set the 'jobs' array to empty `[]`. Ensure the JSON is valid and properly formatted.
-"""
+Ensure the JSON is valid and properly formatted."""
 
         # Enable web search for finding real job postings
         logger.info(f"🔍 Using web search to find real job postings at {company_name}")
@@ -2671,10 +2683,13 @@ def _filter_inappropriate_connections(guidance_data: dict, seniority_level: str,
         'ceo', 'cto', 'cfo', 'coo', 'cco', 'crco', 'chro', 'cpo', 'cmo',
         'chief executive', 'chief operating', 'chief technology', 'chief financial',
         'chief commercial', 'chief revenue', 'chief human resources', 'chief product',
-        'chief marketing', 'co-ceo', 'co-founder', 'founder', 'president',
+        'chief marketing', 'chief strategy', 'chief risk', 'chief compliance',
+        'chief information', 'chief data', 'chief innovation', 'chief digital',
+        'co-ceo', 'co-founder', 'founder', 'president',
         'executive vice president', 'evp', 'vice president', 'vp',
-        'board member', 'board of directors', 'chairman', 'chairwoman', 'chair',
-        'board chair', 'chairman of the board', 'chairperson'
+        'board member', 'board of directors', 'supervisory board', 'member of the board',
+        'member of the supervisory board', 'board of supervisors',
+        'chairman', 'chairwoman', 'chair', 'board chair', 'chairman of the board', 'chairperson'
     ]
 
     # Filter target_connections
@@ -3177,143 +3192,73 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             # Generate profession-specific search terms for recruiter matching
             search_terms = _generate_profession_specific_search_terms(profession_key, primary_industries, location)
 
-            # Build enhanced prompt for intelligent networking guidance
-            prompt = f"""
-            You are an intelligent networking guidance system. Provide PRACTICAL and REALISTIC networking recommendations based on the user's background and target role.
+            # Build simplified example-driven prompt for intelligent networking guidance
+            prompt = f"""You are an expert career coach for InterestInk. Your mission is to provide realistic, actionable, and seniority-appropriate networking guidance. Your response must be a single, valid JSON object and nothing else.
 
-            CONTEXT:
-            - Job Title: {job_title}
-            - Company: {company_name}
-            - Industry: {industry}
-            - Location: {location}
-            - User Background: {user_current_role} in {user_current_industry}
-            - Target Role: {user_target_role}
-            - User Skills: {', '.join(user_skills[:5]) if user_skills else 'Not specified'}
-            - Profession Category: {search_terms['profession_display']}
-            - Primary Industries: {', '.join(primary_industries[:3]) if primary_industries else 'General'}
-            - Seniority Level: {seniority_level}
-            - Current Date: October 2025
+You will follow the logic demonstrated in the example below to map the user's target job seniority to the correct level of professional contacts.
 
-            REQUIREMENTS - Search LinkedIn for REAL employees (use web search capabilities):
+---
+### EXAMPLE
 
-            1. LINKEDIN SEARCH FOR TARGET CONNECTIONS (SENIORITY-APPROPRIATE): Use web search to find actual LinkedIn profiles at {company_name}:
+**Input Context:**
+{{
+  "job_title": "Sustainability Risk Officer",
+  "company_name": "Adyen",
+  "seniority_level": "mid_level",
+  "profession_display": "Risk Management",
+  "location": "Netherlands"
+}}
 
-               🚨🚨🚨 ABSOLUTE REQUIREMENT FOR {seniority_level.upper()} LEVEL TARGET ROLE:
-               {"⛔ COMPLETELY FORBIDDEN - NEVER SUGGEST THESE TITLES:" if seniority_level in ["mid_level", "senior"] else ""}
-               {"   ❌ CEO, CTO, CFO, COO, CCO, CRCO, President, Co-founder, Founder, Co-CEO" if seniority_level in ["mid_level", "senior"] else ""}
-               {"   ❌ Chief Operating Officer, Chief Technology Officer, Chief Financial Officer" if seniority_level in ["mid_level", "senior"] else ""}
-               {"   ❌ Chief Commercial Officer, Vice President, VP, Executive Vice President" if seniority_level in ["mid_level", "senior"] else ""}
-               {"   ❌ Any title containing 'Chief' or 'President' or 'Co-founder'" if seniority_level in ["mid_level", "senior"] else ""}
+**Perfect JSON Output:**
+{{
+  "target_connections": [
+    "Senior Manager, Risk & Compliance at Adyen",
+    "Team Lead, Sustainability Programs at Adyen",
+    "Head of ESG Strategy at Adyen",
+    "Operations Manager, Risk Assessment at Adyen"
+  ],
+  "target_roles": [
+    "Senior Technology Recruiter at Hays Netherlands - Focus: Risk Management (Mid-Senior level)",
+    "Principal Consultant at Robert Walters Amsterdam - Focus: Financial Services (Mid-level)",
+    "Recruitment Partner at Spencer Stuart Netherlands - Focus: Operations & Risk (Senior level)",
+    "Talent Acquisition Specialist at Randstad Netherlands - Focus: Compliance & Risk (Mid-level)"
+  ],
+  "connection_strategies": [
+    "Engage with their content on LinkedIn to build familiarity before reaching out",
+    "Reference a specific company initiative (like a recent sustainability report) in your connection request to show genuine interest",
+    "Ask for a brief 'virtual coffee chat' to learn more about their team's work and company culture"
+  ],
+  "industry_events": [
+    "Netherlands Risk & Compliance Summit: March 12-13, 2026, Amsterdam",
+    "Sustainable Finance Conference: April 8-9, 2026, Rotterdam",
+    "Dutch Fintech Week: May 15-19, 2026, Amsterdam",
+    "ESG Leadership Forum: June 10-11, 2026, The Hague"
+  ]
+}}
 
-               {"✅ ONLY ACCEPTABLE TARGETS FOR MID-LEVEL:" if seniority_level in ["mid_level", "senior"] else ""}
-               {"   ✓ Senior Manager, Operations Manager, Department Manager" if seniority_level in ["mid_level", "senior"] else ""}
-               {"   ✓ Team Lead, Group Lead, Area Manager, Regional Manager" if seniority_level in ["mid_level", "senior"] else ""}
-               {"   ✓ Senior Analyst, Principal Consultant, Senior Specialist" if seniority_level in ["mid_level", "senior"] else ""}
+---
 
-               {"✅ Target: Directors, VPs, senior management (but not C-level)" if seniority_level == "manager" else ""}
-               {"✅ Target: VPs, C-level executives, board members" if seniority_level == "executive" else ""}
+### YOUR TASK
 
-               🚨🚨🚨 DOUBLE-CHECK EVERY SUGGESTION:
-               {"IF YOU FIND ANYONE WITH CEO, CTO, CFO, COO, CCO, PRESIDENT, CO-FOUNDER - IMMEDIATELY REJECT THEM!" if seniority_level in ["mid_level", "senior"] else ""}
-               {"FOR GROUP MANAGER ROLES: NO C-SUITE EXECUTIVES EVER!" if seniority_level in ["mid_level", "senior"] else ""}
+**Input Context:**
+{{
+  "job_title": "{job_title}",
+  "company_name": "{company_name}",
+  "industry": "{industry}",
+  "location": "{location}",
+  "seniority_level": "{seniority_level}",
+  "profession_display": "{search_terms['profession_display']}",
+  "user_skills": "{', '.join(user_skills[:3]) if user_skills else 'Not specified'}"
+}}
 
-               SEARCH STRATEGIES:
-               {"- Search: 'site:linkedin.com senior manager " + job_title.split()[0] + f" {company_name}'" if seniority_level in ["mid_level", "senior"] else ""}
-               {"- Search: 'site:linkedin.com team lead " + job_title.split()[0] + f" {company_name}'" if seniority_level in ["mid_level", "senior"] else ""}
-               {"- Search: 'site:linkedin.com group manager {company_name}'" if seniority_level in ["mid_level", "senior"] else ""}
-               {"- Search: 'site:linkedin.com director " + job_title.split()[0] + f" {company_name}'" if seniority_level == "manager" else ""}
-
-               FOCUS AREAS: Find people in {job_title}-related departments at appropriate seniority levels
-               - RETURN ACTUAL NAMES found on LinkedIn like "Alex Johnson - Senior Manager {job_title} at {company_name}"
-               - If no specific names found, use realistic titles like "Senior Manager - {job_title.split()[0]}" or "Team Lead - {job_title.split()[0]}"
-
-            2. INTELLIGENT RECRUITER MATCHING FOR {search_terms['profession_display']} BACKGROUND:
-
-               PROFESSION-SPECIFIC SEARCH STRATEGIES:
-               {chr(10).join(f"               - Search: '{search}'" for search in search_terms['specific_searches'])}
-
-               GENERAL SEARCHES:
-               - Search: "site:linkedin.com recruiter {industry} {location}"
-               - Search: "site:linkedin.com headhunter {profession_key.replace('_', ' ')} {location}"
-
-               🎯 SPECIFIC RECRUITER FORMAT REQUIRED:
-
-               MANDATORY FORMAT FOR EACH RECRUITER:
-               Line 1: [Company Website] (e.g., Hays.nl, SpencerStuart.com)
-               Line 2: Focus Area: [Specific specializations]
-               Line 3: [Optional: Website link]
-
-               EXAMPLE PROPER FORMAT:
-               ✅ "Hays.nl
-                   Focus area: IT, Management, Engineering, Healthcare
-                   Website: hays.nl"
-
-               ✅ "Spencer Stuart Netherlands
-                   Focus area: Executive Search, C-Suite, Board positions
-                   Website: spencerstuart.com"
-
-               ✅ "Robert Walters Amsterdam
-                   Focus area: Technology, Operations, Supply Chain
-                   Website: robertwalters.nl"
-
-               🚨 DIVERSITY & QUALITY REQUIREMENTS:
-               - MAXIMUM 2 recruiters per firm (e.g., max 2 from Hays)
-               - INCLUDE 4-6 DIFFERENT recruiting firms
-               - PRIORITIZE: Hays, Spencer Stuart, Robert Walters, Russell Reynolds, Egon Zehnder, Michael Page
-               - ADD LOCAL NETHERLANDS firms: Randstad, Tempo-Team, Adecco
-
-               ❌ NEVER DO THIS:
-               - "Executive recruiters at Russell Reynolds" (too generic)
-               - Multiple recruiters from same firm without names
-               - Missing focus areas or website information
-
-            3. WEB SEARCH FOR UPCOMING EVENTS: Search for actual events in Netherlands (November 2025 and later):
-               - Search: "{industry} conference Netherlands 2025 2026"
-               - Search: "technology networking events Netherlands 2025"
-               - Search: "career fair {industry} Netherlands"
-               - Look for professional conferences, meetups, career fairs
-               - RETURN ACTUAL EVENTS found with dates, venues, websites
-               - Format: "Event Name: Date, Location, Netherlands (website if available)"
-               - If no specific events found, provide general guidance like "Look for {industry} conferences in Netherlands"
-
-            4. NETWORKING TIPS: Provide actionable networking strategies
-
-            Respond in exactly this JSON format:
-            {{
-                "target_connections": [
-                    "ACTUAL LinkedIn profiles found (e.g., 'Sarah Chen - VP of Engineering at {company_name}') OR generic titles if none found",
-                    "Real names and current titles from LinkedIn search results",
-                    "Fallback to role types like 'Senior Director of Operations' if search yields no specific people"
-                ],
-                "target_roles": [
-                    "ACTUAL recruiter names with focus area and hiring level (e.g., 'Maria van Bergen - Technology (Mid-Senior level) at Hays Netherlands')",
-                    "Real recruiter names with specific expertise areas, not generic titles",
-                    "Format: 'Name - Focus Area (Hiring Level) at Company'"
-                ],
-                "connection_strategies": [
-                    "Quick networking tips for connecting with recruiters",
-                    "Professional referral strategies",
-                    "Industry networking best practices"
-                ],
-                "industry_events": [
-                    "Event Name: Date, Location, Netherlands (website if available)",
-                    "Format: TechNL Summit: Nov 15-16, 2025, Amsterdam, Netherlands (technl.nl)",
-                    "ONLY future events - NO events before November 2025"
-                ]
-            }}
-
-            CRITICAL FORMATTING RULES:
-            - USE WEB SEARCH: Leverage Google Search to find actual LinkedIn profiles and real events
-            - Target Connections: Prioritize real LinkedIn profiles over generic titles when available
-            - Recruiters: MUST include actual names, focus areas, and hiring levels - NO generic descriptions
-            - Recruiter Format: "Name - Focus Area (Hiring Level) at Company"
-            - Events: Prioritize real events with actual dates and venues from web search
-            - Events: ONLY include dates November 2025 or later
-            - Tips: Keep concise and actionable
-            - All content must be Netherlands/Dutch focused
-            """
+**Required JSON Output (follow the example pattern exactly):**
+"""
 
             try:
+                # Log prompt simplification for monitoring
+                logger.info(f"📝 SIMPLIFIED PROMPT: Using example-driven approach for {job_title} at {company_name}")
+                logger.info(f"📝 Seniority level: {seniority_level} (will be matched to appropriate connection level)")
+
                 # Enable web search for finding real LinkedIn profiles
                 logger.info(f"🔍 Using web search to find real LinkedIn profiles for {job_title} at {company_name}")
 
