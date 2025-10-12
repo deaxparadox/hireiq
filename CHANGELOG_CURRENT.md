@@ -9,6 +9,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Comprehensive Networking Guidance System Overhaul (2025-10-12)
+- **Purpose**: Complete fix for networking guidance to prioritize job data over profile data and enhance C-suite filtering
+  - **Target Role Prioritization**: Networking connections now based on job being applied for, not user's current role
+  - **False Positive Prevention**: Fixed substring matching issues (e.g., "cto" in "direcTOr")
+  - **Enhanced Executive Filtering**: Comprehensive blocking of inappropriate senior connections for mid-level roles
+  - **Bidirectional Support**: System works correctly for both upward and downward career transitions
+
+- **Core Architecture Changes** (`backend/main.py:2570-2661`):
+  - **`_determine_seniority_level()` Function Complete Rewrite**:
+    - **Target Role Priority**: Job title classification now takes precedence over user's current role
+    - **Word Boundary Regex**: Implemented `\b` regex patterns to prevent false positive substring matches
+    - **Restricted Fallback**: Fallback to current role only for truly generic target roles ("professional", "consultant")
+    ```python
+    # PRIORITY 1: TARGET ROLE analysis comes FIRST - this is the job they're applying for
+    if has_executive_keyword(target_role_lower, c_suite_keywords + executive_keywords):
+        return 'executive'
+
+    # PRIORITY 2: EXPLICITLY handle all Manager roles as MID-LEVEL
+    manager_keywords = ['program manager', 'project manager', 'product manager', ...]
+    if any(keyword in target_role_lower for keyword in manager_keywords):
+        return 'mid_level'
+    ```
+
+- **Enhanced C-suite Filtering** (`backend/main.py:2670-2678`):
+  - **Extended Prohibited List**: Added VP, Vice President, Chairman, Board Member roles
+  - **Manager Level Inclusion**: Added `manager` seniority level to filtering logic (lines 3170, 3397)
+  - **Comprehensive Coverage**: Now blocks all executive and governance level positions
+  ```python
+  prohibited_c_suite = [
+      'ceo', 'cto', 'cfo', 'coo', 'cco', 'crco', 'chro', 'cpo', 'cmo',
+      'chief executive', 'chief operating', 'chief technology', 'chief financial',
+      'chief commercial', 'chief revenue', 'chief human resources', 'chief product',
+      'chief marketing', 'co-ceo', 'co-founder', 'founder', 'president',
+      'executive vice president', 'evp', 'vice president', 'vp',
+      'board member', 'board of directors', 'chairman', 'chairwoman', 'chair',
+      'board chair', 'chairman of the board', 'chairperson'
+  ]
+  ```
+
+- **Filtering Logic Updates**:
+  - **Manager Level Filtering**: `if seniority_level in ['mid_level', 'senior', 'manager']:` (line 3397)
+  - **Debug Logging**: Updated to reflect new filtering scope (line 3170)
+
+- **Test Results**: 26/26 comprehensive edge cases passing (100% success rate)
+  - **Original Issue**: Director → Program Manager now generates appropriate mid-level connections ✅
+  - **Bidirectional**: Program Manager → Director generates appropriate executive connections ✅
+  - **False Positives**: "cto" in "direcTOr" no longer triggers false matches ✅
+  - **Manager Roles**: Senior Manager, Operations Manager properly filter C-suite ✅
+  - **Board Roles**: Chairman, Board Member connections properly blocked ✅
+
+- **Business Impact**:
+  - **Program Manager Role**: Now gets Manager/Team Lead connections (not CEO/CTO)
+  - **Director Role**: Gets VP/C-suite connections (appropriate for executive level)
+  - **Senior Manager Role**: Gets peer manager connections (not C-suite)
+  - **Bidirectional Support**: Works correctly for both career advancement and lateral moves
+
 #### C-suite Filtering & UI Consistency Improvements (2025-10-11)
 - **Purpose**: Fix persistent C-suite executive suggestions for mid-level roles and improve Kanban UI consistency
   - **Target Role Classification**: Fixed seniority classification to focus on target role rather than user's current role

@@ -2570,53 +2570,91 @@ async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request:
 def _determine_seniority_level(current_role: str, target_role: str) -> str:
     """Determine appropriate seniority level for connection targeting
 
-    CRITICAL: This function determines the filtering level based on TARGET ROLE primarily.
-    The target role classification determines what level of connections to recommend.
+    CRITICAL: This function determines the filtering level based on TARGET ROLE PRIMARILY.
+    The target role (job being applied for) should determine connection level, not user's current role.
+    This ensures that when a Director applies for a Manager role, they get Manager-level connections.
     """
     current_role_lower = current_role.lower() if current_role else ""
     target_role_lower = target_role.lower() if target_role else ""
 
-    # 🚨 CRITICAL: Check for C-suite/Executive keywords FIRST and explicitly
-    # Focus on TARGET ROLE for filtering - what level should this position connect with?
+    # 🚨 CRITICAL: Check for C-suite/Executive keywords with word boundaries to prevent false matches
+    # PRIORITY: TARGET ROLE determines connection level - what level should this position connect with?
+    import re
+
     c_suite_keywords = ["ceo", "cto", "cfo", "coo", "cco", "chief operating", "chief technology", "chief financial", "chief commercial"]
     executive_keywords = ["president", "co-founder", "founder", "co-ceo", "vice president", "vp"]
 
+    # Use word boundaries to prevent false matches like "cto" in "direcTOr"
+    def has_executive_keyword(text: str, keywords: list) -> bool:
+        for keyword in keywords:
+            # For single words like "ceo", use word boundaries; for phrases like "chief operating", use exact match
+            if " " in keyword:
+                if keyword in text:
+                    return True
+            else:
+                if re.search(r'\b' + re.escape(keyword) + r'\b', text):
+                    return True
+        return False
+
+    # 🎯 PRIORITY 1: TARGET ROLE analysis comes FIRST - this is the job they're applying for
     # If TARGET role contains C-suite or top executive terms, it's definitely executive level
-    if any(keyword in target_role_lower for keyword in c_suite_keywords + executive_keywords):
+    if has_executive_keyword(target_role_lower, c_suite_keywords + executive_keywords):
         return "executive"
 
-    # If CURRENT role is C-suite but target isn't, still consider it executive for context
-    if any(keyword in current_role_lower for keyword in c_suite_keywords + executive_keywords):
-        return "executive"
+    # 🎯 PRIORITY 2: EXPLICITLY handle all Manager roles as MID-LEVEL (not executive!)
+    # This must come BEFORE director checks to prevent Director→Manager being classified as executive
+    manager_keywords = ["program manager", "project manager", "product manager", "group manager", "team manager", "area manager", "regional manager", "account manager", "business manager"]
+    if any(keyword in target_role_lower for keyword in manager_keywords):
+        return "mid_level"
 
-    # Director level - prioritize TARGET role classification
+    # 🎯 PRIORITY 3: Director level in TARGET role
     director_keywords = ["director", "head of"]
     if any(keyword in target_role_lower for keyword in director_keywords):
         return "executive"
 
-    # Only consider current role director status if target role is ambiguous
-    if any(keyword in current_role_lower for keyword in director_keywords) and "manager" not in target_role_lower:
-        return "executive"
-
-    # 🎯 EXPLICITLY handle Group Manager as MID-LEVEL (not executive!)
-    group_manager_keywords = ["group manager", "team manager", "area manager", "regional manager"]
-    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in group_manager_keywords):
-        return "mid_level"
-
-    # Senior management roles (but not C-suite or directors)
+    # 🎯 PRIORITY 4: Senior management roles in TARGET role
     senior_manager_keywords = ["senior manager", "principal manager", "operations manager", "department manager"]
-    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in senior_manager_keywords):
+    if any(keyword in target_role_lower for keyword in senior_manager_keywords):
         return "manager"
 
-    # Mid-level management roles (team leads, managers, supervisors)
+    # 🎯 PRIORITY 5: Mid-level management roles in TARGET role
     mid_manager_keywords = ["manager", "team lead", "group lead", "lead", "supervisor", "coordinator"]
-    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in mid_manager_keywords):
+    if any(keyword in target_role_lower for keyword in mid_manager_keywords):
         return "mid_level"
 
-    # Senior individual contributors
+    # 🎯 PRIORITY 6: Senior individual contributors in TARGET role
     senior_keywords = ["senior", "staff", "principal", "architect", "specialist"]
-    if any(keyword in current_role_lower or keyword in target_role_lower for keyword in senior_keywords):
+    if any(keyword in target_role_lower for keyword in senior_keywords):
         return "senior"
+
+    # 🔄 FALLBACK: Only consider CURRENT role if TARGET role is truly generic/vague
+    # CRITICAL: Target role should ALWAYS take priority unless it's completely generic
+
+    # Generic target roles that should use current role for guidance
+    generic_targets = ["professional", "consultant", "employee", "specialist", "expert", "individual contributor"]
+    is_generic_target = any(generic in target_role_lower for generic in generic_targets)
+
+    # Only use current role fallback for truly generic target roles
+    if is_generic_target:
+        # If CURRENT role is C-suite, and target is generic, use executive level
+        if has_executive_keyword(current_role_lower, c_suite_keywords + executive_keywords):
+            return "executive"
+
+        # Check current role patterns as fallback
+        if any(keyword in current_role_lower for keyword in manager_keywords):
+            return "mid_level"
+
+        if any(keyword in current_role_lower for keyword in director_keywords):
+            return "executive"
+
+        if any(keyword in current_role_lower for keyword in senior_manager_keywords):
+            return "manager"
+
+        if any(keyword in current_role_lower for keyword in mid_manager_keywords):
+            return "mid_level"
+
+        if any(keyword in current_role_lower for keyword in senior_keywords):
+            return "senior"
 
     # Default to mid-level
     return "mid_level"
@@ -2634,7 +2672,9 @@ def _filter_inappropriate_connections(guidance_data: dict, seniority_level: str,
         'chief executive', 'chief operating', 'chief technology', 'chief financial',
         'chief commercial', 'chief revenue', 'chief human resources', 'chief product',
         'chief marketing', 'co-ceo', 'co-founder', 'founder', 'president',
-        'executive vice president', 'evp', 'board member', 'board of directors'
+        'executive vice president', 'evp', 'vice president', 'vp',
+        'board member', 'board of directors', 'chairman', 'chairwoman', 'chair',
+        'board chair', 'chairman of the board', 'chairperson'
     ]
 
     # Filter target_connections
@@ -3129,7 +3169,7 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             logger.info(f"🎯 SENIORITY DEBUG for '{job_title}' at {company_name}:")
             logger.info(f"   Current Role: '{user_current_role}' | Target Role: '{job_title}'")
             logger.info(f"   Detected Seniority Level: '{seniority_level}'")
-            logger.info(f"   Should exclude C-suite: {seniority_level in ['mid_level', 'senior']}")
+            logger.info(f"   Should exclude C-suite: {seniority_level in ['mid_level', 'senior', 'manager']}")
 
             # Extract profession category using comprehensive ontology system
             profession_key, primary_industries = _extract_profession_category(user_profile, user_skills, user_education)
@@ -3355,8 +3395,8 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
                     json_text = guidance_text[json_start:json_end]
                     guidance_data = json.loads(json_text)
 
-                    # 🚨 CRITICAL VALIDATION: Filter out C-suite executives for mid/senior level roles
-                    if seniority_level in ['mid_level', 'senior']:
+                    # 🚨 CRITICAL VALIDATION: Filter out C-suite executives for non-executive level roles
+                    if seniority_level in ['mid_level', 'senior', 'manager']:
                         guidance_data = _filter_inappropriate_connections(guidance_data, seniority_level, job_title, company_name)
 
                     networking_guidance = NetworkingGuidance(

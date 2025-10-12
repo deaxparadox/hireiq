@@ -168,12 +168,18 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         }
         
         console.log('✅ Profile saved to database');
-        
+
+        // Clear portfolio cache since profile has changed
+        if ((window as any).portfolioClearCache) {
+          (window as any).portfolioClearCache();
+          console.log('🗑️ Portfolio cache cleared after profile save');
+        }
+
         // Notify parent
         if (onProfileUpdate) {
           onProfileUpdate(profileData);
         }
-        
+
         alert('Profile saved successfully!');
       } else {
         console.log('⚠️ User not authenticated - saving locally only');
@@ -239,45 +245,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
         {/* Profile Completion - Only show in Fields tab */}
         {activeTab === 'fields' && (
-          <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-            <div className="text-lg font-semibold text-gray-900 mb-2">Profile Completion</div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-2xl font-bold text-blue-600">{profileCompletion}% Complete</span>
+          <div className="px-6 py-2 bg-gray-50 border-b border-gray-200">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium text-gray-700">Profile Completion</span>
+              <span className="text-lg font-bold text-blue-600">{profileCompletion}% Complete</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-3 mb-4">
-              <div 
-                className="bg-blue-600 h-3 rounded-full transition-all duration-300" 
-                style={{ width: `${profileCompletion}%` }} 
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${profileCompletion}%` }}
               />
-            </div>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="text-center">
-                <span className="text-sm font-medium text-gray-600 block mb-1">Essential</span>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-green-500 h-2 rounded-full transition-all duration-300" 
-                    style={{ width: `${profileCompletion}%` }} 
-                  />
-                </div>
-              </div>
-              <div className="text-center">
-                <span className="text-sm font-medium text-gray-600 block mb-1">Soft Skills</span>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-yellow-500 h-2 rounded-full transition-all duration-300" 
-                    style={{ width: `${profileCompletion}%` }} 
-                  />
-                </div>
-              </div>
-              <div className="text-center">
-                <span className="text-sm font-medium text-gray-600 block mb-1">Extended</span>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-purple-500 h-2 rounded-full transition-all duration-300" 
-                    style={{ width: `${profileCompletion}%` }} 
-                  />
-                </div>
-              </div>
             </div>
           </div>
         )}
@@ -372,8 +349,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 profileData={profileData}
                 sessionId={sessionId}
                 userToken={userToken}
+                manualTrigger={true}
                 onError={(error) => {
                   console.error('Portfolio generation error:', error);
+                }}
+                onCacheClear={(clearCacheFn: any) => {
+                  // Store clearCache function reference for use when profile is saved
+                  (window as any).portfolioClearCache = clearCacheFn;
                 }}
               />
             </div>
@@ -382,8 +364,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
         {/* Footer */}
         {activeTab === 'fields' && (
-          <div className="border-t border-gray-200 p-6 bg-gray-50">
-            <div className="flex justify-end gap-3">
+          <div className="border-t border-gray-200 px-6 py-3 bg-gray-50">
+            <div className="flex justify-end">
               <button
                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 onClick={handleSave}

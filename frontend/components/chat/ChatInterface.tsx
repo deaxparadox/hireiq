@@ -211,7 +211,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 isLarge={true}
                 placeholder={
                   sessionId 
-                    ? "Ask anything or @mention a Space" 
+                    ? "Who do you want to work with next?" 
                     : "Initializing..."
                 }
               />
