@@ -1206,7 +1206,33 @@ async def _llm_generate_companies(
     Uses grounded search with simple prompt and balanced generation
     """
 
+    # Import at function start to avoid scope issues
+    from core.llm import grounded_search_client, grounded_search_config
+    from config.settings import settings
+    import time
+    import json
+    from datetime import datetime
+
     logger.info(f"[{thread_id}] 🤖 LLM generating {limit} companies for {industry}, location={location}, company_type={company_type}")
+
+    # ═══════════════════════════════════════════════════════════════
+    # MODEL VALIDATION: Validate model supports grounding
+    # ═══════════════════════════════════════════════════════════════
+
+    supported_models = [
+        "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite",
+        "gemini-2.0-flash", "gemini-2.0-flash-exp",
+        "gemini-1.5-pro", "gemini-1.5-flash"
+    ]
+
+    if settings.llm_model not in supported_models:
+        logger.error(f"❌ [{thread_id}] Model '{settings.llm_model}' does NOT support grounding")
+        logger.error(f"❌ [{thread_id}] Supported models: {supported_models}")
+        logger.error(f"❌ [{thread_id}] Falling back to ungrounded generation")
+        # Could consider fallback or raise error here
+        return []
+    else:
+        logger.info(f"✅ [{thread_id}] Using grounding-compatible model: {settings.llm_model}")
 
     # Build SIMPLE prompt (CRITICAL FIX for location accuracy)
     location_text = f" in {location}" if location and location.lower() not in ["remote", "any", "anywhere"] else ""
@@ -1237,10 +1263,6 @@ CRITICAL: If location is specified, ALL companies must be in that location."""
 
     try:
         # Use grounded search client (leverages existing infrastructure)
-        from core.llm import grounded_search_client, grounded_search_config
-        from config.settings import settings
-        import time
-
         grounded_start = time.time()
         logger.info(f"🔧 [{thread_id}] Starting grounded search with simple prompt...")
         logger.info(f"🔧 [{thread_id}] Prompt length: {len(prompt)} chars, requesting {limit} companies")
@@ -1250,10 +1272,54 @@ CRITICAL: If location is specified, ALL companies must be in that location."""
             contents=prompt,
             config=grounded_search_config
         )
-        content = response.text
 
         grounded_time = time.time() - grounded_start
-        logger.info(f"🔧 [{thread_id}] Grounded search completed in {grounded_time:.2f}s")
+        logger.info(f"⚡ [{thread_id}] API call completed in {grounded_time:.2f}s")
+
+        # ═══════════════════════════════════════════════════════════════
+        # GROUNDING METADATA VERIFICATION (CRITICAL)
+        # ═══════════════════════════════════════════════════════════════
+
+        grounding_occurred = False
+
+        if hasattr(response, 'candidates') and response.candidates:
+            candidate = response.candidates[0]
+
+            if hasattr(candidate, 'grounding_metadata') and candidate.grounding_metadata:
+                metadata = candidate.grounding_metadata
+                grounding_occurred = True
+
+                # Log search queries Google used
+                if hasattr(metadata, 'web_search_queries') and metadata.web_search_queries:
+                    queries = metadata.web_search_queries
+                    logger.info(f"🔍 [{thread_id}] Google executed {len(queries)} search queries:")
+                    for i, query in enumerate(queries, 1):
+                        logger.info(f"   [{i}] {query}")
+
+                # Log sources found
+                if hasattr(metadata, 'grounding_chunks') and metadata.grounding_chunks:
+                    chunks = metadata.grounding_chunks
+                    logger.info(f"✅ [{thread_id}] Response grounded with {len(chunks)} web sources:")
+                    for i, chunk in enumerate(chunks[:5], 1):  # Show first 5 sources
+                        if hasattr(chunk, 'web') and chunk.web:
+                            title = chunk.web.title if hasattr(chunk.web, 'title') else "Unknown"
+                            uri = chunk.web.uri if hasattr(chunk.web, 'uri') else "Unknown"
+                            logger.info(f"   [{i}] {title}")
+                            logger.debug(f"       URL: {uri}")
+
+                # Log grounding supports (how many claims were grounded)
+                if hasattr(metadata, 'grounding_supports') and metadata.grounding_supports:
+                    supports = metadata.grounding_supports
+                    logger.info(f"✅ [{thread_id}] {len(supports)} statements grounded to sources")
+            else:
+                logger.warning(f"⚠️ [{thread_id}] NO GROUNDING METADATA FOUND")
+                logger.warning(f"⚠️ [{thread_id}] Model may have answered from its own knowledge (potential hallucinations)")
+                logger.warning(f"⚠️ [{thread_id}] Query: {industry} in {location}")
+
+        if not grounding_occurred:
+            logger.warning(f"⚠️ [{thread_id}] Response was NOT grounded - results may be unreliable")
+
+        content = response.text
 
         import re
         logger.info(f"🔧 [{thread_id}] DEBUG: LLM response received, searching for JSON content...")
@@ -1307,8 +1373,20 @@ CRITICAL: If location is specified, ALL companies must be in that location."""
             logger.error(f"❌ [{thread_id}] No JSON array found in LLM response")
             logger.error(f"❌ [{thread_id}] Raw LLM response: {content[:500]}...")
 
+    except AttributeError as e:
+        logger.error(f"❌ [{thread_id}] Grounding configuration error: {e}")
+        logger.error(f"❌ [{thread_id}] Check core/llm.py setup")
+        return []
+
+    except ValueError as e:
+        logger.error(f"❌ [{thread_id}] Invalid model or config: {e}")
+        logger.error(f"❌ [{thread_id}] Model: {settings.llm_model}")
+        return []
+
     except Exception as e:
-        logger.error(f"❌ [{thread_id}] LLM generation failed: {e}")
+        logger.error(f"❌ [{thread_id}] Grounded search failed: {e}")
+        logger.error(f"❌ [{thread_id}] Error type: {type(e).__name__}")
+        return []
 
     return []
 

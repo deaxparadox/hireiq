@@ -31,8 +31,8 @@ try:
     from google import genai
     from google.genai import types
 
-    # Initialize client (API key is handled by environment variable GOOGLE_API_KEY)
-    client = genai.Client()
+    # Initialize client with explicit API key
+    client = genai.Client(api_key=settings.google_api_key)
 
     # Create grounding tool exactly as in documentation
     grounding_tool = types.Tool(
