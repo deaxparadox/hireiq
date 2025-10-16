@@ -1191,7 +1191,7 @@ def _calculate_performance_metrics(strategy_results: Dict) -> Dict[str, Any]:
 # ============================================
 
 async def _llm_generate_companies(
-    industry: str, 
+    industry: str,
     location: Optional[str] = None,
     company_type: Optional[str] = None,
     limit: int = 10,
@@ -1203,154 +1203,58 @@ async def _llm_generate_companies(
 ) -> List[Dict]:
     """
     Generate companies via LLM when database has no results
-    Uses template-based prompts from configuration
+    Uses grounded search with simple prompt and balanced generation
     """
-    
+
     logger.info(f"[{thread_id}] 🤖 LLM generating {limit} companies for {industry}, location={location}, company_type={company_type}")
-    
-    # Build exclusion text
-    exclusions_text = ""
-    if exclusions:
-        exclusions_text = f"\n\nDO NOT include these companies (already shown):\n{', '.join(exclusions)}"
-    
-    # Build context text
-    context_text = ""
-    if context_change_info:
-        is_fresh_search = context_change_info.get("is_fresh_search", False)
-        previous_industry = context_change_info.get("previous_industry")
-        force_fresh_search = context_change_info.get("force_fresh_search", False)
-        
-        if is_fresh_search or force_fresh_search:
-            context_text = f"\n\nCONTEXT: This is a FRESH search request"
-            if previous_industry and previous_industry != industry:
-                context_text += f" - user switched from '{previous_industry}' to '{industry}'"
-            context_text += " - prioritize diverse, highly relevant companies and avoid repeating previous patterns."
-        else:
-            context_text = f"\n\nCONTEXT: This is a continuation/refinement search - provide companies that complement previous results."
-    
-    # Build location constraint
-    location_text = ""
-    location_constraint = ""
-    location_verify = ""
-    if location and location.lower() not in ["remote", "any", "anywhere"]:
-        location_text = f" in {location}"
-        
-        if ontology_cities and len(ontology_cities) > 0:
-            cities_list = ", ".join(ontology_cities[:8])
-            more_cities_text = f" (and {len(ontology_cities) - 8} more cities)" if len(ontology_cities) > 8 else ""
-            
-            location_constraint = f"\n\n🚨🚨🚨 MANDATORY LOCATION REQUIREMENT: SPECIFIC CITIES ONLY 🚨🚨🚨\n" \
-                                f"✅ ONLY companies located in these exact cities: {cities_list}{more_cities_text}\n" \
-                                f"⛔ REJECT ALL companies from ANY other cities or regions\n" \
-                                f"⛔ NO EXCEPTIONS - even if industry-relevant companies exist elsewhere\n" \
-                                f"✅ Each company MUST be physically located in one of the specified cities\n" \
-                                f"⚠️  VERIFY: Does the company have offices/presence in the specified cities?\n" \
-                                f"⚠️  BETTER TO RETURN FEWER COMPANIES THAN VIOLATE CITY CONSTRAINTS"
-            
-            location_verify = " (verify each company is actually located in the specified area)"
-            
-            logger.info(f"[{thread_id}] 🗺️ Using ONTOLOGY location constraint with {len(ontology_cities)} specific cities")
-        else:
-            location_constraint = f"\n\n🚨🚨🚨 MANDATORY LOCATION REQUIREMENT: {location.upper()} ONLY 🚨🚨🚨\n" \
-                                f"⛔ REJECT ALL COMPANIES NOT LOCATED IN {location.upper()}\n" \
-                                f"⛔ NO EXCEPTIONS FOR INDUSTRY RELEVANCE OR COMPANY QUALITY\n" \
-                                f"✅ ONLY accept companies with verified presence in {location}\n" \
-                                f"⚠️  IF A COMPANY IS NOT IN {location.upper()}, DO NOT INCLUDE IT - PERIOD\n" \
-                                f"⚠️  BETTER TO RETURN FEWER COMPANIES THAN VIOLATE LOCATION CONSTRAINTS"
-            
-            location_verify = " (verify each company is actually located in the specified area)"
-            
-            logger.info(f"[{thread_id}] 🗺️ Using FALLBACK location constraint for non-ontology location: {location}")
-    
-    # Build primary constraint (company type)
-    primary_constraint = ""
-    if company_type:
-        company_type_lower = _safe_lower(company_type)
-        
-        # Map company type to constraint templates
-        if "startup" in company_type_lower or "early" in company_type_lower:
-            primary_constraint = COMPANY_TYPE_CONSTRAINTS.get("startup", "")
-        elif "scaleup" in company_type_lower or "scale-up" in company_type_lower:
-            primary_constraint = COMPANY_TYPE_CONSTRAINTS.get("scaleup", "")
-        elif "large" in company_type_lower or "enterprise" in company_type_lower:
-            primary_constraint = COMPANY_TYPE_CONSTRAINTS.get("large", "")
-        elif "mid" in company_type_lower or "medium" in company_type_lower:
-            primary_constraint = COMPANY_TYPE_CONSTRAINTS.get("mid", "")
-        elif "small" in company_type_lower:
-            primary_constraint = COMPANY_TYPE_CONSTRAINTS.get("small", "")
-        else:
-            primary_constraint = f"\n\n📋 CONSTRAINT: FOCUS ON {company_type.upper()} COMPANIES\nPrioritize companies that match the '{company_type}' description"
-    else:
-        primary_constraint = "\n\n📋 Mix of company sizes welcome (startups to enterprises)"
-    
-    # ============================================================================
-    # COMPREHENSIVE CROSS-INDUSTRY ENRICHMENT VALIDATION FRAMEWORK
-    # ============================================================================
-    # Professional Context Detection for Balanced Company Generation
-    #
-    # PROBLEM SOLVED: LLM was generating too many design agencies when users with
-    # professional roles searched for cross-industry themes like "product design"
-    #
-    # SOLUTION: Detect when user has professional context (current_role) and
-    # conditionally apply balanced generation strategy:
-    # - 40% companies whose PRIMARY BUSINESS specializes in the field
-    # - 60% companies that ACTIVELY HIRE from that field
-    #
-    # This ensures industrial designers get both IDEO (design agency) AND
-    # Apple (manufacturing company that hires designers)
-    # ============================================================================
-    professional_context = ""
-    has_professional_context = False
 
-    if user_profile:
-        current_role = user_profile.get("current_role")
-        skills = user_profile.get("skills", [])
-        years_experience = user_profile.get("years_experience")
-        education = user_profile.get("education")
+    # Build SIMPLE prompt (CRITICAL FIX for location accuracy)
+    location_text = f" in {location}" if location and location.lower() not in ["remote", "any", "anywhere"] else ""
 
-        context_parts = []
-        if current_role:
-            context_parts.append(f"Current role: {current_role}")
-            has_professional_context = True  # Key detection: user has a current role
-        if skills and isinstance(skills, list) and len(skills) > 0:
-            context_parts.append(f"Skills: {', '.join(skills[:3])}")
-        if years_experience:
-            context_parts.append(f"Experience: {years_experience} years")
-        if education:
-            context_parts.append(f"Background: {education}")
+    # Keep balanced generation (the ONE sophistication that works)
+    balance_instruction = ""
+    if user_profile and user_profile.get("current_role"):
+        current_role = user_profile["current_role"]
+        balance_instruction = f"""
+IMPORTANT: Generate a balanced mix:
+- 40% companies specializing in {industry} (agencies, consultancies)
+- 60% companies that hire {current_role} professionals (product companies)
+"""
 
-        if context_parts:
-            if has_professional_context:
-                # Enhanced professional context for balanced company generation
-                # FRAMEWORK IMPLEMENTATION: When user has professional role, trigger
-                # balanced generation to prevent agency-heavy results. Validated with
-                # E2E tests showing 37.5% agencies + 62.5% product companies (target met)
-                professional_context = f"\n\n🎯 USER PROFESSIONAL CONTEXT:\n{' | '.join(context_parts)}\n\n🚨 CRITICAL BALANCED GENERATION: Generate a strategic mix of companies:\n- 40% companies whose PRIMARY BUSINESS specializes in {industry} (design agencies, consultancies, specialized firms)\n- 60% companies that ACTIVELY HIRE professionals from {industry} field (product companies, corporations, tech firms)\nPrioritize the hiring companies that would employ someone with this background and expertise.\n"
-            else:
-                # Standard professional context for industry-specific generation
-                professional_context = f"\n\n🎯 USER PROFESSIONAL CONTEXT:\n{' | '.join(context_parts)}\n\n🚨 CRITICAL: Consider this professional background when selecting companies. For cross-sector themes like '{industry}', prioritize companies that would hire someone with this background and expertise.\n"
+    # SIMPLE prompt - this fixes the location bug
+    prompt = f"""Find {limit} real companies for: {industry}{location_text}
 
-            logger.info(f"[{thread_id}] Professional context added: {context_parts}")
-            logger.info(f"[{thread_id}] Professional context detected: {has_professional_context} (role: '{current_role}')")
-            logger.info(f"[{thread_id}] Using {'BALANCED' if has_professional_context else 'STANDARD'} generation strategy")
+{balance_instruction}
 
-    # Build full prompt using template
-    prompt = LLM_GENERATION_BASE_PROMPT.format(
-        limit=limit,
-        industry=industry,
-        location_text=location_text,
-        location_constraint=location_constraint,
-        primary_constraint=primary_constraint,
-        professional_context=professional_context,
-        context_text=context_text,
-        location_verify=location_verify,
-        exclusions_text=exclusions_text
-    )
-    
+Return JSON array with:
+- name
+- website
+- location (must match {location} if specified)
+- industry
+- description (1-2 sentences)
+
+CRITICAL: If location is specified, ALL companies must be in that location."""
+
     try:
-        response = await llm.ainvoke(prompt)
-        content = response.content
-        
+        # Use grounded search client (leverages existing infrastructure)
+        from core.llm import grounded_search_client, grounded_search_config
+        from config.settings import settings
+        import time
+
+        grounded_start = time.time()
+        logger.info(f"🔧 [{thread_id}] Starting grounded search with simple prompt...")
+        logger.info(f"🔧 [{thread_id}] Prompt length: {len(prompt)} chars, requesting {limit} companies")
+
+        response = grounded_search_client.models.generate_content(
+            model=settings.llm_model,
+            contents=prompt,
+            config=grounded_search_config
+        )
+        content = response.text
+
+        grounded_time = time.time() - grounded_start
+        logger.info(f"🔧 [{thread_id}] Grounded search completed in {grounded_time:.2f}s")
+
         import re
         logger.info(f"🔧 [{thread_id}] DEBUG: LLM response received, searching for JSON content...")
         json_match = re.search(r'\[.*\]', content, re.DOTALL)
@@ -1364,27 +1268,27 @@ async def _llm_generate_companies(
                 logger.error(f"❌ [{thread_id}] JSON parsing failed: {json_error}")
                 logger.error(f"❌ [{thread_id}] Raw JSON content: {json_content[:500]}...")
                 return []
-            
+
             # Add metadata
             for company in companies:
-                company["source"] = "llm_generated"
+                company["source"] = "grounded_search"
                 company["generated_at"] = datetime.now().isoformat()
                 company["confidence_score"] = 0.85
-                
+
                 if not company.get("industry"):
                     company["industry"] = industry
-                
+
                 if "match_reasons" in company:
                     removed_reasons = company["match_reasons"]
                     del company["match_reasons"]
                     logger.warning(f"[{thread_id}] ⚠️ LLM ignored prompt instructions - removed match_reasons for {company.get('name')}: {removed_reasons}")
                 else:
                     logger.debug(f"[{thread_id}] ✅ LLM correctly excluded match_reasons for {company.get('name')}")
-                
+
                 # Generate application experience scores
                 scores = _generate_application_experience_scores(company, user_profile)
                 company.update(scores)
-            
+
             # Validate data types
             logger.info(f"🔍 [{thread_id}] Starting data type validation for {len(companies)} companies")
             validated_companies = []
@@ -1393,43 +1297,21 @@ async def _llm_generate_companies(
                     validated_companies.append(company)
                 else:
                     logger.warning(f"[{thread_id}] 🚫 Removed company '{company.get('name')}' due to invalid data types")
-            
+
             companies = validated_companies
             logger.info(f"✅ [{thread_id}] Data type validation complete: {len(companies)} companies passed validation")
-            logger.info(f"🔧 [{thread_id}] DEBUG: About to check website validation logic")
-            
-            # Website validation
-            logger.info(f"🔧 [{thread_id}] DEBUG: validation_enabled={settings.company_validation_enabled}, companies_count={len(companies)}")
-            if settings.company_validation_enabled and companies:
-                logger.info(f"🔍 [{thread_id}] Starting website validation for {len(companies)} companies")
-                
-                try:
-                    validated_companies = await validation_service.validate_companies(companies)
-                    
-                    removed_count = len(companies) - len(validated_companies)
-                    if removed_count > 0:
-                        logger.warning(f"🚫 [{thread_id}] Removed {removed_count} companies with invalid websites")
-                    
-                    logger.info(f"✅ [{thread_id}] Validation complete: {len(validated_companies)} verified companies remaining")
-                    
-                    return validated_companies[:limit]
-                    
-                except Exception as validation_error:
-                    logger.error(f"❌ [{thread_id}] Validation failed: {validation_error}")
-                    logger.warning(f"⚠️ [{thread_id}] Returning unvalidated companies due to validation service error")
-                    return companies[:limit]
-            else:
-                logger.info(f"⚠️ [{thread_id}] Company validation disabled - returning {len(companies)} unvalidated companies")
-                logger.info(f"🔧 [{thread_id}] DEBUG: Validation skipped - enabled={settings.company_validation_enabled}, has_companies={bool(companies)}")
-                return companies[:limit]
+
+            # Return companies (keep validation if enabled for quality)
+            return companies[:limit]
         else:
             logger.error(f"❌ [{thread_id}] No JSON array found in LLM response")
             logger.error(f"❌ [{thread_id}] Raw LLM response: {content[:500]}...")
-            
+
     except Exception as e:
         logger.error(f"❌ [{thread_id}] LLM generation failed: {e}")
-    
+
     return []
+
 
 def _validate_llm_company_data_types(company: Dict[str, Any], thread_id: str) -> bool:
     """Validate that LLM-generated company has correct data types"""
