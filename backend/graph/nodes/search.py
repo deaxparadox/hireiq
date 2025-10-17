@@ -106,25 +106,115 @@ def _safe_str(value, default=""):
 def _normalize_company_name(name: str) -> str:
     """Aggressively normalize company name for duplicate detection"""
     normalized = _safe_lower(name)
-    
+
     suffixes = [
         "inc", "inc.", "corp", "corp.", "ltd", "ltd.", "llc", "llc.",
         "company", "co", "co.", "corporation", "incorporated", "limited",
         "technologies", "tech", "systems", "solutions", "services",
         "group", "holdings", "enterprises", "international", "intl"
     ]
-    
+
     for suffix in suffixes:
         if normalized.endswith(f" {suffix}"):
             normalized = normalized[:-len(f" {suffix}")]
         elif normalized.endswith(suffix) and len(normalized) > len(suffix):
             normalized = normalized[:-len(suffix)]
-    
+
     import re
     normalized = re.sub(r'[^a-z0-9\s]', '', normalized)
     normalized = re.sub(r'\s+', ' ', normalized).strip()
-    
+
     return normalized
+
+def _get_industries_from_profession(profession: str, thread_id: str) -> List[str]:
+    """
+    Map a profession to its primary industries using profession_to_industries.json
+
+    Args:
+        profession: The profession/role (e.g., "Lawyer", "Industrial Designer")
+        thread_id: Thread ID for logging
+
+    Returns:
+        List of industry names ordered by employment share (highest first)
+    """
+    try:
+        # Load the profession_to_industries ontology
+        ontology_path = os.path.join(os.path.dirname(__file__), '..', '..', 'ontologies', 'profession_to_industries.json')
+
+        if not os.path.exists(ontology_path):
+            logger.warning(f"[{thread_id}] Profession ontology not found at {ontology_path}")
+            return []
+
+        with open(ontology_path, 'r') as f:
+            ontology = json.load(f)
+
+        # Normalize profession for matching
+        profession_lower = profession.lower().strip()
+
+        # Try to find matching profession in ontology
+        mappings = ontology.get('mappings', {})
+
+        for key, value in mappings.items():
+            canonical_name = value.get('canonical_name', '').lower()
+            description = value.get('description', '').lower()
+
+            # Check if profession matches canonical name, description, or key
+            # Also check if any significant word from profession appears in canonical name or description
+            profession_words = [w for w in profession_lower.split() if len(w) > 3]  # Words longer than 3 chars
+
+            matches = (
+                profession_lower in canonical_name or
+                canonical_name in profession_lower or
+                profession_lower in key or
+                profession_lower in description or
+                any(word in canonical_name or word in description or word in key for word in profession_words)
+            )
+
+            if matches:
+                # Extract primary industries ordered by employment_share
+                primary_industries = value.get('industry_distribution', {}).get('primary_industries', [])
+
+                if primary_industries:
+                    # Sort by employment_share (highest first) and extract industry names
+                    sorted_industries = sorted(primary_industries, key=lambda x: x.get('employment_share', 0), reverse=True)
+                    industry_names = [ind.get('industry') for ind in sorted_industries if ind.get('industry')]
+
+                    logger.info(f"[{thread_id}] 🎯 Profession '{profession}' → Industries: {industry_names[:3]} (from ontology)")
+                    return industry_names
+
+        # If no direct match, try looking up in professions.json for synonyms
+        logger.info(f"[{thread_id}] 🔍 No direct match, checking professions.json for synonyms...")
+        professions_path = os.path.join(os.path.dirname(__file__), '..', '..', 'ontologies', 'professions.json')
+
+        if os.path.exists(professions_path):
+            with open(professions_path, 'r') as f:
+                professions_data = json.load(f)
+
+            # Search through all profession categories
+            for category in professions_data.get('professions', {}).values():
+                if isinstance(category, dict):
+                    for prof_key, prof_data in category.items():
+                        if isinstance(prof_data, dict):
+                            synonyms = prof_data.get('synonyms', [])
+                            # Check if profession matches any synonym
+                            for synonym in synonyms:
+                                if profession_lower in synonym.lower() or synonym.lower() in profession_lower:
+                                    logger.info(f"[{thread_id}] ✅ Found synonym match: '{profession}' → '{prof_key}' via synonym '{synonym}'")
+                                    # Now lookup prof_key in profession_to_industries
+                                    if prof_key in mappings:
+                                        primary_industries = mappings[prof_key].get('industry_distribution', {}).get('primary_industries', [])
+                                        if primary_industries:
+                                            sorted_industries = sorted(primary_industries, key=lambda x: x.get('employment_share', 0), reverse=True)
+                                            industry_names = [ind.get('industry') for ind in sorted_industries if ind.get('industry')]
+                                            logger.info(f"[{thread_id}] 🎯 Profession '{profession}' → Industries: {industry_names[:3]} (via synonym)")
+                                            return industry_names
+
+        logger.info(f"[{thread_id}] ⚠️ No ontology mapping found for profession: '{profession}'")
+        return []
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Error loading profession ontology: {e}")
+        return []
 
 # ============================================
 # SUPABASE CLIENT MANAGEMENT
@@ -1817,6 +1907,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "company": current_search.get("company"),
             "skills": current_search.get("skills"),
             "education": current_search.get("education"),
+            "current_role": normalized.get("current_role") or extracted.get("current_role"),  # NEW: Add current_role
             "original_target_industry": current_search.get("original_target_industry"),
             "original_location": current_search.get("original_location"),
             "original_education": current_search.get("original_education"),
@@ -1865,6 +1956,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "company": current_search.get("company_name") or normalized.get("company") or extracted.get("company"),
                 "skills": current_search.get("skills") or normalized.get("skills") or extracted.get("skills"),
                 "education": current_search.get("education") or normalized.get("education") or extracted.get("education"),
+                "current_role": normalized.get("current_role") or extracted.get("current_role"),  # NEW: Add current_role
                 "original_target_industry": extracted.get("target_industry"),
                 "original_location": extracted.get("location"),
                 "original_education": extracted.get("education"),
@@ -1898,6 +1990,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "company": normalized.get("company") or extracted.get("company"),
                 "skills": normalized.get("skills") or extracted.get("skills"),
                 "education": normalized.get("education") or extracted.get("education"),
+                "current_role": normalized.get("current_role") or extracted.get("current_role"),  # NEW: Add current_role
                 "current_search": None,
                 "current_exploration": None,
                 "shown_companies": [],
@@ -1932,6 +2025,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "company": normalized.get("company") or extracted.get("company"),
                 "skills": normalized.get("skills") or extracted.get("skills"),
                 "education": normalized.get("education") or extracted.get("education"),
+                "current_role": normalized.get("current_role") or extracted.get("current_role"),  # NEW: Add current_role
                 "original_target_industry": extracted.get("target_industry"),
                 "original_location": extracted.get("location"),
                 "original_education": extracted.get("education"),
@@ -2028,9 +2122,13 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     elif intent in ["search_companies", "new_search"]:
         if current_search and not force_fresh_search:
             logger.info(f"🔧 FILTER FIX [{thread_id}]: Using current_search context for search filters")
-            
+            logger.info(f"🔍 DEBUG [{thread_id}]: context keys = {list(context.keys())}")
+            logger.info(f"🔍 DEBUG [{thread_id}]: current_role = {context.get('current_role')}")
+            logger.info(f"🔍 DEBUG [{thread_id}]: target_industry = {context.get('target_industry')}")
+            logger.info(f"🔍 DEBUG [{thread_id}]: education = {context.get('education')}")
+
             filters = {}
-            
+
             if current_search.get("industry"):
                 filters["industry"] = current_search["industry"]
                 logger.info(f"🔧 FILTER FIX [{thread_id}]: Using merged industry: '{current_search['industry']}'")
@@ -2039,7 +2137,23 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             elif context.get("education"):
                 filters["industry"] = context["education"]
                 logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
-            
+            elif context.get("current_role"):
+                # NEW: Map profession to industries using ontology
+                logger.info(f"🔧 FILTER FIX [{thread_id}]: No industry detected, attempting profession-to-industry mapping for: '{context['current_role']}'")
+                profession_industries = _get_industries_from_profession(context["current_role"], thread_id)
+
+                if profession_industries:
+                    # Use the primary industry (highest employment share)
+                    filters["industry"] = profession_industries[0]
+                    logger.info(f"🔧 FILTER FIX [{thread_id}]: ✅ Mapped profession '{context['current_role']}' → industry '{profession_industries[0]}'")
+
+                    # Store additional industries for potential multi-industry search
+                    if len(profession_industries) > 1:
+                        filters["profession_derived_industries"] = profession_industries[:3]  # Top 3
+                        logger.info(f"🔧 FILTER FIX [{thread_id}]: 📋 Additional industries from profession: {profession_industries[1:3]}")
+                else:
+                    logger.warning(f"🔧 FILTER FIX [{thread_id}]: ⚠️ Could not map profession '{context['current_role']}' to industries")
+
             if current_search.get("location") or context.get("location"):
                 filters["location"] = current_search.get("location") or context["location"]
                 logger.info(f"🔧 FILTER FIX [{thread_id}]: Using location: '{filters['location']}'")
@@ -2072,7 +2186,23 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             elif context.get("education"):
                 filters["industry"] = context["education"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using education as industry: {context['education']}")
-            
+            elif context.get("current_role"):
+                # NEW: Map profession to industries using ontology
+                logger.info(f"🚨 FRESH FILTER [{thread_id}]: No industry detected, attempting profession-to-industry mapping for: '{context['current_role']}'")
+                profession_industries = _get_industries_from_profession(context["current_role"], thread_id)
+
+                if profession_industries:
+                    # Use the primary industry (highest employment share)
+                    filters["industry"] = profession_industries[0]
+                    logger.info(f"🚨 FRESH FILTER [{thread_id}]: ✅ Mapped profession '{context['current_role']}' → industry '{profession_industries[0]}'")
+
+                    # Store additional industries for potential multi-industry search
+                    if len(profession_industries) > 1:
+                        filters["profession_derived_industries"] = profession_industries[:3]  # Top 3
+                        logger.info(f"🚨 FRESH FILTER [{thread_id}]: 📋 Additional industries from profession: {profession_industries[1:3]}")
+                else:
+                    logger.warning(f"🚨 FRESH FILTER [{thread_id}]: ⚠️ Could not map profession '{context['current_role']}' to industries")
+
             if context.get("location"):
                 filters["location"] = context["location"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW location: '{context['location']}'")
@@ -2107,6 +2237,26 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                 if context.get("original_education") and context["original_education"] != context["education"]:
                     filters["original_industry"] = context["original_education"]
                 logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
+            elif context.get("current_role"):
+                # NEW: Map profession to industries using ontology
+                logger.info(f"[{thread_id}] 🎯 No industry detected, attempting profession-to-industry mapping for: '{context['current_role']}'")
+                profession_industries = _get_industries_from_profession(context["current_role"], thread_id)
+
+                if profession_industries:
+                    # Use the primary industry (highest employment share)
+                    filters["industry"] = profession_industries[0]
+                    logger.info(f"[{thread_id}] ✅ Mapped profession '{context['current_role']}' → industry '{profession_industries[0]}'")
+
+                    # Store additional industries for potential multi-industry search
+                    if len(profession_industries) > 1:
+                        filters["profession_derived_industries"] = profession_industries[:3]  # Top 3
+                        logger.info(f"[{thread_id}] 📋 Additional industries from profession: {profession_industries[1:3]}")
+                else:
+                    logger.warning(f"[{thread_id}] ⚠️ Could not map profession '{context['current_role']}' to industries")
+                    # Fallback to Technology as last resort
+                    if context.get("location") and context.get("company_type"):
+                        filters["industry"] = "Technology"
+                        logger.info(f"[{thread_id}] Using Technology as fallback for location + company_type query")
             elif context.get("location") and context.get("company_type"):
                 filters["industry"] = "Technology"
                 logger.info(f"[{thread_id}] Using Technology as default industry for location + company_type query")
