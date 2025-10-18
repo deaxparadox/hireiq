@@ -105,7 +105,7 @@
       "confidence": 0.95
     },
     "utilities": {
-      "canonical_name": "Utilities",
+      "canonical_name": "Energy & Utilities",
       "description": "Electric power, natural gas, water, and sewage treatment facilities",
       "naics_codes": ["22"],
       "nace_codes": ["D", "E"],
@@ -1341,6 +1341,66 @@
         }
       },
       "confidence": 0.95
+    },
+    "creator_economy_digital": {
+      "canonical_name": "Creator Economy & Digital Content",
+      "description": "Digital content creators, influencers, and the platforms that support them",
+      "naics_codes": ["512110", "541613", "541820"],
+      "nace_codes": ["J59", "M73"],
+      "synonyms": ["creator economy", "digital content", "content creation", "influencer marketing"],
+      "subcategories": {
+        "youtube_creators": {
+          "canonical_name": "YouTube & Video Content Creation",
+          "description": "Video content creation, YouTube channels, and video platforms",
+          "naics_codes": ["512110", "541820"],
+          "synonyms": ["youtube", "video creation", "vloggers", "video content"],
+          "keywords": ["youtube", "video content", "vlogging", "content creators"],
+          "confidence": 0.95
+        },
+        "social_media_influencers": {
+          "canonical_name": "Social Media Influencers & Brand Partnerships",
+          "description": "Influencer marketing, brand partnerships, and social media content",
+          "naics_codes": ["541613", "541810"],
+          "synonyms": ["influencers", "brand partnerships", "social media marketing"],
+          "keywords": ["influencer", "brand deals", "sponsored content", "social media"],
+          "confidence": 0.95
+        },
+        "podcast_audio": {
+          "canonical_name": "Podcast & Audio Content Creation",
+          "description": "Podcast production, audio content, and audio platforms",
+          "naics_codes": ["515111", "512240"],
+          "synonyms": ["podcasting", "audio content", "podcast production"],
+          "keywords": ["podcasts", "audio", "podcast creators", "audio production"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.92
+    },
+    "social_media_platforms": {
+      "canonical_name": "Social Media & Digital Platforms",
+      "description": "Social networking platforms, digital communication, and online communities",
+      "naics_codes": ["518210", "541511"],
+      "nace_codes": ["J62"],
+      "synonyms": ["social media", "social networks", "digital platforms", "online communities"],
+      "subcategories": {
+        "social_networks": {
+          "canonical_name": "Social Networking Platforms",
+          "description": "Social networking sites and applications",
+          "naics_codes": ["518210"],
+          "synonyms": ["social media platforms", "social networks", "social apps"],
+          "keywords": ["facebook", "instagram", "twitter", "linkedin", "social media"],
+          "confidence": 0.95
+        },
+        "content_platforms": {
+          "canonical_name": "Content Sharing Platforms",
+          "description": "User-generated content platforms and sharing services",
+          "naics_codes": ["518210", "512110"],
+          "synonyms": ["content platforms", "sharing platforms", "ugc platforms"],
+          "keywords": ["youtube", "tiktok", "pinterest", "reddit", "content sharing"],
+          "confidence": 0.95
+        }
+      },
+      "confidence": 0.93
     }
   },
   "cross_sector_themes": {

@@ -496,6 +496,13 @@
           "synonyms": ["marine engineer", "naval engineer", "maritime engineer", "ship engineer"],
           "confidence": 0.95
         },
+        "engineers": {
+          "canonical_name": "Engineers (General)",
+          "description": "Apply engineering principles to design, develop, and maintain systems, structures, and technologies across various engineering disciplines",
+          "isco_unit_group": "214",
+          "synonyms": ["engineer", "engineering professional", "technical engineer"],
+          "confidence": 0.90
+        },
         "research_scientists": {
           "canonical_name": "Research Scientists",
           "description": "Conduct research and experiments to advance scientific knowledge",
