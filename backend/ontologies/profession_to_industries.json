@@ -1222,6 +1222,59 @@
         ]
       },
       "confidence": 0.88
+    },
+    "content_creators": {
+      "canonical_name": "Content Creators & Digital Influencers",
+      "description": "YouTubers, social media content creators, streamers, and digital content professionals",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Creator Economy & Digital Content",
+            "employment_share": 0.50,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "YouTube, TikTok, Instagram content creation, influencer marketing"
+          },
+          {
+            "industry": "Social Media & Digital Platforms",
+            "employment_share": 0.20,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Social networking platforms, digital communication companies"
+          },
+          {
+            "industry": "Arts, Entertainment & Recreation",
+            "employment_share": 0.15,
+            "confidence": 0.90,
+            "role_type": "core",
+            "description": "Entertainment production, live streaming, gaming content"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.08,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "E-commerce content, product reviews, affiliate marketing"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.05,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Educational content creation, online courses"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.02,
+            "confidence": 0.70,
+            "role_type": "support",
+            "description": "Health and wellness content creation"
+          }
+        ]
+      },
+      "confidence": 0.89
     }
   },
   "industry_profession_clusters": {

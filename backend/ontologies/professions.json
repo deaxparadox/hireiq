@@ -1131,8 +1131,8 @@
     },
     "content_creators": {
       "canonical_name": "Content Creators & Social Media Specialists",
-      "description": "Create digital content for social media and online platforms",
-      "synonyms": ["content creator", "social media manager", "digital content specialist"],
+      "description": "Create digital content for social media and online platforms including YouTube, TikTok, and streaming",
+      "synonyms": ["content creator", "social media manager", "digital content specialist", "youtuber", "youtube creator", "influencer", "tiktoker", "streamer", "vlogger"],
       "confidence": 0.92
     },
     "prompt_engineers": {
