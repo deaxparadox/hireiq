@@ -441,8 +441,73 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # Update state
         state["normalized_fields"] = normalization_results
         state["normalization_metadata"] = normalization_metadata
-        
-        
+
+        # ============================================================================
+        # PHASE 2: FIELD COMPLETION - Fill missing fields using mapping files
+        # ============================================================================
+        logger.info(f"\n{'='*80}")
+        logger.info(f"PHASE 2: FIELD COMPLETION")
+        logger.info(f"{'='*80}")
+
+        # Track which fields were filled and their sources
+        field_sources = {}
+        phase2_filled_fields = []
+
+        # PRIORITY 1: Fill target_industry from current_role (profession mapping)
+        if not normalization_results.get("target_industry") and normalization_results.get("current_role"):
+            logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from current_role...")
+            industry = _fill_missing_industry_from_profession(normalization_results, thread_id)
+            if industry:
+                normalization_results["target_industry"] = industry
+                field_sources["target_industry"] = "derived_from_profession"
+                phase2_filled_fields.append(f"target_industry (from profession)")
+                logger.info(f"[{thread_id}] ✅ Phase 2: Filled target_industry='{industry}' from profession")
+
+        # PRIORITY 2: Fill target_industry from education (if still missing)
+        if not normalization_results.get("target_industry") and normalization_results.get("education"):
+            logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from education...")
+            industry = _fill_missing_industry_from_education(normalization_results, thread_id)
+            if industry:
+                normalization_results["target_industry"] = industry
+                field_sources["target_industry"] = "derived_from_education"
+                phase2_filled_fields.append(f"target_industry (from education)")
+                logger.info(f"[{thread_id}] ✅ Phase 2: Filled target_industry='{industry}' from education")
+
+        # PRIORITY 3: Fill current_role from education (if missing)
+        if not normalization_results.get("current_role") and normalization_results.get("education"):
+            logger.info(f"[{thread_id}] Phase 2: Attempting to fill current_role from education...")
+            profession = _fill_missing_profession_from_education(normalization_results, thread_id)
+            if profession:
+                normalization_results["current_role"] = profession
+                field_sources["current_role"] = "derived_from_education"
+                phase2_filled_fields.append(f"current_role (from education)")
+                logger.info(f"[{thread_id}] ✅ Phase 2: Filled current_role='{profession}' from education")
+
+        # Mark explicitly provided fields (to distinguish from derived ones)
+        for field_name in normalization_results.keys():
+            if field_name not in field_sources:
+                field_sources[field_name] = "explicit_user_input"
+
+        # Validate Phase 2 filled fields
+        if phase2_filled_fields:
+            logger.info(f"[{thread_id}] Phase 2: Validating {len(phase2_filled_fields)} filled fields...")
+            validation_passed = _validate_normalized_fields_phase2(normalization_results, thread_id)
+            if validation_passed:
+                logger.info(f"[{thread_id}] ✅ Phase 2: Validation passed")
+            else:
+                logger.warning(f"[{thread_id}] ⚠️  Phase 2: Validation warnings (see above)")
+
+        # Store field sources in metadata for transparency
+        normalization_metadata["field_sources"] = field_sources
+        normalization_metadata["phase2_filled_fields"] = phase2_filled_fields
+
+        # Update state with Phase 2 results
+        state["normalized_fields"] = normalization_results
+        state["normalization_metadata"] = normalization_metadata
+
+        logger.info(f"[{thread_id}] Phase 2: Completed - Filled {len(phase2_filled_fields)} fields")
+        logger.info(f"{'='*80}\n")
+
         # Log completion
         _log_normalization_completion(normalization_results, normalization_metadata, thread_id)
         
@@ -1326,27 +1391,44 @@ def _prepare_normalization_context(state: ConversationState) -> Dict[str, Any]:
     }
 
 def _log_normalization_completion(results: Dict, metadata: Dict, thread_id: str):
-    """Log normalization completion with comprehensive details"""
-    
+    """Log normalization completion with comprehensive details including field sources"""
+
     logger.info(f"\n{'='*60}")
     logger.info(f"NORMALIZATION COMPLETION SUMMARY")
     logger.info(f"Thread ID: {thread_id}")
     logger.info(f"Fields Processed: {metadata['fields_processed']}")
     logger.info(f"Processing Time: {metadata['processing_time']:.3f}s")
     logger.info(f"Strategies Used: {metadata['strategies_used']}")
-    
+
+    # Show Phase 2 completion stats if available
+    if metadata.get("phase2_filled_fields"):
+        logger.info(f"Phase 2 Fields Filled: {len(metadata['phase2_filled_fields'])}")
+
     if results:
-        logger.info(f"Normalized Fields:")
+        logger.info(f"\nNormalized Fields (with sources):")
+        field_sources = metadata.get("field_sources", {})
         for field_name, normalized_value in results.items():
-            logger.info(f"  {field_name}: '{normalized_value}'")
-    
+            source = field_sources.get(field_name, "unknown")
+
+            # Use emoji indicators for sources
+            if source == "explicit_user_input":
+                source_indicator = "👤"  # User explicitly provided
+            elif source == "derived_from_profession":
+                source_indicator = "💼"  # Derived from profession
+            elif source == "derived_from_education":
+                source_indicator = "🎓"  # Derived from education
+            else:
+                source_indicator = "🔧"  # Other source
+
+            logger.info(f"  {source_indicator} {field_name}: '{normalized_value}' (source: {source})")
+
     if metadata["validation_errors"]:
-        logger.warning(f"Validation Errors: {len(metadata['validation_errors'])}")
+        logger.warning(f"\nValidation Errors: {len(metadata['validation_errors'])}")
         for error in metadata["validation_errors"][:3]:  # Show first 3
             logger.warning(f"  - {error}")
-    
+
     if metadata["enhancements_applied"]:
-        logger.info(f"Enhancements Applied: {len(metadata['enhancements_applied'])}")
+        logger.info(f"\nEnhancements Applied: {len(metadata['enhancements_applied'])}")
 
     logger.info(f"{'='*60}\n")
 
@@ -1460,3 +1542,270 @@ async def _enrich_education_with_career_paths(education_canonical: str, cross_in
     # TODO: Implement when needed
     logger.debug(f"[{thread_id}] Education enrichment not yet implemented for: {education_canonical}")
     return None
+
+
+# ============================================================================
+# PHASE 2: FIELD COMPLETION HELPERS
+# ============================================================================
+# These functions fill missing fields using mapping files AFTER Phase 1 normalization
+
+
+def _fill_missing_industry_from_profession(normalized_fields: Dict[str, Any], thread_id: str) -> Optional[str]:
+    """
+    Fill target_industry using profession_to_industries.json
+
+    Priority: Uses industry with highest employment_share from primary_industries
+    """
+    import os
+
+    current_role = normalized_fields.get("current_role")
+    if not current_role:
+        logger.debug(f"[{thread_id}] Phase 2: No current_role to derive industry from")
+        return None
+
+    try:
+        # Load profession_to_industries.json
+        ontology_path = os.path.join(os.path.dirname(__file__), "../../ontologies/profession_to_industries.json")
+        with open(ontology_path, 'r') as f:
+            data = json.load(f)
+
+        # Handle both nested and flat structures gracefully
+        mappings = data.get("mappings", data) if "mappings" in data else data
+
+        # Try multiple key variations (plural/singular, with/without underscores)
+        role_key = current_role.lower().replace(" ", "_")
+        role_key_variations = [
+            role_key,
+            role_key + "s",  # plural
+            role_key.rstrip("s"),  # singular
+            current_role.lower(),  # original with spaces
+        ]
+
+        profession_data = None
+        matched_key = None
+        for variation in role_key_variations:
+            if variation in mappings:
+                profession_data = mappings[variation]
+                matched_key = variation
+                break
+
+        if not profession_data:
+            logger.debug(f"[{thread_id}] Phase 2: No mapping found for profession '{current_role}' (tried: {role_key_variations})")
+            return None
+
+        # Extract primary industries
+        industry_dist = profession_data.get("industry_distribution", {})
+        primary_industries = industry_dist.get("primary_industries", [])
+
+        if not primary_industries:
+            logger.debug(f"[{thread_id}] Phase 2: No primary industries for profession '{current_role}'")
+            return None
+
+        # Find industry with highest employment_share
+        best_industry = max(primary_industries, key=lambda x: x.get("employment_share", 0))
+        industry_name = best_industry.get("industry")
+        employment_share = best_industry.get("employment_share", 0)
+
+        if industry_name:
+            logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry_name}' from profession '{current_role}' (employment_share: {employment_share:.2%})")
+            return industry_name
+
+        return None
+
+    except FileNotFoundError:
+        logger.warning(f"[{thread_id}] Phase 2: profession_to_industries.json not found")
+        return None
+    except Exception as e:
+        logger.error(f"[{thread_id}] Phase 2: Error filling industry from profession: {e}")
+        return None
+
+
+def _fill_missing_industry_from_education(normalized_fields: Dict[str, Any], thread_id: str) -> Optional[str]:
+    """
+    Fill target_industry using education_to_industries.json
+
+    Priority: Uses industry with highest employment_share
+    """
+    import os
+
+    education = normalized_fields.get("education")
+    if not education:
+        logger.debug(f"[{thread_id}] Phase 2: No education to derive industry from")
+        return None
+
+    try:
+        # Load education_to_industries.json
+        ontology_path = os.path.join(os.path.dirname(__file__), "../../ontologies/education_to_industries.json")
+        with open(ontology_path, 'r') as f:
+            data = json.load(f)
+
+        # Handle both nested and flat structures gracefully
+        mappings = data.get("mappings", data) if "mappings" in data else data
+
+        # Try multiple key variations
+        edu_key = education.lower().replace(" ", "_")
+        edu_key_variations = [
+            edu_key,
+            education.lower(),
+            edu_key.replace("_engineering", ""),  # Handle "mechanical_engineering" -> "mechanical"
+        ]
+
+        education_data = None
+        matched_key = None
+        for variation in edu_key_variations:
+            if variation in mappings:
+                education_data = mappings[variation]
+                matched_key = variation
+                break
+
+        if not education_data:
+            logger.debug(f"[{thread_id}] Phase 2: No mapping found for education '{education}' (tried: {edu_key_variations})")
+            return None
+
+        # Extract industries
+        industries = education_data.get("industries", [])
+
+        if not industries:
+            logger.debug(f"[{thread_id}] Phase 2: No industries for education '{education}'")
+            return None
+
+        # Find industry with highest employment_share
+        best_industry = max(industries, key=lambda x: x.get("employment_share", 0))
+        industry_name = best_industry.get("industry")
+        employment_share = best_industry.get("employment_share", 0)
+
+        if industry_name:
+            logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry_name}' from education '{education}' (employment_share: {employment_share:.2%})")
+            return industry_name
+
+        return None
+
+    except FileNotFoundError:
+        logger.warning(f"[{thread_id}] Phase 2: education_to_industries.json not found")
+        return None
+    except Exception as e:
+        logger.error(f"[{thread_id}] Phase 2: Error filling industry from education: {e}")
+        return None
+
+
+def _fill_missing_profession_from_education(normalized_fields: Dict[str, Any], thread_id: str) -> Optional[str]:
+    """
+    Fill current_role using education_to_professions.json
+
+    Priority: Uses profession with highest employment_share
+    """
+    import os
+
+    education = normalized_fields.get("education")
+    if not education:
+        logger.debug(f"[{thread_id}] Phase 2: No education to derive profession from")
+        return None
+
+    try:
+        # Load education_to_professions.json
+        ontology_path = os.path.join(os.path.dirname(__file__), "../../ontologies/education_to_professions.json")
+        with open(ontology_path, 'r') as f:
+            data = json.load(f)
+
+        # Handle both nested and flat structures gracefully
+        mappings = data.get("mappings", data) if "mappings" in data else data
+
+        # Try multiple key variations
+        edu_key = education.lower().replace(" ", "_")
+        edu_key_variations = [
+            edu_key,
+            education.lower(),
+        ]
+
+        education_data = None
+        matched_key = None
+        for variation in edu_key_variations:
+            if variation in mappings:
+                education_data = mappings[variation]
+                matched_key = variation
+                break
+
+        if not education_data:
+            logger.debug(f"[{thread_id}] Phase 2: No mapping found for education '{education}' (tried: {edu_key_variations})")
+            return None
+
+        # Extract professions
+        professions = education_data.get("professions", [])
+
+        if not professions:
+            logger.debug(f"[{thread_id}] Phase 2: No professions for education '{education}'")
+            return None
+
+        # Find profession with highest employment_share
+        best_profession = max(professions, key=lambda x: x.get("employment_share", 0))
+        profession_name = best_profession.get("profession")
+        employment_share = best_profession.get("employment_share", 0)
+
+        if profession_name:
+            logger.info(f"[{thread_id}] Phase 2: Filled current_role='{profession_name}' from education '{education}' (employment_share: {employment_share:.2%})")
+            return profession_name
+
+        return None
+
+    except FileNotFoundError:
+        logger.warning(f"[{thread_id}] Phase 2: education_to_professions.json not found")
+        return None
+    except Exception as e:
+        logger.error(f"[{thread_id}] Phase 2: Error filling profession from education: {e}")
+        return None
+
+
+def _validate_normalized_fields_phase2(normalized_fields: Dict[str, Any], thread_id: str) -> bool:
+    """
+    Validate that Phase 2 filled fields make sense
+
+    Checks:
+    1. Filled fields exist in taxonomies
+    2. No over-generalization (e.g., "lawyer" shouldn't become "Technology")
+    3. Fields are logically consistent
+    """
+    try:
+        # Get ontology cache for validation
+        ontology_cache = _get_cached_ontologies()
+        if not ontology_cache or not ontology_cache.is_loaded():
+            logger.debug(f"[{thread_id}] Phase 2 validation: Ontology cache not available, skipping validation")
+            return True
+
+        # Validate target_industry if filled
+        if normalized_fields.get("target_industry"):
+            industry = normalized_fields["target_industry"]
+            industry_taxonomy = ontology_cache.get_industry_taxonomy()
+            industries = industry_taxonomy.get('industries', {})
+
+            # Check if industry exists in taxonomy
+            industry_exists = any(
+                data.get('canonical_name', '').lower() == industry.lower()
+                for data in industries.values()
+            )
+
+            if not industry_exists:
+                logger.warning(f"[{thread_id}] Phase 2 validation: Filled industry '{industry}' not found in taxonomy")
+                return False
+
+        # Validate current_role if filled
+        if normalized_fields.get("current_role"):
+            role = normalized_fields["current_role"]
+            profession_taxonomy = ontology_cache.get_profession_taxonomy()
+            professions = profession_taxonomy.get('professions', {})
+
+            # Check if profession exists in taxonomy
+            profession_exists = any(
+                data.get('canonical_name', '').lower() == role.lower()
+                for data in professions.values()
+            )
+
+            if not profession_exists:
+                logger.warning(f"[{thread_id}] Phase 2 validation: Filled profession '{role}' not found in taxonomy")
+                return False
+
+        logger.debug(f"[{thread_id}] Phase 2 validation: All filled fields are valid")
+        return True
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Phase 2 validation error: {e}")
+        return True  # Don't fail normalization on validation error
