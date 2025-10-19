@@ -66,6 +66,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Career Path Support**: Enables career guidance for fashion design, trend analysis, and merchandising roles
   - **Search Quality**: Proper profession-to-industry mappings ensure relevant company recommendations
 
+### Changed
+
+#### Phase 3: Search Node Simplification & Ontology Responsibility Clarity (2025-10-19) 🎯 ARCHITECTURE REFACTOR
+- **Purpose**: Complete separation of concerns - normalization handles field completion, search trusts normalized fields
+  - **Problem**: Redundant mapping logic existed in both normalization and search nodes, violating single responsibility principle
+  - **Solution**: Removed all profession-to-industry mapping logic from search.py, trusting normalization to provide complete fields
+  - **Impact**: Reduced search.py by 113 lines (4.1%), eliminated redundant ontology file loading, clarified system architecture
+
+- **Refactoring Changes** (`backend/graph/nodes/search.py`):
+  - **Deleted `_get_industries_from_profession` Function** (lines 129-217, 89 lines):
+    - Removed redundant profession-to-industry mapping function that duplicated normalization logic
+    - Eliminated ontology file loading (`profession_to_industries.json`, `professions.json`)
+    - Removed fuzzy matching and employment share sorting logic now handled by normalization
+
+  - **Simplified Search Parameter Building**:
+    - **Before**: Complex field completion with fallback mapping logic across multiple functions
+    - **After**: Direct reads from normalized context with trust-based approach
+    - **Pattern Change**:
+      ```python
+      # OLD (REMOVED):
+      if not filters.get("industry") and context.get("current_role"):
+          profession_industries = _get_industries_from_profession(context["current_role"], thread_id)
+          if profession_industries:
+              filters["industry"] = profession_industries[0]
+
+      # NEW (CURRENT):
+      if not filters.get("industry"):
+          filters["industry"] = context.get("target_industry")
+          if not filters["industry"]:
+              logger.warning(f"[{thread_id}] No target_industry in normalized context - normalization should have filled this")
+      ```
+
+  - **Preserved Core Search Functionality**:
+    - ✅ All 14-dimensional scoring logic intact
+    - ✅ Multi-strategy search (exact, fuzzy, semantic, LLM generation) unchanged
+    - ✅ Role-industry compatibility scoring preserved (using schema_manager, not mapping)
+    - ✅ Ranking, filtering, and result validation logic maintained
+    - ✅ Technology fallback for location + company_type queries functional
+
+- **File Size Reduction**:
+  - **Before**: 2,764 lines
+  - **After**: 2,651 lines
+  - **Reduction**: -113 lines (4.1%)
+  - **Note**: Modest reduction reflects preservation of legitimate search complexity (scoring, ranking, multiple strategies)
+
+- **Validation Test Results** (All Passed ✅):
+  - **Test 1 - Lawyer Query**: 4/10 legal companies in top 10 (40%) ✅
+    - Query: "I am a lawyer. Show me opportunities"
+    - Result: DLA Piper, Kirkland & Ellis, Latham & Watkins, Hogan Lovells (all Legal Services)
+
+  - **Test 2 - Architect Query**: 4/10 architecture/engineering companies (40%) ✅
+    - Query: "I am an architect. Show me opportunities"
+    - Result: HDR, Stantec, Gensler, Foster + Partners (all Architecture & Design/Engineering)
+
+  - **Test 3 - Education-Based Query**: 9/10 manufacturing/engineering companies (90%) ✅
+    - Query: "I studied mechanical engineering. Show me opportunities"
+    - Result: Boeing, Toyota, Flex, MAHLE, Design 1st, etc. (all Manufacturing/Engineering)
+
+  - **Test 4 - Explicit Industry Override**: 7/10 tech companies, 0 legal companies ✅
+    - Query: "I am a lawyer looking for tech companies"
+    - Result: IBM, HPE, Google, Accenture, Cisco, Samsung, Roku (all Technology)
+    - Validates: User explicit intent properly overrides profession mapping
+
+- **Architecture Impact**:
+  - **Single Responsibility**: Normalization owns field completion, Search executes queries
+  - **Trust-Based Design**: Search trusts normalized fields instead of re-validating/mapping
+  - **Reduced Coupling**: Eliminated duplicate ontology file dependencies
+  - **Clearer Debugging**: Missing fields now log warnings pointing to normalization issues
+  - **Maintainability**: Changes to mapping logic only need updates in one location (normalization)
+
+- **System Integrity**:
+  - ✅ Multi-turn context accumulation unaffected
+  - ✅ Phase 2 field completion working correctly with Phase 3 simplification
+  - ✅ All search strategies (exact, fuzzy, semantic, LLM) operational
+  - ✅ Comprehensive context test suite passes all scenarios
+  - ✅ No functionality regression - purely architectural cleanup
+
 ### Fixed
 
 #### System Restoration & Grounded Search Implementation (2025-10-16) 🔧 CRITICAL RESTORATION
