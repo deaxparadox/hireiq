@@ -579,6 +579,27 @@
           "isco_unit_group": "2132",
           "synonyms": ["agricultural scientist", "agronomist", "crop scientist", "soil scientist", "agricultural researcher"],
           "confidence": 0.95
+        },
+        "fashion_designers": {
+          "canonical_name": "Fashion Designers",
+          "description": "Design clothing, accessories, and fashion products for commercial production and retail",
+          "isco_unit_group": "2163",
+          "synonyms": ["fashion designer", "clothing designer", "apparel designer", "fashion stylist", "couture designer"],
+          "confidence": 0.95
+        },
+        "trend_forecasters": {
+          "canonical_name": "Fashion Trend Forecasters & Analysts",
+          "description": "Analyze fashion trends, consumer behavior, and market data to predict future fashion directions",
+          "isco_unit_group": "2413",
+          "synonyms": ["trend forecaster", "fashion forecaster", "trend analyst", "fashion trend analyst", "fashion researcher"],
+          "confidence": 0.92
+        },
+        "fashion_merchandisers": {
+          "canonical_name": "Fashion Merchandisers & Buyers",
+          "description": "Select, purchase, and manage fashion products for retail stores and e-commerce platforms",
+          "isco_unit_group": "2431",
+          "synonyms": ["fashion merchandiser", "fashion buyer", "retail buyer", "apparel buyer", "fashion purchasing manager"],
+          "confidence": 0.93
         }
       },
       "confidence": 0.95

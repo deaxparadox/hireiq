@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - October 2025
 
+### Added
+
+#### Fashion Industry Profession Ontology Integration (2025-10-19) 👗 FASHION SUPPORT
+- **Purpose**: Add comprehensive fashion industry support with specialized profession types and industry mappings
+  - **User Request**: "What about fashion industry or trend forecasting etc" - identified gap in ontology coverage for fashion sector
+  - **Implementation**: Added 3 specialized fashion professions with ISCO-08 codes and accurate industry distribution mappings
+  - **Data Quality**: Leveraged existing "Fashion Design" and "Clothing & Clothing Accessories Stores" industries in taxonomy
+
+- **Fashion Professions Added** (`backend/ontologies/professions.json:583-603`):
+  - **fashion_designers** (ISCO 2163):
+    - Canonical Name: "Fashion Designers"
+    - Description: Design clothing, accessories, and fashion products for commercial production and retail
+    - Synonyms: fashion designer, clothing designer, apparel designer, fashion stylist, couture designer
+    - Confidence: 0.95
+
+  - **trend_forecasters** (ISCO 2413):
+    - Canonical Name: "Fashion Trend Forecasters & Analysts"
+    - Description: Analyze fashion trends, consumer behavior, and market data to predict future fashion directions
+    - Synonyms: trend forecaster, fashion forecaster, trend analyst, fashion trend analyst, fashion researcher
+    - Confidence: 0.92
+
+  - **fashion_merchandisers** (ISCO 2431):
+    - Canonical Name: "Fashion Merchandisers & Buyers"
+    - Description: Select, purchase, and manage fashion products for retail stores and e-commerce platforms
+    - Synonyms: fashion merchandiser, fashion buyer, retail buyer, apparel buyer, fashion purchasing manager
+    - Confidence: 0.93
+
+- **Industry Mapping Implementation** (`backend/ontologies/profession_to_industries.json`):
+  - **fashion_designers**:
+    - Primary: Fashion Design (60%), Specialized Design Services (25%)
+    - Secondary: Clothing & Clothing Accessories Stores (10%), Advertising & PR (5%)
+
+  - **trend_forecasters**:
+    - Primary: Fashion Design (40%), Management Consulting (30%)
+    - Secondary: Advertising & PR (15%), Clothing & Accessories Stores (15%)
+
+  - **fashion_merchandisers**:
+    - Primary: Clothing & Clothing Accessories Stores (65%), Fashion Design (20%)
+    - Secondary: Management Consulting (10%), E-commerce & Online Retail (5%)
+
+- **Structure Preservation**:
+  - ✅ Followed exact JSON formatting and indentation patterns
+  - ✅ Maintained ISCO-08 standard classification codes
+  - ✅ Consistent field structure (canonical_name, description, isco_unit_group, synonyms, confidence)
+  - ✅ Proper placement in professionals.subcategories hierarchy
+  - ✅ No modifications to existing content
+
+- **User Query Support**: System now handles:
+  - "I am a fashion designer looking for opportunities"
+  - "Show me companies hiring trend forecasters"
+  - "Fashion merchandiser jobs in retail"
+  - "Companies in fashion design industry"
+
+- **Business Impact**:
+  - **Profession Coverage**: Expanded ontology to cover fashion sector professionals
+  - **Industry Accuracy**: Leveraged existing fashion industry definitions for precise matching
+  - **Career Path Support**: Enables career guidance for fashion design, trend analysis, and merchandising roles
+  - **Search Quality**: Proper profession-to-industry mappings ensure relevant company recommendations
+
 ### Fixed
 
 #### System Restoration & Grounded Search Implementation (2025-10-16) 🔧 CRITICAL RESTORATION

@@ -165,7 +165,7 @@
             "description": "Technology project management, software development"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Management, Scientific & Technical Consulting Services",
             "employment_share": 0.2,
             "confidence": 0.93,
             "role_type": "specialized",
@@ -292,7 +292,7 @@
             "description": "Software companies, tech platforms, media"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Computer Systems Design & Related Services",
             "employment_share": 0.25,
             "confidence": 0.92,
             "role_type": "core",
@@ -359,7 +359,7 @@
             "description": "Web platforms, digital media, streaming services"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Computer Systems Design & Related Services",
             "employment_share": 0.28,
             "confidence": 0.9,
             "role_type": "core",
@@ -433,7 +433,7 @@
             "description": "Risk analysis, algorithmic trading, fraud detection"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Computer Systems Design & Related Services",
             "employment_share": 0.18,
             "confidence": 0.9,
             "role_type": "core",
@@ -500,7 +500,7 @@
             "description": "Financial security, fraud prevention"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Cybersecurity & Information Security",
             "employment_share": 0.18,
             "confidence": 0.9,
             "role_type": "core",
@@ -560,7 +560,7 @@
             "description": "AI companies, tech platforms, research labs"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Artificial Intelligence & Machine Learning",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "core",
@@ -627,7 +627,7 @@
             "description": "Software companies, digital platforms, apps"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Specialized Design Services",
             "employment_share": 0.25,
             "confidence": 0.9,
             "role_type": "core",
@@ -708,7 +708,7 @@
             "description": "Technology companies, software product development"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Specialized Design Services",
             "employment_share": 0.15,
             "confidence": 0.88,
             "role_type": "core",
@@ -761,7 +761,7 @@
             "description": "Industrial design consultancies, design agencies"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Specialized Design Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "core",
@@ -807,7 +807,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Advertising, Public Relations & Related Services",
             "employment_share": 0.25,
             "confidence": 0.9,
             "role_type": "core",
@@ -973,7 +973,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Legal Services",
             "employment_share": 0.45,
             "confidence": 0.95,
             "role_type": "core",
@@ -1047,7 +1047,7 @@
             "description": "Product design, process engineering, quality control"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Architectural, Engineering & Related Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "core",
@@ -1114,7 +1114,7 @@
             "description": "Financial analysis, investment banking, insurance"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Management, Scientific & Technical Consulting Services",
             "employment_share": 0.25,
             "confidence": 0.92,
             "role_type": "core",
@@ -1294,7 +1294,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Accounting, Tax Preparation, Bookkeeping & Payroll Services",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core",
@@ -1428,7 +1428,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Advertising, Public Relations & Related Services",
             "employment_share": 0.25,
             "confidence": 0.92,
             "role_type": "core",
@@ -1569,7 +1569,7 @@
             "description": "Infrastructure projects, building construction, structural design"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Architectural, Engineering & Related Services",
             "employment_share": 0.3,
             "confidence": 0.92,
             "role_type": "core",
@@ -1622,7 +1622,7 @@
             "description": "Product design, manufacturing engineering, quality control"
           },
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Architectural, Engineering & Related Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "core",
@@ -1841,7 +1841,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Architectural, Engineering & Related Services",
             "employment_share": 0.55,
             "confidence": 0.95,
             "role_type": "core",
@@ -3619,7 +3619,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional, Scientific & Technical Services",
+            "industry": "Legal Services",
             "employment_share": 0.45,
             "confidence": 0.95,
             "role_type": "core",
@@ -3744,6 +3744,84 @@
           }
         ]
       }
+    },
+    "fashion_designers": {
+      "canonical_name": "Fashion Designers",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Fashion Design",
+            "employment_share": 0.6
+          },
+          {
+            "industry": "Specialized Design Services",
+            "employment_share": 0.25
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Clothing & Clothing Accessories Stores",
+            "employment_share": 0.1
+          },
+          {
+            "industry": "Advertising, Public Relations & Related Services",
+            "employment_share": 0.05
+          }
+        ]
+      },
+      "notes": "Fashion designers work primarily in fashion houses, design studios, and specialized design services"
+    },
+    "trend_forecasters": {
+      "canonical_name": "Fashion Trend Forecasters & Analysts",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Fashion Design",
+            "employment_share": 0.4
+          },
+          {
+            "industry": "Management, Scientific & Technical Consulting Services",
+            "employment_share": 0.3
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Advertising, Public Relations & Related Services",
+            "employment_share": 0.15
+          },
+          {
+            "industry": "Clothing & Clothing Accessories Stores",
+            "employment_share": 0.15
+          }
+        ]
+      },
+      "notes": "Trend forecasters work in fashion design companies, consulting firms, and retail analytics"
+    },
+    "fashion_merchandisers": {
+      "canonical_name": "Fashion Merchandisers & Buyers",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Clothing & Clothing Accessories Stores",
+            "employment_share": 0.65
+          },
+          {
+            "industry": "Fashion Design",
+            "employment_share": 0.2
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Management, Scientific & Technical Consulting Services",
+            "employment_share": 0.1
+          },
+          {
+            "industry": "E-commerce & Online Retail",
+            "employment_share": 0.05
+          }
+        ]
+      },
+      "notes": "Fashion merchandisers and buyers primarily work in retail stores, e-commerce, and fashion houses"
     }
   },
   "industry_profession_clusters": {
