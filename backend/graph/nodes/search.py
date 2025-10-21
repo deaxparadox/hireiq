@@ -39,7 +39,6 @@ from middleware.error_handler import get_error_handler
 from services.explainability_service import get_explainability_engine
 from utils.state_validation import validate_state, StateCorruptionError
 from services.company_validation_service import validation_service
-from services.intelligent_display_service import IntelligentDisplayService
 from config.settings import settings
 from typing import Dict, Any, List, Optional, Tuple
 import json
@@ -72,9 +71,6 @@ import asyncio
 # Import centralized configuration
 from graph.nodes.search_config import (
     MAX_COMPANIES_PER_SEARCH,
-    COMPANY_DISPLAY_FIELDS,
-    COMPANY_CATEGORY_WEIGHTS,
-    INDUSTRY_CATEGORY_BASELINES,
     DIMENSION_SCORING_WEIGHTS,
     DIMENSION_SCORING_CONFIG,
     SCORING_CONFIG,
@@ -228,100 +224,6 @@ def _apply_location_filter(query, location_filter, thread_id: str):
             return query.ilike("location", f"%{location_str}%")
         return query
 
-# ============================================
-# APPLICATION EXPERIENCE SCORING
-# ============================================
-
-def _generate_application_experience_scores(company: Dict[str, Any], user_profile: Dict = None) -> Dict[str, Any]:
-    """Generate realistic application experience scores for LLM-generated companies"""
-    import random
-    
-    industry = _safe_lower(company.get("industry", ""))
-    company_type = _safe_lower(company.get("company_type", ""))
-    size = _safe_lower(company.get("size", ""))
-    
-    # Determine industry baseline
-    industry_key = 'default'
-    for key in INDUSTRY_CATEGORY_BASELINES.keys():
-        if key != 'default' and key in industry:
-            industry_key = key
-            break
-    
-    baseline_scores = INDUSTRY_CATEGORY_BASELINES[industry_key].copy()
-    
-    # Apply company size modifiers
-    size_modifier = 0.0
-    if any(term in size for term in ['startup', 'small']):
-        size_modifier = 0.2
-    elif any(term in size for term in ['enterprise', 'large', 'fortune']):
-        size_modifier = -0.1
-    elif any(term in size for term in ['medium', 'mid-size']):
-        size_modifier = 0.1
-    
-    # Apply company type modifiers
-    type_modifier = 0.0
-    if 'public' in company_type:
-        type_modifier += 0.1
-    elif 'private' in company_type:
-        type_modifier += 0.05
-    elif 'nonprofit' in company_type:
-        type_modifier -= 0.05
-    
-    # Generate scores with realistic variance
-    generated_scores = {}
-    for score_field in COMPANY_DISPLAY_FIELDS:
-        if score_field in baseline_scores:
-            base_value = baseline_scores[score_field]
-            
-            if isinstance(base_value, (int, float)):
-                modified_score = base_value + size_modifier + type_modifier
-                variance = random.uniform(-0.3, 0.3)
-                final_score = modified_score + variance
-                final_score = max(2.0, min(5.0, final_score))
-                generated_scores[score_field] = round(final_score, 1)
-            else:
-                generated_scores[score_field] = base_value
-    
-    return generated_scores
-
-def _calculate_overall_application_score(scores: Dict[str, float]) -> float:
-    """Calculate weighted overall application experience score"""
-    total_score = 0.0
-    total_weight = 0.0
-    
-    for score_field, weight in COMPANY_CATEGORY_WEIGHTS.items():
-        if score_field in scores and scores[score_field] is not None:
-            if isinstance(scores[score_field], (int, float)):
-                total_score += scores[score_field] * weight
-                total_weight += weight
-    
-    if total_weight == 0:
-        return 0.0
-    
-    overall_score = total_score / total_weight
-    return round(overall_score, 1)
-
-def _process_database_company_scores(company: Dict[str, Any]) -> Dict[str, Any]:
-    """Process company display scores for database companies"""
-    display_scores = {}
-    for score_field in COMPANY_DISPLAY_FIELDS:
-        score_value = company.get(score_field)
-        if score_value is not None:
-            if score_field in ['response_quality_score', 'application_ease_score', 
-                             'candidate_respect_score', 'fair_treatment_score', 
-                             'communication_score', 'response_time_score']:
-                try:
-                    display_scores[score_field] = float(score_value)
-                except (ValueError, TypeError):
-                    display_scores[score_field] = None
-            else:
-                display_scores[score_field] = score_value
-    
-    overall_score = _calculate_overall_application_score(display_scores)
-    company['overall_application_score'] = overall_score if overall_score > 0 else None
-    company['_score_confidence'] = 'actual'
-    
-    return company
 
 # ============================================
 # MULTI-DIMENSIONAL SCORING SYSTEM
@@ -1361,10 +1263,6 @@ CRITICAL: If location is specified, ALL companies must be in that location."""
                 else:
                     logger.debug(f"[{thread_id}] ✅ LLM correctly excluded match_reasons for {company.get('name')}")
 
-                # Generate application experience scores
-                scores = _generate_application_experience_scores(company, user_profile)
-                company.update(scores)
-
             # Validate data types
             logger.info(f"🔍 [{thread_id}] Starting data type validation for {len(companies)} companies")
             validated_companies = []
@@ -1614,33 +1512,7 @@ def _rank_companies(
                 "scoring_error": str(e)
             })
             scored_companies.append(company)
-    
-    # Generate intelligent display metrics
-    logger.info(f"[{thread_id}] Generating intelligent display metrics for {len(scored_companies)} companies")
-    
-    for company in scored_companies:
-        try:
-            display_metrics = IntelligentDisplayService.generate_display_metrics(
-                company, profile
-            )
-            company["display_metrics"] = display_metrics
-            
-            logger.debug(f"[{thread_id}] Generated display metrics for {company.get('name')}")
-            
-        except Exception as e:
-            logger.warning(f"[{thread_id}] Display metrics generation failed for {company.get('name')}: {e}")
-            company["display_metrics"] = {
-                'application_experience': {'score': 3.0, 'indicator': 'yellow', 'display': '3.0/5'},
-                'interview_experience': {'score': 3.0, 'stars': '⭐⭐⭐☆☆', 'display': '3.0/5'},
-                'compensation': {'range': 'Not available', 'indicator': 'gray', 'level': 'unknown'},
-                'benefits': {'highlights': ['Benefits available'], 'count': 1},
-                'job_stability': {'status': 'Unknown', 'indicator': 'gray', 'confidence': 'low'},
-                'career_growth': {'score': 3.0, 'stars': '⭐⭐⭐☆☆', 'description': 'Standard growth'},
-                'work_life_balance': {'level': 'Standard Balance', 'indicator': 'yellow'},
-                'working_language': {'languages': ['English']},
-                'company_reputation': {'score': 3.0, 'stars': '⭐⭐⭐☆☆', 'display': '3.0/5'}
-            }
-    
+
     # Sort by relevance score (with source preference as tiebreaker)
     def sort_key(company):
         score = company.get("relevance_score", 0.0)
@@ -2222,10 +2094,7 @@ async def _execute_multi_strategy_search_simplified(
                         if industries_array and len(industries_array) > 0:
                             company["industry"] = industries_array[0]
                             logger.debug(f"[{thread_id}] Converted industries to industry for {company.get('name')}: {company['industry']}")
-                    
-                    scores = _process_database_company_scores(company)
-                    company.update(scores)
-                
+
                 search_results["companies"] = db_companies
                 search_results["source"] = "supabase"
                 search_results.update(supabase_results)
