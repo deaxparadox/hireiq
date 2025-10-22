@@ -120,21 +120,29 @@ class UserProfile(BaseModel):
     name: Optional[str] = Field(None, max_length=100)
     current_role: Optional[str] = Field(None, max_length=200)
     career_goal: Optional[str] = Field(None, max_length=200)
-    
+
     # Experience and skills
     years_experience: Optional[int] = Field(None, ge=0, le=50)
     skills: List[str] = Field(default_factory=list)
     education: Optional[str] = Field(None, max_length=200)
-    
+
     # Preferences
     location: Optional[str] = Field(None, max_length=100)
     work_preferences: Optional[str] = None
     target_industry: Optional[str] = Field(None, max_length=100)
     target_company_type: Optional[str] = None
-    
+
+    # Career Priorities (1-5 rating scale)
+    purpose_culture_priority: Optional[int] = Field(None, ge=1, le=5)
+    diversity_inclusion_priority: Optional[int] = Field(None, ge=1, le=5)
+    career_growth_priority: Optional[int] = Field(None, ge=1, le=5)
+    work_life_balance_priority: Optional[int] = Field(None, ge=1, le=5)
+    tech_stack_priority: Optional[int] = Field(None, ge=1, le=5)
+    location_flexibility_priority: Optional[int] = Field(None, ge=1, le=5)
+
     # Current context
     company: Optional[str] = Field(None, max_length=200)
-    
+
     # Metadata
     profile_completeness: Optional[float] = Field(default=0.0, ge=0.0, le=1.0)
     last_updated: Optional[datetime] = Field(default_factory=datetime.now)

@@ -1463,6 +1463,7 @@ async def update_user_profile_endpoint(request: Request):
         logger.info(f"   - Session: {session_id}")
         logger.info(f"   - Fields to update: {len(profile_data)}")
         logger.info(f"   - Field keys: {list(profile_data.keys())}")
+        logger.info(f"   - Priority fields received: purpose_culture={profile_data.get('purpose_culture_priority')}, diversity_inclusion={profile_data.get('diversity_inclusion_priority')}, career_growth={profile_data.get('career_growth_priority')}, work_life_balance={profile_data.get('work_life_balance_priority')}, tech_stack={profile_data.get('tech_stack_priority')}, location_flexibility={profile_data.get('location_flexibility_priority')}")
         
         # Clean profile data - handle all values properly including None
         cleaned_profile = {}
@@ -1489,7 +1490,7 @@ async def update_user_profile_endpoint(request: Request):
                 if value is not None and value != "" and value != []:
                     # Normalize to lowercase to match database constraints
                     cleaned_value = str(value).lower().strip()
-                    
+
                     # Validate against allowed values
                     if key == 'work_preferences':
                         allowed_values = ['remote', 'hybrid', 'onsite', 'flexible']
@@ -1503,6 +1504,30 @@ async def update_user_profile_endpoint(request: Request):
                             cleaned_profile[key] = cleaned_value
                         else:
                             logger.warning(f"Invalid target_company_type value: {value}. Allowed: {allowed_values}")
+            # Handle integer fields (years_experience and career priorities)
+            elif key in ['years_experience', 'purpose_culture_priority', 'diversity_inclusion_priority',
+                        'career_growth_priority', 'work_life_balance_priority', 'tech_stack_priority',
+                        'location_flexibility_priority']:
+                if value is not None and value != "":
+                    try:
+                        # Convert to integer
+                        int_value = int(value)
+
+                        # Validate priority range (1-5) for priority fields
+                        if key.endswith('_priority'):
+                            if 1 <= int_value <= 5:
+                                cleaned_profile[key] = int_value
+                                logger.info(f"   ✓ Priority field '{key}' = {int_value}")
+                            else:
+                                logger.warning(f"Invalid {key} value: {int_value}. Must be between 1-5")
+                        else:
+                            # years_experience can be any non-negative integer
+                            if int_value >= 0:
+                                cleaned_profile[key] = int_value
+                            else:
+                                logger.warning(f"Invalid years_experience: {int_value}. Must be non-negative")
+                    except (ValueError, TypeError) as e:
+                        logger.warning(f"Could not convert {key}={value} to integer: {e}")
             else:
                 # Non-array fields - only include if not empty
                 if value is not None and value != "" and value != []:

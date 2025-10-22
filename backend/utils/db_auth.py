@@ -164,20 +164,20 @@ class DatabaseAuthManager:
             # Based on actual table inspection: no 'name' or 'email' fields
             db_profile_data = {
                 'user_id': user_id,  # Always include user_id
-                
+
                 # Basic Profile Information (matching actual table schema)
                 'current_role': profile_data.get('current_role'),  # ✅ Exists in table
                 'career_goal': profile_data.get('career_goal'),    # ✅ Exists in table
                 'years_experience': profile_data.get('years_experience'),  # ✅ Exists in table
                 'education': profile_data.get('education'),        # ✅ Exists in table
                 'current_company': profile_data.get('current_company'),  # ✅ Exists in table
-                
+
                 # Skills and Experience - ✅ All exist in table
                 'skills': profile_data.get('skills', []),
                 'certifications': profile_data.get('certifications'),
                 'languages': profile_data.get('languages'),
                 'project_experience': profile_data.get('project_experience'),
-                
+
                 # Work Preferences and Targets - ✅ All exist in table
                 'location': profile_data.get('location'),
                 'work_preferences': profile_data.get('work_preferences'),
@@ -185,24 +185,32 @@ class DatabaseAuthManager:
                 'target_company_type': profile_data.get('target_company_type'),
                 'target_company': profile_data.get('target_company'),
                 'target_role': profile_data.get('target_role'),
-                
+
+                # Career Priorities (1-5 ratings) - ✅ All exist in table
+                'purpose_culture_priority': profile_data.get('purpose_culture_priority'),
+                'diversity_inclusion_priority': profile_data.get('diversity_inclusion_priority'),
+                'career_growth_priority': profile_data.get('career_growth_priority'),
+                'work_life_balance_priority': profile_data.get('work_life_balance_priority'),
+                'tech_stack_priority': profile_data.get('tech_stack_priority'),
+                'location_flexibility_priority': profile_data.get('location_flexibility_priority'),
+
                 # Personality and Style Fields - ✅ All exist in table
                 'communication_style': profile_data.get('communication_style'),
                 'teamwork_leadership': profile_data.get('teamwork_leadership'),
                 'adaptability_creativity': profile_data.get('adaptability_creativity'),
                 'personality_type': profile_data.get('personality_type'),
-                
+
                 # Personal Information - ✅ All exist in table
                 'interests_hobbies': profile_data.get('interests_hobbies'),
                 'achievements': profile_data.get('achievements'),
-                
+
                 # Portfolio and Published Works - ✅ All exist in table
                 'portfolio_links': profile_data.get('portfolio_links', []),
                 'published_works': profile_data.get('published_works', [])
-                
+
                 # REMOVED: Fields that don't exist in actual table:
                 # - problem_solving_approach
-                # - work_style  
+                # - work_style
                 # - motivation_drivers
                 # - references
             }
@@ -264,15 +272,26 @@ class DatabaseAuthManager:
                         cleaned_profile_data[key] = value.strip() if value.strip() else None
                         print(f"💬 DB: Saving text field '{key}': '{value}'")
                     
-                    # Handle integer fields (like years_experience)
-                    elif key == 'years_experience':
+                    # Handle integer fields (years_experience and priority ratings)
+                    elif key in ['years_experience', 'purpose_culture_priority', 'diversity_inclusion_priority',
+                                'career_growth_priority', 'work_life_balance_priority', 'tech_stack_priority',
+                                'location_flexibility_priority']:
                         if isinstance(value, int):
-                            cleaned_profile_data[key] = value
+                            # Validate priority range (1-5)
+                            if key.endswith('_priority') and not (1 <= value <= 5):
+                                print(f"🔧 DB: Skipping '{key}': {value} (must be between 1-5)")
+                            else:
+                                cleaned_profile_data[key] = value
                         elif isinstance(value, str):
                             # Try to convert string to integer
                             if value.strip().isdigit():
-                                cleaned_profile_data[key] = int(value.strip())
-                                print(f"🔧 DB: Converted '{key}' string to int: '{value}' → {int(value.strip())}")
+                                int_value = int(value.strip())
+                                # Validate priority range (1-5)
+                                if key.endswith('_priority') and not (1 <= int_value <= 5):
+                                    print(f"🔧 DB: Skipping '{key}': {int_value} (must be between 1-5)")
+                                else:
+                                    cleaned_profile_data[key] = int_value
+                                    print(f"🔧 DB: Converted '{key}' string to int: '{value}' → {int_value}")
                             else:
                                 # Invalid integer string - skip this field
                                 print(f"🔧 DB: Skipping invalid integer '{key}': '{value}' (not a number)")

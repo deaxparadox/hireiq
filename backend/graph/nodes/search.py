@@ -229,20 +229,77 @@ def _apply_location_filter(query, location_filter, thread_id: str):
 # MULTI-DIMENSIONAL SCORING SYSTEM
 # ============================================
 
-def calculate_multi_dimensional_score(company: Dict[str, Any], dimensions: Dict[str, Any], 
+def _adjust_weights_by_priorities(profile: Dict[str, Any]) -> Dict[str, float]:
+    """
+    Adjust dimension weights based on user's career priorities (1-5 ratings)
+
+    Maps priority fields to dimensions and rebalances weights proportionally
+    """
+    # Mapping from priority fields to dimension names
+    PRIORITY_TO_DIMENSION = {
+        'purpose_culture_priority': 'purpose_culture',
+        'diversity_inclusion_priority': 'diversity_inclusion',
+        'career_growth_priority': 'career_growth',
+        'work_life_balance_priority': 'work_life_balance',
+        'tech_stack_priority': 'tech_stack',
+        'location_flexibility_priority': 'location_flexibility'
+    }
+
+    # Start with base weights
+    adjusted_weights = dict(DIMENSION_SCORING_WEIGHTS)
+
+    # Check if user has set any priorities
+    has_priorities = any(profile.get(p) is not None for p in PRIORITY_TO_DIMENSION.keys())
+
+    if not has_priorities:
+        return adjusted_weights  # Return unchanged if no priorities set
+
+    # Get priority ratings (1-5 scale)
+    priorities = {}
+    for priority_field, dimension in PRIORITY_TO_DIMENSION.items():
+        rating = profile.get(priority_field)
+        if rating is not None and 1 <= rating <= 5:
+            priorities[dimension] = rating
+
+    if not priorities:
+        return adjusted_weights  # No valid priorities
+
+    # Calculate adjustment multipliers based on ratings
+    # Rating of 3 = neutral (1.0x), 5 = boost (1.4x), 1 = reduce (0.6x)
+    multipliers = {}
+    for dimension, rating in priorities.items():
+        # Linear scaling: 1→0.6x, 3→1.0x, 5→1.4x
+        multipliers[dimension] = 0.6 + (rating - 1) * 0.2
+
+    # Apply multipliers to prioritized dimensions
+    for dimension, multiplier in multipliers.items():
+        if dimension in adjusted_weights:
+            adjusted_weights[dimension] *= multiplier
+
+    # Normalize weights to sum to 1.0
+    total_weight = sum(adjusted_weights.values())
+    if total_weight > 0:
+        adjusted_weights = {k: v / total_weight for k, v in adjusted_weights.items()}
+
+    return adjusted_weights
+
+def calculate_multi_dimensional_score(company: Dict[str, Any], dimensions: Dict[str, Any],
                                      profile: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
     """
     Calculate comprehensive multi-dimensional match score for a company
-    
+
     Uses data-driven dimension configuration for cleaner, maintainable scoring
     """
-    
+
+    # Adjust dimension weights based on user priorities
+    dimension_weights = _adjust_weights_by_priorities(profile)
+
     dimension_scores = {}
     total_weighted_score = 0.0
     active_dimensions = 0
-    
+
     # Calculate individual dimension scores using data-driven approach
-    for dim_name, dim_weight in DIMENSION_SCORING_WEIGHTS.items():
+    for dim_name, dim_weight in dimension_weights.items():
         if dim_name in dimensions and dimensions[dim_name].get('score', 0) > 0.2:
             dimension_confidence = dimensions[dim_name].get('confidence', 0.5)
             user_preference_strength = dimensions[dim_name].get('score', 0.5)

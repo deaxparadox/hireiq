@@ -22,12 +22,15 @@ interface ProfileModalProps {
   userToken?: string;
 }
 
-// All 23 fields for accurate completion calculation (only fields that exist in database)
+// All 29 fields for accurate completion calculation (including career priorities)
 const ALL_PROFILE_FIELDS = [
   // Essential (12)
   'current_role', 'current_company', 'target_industry', 'target_company',
   'work_preferences', 'target_company_type', 'target_role', 'career_goal',
   'years_experience', 'skills', 'education', 'location',
+  // Career Priorities (6)
+  'purpose_culture_priority', 'diversity_inclusion_priority', 'career_growth_priority',
+  'work_life_balance_priority', 'tech_stack_priority', 'location_flexibility_priority',
   // Soft Skills (4)
   'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type',
   // Extended (7) - only fields that exist in database
@@ -37,6 +40,18 @@ const ALL_PROFILE_FIELDS = [
 
 // Field categorization for UI display
 const PROFILE_FIELDS = {
+  careerPriorities: {
+    title: "Career Priorities",
+    description: "Rate what matters most to you in your next role (1 = Not important, 5 = Very important)",
+    fields: [
+      { key: 'purpose_culture_priority', label: 'Purpose & Culture', type: 'rating', hint: 'Mission-driven work, company values, social impact, workplace culture' },
+      { key: 'diversity_inclusion_priority', label: 'Diversity & Inclusion', type: 'rating', hint: 'Diverse teams, inclusive environment, equity initiatives' },
+      { key: 'career_growth_priority', label: 'Career Growth', type: 'rating', hint: 'Learning opportunities, mentorship, skill development, advancement paths' },
+      { key: 'work_life_balance_priority', label: 'Work-Life Balance', type: 'rating', hint: 'Flexible hours, reasonable workload, time off, remote options' },
+      { key: 'tech_stack_priority', label: 'Tech Stack & Innovation', type: 'rating', hint: 'Modern technologies, cutting-edge tools, technical challenges' },
+      { key: 'location_flexibility_priority', label: 'Location Flexibility', type: 'rating', hint: 'Remote work, hybrid options, relocation assistance, distributed teams' }
+    ]
+  },
   essential: {
     title: "Essential Information",
     fields: [
@@ -103,7 +118,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   userToken
 }) => {
   const [activeTab, setActiveTab] = useState<'fields' | 'present'>('fields');
-  const [activeSection, setActiveSection] = useState<'essential' | 'softSkills' | 'extended'>('essential');
+  const [activeSection, setActiveSection] = useState<'careerPriorities' | 'essential' | 'softSkills' | 'extended'>('careerPriorities');
   const [profileData, setProfileData] = useState<Record<string, any>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [profileCompletion, setProfileCompletion] = useState(0);
@@ -115,11 +130,31 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       currentProfile,
       sessionId
     });
-    
-    setProfileData(currentProfile || {});
-    
+
+    // Initialize with default values for career priorities (defaults to 3 if not set)
+    const initialData = {
+      ...currentProfile,
+      purpose_culture_priority: currentProfile?.purpose_culture_priority ?? 3,
+      diversity_inclusion_priority: currentProfile?.diversity_inclusion_priority ?? 3,
+      career_growth_priority: currentProfile?.career_growth_priority ?? 3,
+      work_life_balance_priority: currentProfile?.work_life_balance_priority ?? 3,
+      tech_stack_priority: currentProfile?.tech_stack_priority ?? 3,
+      location_flexibility_priority: currentProfile?.location_flexibility_priority ?? 3,
+    };
+
+    console.log('🔧 DEBUG: Initial data with priorities:', {
+      purpose_culture_priority: initialData.purpose_culture_priority,
+      diversity_inclusion_priority: initialData.diversity_inclusion_priority,
+      career_growth_priority: initialData.career_growth_priority,
+      work_life_balance_priority: initialData.work_life_balance_priority,
+      tech_stack_priority: initialData.tech_stack_priority,
+      location_flexibility_priority: initialData.location_flexibility_priority,
+    });
+
+    setProfileData(initialData);
+
     // Calculate completion
-    const completion = calculateProfileCompletion(currentProfile || {});
+    const completion = calculateProfileCompletion(initialData);
     setProfileCompletion(completion);
   }, [currentProfile]);
 
@@ -134,9 +169,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   // Handle field change
   const handleFieldChange = (fieldKey: string, value: string) => {
     console.log(`✏️ Field changed: ${fieldKey} = ${value}`);
+
+    // Convert rating fields to integers
+    const finalValue = fieldKey.endsWith('_priority') ? parseInt(value, 10) : value;
+
     setProfileData(prev => ({
       ...prev,
-      [fieldKey]: value
+      [fieldKey]: finalValue
     }));
   };
 
@@ -144,9 +183,18 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   // Save profile
   const handleSave = async () => {
-    console.log('💾 Saving profile:', profileData);
+    console.log('💾 Saving profile - Full profileData:', profileData);
+    console.log('🔧 DEBUG: Priority fields being saved:', {
+      purpose_culture_priority: profileData.purpose_culture_priority,
+      diversity_inclusion_priority: profileData.diversity_inclusion_priority,
+      career_growth_priority: profileData.career_growth_priority,
+      work_life_balance_priority: profileData.work_life_balance_priority,
+      tech_stack_priority: profileData.tech_stack_priority,
+      location_flexibility_priority: profileData.location_flexibility_priority,
+    });
+
     setIsSaving(true);
-    
+
     try {
       if (userToken) {
         const saveResponse = await fetch('http://localhost:8000/user/profile', {
@@ -266,8 +314,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <div className="flex border-b border-gray-200 bg-white">
             <button
               className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
-                activeSection === 'essential' 
-                  ? 'text-blue-600 border-blue-600' 
+                activeSection === 'careerPriorities'
+                  ? 'text-blue-600 border-blue-600'
+                  : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
+              }`}
+              onClick={() => setActiveSection('careerPriorities')}
+            >
+              <SparklesIcon className="w-5 h-5" />
+              Career Priorities
+            </button>
+            <button
+              className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
+                activeSection === 'essential'
+                  ? 'text-blue-600 border-blue-600'
                   : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
               }`}
               onClick={() => setActiveSection('essential')}
@@ -277,8 +336,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             </button>
             <button
               className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
-                activeSection === 'softSkills' 
-                  ? 'text-blue-600 border-blue-600' 
+                activeSection === 'softSkills'
+                  ? 'text-blue-600 border-blue-600'
                   : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
               }`}
               onClick={() => setActiveSection('softSkills')}
@@ -312,16 +371,49 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   Fill in your professional information to help us match you with relevant opportunities
                 </p>
                 
+                {activeSection === 'careerPriorities' && (
+                  <p className="text-gray-600 mb-6">
+                    {PROFILE_FIELDS.careerPriorities.description}
+                  </p>
+                )}
+
                 <div className="space-y-6">
                 {PROFILE_FIELDS[activeSection].fields.map((field) => {
                   return (
                     <div key={field.key} className="space-y-2">
                       <label className="block text-sm font-medium text-gray-700">
                         {field.label}
-                        {field.required && <span className="text-red-500 ml-1">*</span>}
+                        {(field as any).required && <span className="text-red-500 ml-1">*</span>}
                       </label>
-                      
-                      {field.type === 'textarea' ? (
+                      <p className="text-sm text-gray-500 mb-2">{field.hint}</p>
+
+                      {field.type === 'rating' ? (
+                        <div className="flex items-center gap-4">
+                          <span className="text-sm text-gray-500 w-32">Not important</span>
+                          <div className="flex-1">
+                            <input
+                              type="range"
+                              min="1"
+                              max="5"
+                              step="1"
+                              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                              value={profileData[field.key] || 3}
+                              onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                            />
+                            <div className="flex justify-between text-xs text-gray-400 mt-1">
+                              <span>1</span>
+                              <span>2</span>
+                              <span>3</span>
+                              <span>4</span>
+                              <span>5</span>
+                            </div>
+                          </div>
+                          <span className="text-sm text-gray-500 w-32 text-right">Very important</span>
+                          <div className="w-12 h-12 flex items-center justify-center bg-blue-100 text-blue-700 font-bold rounded-lg text-xl">
+                            {profileData[field.key] || 3}
+                          </div>
+                        </div>
+                      ) : field.type === 'textarea' ? (
                         <textarea
                           className="w-full px-3 py-2 !border-2 !border-gray-300 rounded-md focus:outline-none focus:!border-blue-500 resize-vertical min-h-[100px] placeholder-gray-400"
                           value={profileData[field.key] || ''}

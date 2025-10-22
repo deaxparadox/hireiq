@@ -214,7 +214,7 @@ async def _generate_match_reasons(company: Dict, user_context: Dict) -> List[str
     
     # SMART ROUTING: Use appropriate matching method based on company source
     company_source = company.get("source", "database")
-    
+
     if company_source == "llm_generated":
         # For LLM-generated companies, use LLM-based matching (since we're already making LLM calls)
         try:
@@ -223,7 +223,7 @@ async def _generate_match_reasons(company: Dict, user_context: Dict) -> List[str
                 return reasons[:2]
         except Exception as e:
             logger.warning(f"LLM-based matching failed for {company_name}: {e}")
-    
+
     else:
         # For DATABASE companies, use structured data matching (58 columns of rich data!)
         reasons = _generate_structural_match_reasons(company, user_context)
@@ -731,14 +731,24 @@ async def _generate_enhanced_fallback_reasons(company: Dict, user_context: Dict)
         "target_industry": extracted_fields.get("target_industry", profile.get("target_industry", "")),
         "target_company_type": extracted_fields.get("target_company_type", profile.get("target_company_type", "")),
         "location": extracted_fields.get("location", profile.get("location_preference", "")),
-        
+
         # SECONDARY: From sidebar profile (if available)
         "soft_skills": profile.get("soft_skills", []),
         "work_preferences": profile.get("work_preferences", []),
         "education": profile.get("education", []),
         "certifications": profile.get("certifications", []),
         "salary_expectation": profile.get("salary_expectation", ""),
-        
+
+        # CAREER PRIORITIES (1-5 ratings)
+        "priorities": {
+            "purpose_culture": profile.get("purpose_culture_priority"),
+            "diversity_inclusion": profile.get("diversity_inclusion_priority"),
+            "career_growth": profile.get("career_growth_priority"),
+            "work_life_balance": profile.get("work_life_balance_priority"),
+            "tech_stack": profile.get("tech_stack_priority"),
+            "location_flexibility": profile.get("location_flexibility_priority")
+        },
+
         # CONTEXT: From current message and search
         "current_message": current_message,
         "search_focus": {
@@ -751,6 +761,27 @@ async def _generate_enhanced_fallback_reasons(company: Dict, user_context: Dict)
     try:
         # Generate intelligent match reasons using LLM
         
+        # Build priority context string
+        priorities = complete_user_profile.get('priorities', {})
+        priority_text = ""
+        priority_labels = {
+            'purpose_culture': 'Purpose & Culture',
+            'diversity_inclusion': 'Diversity & Inclusion',
+            'career_growth': 'Career Growth',
+            'work_life_balance': 'Work-Life Balance',
+            'tech_stack': 'Tech Stack & Innovation',
+            'location_flexibility': 'Location Flexibility'
+        }
+
+        top_priorities = []
+        for key, value in priorities.items():
+            if value and value >= 4:  # High priority (4 or 5)
+                label = priority_labels.get(key, key)
+                top_priorities.append(f"{label} (rated {value}/5)")
+
+        if top_priorities:
+            priority_text = f"\nTop Career Priorities: {', '.join(top_priorities)}"
+
         # Use LLM to generate intelligent match reasons with comprehensive context
         match_prompt = f"""You are an expert career advisor analyzing company-candidate fit.
 
@@ -771,13 +802,14 @@ Target Role: {complete_user_profile['target_role'] or 'Not specified'}
 Experience: {complete_user_profile['years_experience']} years
 Career Goal: {complete_user_profile['career_goal'] or 'Not specified'}
 Target Industry: {complete_user_profile['target_industry'] or 'Not specified'}
-Location Preference: {complete_user_profile['location'] or 'Not specified'}
+Location Preference: {complete_user_profile['location'] or 'Not specified'}{priority_text}
 
 CURRENT SEARCH CONTEXT:
 User Query: "{complete_user_profile['current_message']}"
 Search Focus: {complete_user_profile['search_focus']['industry']} companies in {complete_user_profile['search_focus']['location']}
 
 TASK: Generate exactly 2 compelling, specific match reasons based on CONCRETE ALIGNMENT between the candidate's profile and this company.
+{f"IMPORTANT: Prioritize explaining how this company aligns with the candidate's top priorities: {', '.join(top_priorities)}" if top_priorities else ""}
 
 CRITICAL REQUIREMENTS:
 1. Write REAL, PERSONALIZED content - NO placeholder text, NO brackets, NO generic templates
