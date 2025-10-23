@@ -259,6 +259,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### Match Reasons Missing Dimensional Scores (2025-10-23) 📊 DATA FLOW FIX
+- **Purpose**: Fix dimensional scores not being passed to LLM for match reason generation
+  - **Issue**: Match reasons were generic and didn't reference calculated dimensional scores (work-life balance, tech stack, etc.)
+  - **Root Cause**: Enrichment node was accessing `company["dimension_scores"]` but scores were nested in `company["scoring_details"]["dimension_scores"]`
+  - **Impact**: LLM couldn't generate specific, data-driven match reasons like "Strong work-life balance (0.85)"
+
+- **Data Flow Fix** (`backend/graph/nodes/enrichment.py:270`):
+  - **Before**: `"dimension_scores": company.get("dimension_scores", {})` - Always returned empty dict
+  - **After**: `"dimension_scores": company.get("scoring_details", {}).get("dimension_scores", {})` - Correctly accesses nested scores
+  - **Verification**: Added debug logging to confirm scores reach LLM prompt
+
+- **Validation Results**:
+  - ✅ **Scores Passed to LLM**: `[Orbisk] 📊 Dimensional scores being sent to LLM: ['Tech Stack: 0.56', 'Industry Alignment: 0.50', ...]`
+  - ✅ **Match Reasons Include Scores**: "📈 This company offers significant career growth potential (0.64)..."
+  - ✅ **Distinct Reasons**: Each company receives unique match reasons based on their specific dimensional scores
+  - ✅ **Data-Driven Explanations**: Match reasons now reference actual calculated alignment scores
+
+- **Search Flow**: `search.py:1541` stores scores in `company["scoring_details"]["dimension_scores"]` → `enrichment.py:270` now correctly accesses them → LLM generates score-based match reasons
+
 #### System Restoration & Grounded Search Implementation (2025-10-16) 🔧 CRITICAL RESTORATION
 - **Purpose**: Complete system restoration from performance optimization crash and implementation of working grounded search infrastructure
   - **Critical Issue**: Performance optimization attempts broke entire search system - basic queries like "show me all EV companies in Netherlands" redirected to clarification instead of returning companies

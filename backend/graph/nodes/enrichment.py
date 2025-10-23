@@ -66,89 +66,94 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             logger.info(f"[{thread_id}] Enrichment complete - no companies to enrich")
             return state
         
-        enriched = []
-        
-        logger.info(f"[{thread_id}] 🔄 Starting enrichment loop for {len(companies)} companies")
-        for i, company in enumerate(companies):
-            logger.info(f"[{thread_id}] 🔄 Processing company {i+1}/{len(companies)}")
+        # PERFORMANCE OPTIMIZATION: Build comprehensive context once for all companies
+        comprehensive_context = {
+            "profile": fresh_db_profile,  # SECURITY FIX: Use fresh database profile
+            "current_message": current_message,
+            "extracted_fields": extracted_fields,
+            "search_params": search_params,
+            # PHASE 2 ENHANCEMENT: Add rich normalized/semantic data
+            "normalized_fields": state.get("normalized_fields", {}),
+            "dimensions": state.get("dimensions", {}),
+            "conversation_context": conversation_context,
+            "active_context": state.get("active_context", {}),
+            "semantic_analysis": state.get("semantic_analysis", {}),
+            "trajectory": state.get("trajectory", {})
+        }
+
+        logger.info(f"[{thread_id}] 🚀 Starting PARALLEL enrichment for {len(companies)} companies")
+
+        # PERFORMANCE OPTIMIZATION: Process all companies in parallel using asyncio.gather()
+        # This reduces enrichment time from ~25s (10 × 2.5s) to ~5-8s (parallel execution)
+        async def enrich_single_company(company: Dict, index: int) -> Dict:
+            """Enrich a single company with match reasons, relevance score, and insights."""
             enriched_company = company.copy()
-            
-            # DEBUG: Verify company doesn't already have match reasons
-            existing_match_reasons = company.get("match_reasons")
             company_name = company.get("name", "Unknown")
-            logger.info(f"[{thread_id}] 🔍 Company {i+1}: {company_name}")
-            
-            if existing_match_reasons:
-                logger.warning(f"[{thread_id}] ⚠️ Company {company_name} already has match reasons: {existing_match_reasons}")
-            else:
-                logger.info(f"[{thread_id}] ✅ Company {company_name} ready for enrichment (no existing match_reasons)")
-            
-            # PHASE 2 FIX: Ensure consistent industry field for UI display
-            if not enriched_company.get("industry") and enriched_company.get("industries"):
-                # Database companies might use "industries" array - take first one for UI consistency
-                industries_array = enriched_company.get("industries", [])
-                if industries_array and len(industries_array) > 0:
-                    enriched_company["industry"] = industries_array[0]
-                    logger.info(f"[{thread_id}] 🏭 Fixed industry field for {company_name}: {enriched_company['industry']}")
-            
-            # Add match reasons with comprehensive user context
+
             try:
-                logger.info(f"[{thread_id}] 🔧 Generating match reasons for {company_name}...")
-                
-                # Build comprehensive user context with normalized/semantic data
-                comprehensive_context = {
-                    "profile": fresh_db_profile,  # SECURITY FIX: Use fresh database profile
-                    "current_message": current_message,
-                    "extracted_fields": extracted_fields,
-                    "search_params": search_params,
-                    # PHASE 2 ENHANCEMENT: Add rich normalized/semantic data
-                    "normalized_fields": state.get("normalized_fields", {}),
-                    "dimensions": state.get("dimensions", {}),
-                    "conversation_context": conversation_context,
-                    "active_context": state.get("active_context", {}),
-                    "semantic_analysis": state.get("semantic_analysis", {}),
-                    "trajectory": state.get("trajectory", {})
-                }
-                
+                # PHASE 2 FIX: Ensure consistent industry field for UI display
+                if not enriched_company.get("industry") and enriched_company.get("industries"):
+                    industries_array = enriched_company.get("industries", [])
+                    if industries_array and len(industries_array) > 0:
+                        enriched_company["industry"] = industries_array[0]
+
+                # Generate match reasons (LLM call - this is the bottleneck we're parallelizing)
                 match_reasons = await _generate_match_reasons(company, comprehensive_context)
                 enriched_company["match_reasons"] = match_reasons
-                
-                # DEBUG: Log enhanced match reasons for verification
-                logger.info(f"[{thread_id}] ✨ ENHANCED MATCH REASONS for {company_name}: {match_reasons}")
+
+                logger.info(f"[{thread_id}] ✨ {index+1}/{len(companies)} {company_name}: {len(match_reasons)} reasons generated")
+
             except Exception as e:
-                logger.error(f"[{thread_id}] ❌ Failed to generate match reasons for {company_name}: {e}")
+                logger.error(f"[{thread_id}] ❌ Failed enrichment for {company_name}: {e}")
                 enriched_company["match_reasons"] = [f"Good match based on your search criteria"]
-                
-            logger.info(f"[{thread_id}] ✅ Company {company_name} enrichment complete")
-            
-            # Calculate relevance score
+
+            # Calculate relevance score (fast, synchronous)
             relevance_score = _calculate_relevance_score(company, search_params, profile)
             enriched_company["relevance_score"] = relevance_score
-            
-            # Add insights
+
+            # Add insights (fast, synchronous)
             insights = _generate_company_insights(company, profile)
             enriched_company["insights"] = insights
-            
-            enriched.append(enriched_company)
-        
-        # Sort with database companies first, then by relevance within each group
-        db_companies = [c for c in enriched if c.get("source") == "database"]
+
+            return enriched_company
+
+        # Create all enrichment tasks
+        enrichment_tasks = [
+            enrich_single_company(company, i)
+            for i, company in enumerate(companies)
+        ]
+
+        # Execute all enrichments in parallel
+        import asyncio
+        enriched = await asyncio.gather(*enrichment_tasks)
+
+        logger.info(f"[{thread_id}] ✅ PARALLEL enrichment complete for {len(enriched)} companies")
+
+        # Sort with database/grounded_search companies first, then by relevance within each group
+        # Include "grounded_search" as a valid database source
+        db_companies = [c for c in enriched if c.get("source") in ["database", "grounded_search", "supabase"]]
         llm_companies = [c for c in enriched if c.get("source") == "llm_generated"]
-        
+        other_companies = [c for c in enriched if c.get("source") not in ["database", "grounded_search", "supabase", "llm_generated"]]
+
         # Sort each group by relevance score
         db_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
         llm_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
-        
-        # Combine: database companies first, then LLM companies
-        enriched = db_companies + llm_companies
+        other_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+
+        # Combine: database companies first, then LLM companies, then others
+        enriched = db_companies + llm_companies + other_companies
         
         state["enriched_results"] = enriched
         
         # Add workflow state marker
         state["enrichment_completed"] = True
         state["workflow_step"] = "enrichment_complete"
-        
-        logger.info(f"[{thread_id}] Enrichment complete - top relevance: {enriched[0].get('relevance_score', 0):.2f}")
+
+        # Safe logging - check if enriched list is not empty before accessing first element
+        if enriched:
+            logger.info(f"[{thread_id}] Enrichment complete - top relevance: {enriched[0].get('relevance_score', 0):.2f}")
+        else:
+            logger.info(f"[{thread_id}] Enrichment complete - no companies enriched")
         
         return state
         
@@ -156,550 +161,86 @@ async def enrich_results(state: ConversationState) -> ConversationState:
         error_id = error_handler.capture_error(e, thread_id=thread_id)
         logger.error(f"[{thread_id}] Enrichment error: {error_id}")
         
-        # Fallback - return companies without enrichment but add basic match reasons
-        logger.info(f"[{thread_id}] Applying fallback enrichment to {len(companies)} companies")
-        
-        enriched_fallback = []
-        for company in companies:
+        # Fallback - use parallel processing for performance
+        logger.info(f"[{thread_id}] Applying PARALLEL fallback enrichment to {len(companies)} companies")
+
+        # Build context once
+        comprehensive_context = {
+            "profile": fresh_db_profile,
+            "current_message": current_message,
+            "extracted_fields": extracted_fields,
+            "search_params": search_params,
+            "normalized_fields": state.get("normalized_fields", {}),
+            "dimensions": state.get("dimensions", {}),
+            "conversation_context": conversation_context,
+            "active_context": state.get("active_context", {}),
+            "semantic_analysis": state.get("semantic_analysis", {}),
+            "trajectory": state.get("trajectory", {})
+        }
+
+        async def fallback_enrich_company(company: Dict) -> Dict:
+            """Fallback enrichment for a single company."""
             company_copy = company.copy()
-            
-            # PHASE 2 FIX: Ensure consistent industry field for UI display (fallback section)
+
+            # PHASE 2 FIX: Ensure consistent industry field
             if not company_copy.get("industry") and company_copy.get("industries"):
-                # Database companies might use "industries" array - take first one for UI consistency
                 industries_array = company_copy.get("industries", [])
                 if industries_array and len(industries_array) > 0:
                     company_copy["industry"] = industries_array[0]
-                    logger.info(f"[{thread_id}] 🏭 FALLBACK: Fixed industry field for {company.get('name', 'Unknown')}: {company_copy['industry']}")
-            
-            # Generate basic match reasons using fallback function
+
             try:
-                comprehensive_context = {
-                    "profile": fresh_db_profile,  # SECURITY FIX: Use fresh database profile
-                    "current_message": current_message,
-                    "extracted_fields": extracted_fields,
-                    "search_params": search_params,
-                    # PHASE 2 ENHANCEMENT: Add rich normalized/semantic data
-                    "normalized_fields": state.get("normalized_fields", {}),
-                    "dimensions": state.get("dimensions", {}),
-                    "conversation_context": conversation_context,
-                    "active_context": state.get("active_context", {}),
-                    "semantic_analysis": state.get("semantic_analysis", {}),
-                    "trajectory": state.get("trajectory", {})
-                }
                 match_reasons = await _generate_match_reasons(company, comprehensive_context)
                 company_copy["match_reasons"] = match_reasons
-                logger.info(f"[{thread_id}] 🔄 FALLBACK MATCH REASONS for {company.get('name', 'Unknown')}: {match_reasons}")
             except Exception as fallback_error:
-                logger.error(f"[{thread_id}] Even fallback failed for {company.get('name', 'Unknown')}: {fallback_error}")
-                # Last resort - provide generic reason
+                logger.error(f"[{thread_id}] Fallback failed for {company.get('name', 'Unknown')}: {fallback_error}")
                 company_copy["match_reasons"] = ["Matches your search criteria"]
-            
-            enriched_fallback.append(company_copy)
-        
+
+            return company_copy
+
+        # Parallel fallback processing
+        import asyncio
+        fallback_tasks = [fallback_enrich_company(company) for company in companies]
+        enriched_fallback = await asyncio.gather(*fallback_tasks)
+
         state["enriched_results"] = enriched_fallback
         return state
 
 async def _generate_match_reasons(company: Dict, user_context: Dict) -> List[str]:
-    """Generate intelligent, specific reasons why this company matches the user"""
-    
-    # Extract all user context components
-    profile = user_context.get("profile", {})
-    current_message = user_context.get("current_message", "")
-    extracted_fields = user_context.get("extracted_fields", {})
-    search_params = user_context.get("search_params", {})
-    filters = search_params.get("filters", {})
-    
-    reasons = []
+    """
+    Generate intelligent, personalized match reasons using LLM for ALL companies.
+
+    REFACTOR (2025-10-22): Simplified to use LLM for both database and LLM-generated companies.
+    Removed 400+ lines of template-based matching code in favor of rich LLM-generated explanations
+    that naturally include user priorities (work-life balance, tech stack, etc.).
+    """
+
     company_name = company.get("name", "Unknown")
-    
-    # SMART ROUTING: Use appropriate matching method based on company source
-    company_source = company.get("source", "database")
 
-    if company_source == "llm_generated":
-        # For LLM-generated companies, use LLM-based matching (since we're already making LLM calls)
-        try:
-            reasons = await _generate_enhanced_fallback_reasons(company, user_context)
-            if reasons:
-                return reasons[:2]
-        except Exception as e:
-            logger.warning(f"LLM-based matching failed for {company_name}: {e}")
-
-    else:
-        # For DATABASE companies, use structured data matching (58 columns of rich data!)
-        reasons = _generate_structural_match_reasons(company, user_context)
+    try:
+        # Use LLM for ALL companies (database + LLM-generated)
+        reasons = await _generate_llm_match_reasons(company, user_context)
         if reasons:
             return reasons[:2]
-    
-    # Legacy fallback functions removed - replaced with configuration-driven approach
-    
-    # Ensure we always have at least one reason
-    if not reasons:
-        reasons = [f"Strong match with {company_name} based on your career interests"]
-    
+    except Exception as e:
+        logger.warning(f"LLM-based matching failed for {company_name}: {e}")
+
+    # Fallback to generic reason if LLM fails
+    reasons = [f"Strong match with {company_name} based on your search criteria"]
     return reasons
 
-# All legacy _analyze_*() functions removed - replaced with configuration-driven approach
+async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List[str]:
+    """
+    Generate rich, personalized match reasons using LLM for ALL companies.
 
-# Configuration-driven field mappings for structural matching
-FIELD_MAPPINGS = {
-    "technical_skills": {
-        "company_fields": ["tech_stack", "required_skills", "programming_languages"],
-        "weight": 0.30,
-        "similarity_func": "array_overlap_score",
-        "priority": 1,
-        "emoji": "🎯"
-    },
-    "experience_level": {
-        "company_fields": ["experience_range", "seniority_level"],
-        "weight": 0.25,
-        "similarity_func": "experience_compatibility_score",
-        "priority": 2,
-        "emoji": "📈"
-    },
-    "company_stage": {
-        "company_fields": ["company_type", "funding_status", "founded", "size"],
-        "weight": 0.20,
-        "similarity_func": "company_stage_score",
-        "priority": 3,
-        "emoji": "📈"
-    },
-    "industry_domain": {
-        "company_fields": ["industry", "industries", "product_area"],
-        "weight": 0.15,
-        "similarity_func": "industry_alignment_score",
-        "priority": 4,
-        "emoji": "🎯"
-    },
-    "compensation": {
-        "company_fields": ["salary_ranges", "employee_benefits", "equity_offered"],
-        "weight": 0.10,
-        "similarity_func": "compensation_alignment_score",
-        "priority": 5,
-        "emoji": "💰"
-    }
-}
+    REFACTOR (2025-10-22): Simplified from dual-path approach (template vs LLM).
+    Now uses LLM for both database and LLM-generated companies for:
+    - Richer, more natural explanations
+    - Better integration of user priorities
+    - Simpler codebase (~400 lines removed)
+    """
 
-def _generate_structural_match_reasons(company: Dict, user_context: Dict) -> List[str]:
-    """Generate intelligent match reasons using structured database columns with dynamic field-based scoring"""
-    
-    # Extract user context - prioritize normalized_fields > extracted_fields > profile
-    profile = user_context.get("profile", {})
-    current_message = user_context.get("current_message", "")
-    extracted_fields = user_context.get("extracted_fields", {})
-    search_params = user_context.get("search_params", {})
-    filters = search_params.get("filters", {})
-    
-    # PHASE 2 ENHANCEMENT: Extract rich normalized/semantic data
-    normalized_fields = user_context.get("normalized_fields", {})
-    dimensions = user_context.get("dimensions", {})
-    active_context = user_context.get("active_context", {})
-    semantic_analysis = user_context.get("semantic_analysis", {})
-    
-    # Build comprehensive user profile from normalized data (highest priority), then extracted, then profile
-    user_profile = {
-        "skills": normalized_fields.get("skills", extracted_fields.get("skills", profile.get("skills", []))),
-        "current_role": normalized_fields.get("current_role", extracted_fields.get("current_role", profile.get("current_role", ""))),
-        "years_experience": normalized_fields.get("years_experience", extracted_fields.get("years_experience", profile.get("years_experience", ""))),
-        "career_goal": normalized_fields.get("career_goal", extracted_fields.get("career_goal", profile.get("career_goal", ""))),
-        "target_industry": normalized_fields.get("target_industry", extracted_fields.get("target_industry", profile.get("target_industry", ""))),
-        "target_company_type": normalized_fields.get("target_company_type", extracted_fields.get("target_company_type", profile.get("target_company_type", ""))),
-        "location": normalized_fields.get("location", extracted_fields.get("location", profile.get("location_preference", ""))),
-        "salary_expectation": profile.get("salary_expectation", ""),
-        "work_preferences": profile.get("work_preferences", []),
-        # PHASE 2: Add rich semantic fields
-        "semantic_intent": semantic_analysis.get("intent", ""),
-        "semantic_entities": semantic_analysis.get("entities", []),
-        "conversation_context": active_context.get("active_filters", {}),
-        "shown_companies": active_context.get("shown_companies", []),
-        "dimensions_scores": dimensions
-    }
-    
-    reasons = []
     company_name = company.get("name", "Unknown")
-    
-    # Calculate scores for each field mapping
-    scored_matches = []
-    
-    for field_name, config in FIELD_MAPPINGS.items():
-        try:
-            score_result = _calculate_field_score(
-                field_name, config, company, user_profile, current_message, filters
-            )
-            if score_result:
-                scored_matches.append(score_result)
-        except Exception as e:
-            logger.warning(f"Field scoring failed for {field_name}: {e}")
-            continue
-    
-    # Sort by score and priority, take top 2
-    scored_matches.sort(key=lambda x: (x["score"], x["priority"]), reverse=True)
-    
-    # Generate reasons from top matches
-    for match in scored_matches[:2]:
-        if match["reason"]:
-            reasons.append(match["reason"])
-    
-    # Fallback if no good matches found
-    if not reasons:
-        if company.get("industry") and user_profile.get("target_industry"):
-            reasons = [f"🎯 Industry alignment: Active in {company.get('industry')} matching your interests"]
-        else:
-            reasons = [f"🏢 Company profile aligns with your search criteria"]
-    
-    return reasons
 
-def _calculate_field_score(field_name: str, config: Dict, company: Dict, user_profile: Dict, current_message: str, filters: Dict) -> Dict:
-    """Calculate score for a specific field mapping"""
-    
-    similarity_func = config["similarity_func"]
-    company_fields = config["company_fields"]
-    weight = config["weight"]
-    priority = config["priority"]
-    emoji = config["emoji"]
-    
-    # Get similarity function and calculate score
-    if similarity_func == "array_overlap_score":
-        score, reason = _array_overlap_score(field_name, company_fields, company, user_profile, current_message, emoji)
-    elif similarity_func == "experience_compatibility_score":
-        score, reason = _experience_compatibility_score(field_name, company_fields, company, user_profile, emoji)
-    elif similarity_func == "company_stage_score":
-        score, reason = _company_stage_score(field_name, company_fields, company, user_profile, emoji)
-    elif similarity_func == "industry_alignment_score":
-        score, reason = _industry_alignment_score(field_name, company_fields, company, user_profile, filters, emoji)
-    elif similarity_func == "compensation_alignment_score":
-        score, reason = _compensation_alignment_score(field_name, company_fields, company, user_profile, current_message, emoji)
-    else:
-        return None
-    
-    if score > 0:
-        return {
-            "field_name": field_name,
-            "score": score * weight,  # Apply weight to final score
-            "reason": reason,
-            "priority": priority
-        }
-    return None
-
-def _array_overlap_score(field_name: str, company_fields: List[str], company: Dict, user_profile: Dict, current_message: str, emoji: str) -> tuple:
-    """Calculate overlap score for array fields like skills, tech stack"""
-    
-    # PHASE 2 ENHANCEMENT: Get user skills from normalized data + semantic entities
-    user_skills = set()
-    
-    # Priority 1: Normalized skills (highest quality)
-    if user_profile.get("skills"):
-        skills = user_profile["skills"]
-        # Handle both string and list cases safely
-        if isinstance(skills, list):
-            user_skills.update([str(skill).lower().strip() for skill in skills if skill and isinstance(skill, (str, int, float))])
-        elif isinstance(skills, str):
-            user_skills.add(skills.lower().strip())
-    
-    # Priority 2: Semantic entities (extracted by NLP)
-    semantic_entities = user_profile.get("semantic_entities", [])
-    if semantic_entities:
-        for entity in semantic_entities:
-            if isinstance(entity, dict) and entity.get("type") == "skill":
-                user_skills.add(entity.get("text", "").lower().strip())
-            elif isinstance(entity, str):
-                user_skills.add(entity.lower().strip())
-    
-    # Priority 3: Extract tech skills from current message (fallback)
-    if current_message:
-        tech_keywords = ["python", "rust", "javascript", "js", "react", "kubernetes", "aws", "docker", 
-                        "blockchain", "devops", "architect", "cto", "engineering", "ai", "web3", "node",
-                        "typescript", "go", "java", "c++", "machine learning", "data science", "vue", "angular"]
-        for keyword in tech_keywords:
-            if keyword in current_message.lower():
-                user_skills.add(keyword)
-    
-    # Priority 4: Use dimension scores for enhanced matching
-    dimensions_scores = user_profile.get("dimensions_scores", {})
-    if dimensions_scores and "technical_skills" in dimensions_scores:
-        dimension_skills = dimensions_scores.get("technical_skills", {}).get("extracted_values", [])
-        if dimension_skills:
-            # Handle both string and list cases safely
-            user_skills.update([str(skill).lower().strip() for skill in dimension_skills if skill and isinstance(skill, (str, int, float))])
-    
-    if not user_skills:
-        return 0, ""
-    
-    # Check each company field for matches
-    best_matches = []
-    best_field = ""
-    
-    for field in company_fields:
-        company_values = company.get(field, [])
-        if not company_values:
-            continue
-            
-        matches = []
-        for value in company_values:
-            if value and value.lower().strip() in user_skills:
-                matches.append(value)
-        
-        if len(matches) > len(best_matches):
-            best_matches = matches
-            best_field = field
-    
-    if not best_matches:
-        return 0, ""
-    
-    # Calculate score based on number and quality of matches
-    match_count = len(best_matches)
-    if match_count >= 3:
-        score = 1.0
-        reason = f"{emoji} Perfect tech alignment: Your {', '.join(best_matches[:3])} expertise directly matches their {best_field.replace('_', ' ')}"
-    elif match_count == 2:
-        score = 0.8
-        reason = f"{emoji} Strong tech match: Your {' and '.join(best_matches)} skills align with their {best_field.replace('_', ' ')}"
-    elif match_count == 1:
-        score = 0.6
-        reason = f"{emoji} Key technology fit: Your {best_matches[0]} expertise matches their {best_field.replace('_', ' ')}"
-    else:
-        return 0, ""
-    
-    return score, reason
-
-def _experience_compatibility_score(field_name: str, company_fields: List[str], company: Dict, user_profile: Dict, emoji: str) -> tuple:
-    """Calculate experience level compatibility score"""
-    
-    user_years = user_profile.get("years_experience", "")
-    user_role = str(user_profile.get("current_role", "")).lower()
-    
-    # Convert user years to int
-    user_years_int = 0
-    if user_years:
-        try:
-            user_years_int = int(str(user_years).replace("+", "").strip())
-        except:
-            pass
-    
-    if user_years_int == 0 and not user_role:
-        return 0, ""
-    
-    # Check experience_range
-    exp_range = company.get("experience_range", "")
-    if exp_range and user_years_int > 0:
-        if "+" in exp_range:
-            min_exp = int(exp_range.replace("+", "").replace("years", "").strip())
-            if user_years_int >= min_exp:
-                score = 1.0
-                reason = f"{emoji} Experience match: Your {user_years_int} years perfectly fits their {exp_range} requirement"
-                return score, reason
-        elif "-" in exp_range:
-            try:
-                min_exp, max_exp = [int(x.strip()) for x in exp_range.replace("years", "").split("-")]
-                if min_exp <= user_years_int <= max_exp:
-                    score = 1.0
-                    reason = f"{emoji} Perfect experience fit: Your {user_years_int} years aligns with their {exp_range} range"
-                    return score, reason
-            except:
-                pass
-    
-    # Check seniority level
-    seniority_level = str(company.get("seniority_level", "")).lower()
-    if seniority_level and user_role:
-        senior_keywords = ["senior", "lead", "principal", "staff", "director", "vp", "cto", "architect"]
-        mid_keywords = ["mid", "intermediate"]
-        
-        user_is_senior = any(keyword in user_role for keyword in senior_keywords)
-        user_is_mid = any(keyword in user_role for keyword in mid_keywords)
-        
-        if "senior" in seniority_level and user_is_senior:
-            score = 0.9
-            reason = f"{emoji} Seniority alignment: Your {user_role} experience matches their senior-level requirements"
-            return score, reason
-        elif "mid" in seniority_level and (user_is_mid or (user_years_int >= 2 and user_years_int <= 5)):
-            score = 0.8
-            reason = f"{emoji} Level match: Your experience level aligns with their mid-level position requirements"
-            return score, reason
-        elif "junior" in seniority_level and user_years_int <= 2:
-            score = 0.7
-            reason = f"{emoji} Career stage fit: Perfect entry-level opportunity for your experience level"
-            return score, reason
-    
-    return 0, ""
-
-def _company_stage_score(field_name: str, company_fields: List[str], company: Dict, user_profile: Dict, emoji: str) -> tuple:
-    """Calculate company stage alignment score"""
-    
-    target_company_type = str(user_profile.get("target_company_type", "")).lower()
-    user_career_goal = str(user_profile.get("career_goal", "")).lower()
-    
-    # Check company type alignment
-    company_type = str(company.get("company_type", "")).lower()
-    if company_type and target_company_type:
-        if company_type == target_company_type:
-            stage_benefits = {
-                "startup": "high-impact early-stage experience with significant equity potential",
-                "scaleup": "proven product-market fit with rapid growth opportunities",
-                "enterprise": "established resources and structured career development"
-            }
-            benefit = stage_benefits.get(company_type, f"{company_type} stage alignment")
-            score = 1.0
-            reason = f"{emoji} Perfect stage match: {company_type.title()} environment offers {benefit}"
-            return score, reason
-    
-    # Check funding status for growth-oriented users
-    funding_status = company.get("funding_status", {})
-    if isinstance(funding_status, dict) and funding_status:
-        funding_stage = str(funding_status.get("stage", "")).lower()
-        if funding_stage and any(keyword in user_career_goal for keyword in ["growth", "scale", "equity", "leadership"]):
-            growth_indicators = {
-                "series a": "early growth phase with strong leadership opportunities",
-                "series b": "scaling phase perfect for senior technical leadership",
-                "series c": "mature growth stage with substantial equity upside potential"
-            }
-            if funding_stage in growth_indicators:
-                score = 0.8
-                reason = f"{emoji} Growth opportunity: {funding_stage.title()} funding indicates {growth_indicators[funding_stage]}"
-                return score, reason
-    
-    # Check company age for startup/early stage preferences
-    founded = company.get("founded")
-    if founded and isinstance(founded, int):
-        company_age = 2025 - founded
-        if company_age <= 2 and "startup" in target_company_type:
-            score = 0.9
-            reason = f"{emoji} Early stage opportunity: Founded in {founded}, perfect timing to shape company direction"
-            return score, reason
-        elif 3 <= company_age <= 7 and any(keyword in target_company_type for keyword in ["scaleup", "growth"]):
-            score = 0.7
-            reason = f"{emoji} Scaling phase: {company_age}-year track record with continued high-growth potential"
-            return score, reason
-    
-    return 0, ""
-
-def _industry_alignment_score(field_name: str, company_fields: List[str], company: Dict, user_profile: Dict, filters: Dict, emoji: str) -> tuple:
-    """Calculate industry alignment score"""
-    
-    # PHASE 2 ENHANCEMENT: Use normalized industry data + semantic context
-    target_industry = str(user_profile.get("target_industry", "")).lower()
-    search_industry_raw = filters.get("industry", "")
-    # Handle both string and list cases safely
-    if isinstance(search_industry_raw, list):
-        search_industry = str(search_industry_raw[0]).lower() if search_industry_raw else ""
-    else:
-        search_industry = str(search_industry_raw).lower()
-    
-    # Get semantic intent for industry preferences
-    semantic_intent = user_profile.get("semantic_intent", "")
-    conversation_context = user_profile.get("conversation_context", {})
-    
-    # Extract industry preferences from dimensions if available
-    dimensions_scores = user_profile.get("dimensions_scores", {})
-    preferred_industries = []
-    if dimensions_scores and "industry_domain" in dimensions_scores:
-        dimension_industries = dimensions_scores.get("industry_domain", {}).get("extracted_values", [])
-        if dimension_industries:
-            preferred_industries.extend([ind.lower().strip() for ind in dimension_industries if ind])
-    
-    # Check primary industry
-    company_industry = str(company.get("industry", "")).lower()
-    if company_industry:
-        if target_industry and target_industry in company_industry:
-            score = 1.0
-            reason = f"{emoji} Industry expertise: Direct experience in {company.get('industry')} aligns with your career focus"
-            return score, reason
-        elif search_industry and search_industry in company_industry:
-            score = 0.8
-            reason = f"{emoji} Sector match: Active in {company.get('industry')} sector as requested"
-            return score, reason
-    
-    # Check multiple industries
-    industries = company.get("industries", [])
-    if industries and target_industry:
-        matching_industries = [ind for ind in industries if target_industry in ind.lower()]
-        if matching_industries:
-            score = 0.9
-            reason = f"{emoji} Multi-sector opportunity: Operations in {', '.join(matching_industries[:2])} matching your interests"
-            return score, reason
-    
-    # Check product area
-    product_area = str(company.get("product_area", "")).lower()
-    if product_area and target_industry:
-        if target_industry in product_area or any(keyword in product_area for keyword in target_industry.split()):
-            score = 0.7
-            reason = f"{emoji} Product focus: {company.get('product_area')} directly aligns with your {target_industry} interests"
-            return score, reason
-    
-    return 0, ""
-
-def _compensation_alignment_score(field_name: str, company_fields: List[str], company: Dict, user_profile: Dict, current_message: str, emoji: str) -> tuple:
-    """Calculate compensation alignment score"""
-    
-    # Check for compensation mentions in user message
-    wants_high_comp = any(keyword in current_message.lower() for keyword in ["500k", "1m", "500-1m", "high salary", "competitive salary"])
-    wants_equity = any(keyword in current_message.lower() for keyword in ["equity", "stock", "options", "ownership", "tokens"])
-    wants_benefits = any(keyword in current_message.lower() for keyword in ["benefits", "health", "learning", "budget"])
-    
-    if not (wants_high_comp or wants_equity or wants_benefits):
-        return 0, ""
-    
-    # Check salary ranges
-    salary_ranges = company.get("salary_ranges", {})
-    if isinstance(salary_ranges, dict) and wants_high_comp:
-        for role, salary_range in salary_ranges.items():
-            if salary_range and isinstance(salary_range, dict):
-                max_salary = salary_range.get("max", 0)
-                if max_salary >= 500000:
-                    score = 1.0
-                    reason = f"{emoji} Compensation match: {role} salary range reaches ${max_salary:,}, aligning with your expectations"
-                    return score, reason
-    
-    # Check employee benefits
-    employee_benefits = company.get("employee_benefits", {})
-    if isinstance(employee_benefits, dict):
-        if wants_equity and employee_benefits.get("stock_options", False):
-            score = 0.9
-            reason = f"{emoji} Equity opportunity: Company offers stock options and equity participation"
-            return score, reason
-        
-        learning_budget = employee_benefits.get("learning_budget", 0)
-        if wants_benefits and learning_budget and learning_budget > 2000:
-            score = 0.7
-            reason = f"{emoji} Development investment: ${learning_budget:,} annual learning budget supports continuous growth"
-            return score, reason
-    
-    # Check equity offered
-    equity_offered = company.get("equity_offered", {})
-    if isinstance(equity_offered, dict) and wants_equity:
-        equity_range = equity_offered.get("range", "")
-        if equity_range:
-            score = 0.8
-            reason = f"{emoji} Equity package: Competitive equity range of {equity_range} for early employees"
-            return score, reason
-    
-    return 0, ""
-
-# Legacy hardcoded functions removed - now using configuration-driven approach above
-
-# All legacy hardcoded structural functions removed - using configuration-driven approach
-
-# All legacy _analyze_*_alignment() functions removed - replaced with configuration-driven approach
-
-async def _generate_enhanced_fallback_reasons(company: Dict, user_context: Dict) -> List[str]:
-    """PHASE 2 ENHANCED: Use structural matching for LLM companies with rich data, fallback to LLM generation"""
-    
-    company_name = company.get("name", "Unknown")
-    
-    # PHASE 2 IMPROVEMENT: Try structural matching first since LLM companies now have rich structured data
-    # Check if company has sufficient structured data for structural matching
-    has_rich_structured_data = (
-        company.get("tech_stack") or 
-        company.get("required_skills") or 
-        company.get("seniority_level") or 
-        company.get("experience_range")
-    )
-    
-    if has_rich_structured_data:
-        # Use the same structural matching logic as database companies!
-        structural_reasons = _generate_structural_match_reasons(company, user_context)
-        if structural_reasons:
-            return structural_reasons[:2]
-    
-    # FALLBACK: If no structured data, use LLM-based matching (legacy approach)
     # Extract user context components
     profile = user_context.get("profile", {})
     current_message = user_context.get("current_message", "")
@@ -708,16 +249,26 @@ async def _generate_enhanced_fallback_reasons(company: Dict, user_context: Dict)
     filters = search_params.get("filters", {})
     
     # Build comprehensive context for LLM analysis
+    # Safely get industry - handle both string and list formats
+    industry = company.get("industry")
+    if not industry:
+        industries_list = company.get("industries", [])
+        industry = industries_list[0] if industries_list else ""
+
     company_info = {
         "name": company_name,
         "description": company.get("description", "")[:300],  # Extended description
-        "industry": company.get("industry") or (company.get("industries", []) and company.get("industries", [])[0]),
+        "industry": industry,
         "location": company.get("location", ""),
         "company_type": company.get("company_type", ""),
         "tech_stack": company.get("tech_stack", [])[:8],  # More tech stack info
         "size": company.get("size", ""),
         "founded": company.get("founded", None),
-        "required_skills": company.get("required_skills", [])
+        "required_skills": company.get("required_skills", []),
+        # SCORING DATA: Include dimensional scores for specific, varied match reasons
+        # FIX: Access dimensional scores from nested scoring_details object
+        "dimension_scores": company.get("scoring_details", {}).get("dimension_scores", {}),
+        "overall_score": company.get("multi_dimensional_score", company.get("relevance_score", 0))
     }
     
     # Build comprehensive user profile prioritizing extracted data from current message
@@ -782,6 +333,31 @@ async def _generate_enhanced_fallback_reasons(company: Dict, user_context: Dict)
         if top_priorities:
             priority_text = f"\nTop Career Priorities: {', '.join(top_priorities)}"
 
+        # Build dimensional score summary for LLM to reference
+        dim_scores = company_info.get('dimension_scores', {})
+        top_dimensions = []
+        if dim_scores:
+            # Extract weighted_alignment score from nested dimension structure
+            # dimension_scores format: {"dimension_name": {"weighted_alignment": 0.85, "company_alignment": 0.9, ...}}
+            dimension_values = []
+            for dim_name, dim_data in dim_scores.items():
+                if isinstance(dim_data, dict) and 'weighted_alignment' in dim_data:
+                    dimension_values.append((dim_name, dim_data['weighted_alignment']))
+
+            # Get top 4 scoring dimensions (lowered threshold to include more variety)
+            sorted_dims = sorted(dimension_values, key=lambda x: x[1], reverse=True)[:4]
+            for dim_name, score in sorted_dims:
+                if score >= 0.35:  # Include dimensions with meaningful scores (was 0.6, now 0.35 for more variety)
+                    dim_label = dim_name.replace('_', ' ').title()
+                    top_dimensions.append(f"{dim_label}: {score:.2f}")
+
+        scoring_context = ""
+        if top_dimensions:
+            scoring_context = f"\n\nKEY SCORING INSIGHTS (use these to create VARIED, SPECIFIC reasons):\n{chr(10).join(f'- {d}' for d in top_dimensions)}\nOverall Match Score: {company_info.get('overall_score', 0):.2f}\n\n⚠️ IMPORTANT: Reference these specific scores in your match reasons to explain WHY this company is a good fit."
+            logger.info(f"[{company_name}] 📊 Dimensional scores being sent to LLM: {top_dimensions}")
+        else:
+            logger.warning(f"[{company_name}] ⚠️  NO dimensional scores available for LLM prompt!")
+
         # Use LLM to generate intelligent match reasons with comprehensive context
         match_prompt = f"""You are an expert career advisor analyzing company-candidate fit.
 
@@ -793,7 +369,7 @@ Location: {company_info['location']}
 Founded: {company_info['founded']}
 Tech Stack: {', '.join(company_info['tech_stack']) if company_info['tech_stack'] else 'Not specified'}
 Required Skills: {', '.join(company_info['required_skills']) if company_info['required_skills'] else 'Not specified'}
-Description: {company_info['description']}
+Description: {company_info['description']}{scoring_context}
 
 CANDIDATE PROFILE:
 Technical Skills: {', '.join(complete_user_profile['skills']) if complete_user_profile['skills'] else 'Not specified'}
@@ -808,31 +384,33 @@ CURRENT SEARCH CONTEXT:
 User Query: "{complete_user_profile['current_message']}"
 Search Focus: {complete_user_profile['search_focus']['industry']} companies in {complete_user_profile['search_focus']['location']}
 
-TASK: Generate exactly 2 compelling, specific match reasons based on CONCRETE ALIGNMENT between the candidate's profile and this company.
+TASK: Generate exactly 2 compelling, VARIED match reasons. Each company should have DIFFERENT reasons based on what they excel at.
 {f"IMPORTANT: Prioritize explaining how this company aligns with the candidate's top priorities: {', '.join(top_priorities)}" if top_priorities else ""}
 
 CRITICAL REQUIREMENTS:
-1. Write REAL, PERSONALIZED content - NO placeholder text, NO brackets, NO generic templates
-2. When user profile is complete: Reference specific user skills/experience AND specific company attributes
-3. When user profile is minimal: Focus on company strengths, industry opportunities, and general career benefits
-4. Explain tangible benefits or opportunities 
-5. Use these emojis: 🎯 for skills/tech alignment, 📈 for growth/career opportunity
+1. 🚨 MANDATORY: Reference AT LEAST ONE dimensional score (with numeric value in parentheses) from KEY SCORING INSIGHTS above
+2. Focus on what THIS SPECIFIC company excels at based on their highest-scoring dimensions
+3. Create VARIED reasons - don't repeat the same pattern for every company
+4. Write REAL, PERSONALIZED content - NO placeholder text, NO brackets, NO generic templates
+5. Use these emojis: 🎯 for skills/tech alignment, 📈 for growth/career opportunity, 💼 for work-life/culture
 6. Be 1-2 sentences maximum
-7. NEVER use placeholder text like [Candidate's Skill] - if no specific skill, focus on company benefits
+7. If no KEY SCORING INSIGHTS are provided, focus on company attributes and candidate profile alignment
 
-GOOD EXAMPLES:
-🎯 Your experience in audio streaming technology directly aligns with Spotify's platform development needs
-📈 As someone interested in music technology, you can contribute to innovative audio solutions in a fast-growing industry
+GOOD EXAMPLES (note the variety):
+🎯 Strong tech stack alignment (0.92) - they use cutting-edge Python and React frameworks you're proficient in
+💼 Exceptional work-life balance score (0.88) - known for flexible remote work and generous PTO policies
+📈 High career growth potential (0.85) - rapidly scaling startup with clear advancement opportunities
 
-BAD EXAMPLES (DO NOT USE):
+BAD EXAMPLES (DO NOT USE - too generic):
 🎯 Your [Candidate's Specific Technical Skill] aligns with [Company's needs]
 📈 With [Candidate's Years] years of experience in [Field], you are positioned for [Role]
+🎯 Your operations experience aligns with this company... (too vague, repeated for every company)
 
 RESPONSE FORMAT:
-- Start each reason with the emoji (🎯 or 📈)
-- Write actual personalized content, not template placeholders
-- Focus on real connections between the candidate and {company_info['name']}
-- If candidate details are limited, emphasize industry fit and company opportunities"""
+- Start each reason with the emoji (🎯, 📈, or 💼)
+- Reference specific scores or company attributes to create VARIETY
+- Make each company's reasons unique based on what they score highest in
+- Focus on real connections between the candidate and {company_info['name']}"""
         
         response = await llm.ainvoke(match_prompt)
         generated_reasons = response.content.strip()
