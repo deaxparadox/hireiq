@@ -122,6 +122,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [profileData, setProfileData] = useState<Record<string, any>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [profileCompletion, setProfileCompletion] = useState(0);
+
+  // Section navigation helpers
+  const sections = ['careerPriorities', 'essential', 'softSkills', 'extended'] as const;
+  const currentSectionIndex = sections.indexOf(activeSection);
+  const isFirstSection = currentSectionIndex === 0;
+  const isLastSection = currentSectionIndex === sections.length - 1;
   
 
   // Initialize data when modal opens or props change
@@ -177,6 +183,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       ...prev,
       [fieldKey]: finalValue
     }));
+  };
+
+  // Section navigation handlers
+  const handleNextSection = () => {
+    if (!isLastSection) {
+      setActiveSection(sections[currentSectionIndex + 1]);
+    }
+  };
+
+  const handlePreviousSection = () => {
+    if (!isFirstSection) {
+      setActiveSection(sections[currentSectionIndex - 1]);
+    }
   };
 
   // REMOVED: All suggestion management functions - no longer needed
@@ -246,24 +265,48 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   if (!isOpen) return null;
 
+  // Get section background color
+  const getSectionBgColor = () => {
+    switch (activeSection) {
+      case 'careerPriorities': return 'bg-gradient-to-br from-blue-50 to-cyan-50';
+      case 'essential': return 'bg-gradient-to-br from-cyan-50 to-teal-50';
+      case 'softSkills': return 'bg-gradient-to-br from-purple-50 to-pink-50';
+      case 'extended': return 'bg-gradient-to-br from-pink-50 to-rose-50';
+      default: return 'bg-white';
+    }
+  };
+
   return (
     <div className="fixed inset-0 bg-white z-[100] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        {/* Compact Header */}
+        <div className="flex items-center justify-between px-6 py-3 border-b border-gray-200 bg-white">
+          <div className="flex items-center gap-4 flex-1">
+            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
               <UserCircleIcon className="w-6 h-6 text-blue-500" />
-              Your Professional Persona
+              Profile
             </h2>
-            <p className="text-gray-600 mt-1">Build your persona through the "Fields" section</p>
+
+            {/* Inline Progress - Only show in Fields tab */}
+            {activeTab === 'fields' && (
+              <div className="flex items-center gap-3 flex-1 max-w-md">
+                <span className="text-xs text-gray-500 whitespace-nowrap">Step {currentSectionIndex + 1}/{sections.length}</span>
+                <div className="flex-1 bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-gradient-to-r from-blue-500 to-cyan-500 h-2 rounded-full transition-all duration-500"
+                    style={{ width: `${profileCompletion}%` }}
+                  />
+                </div>
+                <span className="text-sm font-semibold text-blue-600">{profileCompletion}%</span>
+              </div>
+            )}
           </div>
-          
-          <div className="flex items-center gap-4">
-            <div className="flex bg-gray-100 rounded-lg p-1">
+
+          <div className="flex items-center gap-3">
+            <div className="flex bg-gray-100 rounded-md p-0.5">
               <button
-                className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                  activeTab === 'fields' 
-                    ? 'bg-white text-blue-600 shadow-sm' 
+                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+                  activeTab === 'fields'
+                    ? 'bg-white text-blue-600 shadow-sm'
                     : 'text-gray-600 hover:text-gray-800'
                 }`}
                 onClick={() => setActiveTab('fields')}
@@ -271,9 +314,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 Fields
               </button>
               <button
-                className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                  activeTab === 'present' 
-                    ? 'bg-white text-blue-600 shadow-sm' 
+                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+                  activeTab === 'present'
+                    ? 'bg-white text-blue-600 shadow-sm'
                     : 'text-gray-600 hover:text-gray-800'
                 }`}
                 onClick={() => setActiveTab('present')}
@@ -281,126 +324,60 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 Persona
               </button>
             </div>
-            
-            <button 
-              onClick={onClose} 
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+
+            <button
+              onClick={onClose}
+              className="p-1.5 hover:bg-gray-100 rounded-md transition-colors"
             >
-              <XMarkIcon className="w-6 h-6 text-gray-500" />
+              <XMarkIcon className="w-5 h-5 text-gray-500" />
             </button>
           </div>
         </div>
 
-        {/* Profile Completion - Only show in Fields tab */}
-        {activeTab === 'fields' && (
-          <div className="px-6 py-2 bg-gray-50 border-b border-gray-200">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-700">Profile Completion</span>
-              <span className="text-lg font-bold text-blue-600">{profileCompletion}% Complete</span>
-            </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
-              <div
-                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${profileCompletion}%` }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* REMOVED: Suggestions section - no longer needed */}
-
-        {/* Section Tabs */}
-        {activeTab === 'fields' && (
-          <div className="flex border-b border-gray-200 bg-white">
-            <button
-              className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
-                activeSection === 'careerPriorities'
-                  ? 'text-blue-600 border-blue-600'
-                  : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
-              }`}
-              onClick={() => setActiveSection('careerPriorities')}
-            >
-              <SparklesIcon className="w-5 h-5" />
-              Career Priorities
-            </button>
-            <button
-              className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
-                activeSection === 'essential'
-                  ? 'text-blue-600 border-blue-600'
-                  : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
-              }`}
-              onClick={() => setActiveSection('essential')}
-            >
-              <UserCircleIcon className="w-5 h-5" />
-              Essential Info
-            </button>
-            <button
-              className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
-                activeSection === 'softSkills'
-                  ? 'text-blue-600 border-blue-600'
-                  : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
-              }`}
-              onClick={() => setActiveSection('softSkills')}
-            >
-              <SparklesIcon className="w-5 h-5" />
-              Power Skills
-            </button>
-            <button
-              className={`flex items-center gap-2 px-6 py-3 font-medium border-b-2 transition-colors ${
-                activeSection === 'extended' 
-                  ? 'text-blue-600 border-blue-600' 
-                  : 'text-gray-600 border-transparent hover:text-gray-800 hover:border-gray-300'
-              }`}
-              onClick={() => setActiveSection('extended')}
-            >
-              <DocumentTextIcon className="w-5 h-5" />
-              Extended Info
-            </button>
-          </div>
-        )}
+        {/* REMOVED: Tab navigation - now using step-by-step navigation */}
 
         {/* Modal Body */}
         <div className="flex-1 overflow-hidden">
           {activeTab === 'fields' ? (
-            <div className="h-full overflow-y-auto">
-              <div className="p-6">
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">
+            <div className={`h-full overflow-y-auto transition-colors duration-300 ${getSectionBgColor()}`}>
+              <div className="max-w-4xl mx-auto px-8 py-10">
+                <h3 className="text-4xl font-bold text-gray-900 mb-4">
                   {PROFILE_FIELDS[activeSection].title}
                 </h3>
-                <p className="text-gray-600 mb-6">
+                <p className="text-lg text-gray-600 mb-8">
                   Fill in your professional information to help us match you with relevant opportunities
                 </p>
-                
+
                 {activeSection === 'careerPriorities' && (
-                  <p className="text-gray-600 mb-6">
+                  <p className="text-lg text-gray-600 mb-8">
                     {PROFILE_FIELDS.careerPriorities.description}
                   </p>
                 )}
 
-                <div className="space-y-6">
+                <div className="space-y-8">
                 {PROFILE_FIELDS[activeSection].fields.map((field) => {
                   return (
-                    <div key={field.key} className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
+                    <div key={field.key} className="space-y-3 bg-white/70 backdrop-blur-sm p-6 rounded-xl shadow-sm">
+                      <label className="block text-lg font-semibold text-gray-800">
                         {field.label}
                         {(field as any).required && <span className="text-red-500 ml-1">*</span>}
                       </label>
-                      <p className="text-sm text-gray-500 mb-2">{field.hint}</p>
+                      <p className="text-sm text-gray-600 leading-relaxed">{field.hint}</p>
 
                       {field.type === 'rating' ? (
-                        <div className="flex items-center gap-4">
-                          <span className="text-sm text-gray-500 w-32">Not important</span>
+                        <div className="flex items-center gap-5 mt-4">
+                          <span className="text-sm text-gray-600 w-32">Not important</span>
                           <div className="flex-1">
                             <input
                               type="range"
                               min="1"
                               max="5"
                               step="1"
-                              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                              className="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                               value={profileData[field.key] || 3}
                               onChange={(e) => handleFieldChange(field.key, e.target.value)}
                             />
-                            <div className="flex justify-between text-xs text-gray-400 mt-1">
+                            <div className="flex justify-between text-xs text-gray-500 mt-2">
                               <span>1</span>
                               <span>2</span>
                               <span>3</span>
@@ -408,14 +385,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                               <span>5</span>
                             </div>
                           </div>
-                          <span className="text-sm text-gray-500 w-32 text-right">Very important</span>
-                          <div className="w-12 h-12 flex items-center justify-center bg-blue-100 text-blue-700 font-bold rounded-lg text-xl">
+                          <span className="text-sm text-gray-600 w-32 text-right">Very important</span>
+                          <div className="w-14 h-14 flex items-center justify-center bg-blue-600 text-white font-bold rounded-xl text-2xl shadow-md">
                             {profileData[field.key] || 3}
                           </div>
                         </div>
                       ) : field.type === 'textarea' ? (
                         <textarea
-                          className="w-full px-3 py-2 !border-2 !border-gray-300 rounded-md focus:outline-none focus:!border-blue-500 resize-vertical min-h-[100px] placeholder-gray-400"
+                          className="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical min-h-[120px] placeholder-gray-400 transition-all"
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           placeholder={field.hint || `Enter your ${field.label.toLowerCase()}`}
@@ -423,7 +400,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       ) : (
                         <input
                           type="text"
-                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-md focus:outline-none focus:border-blue-500 placeholder-gray-400"
+                          className="w-full px-4 py-3 text-base border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-400 transition-all"
                           value={profileData[field.key] || ''}
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           placeholder={field.hint || `Enter your ${field.label.toLowerCase()}`}
@@ -454,17 +431,53 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           )}
         </div>
 
-        {/* Footer */}
+        {/* Compact Footer Navigation */}
         {activeTab === 'fields' && (
-          <div className="border-t border-gray-200 px-6 py-3 bg-gray-50">
-            <div className="flex justify-end">
+          <div className="border-t border-gray-200 px-6 py-3 bg-white">
+            <div className="flex items-center justify-between max-w-4xl mx-auto">
               <button
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                onClick={handleSave}
-                disabled={isSaving}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                  isFirstSection
+                    ? 'text-gray-400 cursor-not-allowed'
+                    : 'text-gray-700 bg-gray-100 hover:bg-gray-200'
+                }`}
+                onClick={handlePreviousSection}
+                disabled={isFirstSection}
               >
-                {isSaving ? 'Saving...' : 'Save Profile'}
+                ← Previous
               </button>
+
+              <div className="flex items-center gap-1.5">
+                {sections.map((section, index) => (
+                  <div
+                    key={section}
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      index === currentSectionIndex
+                        ? 'bg-blue-600 w-6'
+                        : index < currentSectionIndex
+                        ? 'bg-blue-400'
+                        : 'bg-gray-300'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              {isLastSection ? (
+                <button
+                  className="px-4 py-2 text-sm bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  onClick={handleSave}
+                  disabled={isSaving}
+                >
+                  {isSaving ? 'Saving...' : 'Save Profile'}
+                </button>
+              ) : (
+                <button
+                  className="px-4 py-2 text-sm bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all"
+                  onClick={handleNextSection}
+                >
+                  Next →
+                </button>
+              )}
             </div>
           </div>
         )}
