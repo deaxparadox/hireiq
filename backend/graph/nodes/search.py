@@ -225,6 +225,92 @@ def _apply_location_filter(query, location_filter, thread_id: str):
         return query
 
 
+def _apply_enriched_filters(query, filters: Dict[str, Any], thread_id: str):
+    """
+    Apply enriched field filters from new Supabase schema
+
+    Supports filtering by:
+    - work_env_type (Remote/Hybrid/Onsite)
+    - flexibility
+    - tech_stack (array containment)
+    - min/max employee_count
+    - funding stage
+    - active hiring indicators
+    """
+
+    logger.info(f"🔍 [{thread_id}] Applying enriched field filters")
+
+    try:
+        # Filter by work environment type (remote/hybrid/onsite)
+        if filters.get("work_env_type"):
+            work_env = filters["work_env_type"].lower()
+            query = query.ilike("work_env_type", f"%{work_env}%")
+            logger.info(f"  ✓ work_env_type filter: {work_env}")
+
+        # Filter by flexibility level
+        if filters.get("flexibility"):
+            query = query.ilike("flexibility", f"%{filters['flexibility']}%")
+            logger.info(f"  ✓ flexibility filter: {filters['flexibility']}")
+
+        # Filter by tech stack (array containment)
+        if filters.get("tech_stack"):
+            tech_list = filters["tech_stack"] if isinstance(filters["tech_stack"], list) else [filters["tech_stack"]]
+            # Use array containment operator for tech_stack
+            tech_conditions = [f"tech_stack.cs.{{{tech}}}" for tech in tech_list]
+            query = query.or_(",".join(tech_conditions))
+            logger.info(f"  ✓ tech_stack filter: {tech_list}")
+
+        # Filter by employee count range
+        if filters.get("min_employee_count"):
+            query = query.gte("employee_count", filters["min_employee_count"])
+            logger.info(f"  ✓ min_employee_count: {filters['min_employee_count']}")
+
+        if filters.get("max_employee_count"):
+            query = query.lte("employee_count", filters["max_employee_count"])
+            logger.info(f"  ✓ max_employee_count: {filters['max_employee_count']}")
+
+        # Filter by funding status (JSONB field - check if funding exists)
+        if filters.get("funded_only") and filters["funded_only"]:
+            # Companies with funding_status not null/empty
+            query = query.not_.is_("funding_status", "null")
+            logger.info(f"  ✓ funded_only filter applied")
+
+        # Filter by active hiring (companies with open positions)
+        if filters.get("actively_hiring") and filters["actively_hiring"]:
+            query = query.gt("active_job_count", 0)
+            logger.info(f"  ✓ actively_hiring filter applied")
+
+        # Filter by minimum hiring intent score
+        if filters.get("min_hiring_intent"):
+            query = query.gte("hiring_intent_score", filters["min_hiring_intent"])
+            logger.info(f"  ✓ min_hiring_intent: {filters['min_hiring_intent']}")
+
+        # Filter by layoff risk (exclude high-risk companies)
+        if filters.get("exclude_high_layoff_risk") and filters["exclude_high_layoff_risk"]:
+            # Layoff risk score: lower is better (0.0-1.0 scale)
+            query = query.lte("layoff_risk_score", 0.5)
+            logger.info(f"  ✓ exclude_high_layoff_risk filter applied")
+
+        # Filter by overall sentiment
+        if filters.get("min_sentiment"):
+            sentiment_value = filters["min_sentiment"]
+            # Assuming sentiment is positive/neutral/negative
+            if sentiment_value == "positive":
+                query = query.eq("overall_sentiment", "positive")
+                logger.info(f"  ✓ sentiment filter: positive only")
+
+        # Filter by diversity & inclusion presence
+        if filters.get("has_diversity_metrics") and filters["has_diversity_metrics"]:
+            query = query.not_.is_("diversity_inclusion", "null")
+            logger.info(f"  ✓ has_diversity_metrics filter applied")
+
+        return query
+
+    except Exception as e:
+        logger.error(f"❌ [{thread_id}] Error applying enriched filters: {e}")
+        return query
+
+
 # ============================================
 # MULTI-DIMENSIONAL SCORING SYSTEM
 # ============================================
@@ -363,17 +449,263 @@ def calculate_multi_dimensional_score(company: Dict[str, Any], dimensions: Dict[
         }
     }
 
-def _calculate_dimension_alignment(company: Dict[str, Any], dimension: str, 
+def _calculate_enriched_score(company: Dict[str, Any], dimension: str, config: Dict[str, Any]) -> Optional[float]:
+    """
+    Calculate dimension score using enriched Supabase fields
+    Returns None if enriched data not available, allowing fallback to heuristic scoring
+
+    This function prioritizes actual data over text-based heuristics when available.
+    """
+
+    if not config.get("use_enriched_data"):
+        return None
+
+    enriched_fields = config.get("enriched_fields", [])
+    enriched_scoring = config.get("enriched_scoring", {})
+
+    if not enriched_fields or not enriched_scoring:
+        return None
+
+    # Check if company has ANY enriched fields populated
+    has_enriched_data = any(
+        company.get(field) and company.get(field) not in [None, {}, [], ""]
+        for field in enriched_fields
+    )
+
+    if not has_enriched_data:
+        return None  # Fallback to heuristic scoring
+
+    score = 0.5  # Base score when using enriched data
+    weights_used = []
+
+    # COMPENSATION PACKAGE - Use salary ranges, comp score, funding
+    if dimension == "compensation_package":
+        salary_ranges = company.get("salary_ranges", {})
+        comp_score = company.get("compensation_competitiveness_score")
+        funding = company.get("funding_status", {})
+
+        if salary_ranges and isinstance(salary_ranges, dict) and salary_ranges:
+            score += 0.3 * enriched_scoring.get("salary_ranges_weight", 0.4)
+            weights_used.append("salary_ranges")
+
+        if comp_score is not None:
+            # Normalize comp_score (assume 0-100 scale) to 0-1
+            normalized = min(comp_score / 100.0, 1.0) if comp_score > 1 else comp_score
+            score += normalized * enriched_scoring.get("comp_score_weight", 0.35)
+            weights_used.append("comp_score")
+
+        if funding and isinstance(funding, dict) and funding:
+            # Has funding = positive signal
+            score += 0.25 * enriched_scoring.get("funding_weight", 0.25)
+            weights_used.append("funding")
+
+    # WORK LIFE BALANCE - Use flexibility, perks, benefits, work_env, reviews
+    elif dimension == "work_life_balance":
+        flexibility = company.get("flexibility", "")
+        perks = company.get("perks", [])
+        benefits = company.get("employee_benefits", {})
+        work_env = company.get("work_env_type", "")
+        reviews = company.get("review_scores", {})
+
+        if flexibility:
+            # Flexibility mentions positive indicators
+            flex_bonus = 0.3 if any(term in flexibility.lower() for term in ["high", "flexible", "unlimited"]) else 0.15
+            score += flex_bonus * enriched_scoring.get("flexibility_weight", 0.3)
+            weights_used.append("flexibility")
+
+        if perks and len(perks) > 0:
+            # More perks = better score (cap at 10 perks)
+            perks_score = min(len(perks) / 10.0, 1.0) * 0.35
+            score += perks_score * enriched_scoring.get("perks_weight", 0.25)
+            weights_used.append("perks")
+
+        if benefits and isinstance(benefits, dict) and benefits:
+            # Has structured benefits = positive
+            benefit_count = len(benefits.keys())
+            benefits_score = min(benefit_count / 8.0, 1.0) * 0.3
+            score += benefits_score * enriched_scoring.get("benefits_weight", 0.25)
+            weights_used.append("benefits")
+
+        if work_env:
+            # Remote/Hybrid = bonus
+            env_bonus = 0.2 if any(term in work_env.lower() for term in ["remote", "hybrid"]) else 0.1
+            score += env_bonus * enriched_scoring.get("work_env_weight", 0.1)
+            weights_used.append("work_env")
+
+        if reviews and isinstance(reviews, dict):
+            wlb_score = reviews.get("work_life_balance", reviews.get("workLifeBalance"))
+            if wlb_score:
+                # Assume 0-5 scale, normalize to 0-1
+                normalized = min(float(wlb_score) / 5.0, 1.0)
+                score += normalized * enriched_scoring.get("review_score_weight", 0.1)
+                weights_used.append("review_scores")
+
+    # LOCATION FLEXIBILITY - Use work_env_type, flexibility, relocation, languages
+    elif dimension == "location_flexibility":
+        work_env = company.get("work_env_type", "")
+        flexibility = company.get("flexibility", "")
+        relocation = company.get("relocation_support", "")
+        languages = company.get("working_language", [])
+
+        if work_env:
+            # Strong signal from work_env_type
+            if "remote" in work_env.lower():
+                score += 0.45 * enriched_scoring.get("work_env_weight", 0.45)
+            elif "hybrid" in work_env.lower():
+                score += 0.3 * enriched_scoring.get("work_env_weight", 0.45)
+            weights_used.append("work_env")
+
+        if flexibility:
+            flex_bonus = 0.3 if "high" in flexibility.lower() else 0.15
+            score += flex_bonus * enriched_scoring.get("flexibility_weight", 0.25)
+            weights_used.append("flexibility")
+
+        if relocation:
+            score += 0.2 * enriched_scoring.get("relocation_weight", 0.15)
+            weights_used.append("relocation")
+
+        if languages and len(languages) > 1:
+            # Multiple languages = more flexible
+            score += 0.15 * enriched_scoring.get("language_weight", 0.15)
+            weights_used.append("languages")
+
+    # CAREER GROWTH - Use career_growth text, headcount_growth, active_jobs, posting_frequency
+    elif dimension == "career_growth":
+        career_text = company.get("career_growth", "")
+        headcount_growth = company.get("headcount_growth_rate", "")
+        active_jobs = company.get("active_job_count", 0)
+        posting_freq = company.get("posting_frequency_30d", 0)
+        functions = company.get("functions", {})
+
+        if career_text:
+            growth_bonus = 0.35 if any(term in career_text.lower() for term in ["excellent", "strong", "fast"]) else 0.2
+            score += growth_bonus * enriched_scoring.get("career_growth_text_weight", 0.3)
+            weights_used.append("career_growth_text")
+
+        if headcount_growth:
+            # Parse growth rate (e.g., "15%" or "growing")
+            try:
+                if "%" in headcount_growth:
+                    growth_pct = float(headcount_growth.replace("%", "").strip())
+                    # 10%+ growth is very good
+                    growth_score = min(growth_pct / 20.0, 1.0) * 0.3
+                    score += growth_score * enriched_scoring.get("headcount_growth_weight", 0.25)
+                    weights_used.append("headcount_growth")
+            except (ValueError, AttributeError):
+                pass
+
+        if active_jobs and active_jobs > 0:
+            # Normalize by 50 jobs (companies with 50+ open roles get max score)
+            jobs_score = min(active_jobs / 50.0, 1.0) * 0.3
+            score += jobs_score * enriched_scoring.get("active_jobs_weight", 0.25)
+            weights_used.append("active_jobs")
+
+        if posting_freq and posting_freq > 0:
+            # Posting frequently = hiring actively
+            freq_score = min(posting_freq / 20.0, 1.0) * 0.15
+            score += freq_score * enriched_scoring.get("posting_frequency_weight", 0.1)
+            weights_used.append("posting_freq")
+
+        if functions and isinstance(functions, dict) and functions:
+            # Has career functions = positive
+            score += 0.15 * enriched_scoring.get("functions_weight", 0.1)
+            weights_used.append("functions")
+
+    # COMPANY STABILITY - Use funding, layoffs, layoff_risk, revenue_growth
+    elif dimension == "company_stability":
+        funding = company.get("funding_status", {})
+        layoffs = company.get("recent_layoffs", {})
+        layoff_risk = company.get("layoff_risk_score")
+        revenue_growth = company.get("revenue_growth_rate", "")
+
+        if funding and isinstance(funding, dict) and funding:
+            # Well-funded = stable (check stage)
+            stage = funding.get("stage", "").lower() if isinstance(funding, dict) else ""
+            if any(term in stage for term in ["series-c", "series-d", "ipo", "public"]):
+                score += 0.35 * enriched_scoring.get("funding_weight", 0.3)
+            elif "series" in stage:
+                score += 0.2 * enriched_scoring.get("funding_weight", 0.3)
+            weights_used.append("funding")
+
+        if layoffs and isinstance(layoffs, dict):
+            # Recent layoffs = negative signal
+            if layoffs:
+                score -= 0.25 * enriched_scoring.get("layoffs_weight", 0.3)
+            weights_used.append("layoffs")
+
+        if layoff_risk is not None:
+            # Lower risk = higher stability (invert score)
+            # Assume 0-1 scale where 0=no risk, 1=high risk
+            stability_from_risk = (1.0 - min(layoff_risk, 1.0)) * 0.3
+            score += stability_from_risk * enriched_scoring.get("layoff_risk_weight", 0.25)
+            weights_used.append("layoff_risk")
+
+        if revenue_growth:
+            # Positive growth = stable
+            growth_bonus = 0.2 if any(term in revenue_growth.lower() for term in ["growing", "positive", "strong"]) else 0.1
+            score += growth_bonus * enriched_scoring.get("revenue_growth_weight", 0.15)
+            weights_used.append("revenue_growth")
+
+    # TECH STACK - Use tech_stack array, engineering_culture, skills_fingerprint
+    elif dimension == "tech_stack":
+        tech_stack = company.get("tech_stack", [])
+        eng_culture = company.get("engineering_culture", [])
+        skills_fp = company.get("skills_fingerprint", {})
+
+        user_skills = _safe_lower(str(profile.get("skills", "")))
+
+        if tech_stack and len(tech_stack) > 0:
+            # Check overlap with user skills
+            matches = sum(1 for tech in tech_stack if _safe_lower(tech) in user_skills)
+            if matches > 0:
+                match_score = min(matches / 5.0, 1.0) * 0.5
+                score += match_score * enriched_scoring.get("tech_stack_weight", 0.5)
+                weights_used.append("tech_stack")
+
+        if eng_culture and len(eng_culture) > 0:
+            # Modern practices = bonus
+            modern_practices = ["agile", "devops", "ci/cd", "tdd", "code-review"]
+            culture_matches = sum(1 for practice in eng_culture if any(mp in _safe_lower(practice) for mp in modern_practices))
+            if culture_matches > 0:
+                score += min(culture_matches / 3.0, 1.0) * 0.3 * enriched_scoring.get("engineering_culture_weight", 0.3)
+                weights_used.append("eng_culture")
+
+        if skills_fp and isinstance(skills_fp, dict) and skills_fp:
+            # Has detailed skill requirements = positive
+            score += 0.15 * enriched_scoring.get("skills_fingerprint_weight", 0.2)
+            weights_used.append("skills_fp")
+
+    # ... (continue for other dimensions)
+
+    # Only return score if we actually used enriched data
+    if weights_used:
+        logger.debug(f"[{dimension}] Enriched scoring used: {', '.join(weights_used)} → {score:.3f}")
+        return min(score, 1.0)  # Cap at 1.0
+
+    return None  # Fallback to heuristic
+
+
+def _calculate_dimension_alignment(company: Dict[str, Any], dimension: str,
                                   user_strength: float, profile: Dict[str, Any]) -> float:
     """
     REFACTORED: Data-driven dimension alignment calculation
     Replaces 14 separate hardcoded functions with one configurable function
+
+    ENHANCED: Now checks for enriched Supabase data first, falls back to heuristics
     """
     
     if dimension not in DIMENSION_SCORING_CONFIG:
         return 0.5  # Unknown dimension
-    
+
     config = DIMENSION_SCORING_CONFIG[dimension]
+
+    # TRY ENRICHED SCORING FIRST (New Supabase schema)
+    enriched_score = _calculate_enriched_score(company, dimension, config)
+    if enriched_score is not None:
+        # Successfully scored using enriched data
+        return min(enriched_score, 1.0)
+
+    # FALLBACK TO HEURISTIC SCORING (legacy behavior)
     score = 0.5  # Base score
     
     # Extract company fields for matching
@@ -839,13 +1171,16 @@ async def _supabase_exact_match(
         
         if filters.get("location"):
             query = _apply_location_filter(query, filters["location"], thread_id)
-        
+
         if filters.get("company_type"):
             query = query.eq("company_type", filters["company_type"])
-        
+
         if filters.get("company_name"):
             query = query.ilike("name", f"%{filters['company_name']}%")
-        
+
+        # Apply enriched field filters (new Supabase schema)
+        query = _apply_enriched_filters(query, filters, thread_id)
+
         query = query.range(offset, offset + limit - 1)
         
         result = query.execute()
@@ -953,10 +1288,13 @@ async def _supabase_semantic_search(
         
         if or_conditions:
             query = query.or_(",".join(or_conditions))
-        
+
         if filters.get("location"):
             query = _apply_location_filter(query, filters["location"], thread_id)
-        
+
+        # Apply enriched field filters (new Supabase schema)
+        query = _apply_enriched_filters(query, filters, thread_id)
+
         query = query.range(offset, offset + limit - 1)
         
         result = query.execute()
@@ -987,7 +1325,10 @@ async def _supabase_broad_search(
             query = query.eq("company_type", filters["company_type"])
         else:
             query = query.or_("industries.cs.{Technology},industries.cs.{Software}")
-        
+
+        # Apply enriched field filters (new Supabase schema)
+        query = _apply_enriched_filters(query, filters, thread_id)
+
         query = query.range(offset, offset + limit - 1)
         
         result = query.execute()

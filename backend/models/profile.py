@@ -91,23 +91,115 @@ class NormalizationResult(BaseModel):
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
 class CompanyInfo(BaseModel):
-    """Enhanced company information model"""
-    name: str = Field(..., min_length=1)
-    industry: Optional[str] = None
-    location: Optional[str] = None
-    company_type: Optional[str] = None
-    size: Optional[str] = None
-    description: Optional[str] = None
-    website: Optional[str] = None
-    founded: Optional[int] = None
-    employees: Optional[str] = None
-    
-    # Enhanced fields
+    """Enhanced company information model with Supabase enriched fields"""
+
+    # ========================================================================
+    # CORE FIELDS (Original Schema)
+    # ========================================================================
+    name: str = Field(..., min_length=1, description="Company name")
+
+    # MIGRATION NOTE: 'industry' is kept for backward compatibility
+    # Supabase has 'industries' (ARRAY), we'll handle both
+    industry: Optional[str] = Field(None, description="Primary industry (legacy field)")
+    industries: Optional[List[str]] = Field(default_factory=list, description="Industries (Supabase enriched)")
+
+    location: Optional[str] = Field(None, description="Company location")
+    company_type: Optional[str] = Field(None, description="Company type (private/public)")
+    size: Optional[str] = Field(None, description="Company size (derived from employee_count)")
+    description: Optional[str] = Field(None, description="Company description")
+    website: Optional[str] = Field(None, description="Company website")
+    founded: Optional[int] = Field(None, description="Year founded")
+
+    # MIGRATION NOTE: 'employees' changed from string to integer in Supabase
+    employees: Optional[str] = Field(None, description="Employee count (legacy string)")
+    employee_count: Optional[int] = Field(None, description="Employee count (Supabase enriched)")
+
+    # ========================================================================
+    # CATEGORY 1: WORK ENVIRONMENT & CULTURE (8 fields)
+    # ========================================================================
+    work_env_type: Optional[str] = Field(None, description="Remote/Hybrid/Onsite")
+    flexibility: Optional[str] = Field(None, description="Work flexibility policies")
+    working_language: Optional[List[str]] = Field(default_factory=list, description="Working languages")
+    culture_keywords: Optional[List[str]] = Field(default_factory=list, description="Culture descriptors")
+    engineering_culture: Optional[List[str]] = Field(default_factory=list, description="Engineering practices")
+    perks: Optional[List[str]] = Field(default_factory=list, description="Company perks")
+    employee_benefits: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Structured benefits (JSONB)")
+    relocation_support: Optional[str] = Field(None, description="Relocation assistance")
+
+    # ========================================================================
+    # CATEGORY 2: CAREER & FUNCTIONS (2 fields)
+    # ========================================================================
+    career_growth: Optional[str] = Field(None, description="Career growth opportunities")
+    functions: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Available roles/functions (JSONB)")
+
+    # ========================================================================
+    # CATEGORY 3: COMPENSATION (2 fields)
+    # ========================================================================
+    salary_ranges: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Salary data by role (JSONB)")
+    compensation_competitiveness_score: Optional[float] = Field(None, description="Compensation benchmarking score")
+
+    # ========================================================================
+    # CATEGORY 4: COMPANY HEALTH & STABILITY (6 fields)
+    # ========================================================================
+    funding_status: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Funding rounds (JSONB)")
+    recent_layoffs: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Layoff history (JSONB)")
+    hiring_trends: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Hiring patterns (JSONB)")
+    layoff_risk_score: Optional[float] = Field(None, description="Layoff risk assessment")
+    revenue_growth_rate: Optional[str] = Field(None, description="Revenue growth trajectory")
+    headcount_growth_rate: Optional[str] = Field(None, description="Headcount growth trajectory")
+
+    # ========================================================================
+    # CATEGORY 5: HIRING INTELLIGENCE (6 fields)
+    # ========================================================================
+    active_job_count: Optional[int] = Field(None, description="Current job openings")
+    posting_frequency_30d: Optional[int] = Field(None, description="Job postings in last 30 days")
+    hiring_urgency_indicators: Optional[List[str]] = Field(default_factory=list, description="Hiring urgency signals")
+    recent_job_postings: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Recent job listings (JSONB)")
+    hiring_intent_score: Optional[float] = Field(None, description="Hiring likelihood score")
+    hiring_process: Optional[List[str]] = Field(default_factory=list, description="Interview process steps")
+
+    # ========================================================================
+    # CATEGORY 6: REVIEWS & REPUTATION (3 fields)
+    # ========================================================================
+    review_scores: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Review ratings (JSONB)")
+    overall_sentiment: Optional[str] = Field(None, description="Overall sentiment rating")
+    unique_value_props: Optional[List[str]] = Field(default_factory=list, description="Unique differentiators")
+
+    # ========================================================================
+    # CATEGORY 7: TECH & SKILLS (3 fields)
+    # ========================================================================
+    tech_stack: Optional[List[str]] = Field(default_factory=list, description="Technologies used")
+    required_skills: List[str] = Field(default_factory=list, description="Required skills")
+    skills_fingerprint: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Skill distribution (JSONB)")
+
+    # ========================================================================
+    # CATEGORY 8: DIVERSITY & INCLUSION (1 field)
+    # ========================================================================
+    diversity_inclusion: Optional[Dict[str, Any]] = Field(default_factory=dict, description="D&I metrics (JSONB)")
+
+    # ========================================================================
+    # CATEGORY 9: METADATA & ASSETS (7 fields)
+    # ========================================================================
+    confidence_scores: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Data quality scores (JSONB)")
+    data_sources: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Source tracking (JSONB)")
+    logo_url: Optional[str] = Field(None, description="Company logo URL")
+    career_page_urls: Optional[List[str]] = Field(default_factory=list, description="Career site links")
+    market_position: Optional[str] = Field(None, description="Market standing")
+    competitor_intel: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Competitive landscape (JSONB)")
+
+    # Timestamps
+    created_at: Optional[datetime] = Field(None, description="Record creation timestamp")
+    updated_at: Optional[datetime] = Field(None, description="Last update timestamp")
+
+    # ========================================================================
+    # LEGACY FIELDS (Keep for backward compatibility)
+    # ========================================================================
     gics_code: Optional[str] = None
     product_or_technology_area: Optional[str] = None
-    required_skills: List[str] = Field(default_factory=list)
-    
-    # Matching metadata
+
+    # ========================================================================
+    # MATCHING METADATA (Generated by bot, not from Supabase)
+    # ========================================================================
     relevance_score: Optional[float] = Field(default=0.0, ge=0.0, le=1.0)
     match_reasons: List[str] = Field(default_factory=list)
     insights: List[str] = Field(default_factory=list)

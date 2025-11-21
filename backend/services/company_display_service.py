@@ -66,17 +66,17 @@ class CompanyDisplayService:
         return result
     
     def _format_single_company_conversational(self, company: Dict[str, Any], index: int, config: DisplayConfig) -> str:
-        """Format a single company in conversational style"""
-        
+        """Format a single company in conversational style with enriched fields"""
+
         name = company.get("name", "Unknown Company")
-        industry = company.get("industry", "")
+        industry = company.get("industry", "") or (company.get("industries", [{}])[0] if company.get("industries") else "")
         location = company.get("location", "")
         company_type = company.get("company_type", "")
         description = company.get("description", "")
-        
+
         # Start with company name
         company_text = f"**{index}. {name}**"
-        
+
         # Add key details in natural language
         details = []
         if industry:
@@ -85,15 +85,71 @@ class CompanyDisplayService:
             details.append(location)
         if company_type:
             details.append(f"{company_type} company")
-        
+
+        # NEW: Add work environment type (enriched field)
+        work_env = company.get("work_env_type", "")
+        if work_env:
+            details.append(work_env)
+
         if details:
             company_text += f" - {' | '.join(details)}"
-        
+
+        # NEW: Add hiring urgency indicators (enriched field)
+        hiring_urgency = company.get("hiring_urgency_indicators", [])
+        active_jobs = company.get("active_job_count", 0)
+        if active_jobs and active_jobs > 0:
+            company_text += f"\n   🔥 **Actively Hiring** ({active_jobs} open positions)"
+        elif hiring_urgency and len(hiring_urgency) > 0:
+            company_text += f"\n   🔥 {hiring_urgency[0]}"
+
         # Add description if available and requested
         if config.show_descriptions and description:
             truncated_desc = self._truncate_text(description, config.max_description_length)
             company_text += f"\n   {truncated_desc}"
-        
+
+        # NEW: Add key enriched highlights
+        enriched_highlights = []
+
+        # Salary competitiveness
+        comp_score = company.get("compensation_competitiveness_score")
+        if comp_score and comp_score > 75:
+            enriched_highlights.append("💰 Competitive compensation")
+
+        # Work-life balance indicators
+        flexibility = company.get("flexibility", "")
+        if "high" in flexibility.lower() or "flexible" in flexibility.lower():
+            enriched_highlights.append("⚖️ Flexible work")
+
+        # Company growth
+        headcount_growth = company.get("headcount_growth_rate", "")
+        if headcount_growth and "%" in headcount_growth:
+            try:
+                growth_pct = float(headcount_growth.replace("%", "").strip())
+                if growth_pct > 10:
+                    enriched_highlights.append(f"📈 Growing fast ({headcount_growth})")
+            except:
+                pass
+
+        # Review scores
+        review_scores = company.get("review_scores", {})
+        if review_scores and isinstance(review_scores, dict):
+            overall_rating = review_scores.get("overall", review_scores.get("overall_rating"))
+            if overall_rating:
+                try:
+                    rating = float(overall_rating)
+                    if rating >= 4.0:
+                        enriched_highlights.append(f"⭐ Highly rated ({rating:.1f}/5)")
+                except:
+                    pass
+
+        # Diversity & Inclusion
+        di_metrics = company.get("diversity_inclusion", {})
+        if di_metrics and isinstance(di_metrics, dict) and di_metrics:
+            enriched_highlights.append("🌈 D&I focused")
+
+        if enriched_highlights:
+            company_text += f"\n   {' • '.join(enriched_highlights[:3])}"
+
         # Add match reasons if available (show top 2-3 reasons)
         if config.show_match_reasons:
             match_reasons = company.get("match_reasons", [])
@@ -104,19 +160,19 @@ class CompanyDisplayService:
                         company_text += f"\n   {reason}"
                     else:
                         company_text += f"\n   {reason}"
-        
+
         # Add insights if available
         if config.show_insights:
             insights = company.get("insights", [])
             if insights:
                 company_text += f"\n   ✨ {insights[0]}"
-        
+
         # Add match score if requested
         if config.show_match_scores:
             relevance_score = company.get("relevance_score", 0)
             if relevance_score > 0:
                 company_text += f"\n   📊 Match: {relevance_score:.0%}"
-        
+
         return company_text
     
     def _format_structured(self, companies: List[Dict[str, Any]], config: DisplayConfig) -> str:
@@ -251,62 +307,162 @@ class CompanyDisplayService:
             )
     
     def format_company_details(self, company: Dict[str, Any]) -> str:
-        """Format detailed view of a single company"""
-        
+        """Format detailed view of a single company with enriched fields"""
+
         name = company.get("name", "Unknown Company")
-        
+
         details = f"# {name}\n\n"
-        
+
         # Core information
         if company.get("industry"):
             details += f"**Industry:** {company['industry']}\n"
-        
+
         if company.get("location"):
             details += f"**Location:** {company['location']}\n"
-        
+
         if company.get("company_type"):
             details += f"**Company Type:** {company['company_type'].title()}\n"
-        
+
+        # NEW: Work environment (enriched)
+        if company.get("work_env_type"):
+            details += f"**Work Environment:** {company['work_env_type']}\n"
+
         if company.get("size"):
             details += f"**Company Size:** {company['size']}\n"
-        
+        elif company.get("employee_count"):
+            details += f"**Employees:** {company['employee_count']:,}\n"
+
         if company.get("founded"):
             details += f"**Founded:** {company['founded']}\n"
-        
-        if company.get("employees"):
-            details += f"**Employees:** {company['employees']}\n"
-        
+
         if company.get("website"):
             details += f"**Website:** {company['website']}\n"
-        
+
         # Description
         if company.get("description"):
             details += f"\n**About {name}:**\n{company['description']}\n"
-        
-        # Technology/Product area
+
+        # NEW: Market position (enriched)
+        if company.get("market_position"):
+            details += f"\n**Market Position:** {company['market_position']}\n"
+
+        # NEW: Hiring status (enriched)
+        active_jobs = company.get("active_job_count", 0)
+        if active_jobs and active_jobs > 0:
+            details += f"\n## 🔥 Hiring Now\n"
+            details += f"**Open Positions:** {active_jobs}\n"
+
+            posting_freq = company.get("posting_frequency_30d", 0)
+            if posting_freq:
+                details += f"**Posts (Last 30 days):** {posting_freq}\n"
+
+            hiring_intent = company.get("hiring_intent_score")
+            if hiring_intent:
+                details += f"**Hiring Intent Score:** {hiring_intent:.0%}\n"
+
+        # NEW: Compensation (enriched)
+        comp_score = company.get("compensation_competitiveness_score")
+        salary_ranges = company.get("salary_ranges", {})
+        if comp_score or (salary_ranges and isinstance(salary_ranges, dict) and salary_ranges):
+            details += f"\n## 💰 Compensation\n"
+            if comp_score:
+                details += f"**Competitiveness Score:** {comp_score:.0f}/100\n"
+            if salary_ranges and isinstance(salary_ranges, dict):
+                for role, range_data in list(salary_ranges.items())[:3]:
+                    details += f"**{role}:** {range_data}\n"
+
+        # NEW: Work-Life Balance (enriched)
+        flexibility = company.get("flexibility", "")
+        perks = company.get("perks", [])
+        benefits = company.get("employee_benefits", {})
+        if flexibility or perks or benefits:
+            details += f"\n## ⚖️ Work-Life Balance\n"
+            if flexibility:
+                details += f"**Flexibility:** {flexibility}\n"
+            if perks and len(perks) > 0:
+                details += f"**Perks:** {', '.join(perks[:5])}\n"
+            if benefits and isinstance(benefits, dict) and benefits:
+                details += f"**Benefits:** {len(benefits)} categories available\n"
+
+        # NEW: Company Health (enriched)
+        funding = company.get("funding_status", {})
+        layoff_risk = company.get("layoff_risk_score")
+        revenue_growth = company.get("revenue_growth_rate", "")
+        headcount_growth = company.get("headcount_growth_rate", "")
+        if funding or layoff_risk is not None or revenue_growth or headcount_growth:
+            details += f"\n## 📊 Company Health\n"
+            if funding and isinstance(funding, dict):
+                stage = funding.get("stage", "")
+                if stage:
+                    details += f"**Funding Stage:** {stage}\n"
+            if layoff_risk is not None:
+                risk_level = "Low" if layoff_risk < 0.3 else "Medium" if layoff_risk < 0.7 else "High"
+                details += f"**Layoff Risk:** {risk_level} ({layoff_risk:.0%})\n"
+            if revenue_growth:
+                details += f"**Revenue Growth:** {revenue_growth}\n"
+            if headcount_growth:
+                details += f"**Headcount Growth:** {headcount_growth}\n"
+
+        # NEW: Tech Stack (enriched)
+        tech_stack = company.get("tech_stack", [])
+        eng_culture = company.get("engineering_culture", [])
+        if tech_stack or eng_culture:
+            details += f"\n## 💻 Technology\n"
+            if tech_stack and len(tech_stack) > 0:
+                details += f"**Tech Stack:** {', '.join(tech_stack[:8])}\n"
+            if eng_culture and len(eng_culture) > 0:
+                details += f"**Engineering Culture:** {', '.join(eng_culture[:5])}\n"
+
+        # Technology/Product area (legacy)
         if company.get("product_or_technology_area"):
-            details += f"\n**Technology Focus:** {company['product_or_technology_area']}\n"
-        
+            if not tech_stack:  # Only show if tech_stack not available
+                details += f"\n**Technology Focus:** {company['product_or_technology_area']}\n"
+
         # Skills
         if company.get("required_skills"):
             skills = company["required_skills"]
-            if isinstance(skills, list):
-                details += f"\n**Key Skills:** {', '.join(skills[:5])}\n"
-        
+            if isinstance(skills, list) and len(skills) > 0:
+                details += f"\n**Key Skills:** {', '.join(skills[:8])}\n"
+
+        # NEW: Reviews (enriched)
+        review_scores = company.get("review_scores", {})
+        overall_sentiment = company.get("overall_sentiment", "")
+        if review_scores or overall_sentiment:
+            details += f"\n## ⭐ Reviews\n"
+            if review_scores and isinstance(review_scores, dict):
+                for category, score in list(review_scores.items())[:5]:
+                    details += f"**{category.replace('_', ' ').title()}:** {score}\n"
+            if overall_sentiment:
+                details += f"**Overall Sentiment:** {overall_sentiment}\n"
+
+        # NEW: Diversity & Inclusion (enriched)
+        di_metrics = company.get("diversity_inclusion", {})
+        if di_metrics and isinstance(di_metrics, dict) and di_metrics:
+            details += f"\n## 🌈 Diversity & Inclusion\n"
+            for metric, value in list(di_metrics.items())[:4]:
+                details += f"**{metric.replace('_', ' ').title()}:** {value}\n"
+
         # Match information
         match_reasons = company.get("match_reasons", [])
         if match_reasons:
-            details += f"\n**Why this matches your search:**\n"
+            details += f"\n## ✨ Why This Matches\n"
             for reason in match_reasons[:3]:
                 details += f"• {reason}\n"
-        
+
         # Insights
         insights = company.get("insights", [])
         if insights:
-            details += f"\n**Key Insights:**\n"
+            details += f"\n## 💡 Key Insights\n"
             for insight in insights[:3]:
                 details += f"• {insight}\n"
-        
+
+        # NEW: Unique value props (enriched)
+        unique_props = company.get("unique_value_props", [])
+        if unique_props and len(unique_props) > 0:
+            details += f"\n## 🎯 What Makes Them Unique\n"
+            for prop in unique_props[:3]:
+                details += f"• {prop}\n"
+
         return details
     
     def format_search_summary(self, search_params: Dict[str, Any], result_count: int) -> str:

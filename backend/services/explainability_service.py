@@ -164,51 +164,83 @@ class TemplateGenerator:
                 return "generic"
         
         elif dimension == "compensation_package":
-            valuation = company.get("valuation") or 0
-            if valuation >= 1000000000:  # 1B+ = unicorn
-                return "unicorn"
-            elif company.get("funding_stage") in ["Series C", "Series D"]:
-                return "well_funded"
-            elif company.get("recent_funding"):
-                return "high_funding"
-            elif company.get("is_public"):
+            # NEW: Use Supabase enriched fields
+            comp_score = company.get("compensation_competitiveness_score", 0)
+            if comp_score > 85:
+                return "highly_competitive"
+
+            funding_status = company.get("funding_status", {})
+            if isinstance(funding_status, dict):
+                stage = funding_status.get("stage", "").lower()
+                if "series-c" in stage or "series-d" in stage or "ipo" in stage:
+                    return "well_funded"
+                elif "series" in stage:
+                    return "series_funding"
+
+            if company.get("company_type") == "public":
                 return "public"
-            elif company.get("funding_stage"):
-                return "series_funding"
-            else:
-                return "generic"
+
+            salary_ranges = company.get("salary_ranges", {})
+            if salary_ranges and isinstance(salary_ranges, dict) and salary_ranges:
+                return "transparent_comp"
+
+            return "generic"
         
         elif dimension == "work_life_balance":
-            if "remote" in company.get("description", "").lower():
+            # NEW: Use Supabase enriched fields
+            work_env = company.get("work_env_type", "").lower()
+            flexibility = company.get("flexibility", "").lower()
+            perks = company.get("perks", [])
+            review_scores = company.get("review_scores", {})
+
+            if "remote" in work_env or "high" in flexibility or "flexible" in flexibility:
                 return "remote_friendly"
-            elif "wellness" in company.get("description", "").lower():
+            elif any("wellness" in perk.lower() for perk in perks) if isinstance(perks, list) else False:
                 return "wellness_focus"
-            elif "family" in company.get("description", "").lower():
+            elif any("family" in perk.lower() or "parental" in perk.lower() for perk in perks) if isinstance(perks, list) else False:
                 return "family_friendly"
-            elif score >= 0.8:
+            elif isinstance(review_scores, dict) and review_scores.get("work_life_balance", 0) >= 4.0:
                 return "flexible_hours"
             else:
                 return "generic"
         
         elif dimension == "location_flexibility":
-            if company.get("remote_policy") == "remote_first":
+            # NEW: Use Supabase enriched fields
+            work_env = company.get("work_env_type", "").lower()
+            relocation_support = company.get("relocation_support", "")
+
+            if "remote" in work_env:
                 return "remote_first"
-            elif company.get("remote_policy") == "hybrid":
+            elif "hybrid" in work_env:
                 return "hybrid_model"
             elif len(company.get("locations", [])) > 3:
                 return "multiple_locations"
+            elif relocation_support and relocation_support.lower() != "no":
+                return "relocation_offered"
             elif context.get("location_match"):
                 return "location_match"
             else:
                 return "generic"
         
         elif dimension == "career_growth":
-            growth_rate = company.get("growth_rate") or 0
-            if growth_rate > 50:
+            # NEW: Use Supabase enriched fields
+            headcount_growth = company.get("headcount_growth_rate", "")
+            active_jobs = company.get("active_job_count", 0)
+            career_growth_info = company.get("career_growth", "").lower()
+
+            # Parse growth rate from string like "25%"
+            growth_rate = 0
+            if isinstance(headcount_growth, str) and "%" in headcount_growth:
+                try:
+                    growth_rate = float(headcount_growth.replace("%", "").strip())
+                except ValueError:
+                    growth_rate = 0
+
+            if growth_rate > 50 or active_jobs > 20:
                 return "fast_growing"
-            elif "learning" in company.get("description", "").lower():
+            elif "learning" in career_growth_info or "development" in career_growth_info:
                 return "learning_culture"
-            elif "mentor" in company.get("description", "").lower():
+            elif "mentor" in career_growth_info:
                 return "mentorship"
             elif score >= 0.8:
                 return "leadership_track"
@@ -216,25 +248,51 @@ class TemplateGenerator:
                 return "generic"
         
         elif dimension == "company_stability":
-            if company.get("is_profitable"):
-                return "profitable"
-            funding_amount = company.get("funding_amount") or 0
-            if funding_amount > 100000000:  # 100M+
+            # NEW: Use Supabase enriched fields
+            funding_status = company.get("funding_status", {})
+            recent_layoffs = company.get("recent_layoffs")
+            layoff_risk = company.get("layoff_risk_score", 50)
+            revenue_growth = company.get("revenue_growth_rate", "")
+
+            # Check funding status
+            is_well_funded = False
+            if isinstance(funding_status, dict):
+                amount_str = funding_status.get("amount", "")
+                if isinstance(amount_str, str) and "M" in amount_str:
+                    try:
+                        amount = float(amount_str.replace("M", "").replace("$", "").strip())
+                        is_well_funded = amount > 100
+                    except ValueError:
+                        pass
+
+            if is_well_funded:
                 return "well_funded"
             elif company.get("founded_year", 2020) <= 2010:
                 return "established"
-            elif company.get("is_public"):
+            elif company.get("company_type") == "public":
                 return "public_company"
-            elif company.get("no_recent_layoffs"):
+            elif not recent_layoffs and layoff_risk < 30:
                 return "no_layoffs"
+            elif "positive" in revenue_growth.lower() or "growth" in revenue_growth.lower():
+                return "growing_revenue"
             else:
                 return "generic"
         
         elif dimension == "purpose_culture":
-            if "mission" in company.get("description", "").lower():
-                return "mission_driven"
-            elif "impact" in company.get("description", "").lower():
-                return "impact_work"
+            # NEW: Use Supabase enriched fields
+            culture_keywords = company.get("culture_keywords", [])
+            overall_sentiment = company.get("overall_sentiment", "").lower()
+            review_scores = company.get("review_scores", {})
+
+            if isinstance(culture_keywords, list):
+                keywords_str = " ".join(culture_keywords).lower()
+                if "mission" in keywords_str or "purpose" in keywords_str:
+                    return "mission_driven"
+                elif "impact" in keywords_str or "social" in keywords_str:
+                    return "impact_work"
+
+            if "positive" in overall_sentiment and isinstance(review_scores, dict) and review_scores.get("culture_values", 0) >= 4.0:
+                return "values_alignment"
             elif score >= 0.8:
                 return "values_alignment"
             elif "collaborative" in company.get("description", "").lower():
@@ -257,24 +315,43 @@ class TemplateGenerator:
     
     def _substitute_variables(self, template: str, context: Dict) -> str:
         """Substitute template variables with context values"""
-        
+
+        # NEW: Extract funding info from Supabase enriched fields
+        company = context.get("company", {})
+        funding_status = company.get("funding_status", {})
+
+        funding_stage = "funded"
+        funding_amount = 0
+        if isinstance(funding_status, dict):
+            funding_stage = funding_status.get("stage", "funded")
+            amount_str = funding_status.get("amount", "")
+            if isinstance(amount_str, str):
+                try:
+                    # Parse amounts like "$100M" or "$1.5B"
+                    if "B" in amount_str or "billion" in amount_str.lower():
+                        funding_amount = float(amount_str.replace("B", "").replace("$", "").replace("billion", "").strip()) * 1000000000
+                    elif "M" in amount_str or "million" in amount_str.lower():
+                        funding_amount = float(amount_str.replace("M", "").replace("$", "").replace("million", "").strip()) * 1000000
+                except ValueError:
+                    funding_amount = 0
+
         substitutions = {
             "{industry}": context.get("industry", "your industry"),
             "{role}": context.get("role", "your role"),
-            "{funding_stage}": context.get("company", {}).get("funding_stage", "funded"),
-            "{funding_amount}": self._format_funding(context.get("company", {}).get("funding_amount", 0)),
-            "{company_age}": str(2024 - context.get("company", {}).get("founded_year", 2020)),
-            "{mission}": context.get("company", {}).get("mission", "making an impact"),
+            "{funding_stage}": funding_stage,
+            "{funding_amount}": self._format_funding(funding_amount),
+            "{company_age}": str(2024 - company.get("founded_year", 2020)),
+            "{mission}": company.get("mission", "making an impact"),
             "{domain}": context.get("domain", "your field"),
-            "{technologies}": ", ".join(context.get("company", {}).get("tech_stack", [])[:3]),
+            "{technologies}": ", ".join(company.get("tech_stack", [])[:3]),
             "{skills}": context.get("user_skills", "technical"),
             "{location}": context.get("location", "your area")
         }
-        
+
         result = template
         for placeholder, value in substitutions.items():
             result = result.replace(placeholder, value)
-        
+
         return result
     
     def _format_funding(self, amount: float) -> str:
@@ -637,47 +714,80 @@ class InsightGenerator:
     def _identify_unique_advantages(self, company: Dict, context: Dict) -> List[str]:
         """Identify what makes this company unique"""
         advantages = []
-        
-        # Check for unique company characteristics
-        if company.get("valuation", 0) >= 1000000000:
-            advantages.append("Unicorn company status with proven market success")
-        
-        if company.get("growth_rate", 0) > 100:
-            advantages.append(f"Exceptional growth rate of {company['growth_rate']}%")
-        
+
+        # NEW: Use Supabase enriched fields
+        funding_status = company.get("funding_status", {})
+
+        # Check for unicorn status
+        if isinstance(funding_status, dict):
+            amount_str = funding_status.get("amount", "")
+            if isinstance(amount_str, str) and ("B" in amount_str or "billion" in amount_str.lower()):
+                advantages.append("Unicorn company status with proven market success")
+
+        # Check growth rate
+        headcount_growth = company.get("headcount_growth_rate", "")
+        if isinstance(headcount_growth, str) and "%" in headcount_growth:
+            try:
+                growth_rate = float(headcount_growth.replace("%", "").strip())
+                if growth_rate > 100:
+                    advantages.append(f"Exceptional growth rate of {growth_rate}%")
+            except ValueError:
+                pass
+
+        # Check tech stack
         if len(company.get("tech_stack", [])) > 15:
             advantages.append("Extensive technology stack with modern tools")
-        
-        if company.get("employee_rating", 0) > 4.5:
-            advantages.append(f"Outstanding employee satisfaction ({company['employee_rating']}/5)")
-        
-        if company.get("diversity_score", 0) > 80:
+
+        # Check employee ratings
+        review_scores = company.get("review_scores", {})
+        if isinstance(review_scores, dict):
+            overall_rating = review_scores.get("overall", 0)
+            if overall_rating > 4.5:
+                advantages.append(f"Outstanding employee satisfaction ({overall_rating}/5)")
+
+        # Check diversity
+        diversity_info = company.get("diversity_inclusion", {})
+        if isinstance(diversity_info, dict) and diversity_info.get("score", 0) > 80:
             advantages.append("Strong commitment to diversity and inclusion")
-        
+
         return advantages
     
     def _identify_concerns(self, company: Dict, user_profile: Dict) -> List[str]:
         """Identify potential concerns or red flags"""
         concerns = []
-        
+
+        # NEW: Use Supabase enriched fields
+        review_scores = company.get("review_scores", {})
+
         # Check for concerning patterns
         if company.get("recent_layoffs"):
             concerns.append("Recent layoffs reported - consider stability")
-        
-        if company.get("glassdoor_rating", 5) < 3.0:
-            concerns.append("Below-average employee reviews")
-        
-        if company.get("work_life_balance_rating", 5) < 3.0:
-            concerns.append("Work-life balance concerns reported by employees")
-        
-        if company.get("leadership_rating", 5) < 3.0:
-            concerns.append("Mixed reviews about leadership and management")
-        
+
+        # Check layoff risk
+        layoff_risk = company.get("layoff_risk_score", 0)
+        if layoff_risk > 70:
+            concerns.append("High layoff risk score - consider stability")
+
+        # Check review scores
+        if isinstance(review_scores, dict):
+            overall_rating = review_scores.get("overall", 5)
+            if overall_rating < 3.0:
+                concerns.append("Below-average employee reviews")
+
+            wlb_rating = review_scores.get("work_life_balance", 5)
+            if wlb_rating < 3.0:
+                concerns.append("Work-life balance concerns reported by employees")
+
+            leadership_rating = review_scores.get("leadership", 5)
+            if leadership_rating < 3.0:
+                concerns.append("Mixed reviews about leadership and management")
+
         # Profile-specific concerns
         user_priorities = user_profile.get("priorities", [])
-        if "work_life_balance" in user_priorities and company.get("known_for_long_hours"):
+        flexibility = company.get("flexibility", "").lower()
+        if "work_life_balance" in user_priorities and "low" in flexibility:
             concerns.append("May not align with your work-life balance preferences")
-        
+
         return concerns
     
     def _assess_career_fit(self, company: Dict, user_profile: Dict) -> str:
@@ -699,60 +809,85 @@ class InsightGenerator:
     def _identify_growth_opportunities(self, company: Dict) -> List[str]:
         """Identify growth opportunities at the company"""
         opportunities = []
-        
-        if company.get("expansion_plans"):
-            opportunities.append("Company expanding into new markets")
-        
-        if company.get("recent_funding"):
+
+        # NEW: Use Supabase enriched fields
+        career_growth = company.get("career_growth", "").lower()
+        active_jobs = company.get("active_job_count", 0)
+        funding_status = company.get("funding_status", {})
+        functions = company.get("functions", [])
+
+        # Check for expansion indicators
+        if active_jobs > 15:
+            opportunities.append("Company actively hiring - expanding into new areas")
+
+        # Check for recent funding
+        if isinstance(funding_status, dict) and funding_status.get("date"):
             opportunities.append("Recent funding enables new initiatives")
-        
-        if company.get("leadership_development_program"):
+
+        # Check career growth info
+        if "leadership" in career_growth or "development" in career_growth:
             opportunities.append("Structured leadership development program")
-        
-        if company.get("cross_functional_opportunities"):
+
+        # Check for cross-functional opportunities
+        if isinstance(functions, list) and len(functions) > 3:
             opportunities.append("Opportunities to work across different functions")
-        
+
         return opportunities
     
     def _analyze_culture(self, company: Dict) -> List[str]:
         """Analyze cultural indicators"""
         indicators = []
-        
-        description = company.get("description", "").lower()
-        benefits = company.get("benefits", [])
-        
-        if "remote" in description:
+
+        # NEW: Use Supabase enriched fields
+        work_env = company.get("work_env_type", "").lower()
+        culture_keywords = company.get("culture_keywords", [])
+        employee_benefits = company.get("employee_benefits", {})
+        perks = company.get("perks", [])
+        diversity_info = company.get("diversity_inclusion", {})
+
+        # Check work environment
+        if "remote" in work_env:
             indicators.append("Remote-friendly culture")
-        
-        if "diversity" in description or "inclusion" in description:
+
+        # Check diversity
+        if isinstance(diversity_info, dict) and diversity_info:
             indicators.append("Focus on diversity and inclusion")
-        
-        if any("learning" in str(benefit).lower() for benefit in benefits if benefit):
-            indicators.append("Learning-oriented environment")
-        
-        if any("wellness" in str(benefit).lower() for benefit in benefits if benefit):
-            indicators.append("Employee wellness focus")
-        
+
+        # Check culture keywords
+        if isinstance(culture_keywords, list):
+            keywords_str = " ".join(culture_keywords).lower()
+            if "learning" in keywords_str or "development" in keywords_str:
+                indicators.append("Learning-oriented environment")
+
+        # Check perks and benefits
+        if isinstance(perks, list):
+            perks_str = " ".join(perks).lower()
+            if "wellness" in perks_str or "health" in perks_str:
+                indicators.append("Employee wellness focus")
+
         return indicators
     
     def _calculate_confidence(self, company: Dict, user_profile: Dict) -> float:
         """Calculate recommendation confidence"""
-        
+
         confidence = 0.5  # Base confidence
-        
+
+        # NEW: Use Supabase enriched fields
+        review_scores = company.get("review_scores", {})
+
         # Boost confidence based on data richness
-        if company.get("glassdoor_rating"):
+        if isinstance(review_scores, dict) and review_scores.get("overall"):
             confidence += 0.1
-        
+
         if company.get("dimension_scores"):
             confidence += 0.2
-        
+
         if len(company.get("tech_stack", [])) > 5:
             confidence += 0.1
-        
+
         if company.get("employee_count", 0) > 50:  # More data available for larger companies
             confidence += 0.1
-        
+
         return min(confidence, 1.0)
 
 
