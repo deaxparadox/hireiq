@@ -413,10 +413,8 @@ class CompanyDisplayService:
             if eng_culture and len(eng_culture) > 0:
                 details += f"**Engineering Culture:** {', '.join(eng_culture[:5])}\n"
 
-        # Technology/Product area (legacy)
-        if company.get("product_or_technology_area"):
-            if not tech_stack:  # Only show if tech_stack not available
-                details += f"\n**Technology Focus:** {company['product_or_technology_area']}\n"
+        # Technology/Product area - REMOVED: product_or_technology_area doesn't exist in Supabase
+        # Using tech_stack instead (already handled above)
 
         # Skills
         if company.get("required_skills"):

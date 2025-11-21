@@ -1156,9 +1156,8 @@ async def _supabase_exact_match(
                 if original_term != industry_term:
                     add_flexible_industry_search(original_term)
 
-                industry_conditions.append(f"tags.cs.{{{industries_term_normalized}}}")
-                if industries_term_original != industries_term_normalized:
-                    industry_conditions.append(f"tags.cs.{{{industries_term_original}}}")
+                # REMOVED: tags and tags_public columns don't exist in Supabase schema
+                # Relying on industries array, name, and description fields only
 
                 # Add this industry's conditions to the overall list
                 all_industry_conditions.extend(industry_conditions)
@@ -1227,7 +1226,8 @@ async def _supabase_fuzzy_match(
             for variation in variations[:3]:
                 try:
                     query = client.table("companies").select("*")
-                    query = query.or_(f"industries.cs.{{{variation}}},product_or_technology_area.ilike.%{variation}%,description.ilike.%{variation}%")
+                    # REMOVED: product_or_technology_area column doesn't exist, using only industries and description
+                    query = query.or_(f"industries.cs.{{{variation}}},description.ilike.%{variation}%")
 
                     if filters.get("location"):
                         query = query.ilike("location", f"%{filters['location']}%")
@@ -1283,8 +1283,9 @@ async def _supabase_semantic_search(
 
             for keyword in semantic_keywords[:5]:
                 or_conditions.append(f"industries.cs.{{{keyword}}}")  # Fixed: industries (plural) with containment search
-                or_conditions.append(f"product_or_technology_area.ilike.%{keyword}%")
+                # REMOVED: product_or_technology_area column doesn't exist
                 or_conditions.append(f"description.ilike.%{keyword}%")
+                or_conditions.append(f"name.ilike.%{keyword}%")  # Added: also search company name
         
         if or_conditions:
             query = query.or_(",".join(or_conditions))
