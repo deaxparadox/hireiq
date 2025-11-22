@@ -4,31 +4,37 @@ import React from 'react';
 import { SparklesIcon, UserIcon, DocumentDuplicateIcon, PencilIcon } from '@heroicons/react/24/outline';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
-import CompanyArtifact from './CompanyArtifact';
+import InlineCompanyCard from './InlineCompanyCard';
 
 interface Company {
+  id?: string;
   name: string;
   industry: string;
   location?: string;
   company_type?: string;
+  size?: string;
   description?: string;
   website?: string;
   employee_count?: string;
+  founded?: number;
+  match_reasons?: string[];
+  relevance_score?: number;
+  source?: string;
 }
 
-interface Artifact {
-  type: 'company_results';
+interface PanelData {
+  action: 'show_companies';
   companies: Company[];
-  searchQuery?: string;
-  timestamp: Date | string;
-  created_by_intent: string;
+  inline_display_count?: number;
+  isNewSearch?: boolean;
+  totalShown?: number;
 }
 
 interface Message {
   id: number;
   type: 'user' | 'bot';
   content: string;
-  artifact?: Artifact;
+  panel_data?: PanelData;
 }
 
 interface MessageBubbleProps {
@@ -37,57 +43,22 @@ interface MessageBubbleProps {
   showDivider?: boolean;
   onEditMessage?: (messageId: number, newContent: string) => void;
   onDeleteMessage?: (messageId: number) => void;
-  onArtifactClick?: (artifact: Artifact) => void;
+  onSaveCompany?: (company: Company) => void;
+  savedCompanyIds?: string[];
 }
 
-const MessageBubble: React.FC<MessageBubbleProps> = ({ 
-  message, 
-  isUser, 
-  showDivider = false, 
+const MessageBubble: React.FC<MessageBubbleProps> = ({
+  message,
+  isUser,
+  showDivider = false,
   onEditMessage,
   onDeleteMessage,
-  onArtifactClick
+  onSaveCompany,
+  savedCompanyIds = []
 }) => {
   const [isEditing, setIsEditing] = React.useState(false);
   const [editContent, setEditContent] = React.useState(message.content);
   const [copied, setCopied] = React.useState(false);
-
-  // Enhanced intent-based artifact visibility logic with comprehensive logging
-  const shouldShowArtifact = (message: Message): boolean => {
-    if (!message.artifact) {
-      console.log('🔍 Artifact visibility check - No artifact on message:', message.id);
-      return false;
-    }
-    
-    // Search intents that should create visible artifacts
-    const searchIntents = ['search_companies', 'get_more_results', 'context_filter'];
-    const hasValidCompanies = message.artifact.companies?.length > 0;
-    const hasSearchIntent = searchIntents.includes(message.artifact.created_by_intent);
-    
-    // Log detailed visibility decision
-    console.log('🔍 Artifact visibility check:', {
-      messageId: message.id,
-      artifactType: message.artifact.type,
-      intent: message.artifact.created_by_intent,
-      companiesCount: message.artifact.companies?.length || 0,
-      hasValidCompanies,
-      hasSearchIntent,
-      searchQuery: message.artifact.searchQuery,
-      willShow: hasValidCompanies && hasSearchIntent
-    });
-    
-    // Simple rule: Show artifact if it has companies and was created by search intent
-    const shouldShow = hasValidCompanies && hasSearchIntent;
-    
-    if (shouldShow) {
-      console.log('✅ Showing artifact for message', message.id, 'with intent:', message.artifact.created_by_intent);
-    } else {
-      console.log('❌ Hiding artifact for message', message.id, 'reason:', 
-        !hasValidCompanies ? 'no companies' : 'non-search intent');
-    }
-    
-    return shouldShow;
-  };
   return (
     <div className="w-full">
       {/* Divider between user question and bot answer */}
@@ -159,12 +130,20 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               </div>
             )}
 
-            {/* Artifact Rendering with Intent-Based Visibility */}
-            {shouldShowArtifact(message) && onArtifactClick && message.artifact && (
-              <CompanyArtifact 
-                artifact={message.artifact}
-                onClick={() => onArtifactClick(message.artifact!)}
-              />
+            {/* Inline Company Cards */}
+            {message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0 && (
+              <div className="mt-4 space-y-3">
+                {message.panel_data.companies
+                  .slice(0, message.panel_data.inline_display_count || 3)
+                  .map((company, idx) => (
+                    <InlineCompanyCard
+                      key={company.id || `${company.name}-${idx}`}
+                      company={company}
+                      onSave={onSaveCompany}
+                      isSaved={savedCompanyIds.includes(company.id || company.name)}
+                    />
+                  ))}
+              </div>
             )}
 
             {/* Bottom Actions Row */}

@@ -179,6 +179,71 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         
         return state
 
+def _determine_inline_display_count(
+    intent: str,
+    user_message: str,
+    total_companies: int,
+    current_search: Dict[str, Any]
+) -> int:
+    """
+    Determine how many companies to display inline (1-3) based on query specificity.
+
+    Args:
+        intent: User intent (search_companies, get_more_results, etc.)
+        user_message: The actual user message
+        total_companies: Total number of companies available
+        current_search: Current search criteria with industry, location, etc.
+
+    Returns:
+        Number of companies to display inline (1-3)
+    """
+    # Default to 2 companies
+    default_count = 2
+
+    # Check for specific company name mentions (indicates high specificity)
+    # Common patterns: "tell me about X", "show me X", "info on X"
+    specific_patterns = [
+        "tell me about",
+        "info on",
+        "information on",
+        "details about",
+        "about the company",
+    ]
+
+    message_lower = user_message.lower()
+
+    # If mentioning a specific company, show just 1
+    if any(pattern in message_lower for pattern in specific_patterns):
+        logger.info(f"📊 Inline count = 1 (specific company query detected)")
+        return 1
+
+    # "Show more" or continuation - show 2-3
+    if intent in ["get_more_results", "refine_search"]:
+        # If lots of companies, show 3; otherwise 2
+        count = 3 if total_companies >= 5 else 2
+        logger.info(f"📊 Inline count = {count} (continuation query)")
+        return count
+
+    # Broad search - check specificity based on search params
+    if current_search:
+        has_industry = bool(current_search.get("industry"))
+        has_location = bool(current_search.get("location"))
+        has_company_type = bool(current_search.get("company_type"))
+
+        # More specific search (industry + location) → 2 companies
+        # Less specific (just industry or location) → 3 companies
+        if has_industry and has_location:
+            logger.info(f"📊 Inline count = 2 (specific search with industry + location)")
+            return 2
+        elif has_industry or has_location or has_company_type:
+            logger.info(f"📊 Inline count = 3 (broad search)")
+            return 3
+
+    # Default: show 2 companies
+    logger.info(f"📊 Inline count = {default_count} (default)")
+    return default_count
+
+
 def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     """
     CRITICAL FIX: Always use fresh search results when available
@@ -248,23 +313,36 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     if companies_to_display:
         context = state.get("conversation_context", {})
         metadata = state.get("extraction_metadata", {})
-        
+
         # Get shown companies from correct context location (FIXED)
         shown_companies = context.get("shown_companies", [])
-        
+
         # Determine if this is a continuation
         intent = metadata.get("intent", "")
         is_continuation = intent in ["get_more_results", "refine_search"]
-        
+
+        # Get user message and current search for inline count determination
+        user_message = state.get("current_message", "")
+        current_search = context.get("current_search", {})
+
+        # Determine how many companies to show inline (1-3)
+        inline_display_count = _determine_inline_display_count(
+            intent=intent,
+            user_message=user_message,
+            total_companies=len(companies_to_display),
+            current_search=current_search
+        )
+
         # Check if we already have panel_data (for logging)
         existing_panel_data = state.get("panel_data")
         if existing_panel_data:
             logger.info(f"[{thread_id}] Updating existing panel_data with new companies")
-        
+
         # ALWAYS create/update panel data when we have companies
         panel_data = {
             "action": "show_companies",
             "companies": companies_to_display[:10],  # The NEW companies
+            "inline_display_count": inline_display_count,  # NEW: How many to show inline
             "isNewSearch": not is_continuation,
             "totalShown": len(shown_companies),  # Total from context
             "previouslyShown": shown_companies if is_continuation else [],
@@ -289,9 +367,10 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
             # panel_data["companies"] = old_companies + companies_to_display[:10]
         
         state["panel_data"] = panel_data
-        
+
         logger.info(f"[{thread_id}] ✅ PANEL DATA {'UPDATED' if existing_panel_data else 'CREATED'}:")
         logger.info(f"  - Companies to display: {len(panel_data['companies'])}")
+        logger.info(f"  - Inline display count: {inline_display_count}")
         logger.info(f"  - Is continuation: {is_continuation}")
         logger.info(f"  - Total shown so far: {len(shown_companies)}")
         logger.info(f"  - Intent: {intent}")

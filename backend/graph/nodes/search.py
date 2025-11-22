@@ -1674,7 +1674,7 @@ CRITICAL: If location is specified, ALL companies must be in that location."""
             companies = validated_companies
             logger.info(f"✅ [{thread_id}] Data type validation complete: {len(companies)} companies passed validation")
 
-            # Return companies (keep validation if enabled for quality)
+            # Note: Website validation will happen in post-processing (centralized for all sources)
             return companies[:limit]
         else:
             logger.error(f"❌ [{thread_id}] No JSON array found in LLM response")
@@ -2650,17 +2650,44 @@ async def _execute_multi_strategy_search_simplified(
 # POST-PROCESSING
 # ============================================
 
-def _post_process_search_results(
+async def _post_process_search_results(
     results: Dict,
     params: Dict,
     context: Dict,
     thread_id: str
 ) -> Dict[str, Any]:
-    """Post-process search results with ranking and limiting"""
-    
+    """
+    Post-process search results with validation, ranking and limiting
+
+    CENTRALIZED VALIDATION: This is the single point where ALL companies
+    (both database and LLM-generated) are validated for website accessibility.
+    This ensures consistent quality regardless of source.
+    """
+
     companies = results.get("companies", [])
-    
+
     logger.info(f"[{thread_id}] Post-processing {len(companies)} companies")
+
+    # STEP 1: Validate company websites (centralized for all sources)
+    if settings.company_validation_enabled and companies:
+        logger.info(f"🔍 [{thread_id}] Starting website validation for {len(companies)} companies (DB + LLM)")
+        original_count = len(companies)
+
+        try:
+            companies = await validation_service.validate_companies(companies)
+            removed_count = original_count - len(companies)
+
+            if removed_count > 0:
+                logger.info(f"🚫 [{thread_id}] Website validation removed {removed_count}/{original_count} companies with invalid/dead websites")
+
+            logger.info(f"✅ [{thread_id}] Website validation complete: {len(companies)}/{original_count} companies have verified websites")
+        except Exception as e:
+            logger.error(f"❌ [{thread_id}] Website validation failed: {e}, proceeding without validation")
+    else:
+        if not settings.company_validation_enabled:
+            logger.warning(f"⚠️ [{thread_id}] Website validation is DISABLED - fake/dead companies may pass through")
+
+    logger.info(f"[{thread_id}] After validation: {len(companies)} companies")
     
     is_continuation = context.get("is_continuation", False)
     shown_companies_count = len(context.get("shown_companies", []))
@@ -2875,8 +2902,8 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         search_results = await _execute_multi_strategy_search_simplified(
             search_params, search_context, thread_id, database_status, state
         )
-        
-        processed_results = _post_process_search_results(
+
+        processed_results = await _post_process_search_results(
             search_results, search_params, search_context, thread_id
         )
         

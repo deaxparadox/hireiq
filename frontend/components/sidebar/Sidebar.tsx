@@ -76,11 +76,16 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
 
   const handleNewChat = () => {
     if (typeof window !== 'undefined') {
+      // Set a flag to indicate this is an explicit new chat request
+      sessionStorage.setItem('force_new_chat', 'true');
+
       // Clear all session data for a truly fresh chat
       localStorage.removeItem('career_advisor_session');
       sessionStorage.removeItem('chat_session_state');
       sessionStorage.removeItem('chat_messages'); // Legacy cleanup
       sessionStorage.removeItem('chat_artifacts'); // Legacy cleanup
+
+      // Reload to start fresh
       window.location.reload();
     }
   };

@@ -13,19 +13,13 @@ interface ChatInterfaceProps {
   sidebarCollapsed: boolean;
   onProfileUpdate?: (profile: Record<string, any>) => void;
   onSessionIdUpdate?: (sessionId: string) => void;
-  onPanelData?: (data: { isOpen: boolean; companies?: any[]; isNewSearch?: boolean }) => void;  // NEW: Panel data callback
-  isPanelOpen?: boolean;  // NEW: Panel state from parent
-  onArtifactClick?: (artifact: any) => void;  // NEW: Artifact click handler
 }
 
-const ChatInterface: React.FC<ChatInterfaceProps> = ({ 
-  fileUploadTrigger, 
-  sidebarCollapsed, 
+const ChatInterface: React.FC<ChatInterfaceProps> = ({
+  fileUploadTrigger,
+  sidebarCollapsed,
   onProfileUpdate,
-  onSessionIdUpdate,
-  onPanelData,  // NEW: Receive panel data callback
-  isPanelOpen = false,  // NEW: Receive panel state
-  onArtifactClick  // NEW: Receive artifact click handler
+  onSessionIdUpdate
 }) => {
   const {
     messages,
@@ -34,32 +28,26 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     profile,
     sessionId,
     isReturningUser,
-    
-    // NEW: Panel state from useChat hook
-    isPanelOpen: panelOpen,
-    setIsPanelOpen,
-    panelCompanies,
-    isNewSearch,
-    
     sendMessage,
     uploadFile
   } = useChat();
 
   const [inputValue, setInputValue] = useState('');
   const [hasMessages, setHasMessages] = useState(false);
+  const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Track if we have messages or typing indicator - ignore initial assistant message
   useEffect(() => {
     const userMessages = messages.filter(msg => msg.type === 'user');
     const hasUserInteraction = userMessages.length > 0 || messages.length > 1 || isTyping;
-    
+
     console.log('DEBUG - messages:', messages);
     console.log('DEBUG - messages.length:', messages.length);
     console.log('DEBUG - userMessages.length:', userMessages.length);
     console.log('DEBUG - isTyping:', isTyping);
     console.log('DEBUG - hasUserInteraction:', hasUserInteraction);
-    
+
     setHasMessages(hasUserInteraction);
   }, [messages.length, isTyping]);
 
@@ -77,21 +65,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       onSessionIdUpdate(sessionId);
     }
   }, [sessionId, onSessionIdUpdate]);
-
-  // NEW: Pass panel data to parent when it changes
-  useEffect(() => {
-    if (onPanelData) {
-      onPanelData({
-        isOpen: panelOpen,
-        companies: panelCompanies,
-        isNewSearch: isNewSearch
-      });
-      console.log('🎯 ChatInterface: Panel data sent to parent', {
-        isOpen: panelOpen,
-        companiesCount: panelCompanies.length
-      });
-    }
-  }, [panelOpen, panelCompanies, isNewSearch, onPanelData]);
 
   // Handle file upload from sidebar
   useEffect(() => {
@@ -141,10 +114,27 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   const handleEditMessage = async (messageId: number, newContent: string) => {
     console.log('🔧 Edit message requested:', { messageId, newContent });
-    
+
     // When user edits a message, send the new content as a fresh message
     // This is how ChatGPT/Claude work - editing regenerates the conversation
     await sendMessage(newContent);
+  };
+
+  const handleSaveCompany = async (company: any) => {
+    console.log('💾 Save company:', company.name);
+
+    const companyId = company.id || company.name;
+
+    // Toggle saved state
+    if (savedCompanyIds.includes(companyId)) {
+      setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
+      console.log('❌ Unsaved company:', company.name);
+    } else {
+      setSavedCompanyIds(prev => [...prev, companyId]);
+      console.log('✅ Saved company:', company.name);
+    }
+
+    // TODO: Persist to backend/database when save endpoint is implemented
   };
 
   if (isLoading) {
@@ -170,8 +160,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   key={message.id}
                   message={message}
                   isUser={message.type === 'user'}
-                  onArtifactClick={onArtifactClick}
                   onEditMessage={handleEditMessage}
+                  onSaveCompany={handleSaveCompany}
+                  savedCompanyIds={savedCompanyIds}
                 />
               ))}
               
