@@ -265,7 +265,7 @@ export const useChat = () => {
       }
       
       setMessages([{
-        id: 1,
+        id: nextMessageId.current++,
         type: 'bot',
         content: greeting
       }]);
@@ -276,6 +276,11 @@ export const useChat = () => {
       if (restoredMessages.length > 1) { // More than just greeting
         console.log('💾 Restoring session state with', restoredMessages.length, 'messages');
         setMessages(restoredMessages);
+
+        // Sync nextMessageId to avoid ID conflicts with restored messages
+        const maxId = Math.max(...restoredMessages.map(m => m.id));
+        nextMessageId.current = maxId + 1;
+        console.log('🔄 Synced nextMessageId to', nextMessageId.current, 'after restoring messages');
       }
 
       setSessionId(data.session_id);
@@ -295,7 +300,7 @@ export const useChat = () => {
       }
       
       setMessages([{
-        id: 1,
+        id: nextMessageId.current++,
         type: 'bot',
         content: "Hi! I'm your Career Discovery Assistant 🚀 I help professionals find amazing companies that match their skills, interests, and ambitions. Tell me about your experience or what kind of opportunities you're exploring!"
       }]);
@@ -305,6 +310,11 @@ export const useChat = () => {
       if (restoredMessages.length > 1) {
         console.log('💾 Restoring session state (error case) with', restoredMessages.length, 'messages');
         setMessages(restoredMessages);
+
+        // Sync nextMessageId to avoid ID conflicts with restored messages
+        const maxId = Math.max(...restoredMessages.map(m => m.id));
+        nextMessageId.current = maxId + 1;
+        console.log('🔄 Synced nextMessageId to', nextMessageId.current, 'after restoring messages (error case)');
       }
 
       const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
@@ -364,19 +374,9 @@ export const useChat = () => {
           inlineCount: data.panel_data.inline_display_count,
           isNewSearch: data.panel_data.isNewSearch
         });
-
-        // If this is a NEW search, clear out old company messages to prevent showing stale data
-        if (data.panel_data.isNewSearch) {
-          console.log('🔄 New search detected - clearing old company messages');
-          setMessages(prev => {
-            // Remove all bot messages that have panel_data (old company results)
-            const filteredMessages = prev.filter(msg => !(msg.type === 'bot' && msg.panel_data));
-            return [...filteredMessages, botMessage];
-          });
-          return; // Early return since we already set messages
-        }
       }
 
+      // Add new message to conversation (keep all previous messages including company cards)
       setMessages(prev => [...prev, botMessage]);
       
       if (data.extracted_fields && Object.keys(data.extracted_fields).length > 0) {
