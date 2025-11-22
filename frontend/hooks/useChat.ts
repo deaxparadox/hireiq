@@ -68,6 +68,9 @@ export const useChat = () => {
   const [panelCompanies, setPanelCompanies] = useState<Company[]>([]);
   const [isNewSearch, setIsNewSearch] = useState(true);
 
+  // NEW: Track if we're in initial load vs active conversation
+  const [hasInitialized, setHasInitialized] = useState(false);
+
   // NEW: Get authentication context
   const { session } = useAuth();
 
@@ -365,10 +368,11 @@ export const useChat = () => {
       if (restoredMessages.length > 1) { // More than just greeting
         console.log('🔄 Restoring session state with', restoredMessages.length, 'messages');
         setMessages(restoredMessages);
-        
-        // Restore panel state if appropriate (recent session with search results)
-        if (shouldRestorePanel && panelData) {
-          console.log('🔄 Restoring panel state with', panelData.companies.length, 'companies');
+
+        // Restore panel state ONLY if we haven't initialized yet (initial page load)
+        // This prevents old sessionStorage companies from overriding new API responses
+        if (shouldRestorePanel && panelData && !hasInitialized) {
+          console.log('🔄 Restoring panel state with', panelData.companies.length, 'companies (initial load only)');
           setPanelCompanies(panelData.companies);
           setIsNewSearch(panelData.isNewSearch);
           setIsPanelOpen(true);
@@ -460,17 +464,17 @@ export const useChat = () => {
       // Clean up old storage formats
       sessionStorage.removeItem('chat_artifacts');
       sessionStorage.removeItem('chat_messages');
-      
+
       setSessionId(data.session_id);
-      
+
       if (data.profile && Object.keys(data.profile).length > 0) {
         setProfile(filterProfile(data.profile));
       }
-      
+
       if (data.is_returning && data.last_interaction) {
         console.log('Returning user, last seen:', data.last_interaction);
       }
-      
+
     } catch (error) {
       console.error('Error initializing conversation:', error);
       if (typeof window !== 'undefined') {
@@ -488,9 +492,9 @@ export const useChat = () => {
       if (restoredMessages.length > 1) {
         console.log('🔄 Restoring session state (error case) with', restoredMessages.length, 'messages');
         setMessages(restoredMessages);
-        
-        // Restore panel state even in error case if appropriate
-        if (shouldRestorePanel && panelData) {
+
+        // Restore panel state even in error case if appropriate (only on initial load)
+        if (shouldRestorePanel && panelData && !hasInitialized) {
           console.log('🔄 Restoring panel state (error case) with', panelData.companies.length, 'companies');
           setPanelCompanies(panelData.companies);
           setIsNewSearch(panelData.isNewSearch);
@@ -501,11 +505,13 @@ export const useChat = () => {
       // Clean up old storage formats
       sessionStorage.removeItem('chat_artifacts');
       sessionStorage.removeItem('chat_messages');
-      
+
       const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
       setSessionId(newSessionId);
     } finally {
       setIsLoading(false);
+      // Mark initialization as complete (both success and error cases)
+      setHasInitialized(true);
     }
   };
 
