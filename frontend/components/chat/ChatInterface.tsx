@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useChat } from '../../hooks/useChat';
+import { useAuth } from '../../hooks/useAuth';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
@@ -31,6 +32,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     sendMessage,
     uploadFile
   } = useChat();
+
+  const { session } = useAuth();
 
   const [inputValue, setInputValue] = useState('');
   const [hasMessages, setHasMessages] = useState(false);
@@ -123,18 +126,94 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const handleSaveCompany = async (company: any) => {
     console.log('💾 Save company:', company.name);
 
-    const companyId = company.id || company.name;
-
-    // Toggle saved state
-    if (savedCompanyIds.includes(companyId)) {
-      setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
-      console.log('❌ Unsaved company:', company.name);
-    } else {
-      setSavedCompanyIds(prev => [...prev, companyId]);
-      console.log('✅ Saved company:', company.name);
+    // Check if user is authenticated
+    if (!session?.access_token) {
+      console.warn('User not authenticated - cannot save company');
+      alert('Please log in to save companies');
+      return;
     }
 
-    // TODO: Persist to backend/database when save endpoint is implemented
+    const companyId = company.id || company.name;
+    const isCurrentlySaved = savedCompanyIds.includes(companyId);
+
+    try {
+      if (isCurrentlySaved) {
+        // Unsave company
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/companies/saved/remove`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify({
+            company_name: company.name,
+            chat_id: sessionId || 'unknown',
+            source: (company.source === 'llm' || company.source === 'llm_generated') ? 'llm' : 'db',
+            company_id: (company.source === 'llm' || company.source === 'llm_generated') ? null : company.id
+          })
+        });
+
+        if (response.ok) {
+          setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
+          console.log('❌ Unsaved company:', company.name);
+        } else {
+          console.error('Failed to unsave company:', await response.text());
+        }
+      } else {
+        // Save company
+        // Find the most recent user message to use as search context
+        const userMessages = messages.filter(msg => msg.type === 'user');
+        const lastUserMessage = userMessages[userMessages.length - 1];
+        const searchQuery = lastUserMessage?.content || 'Company search';
+
+        const saveData = {
+          company_data: {
+            name: company.name,
+            industry: company.industry,
+            location: company.location,
+            company_type: company.company_type,
+            size: company.size,
+            description: company.description,
+            website: company.website,
+            employee_count: company.employee_count,
+            founded: company.founded,
+            match_reasons: company.match_reasons,
+            relevance_score: company.relevance_score
+          },
+          chat_id: sessionId || 'unknown',
+          search_context: {
+            query: searchQuery,
+            intent: 'search_companies',
+            filters: {}
+          },
+          status: 'interested',
+          source: (company.source === 'llm' || company.source === 'llm_generated') ? 'llm' : 'db',
+          company_id: (company.source === 'llm' || company.source === 'llm_generated') ? null : company.id
+        };
+
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/companies/save`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify(saveData)
+        });
+
+        if (response.ok) {
+          setSavedCompanyIds(prev => [...prev, companyId]);
+          console.log('✅ Saved company:', company.name);
+          const result = await response.json();
+          console.log('Save response:', result);
+        } else {
+          console.error('Failed to save company:', await response.text());
+          alert('Failed to save company. Please try again.');
+        }
+      }
+    } catch (error) {
+      console.error('Error saving/unsaving company:', error);
+      alert('An error occurred. Please try again.');
+    }
   };
 
   if (isLoading) {

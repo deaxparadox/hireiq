@@ -981,25 +981,27 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             raise HTTPException(status_code=500, detail="Database not available")
         
         # Check for existing save (prevent duplicates)
-        existing_query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).eq('chat_id', request.chat_id)
-        
+        # IMPORTANT: We need to filter by both source AND the unique identifier (company_id or name)
+        existing_query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).eq('chat_id', request.chat_id).eq('source', request.source)
+
         # Add company-specific filter based on source
         if request.source == 'db' and request.company_id:
-            # For database companies, check by company_id (ensure it's a string)
+            # For database companies with valid company_id, filter by company_id
             existing_query = existing_query.eq('company_id', str(request.company_id))
-        else:
-            # For LLM companies, we can't use JSON operators with Supabase client
-            # Instead, fetch all and filter in Python
-            pass  # We'll filter after fetching
-        
+            logger.info(f"   - Duplicate check: source='db', company_id='{request.company_id}'")
+
         existing_result = existing_query.execute()
-        
-        # For LLM companies, filter by name in Python
-        if request.source == 'llm' and existing_result.data:
+
+        # Filter by company name in Python (works for both DB and LLM companies)
+        # This handles cases where company_id is null or for LLM companies
+        if existing_result.data:
+            # Filter to exact name matches only
             existing_result.data = [
-                item for item in existing_result.data 
+                item for item in existing_result.data
                 if item.get('company_data', {}).get('name') == company_name
             ]
+            if existing_result.data:
+                logger.info(f"   - Found existing save for '{company_name}' (will update)")
         
         if existing_result.data:
             logger.info(f"   - Company already saved, updating status")
@@ -1235,21 +1237,26 @@ async def delete_saved_company(request: Request):
             raise HTTPException(status_code=503, detail="Database unavailable")
         
         # Find the saved company using the same logic as the save endpoint
-        query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).eq('chat_id', chat_id)
-        
+        # IMPORTANT: Filter by source to prevent finding wrong company
+        query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).eq('chat_id', chat_id).eq('source', source)
+
         # Add company-specific filter based on source
-        if source == 'database' and company_id:
-            # For database companies, check by company_id
+        if source == 'db' and company_id:
+            # For database companies with valid company_id, filter by company_id
             query = query.eq('company_id', str(company_id))
-        
+            logger.info(f"   - Delete query: source='db', company_id='{company_id}'")
+
         existing_result = query.execute()
-        
-        # For LLM companies, filter by name in Python (same as save logic)
-        if source == 'llm_generated' and existing_result.data:
+
+        # Filter by company name in Python (works for both DB and LLM companies)
+        # This handles cases where company_id is null or for LLM companies
+        if existing_result.data:
             existing_result.data = [
-                item for item in existing_result.data 
+                item for item in existing_result.data
                 if item.get('company_data', {}).get('name') == company_name
             ]
+            if existing_result.data:
+                logger.info(f"   - Found saved company to delete: '{company_name}'")
         
         if not existing_result.data:
             logger.error(f"❌ Saved company not found: {company_name}")
