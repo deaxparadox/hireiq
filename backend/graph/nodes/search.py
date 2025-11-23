@@ -1184,7 +1184,7 @@ async def _supabase_exact_match(
         
         result = query.execute()
         companies = result.data or []
-        
+
         logger.info(f"✅ [{thread_id}] Enhanced exact match returned {len(companies)} companies")
         return companies
         
@@ -2396,28 +2396,50 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             
             filters = {}
             
+            # 🎯 QUERY PRIORITY FIX: Explicit user query ALWAYS takes precedence over profile
+            # Priority order: 1) Query extraction 2) User profile 3) Fallback defaults
+
+            # Track if we're overriding profile with query (for response generation)
+            query_override_info = {}
+
             if context.get("target_industry"):
+                # User explicitly specified industry in their query - USE IT!
                 filters["industry"] = context["target_industry"]
                 if context.get("original_target_industry") and context["original_target_industry"] != context["target_industry"]:
                     filters["original_industry"] = context["original_target_industry"]
-                    logger.info(f"[{thread_id}] Dual industry search: normalized='{context['target_industry']}', original='{context['original_target_industry']}'")
+                logger.info(f"✅ [{thread_id}] QUERY PRIORITY: Using explicit industry from query: '{context['target_industry']}'")
+
+                # Check if this overrides profile
+                user_profile = state.get("profile", {})
+                profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
+                if profile_industry and profile_industry != context["target_industry"]:
+                    query_override_info["industry"] = {
+                        "query_value": context["target_industry"],
+                        "profile_value": profile_industry
+                    }
+                    logger.info(f"🔀 [{thread_id}] OVERRIDE DETECTED: Query industry '{context['target_industry']}' overrides profile industry '{profile_industry}'")
+
             elif context.get("education"):
+                # User specified education field
                 filters["industry"] = context["education"]
                 if context.get("original_education") and context["original_education"] != context["education"]:
                     filters["original_industry"] = context["original_education"]
-                logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
-            elif context.get("current_role"):
-                # Phase 3: Trust normalized target_industry from normalization node
-                # Normalization already mapped profession → industry via ontology
-                if not filters.get("industry"):
-                    logger.warning(f"[{thread_id}] ⚠️ current_role present but no target_industry in normalized context - normalization should have filled this from profession '{context['current_role']}'")
-                    # Fallback to Technology as last resort
-                    if context.get("location") and context.get("company_type"):
-                        filters["industry"] = "Technology"
-                        logger.info(f"[{thread_id}] Using Technology as fallback for location + company_type query")
-            elif context.get("location") and context.get("company_type"):
-                filters["industry"] = "Technology"
-                logger.info(f"[{thread_id}] Using Technology as default industry for location + company_type query")
+                logger.info(f"✅ [{thread_id}] QUERY PRIORITY: Using education as industry: {context['education']}")
+            else:
+                # No explicit industry in query - check profile as fallback
+                user_profile = state.get("profile", {})
+                profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
+
+                if profile_industry:
+                    filters["industry"] = profile_industry
+                    logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: No industry in query, using profile industry: '{profile_industry}'")
+                elif context.get("current_role"):
+                    # Last resort: Use current_role (normalization should have mapped this to industry)
+                    logger.warning(f"⚠️ [{thread_id}] current_role present but no target_industry - normalization may have failed")
+                elif context.get("location") or context.get("company_type"):
+                    # Only location/company_type specified - use Technology as default
+                    filters["industry"] = "Technology"
+                    logger.info(f"🔧 [{thread_id}] DEFAULT FALLBACK: No industry specified, using Technology as default")
             
             if context.get("location"):
                 filters["location"] = context["location"]
@@ -2432,6 +2454,10 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             _apply_cross_industry_filter_enrichment(filters, context, thread_id)
 
             params["filters"] = filters
+
+            # Store query override info for response generation
+            if query_override_info:
+                params["query_override_info"] = query_override_info
     
     params["filters"] = {k: v for k, v in params["filters"].items() if v}
     
@@ -2777,7 +2803,8 @@ def _update_state_with_search_results(
         "source": results.get("source", "unknown"),
         "success": results.get("success", False),
         "performance_metrics": results.get("performance_metrics", {}),
-        "processing_info": results.get("processing_info", {})
+        "processing_info": results.get("processing_info", {}),
+        "query_override_info": params.get("query_override_info", {})
     }
     
     logger.info(f"[{thread_id}] 🔧 DEBUG: State updated with {len(companies)} companies")

@@ -349,7 +349,8 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
             "searchContext": {
                 "intent": intent,
                 "continuation": is_continuation,
-                "total_available": len(companies_to_display)
+                "total_available": len(companies_to_display),
+                "query_override_info": query_results.get("query_override_info", {})
             }
         }
         
