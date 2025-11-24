@@ -29,6 +29,7 @@ from graph.nodes.semantic_parser import analyze_semantic_context
 from graph.nodes.action_inference import infer_action_from_trajectory
 from graph.nodes.hybrid_routing import hybrid_intelligent_routing
 from graph.nodes.reference_resolver import resolve_references
+from graph.nodes.state_lifecycle import clear_turn_state
 # context_filter node removed - filtering handled naturally by response generation
 
 # Import metrics and error handling
@@ -693,29 +694,29 @@ async def feedback_node(state: ConversationState) -> ConversationState:
 # ENHANCED ROUTING FUNCTIONS WITH DEBUGGING
 # ============================================
 
-def route_after_check_user(state: ConversationState) -> Literal["extraction", "response_generation"]:
+def route_after_check_user(state: ConversationState) -> Literal["clear_turn_state", "response_generation"]:
     """Enhanced routing after user check with comprehensive debugging"""
     thread_id = state.get("thread_id", "unknown")
-    
+
     try:
         user_greeting = state.get("user_greeting")
         is_returning = state.get("is_returning_user", False)
-        
+
         logger.info(f"🔀 ROUTE_AFTER_CHECK_USER: Making routing decision")
         logger.info(f"   - Thread ID: {thread_id}")
         logger.info(f"   - Has user greeting: {bool(user_greeting)}")
         logger.info(f"   - Is returning user: {is_returning}")
-        
+
         if user_greeting:
             logger.info(f"   - Decision: SKIP to response_generation (greeting ready)")
             return "response_generation"
         else:
-            logger.info(f"   - Decision: CONTINUE to extraction (process message)")
-            return "extraction"
-            
+            logger.info(f"   - Decision: CONTINUE to clear_turn_state → extraction (process message)")
+            return "clear_turn_state"
+
     except Exception as e:
         logger.error(f"❌ ROUTE_AFTER_CHECK_USER FAILED: {e}")
-        return "extraction"  # Safe default
+        return "clear_turn_state"  # Safe default
 
 # REMOVED: No longer needed - simplified workflow
 
@@ -781,7 +782,10 @@ def create_enhanced_career_advisor_workflow():
     
     workflow.add_node("check_user", check_user_node)
     logger.info(f"   ✅ check_user node added")
-    
+
+    workflow.add_node("clear_turn_state", clear_turn_state)
+    logger.info(f"   ✅ clear_turn_state node added (state lifecycle management)")
+
     workflow.add_node("extraction", extraction_node)
     logger.info(f"   ✅ extraction node added")
     
@@ -839,12 +843,16 @@ def create_enhanced_career_advisor_workflow():
         "check_user",
         route_after_check_user,
         {
-            "extraction": "extraction",
+            "clear_turn_state": "clear_turn_state",
             "response_generation": "response_generation"
         }
     )
-    logger.info(f"   ✅ check_user → [extraction|response_generation]")
-    
+    logger.info(f"   ✅ check_user → [clear_turn_state|response_generation]")
+
+    # State lifecycle: clear turn-scoped fields before extraction
+    workflow.add_edge("clear_turn_state", "extraction")
+    logger.info(f"   ✅ clear_turn_state → extraction (lifecycle management)")
+
     # Enhanced sequential processing chain with contextual routing
     workflow.add_edge("extraction", "normalization")
     logger.info(f"   ✅ extraction → normalization")

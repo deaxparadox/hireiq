@@ -498,7 +498,10 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
 
             logger.error(f"🎯 [{thread_id}] MERGE RESULT: {merged_search}")
             logger.error(f"🎯 [{thread_id}] CONTEXT UPDATED: current_search = {context.get('current_search')}")
-            
+
+            # Update active task for multi-turn tracking (refinement case)
+            _update_active_task(state, merged_search, intent, context["turn_count"])
+
             # CRITICAL FIX: For refinements, ensure search node uses merged context
             context["force_fresh_search"] = False
             logger.info(f"[{thread_id}] ✅ Set force_fresh_search=False to ensure search uses merged context")
@@ -537,7 +540,10 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             
             context["search_history"] = search_history[-CONTEXT_RETENTION_POLICIES["search_context"]["max_history_size"]:]
             context["current_search"] = search_context
-            
+
+            # Update active task for multi-turn tracking
+            _update_active_task(state, search_context, intent, context["turn_count"])
+
             # Reset shown companies if context changed
             if context_changed:
                 logger.info(f"[{thread_id}] Context change detected - Resetting shown companies")
@@ -1241,5 +1247,42 @@ def _log_memory_completion(context: Dict[str, Any], profile: Dict[str, Any], sta
     current_search = context.get("current_search")
     if current_search:
         logger.info(f"Search: {[k for k, v in current_search.items() if v and k not in ['created_at', 'last_updated']]}")
-    
+
     logger.info(f"{'='*60}\n")
+
+
+def _update_active_task(state: ConversationState, search_params: Dict[str, Any],
+                       intent: str, turn: int):
+    """
+    Update active task with current search params for multi-turn tracking
+
+    This enables ChatGPT-style task continuation:
+    - New search → creates new task
+    - Refinement/continuation → updates existing task
+    - Task survives multiple turns for "show me more", "only remote ones", etc.
+
+    Reference: IMPLEMENTATION_PLAN.md Target 2
+    """
+    thread_id = state.get("thread_id", "unknown")
+
+    if intent not in ["search_companies", "get_more_results"]:
+        return
+
+    existing_task = state.get("active_task", {})
+
+    if intent == "search_companies" or not existing_task:
+        # New search task
+        state["active_task"] = {
+            "task_type": "search",
+            "params": search_params.copy(),
+            "status": "in_progress",
+            "created_turn": turn,
+            "last_updated": turn
+        }
+        logger.info(f"[{thread_id}] Created new active task: search at turn {turn}")
+    else:
+        # Update existing task (refinement/continuation)
+        existing_task["params"].update(search_params)
+        existing_task["last_updated"] = turn
+        state["active_task"] = existing_task
+        logger.info(f"[{thread_id}] Updated active task at turn {turn} (created at turn {existing_task.get('created_turn')})")

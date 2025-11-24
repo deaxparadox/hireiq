@@ -34,7 +34,16 @@ async def generate_clarification(state: ConversationState) -> ConversationState:
     logger.info(f"[{thread_id}] Generating clarification: {clarification_type}")
     
     try:
-        # Generate context-aware clarification
+        # Try multi-turn clarification first
+        clarification_text = _create_pending_clarifications(state)
+
+        if clarification_text:
+            # Multi-turn clarification created
+            state["response"] = clarification_text
+            state["response_type"] = "clarification"
+            return state
+
+        # Fallback to traditional clarification
         if clarification_type == "new_search_prompt":
             clarification = _generate_new_search_prompt()
         elif clarification_type == "search_criteria":
@@ -45,10 +54,10 @@ async def generate_clarification(state: ConversationState) -> ConversationState:
             clarification = await _generate_intent_clarification(state, thread_id)
         else:
             clarification = _generate_general_clarification()
-        
+
         state["response"] = clarification
         state["response_type"] = "clarification"
-        
+
         return state
         
     except Exception as e:
@@ -262,3 +271,59 @@ def _generate_general_clarification() -> str:
     from datetime import datetime
     index = datetime.now().minute % len(clarifications)
     return clarifications[index]
+
+
+def _create_pending_clarifications(state: ConversationState) -> str:
+    """
+    Create pending clarification questions for missing fields
+
+    Enables ChatGPT-style multi-turn slot filling:
+    - Detects missing required fields
+    - Creates persistent question tracking
+    - Returns one question at a time
+    - Reuses open questions if they exist
+
+    Reference: IMPLEMENTATION_PLAN.md Target 3
+    """
+    thread_id = state.get("thread_id", "unknown")
+    extracted = state.get("extracted_fields", {})
+    turn = state.get("turn_count", 0)
+
+    # Detect what's missing for search
+    missing_fields = []
+    if not extracted.get("target_industry"):
+        missing_fields.append(("target_industry", "What industry are you interested in?"))
+    if not extracted.get("location"):
+        missing_fields.append(("location", "What location are you looking for?"))
+
+    # Get existing pending clarifications
+    pending = state.get("pending_clarifications", [])
+
+    # Check for existing open questions
+    open_questions = [c for c in pending if c.get("status") == "open"]
+
+    if open_questions:
+        # Repeat the existing open question
+        logger.info(f"[{thread_id}] Repeating existing clarification: {open_questions[0]['question_id']}")
+        return open_questions[0]["question_text"]
+
+    # Create new clarification if we have missing fields
+    if missing_fields:
+        field_name, question_text = missing_fields[0]  # Ask one at a time
+        question_id = f"q{turn}_{field_name}"
+
+        new_clarification = {
+            "question_id": question_id,
+            "asked_field": field_name,
+            "question_text": question_text,
+            "asked_at_turn": turn,
+            "status": "open"
+        }
+
+        pending.append(new_clarification)
+        state["pending_clarifications"] = pending
+
+        logger.info(f"[{thread_id}] Created clarification {question_id} for field '{field_name}'")
+        return question_text
+
+    return None  # No clarification needed

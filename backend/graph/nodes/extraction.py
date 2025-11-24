@@ -1501,7 +1501,10 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
     logger.info(f"🔍 [{thread_id}] EXTRACT_WITH_GEMINI ENTRY - Message: '{message}'")
     profile = state.get("profile", {})
     messages = state.get("messages", [])
-    
+
+    # Check for pending clarifications (multi-turn slot filling)
+    _check_pending_clarifications(state)
+
     logger.info(f"\n{'='*80}")
     logger.info(f"EXTRACTION NODE - EXPANDED 27-FIELD EXTRACTION")
     logger.info(f"Thread ID: {thread_id}")
@@ -2074,12 +2077,26 @@ REQUIRED JSON SCHEMA (STRICT FORMAT):
 
 EXAMPLES (INCLUDING COMPLEX COMPOUND QUERIES):
 
-🚨 VAGUE QUERY (CRITICAL EXAMPLE):
+🚨 VAGUE QUERIES (CRITICAL - MUST DETECT AS UNCLEAR):
 "I want to find some companies" → {{
     "intent": "unclear",
     "confidence": 0.9,
     "entities": {{}}
 }}
+
+"show me companies" → {{
+    "intent": "unclear",
+    "confidence": 0.9,
+    "entities": {{}}
+}}
+
+"find me opportunities" → {{
+    "intent": "unclear",
+    "confidence": 0.9,
+    "entities": {{}}
+}}
+
+⚠️ CRITICAL RULE: If query mentions "companies" or "opportunities" but provides NO specific criteria (no industry, location, role, or company type), mark as "unclear" to trigger clarification!
 
 Simple search with criteria:
 "Show me companies in AI" → {{
@@ -3888,5 +3905,52 @@ def _log_extraction_results(results: Dict, thread_id: str):
     
     if results.get("ambiguities"):
         logger.warning(f"Ambiguities: {results['ambiguities']}")
-    
+
     logger.info(f"{'='*60}\n")
+
+
+def _check_pending_clarifications(state: ConversationState):
+    """
+    Check if current message answers pending clarifications
+
+    Enables ChatGPT-style clarification answer detection:
+    - Checks for open clarification questions
+    - Marks as answered if message seems to answer the question
+    - Auto-abandons old questions after 3 turns
+
+    Reference: IMPLEMENTATION_PLAN.md Target 3
+    """
+    pending = state.get("pending_clarifications", [])
+    if not pending:
+        return
+
+    current_msg = state.get("current_message", "").lower()
+    turn = state.get("turn_count", 0)
+    thread_id = state.get("thread_id", "unknown")
+
+    for clarif in pending:
+        if clarif["status"] == "open":
+            asked_field = clarif["asked_field"]
+            asked_turn = clarif["asked_at_turn"]
+
+            # Simple heuristic: short message immediately after question = likely answer
+            is_immediate_response = (turn == asked_turn + 1)
+            is_short_message = len(current_msg.split()) <= 5
+
+            if is_immediate_response and is_short_message:
+                clarif["status"] = "answered"
+                logger.info(
+                    f"[{thread_id}] Clarification {clarif['question_id']} answered "
+                    f"with: '{current_msg}'"
+                )
+                # The LLM extraction will extract the actual field value
+
+            # Abandon old questions (user moved on)
+            elif turn - asked_turn > 3:
+                clarif["status"] = "abandoned"
+                logger.info(
+                    f"[{thread_id}] Abandoned clarification {clarif['question_id']} "
+                    f"(asked at turn {asked_turn}, now turn {turn})"
+                )
+
+    state["pending_clarifications"] = pending

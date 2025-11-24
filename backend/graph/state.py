@@ -58,6 +58,41 @@ class CircularBuffer:
     def __bool__(self):
         return bool(self.data)
 
+class ActiveTask(TypedDict, total=False):
+    """
+    Explicit task object for multi-turn task tracking
+
+    This enables ChatGPT-style continuation where a task spans multiple turns:
+    - User: "show me music tech companies" → creates task
+    - User: "show me more" → continues same task
+    - User: "only remote ones" → refines same task
+    - User: "I meant streaming platforms" → updates task params
+
+    Reference: IMPLEMENTATION_PLAN.md Target 2
+    """
+    task_type: str  # "search", "portfolio", "clarification"
+    params: Dict[str, Any]  # Task-specific parameters
+    status: str  # "in_progress", "completed"
+    created_turn: int  # Turn when task was created
+    last_updated: int  # Turn when task was last modified
+
+class PendingClarification(TypedDict, total=False):
+    """
+    Persistent clarification tracking for multi-turn slot filling
+
+    Enables ChatGPT-style clarification loops:
+    - Bot: "What industry?" → creates pending clarification
+    - User: "healthcare" → marks as answered, extracts value
+    - User ignores for 3 turns → auto-abandons
+
+    Reference: IMPLEMENTATION_PLAN.md Target 3
+    """
+    question_id: str  # Unique ID for this question
+    asked_field: str  # Field being asked about: "target_industry", "location", etc.
+    question_text: str  # The actual question text shown to user
+    asked_at_turn: int  # Turn when question was asked
+    status: str  # "open", "answered", "abandoned"
+
 class ConversationState(TypedDict):
     """Enhanced state for comprehensive discovery conversations"""
     # Conversation memory
@@ -72,7 +107,10 @@ class ConversationState(TypedDict):
     
     # NEW: Pending profile suggestions (not auto-saved)
     pending_profile_suggestions: List[Dict[str, Any]]
-    
+
+    # NEW: Pending clarifications for multi-turn slot filling
+    pending_clarifications: List[Dict[str, Any]]
+
     # Extraction results - flexible Dict to allow all extraction fields
     extracted_fields: Dict[str, Any]  # Includes: company, target_industry, etc.
     normalized_fields: Dict[str, Any]  # Includes: normalized versions of extracted fields
@@ -124,15 +162,18 @@ class ConversationState(TypedDict):
     # Trajectory tracking (hierarchical state organization)
     trajectory: Optional[Dict[str, Any]]
     
-    # Active context (current working memory) 
+    # Active context (current working memory)
     active_context: Optional[Dict[str, Any]]
-    
+
+    # Active task tracking (multi-turn task representation)
+    active_task: Optional[Dict[str, Any]]
+
     # Routing decision metadata
     routing_decision: Optional[Dict[str, Any]]
-    
+
     # Memory metadata for performance monitoring
     memory_metadata: Optional[Dict[str, Any]]
-    
+
     # Authentication context
     user_id: Optional[str]
     authenticated: bool

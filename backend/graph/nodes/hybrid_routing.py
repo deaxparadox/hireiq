@@ -65,10 +65,10 @@ ENHANCED_ROUTE_MAPPING = {
         "context_requirements": []
     },
     "get_more_results": {
-        "primary_route": "search", 
-        "confidence_base": 0.80,
-        "alternative_routes": ["response_generation"],
-        "context_requirements": ["previous_results"]
+        "primary_route": "search",
+        "confidence_base": 0.90,  # INCREASED: Higher confidence for continuation
+        "alternative_routes": [],  # REMOVED: No fallback to response_generation
+        "context_requirements": []  # REMOVED: Don't require strict previous_results check
     },
     
     # Information intents
@@ -629,12 +629,36 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], thread_
     if context_data.get("turn_count", 0) <= 1 and route not in ["search", "clarification", "response_generation"]:
         decision["route"] = "search" if confidence > 0.5 else "clarification"
         adjustments.append("simplified_for_early_conversation")
-    
+
+    # CRITICAL: Check for vague search intent with no criteria
+    # If intent is search_companies but NO criteria provided (no industry, location, role, company_type),
+    # force route to clarification to ask for missing information
+    if route == "search":
+        intent_data = inputs.get("intent_data", {})
+        message_data = inputs.get("message_data", {})
+        extracted_fields = message_data.get("extracted_fields", {})
+        normalized_fields = message_data.get("normalized_fields", {})
+
+        # Check if we have ANY search criteria
+        has_industry = bool(extracted_fields.get("target_industry") or normalized_fields.get("target_industry"))
+        has_location = bool(extracted_fields.get("location") or normalized_fields.get("location"))
+        has_role = bool(extracted_fields.get("current_role") or extracted_fields.get("career_goal"))
+        has_company_type = bool(extracted_fields.get("target_company_type"))
+
+        has_any_criteria = has_industry or has_location or has_role or has_company_type
+
+        if not has_any_criteria and intent_data.get("intent") == "search_companies":
+            decision["route"] = "clarification"
+            decision["confidence"] = 0.8
+            decision["method"] = decision.get("method", "") + "_missing_search_criteria"
+            adjustments.append("search_to_clarification_no_criteria")
+            logger.info(f"[{thread_id}] Vague search detected - forcing clarification (no industry, location, role, or company type)")
+
     # Record adjustments
     if adjustments:
         decision["adjustments"] = adjustments
         logger.info(f"[{thread_id}] Decision adjustments: {adjustments}")
-    
+
     return decision
 
 def _apply_hybrid_decision(state: ConversationState, decision: Dict[str, Any], 
