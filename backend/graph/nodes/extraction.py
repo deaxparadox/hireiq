@@ -1677,9 +1677,15 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
         extraction_results = _post_process_extraction(
             extraction_results, message, context, thread_id
         )
-        
-        # Update state with comprehensive results (PRESERVED)
-        _update_state_with_results(state, extraction_results, thread_id)
+
+        # Update state with comprehensive results (ENHANCED with turn classification)
+        _update_state_with_results(
+            state,
+            extraction_results,
+            thread_id,
+            message=message,
+            conversation_context=conversation_context  # Pass parsed context for turn classification
+        )
         
         # ADD DIMENSION MAPPING (Phase 1 Enhancement)
         # Map to 10 dimensions if extraction was successful (even with empty fields - pattern matching works)
@@ -3864,9 +3870,15 @@ def _categorize_industry(industry: str) -> str:
     
     return "other"
 
-def _update_state_with_results(state: ConversationState, results: Dict, thread_id: str):
-    """Update state with comprehensive extraction results (PRESERVED)"""
-    
+def _update_state_with_results(
+    state: ConversationState,
+    results: Dict,
+    thread_id: str,
+    message: str = "",
+    conversation_context: Dict = None
+):
+    """Update state with comprehensive extraction results (ENHANCED with turn classification)"""
+
     state["extracted_fields"] = results["extracted_fields"]
     state["extraction_metadata"] = {
         "success": results["success"],
@@ -3881,14 +3893,29 @@ def _update_state_with_results(state: ConversationState, results: Dict, thread_i
         "context_used": results.get("context_used", []),
         "ambiguities": results.get("ambiguities", [])
     }
-    
+
     # Add derived information if available (PRESERVED)
     if "derived_info" in results:
         state["extraction_metadata"]["derived_info"] = results["derived_info"]
-    
+
     # Track any errors (PRESERVED)
     if results.get("primary_error_id"):
         state["extraction_metadata"]["primary_error_id"] = results["primary_error_id"]
+
+    # PHASE 2: Add turn classification for ChatGPT-style multi-turn handling
+    # This helps downstream nodes understand how to handle context
+    if message and conversation_context is not None:
+        pending_clarifications = state.get("pending_clarifications", [])
+        turn_classification = _classify_conversation_turn(
+            message=message,
+            intent=results["intent"],
+            extracted_fields=results["extracted_fields"],
+            conversation_context=conversation_context,
+            pending_clarifications=pending_clarifications,
+            thread_id=thread_id
+        )
+        state["extraction_metadata"]["turn_classification"] = turn_classification
+        logger.info(f"📊 TURN CLASSIFICATION [{thread_id}]: {turn_classification['turn_type']} - preserve_context={turn_classification['preserve_context']}")
 
 def _handle_empty_message(state: ConversationState, results: Dict):
     """Handle empty or invalid message input (PRESERVED)"""
@@ -3942,10 +3969,11 @@ def _log_extraction_results(results: Dict, thread_id: str):
 
 def _check_pending_clarifications(state: ConversationState):
     """
-    Check if current message answers pending clarifications
+    Check if current message answers pending clarifications (ENHANCED for Phase 3)
 
     Enables ChatGPT-style clarification answer detection:
     - Checks for open clarification questions
+    - ENHANCED: Binds short answers directly to asked_field in extracted_fields
     - Marks as answered if message seems to answer the question
     - Auto-abandons old questions after 3 turns
 
@@ -3955,26 +3983,41 @@ def _check_pending_clarifications(state: ConversationState):
     if not pending:
         return
 
-    current_msg = state.get("current_message", "").lower()
+    current_msg = state.get("current_message", "").strip()
+    current_msg_lower = current_msg.lower()
     turn = state.get("turn_count", 0)
     thread_id = state.get("thread_id", "unknown")
+    word_count = len(current_msg.split())
+
+    # Get extracted_fields to potentially bind answers to
+    extracted_fields = state.get("extracted_fields", {})
 
     for clarif in pending:
         if clarif["status"] == "open":
             asked_field = clarif["asked_field"]
             asked_turn = clarif["asked_at_turn"]
 
-            # Simple heuristic: short message immediately after question = likely answer
-            is_immediate_response = (turn == asked_turn + 1)
-            is_short_message = len(current_msg.split()) <= 5
+            # PHASE 3 ENHANCEMENT: More flexible short-answer detection
+            # Accept answers within 2 turns (not just immediate) and up to 10 words
+            is_recent_response = (turn <= asked_turn + 2)
+            is_short_message = word_count <= 10
 
-            if is_immediate_response and is_short_message:
+            if is_recent_response and is_short_message:
                 clarif["status"] = "answered"
+                clarif["answer"] = current_msg  # Store the answer
+
+                # PHASE 3: Directly bind the answer to extracted_fields
+                # This ensures the clarification answer is used even if LLM doesn't extract it
+                if asked_field and asked_field not in extracted_fields:
+                    extracted_fields[asked_field] = current_msg
+                    logger.info(
+                        f"🔗 CLARIFICATION BINDING [{thread_id}]: Bound '{current_msg}' to field '{asked_field}'"
+                    )
+
                 logger.info(
                     f"[{thread_id}] Clarification {clarif['question_id']} answered "
-                    f"with: '{current_msg}'"
+                    f"with: '{current_msg}' (bound to {asked_field})"
                 )
-                # The LLM extraction will extract the actual field value
 
             # Abandon old questions (user moved on)
             elif turn - asked_turn > 3:
@@ -3984,4 +4027,177 @@ def _check_pending_clarifications(state: ConversationState):
                     f"(asked at turn {asked_turn}, now turn {turn})"
                 )
 
+    # Update state with potentially modified extracted_fields
+    state["extracted_fields"] = extracted_fields
     state["pending_clarifications"] = pending
+
+
+def _classify_conversation_turn(
+    message: str,
+    intent: str,
+    extracted_fields: Dict[str, Any],
+    conversation_context: Dict[str, Any],
+    pending_clarifications: List[Dict],
+    thread_id: str
+) -> Dict[str, Any]:
+    """
+    Classify the conversation turn type for ChatGPT-style multi-turn handling.
+
+    This is a structural classification that helps downstream nodes understand
+    how the current message relates to the conversation history.
+
+    Turn Types:
+    - new_search: Fresh search with new criteria (no prior context needed)
+    - refinement: Modifying existing search (preserve context, exclude shown)
+    - continuation: Requesting more of the same (preserve all context)
+    - clarification_answer: Responding to bot's clarification question
+    - profile_share: Sharing personal info without search intent
+    - greeting: Social interaction (hi, hello, thanks)
+    - other: Unclassified or unclear intent
+
+    Returns dict with:
+    - turn_type: The classification
+    - preserve_context: Whether downstream should preserve search context
+    - preserve_shown: Whether to track/exclude shown companies
+    - reasoning: Why this classification was made
+    """
+
+    message_lower = message.lower().strip()
+    word_count = len(message_lower.split())
+
+    current_search = conversation_context.get("current_search", {})
+    shown_companies = conversation_context.get("shown_companies", [])
+    has_search_context = bool(current_search) or bool(shown_companies)
+
+    # Check for open clarifications
+    open_clarifications = [c for c in pending_clarifications if c.get("status") == "open"]
+
+    # Analyze what was extracted
+    has_industry = bool(extracted_fields.get("target_industry"))
+    has_location = bool(extracted_fields.get("location"))
+    has_company_type = bool(extracted_fields.get("target_company_type"))
+    has_role = bool(extracted_fields.get("current_role") or extracted_fields.get("target_role"))
+    has_experience = bool(extracted_fields.get("years_experience") or extracted_fields.get("experience_level"))
+
+    # Count search-relevant vs profile-relevant fields
+    search_fields = sum([has_industry, has_location, has_company_type])
+    profile_fields = sum([has_role, has_experience])
+
+    result = {
+        "turn_type": "other",
+        "preserve_context": False,
+        "preserve_shown": False,
+        "reasoning": ""
+    }
+
+    # Priority 1: Clarification answers
+    # If there's an open clarification and message is short, likely an answer
+    if open_clarifications and word_count <= 10:
+        result["turn_type"] = "clarification_answer"
+        result["preserve_context"] = True
+        result["preserve_shown"] = True
+        result["reasoning"] = f"Short response ({word_count} words) with open clarification"
+        logger.info(f"🔄 TURN [{thread_id}]: clarification_answer - {result['reasoning']}")
+        return result
+
+    # Priority 2: Continuation patterns (show me more, next, continue)
+    continuation_patterns = [
+        "show me more", "more companies", "more options", "more results",
+        "next", "continue", "keep going", "what else", "any more",
+        "additional", "other options", "different companies"
+    ]
+    if any(pattern in message_lower for pattern in continuation_patterns):
+        if has_search_context:
+            result["turn_type"] = "continuation"
+            result["preserve_context"] = True
+            result["preserve_shown"] = True
+            result["reasoning"] = "Continuation request with existing search context"
+            logger.info(f"🔄 TURN [{thread_id}]: continuation - {result['reasoning']}")
+            return result
+
+    # Priority 3: Greeting/social
+    greeting_patterns = ["hello", "hi ", "hi!", "hey", "thanks", "thank you", "bye", "goodbye"]
+    if any(message_lower.startswith(p) or message_lower == p.strip() for p in greeting_patterns):
+        if word_count <= 5:
+            result["turn_type"] = "greeting"
+            result["preserve_context"] = True  # Don't reset context on greeting
+            result["preserve_shown"] = True
+            result["reasoning"] = "Social/greeting message"
+            logger.info(f"🔄 TURN [{thread_id}]: greeting - {result['reasoning']}")
+            return result
+
+    # Priority 4: Refinement vs New Search
+    # Key insight: refinement adds constraints to existing search
+    if intent in ["search_companies", "refine_search"]:
+        if has_search_context:
+            # Check if this is adding NEW criteria or REPLACING
+            current_industry = current_search.get("industry")
+            current_location = current_search.get("location")
+
+            # If extracted industry differs from current, might be new search
+            is_industry_change = has_industry and current_industry and \
+                extracted_fields.get("target_industry", "").lower() != current_industry.lower()
+
+            # If extracted location differs from current, might be new search
+            is_location_change = has_location and current_location and \
+                extracted_fields.get("location", "").lower() != current_location.lower()
+
+            # Refinement indicators: only adding filters, not changing core criteria
+            refinement_only_patterns = [
+                "only", "just", "filter", "narrow", "limit",
+                "startup", "enterprise", "remote", "small", "large"
+            ]
+            has_refinement_language = any(p in message_lower for p in refinement_only_patterns)
+
+            # If only company_type extracted (e.g., "startup only please"), it's refinement
+            is_pure_refinement = has_company_type and not has_industry and not has_location
+
+            if is_pure_refinement or (has_refinement_language and not is_industry_change and not is_location_change):
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True  # Exclude already shown companies
+                result["reasoning"] = f"Adding filter to existing search (company_type: {has_company_type}, refinement_language: {has_refinement_language})"
+                logger.info(f"🔄 TURN [{thread_id}]: refinement - {result['reasoning']}")
+                return result
+
+            # If changing core criteria, it's a new search
+            if is_industry_change or is_location_change:
+                result["turn_type"] = "new_search"
+                result["preserve_context"] = False
+                result["preserve_shown"] = False
+                result["reasoning"] = f"Industry/location change detected (industry: {is_industry_change}, location: {is_location_change})"
+                logger.info(f"🔄 TURN [{thread_id}]: new_search - {result['reasoning']}")
+                return result
+
+        # No prior context - new search
+        result["turn_type"] = "new_search"
+        result["preserve_context"] = False
+        result["preserve_shown"] = False
+        result["reasoning"] = "Search intent without prior search context"
+        logger.info(f"🔄 TURN [{thread_id}]: new_search - {result['reasoning']}")
+        return result
+
+    # Priority 5: Profile sharing
+    if intent == "share_info" or (profile_fields > 0 and search_fields == 0):
+        result["turn_type"] = "profile_share"
+        result["preserve_context"] = True  # Keep search context while collecting profile
+        result["preserve_shown"] = True
+        result["reasoning"] = f"Sharing profile info (profile_fields: {profile_fields}, search_fields: {search_fields})"
+        logger.info(f"🔄 TURN [{thread_id}]: profile_share - {result['reasoning']}")
+        return result
+
+    # Priority 6: get_more_results intent
+    if intent == "get_more_results":
+        result["turn_type"] = "continuation"
+        result["preserve_context"] = True
+        result["preserve_shown"] = True
+        result["reasoning"] = "Explicit get_more_results intent"
+        logger.info(f"🔄 TURN [{thread_id}]: continuation - {result['reasoning']}")
+        return result
+
+    # Default: preserve context if we have any (safer default)
+    result["preserve_context"] = has_search_context
+    result["preserve_shown"] = has_search_context
+    result["reasoning"] = f"Unclassified intent '{intent}', defaulting based on context availability"
+    logger.info(f"🔄 TURN [{thread_id}]: other - {result['reasoning']}")
+    return result

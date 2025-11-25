@@ -2085,7 +2085,21 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
     
     intent = metadata.get("intent", "search_companies")
     is_continuation = intent == "get_more_results"
-    
+
+    # PHASE 2: Read turn_classification for ChatGPT-style context handling
+    turn_classification = metadata.get("turn_classification", {})
+    turn_type = turn_classification.get("turn_type", "other")
+    preserve_context = turn_classification.get("preserve_context", False)
+    preserve_shown = turn_classification.get("preserve_shown", False)
+
+    # Use turn_classification to enhance continuation/refinement detection
+    if turn_type == "continuation":
+        is_continuation = True
+    elif turn_type == "refinement":
+        is_continuation = False  # Not a simple continuation, but should preserve context
+
+    logger.info(f"🔄 TURN_CLASS [{thread_id}]: type={turn_type}, preserve_context={preserve_context}, preserve_shown={preserve_shown}")
+
     if is_continuation and current_search:
         logger.info(f"🔧 CONTINUATION FIX [{thread_id}]: Using current_search as base: {current_search}")
         
@@ -2098,7 +2112,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "company": current_search.get("company"),
             "skills": current_search.get("skills"),
             "education": current_search.get("education"),
-            "current_role": normalized.get("current_role") or extracted.get("current_role"),  # NEW: Add current_role
+            "current_role": normalized.get("current_role") or extracted.get("current_role"),
             "original_target_industry": current_search.get("original_target_industry"),
             "original_location": current_search.get("original_location"),
             "original_education": current_search.get("original_education"),
@@ -2108,12 +2122,17 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "conversation_phase": context.get("conversation_phase"),
             "turn_count": context.get("turn_count", 0),
             "is_continuation": True,
-            "is_refinement": metadata.get("intent") == "refine_search",
+            "is_refinement": metadata.get("intent") == "refine_search" or turn_type == "refinement",
             "is_company_exploration": metadata.get("intent") == "explore_company",
             "user_profile": state.get("profile", {}),
             "thread_id": state.get("thread_id"),
             "timestamp": datetime.now().isoformat(),
-            "cross_industry_enrichments": cross_industry_enrichments
+            "cross_industry_enrichments": cross_industry_enrichments,
+            # PHASE 2: Add turn classification for downstream decisions
+            "turn_classification": turn_classification,
+            "turn_type": turn_type,
+            "preserve_context": preserve_context,
+            "preserve_shown": preserve_shown
         }
         
         refinements_applied = []
@@ -2147,7 +2166,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "company": current_search.get("company_name") or normalized.get("company") or extracted.get("company"),
                 "skills": current_search.get("skills") or normalized.get("skills") or extracted.get("skills"),
                 "education": current_search.get("education") or normalized.get("education") or extracted.get("education"),
-                "current_role": normalized.get("current_role") or extracted.get("current_role"),  # NEW: Add current_role
+                "current_role": normalized.get("current_role") or extracted.get("current_role"),
                 "original_target_industry": extracted.get("target_industry"),
                 "original_location": extracted.get("location"),
                 "original_education": extracted.get("education"),
@@ -2157,13 +2176,18 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "conversation_phase": context.get("conversation_phase"),
                 "turn_count": context.get("turn_count", 0),
                 "is_continuation": False,
-                "is_refinement": metadata.get("intent") == "refine_search",
+                "is_refinement": metadata.get("intent") == "refine_search" or turn_type == "refinement",
                 "is_company_exploration": metadata.get("intent") == "explore_company",
                 "user_profile": state.get("profile", {}),
                 "dimensions": dimensions,
                 "thread_id": state.get("thread_id"),
                 "timestamp": datetime.now().isoformat(),
-                "cross_industry_enrichments": cross_industry_enrichments
+                "cross_industry_enrichments": cross_industry_enrichments,
+                # PHASE 2: Turn classification
+                "turn_classification": turn_classification,
+                "turn_type": turn_type,
+                "preserve_context": preserve_context,
+                "preserve_shown": preserve_shown
             }
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using merged context - industry='{search_context.get('target_industry')}', location='{search_context.get('location')}'")
         elif force_fresh_search:
@@ -2181,7 +2205,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "company": normalized.get("company") or extracted.get("company"),
                 "skills": normalized.get("skills") or extracted.get("skills"),
                 "education": normalized.get("education") or extracted.get("education"),
-                "current_role": normalized.get("current_role") or extracted.get("current_role"),  # NEW: Add current_role
+                "current_role": normalized.get("current_role") or extracted.get("current_role"),
                 "current_search": None,
                 "current_exploration": None,
                 "shown_companies": [],
@@ -2197,7 +2221,12 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "dimensions": dimensions,
                 "thread_id": state.get("thread_id"),
                 "timestamp": datetime.now().isoformat(),
-                "cross_industry_enrichments": cross_industry_enrichments
+                "cross_industry_enrichments": cross_industry_enrichments,
+                # PHASE 2: Turn classification (fresh search resets context)
+                "turn_classification": turn_classification,
+                "turn_type": "new_search",  # Override - fresh search is always new
+                "preserve_context": False,
+                "preserve_shown": False
             }
 
             logger.info(f"🚨 FRESH SEARCH CONTEXT [{thread_id}]: industry='{search_context.get('target_industry')}', previous='{search_context.get('previous_industry')}'")
@@ -2216,7 +2245,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "company": normalized.get("company") or extracted.get("company"),
                 "skills": normalized.get("skills") or extracted.get("skills"),
                 "education": normalized.get("education") or extracted.get("education"),
-                "current_role": normalized.get("current_role") or extracted.get("current_role"),  # NEW: Add current_role
+                "current_role": normalized.get("current_role") or extracted.get("current_role"),
                 "original_target_industry": extracted.get("target_industry"),
                 "original_location": extracted.get("location"),
                 "original_education": extracted.get("education"),
@@ -2226,16 +2255,21 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "conversation_phase": context.get("conversation_phase"),
                 "turn_count": context.get("turn_count", 0),
                 "is_continuation": False,
-                "is_refinement": metadata.get("intent") == "refine_search",
+                "is_refinement": metadata.get("intent") == "refine_search" or turn_type == "refinement",
                 "is_company_exploration": metadata.get("intent") == "explore_company",
                 "user_profile": state.get("profile", {}),
                 "dimensions": dimensions,
                 "thread_id": state.get("thread_id"),
                 "timestamp": datetime.now().isoformat(),
-                "cross_industry_enrichments": cross_industry_enrichments
+                "cross_industry_enrichments": cross_industry_enrichments,
+                # PHASE 2: Turn classification
+                "turn_classification": turn_classification,
+                "turn_type": turn_type,
+                "preserve_context": preserve_context,
+                "preserve_shown": preserve_shown
             }
 
-    logger.info(f"🔍 SEARCH_CONTEXT [{thread_id}]: company_type='{search_context.get('company_type')}', location='{search_context.get('location')}'")
+    logger.info(f"🔍 SEARCH_CONTEXT [{thread_id}]: company_type='{search_context.get('company_type')}', location='{search_context.get('location')}', turn_type='{turn_type}'")
 
     return search_context
 
