@@ -3764,13 +3764,44 @@ def _enhance_dimensions_with_semantic_fallback(dimensions: Dict[str, Any], messa
 
 def _post_process_extraction(results: Dict, message: str, context: Dict, thread_id: str) -> Dict:
     """Post-process extraction results for validation and enhancement (PRESERVED + ENHANCED)"""
-    
+
     logger.debug(f"[{thread_id}] Post-processing extraction results")
-    
+
     # Validate confidence levels (PRESERVED)
     confidence = results["confidence"]
     intent = results["intent"]
-    
+    entities = results.get("extracted_fields", {})
+
+    # STRUCTURAL FIX: Intent correction based on extracted entities
+    # If LLM extracted search criteria (industry AND/OR location) but classified as share_info,
+    # correct the intent to search_companies
+    if intent == "share_info":
+        has_industry = bool(entities.get("target_industry"))
+        has_location = bool(entities.get("location"))
+        has_company_type = bool(entities.get("target_company_type"))
+
+        # Check if message pattern suggests search (e.g., "[industry] in [location]")
+        message_lower = message.lower()
+        has_location_pattern = " in " in message_lower or " at " in message_lower
+
+        # If we have both industry and location, or industry with "in [place]" pattern, it's a search
+        if has_industry and (has_location or has_location_pattern):
+            logger.info(f"[{thread_id}] 🔄 INTENT CORRECTION: share_info → search_companies (has industry + location criteria)")
+            results["intent"] = "search_companies"
+            results["confidence"] = max(confidence, 0.85)  # Boost confidence for corrected intent
+            results["intent_corrected"] = True
+            results["correction_reason"] = "extracted_search_criteria_with_location"
+            intent = "search_companies"  # Update local variable for downstream logic
+
+        # If we have industry and company_type, likely a search
+        elif has_industry and has_company_type:
+            logger.info(f"[{thread_id}] 🔄 INTENT CORRECTION: share_info → search_companies (has industry + company_type criteria)")
+            results["intent"] = "search_companies"
+            results["confidence"] = max(confidence, 0.80)
+            results["intent_corrected"] = True
+            results["correction_reason"] = "extracted_search_criteria_with_company_type"
+            intent = "search_companies"
+
     # Adjust confidence based on context (PRESERVED)
     if intent == "get_more_results" and not (context.get("current_search") or context.get("search_history")):
         logger.warning(f"[{thread_id}] Intent 'get_more_results' but no previous search context")

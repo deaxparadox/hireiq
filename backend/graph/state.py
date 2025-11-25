@@ -201,6 +201,11 @@ def initialize_active_context() -> Dict[str, Any]:
         "search_params": {},
         "reference_context": {},
         "filter_stack": [],
+        "sticky_context": {  # NEW: Conversational context that persists across searches
+            "location": None,
+            "industry": None,
+            "last_updated_turn": None
+        },
         "last_update": datetime.now().isoformat()
     }
 

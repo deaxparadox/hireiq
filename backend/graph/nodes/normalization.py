@@ -508,9 +508,95 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         logger.info(f"[{thread_id}] Phase 2: Completed - Filled {len(phase2_filled_fields)} fields")
         logger.info(f"{'='*80}\n")
 
+        # ============================================================================
+        # PHASE 3: STICKY CONTEXT INHERITANCE - Preserve location/industry across searches
+        # ============================================================================
+        logger.info(f"\n{'='*80}")
+        logger.info(f"PHASE 3: STICKY CONTEXT INHERITANCE")
+        logger.info(f"{'='*80}")
+
+        # Get active_context from state
+        active_context = state.get("active_context", {})
+        if not active_context:
+            from backend.graph.state import initialize_active_context
+            active_context = initialize_active_context()
+            state["active_context"] = active_context
+
+        sticky_context = active_context.get("sticky_context", {
+            "location": None,
+            "industry": None,
+            "last_updated_turn": None
+        })
+
+        turn_count = state.get("turn_count", 0)
+        intent = state.get("extraction_metadata", {}).get("intent", "")
+        phase3_inherited_fields = []
+
+        # Update sticky context with NEW explicitly provided values
+        if normalization_results.get("location") and field_sources.get("location") == "explicit_user_input":
+            sticky_context["location"] = normalization_results["location"]
+            sticky_context["last_updated_turn"] = turn_count
+            logger.info(f"[{thread_id}] Phase 3: Updated sticky location='{sticky_context['location']}'")
+
+        if normalization_results.get("target_industry") and field_sources.get("target_industry") == "explicit_user_input":
+            sticky_context["industry"] = normalization_results["target_industry"]
+            sticky_context["last_updated_turn"] = turn_count
+            logger.info(f"[{thread_id}] Phase 3: Updated sticky industry='{sticky_context['industry']}'")
+
+        # STEP 1.3 FIX: INHERIT sticky context for ALL search-related intents
+        # Previously only worked for "search_companies" - now includes refinements, continuations, and share_info
+        search_related_intents = ["search_companies", "get_more_results", "refine_search", "share_info", "new_search"]
+        should_inherit = intent in search_related_intents
+
+        # Also inherit if there's company_type but no industry (refinement scenario)
+        # e.g., "startup only please" has company_type but no industry
+        has_refinement_without_industry = (
+            normalization_results.get("target_company_type") and
+            not normalization_results.get("target_industry")
+        )
+        if has_refinement_without_industry:
+            should_inherit = True
+            logger.info(f"[{thread_id}] Phase 3: Detected refinement pattern (company_type without industry)")
+
+        logger.info(f"[{thread_id}] Phase 3: intent='{intent}', should_inherit={should_inherit}")
+
+        if should_inherit:
+            # Inherit location if missing
+            if not normalization_results.get("location") and sticky_context.get("location"):
+                normalization_results["location"] = sticky_context["location"]
+                field_sources["location"] = f"inherited_from_turn_{sticky_context.get('last_updated_turn', '?')}"
+                phase3_inherited_fields.append(f"location (from previous search)")
+                logger.info(f"[{thread_id}] ✅ Phase 3: Inherited location='{sticky_context['location']}' from previous search")
+
+            # Inherit industry if missing
+            if not normalization_results.get("target_industry") and sticky_context.get("industry"):
+                normalization_results["target_industry"] = sticky_context["industry"]
+                field_sources["target_industry"] = f"inherited_from_turn_{sticky_context.get('last_updated_turn', '?')}"
+                phase3_inherited_fields.append(f"target_industry (from previous search)")
+                logger.info(f"[{thread_id}] ✅ Phase 3: Inherited industry='{sticky_context['industry']}' from previous search")
+
+        # Save updated sticky context back to state
+        active_context["sticky_context"] = sticky_context
+        state["active_context"] = active_context
+
+        # Store Phase 3 results in metadata
+        normalization_metadata["phase3_inherited_fields"] = phase3_inherited_fields
+        normalization_metadata["sticky_context_used"] = bool(phase3_inherited_fields)
+
+        if phase3_inherited_fields:
+            logger.info(f"[{thread_id}] Phase 3: Inherited {len(phase3_inherited_fields)} fields from previous searches")
+        else:
+            logger.info(f"[{thread_id}] Phase 3: No context inheritance needed")
+
+        logger.info(f"{'='*80}\n")
+
+        # Update state with all phases complete
+        state["normalized_fields"] = normalization_results
+        state["normalization_metadata"] = normalization_metadata
+
         # Log completion
         _log_normalization_completion(normalization_results, normalization_metadata, thread_id)
-        
+
         return state
         
     except Exception as e:

@@ -683,7 +683,15 @@ async def chat(message: ChatMessage, request: Request):
         
         # Extract processing results with comprehensive debugging
         response_content = result.get("response", "I'm having trouble understanding. Could you rephrase that?")
-        extracted_fields = result.get("extracted_fields", {})
+
+        # FIX: Use normalized_fields (includes sticky context) instead of raw extracted_fields
+        # normalized_fields contains the output from normalization Phase 3 with inherited context
+        normalized_fields = result.get("normalized_fields", {})
+        raw_extracted = result.get("extracted_fields", {})
+
+        # Use normalized_fields if available, fallback to extracted_fields for backward compatibility
+        extracted_fields = normalized_fields if normalized_fields else raw_extracted
+
         extraction_metadata = result.get("extraction_metadata", {})
         
         # Get updated conversation state - THIS IS WHERE PANEL_DATA SHOULD BE

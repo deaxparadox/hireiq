@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - January 2025
 
+### Fixed
+
+#### Critical Frontend Caching Bug (2025-01-24) 🐛 SEARCH ACCURACY
+- **Bug**: Frontend displayed wrong companies due to sessionStorage caching pollution
+  - **Symptom**: User searched "semiconductor companies" but saw fintech companies (Adyen, Mollie)
+  - **Root Cause**: `frontend/hooks/useChat.ts` restored `panel_data` from sessionStorage cache
+  - **Impact**: Backend returned correct results, but frontend showed stale cached companies
+- **Investigation**: Created `backend/test_session_caching_bug.py` to isolate issue
+  - Confirmed backend correctly returns different industries for different searches
+  - Proved frontend was displaying cached companies from previous searches
+- **Fix**: Modified `loadSessionFromStorage()` in `frontend/hooks/useChat.ts:207-217`
+  - Strip `panel_data` field from all restored messages
+  - Preserve conversation history but remove company display data
+  - Log when stale panel_data is removed: `"🗑️ Removing stale panel_data from cached message"`
+- **Code Change**:
+  ```typescript
+  // 🐛 FIX: Remove panel_data from restored messages to prevent showing stale companies
+  const messagesWithoutPanelData = (sessionState.messages || []).map((msg: Message) => {
+    if (msg.panel_data) {
+      console.log('🗑️ Removing stale panel_data from cached message:', msg.id);
+      const { panel_data, ...messageWithoutPanel } = msg;
+      return messageWithoutPanel;
+    }
+    return msg;
+  });
+  ```
+- **Result**: Users now always see fresh search results, never stale cached companies
+
 ### Added
 
 #### Multi-Turn Conversation Enhancement (2025-01-24) 🔄 CHATGPT-STYLE CONVERSATIONS

@@ -2242,16 +2242,25 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
 def _build_search_parameters(context: Dict[str, Any], state: ConversationState, thread_id: str) -> Dict[str, Any]:
     """
     REFACTORED: Build search parameters with multi-strategy enabled
+
+    STEP 1.1 FIX: Added sticky_context as fallback for industry/location
+    sticky_context preserves values across multi-turn conversations when
+    user refines search (e.g., "startup only please" after "travel in netherlands")
     """
-    
+
     logger.info(f"[{thread_id}] Building search parameters")
-    
+
     conversation_context = state.get("conversation_context", {})
     force_fresh_search = conversation_context.get("force_fresh_search", False)
     current_search = conversation_context.get("current_search")
-    
+
+    # STEP 1.1: Get sticky_context for multi-turn fallback
+    active_context = state.get("active_context", {})
+    sticky_context = active_context.get("sticky_context", {})
+
     logger.info(f"[{thread_id}] 🔍 FORCE_FRESH_SEARCH: {force_fresh_search}")
     logger.info(f"[{thread_id}] 🔍 HAS_CURRENT_SEARCH: {bool(current_search)}")
+    logger.info(f"[{thread_id}] 🔍 STICKY_CONTEXT: industry='{sticky_context.get('industry')}', location='{sticky_context.get('location')}'")
     
     intent = context["intent"]
     
@@ -2305,11 +2314,22 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                     shown_names.append(company["name"])
             
             params["exclusions"] = shown_names
-            
+
             logger.info(f"[{thread_id}] Continuation with {len(params['exclusions'])} exclusions")
         else:
-            params["filters"] = {"industry": "Technology"}
-    
+            # STEP 1.1 FIX: Use sticky_context for "show me more" when no current_search
+            if sticky_context.get("industry") or sticky_context.get("location"):
+                params["filters"] = {}
+                if sticky_context.get("industry"):
+                    params["filters"]["industry"] = sticky_context["industry"]
+                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: get_more_results using sticky industry: '{sticky_context['industry']}'")
+                if sticky_context.get("location"):
+                    params["filters"]["location"] = sticky_context["location"]
+                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: get_more_results using sticky location: '{sticky_context['location']}'")
+            else:
+                params["filters"] = {"industry": "Technology"}
+                logger.info(f"🔧 [{thread_id}] get_more_results: No context found, using Technology default")
+
     elif intent in ["search_companies", "new_search"]:
         if current_search and not force_fresh_search:
             logger.info(f"🔧 FILTER FIX [{thread_id}]: Using current_search context for search filters")
@@ -2320,6 +2340,7 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
 
             filters = {}
 
+            # STEP 1.1 FIX: Industry with sticky_context fallback
             if current_search.get("industry"):
                 filters["industry"] = current_search["industry"]
                 logger.info(f"🔧 FILTER FIX [{thread_id}]: Using merged industry: '{current_search['industry']}'")
@@ -2328,16 +2349,25 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             elif context.get("education"):
                 filters["industry"] = context["education"]
                 logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
+            elif sticky_context.get("industry"):
+                # STEP 1.1: Fallback to sticky_context for multi-turn refinement
+                filters["industry"] = sticky_context["industry"]
+                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky industry: '{sticky_context['industry']}' (preserved from previous search)")
             elif context.get("current_role"):
                 # Phase 3: Trust normalized target_industry from normalization node
                 # Normalization already mapped profession → industry via ontology
                 if not filters.get("industry"):
                     logger.warning(f"🔧 FILTER FIX [{thread_id}]: ⚠️ current_role present but no target_industry in normalized context - normalization should have filled this from profession '{context['current_role']}'")
 
+            # STEP 1.1 FIX: Location with sticky_context fallback
             if current_search.get("location") or context.get("location"):
                 filters["location"] = current_search.get("location") or context["location"]
                 logger.info(f"🔧 FILTER FIX [{thread_id}]: Using location: '{filters['location']}'")
-            
+            elif sticky_context.get("location"):
+                # STEP 1.1: Fallback to sticky_context for multi-turn refinement
+                filters["location"] = sticky_context["location"]
+                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky location: '{sticky_context['location']}' (preserved from previous search)")
+
             if current_search.get("company_type") or context.get("company_type"):
                 filters["company_type"] = current_search.get("company_type") or context["company_type"]
                 logger.info(f"🔧 FILTER FIX [{thread_id}]: Using company_type: '{filters['company_type']}'")
@@ -2355,9 +2385,10 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             params["filters"] = filters
         elif force_fresh_search:
             logger.info(f"🚨 FORCED FRESH FILTER [{thread_id}]: Context change detected, building filters from fresh context")
-            
+
             filters = {}
-            
+
+            # STEP 1.1 FIX: Industry with sticky_context fallback for refinements
             if context.get("target_industry"):
                 filters["industry"] = context["target_industry"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW industry: '{context['target_industry']}'")
@@ -2366,16 +2397,25 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             elif context.get("education"):
                 filters["industry"] = context["education"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using education as industry: {context['education']}")
+            elif sticky_context.get("industry"):
+                # STEP 1.1: Fallback to sticky_context for multi-turn refinement
+                filters["industry"] = sticky_context["industry"]
+                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky industry: '{sticky_context['industry']}' (preserved from previous search)")
             elif context.get("current_role"):
                 # Phase 3: Trust normalized target_industry from normalization node
                 # Normalization already mapped profession → industry via ontology
                 if not filters.get("industry"):
                     logger.warning(f"🚨 FRESH FILTER [{thread_id}]: ⚠️ current_role present but no target_industry in normalized context - normalization should have filled this from profession '{context['current_role']}'")
 
+            # STEP 1.1 FIX: Location with sticky_context fallback for refinements
             if context.get("location"):
                 filters["location"] = context["location"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW location: '{context['location']}'")
-            
+            elif sticky_context.get("location"):
+                # STEP 1.1: Fallback to sticky_context for multi-turn refinement
+                filters["location"] = sticky_context["location"]
+                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky location: '{sticky_context['location']}' (preserved from previous search)")
+
             if context.get("company_type"):
                 filters["company_type"] = context["company_type"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW company_type: '{context['company_type']}'")
@@ -2426,24 +2466,33 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                     filters["original_industry"] = context["original_education"]
                 logger.info(f"✅ [{thread_id}] QUERY PRIORITY: Using education as industry: {context['education']}")
             else:
-                # No explicit industry in query - check profile as fallback
-                user_profile = state.get("profile", {})
-                profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
+                # No explicit industry in query - check sticky_context first, then profile as fallback
+                # STEP 1.1 FIX: Check sticky_context BEFORE profile for multi-turn refinements
+                if sticky_context.get("industry"):
+                    filters["industry"] = sticky_context["industry"]
+                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky industry: '{sticky_context['industry']}' (preserved from previous search)")
+                else:
+                    user_profile = state.get("profile", {})
+                    profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
 
-                if profile_industry:
-                    filters["industry"] = profile_industry
-                    logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: No industry in query, using profile industry: '{profile_industry}'")
-                elif context.get("current_role"):
-                    # Last resort: Use current_role (normalization should have mapped this to industry)
-                    logger.warning(f"⚠️ [{thread_id}] current_role present but no target_industry - normalization may have failed")
-                elif context.get("location") or context.get("company_type"):
-                    # Only location/company_type specified - use Technology as default
-                    filters["industry"] = "Technology"
-                    logger.info(f"🔧 [{thread_id}] DEFAULT FALLBACK: No industry specified, using Technology as default")
-            
+                    if profile_industry:
+                        filters["industry"] = profile_industry
+                        logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: No industry in query, using profile industry: '{profile_industry}'")
+                    elif context.get("current_role"):
+                        # Last resort: Use current_role (normalization should have mapped this to industry)
+                        logger.warning(f"⚠️ [{thread_id}] current_role present but no target_industry - normalization may have failed")
+                    elif context.get("location") or context.get("company_type"):
+                        # Only location/company_type specified - use Technology as default
+                        filters["industry"] = "Technology"
+                        logger.info(f"🔧 [{thread_id}] DEFAULT FALLBACK: No industry specified, using Technology as default")
+
+            # STEP 1.1 FIX: Location with sticky_context fallback
             if context.get("location"):
                 filters["location"] = context["location"]
-            
+            elif sticky_context.get("location"):
+                filters["location"] = sticky_context["location"]
+                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky location: '{sticky_context['location']}' (preserved from previous search)")
+
             if context.get("company_type"):
                 filters["company_type"] = context["company_type"]
                 logger.info(f"[{thread_id}] ✅ Added company_type filter: '{context['company_type']}'")
@@ -2458,7 +2507,17 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             # Store query override info for response generation
             if query_override_info:
                 params["query_override_info"] = query_override_info
-    
+
+    # REFINEMENT FIX: Add exclusions for search_companies when refining with shown_companies
+    # This prevents duplicate companies from appearing in refinement results
+    if intent in ["search_companies", "new_search", "refine_search"] and not params.get("exclusions"):
+        shown_companies = context.get("shown_companies", [])
+        if shown_companies:
+            shown_names = [c.get("name") for c in shown_companies if c.get("name")]
+            if shown_names:
+                params["exclusions"] = shown_names
+                logger.info(f"🔄 REFINEMENT FIX [{thread_id}]: Added {len(shown_names)} exclusions from shown_companies for refinement")
+
     params["filters"] = {k: v for k, v in params["filters"].items() if v}
     
     logger.info(f"[{thread_id}] Parameters built: filters={params['filters']}, offset={params['offset']}")

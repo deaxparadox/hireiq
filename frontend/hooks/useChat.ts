@@ -203,7 +203,18 @@ export const useChat = () => {
         // Only restore if session is recent
         if (isRecentSession) {
           console.log('💾 Restoring recent session:', sessionState.messages?.length || 0, 'messages');
-          return sessionState.messages || [];
+
+          // 🐛 FIX: Remove panel_data from restored messages to prevent showing stale companies
+          const messagesWithoutPanelData = (sessionState.messages || []).map((msg: Message) => {
+            if (msg.panel_data) {
+              console.log('🗑️ Removing stale panel_data from cached message:', msg.id);
+              const { panel_data, ...messageWithoutPanel } = msg;
+              return messageWithoutPanel;
+            }
+            return msg;
+          });
+
+          return messagesWithoutPanelData;
         } else {
           console.log('💾 Session too old, skipping restoration');
         }

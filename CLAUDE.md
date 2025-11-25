@@ -575,3 +575,4 @@ Each node in `backend/graph/nodes/` has a main processing function:
 - **Memory Usage**: < 512MB per conversation 
 - **Database Queries**: Optimized for < 100ms response
 - **Error Rate**: < 1% for production traffic
+- Memorize what you were doing

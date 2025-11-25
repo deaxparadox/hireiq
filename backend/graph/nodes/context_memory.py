@@ -139,7 +139,8 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
         context["conversation_phase"] = _serialize_conversation_phase(new_phase)
         
         # Handle search context based on intent - FIXED FOR CONTEXT PRESERVATION
-        context = await _manage_search_context(context, memory_inputs, thread_id)
+        # STEP 1.2: Pass state to access active_context.sticky_context
+        context = await _manage_search_context(context, memory_inputs, thread_id, state)
         
         # Update user profile with conflict resolution
         profile = await _update_user_profile(
@@ -425,19 +426,29 @@ def _determine_conversation_phase(state: ConversationState, context: Dict[str, A
 # SEARCH CONTEXT MANAGEMENT - FIXED
 # ============================================
 
-async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any], thread_id: str, state: ConversationState = None) -> Dict[str, Any]:
     """
     Intelligently manage search context to prevent pollution
     FIXED: Proper context preservation during industry switches
+
+    STEP 1.2: Added state parameter to access active_context.sticky_context
+    This ensures current_search is populated with sticky values when extraction is sparse
     """
-    
+
     intent = inputs["intent"]
     extracted = inputs["extracted_fields"]
     normalized = inputs["normalized_fields"]
     search_performed = inputs["search_performed"]
     search_results = inputs["search_results"]
     current_message = inputs.get("current_message", "").lower()
-    
+
+    # STEP 1.2: Get sticky_context for multi-turn context preservation
+    sticky_context = {}
+    if state:
+        active_context = state.get("active_context", {})
+        sticky_context = active_context.get("sticky_context", {})
+        logger.info(f"🔄 [{thread_id}] STICKY_CONTEXT available: industry='{sticky_context.get('industry')}', location='{sticky_context.get('location')}'")
+
     logger.debug(f"[{thread_id}] Managing search context for intent: {intent}")
     
     # Handle "new search" intent specifically
@@ -526,8 +537,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             else:
                 context["force_fresh_search"] = False
             
-            search_context = _create_search_context(normalized, extracted, previous_search)
-            
+            # STEP 1.2: Pass sticky_context for multi-turn preservation
+            search_context = _create_search_context(normalized, extracted, previous_search, sticky_context)
+
             # Add to search history
             search_history = context.get("search_history", [])
             search_history.append({
@@ -578,8 +590,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             context["shown_company_names"] = set()
             context["search_context_age"] = 0
         else:
-            context["current_search"] = _create_search_context(normalized, extracted)
-    
+            # STEP 1.2: Pass sticky_context for multi-turn preservation
+            context["current_search"] = _create_search_context(normalized, extracted, None, sticky_context)
+
     elif intent == "share_info":
         # Handle share_info containing company search criteria
         has_company_search_criteria = (
@@ -603,8 +616,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             else:
                 context["force_fresh_search"] = False
             
-            search_context = _create_search_context(normalized, extracted, previous_search)
-            
+            # STEP 1.2: Pass sticky_context for multi-turn preservation
+            search_context = _create_search_context(normalized, extracted, previous_search, sticky_context)
+
             search_history = context.get("search_history", [])
             search_history.append({
                 "search_context": search_context.copy(),
@@ -829,13 +843,31 @@ def _merge_search_criteria_with_preservation(existing: Dict, normalized: Dict, e
 # HELPER FUNCTIONS (KEEP ALL EXISTING)
 # ============================================
 
-def _create_search_context(normalized: Dict, extracted: Dict, previous_context: Dict = None) -> Dict[str, Any]:
-    """Create a new search context from normalized and extracted fields"""
-    
+def _create_search_context(normalized: Dict, extracted: Dict, previous_context: Dict = None, sticky_context: Dict = None) -> Dict[str, Any]:
+    """
+    Create a new search context from normalized and extracted fields
+
+    STEP 1.2: Added sticky_context parameter for multi-turn context preservation
+    Priority order: normalized > extracted > sticky_context > previous_context
+    """
+
     search_context = previous_context.copy() if previous_context else {}
-    
+
+    # STEP 1.2: Get sticky values for fallback
+    sticky = sticky_context or {}
+
     for field in ["target_industry", "location", "target_company_type", "company", "skills", "company_size"]:
+        # Priority: normalized > extracted > sticky_context
         value = normalized.get(field) or extracted.get(field)
+
+        # STEP 1.2: Fallback to sticky_context for industry/location
+        if not value and field == "target_industry" and sticky.get("industry"):
+            value = sticky["industry"]
+            logger.info(f"🔄 STICKY_CONTEXT: Using sticky industry '{value}' for current_search")
+        elif not value and field == "location" and sticky.get("location"):
+            value = sticky["location"]
+            logger.info(f"🔄 STICKY_CONTEXT: Using sticky location '{value}' for current_search")
+
         if value:
             if field == "target_industry":
                 search_context["industry"] = value
@@ -856,12 +888,12 @@ def _create_search_context(normalized: Dict, extracted: Dict, previous_context: 
                     search_context["skills"] = new_skills
             else:
                 search_context[field] = value
-    
+
     if "created_at" not in search_context:
         search_context["created_at"] = datetime.now().isoformat()
     search_context["last_updated"] = datetime.now().isoformat()
     search_context["search_type"] = "user_initiated" if not previous_context else "refined"
-    
+
     return search_context
 
 def _create_fallback_search_context() -> Dict[str, Any]:
@@ -873,43 +905,48 @@ def _create_fallback_search_context() -> Dict[str, Any]:
     }
 
 def _detect_search_context_change(previous_search: Dict, normalized_fields: Dict, extracted_fields: Dict, thread_id: str) -> bool:
-    """Detect if the new search represents a context change"""
-    
+    """
+    Detect if the new search represents a MAJOR context change (industry or location change).
+
+    NOTE: Adding filters like company_type (e.g., "startup only") is NOT a context change.
+    Sticky context should preserve industry/location while allowing filter refinements.
+    """
+
     if not previous_search:
         return True
-    
+
     new_industry = normalized_fields.get("target_industry") or extracted_fields.get("target_industry")
     new_location = normalized_fields.get("location") or extracted_fields.get("location")
-    new_company_type = normalized_fields.get("target_company_type") or extracted_fields.get("target_company_type")
-    
+
     previous_industry = previous_search.get("industry")
     previous_location = previous_search.get("location")
-    previous_company_type = previous_search.get("company_type")
-    
+
     context_changed = False
     change_reasons = []
-    
-    # Industry change detection
+
+    # ✅ FIXED: Only detect MAJOR context changes (industry or location)
+    # Adding filters (company_type) is NOT a context change
+
+    # Industry change detection - only if EXPLICITLY provided AND different
     if new_industry and previous_industry:
         if _safe_lower(new_industry) != _safe_lower(previous_industry):
             context_changed = True
             change_reasons.append(f"industry: '{previous_industry}' → '{new_industry}'")
-    
-    # Location change detection
+
+    # Location change detection - only if EXPLICITLY provided AND different
     if new_location and previous_location:
         if _safe_lower(new_location) != _safe_lower(previous_location):
             context_changed = True
             change_reasons.append(f"location: '{previous_location}' → '{new_location}'")
-    
-    # Company type change detection
-    if new_company_type and previous_company_type:
-        if _safe_lower(new_company_type) != _safe_lower(previous_company_type):
-            context_changed = True
-            change_reasons.append(f"company_type: '{previous_company_type}' → '{new_company_type}'")
-    
+
+    # ❌ REMOVED: Company type changes are refinements, not context changes
+    # This allows "startup only please" to ADD a filter without clearing industry context
+
     if context_changed:
         logger.info(f"[{thread_id}] Search context change detected: {', '.join(change_reasons)}")
-    
+    else:
+        logger.info(f"[{thread_id}] No major context change - preserving sticky context")
+
     return context_changed
 
 def _safe_lower(value):
