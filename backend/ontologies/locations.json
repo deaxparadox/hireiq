@@ -1,25 +1,34 @@
 {
   "schema_metadata": {
-    "version": "3.0.0",
-    "last_updated": "2025-01-26T00:00:00Z",
+    "version": "3.2.0",
+    "last_updated": "2025-01-26T14:00:00Z",
     "description": "Comprehensive global location normalization schema for mapping user location terms to database location formats",
     "purpose": "Resolve location synonyms, colloquialisms, and regional terms to actual database locations worldwide",
-    "standards_basis": ["ISO 3166-1 (Countries)", "ISO 3166-2 (Subdivisions)", "UN M49 (Regions)"],
-    "coverage": "Global locations with comprehensive coverage of tech hubs, business centers, and major cities across all continents including emerging markets",
-    "total_countries": 42,
-    "total_cities": 180
+    "standards_basis": [
+      "ISO 3166-1 (Countries)",
+      "ISO 3166-2 (Subdivisions)",
+      "UN M49 (Regions)"
+    ],
+    "coverage": "Global locations with comprehensive coverage of tech hubs, business centers, and major cities across all continents including Middle East, Africa, Eastern Europe, Oceania, and emerging markets",
+    "total_countries": 64,
+    "total_cities": 240
   },
   "locations": {
     "united_states": {
       "canonical_name": "United States",
-      "synonyms": ["usa", "us", "america", "united states of america"],
+      "synonyms": [
+        "usa",
+        "us",
+        "america",
+        "united states of america"
+      ],
       "regions": {
         "silicon_valley": {
           "canonical_name": "Silicon Valley",
           "description": "Technology hub in Northern California Bay Area",
           "database_locations": [
             "San Francisco, CA, USA",
-            "San Jose, CA, USA", 
+            "San Jose, CA, USA",
             "Palo Alto, CA, USA",
             "Mountain View, CA, USA",
             "Cupertino, CA, USA",
@@ -27,8 +36,25 @@
             "Redwood City, CA, USA",
             "Menlo Park, CA, USA"
           ],
-          "synonyms": ["silicon valley", "bay area", "sf bay area", "south bay", "peninsula"],
-          "keywords": ["silicon", "valley", "bay area", "sf bay", "tech hub"],
+          "synonyms": [
+            "silicon valley",
+            "bay area",
+            "sf bay area",
+            "south bay",
+            "peninsula",
+            "sf",
+            "san francisco",
+            "san fran",
+            "frisco",
+            "the bay"
+          ],
+          "keywords": [
+            "silicon",
+            "valley",
+            "bay area",
+            "sf bay",
+            "tech hub"
+          ],
           "confidence": 0.95
         },
         "new_york": {
@@ -41,8 +67,23 @@
             "Queens, NY, USA",
             "Jersey City, NJ, USA"
           ],
-          "synonyms": ["nyc", "new york city", "manhattan", "brooklyn", "big apple", "the city"],
-          "keywords": ["new york", "nyc", "manhattan", "brooklyn"],
+          "synonyms": [
+            "nyc",
+            "new york city",
+            "manhattan",
+            "brooklyn",
+            "big apple",
+            "the city",
+            "new york",
+            "new york state",
+            "ny state"
+          ],
+          "keywords": [
+            "new york",
+            "nyc",
+            "manhattan",
+            "brooklyn"
+          ],
           "confidence": 0.95
         },
         "los_angeles": {
@@ -55,8 +96,17 @@
             "Pasadena, CA, USA",
             "Irvine, CA, USA"
           ],
-          "synonyms": ["la", "los angeles", "southern california", "socal"],
-          "keywords": ["los angeles", "la", "southern california"],
+          "synonyms": [
+            "la",
+            "los angeles",
+            "southern california",
+            "socal"
+          ],
+          "keywords": [
+            "los angeles",
+            "la",
+            "southern california"
+          ],
           "confidence": 0.95
         },
         "austin": {
@@ -65,8 +115,14 @@
           "database_locations": [
             "Austin, TX, USA"
           ],
-          "synonyms": ["austin texas", "austin tx", "atx"],
-          "keywords": ["austin"],
+          "synonyms": [
+            "austin texas",
+            "austin tx",
+            "atx"
+          ],
+          "keywords": [
+            "austin"
+          ],
           "confidence": 0.95
         },
         "seattle": {
@@ -77,8 +133,16 @@
             "Bellevue, WA, USA",
             "Redmond, WA, USA"
           ],
-          "synonyms": ["seattle washington", "seattle wa", "pacific northwest", "pnw"],
-          "keywords": ["seattle", "pacific northwest"],
+          "synonyms": [
+            "seattle washington",
+            "seattle wa",
+            "pacific northwest",
+            "pnw"
+          ],
+          "keywords": [
+            "seattle",
+            "pacific northwest"
+          ],
           "confidence": 0.95
         },
         "boston": {
@@ -88,8 +152,15 @@
             "Boston, MA, USA",
             "Cambridge, MA, USA"
           ],
-          "synonyms": ["boston massachusetts", "cambridge", "boston ma"],
-          "keywords": ["boston", "cambridge"],
+          "synonyms": [
+            "boston massachusetts",
+            "cambridge",
+            "boston ma"
+          ],
+          "keywords": [
+            "boston",
+            "cambridge"
+          ],
           "confidence": 0.95
         },
         "washington_dc": {
@@ -101,8 +172,19 @@
             "Bethesda, MD, USA",
             "Reston, VA, USA"
           ],
-          "synonyms": ["dc", "washington dc", "dmv", "northern virginia", "nova"],
-          "keywords": ["washington", "dc", "dmv", "virginia"],
+          "synonyms": [
+            "dc",
+            "washington dc",
+            "dmv",
+            "northern virginia",
+            "nova"
+          ],
+          "keywords": [
+            "washington",
+            "dc",
+            "dmv",
+            "virginia"
+          ],
           "confidence": 0.95
         },
         "chicago": {
@@ -111,8 +193,14 @@
           "database_locations": [
             "Chicago, IL, USA"
           ],
-          "synonyms": ["chicago illinois", "chicago il", "windy city"],
-          "keywords": ["chicago"],
+          "synonyms": [
+            "chicago illinois",
+            "chicago il",
+            "windy city"
+          ],
+          "keywords": [
+            "chicago"
+          ],
           "confidence": 0.95
         },
         "denver": {
@@ -122,8 +210,15 @@
             "Denver, CO, USA",
             "Boulder, CO, USA"
           ],
-          "synonyms": ["denver colorado", "denver co", "boulder"],
-          "keywords": ["denver", "boulder"],
+          "synonyms": [
+            "denver colorado",
+            "denver co",
+            "boulder"
+          ],
+          "keywords": [
+            "denver",
+            "boulder"
+          ],
           "confidence": 0.95
         },
         "atlanta": {
@@ -132,8 +227,14 @@
           "database_locations": [
             "Atlanta, GA, USA"
           ],
-          "synonyms": ["atlanta georgia", "atlanta ga", "atl"],
-          "keywords": ["atlanta"],
+          "synonyms": [
+            "atlanta georgia",
+            "atlanta ga",
+            "atl"
+          ],
+          "keywords": [
+            "atlanta"
+          ],
           "confidence": 0.95
         },
         "research_triangle": {
@@ -145,24 +246,197 @@
             "Chapel Hill, NC, USA",
             "Cary, NC, USA"
           ],
-          "synonyms": ["research triangle", "rtp", "raleigh durham", "triangle"],
-          "keywords": ["research", "triangle", "raleigh", "durham"],
+          "synonyms": [
+            "research triangle",
+            "rtp",
+            "raleigh durham",
+            "triangle"
+          ],
+          "keywords": [
+            "research",
+            "triangle",
+            "raleigh",
+            "durham"
+          ],
           "confidence": 0.95
+        },
+        "miami": {
+          "canonical_name": "Miami",
+          "cities": [
+            "Miami"
+          ],
+          "synonyms": [
+            "miami",
+            "south florida",
+            "miami area"
+          ]
+        },
+        "san_diego": {
+          "canonical_name": "San Diego",
+          "cities": [
+            "San Diego"
+          ],
+          "synonyms": [
+            "san diego",
+            "sd"
+          ]
+        },
+        "portland": {
+          "canonical_name": "Portland",
+          "cities": [
+            "Portland"
+          ],
+          "synonyms": [
+            "portland",
+            "portland oregon",
+            "pdx"
+          ]
+        },
+        "phoenix": {
+          "canonical_name": "Phoenix",
+          "cities": [
+            "Phoenix"
+          ],
+          "synonyms": [
+            "phoenix",
+            "phoenix arizona",
+            "phx"
+          ]
+        },
+        "dallas": {
+          "canonical_name": "Dallas",
+          "cities": [
+            "Dallas"
+          ],
+          "synonyms": [
+            "dallas",
+            "dfw",
+            "dallas fort worth",
+            "dallas texas"
+          ]
+        },
+        "raleigh_durham": {
+          "canonical_name": "Raleigh",
+          "cities": [
+            "Raleigh"
+          ],
+          "synonyms": [
+            "raleigh",
+            "raleigh durham",
+            "research triangle",
+            "rtp",
+            "durham"
+          ]
+        },
+        "charlotte": {
+          "canonical_name": "Charlotte",
+          "cities": [
+            "Charlotte"
+          ],
+          "synonyms": [
+            "charlotte",
+            "charlotte nc"
+          ]
+        },
+        "minneapolis": {
+          "canonical_name": "Minneapolis",
+          "cities": [
+            "Minneapolis"
+          ],
+          "synonyms": [
+            "minneapolis",
+            "twin cities",
+            "minneapolis st paul"
+          ]
+        },
+        "detroit": {
+          "canonical_name": "Detroit",
+          "cities": [
+            "Detroit"
+          ],
+          "synonyms": [
+            "detroit",
+            "motor city",
+            "detroit michigan"
+          ]
+        },
+        "california": {
+          "canonical_name": "California",
+          "synonyms": [
+            "california",
+            "ca state"
+          ]
+        },
+        "texas": {
+          "canonical_name": "Texas",
+          "synonyms": [
+            "texas",
+            "tx"
+          ]
+        },
+        "florida": {
+          "canonical_name": "Florida",
+          "synonyms": [
+            "florida",
+            "fl"
+          ]
+        },
+        "east_coast": {
+          "canonical_name": "East Coast",
+          "synonyms": [
+            "east coast",
+            "eastern us",
+            "eastern united states"
+          ]
+        },
+        "west_coast": {
+          "canonical_name": "West Coast",
+          "synonyms": [
+            "west coast",
+            "western us",
+            "pacific coast"
+          ]
+        },
+        "midwest": {
+          "canonical_name": "Midwest",
+          "synonyms": [
+            "midwest",
+            "midwestern us",
+            "middle america"
+          ]
+        },
+        "south": {
+          "canonical_name": "South",
+          "synonyms": [
+            "south",
+            "southern us",
+            "southeast",
+            "southwest"
+          ]
         }
       },
       "country_mapping": {
         "description": "When user searches 'United States' or 'USA', include major tech hubs",
         "includes_all_regions": true,
         "database_locations": [
-          "San Francisco, CA, USA", "New York, NY, USA", "Los Angeles, CA, USA",
-          "Austin, TX, USA", "Seattle, WA, USA", "Boston, MA, USA",
-          "Washington, DC, USA", "Chicago, IL, USA", "Denver, CO, USA"
+          "San Francisco, CA, USA",
+          "New York, NY, USA",
+          "Los Angeles, CA, USA",
+          "Austin, TX, USA",
+          "Seattle, WA, USA",
+          "Boston, MA, USA",
+          "Washington, DC, USA",
+          "Chicago, IL, USA",
+          "Denver, CO, USA"
         ]
       }
     },
     "canada": {
       "canonical_name": "Canada",
-      "synonyms": ["ca", "canadian"],
+      "synonyms": [
+        "ca",
+        "canadian"
+      ],
       "regions": {
         "toronto": {
           "canonical_name": "Toronto",
@@ -172,8 +446,15 @@
             "Mississauga, ON, Canada",
             "Markham, ON, Canada"
           ],
-          "synonyms": ["toronto ontario", "toronto on", "gta", "greater toronto area"],
-          "keywords": ["toronto"],
+          "synonyms": [
+            "toronto ontario",
+            "toronto on",
+            "gta",
+            "greater toronto area"
+          ],
+          "keywords": [
+            "toronto"
+          ],
           "confidence": 0.95
         },
         "vancouver": {
@@ -183,8 +464,13 @@
             "Vancouver, BC, Canada",
             "Burnaby, BC, Canada"
           ],
-          "synonyms": ["vancouver bc", "vancouver british columbia"],
-          "keywords": ["vancouver"],
+          "synonyms": [
+            "vancouver bc",
+            "vancouver british columbia"
+          ],
+          "keywords": [
+            "vancouver"
+          ],
           "confidence": 0.95
         },
         "montreal": {
@@ -193,8 +479,14 @@
           "database_locations": [
             "Montreal, QC, Canada"
           ],
-          "synonyms": ["montreal quebec", "montreal qc", "mtl"],
-          "keywords": ["montreal"],
+          "synonyms": [
+            "montreal quebec",
+            "montreal qc",
+            "mtl"
+          ],
+          "keywords": [
+            "montreal"
+          ],
           "confidence": 0.95
         }
       },
@@ -202,13 +494,21 @@
         "description": "When user searches 'Canada', include all major Canadian cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Toronto, ON, Canada", "Vancouver, BC, Canada", "Montreal, QC, Canada"
+          "Toronto, ON, Canada",
+          "Vancouver, BC, Canada",
+          "Montreal, QC, Canada"
         ]
       }
     },
     "united_kingdom": {
       "canonical_name": "United Kingdom",
-      "synonyms": ["uk", "britain", "great britain", "england"],
+      "synonyms": [
+        "uk",
+        "britain",
+        "great britain",
+        "england",
+        "united kingdom"
+      ],
       "regions": {
         "london": {
           "canonical_name": "London",
@@ -216,8 +516,14 @@
           "database_locations": [
             "London, UK"
           ],
-          "synonyms": ["london", "london uk", "greater london"],
-          "keywords": ["london"],
+          "synonyms": [
+            "london",
+            "london uk",
+            "greater london"
+          ],
+          "keywords": [
+            "london"
+          ],
           "confidence": 0.95
         },
         "edinburgh": {
@@ -226,8 +532,13 @@
           "database_locations": [
             "Edinburgh, UK"
           ],
-          "synonyms": ["edinburgh scotland", "edinburgh uk"],
-          "keywords": ["edinburgh"],
+          "synonyms": [
+            "edinburgh scotland",
+            "edinburgh uk"
+          ],
+          "keywords": [
+            "edinburgh"
+          ],
           "confidence": 0.95
         },
         "manchester": {
@@ -236,8 +547,13 @@
           "database_locations": [
             "Manchester, UK"
           ],
-          "synonyms": ["manchester england", "manchester uk"],
-          "keywords": ["manchester"],
+          "synonyms": [
+            "manchester england",
+            "manchester uk"
+          ],
+          "keywords": [
+            "manchester"
+          ],
           "confidence": 0.95
         }
       },
@@ -245,13 +561,18 @@
         "description": "When user searches 'UK' or 'United Kingdom', include all UK cities",
         "includes_all_regions": true,
         "database_locations": [
-          "London, UK", "Edinburgh, UK", "Manchester, UK"
+          "London, UK",
+          "Edinburgh, UK",
+          "Manchester, UK"
         ]
       }
     },
     "germany": {
-      "canonical_name": "Germany", 
-      "synonyms": ["deutschland", "de"],
+      "canonical_name": "Germany",
+      "synonyms": [
+        "deutschland",
+        "de"
+      ],
       "regions": {
         "berlin": {
           "canonical_name": "Berlin",
@@ -259,8 +580,12 @@
           "database_locations": [
             "Berlin, Germany"
           ],
-          "synonyms": ["berlin"],
-          "keywords": ["berlin"],
+          "synonyms": [
+            "berlin"
+          ],
+          "keywords": [
+            "berlin"
+          ],
           "confidence": 0.95
         },
         "munich": {
@@ -269,8 +594,13 @@
           "database_locations": [
             "Munich, Germany"
           ],
-          "synonyms": ["munich", "münchen"],
-          "keywords": ["munich"],
+          "synonyms": [
+            "munich",
+            "m\u00fcnchen"
+          ],
+          "keywords": [
+            "munich"
+          ],
           "confidence": 0.95
         },
         "frankfurt": {
@@ -279,8 +609,13 @@
           "database_locations": [
             "Frankfurt, Germany"
           ],
-          "synonyms": ["frankfurt", "frankfurt am main"],
-          "keywords": ["frankfurt"],
+          "synonyms": [
+            "frankfurt",
+            "frankfurt am main"
+          ],
+          "keywords": [
+            "frankfurt"
+          ],
           "confidence": 0.95
         },
         "hamburg": {
@@ -289,8 +624,12 @@
           "database_locations": [
             "Hamburg, Germany"
           ],
-          "synonyms": ["hamburg"],
-          "keywords": ["hamburg"],
+          "synonyms": [
+            "hamburg"
+          ],
+          "keywords": [
+            "hamburg"
+          ],
           "confidence": 0.95
         }
       },
@@ -298,13 +637,19 @@
         "description": "When user searches 'Germany', include all German cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Berlin, Germany", "Munich, Germany", "Frankfurt, Germany", "Hamburg, Germany"
+          "Berlin, Germany",
+          "Munich, Germany",
+          "Frankfurt, Germany",
+          "Hamburg, Germany"
         ]
       }
     },
     "france": {
       "canonical_name": "France",
-      "synonyms": ["fr", "french"],
+      "synonyms": [
+        "fr",
+        "french"
+      ],
       "regions": {
         "paris": {
           "canonical_name": "Paris",
@@ -312,8 +657,12 @@
           "database_locations": [
             "Paris, France"
           ],
-          "synonyms": ["paris"],
-          "keywords": ["paris"],
+          "synonyms": [
+            "paris"
+          ],
+          "keywords": [
+            "paris"
+          ],
           "confidence": 0.95
         },
         "lyon": {
@@ -322,8 +671,12 @@
           "database_locations": [
             "Lyon, France"
           ],
-          "synonyms": ["lyon"],
-          "keywords": ["lyon"],
+          "synonyms": [
+            "lyon"
+          ],
+          "keywords": [
+            "lyon"
+          ],
           "confidence": 0.95
         }
       },
@@ -331,13 +684,18 @@
         "description": "When user searches 'France', include French cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Paris, France", "Lyon, France"
+          "Paris, France",
+          "Lyon, France"
         ]
       }
     },
     "netherlands": {
       "canonical_name": "Netherlands",
-      "synonyms": ["holland", "nl", "the netherlands"],
+      "synonyms": [
+        "holland",
+        "nl",
+        "the netherlands"
+      ],
       "regions": {
         "amsterdam_region": {
           "canonical_name": "Amsterdam Region",
@@ -347,8 +705,13 @@
             "Haarlem, Netherlands",
             "Almere, Netherlands"
           ],
-          "synonyms": ["amsterdam", "amsterdam area"],
-          "keywords": ["amsterdam"],
+          "synonyms": [
+            "amsterdam",
+            "amsterdam area"
+          ],
+          "keywords": [
+            "amsterdam"
+          ],
           "confidence": 0.95
         },
         "rotterdam_region": {
@@ -359,8 +722,16 @@
             "The Hague, Netherlands",
             "Delft, Netherlands"
           ],
-          "synonyms": ["rotterdam", "the hague", "den haag", "south holland"],
-          "keywords": ["rotterdam", "hague"],
+          "synonyms": [
+            "rotterdam",
+            "the hague",
+            "den haag",
+            "south holland"
+          ],
+          "keywords": [
+            "rotterdam",
+            "hague"
+          ],
           "confidence": 0.95
         },
         "utrecht_region": {
@@ -369,8 +740,12 @@
           "database_locations": [
             "Utrecht, Netherlands"
           ],
-          "synonyms": ["utrecht"],
-          "keywords": ["utrecht"],
+          "synonyms": [
+            "utrecht"
+          ],
+          "keywords": [
+            "utrecht"
+          ],
           "confidence": 0.95
         },
         "eindhoven_region": {
@@ -379,8 +754,14 @@
           "database_locations": [
             "Eindhoven, Netherlands"
           ],
-          "synonyms": ["eindhoven", "brainport"],
-          "keywords": ["eindhoven", "brainport"],
+          "synonyms": [
+            "eindhoven",
+            "brainport"
+          ],
+          "keywords": [
+            "eindhoven",
+            "brainport"
+          ],
           "confidence": 0.95
         }
       },
@@ -388,15 +769,22 @@
         "description": "When user searches 'Netherlands', include all Dutch cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Amsterdam, Netherlands", "Rotterdam, Netherlands", "The Hague, Netherlands",
-          "Utrecht, Netherlands", "Eindhoven, Netherlands", "Haarlem, Netherlands",
-          "Almere, Netherlands", "Delft, Netherlands"
+          "Amsterdam, Netherlands",
+          "Rotterdam, Netherlands",
+          "The Hague, Netherlands",
+          "Utrecht, Netherlands",
+          "Eindhoven, Netherlands",
+          "Haarlem, Netherlands",
+          "Almere, Netherlands",
+          "Delft, Netherlands"
         ]
       }
     },
     "sweden": {
       "canonical_name": "Sweden",
-      "synonyms": ["se"],
+      "synonyms": [
+        "se"
+      ],
       "regions": {
         "stockholm": {
           "canonical_name": "Stockholm",
@@ -404,8 +792,12 @@
           "database_locations": [
             "Stockholm, Sweden"
           ],
-          "synonyms": ["stockholm"],
-          "keywords": ["stockholm"],
+          "synonyms": [
+            "stockholm"
+          ],
+          "keywords": [
+            "stockholm"
+          ],
           "confidence": 0.95
         },
         "gothenburg": {
@@ -414,8 +806,13 @@
           "database_locations": [
             "Gothenburg, Sweden"
           ],
-          "synonyms": ["gothenburg", "göteborg"],
-          "keywords": ["gothenburg"],
+          "synonyms": [
+            "gothenburg",
+            "g\u00f6teborg"
+          ],
+          "keywords": [
+            "gothenburg"
+          ],
           "confidence": 0.95
         }
       },
@@ -423,13 +820,17 @@
         "description": "When user searches 'Sweden', include Swedish cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Stockholm, Sweden", "Gothenburg, Sweden"
+          "Stockholm, Sweden",
+          "Gothenburg, Sweden"
         ]
       }
     },
     "switzerland": {
       "canonical_name": "Switzerland",
-      "synonyms": ["ch", "swiss"],
+      "synonyms": [
+        "ch",
+        "swiss"
+      ],
       "regions": {
         "zurich": {
           "canonical_name": "Zurich",
@@ -437,8 +838,13 @@
           "database_locations": [
             "Zurich, Switzerland"
           ],
-          "synonyms": ["zurich", "zürich"],
-          "keywords": ["zurich"],
+          "synonyms": [
+            "zurich",
+            "z\u00fcrich"
+          ],
+          "keywords": [
+            "zurich"
+          ],
           "confidence": 0.95
         },
         "geneva": {
@@ -447,8 +853,13 @@
           "database_locations": [
             "Geneva, Switzerland"
           ],
-          "synonyms": ["geneva", "genève"],
-          "keywords": ["geneva"],
+          "synonyms": [
+            "geneva",
+            "gen\u00e8ve"
+          ],
+          "keywords": [
+            "geneva"
+          ],
           "confidence": 0.95
         }
       },
@@ -456,13 +867,17 @@
         "description": "When user searches 'Switzerland', include Swiss cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Zurich, Switzerland", "Geneva, Switzerland"
+          "Zurich, Switzerland",
+          "Geneva, Switzerland"
         ]
       }
     },
     "ireland": {
       "canonical_name": "Ireland",
-      "synonyms": ["ie", "irish"],
+      "synonyms": [
+        "ie",
+        "irish"
+      ],
       "regions": {
         "dublin": {
           "canonical_name": "Dublin",
@@ -470,8 +885,12 @@
           "database_locations": [
             "Dublin, Ireland"
           ],
-          "synonyms": ["dublin"],
-          "keywords": ["dublin"],
+          "synonyms": [
+            "dublin"
+          ],
+          "keywords": [
+            "dublin"
+          ],
           "confidence": 0.95
         }
       },
@@ -485,7 +904,10 @@
     },
     "denmark": {
       "canonical_name": "Denmark",
-      "synonyms": ["dk", "danish"],
+      "synonyms": [
+        "dk",
+        "danish"
+      ],
       "regions": {
         "copenhagen": {
           "canonical_name": "Copenhagen",
@@ -493,8 +915,13 @@
           "database_locations": [
             "Copenhagen, Denmark"
           ],
-          "synonyms": ["copenhagen", "københavn"],
-          "keywords": ["copenhagen"],
+          "synonyms": [
+            "copenhagen",
+            "k\u00f8benhavn"
+          ],
+          "keywords": [
+            "copenhagen"
+          ],
           "confidence": 0.95
         }
       },
@@ -508,7 +935,10 @@
     },
     "finland": {
       "canonical_name": "Finland",
-      "synonyms": ["fi", "finnish"],
+      "synonyms": [
+        "fi",
+        "finnish"
+      ],
       "regions": {
         "helsinki": {
           "canonical_name": "Helsinki",
@@ -516,8 +946,12 @@
           "database_locations": [
             "Helsinki, Finland"
           ],
-          "synonyms": ["helsinki"],
-          "keywords": ["helsinki"],
+          "synonyms": [
+            "helsinki"
+          ],
+          "keywords": [
+            "helsinki"
+          ],
           "confidence": 0.95
         }
       },
@@ -531,7 +965,10 @@
     },
     "norway": {
       "canonical_name": "Norway",
-      "synonyms": ["no", "norwegian"],
+      "synonyms": [
+        "no",
+        "norwegian"
+      ],
       "regions": {
         "oslo": {
           "canonical_name": "Oslo",
@@ -539,8 +976,12 @@
           "database_locations": [
             "Oslo, Norway"
           ],
-          "synonyms": ["oslo"],
-          "keywords": ["oslo"],
+          "synonyms": [
+            "oslo"
+          ],
+          "keywords": [
+            "oslo"
+          ],
           "confidence": 0.95
         }
       },
@@ -554,7 +995,11 @@
     },
     "spain": {
       "canonical_name": "Spain",
-      "synonyms": ["es", "spanish", "españa"],
+      "synonyms": [
+        "es",
+        "spanish",
+        "espa\u00f1a"
+      ],
       "regions": {
         "madrid": {
           "canonical_name": "Madrid",
@@ -562,8 +1007,12 @@
           "database_locations": [
             "Madrid, Spain"
           ],
-          "synonyms": ["madrid"],
-          "keywords": ["madrid"],
+          "synonyms": [
+            "madrid"
+          ],
+          "keywords": [
+            "madrid"
+          ],
           "confidence": 0.95
         },
         "barcelona": {
@@ -572,8 +1021,12 @@
           "database_locations": [
             "Barcelona, Spain"
           ],
-          "synonyms": ["barcelona"],
-          "keywords": ["barcelona"],
+          "synonyms": [
+            "barcelona"
+          ],
+          "keywords": [
+            "barcelona"
+          ],
           "confidence": 0.95
         }
       },
@@ -581,13 +1034,18 @@
         "description": "When user searches 'Spain', include Spanish cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Madrid, Spain", "Barcelona, Spain"
+          "Madrid, Spain",
+          "Barcelona, Spain"
         ]
       }
     },
     "italy": {
       "canonical_name": "Italy",
-      "synonyms": ["it", "italian", "italia"],
+      "synonyms": [
+        "it",
+        "italian",
+        "italia"
+      ],
       "regions": {
         "milan": {
           "canonical_name": "Milan",
@@ -595,8 +1053,13 @@
           "database_locations": [
             "Milan, Italy"
           ],
-          "synonyms": ["milan", "milano"],
-          "keywords": ["milan"],
+          "synonyms": [
+            "milan",
+            "milano"
+          ],
+          "keywords": [
+            "milan"
+          ],
           "confidence": 0.95
         },
         "rome": {
@@ -605,8 +1068,13 @@
           "database_locations": [
             "Rome, Italy"
           ],
-          "synonyms": ["rome", "roma"],
-          "keywords": ["rome"],
+          "synonyms": [
+            "rome",
+            "roma"
+          ],
+          "keywords": [
+            "rome"
+          ],
           "confidence": 0.95
         }
       },
@@ -614,13 +1082,17 @@
         "description": "When user searches 'Italy', include Italian cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Milan, Italy", "Rome, Italy"
+          "Milan, Italy",
+          "Rome, Italy"
         ]
       }
     },
     "singapore": {
       "canonical_name": "Singapore",
-      "synonyms": ["sg", "singaporean"],
+      "synonyms": [
+        "sg",
+        "singaporean"
+      ],
       "regions": {
         "singapore_city": {
           "canonical_name": "Singapore",
@@ -628,8 +1100,13 @@
           "database_locations": [
             "Singapore"
           ],
-          "synonyms": ["singapore", "sg"],
-          "keywords": ["singapore"],
+          "synonyms": [
+            "singapore",
+            "sg"
+          ],
+          "keywords": [
+            "singapore"
+          ],
           "confidence": 0.95
         }
       },
@@ -643,7 +1120,11 @@
     },
     "japan": {
       "canonical_name": "Japan",
-      "synonyms": ["jp", "japanese", "nippon"],
+      "synonyms": [
+        "jp",
+        "japanese",
+        "nippon"
+      ],
       "regions": {
         "tokyo": {
           "canonical_name": "Tokyo",
@@ -653,8 +1134,12 @@
             "Shibuya, Japan",
             "Shinjuku, Japan"
           ],
-          "synonyms": ["tokyo"],
-          "keywords": ["tokyo"],
+          "synonyms": [
+            "tokyo"
+          ],
+          "keywords": [
+            "tokyo"
+          ],
           "confidence": 0.95
         },
         "osaka": {
@@ -663,8 +1148,12 @@
           "database_locations": [
             "Osaka, Japan"
           ],
-          "synonyms": ["osaka"],
-          "keywords": ["osaka"],
+          "synonyms": [
+            "osaka"
+          ],
+          "keywords": [
+            "osaka"
+          ],
           "confidence": 0.95
         }
       },
@@ -672,13 +1161,19 @@
         "description": "When user searches 'Japan', include Japanese cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Tokyo, Japan", "Osaka, Japan"
+          "Tokyo, Japan",
+          "Osaka, Japan"
         ]
       }
     },
     "south_korea": {
       "canonical_name": "South Korea",
-      "synonyms": ["kr", "korea", "korean"],
+      "synonyms": [
+        "kr",
+        "korea",
+        "korean",
+        "south korea"
+      ],
       "regions": {
         "seoul": {
           "canonical_name": "Seoul",
@@ -687,8 +1182,12 @@
             "Seoul, South Korea",
             "Gangnam, South Korea"
           ],
-          "synonyms": ["seoul"],
-          "keywords": ["seoul"],
+          "synonyms": [
+            "seoul"
+          ],
+          "keywords": [
+            "seoul"
+          ],
           "confidence": 0.95
         }
       },
@@ -702,7 +1201,10 @@
     },
     "hong_kong": {
       "canonical_name": "Hong Kong",
-      "synonyms": ["hk", "hong kong sar"],
+      "synonyms": [
+        "hk",
+        "hong kong sar"
+      ],
       "regions": {
         "hong_kong_island": {
           "canonical_name": "Hong Kong",
@@ -710,8 +1212,13 @@
           "database_locations": [
             "Hong Kong"
           ],
-          "synonyms": ["hong kong", "hk"],
-          "keywords": ["hong kong"],
+          "synonyms": [
+            "hong kong",
+            "hk"
+          ],
+          "keywords": [
+            "hong kong"
+          ],
           "confidence": 0.95
         }
       },
@@ -725,7 +1232,10 @@
     },
     "taiwan": {
       "canonical_name": "Taiwan",
-      "synonyms": ["tw", "taiwanese"],
+      "synonyms": [
+        "tw",
+        "taiwanese"
+      ],
       "regions": {
         "taipei": {
           "canonical_name": "Taipei",
@@ -733,8 +1243,12 @@
           "database_locations": [
             "Taipei, Taiwan"
           ],
-          "synonyms": ["taipei"],
-          "keywords": ["taipei"],
+          "synonyms": [
+            "taipei"
+          ],
+          "keywords": [
+            "taipei"
+          ],
           "confidence": 0.95
         }
       },
@@ -748,7 +1262,11 @@
     },
     "india": {
       "canonical_name": "India",
-      "synonyms": ["in", "indian", "bharat"],
+      "synonyms": [
+        "in",
+        "indian",
+        "bharat"
+      ],
       "regions": {
         "bangalore": {
           "canonical_name": "Bangalore",
@@ -757,8 +1275,15 @@
             "Bangalore, India",
             "Bengaluru, India"
           ],
-          "synonyms": ["bangalore", "bengaluru", "blr"],
-          "keywords": ["bangalore", "bengaluru"],
+          "synonyms": [
+            "bangalore",
+            "bengaluru",
+            "blr"
+          ],
+          "keywords": [
+            "bangalore",
+            "bengaluru"
+          ],
           "confidence": 0.95
         },
         "mumbai": {
@@ -767,8 +1292,13 @@
           "database_locations": [
             "Mumbai, India"
           ],
-          "synonyms": ["mumbai", "bombay"],
-          "keywords": ["mumbai"],
+          "synonyms": [
+            "mumbai",
+            "bombay"
+          ],
+          "keywords": [
+            "mumbai"
+          ],
           "confidence": 0.95
         },
         "delhi": {
@@ -779,8 +1309,19 @@
             "Gurgaon, India",
             "Noida, India"
           ],
-          "synonyms": ["delhi", "new delhi", "ncr", "gurgaon", "noida", "gurugram"],
-          "keywords": ["delhi", "gurgaon", "noida"],
+          "synonyms": [
+            "delhi",
+            "new delhi",
+            "ncr",
+            "gurgaon",
+            "noida",
+            "gurugram"
+          ],
+          "keywords": [
+            "delhi",
+            "gurgaon",
+            "noida"
+          ],
           "confidence": 0.95
         },
         "hyderabad": {
@@ -789,8 +1330,14 @@
           "database_locations": [
             "Hyderabad, India"
           ],
-          "synonyms": ["hyderabad", "hyd", "cyberabad"],
-          "keywords": ["hyderabad"],
+          "synonyms": [
+            "hyderabad",
+            "hyd",
+            "cyberabad"
+          ],
+          "keywords": [
+            "hyderabad"
+          ],
           "confidence": 0.95
         },
         "pune": {
@@ -799,8 +1346,12 @@
           "database_locations": [
             "Pune, India"
           ],
-          "synonyms": ["pune"],
-          "keywords": ["pune"],
+          "synonyms": [
+            "pune"
+          ],
+          "keywords": [
+            "pune"
+          ],
           "confidence": 0.95
         },
         "chennai": {
@@ -809,23 +1360,152 @@
           "database_locations": [
             "Chennai, India"
           ],
-          "synonyms": ["chennai", "madras"],
-          "keywords": ["chennai"],
+          "synonyms": [
+            "chennai",
+            "madras"
+          ],
+          "keywords": [
+            "chennai"
+          ],
           "confidence": 0.95
+        },
+        "kolkata": {
+          "canonical_name": "Kolkata",
+          "description": "East India's commercial and cultural capital",
+          "database_locations": [
+            "Kolkata, India"
+          ],
+          "synonyms": [
+            "kolkata",
+            "calcutta"
+          ],
+          "keywords": [
+            "kolkata"
+          ],
+          "confidence": 0.95
+        },
+        "ahmedabad": {
+          "canonical_name": "Ahmedabad",
+          "description": "Gujarat's largest city and emerging tech hub",
+          "database_locations": [
+            "Ahmedabad, India"
+          ],
+          "synonyms": [
+            "ahmedabad",
+            "amdavad"
+          ],
+          "keywords": [
+            "ahmedabad"
+          ],
+          "confidence": 0.93
+        },
+        "kochi": {
+          "canonical_name": "Kochi",
+          "description": "Kerala's tech and startup hub (Startup Village, Infopark)",
+          "database_locations": [
+            "Kochi, India",
+            "Cochin, India"
+          ],
+          "synonyms": [
+            "kochi",
+            "cochin"
+          ],
+          "keywords": [
+            "kochi"
+          ],
+          "confidence": 0.91
+        },
+        "jaipur": {
+          "canonical_name": "Jaipur",
+          "description": "Rajasthan's capital and IT hub",
+          "database_locations": [
+            "Jaipur, India"
+          ],
+          "synonyms": [
+            "jaipur"
+          ],
+          "keywords": [
+            "jaipur"
+          ],
+          "confidence": 0.88
+        },
+        "chandigarh": {
+          "canonical_name": "Chandigarh",
+          "description": "North India IT hub (IT Park Chandigarh)",
+          "database_locations": [
+            "Chandigarh, India",
+            "Mohali, India"
+          ],
+          "synonyms": [
+            "chandigarh",
+            "mohali"
+          ],
+          "keywords": [
+            "chandigarh"
+          ],
+          "confidence": 0.88
+        },
+        "thiruvananthapuram": {
+          "canonical_name": "Thiruvananthapuram",
+          "description": "Kerala's capital with Technopark",
+          "database_locations": [
+            "Thiruvananthapuram, India",
+            "Trivandrum, India"
+          ],
+          "synonyms": [
+            "thiruvananthapuram",
+            "trivandrum",
+            "technopark"
+          ],
+          "keywords": [
+            "thiruvananthapuram"
+          ],
+          "confidence": 0.88
+        },
+        "coimbatore": {
+          "canonical_name": "Coimbatore",
+          "description": "Tamil Nadu's emerging IT and startup hub",
+          "database_locations": [
+            "Coimbatore, India"
+          ],
+          "synonyms": [
+            "coimbatore"
+          ],
+          "keywords": [
+            "coimbatore"
+          ],
+          "confidence": 0.85
         }
       },
       "country_mapping": {
         "description": "When user searches 'India', include all major Indian tech cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Bangalore, India", "Mumbai, India", "New Delhi, India", "Hyderabad, India",
-          "Pune, India", "Chennai, India", "Gurgaon, India", "Noida, India"
+          "Bangalore, India",
+          "Mumbai, India",
+          "New Delhi, India",
+          "Hyderabad, India",
+          "Pune, India",
+          "Chennai, India",
+          "Gurgaon, India",
+          "Noida, India",
+          "Kolkata, India",
+          "Ahmedabad, India",
+          "Kochi, India",
+          "Jaipur, India",
+          "Chandigarh, India",
+          "Thiruvananthapuram, India",
+          "Coimbatore, India"
         ]
       }
     },
     "australia": {
       "canonical_name": "Australia",
-      "synonyms": ["au", "australian", "aussie"],
+      "synonyms": [
+        "au",
+        "australian",
+        "aussie"
+      ],
       "regions": {
         "sydney": {
           "canonical_name": "Sydney",
@@ -833,8 +1513,12 @@
           "database_locations": [
             "Sydney, Australia"
           ],
-          "synonyms": ["sydney"],
-          "keywords": ["sydney"],
+          "synonyms": [
+            "sydney"
+          ],
+          "keywords": [
+            "sydney"
+          ],
           "confidence": 0.95
         },
         "melbourne": {
@@ -843,8 +1527,12 @@
           "database_locations": [
             "Melbourne, Australia"
           ],
-          "synonyms": ["melbourne"],
-          "keywords": ["melbourne"],
+          "synonyms": [
+            "melbourne"
+          ],
+          "keywords": [
+            "melbourne"
+          ],
           "confidence": 0.95
         }
       },
@@ -852,13 +1540,17 @@
         "description": "When user searches 'Australia', include Australian cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Sydney, Australia", "Melbourne, Australia"
+          "Sydney, Australia",
+          "Melbourne, Australia"
         ]
       }
     },
     "israel": {
       "canonical_name": "Israel",
-      "synonyms": ["il", "israeli"],
+      "synonyms": [
+        "il",
+        "israeli"
+      ],
       "regions": {
         "tel_aviv": {
           "canonical_name": "Tel Aviv",
@@ -866,8 +1558,13 @@
           "database_locations": [
             "Tel Aviv, Israel"
           ],
-          "synonyms": ["tel aviv", "tel-aviv"],
-          "keywords": ["tel aviv"],
+          "synonyms": [
+            "tel aviv",
+            "tel-aviv"
+          ],
+          "keywords": [
+            "tel aviv"
+          ],
           "confidence": 0.95
         }
       },
@@ -881,7 +1578,10 @@
     },
     "united_arab_emirates": {
       "canonical_name": "United Arab Emirates",
-      "synonyms": ["uae", "emirates"],
+      "synonyms": [
+        "uae",
+        "emirates"
+      ],
       "regions": {
         "dubai": {
           "canonical_name": "Dubai",
@@ -889,9 +1589,22 @@
           "database_locations": [
             "Dubai, UAE"
           ],
-          "synonyms": ["dubai"],
-          "keywords": ["dubai"],
+          "synonyms": [
+            "dubai"
+          ],
+          "keywords": [
+            "dubai"
+          ],
           "confidence": 0.95
+        },
+        "abu_dhabi": {
+          "canonical_name": "Abu Dhabi",
+          "cities": [
+            "Abu Dhabi"
+          ],
+          "synonyms": [
+            "abu dhabi"
+          ]
         }
       },
       "country_mapping": {
@@ -904,17 +1617,27 @@
     },
     "brazil": {
       "canonical_name": "Brazil",
-      "synonyms": ["br", "brazilian", "brasil"],
+      "synonyms": [
+        "br",
+        "brazilian",
+        "brasil"
+      ],
       "iso_code": "BR",
       "regions": {
         "sao_paulo": {
-          "canonical_name": "São Paulo",
+          "canonical_name": "S\u00e3o Paulo",
           "description": "Brazil's business capital",
           "database_locations": [
-            "São Paulo, Brazil"
+            "S\u00e3o Paulo, Brazil"
           ],
-          "synonyms": ["sao paulo", "são paulo", "sp"],
-          "keywords": ["sao paulo"],
+          "synonyms": [
+            "sao paulo",
+            "s\u00e3o paulo",
+            "sp"
+          ],
+          "keywords": [
+            "sao paulo"
+          ],
           "confidence": 0.95
         },
         "rio_de_janeiro": {
@@ -923,8 +1646,14 @@
           "database_locations": [
             "Rio de Janeiro, Brazil"
           ],
-          "synonyms": ["rio de janeiro", "rio", "rj"],
-          "keywords": ["rio"],
+          "synonyms": [
+            "rio de janeiro",
+            "rio",
+            "rj"
+          ],
+          "keywords": [
+            "rio"
+          ],
           "confidence": 0.95
         }
       },
@@ -932,13 +1661,19 @@
         "description": "When user searches 'Brazil', include Brazilian cities",
         "includes_all_regions": true,
         "database_locations": [
-          "São Paulo, Brazil", "Rio de Janeiro, Brazil"
+          "S\u00e3o Paulo, Brazil",
+          "Rio de Janeiro, Brazil"
         ]
       }
     },
     "china": {
       "canonical_name": "China",
-      "synonyms": ["cn", "chinese", "prc", "peoples republic"],
+      "synonyms": [
+        "cn",
+        "chinese",
+        "prc",
+        "peoples republic"
+      ],
       "iso_code": "CN",
       "regions": {
         "beijing": {
@@ -947,8 +1682,13 @@
           "database_locations": [
             "Beijing, China"
           ],
-          "synonyms": ["beijing", "peking"],
-          "keywords": ["beijing"],
+          "synonyms": [
+            "beijing",
+            "peking"
+          ],
+          "keywords": [
+            "beijing"
+          ],
           "confidence": 0.95
         },
         "shanghai": {
@@ -958,8 +1698,12 @@
             "Shanghai, China",
             "Pudong, China"
           ],
-          "synonyms": ["shanghai"],
-          "keywords": ["shanghai"],
+          "synonyms": [
+            "shanghai"
+          ],
+          "keywords": [
+            "shanghai"
+          ],
           "confidence": 0.95
         },
         "shenzhen": {
@@ -968,8 +1712,13 @@
           "database_locations": [
             "Shenzhen, China"
           ],
-          "synonyms": ["shenzhen"],
-          "keywords": ["shenzhen", "hardware"],
+          "synonyms": [
+            "shenzhen"
+          ],
+          "keywords": [
+            "shenzhen",
+            "hardware"
+          ],
           "confidence": 0.95
         },
         "hangzhou": {
@@ -978,8 +1727,12 @@
           "database_locations": [
             "Hangzhou, China"
           ],
-          "synonyms": ["hangzhou"],
-          "keywords": ["hangzhou"],
+          "synonyms": [
+            "hangzhou"
+          ],
+          "keywords": [
+            "hangzhou"
+          ],
           "confidence": 0.93
         },
         "guangzhou": {
@@ -988,8 +1741,13 @@
           "database_locations": [
             "Guangzhou, China"
           ],
-          "synonyms": ["guangzhou", "canton"],
-          "keywords": ["guangzhou"],
+          "synonyms": [
+            "guangzhou",
+            "canton"
+          ],
+          "keywords": [
+            "guangzhou"
+          ],
           "confidence": 0.93
         }
       },
@@ -997,13 +1755,21 @@
         "description": "When user searches 'China', include Chinese tech cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Beijing, China", "Shanghai, China", "Shenzhen, China", "Hangzhou, China", "Guangzhou, China"
+          "Beijing, China",
+          "Shanghai, China",
+          "Shenzhen, China",
+          "Hangzhou, China",
+          "Guangzhou, China"
         ]
       }
     },
     "mexico": {
       "canonical_name": "Mexico",
-      "synonyms": ["mx", "mexican", "méxico"],
+      "synonyms": [
+        "mx",
+        "mexican",
+        "m\u00e9xico"
+      ],
       "iso_code": "MX",
       "regions": {
         "mexico_city": {
@@ -1013,8 +1779,15 @@
             "Mexico City, Mexico",
             "CDMX, Mexico"
           ],
-          "synonyms": ["mexico city", "cdmx", "ciudad de mexico", "df"],
-          "keywords": ["mexico city"],
+          "synonyms": [
+            "mexico city",
+            "cdmx",
+            "ciudad de mexico",
+            "df"
+          ],
+          "keywords": [
+            "mexico city"
+          ],
           "confidence": 0.95
         },
         "guadalajara": {
@@ -1023,8 +1796,13 @@
           "database_locations": [
             "Guadalajara, Mexico"
           ],
-          "synonyms": ["guadalajara", "gdl"],
-          "keywords": ["guadalajara"],
+          "synonyms": [
+            "guadalajara",
+            "gdl"
+          ],
+          "keywords": [
+            "guadalajara"
+          ],
           "confidence": 0.93
         },
         "monterrey": {
@@ -1033,8 +1811,13 @@
           "database_locations": [
             "Monterrey, Mexico"
           ],
-          "synonyms": ["monterrey", "mty"],
-          "keywords": ["monterrey"],
+          "synonyms": [
+            "monterrey",
+            "mty"
+          ],
+          "keywords": [
+            "monterrey"
+          ],
           "confidence": 0.93
         }
       },
@@ -1042,13 +1825,19 @@
         "description": "When user searches 'Mexico', include Mexican cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Mexico City, Mexico", "Guadalajara, Mexico", "Monterrey, Mexico"
+          "Mexico City, Mexico",
+          "Guadalajara, Mexico",
+          "Monterrey, Mexico"
         ]
       }
     },
     "argentina": {
       "canonical_name": "Argentina",
-      "synonyms": ["ar", "argentine", "argentinian"],
+      "synonyms": [
+        "ar",
+        "argentine",
+        "argentinian"
+      ],
       "iso_code": "AR",
       "regions": {
         "buenos_aires": {
@@ -1057,8 +1846,14 @@
           "database_locations": [
             "Buenos Aires, Argentina"
           ],
-          "synonyms": ["buenos aires", "bsas", "ba"],
-          "keywords": ["buenos aires"],
+          "synonyms": [
+            "buenos aires",
+            "bsas",
+            "ba"
+          ],
+          "keywords": [
+            "buenos aires"
+          ],
           "confidence": 0.95
         }
       },
@@ -1072,29 +1867,42 @@
     },
     "colombia": {
       "canonical_name": "Colombia",
-      "synonyms": ["co", "colombian"],
+      "synonyms": [
+        "co",
+        "colombian"
+      ],
       "iso_code": "CO",
       "regions": {
         "bogota": {
-          "canonical_name": "Bogotá",
+          "canonical_name": "Bogot\u00e1",
           "description": "Colombia's capital and tech center",
           "database_locations": [
-            "Bogotá, Colombia",
+            "Bogot\u00e1, Colombia",
             "Bogota, Colombia"
           ],
-          "synonyms": ["bogota", "bogotá"],
-          "keywords": ["bogota"],
+          "synonyms": [
+            "bogota",
+            "bogot\u00e1"
+          ],
+          "keywords": [
+            "bogota"
+          ],
           "confidence": 0.95
         },
         "medellin": {
-          "canonical_name": "Medellín",
+          "canonical_name": "Medell\u00edn",
           "description": "Colombia's innovation hub",
           "database_locations": [
-            "Medellín, Colombia",
+            "Medell\u00edn, Colombia",
             "Medellin, Colombia"
           ],
-          "synonyms": ["medellin", "medellín"],
-          "keywords": ["medellin"],
+          "synonyms": [
+            "medellin",
+            "medell\u00edn"
+          ],
+          "keywords": [
+            "medellin"
+          ],
           "confidence": 0.93
         }
       },
@@ -1102,13 +1910,17 @@
         "description": "When user searches 'Colombia', include Colombian cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Bogotá, Colombia", "Medellín, Colombia"
+          "Bogot\u00e1, Colombia",
+          "Medell\u00edn, Colombia"
         ]
       }
     },
     "chile": {
       "canonical_name": "Chile",
-      "synonyms": ["cl", "chilean"],
+      "synonyms": [
+        "cl",
+        "chilean"
+      ],
       "iso_code": "CL",
       "regions": {
         "santiago": {
@@ -1117,8 +1929,12 @@
           "database_locations": [
             "Santiago, Chile"
           ],
-          "synonyms": ["santiago"],
-          "keywords": ["santiago"],
+          "synonyms": [
+            "santiago"
+          ],
+          "keywords": [
+            "santiago"
+          ],
           "confidence": 0.95
         }
       },
@@ -1132,7 +1948,11 @@
     },
     "poland": {
       "canonical_name": "Poland",
-      "synonyms": ["pl", "polish", "polska"],
+      "synonyms": [
+        "pl",
+        "polish",
+        "polska"
+      ],
       "iso_code": "PL",
       "regions": {
         "warsaw": {
@@ -1141,30 +1961,46 @@
           "database_locations": [
             "Warsaw, Poland"
           ],
-          "synonyms": ["warsaw", "warszawa"],
-          "keywords": ["warsaw"],
+          "synonyms": [
+            "warsaw",
+            "warszawa"
+          ],
+          "keywords": [
+            "warsaw"
+          ],
           "confidence": 0.95
         },
         "krakow": {
-          "canonical_name": "Kraków",
+          "canonical_name": "Krak\u00f3w",
           "description": "Poland's second tech hub",
           "database_locations": [
-            "Kraków, Poland",
+            "Krak\u00f3w, Poland",
             "Krakow, Poland"
           ],
-          "synonyms": ["krakow", "kraków", "cracow"],
-          "keywords": ["krakow"],
+          "synonyms": [
+            "krakow",
+            "krak\u00f3w",
+            "cracow"
+          ],
+          "keywords": [
+            "krakow"
+          ],
           "confidence": 0.93
         },
         "wroclaw": {
-          "canonical_name": "Wrocław",
+          "canonical_name": "Wroc\u0142aw",
           "description": "Poland's third tech center",
           "database_locations": [
-            "Wrocław, Poland",
+            "Wroc\u0142aw, Poland",
             "Wroclaw, Poland"
           ],
-          "synonyms": ["wroclaw", "wrocław"],
-          "keywords": ["wroclaw"],
+          "synonyms": [
+            "wroclaw",
+            "wroc\u0142aw"
+          ],
+          "keywords": [
+            "wroclaw"
+          ],
           "confidence": 0.91
         }
       },
@@ -1172,13 +2008,18 @@
         "description": "When user searches 'Poland', include Polish cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Warsaw, Poland", "Kraków, Poland", "Wrocław, Poland"
+          "Warsaw, Poland",
+          "Krak\u00f3w, Poland",
+          "Wroc\u0142aw, Poland"
         ]
       }
     },
     "portugal": {
       "canonical_name": "Portugal",
-      "synonyms": ["pt", "portuguese"],
+      "synonyms": [
+        "pt",
+        "portuguese"
+      ],
       "iso_code": "PT",
       "regions": {
         "lisbon": {
@@ -1187,8 +2028,13 @@
           "database_locations": [
             "Lisbon, Portugal"
           ],
-          "synonyms": ["lisbon", "lisboa"],
-          "keywords": ["lisbon"],
+          "synonyms": [
+            "lisbon",
+            "lisboa"
+          ],
+          "keywords": [
+            "lisbon"
+          ],
           "confidence": 0.95
         },
         "porto": {
@@ -1197,8 +2043,13 @@
           "database_locations": [
             "Porto, Portugal"
           ],
-          "synonyms": ["porto", "oporto"],
-          "keywords": ["porto"],
+          "synonyms": [
+            "porto",
+            "oporto"
+          ],
+          "keywords": [
+            "porto"
+          ],
           "confidence": 0.91
         }
       },
@@ -1206,13 +2057,18 @@
         "description": "When user searches 'Portugal', include Portuguese cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Lisbon, Portugal", "Porto, Portugal"
+          "Lisbon, Portugal",
+          "Porto, Portugal"
         ]
       }
     },
     "czech_republic": {
       "canonical_name": "Czech Republic",
-      "synonyms": ["cz", "czech", "czechia"],
+      "synonyms": [
+        "cz",
+        "czech",
+        "czechia"
+      ],
       "iso_code": "CZ",
       "regions": {
         "prague": {
@@ -1221,8 +2077,15 @@
           "database_locations": [
             "Prague, Czech Republic"
           ],
-          "synonyms": ["prague", "praha"],
-          "keywords": ["prague"],
+          "synonyms": [
+            "prague",
+            "praha",
+            "czech republic",
+            "czechia"
+          ],
+          "keywords": [
+            "prague"
+          ],
           "confidence": 0.95
         }
       },
@@ -1236,7 +2099,10 @@
     },
     "romania": {
       "canonical_name": "Romania",
-      "synonyms": ["ro", "romanian"],
+      "synonyms": [
+        "ro",
+        "romanian"
+      ],
       "iso_code": "RO",
       "regions": {
         "bucharest": {
@@ -1245,8 +2111,13 @@
           "database_locations": [
             "Bucharest, Romania"
           ],
-          "synonyms": ["bucharest", "bucuresti"],
-          "keywords": ["bucharest"],
+          "synonyms": [
+            "bucharest",
+            "bucuresti"
+          ],
+          "keywords": [
+            "bucharest"
+          ],
           "confidence": 0.95
         },
         "cluj": {
@@ -1256,8 +2127,13 @@
             "Cluj-Napoca, Romania",
             "Cluj, Romania"
           ],
-          "synonyms": ["cluj", "cluj-napoca"],
-          "keywords": ["cluj"],
+          "synonyms": [
+            "cluj",
+            "cluj-napoca"
+          ],
+          "keywords": [
+            "cluj"
+          ],
           "confidence": 0.91
         }
       },
@@ -1265,13 +2141,17 @@
         "description": "When user searches 'Romania', include Romanian cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Bucharest, Romania", "Cluj-Napoca, Romania"
+          "Bucharest, Romania",
+          "Cluj-Napoca, Romania"
         ]
       }
     },
     "vietnam": {
       "canonical_name": "Vietnam",
-      "synonyms": ["vn", "vietnamese"],
+      "synonyms": [
+        "vn",
+        "vietnamese"
+      ],
       "iso_code": "VN",
       "regions": {
         "ho_chi_minh": {
@@ -1281,8 +2161,15 @@
             "Ho Chi Minh City, Vietnam",
             "Saigon, Vietnam"
           ],
-          "synonyms": ["ho chi minh city", "hcmc", "saigon"],
-          "keywords": ["ho chi minh", "saigon"],
+          "synonyms": [
+            "ho chi minh city",
+            "hcmc",
+            "saigon"
+          ],
+          "keywords": [
+            "ho chi minh",
+            "saigon"
+          ],
           "confidence": 0.95
         },
         "hanoi": {
@@ -1291,8 +2178,12 @@
           "database_locations": [
             "Hanoi, Vietnam"
           ],
-          "synonyms": ["hanoi"],
-          "keywords": ["hanoi"],
+          "synonyms": [
+            "hanoi"
+          ],
+          "keywords": [
+            "hanoi"
+          ],
           "confidence": 0.93
         }
       },
@@ -1300,13 +2191,17 @@
         "description": "When user searches 'Vietnam', include Vietnamese cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Ho Chi Minh City, Vietnam", "Hanoi, Vietnam"
+          "Ho Chi Minh City, Vietnam",
+          "Hanoi, Vietnam"
         ]
       }
     },
     "indonesia": {
       "canonical_name": "Indonesia",
-      "synonyms": ["id", "indonesian"],
+      "synonyms": [
+        "id",
+        "indonesian"
+      ],
       "iso_code": "ID",
       "regions": {
         "jakarta": {
@@ -1315,8 +2210,12 @@
           "database_locations": [
             "Jakarta, Indonesia"
           ],
-          "synonyms": ["jakarta"],
-          "keywords": ["jakarta"],
+          "synonyms": [
+            "jakarta"
+          ],
+          "keywords": [
+            "jakarta"
+          ],
           "confidence": 0.95
         },
         "bandung": {
@@ -1325,8 +2224,12 @@
           "database_locations": [
             "Bandung, Indonesia"
           ],
-          "synonyms": ["bandung"],
-          "keywords": ["bandung"],
+          "synonyms": [
+            "bandung"
+          ],
+          "keywords": [
+            "bandung"
+          ],
           "confidence": 0.88
         }
       },
@@ -1334,13 +2237,18 @@
         "description": "When user searches 'Indonesia', include Indonesian cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Jakarta, Indonesia", "Bandung, Indonesia"
+          "Jakarta, Indonesia",
+          "Bandung, Indonesia"
         ]
       }
     },
     "philippines": {
       "canonical_name": "Philippines",
-      "synonyms": ["ph", "filipino", "philippine"],
+      "synonyms": [
+        "ph",
+        "filipino",
+        "philippine"
+      ],
       "iso_code": "PH",
       "regions": {
         "manila": {
@@ -1351,8 +2259,15 @@
             "Makati, Philippines",
             "BGC, Philippines"
           ],
-          "synonyms": ["manila", "makati", "bgc", "metro manila"],
-          "keywords": ["manila"],
+          "synonyms": [
+            "manila",
+            "makati",
+            "bgc",
+            "metro manila"
+          ],
+          "keywords": [
+            "manila"
+          ],
           "confidence": 0.95
         },
         "cebu": {
@@ -1361,22 +2276,30 @@
           "database_locations": [
             "Cebu, Philippines"
           ],
-          "synonyms": ["cebu"],
-          "keywords": ["cebu"],
-          "confidence": 0.90
+          "synonyms": [
+            "cebu"
+          ],
+          "keywords": [
+            "cebu"
+          ],
+          "confidence": 0.9
         }
       },
       "country_mapping": {
         "description": "When user searches 'Philippines', include Filipino cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Manila, Philippines", "Cebu, Philippines"
+          "Manila, Philippines",
+          "Cebu, Philippines"
         ]
       }
     },
     "south_africa": {
       "canonical_name": "South Africa",
-      "synonyms": ["za", "south african"],
+      "synonyms": [
+        "za",
+        "south african"
+      ],
       "iso_code": "ZA",
       "regions": {
         "cape_town": {
@@ -1385,8 +2308,13 @@
           "database_locations": [
             "Cape Town, South Africa"
           ],
-          "synonyms": ["cape town", "capetown"],
-          "keywords": ["cape town"],
+          "synonyms": [
+            "cape town",
+            "capetown"
+          ],
+          "keywords": [
+            "cape town"
+          ],
           "confidence": 0.95
         },
         "johannesburg": {
@@ -1396,8 +2324,15 @@
             "Johannesburg, South Africa",
             "Sandton, South Africa"
           ],
-          "synonyms": ["johannesburg", "joburg", "jozi", "sandton"],
-          "keywords": ["johannesburg"],
+          "synonyms": [
+            "johannesburg",
+            "joburg",
+            "jozi",
+            "sandton"
+          ],
+          "keywords": [
+            "johannesburg"
+          ],
           "confidence": 0.95
         }
       },
@@ -1405,13 +2340,17 @@
         "description": "When user searches 'South Africa', include South African cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Cape Town, South Africa", "Johannesburg, South Africa"
+          "Cape Town, South Africa",
+          "Johannesburg, South Africa"
         ]
       }
     },
     "nigeria": {
       "canonical_name": "Nigeria",
-      "synonyms": ["ng", "nigerian"],
+      "synonyms": [
+        "ng",
+        "nigerian"
+      ],
       "iso_code": "NG",
       "regions": {
         "lagos": {
@@ -1420,8 +2359,12 @@
           "database_locations": [
             "Lagos, Nigeria"
           ],
-          "synonyms": ["lagos"],
-          "keywords": ["lagos"],
+          "synonyms": [
+            "lagos"
+          ],
+          "keywords": [
+            "lagos"
+          ],
           "confidence": 0.95
         }
       },
@@ -1435,7 +2378,10 @@
     },
     "kenya": {
       "canonical_name": "Kenya",
-      "synonyms": ["ke", "kenyan"],
+      "synonyms": [
+        "ke",
+        "kenyan"
+      ],
       "iso_code": "KE",
       "regions": {
         "nairobi": {
@@ -1444,8 +2390,12 @@
           "database_locations": [
             "Nairobi, Kenya"
           ],
-          "synonyms": ["nairobi"],
-          "keywords": ["nairobi"],
+          "synonyms": [
+            "nairobi"
+          ],
+          "keywords": [
+            "nairobi"
+          ],
           "confidence": 0.95
         }
       },
@@ -1459,7 +2409,10 @@
     },
     "egypt": {
       "canonical_name": "Egypt",
-      "synonyms": ["eg", "egyptian"],
+      "synonyms": [
+        "eg",
+        "egyptian"
+      ],
       "iso_code": "EG",
       "regions": {
         "cairo": {
@@ -1468,8 +2421,12 @@
           "database_locations": [
             "Cairo, Egypt"
           ],
-          "synonyms": ["cairo"],
-          "keywords": ["cairo"],
+          "synonyms": [
+            "cairo"
+          ],
+          "keywords": [
+            "cairo"
+          ],
           "confidence": 0.95
         }
       },
@@ -1480,158 +2437,1312 @@
           "Cairo, Egypt"
         ]
       }
+    },
+    "sri_lanka": {
+      "canonical_name": "Sri Lanka",
+      "synonyms": [
+        "lk",
+        "sri lankan",
+        "ceylon"
+      ],
+      "iso_code": "LK",
+      "regions": {
+        "colombo": {
+          "canonical_name": "Colombo",
+          "description": "Sri Lanka's commercial capital and tech hub",
+          "database_locations": [
+            "Colombo, Sri Lanka"
+          ],
+          "synonyms": [
+            "colombo"
+          ],
+          "keywords": [
+            "colombo"
+          ],
+          "confidence": 0.95
+        },
+        "kandy": {
+          "canonical_name": "Kandy",
+          "description": "Sri Lanka's cultural capital",
+          "database_locations": [
+            "Kandy, Sri Lanka"
+          ],
+          "synonyms": [
+            "kandy"
+          ],
+          "keywords": [
+            "kandy"
+          ],
+          "confidence": 0.88
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Sri Lanka', include Sri Lankan cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Colombo, Sri Lanka",
+          "Kandy, Sri Lanka"
+        ]
+      }
+    },
+    "pakistan": {
+      "canonical_name": "Pakistan",
+      "synonyms": [
+        "pk",
+        "pakistani"
+      ],
+      "iso_code": "PK",
+      "regions": {
+        "karachi": {
+          "canonical_name": "Karachi",
+          "description": "Pakistan's largest city and financial hub",
+          "database_locations": [
+            "Karachi, Pakistan"
+          ],
+          "synonyms": [
+            "karachi"
+          ],
+          "keywords": [
+            "karachi"
+          ],
+          "confidence": 0.95
+        },
+        "lahore": {
+          "canonical_name": "Lahore",
+          "description": "Pakistan's cultural capital and tech hub",
+          "database_locations": [
+            "Lahore, Pakistan"
+          ],
+          "synonyms": [
+            "lahore"
+          ],
+          "keywords": [
+            "lahore"
+          ],
+          "confidence": 0.95
+        },
+        "islamabad": {
+          "canonical_name": "Islamabad",
+          "description": "Pakistan's capital and government tech center",
+          "database_locations": [
+            "Islamabad, Pakistan",
+            "Rawalpindi, Pakistan"
+          ],
+          "synonyms": [
+            "islamabad",
+            "rawalpindi",
+            "pindi"
+          ],
+          "keywords": [
+            "islamabad"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Pakistan', include Pakistani cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Karachi, Pakistan",
+          "Lahore, Pakistan",
+          "Islamabad, Pakistan"
+        ]
+      }
+    },
+    "bangladesh": {
+      "canonical_name": "Bangladesh",
+      "synonyms": [
+        "bd",
+        "bangladeshi"
+      ],
+      "iso_code": "BD",
+      "regions": {
+        "dhaka": {
+          "canonical_name": "Dhaka",
+          "description": "Bangladesh's capital and business hub",
+          "database_locations": [
+            "Dhaka, Bangladesh"
+          ],
+          "synonyms": [
+            "dhaka",
+            "dacca"
+          ],
+          "keywords": [
+            "dhaka"
+          ],
+          "confidence": 0.95
+        },
+        "chittagong": {
+          "canonical_name": "Chittagong",
+          "description": "Bangladesh's port city and commercial center",
+          "database_locations": [
+            "Chittagong, Bangladesh",
+            "Chattogram, Bangladesh"
+          ],
+          "synonyms": [
+            "chittagong",
+            "chattogram"
+          ],
+          "keywords": [
+            "chittagong"
+          ],
+          "confidence": 0.9
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Bangladesh', include Bangladeshi cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Dhaka, Bangladesh",
+          "Chittagong, Bangladesh"
+        ]
+      }
+    },
+    "malaysia": {
+      "canonical_name": "Malaysia",
+      "synonyms": [
+        "my",
+        "malaysian"
+      ],
+      "iso_code": "MY",
+      "regions": {
+        "kuala_lumpur": {
+          "canonical_name": "Kuala Lumpur",
+          "description": "Malaysia's capital and tech hub",
+          "database_locations": [
+            "Kuala Lumpur, Malaysia",
+            "KL, Malaysia"
+          ],
+          "synonyms": [
+            "kuala lumpur",
+            "kl",
+            "klang valley"
+          ],
+          "keywords": [
+            "kuala lumpur",
+            "kl"
+          ],
+          "confidence": 0.95
+        },
+        "penang": {
+          "canonical_name": "Penang",
+          "description": "Malaysia's tech manufacturing and startup hub",
+          "database_locations": [
+            "Penang, Malaysia",
+            "George Town, Malaysia"
+          ],
+          "synonyms": [
+            "penang",
+            "george town"
+          ],
+          "keywords": [
+            "penang"
+          ],
+          "confidence": 0.9
+        },
+        "cyberjaya": {
+          "canonical_name": "Cyberjaya",
+          "description": "Malaysia's Silicon Valley - tech city",
+          "database_locations": [
+            "Cyberjaya, Malaysia"
+          ],
+          "synonyms": [
+            "cyberjaya",
+            "msc malaysia"
+          ],
+          "keywords": [
+            "cyberjaya"
+          ],
+          "confidence": 0.85
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Malaysia', include Malaysian cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Kuala Lumpur, Malaysia",
+          "Penang, Malaysia",
+          "Cyberjaya, Malaysia"
+        ]
+      }
+    },
+    "thailand": {
+      "canonical_name": "Thailand",
+      "synonyms": [
+        "th",
+        "thai"
+      ],
+      "iso_code": "TH",
+      "regions": {
+        "bangkok": {
+          "canonical_name": "Bangkok",
+          "description": "Thailand's capital and business hub",
+          "database_locations": [
+            "Bangkok, Thailand"
+          ],
+          "synonyms": [
+            "bangkok",
+            "bkk",
+            "krung thep"
+          ],
+          "keywords": [
+            "bangkok"
+          ],
+          "confidence": 0.95
+        },
+        "chiang_mai": {
+          "canonical_name": "Chiang Mai",
+          "description": "Thailand's digital nomad and startup hub",
+          "database_locations": [
+            "Chiang Mai, Thailand"
+          ],
+          "synonyms": [
+            "chiang mai",
+            "chiangmai"
+          ],
+          "keywords": [
+            "chiang mai"
+          ],
+          "confidence": 0.9
+        },
+        "phuket": {
+          "canonical_name": "Phuket",
+          "description": "Thailand's island tech and remote work hub",
+          "database_locations": [
+            "Phuket, Thailand"
+          ],
+          "synonyms": [
+            "phuket"
+          ],
+          "keywords": [
+            "phuket"
+          ],
+          "confidence": 0.85
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Thailand', include Thai cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Bangkok, Thailand",
+          "Chiang Mai, Thailand",
+          "Phuket, Thailand"
+        ]
+      }
+    },
+    "nepal": {
+      "canonical_name": "Nepal",
+      "synonyms": [
+        "np",
+        "nepali",
+        "nepalese"
+      ],
+      "iso_code": "NP",
+      "regions": {
+        "kathmandu": {
+          "canonical_name": "Kathmandu",
+          "description": "Nepal's capital and IT hub",
+          "database_locations": [
+            "Kathmandu, Nepal"
+          ],
+          "synonyms": [
+            "kathmandu",
+            "ktm"
+          ],
+          "keywords": [
+            "kathmandu"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Nepal', include Nepali cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Kathmandu, Nepal"
+        ]
+      }
+    },
+    "austria": {
+      "canonical_name": "Austria",
+      "country_code": "AT",
+      "synonyms": [
+        "austria",
+        "at",
+        "osterreich"
+      ],
+      "regions": {
+        "vienna": {
+          "canonical_name": "Vienna",
+          "cities": [
+            "Vienna"
+          ],
+          "synonyms": [
+            "vienna",
+            "wien"
+          ]
+        }
+      }
+    },
+    "belgium": {
+      "canonical_name": "Belgium",
+      "country_code": "BE",
+      "synonyms": [
+        "belgium",
+        "be"
+      ],
+      "regions": {
+        "brussels": {
+          "canonical_name": "Brussels",
+          "cities": [
+            "Brussels"
+          ],
+          "synonyms": [
+            "brussels",
+            "bruxelles"
+          ]
+        }
+      }
+    },
+    "saudi_arabia": {
+      "canonical_name": "Saudi Arabia",
+      "synonyms": [
+        "sa",
+        "saudi",
+        "ksa",
+        "kingdom of saudi arabia"
+      ],
+      "iso_code": "SA",
+      "regions": {
+        "riyadh": {
+          "canonical_name": "Riyadh",
+          "description": "Saudi Arabia's capital and tech hub (NEOM)",
+          "database_locations": [
+            "Riyadh, Saudi Arabia"
+          ],
+          "synonyms": [
+            "riyadh"
+          ],
+          "confidence": 0.95
+        },
+        "jeddah": {
+          "canonical_name": "Jeddah",
+          "description": "Saudi Arabia's commercial hub",
+          "database_locations": [
+            "Jeddah, Saudi Arabia"
+          ],
+          "synonyms": [
+            "jeddah",
+            "jiddah"
+          ],
+          "confidence": 0.93
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Riyadh, Saudi Arabia",
+          "Jeddah, Saudi Arabia"
+        ]
+      }
+    },
+    "qatar": {
+      "canonical_name": "Qatar",
+      "synonyms": [
+        "qa",
+        "qatari"
+      ],
+      "iso_code": "QA",
+      "regions": {
+        "doha": {
+          "canonical_name": "Doha",
+          "description": "Qatar's capital and business hub",
+          "database_locations": [
+            "Doha, Qatar"
+          ],
+          "synonyms": [
+            "doha"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Doha, Qatar"
+        ]
+      }
+    },
+    "turkey": {
+      "canonical_name": "Turkey",
+      "synonyms": [
+        "tr",
+        "turkish",
+        "turkiye"
+      ],
+      "iso_code": "TR",
+      "regions": {
+        "istanbul": {
+          "canonical_name": "Istanbul",
+          "description": "Turkey's largest city and tech hub",
+          "database_locations": [
+            "Istanbul, Turkey"
+          ],
+          "synonyms": [
+            "istanbul"
+          ],
+          "confidence": 0.95
+        },
+        "ankara": {
+          "canonical_name": "Ankara",
+          "description": "Turkey's capital",
+          "database_locations": [
+            "Ankara, Turkey"
+          ],
+          "synonyms": [
+            "ankara"
+          ],
+          "confidence": 0.93
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Istanbul, Turkey",
+          "Ankara, Turkey"
+        ]
+      }
+    },
+    "greece": {
+      "canonical_name": "Greece",
+      "synonyms": [
+        "gr",
+        "greek",
+        "hellas"
+      ],
+      "iso_code": "GR",
+      "regions": {
+        "athens": {
+          "canonical_name": "Athens",
+          "description": "Greece's capital and tech hub",
+          "database_locations": [
+            "Athens, Greece"
+          ],
+          "synonyms": [
+            "athens"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Athens, Greece"
+        ]
+      }
+    },
+    "hungary": {
+      "canonical_name": "Hungary",
+      "synonyms": [
+        "hu",
+        "hungarian"
+      ],
+      "iso_code": "HU",
+      "regions": {
+        "budapest": {
+          "canonical_name": "Budapest",
+          "description": "Hungary's capital and tech hub",
+          "database_locations": [
+            "Budapest, Hungary"
+          ],
+          "synonyms": [
+            "budapest"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Budapest, Hungary"
+        ]
+      }
+    },
+    "ukraine": {
+      "canonical_name": "Ukraine",
+      "synonyms": [
+        "ua",
+        "ukrainian"
+      ],
+      "iso_code": "UA",
+      "regions": {
+        "kyiv": {
+          "canonical_name": "Kyiv",
+          "description": "Ukraine's capital and IT hub",
+          "database_locations": [
+            "Kyiv, Ukraine",
+            "Kiev, Ukraine"
+          ],
+          "synonyms": [
+            "kyiv",
+            "kiev"
+          ],
+          "confidence": 0.95
+        },
+        "lviv": {
+          "canonical_name": "Lviv",
+          "description": "Ukraine's IT outsourcing hub",
+          "database_locations": [
+            "Lviv, Ukraine"
+          ],
+          "synonyms": [
+            "lviv"
+          ],
+          "confidence": 0.9
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Kyiv, Ukraine",
+          "Lviv, Ukraine"
+        ]
+      }
+    },
+    "new_zealand": {
+      "canonical_name": "New Zealand",
+      "synonyms": [
+        "nz",
+        "kiwi",
+        "aotearoa"
+      ],
+      "iso_code": "NZ",
+      "regions": {
+        "auckland": {
+          "canonical_name": "Auckland",
+          "description": "New Zealand's largest city and tech hub",
+          "database_locations": [
+            "Auckland, New Zealand"
+          ],
+          "synonyms": [
+            "auckland"
+          ],
+          "confidence": 0.95
+        },
+        "wellington": {
+          "canonical_name": "Wellington",
+          "description": "New Zealand's capital",
+          "database_locations": [
+            "Wellington, New Zealand"
+          ],
+          "synonyms": [
+            "wellington"
+          ],
+          "confidence": 0.93
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Auckland, New Zealand",
+          "Wellington, New Zealand"
+        ]
+      }
+    },
+    "peru": {
+      "canonical_name": "Peru",
+      "synonyms": [
+        "pe",
+        "peruvian"
+      ],
+      "iso_code": "PE",
+      "regions": {
+        "lima": {
+          "canonical_name": "Lima",
+          "description": "Peru's capital and tech hub",
+          "database_locations": [
+            "Lima, Peru"
+          ],
+          "synonyms": [
+            "lima"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Lima, Peru"
+        ]
+      }
+    },
+    "costa_rica": {
+      "canonical_name": "Costa Rica",
+      "synonyms": [
+        "cr",
+        "costa rican"
+      ],
+      "iso_code": "CR",
+      "regions": {
+        "san_jose": {
+          "canonical_name": "San Jos\u00e9",
+          "description": "Costa Rica's capital and nearshore tech hub",
+          "database_locations": [
+            "San Jos\u00e9, Costa Rica",
+            "San Jose, Costa Rica"
+          ],
+          "synonyms": [
+            "san jose",
+            "san jos\u00e9"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "San Jos\u00e9, Costa Rica"
+        ]
+      }
+    },
+    "morocco": {
+      "canonical_name": "Morocco",
+      "synonyms": [
+        "ma",
+        "moroccan"
+      ],
+      "iso_code": "MA",
+      "regions": {
+        "casablanca": {
+          "canonical_name": "Casablanca",
+          "description": "Morocco's business capital",
+          "database_locations": [
+            "Casablanca, Morocco"
+          ],
+          "synonyms": [
+            "casablanca"
+          ],
+          "confidence": 0.95
+        },
+        "rabat": {
+          "canonical_name": "Rabat",
+          "description": "Morocco's capital",
+          "database_locations": [
+            "Rabat, Morocco"
+          ],
+          "synonyms": [
+            "rabat"
+          ],
+          "confidence": 0.9
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Casablanca, Morocco",
+          "Rabat, Morocco"
+        ]
+      }
+    },
+    "ghana": {
+      "canonical_name": "Ghana",
+      "synonyms": [
+        "gh",
+        "ghanaian"
+      ],
+      "iso_code": "GH",
+      "regions": {
+        "accra": {
+          "canonical_name": "Accra",
+          "description": "Ghana's capital and tech hub",
+          "database_locations": [
+            "Accra, Ghana"
+          ],
+          "synonyms": [
+            "accra"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Accra, Ghana"
+        ]
+      }
+    },
+    "rwanda": {
+      "canonical_name": "Rwanda",
+      "synonyms": [
+        "rw",
+        "rwandan"
+      ],
+      "iso_code": "RW",
+      "regions": {
+        "kigali": {
+          "canonical_name": "Kigali",
+          "description": "Rwanda's capital and Africa's innovation hub",
+          "database_locations": [
+            "Kigali, Rwanda"
+          ],
+          "synonyms": [
+            "kigali"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Kigali, Rwanda"
+        ]
+      }
+    },
+    "ethiopia": {
+      "canonical_name": "Ethiopia",
+      "synonyms": [
+        "et",
+        "ethiopian"
+      ],
+      "iso_code": "ET",
+      "regions": {
+        "addis_ababa": {
+          "canonical_name": "Addis Ababa",
+          "description": "Ethiopia's capital and African Union HQ",
+          "database_locations": [
+            "Addis Ababa, Ethiopia"
+          ],
+          "synonyms": [
+            "addis ababa",
+            "addis"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Addis Ababa, Ethiopia"
+        ]
+      }
+    },
+    "luxembourg": {
+      "canonical_name": "Luxembourg",
+      "synonyms": [
+        "lu",
+        "luxembourgish"
+      ],
+      "iso_code": "LU",
+      "regions": {
+        "luxembourg_city": {
+          "canonical_name": "Luxembourg City",
+          "description": "European financial hub",
+          "database_locations": [
+            "Luxembourg City, Luxembourg"
+          ],
+          "synonyms": [
+            "luxembourg",
+            "luxembourg city"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Luxembourg City, Luxembourg"
+        ]
+      }
+    },
+    "cambodia": {
+      "canonical_name": "Cambodia",
+      "synonyms": [
+        "kh",
+        "cambodian",
+        "khmer"
+      ],
+      "iso_code": "KH",
+      "regions": {
+        "phnom_penh": {
+          "canonical_name": "Phnom Penh",
+          "description": "Cambodia's capital and emerging tech hub",
+          "database_locations": [
+            "Phnom Penh, Cambodia"
+          ],
+          "synonyms": [
+            "phnom penh"
+          ],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "includes_all_regions": true,
+        "database_locations": [
+          "Phnom Penh, Cambodia"
+        ]
+      }
     }
   },
   "cross_location_themes": {
     "remote_work": {
       "canonical_name": "Remote Work",
       "description": "Remote work opportunities without location constraints",
-      "synonyms": ["remote", "work from home", "distributed", "anywhere", "location independent", "wfh"],
-      "keywords": ["remote", "distributed", "anywhere", "location independent"],
+      "synonyms": [
+        "remote",
+        "work from home",
+        "distributed",
+        "anywhere",
+        "location independent",
+        "wfh",
+        "remote work",
+        "fully remote",
+        "100% remote"
+      ],
+      "keywords": [
+        "remote",
+        "distributed",
+        "anywhere",
+        "location independent"
+      ],
       "database_behavior": "no_location_filter",
       "confidence": 0.95
     },
     "global_tech_hubs": {
       "canonical_name": "Global Tech Hubs",
       "description": "Major technology centers worldwide",
-      "synonyms": ["tech hub", "technology center", "innovation hub", "startup hub"],
-      "keywords": ["tech hub", "technology center", "innovation"],
+      "synonyms": [
+        "tech hub",
+        "technology center",
+        "innovation hub",
+        "startup hub",
+        "global",
+        "worldwide",
+        "international"
+      ],
+      "keywords": [
+        "tech hub",
+        "technology center",
+        "innovation"
+      ],
       "database_locations": [
-        "San Francisco, CA, USA", "New York, NY, USA", "London, UK", "Berlin, Germany",
-        "Tel Aviv, Israel", "Singapore", "Bangalore, India", "Tokyo, Japan",
-        "Sydney, Australia", "Toronto, ON, Canada"
+        "San Francisco, CA, USA",
+        "New York, NY, USA",
+        "London, UK",
+        "Berlin, Germany",
+        "Tel Aviv, Israel",
+        "Singapore",
+        "Bangalore, India",
+        "Tokyo, Japan",
+        "Sydney, Australia",
+        "Toronto, ON, Canada"
       ],
       "confidence": 0.85
     },
     "emerging_tech_hubs": {
       "canonical_name": "Emerging Tech Hubs",
       "description": "Up-and-coming technology centers",
-      "synonyms": ["emerging tech", "rising tech cities", "new tech hubs"],
-      "keywords": ["emerging", "rising", "new tech"],
-      "database_locations": [
-        "Austin, TX, USA", "Denver, CO, USA", "Dublin, Ireland", "Barcelona, Spain",
-        "Amsterdam, Netherlands", "Stockholm, Sweden", "Helsinki, Finland"
+      "synonyms": [
+        "emerging tech",
+        "rising tech cities",
+        "new tech hubs"
       ],
-      "confidence": 0.80
+      "keywords": [
+        "emerging",
+        "rising",
+        "new tech"
+      ],
+      "database_locations": [
+        "Austin, TX, USA",
+        "Denver, CO, USA",
+        "Dublin, Ireland",
+        "Barcelona, Spain",
+        "Amsterdam, Netherlands",
+        "Stockholm, Sweden",
+        "Helsinki, Finland"
+      ],
+      "confidence": 0.8
     },
     "fintech_hubs": {
       "canonical_name": "Fintech Hubs",
       "description": "Major financial technology centers",
-      "synonyms": ["fintech hub", "financial tech center", "banking tech"],
-      "keywords": ["fintech", "financial tech", "banking tech"],
+      "synonyms": [
+        "fintech hub",
+        "financial tech center",
+        "banking tech"
+      ],
+      "keywords": [
+        "fintech",
+        "financial tech",
+        "banking tech"
+      ],
       "database_locations": [
-        "London, UK", "New York, NY, USA", "Singapore", "Hong Kong",
-        "Zurich, Switzerland", "Frankfurt, Germany", "Toronto, ON, Canada"
+        "London, UK",
+        "New York, NY, USA",
+        "Singapore",
+        "Hong Kong",
+        "Zurich, Switzerland",
+        "Frankfurt, Germany",
+        "Toronto, ON, Canada"
       ],
       "confidence": 0.85
     },
     "european_union": {
       "canonical_name": "European Union",
       "description": "EU member countries tech hubs",
-      "synonyms": ["eu", "european union", "europe"],
-      "keywords": ["eu", "european", "europe"],
+      "synonyms": [
+        "eu",
+        "european union",
+        "europe"
+      ],
+      "keywords": [
+        "eu",
+        "european",
+        "europe"
+      ],
       "database_locations": [
-        "London, UK", "Berlin, Germany", "Paris, France", "Amsterdam, Netherlands",
-        "Stockholm, Sweden", "Dublin, Ireland", "Barcelona, Spain", "Milan, Italy"
+        "London, UK",
+        "Berlin, Germany",
+        "Paris, France",
+        "Amsterdam, Netherlands",
+        "Stockholm, Sweden",
+        "Dublin, Ireland",
+        "Barcelona, Spain",
+        "Milan, Italy"
       ],
       "confidence": 0.85
     },
     "asia_pacific": {
       "canonical_name": "Asia Pacific",
       "description": "APAC region tech centers",
-      "synonyms": ["apac", "asia pacific", "asia-pacific"],
-      "keywords": ["apac", "asia pacific"],
+      "synonyms": [
+        "apac",
+        "asia pacific",
+        "asia-pacific"
+      ],
+      "keywords": [
+        "apac",
+        "asia pacific"
+      ],
       "database_locations": [
-        "Singapore", "Tokyo, Japan", "Seoul, South Korea", "Hong Kong",
-        "Sydney, Australia", "Bangalore, India", "Mumbai, India"
+        "Singapore",
+        "Tokyo, Japan",
+        "Seoul, South Korea",
+        "Hong Kong",
+        "Sydney, Australia",
+        "Bangalore, India",
+        "Mumbai, India"
       ],
       "confidence": 0.85
     },
     "nordics": {
       "canonical_name": "Nordic Countries",
       "description": "Scandinavian tech hubs",
-      "synonyms": ["nordics", "scandinavia", "scandinavian"],
-      "keywords": ["nordic", "scandinavian"],
-      "database_locations": [
-        "Stockholm, Sweden", "Copenhagen, Denmark", "Helsinki, Finland", "Oslo, Norway"
+      "synonyms": [
+        "nordics",
+        "scandinavia",
+        "scandinavian"
       ],
-      "confidence": 0.90
+      "keywords": [
+        "nordic",
+        "scandinavian"
+      ],
+      "database_locations": [
+        "Stockholm, Sweden",
+        "Copenhagen, Denmark",
+        "Helsinki, Finland",
+        "Oslo, Norway"
+      ],
+      "confidence": 0.9
     },
     "latam": {
       "canonical_name": "Latin America",
       "description": "Latin American tech and business hubs",
-      "synonyms": ["latam", "latin america", "south america", "central america"],
-      "keywords": ["latam", "latin", "south america"],
+      "synonyms": [
+        "latam",
+        "latin america",
+        "south america",
+        "central america"
+      ],
+      "keywords": [
+        "latam",
+        "latin",
+        "south america"
+      ],
       "database_locations": [
-        "São Paulo, Brazil", "Mexico City, Mexico", "Buenos Aires, Argentina",
-        "Bogotá, Colombia", "Santiago, Chile", "Lima, Peru"
+        "S\u00e3o Paulo, Brazil",
+        "Mexico City, Mexico",
+        "Buenos Aires, Argentina",
+        "Bogot\u00e1, Colombia",
+        "Santiago, Chile",
+        "Lima, Peru"
       ],
       "confidence": 0.88
     },
     "mena": {
       "canonical_name": "Middle East & North Africa",
       "description": "MENA region tech and business centers",
-      "synonyms": ["mena", "middle east", "north africa", "gulf"],
-      "keywords": ["mena", "middle east", "gulf"],
+      "synonyms": [
+        "mena",
+        "middle east",
+        "north africa",
+        "gulf",
+        "gcc"
+      ],
+      "keywords": [
+        "mena",
+        "middle east",
+        "gulf"
+      ],
       "database_locations": [
-        "Dubai, UAE", "Tel Aviv, Israel", "Cairo, Egypt", "Riyadh, Saudi Arabia"
+        "Dubai, UAE",
+        "Tel Aviv, Israel",
+        "Cairo, Egypt",
+        "Riyadh, Saudi Arabia",
+        "Doha, Qatar",
+        "Istanbul, Turkey",
+        "Casablanca, Morocco"
       ],
       "confidence": 0.85
     },
     "africa_tech": {
       "canonical_name": "African Tech Hubs",
       "description": "African technology and startup ecosystems",
-      "synonyms": ["africa tech", "african startups", "african tech", "silicon savannah"],
-      "keywords": ["africa", "african tech"],
+      "synonyms": [
+        "africa tech",
+        "african startups",
+        "african tech",
+        "silicon savannah"
+      ],
+      "keywords": [
+        "africa",
+        "african tech"
+      ],
       "database_locations": [
-        "Lagos, Nigeria", "Nairobi, Kenya", "Cape Town, South Africa",
-        "Johannesburg, South Africa", "Cairo, Egypt"
+        "Lagos, Nigeria",
+        "Nairobi, Kenya",
+        "Cape Town, South Africa",
+        "Johannesburg, South Africa",
+        "Cairo, Egypt",
+        "Accra, Ghana",
+        "Kigali, Rwanda",
+        "Addis Ababa, Ethiopia"
       ],
       "confidence": 0.85
     },
     "southeast_asia": {
       "canonical_name": "Southeast Asia",
       "description": "Southeast Asian tech hubs",
-      "synonyms": ["sea", "southeast asia", "asean"],
-      "keywords": ["southeast asia", "asean"],
+      "synonyms": [
+        "sea",
+        "southeast asia",
+        "asean"
+      ],
+      "keywords": [
+        "southeast asia",
+        "asean"
+      ],
       "database_locations": [
-        "Singapore", "Jakarta, Indonesia", "Bangkok, Thailand",
-        "Ho Chi Minh City, Vietnam", "Manila, Philippines"
+        "Singapore",
+        "Jakarta, Indonesia",
+        "Bangkok, Thailand",
+        "Ho Chi Minh City, Vietnam",
+        "Manila, Philippines",
+        "Kuala Lumpur, Malaysia"
+      ],
+      "confidence": 0.88
+    },
+    "south_asia": {
+      "canonical_name": "South Asia",
+      "description": "South Asian subcontinent tech and business hubs",
+      "synonyms": [
+        "south asia",
+        "indian subcontinent",
+        "saarc"
+      ],
+      "keywords": [
+        "south asia",
+        "subcontinent"
+      ],
+      "database_locations": [
+        "Bangalore, India",
+        "Mumbai, India",
+        "New Delhi, India",
+        "Hyderabad, India",
+        "Pune, India",
+        "Chennai, India",
+        "Karachi, Pakistan",
+        "Lahore, Pakistan",
+        "Dhaka, Bangladesh",
+        "Colombo, Sri Lanka",
+        "Kathmandu, Nepal"
       ],
       "confidence": 0.88
     },
     "biotech_hubs": {
       "canonical_name": "Biotech & Life Sciences Hubs",
       "description": "Major biotechnology and pharmaceutical centers",
-      "synonyms": ["biotech hub", "life sciences hub", "pharma hub"],
-      "keywords": ["biotech", "life sciences", "pharma"],
+      "synonyms": [
+        "biotech hub",
+        "life sciences hub",
+        "pharma hub"
+      ],
+      "keywords": [
+        "biotech",
+        "life sciences",
+        "pharma"
+      ],
       "database_locations": [
-        "Boston, MA, USA", "San Francisco, CA, USA", "San Diego, CA, USA",
-        "Cambridge, UK", "Basel, Switzerland", "Singapore"
+        "Boston, MA, USA",
+        "San Francisco, CA, USA",
+        "San Diego, CA, USA",
+        "Cambridge, UK",
+        "Basel, Switzerland",
+        "Singapore"
       ],
       "confidence": 0.88
     },
     "gaming_hubs": {
       "canonical_name": "Gaming Industry Hubs",
       "description": "Video game development centers",
-      "synonyms": ["gaming hub", "game development", "video game"],
-      "keywords": ["gaming", "game development"],
+      "synonyms": [
+        "gaming hub",
+        "game development",
+        "video game"
+      ],
+      "keywords": [
+        "gaming",
+        "game development"
+      ],
       "database_locations": [
-        "Los Angeles, CA, USA", "Tokyo, Japan", "Montreal, QC, Canada",
-        "Stockholm, Sweden", "Seoul, South Korea", "Warsaw, Poland"
+        "Los Angeles, CA, USA",
+        "Tokyo, Japan",
+        "Montreal, QC, Canada",
+        "Stockholm, Sweden",
+        "Seoul, South Korea",
+        "Warsaw, Poland"
       ],
       "confidence": 0.85
     },
     "hardware_manufacturing": {
       "canonical_name": "Hardware & Manufacturing Hubs",
       "description": "Electronics and hardware manufacturing centers",
-      "synonyms": ["hardware hub", "manufacturing hub", "electronics"],
-      "keywords": ["hardware", "manufacturing", "electronics"],
+      "synonyms": [
+        "hardware hub",
+        "manufacturing hub",
+        "electronics"
+      ],
+      "keywords": [
+        "hardware",
+        "manufacturing",
+        "electronics"
+      ],
       "database_locations": [
-        "Shenzhen, China", "Taipei, Taiwan", "Seoul, South Korea",
-        "Munich, Germany", "Tokyo, Japan"
+        "Shenzhen, China",
+        "Taipei, Taiwan",
+        "Seoul, South Korea",
+        "Munich, Germany",
+        "Tokyo, Japan"
       ],
       "confidence": 0.88
+    },
+    "hybrid_work": {
+      "canonical_name": "Hybrid Work",
+      "description": "Flexible work arrangements combining remote and office work",
+      "synonyms": [
+        "hybrid",
+        "hybrid work",
+        "flexible",
+        "flex work",
+        "part remote"
+      ],
+      "database_behavior": "flexible_location"
+    },
+    "onsite_work": {
+      "canonical_name": "On-site Work",
+      "description": "In-office work arrangements",
+      "synonyms": [
+        "onsite",
+        "on-site",
+        "in-office",
+        "in office",
+        "office based"
+      ],
+      "database_behavior": "requires_location"
+    },
+    "dach": {
+      "canonical_name": "DACH Region",
+      "description": "Germany, Austria, Switzerland German-speaking region",
+      "synonyms": [
+        "dach",
+        "dach region",
+        "german speaking",
+        "german-speaking europe"
+      ],
+      "keywords": [
+        "dach",
+        "german speaking"
+      ],
+      "database_locations": [
+        "Berlin, Germany",
+        "Munich, Germany",
+        "Frankfurt, Germany",
+        "Vienna, Austria",
+        "Zurich, Switzerland"
+      ],
+      "confidence": 0.9
+    }
+  },
+  "global_regions": {
+    "emea": {
+      "canonical_name": "EMEA",
+      "synonyms": [
+        "emea",
+        "europe middle east africa"
+      ]
+    },
+    "north_america": {
+      "canonical_name": "North America",
+      "synonyms": [
+        "north america",
+        "na"
+      ]
+    },
+    "asia": {
+      "canonical_name": "ASIA",
+      "synonyms": [
+        "asia",
+        "asian markets"
+      ]
+    },
+    "europe": {
+      "canonical_name": "Europe",
+      "synonyms": [
+        "europe",
+        "european",
+        "eu",
+        "western europe",
+        "eastern europe"
+      ],
+      "included_countries": [
+        "united_kingdom",
+        "germany",
+        "netherlands",
+        "france",
+        "ireland",
+        "sweden",
+        "switzerland",
+        "spain",
+        "portugal",
+        "italy",
+        "austria",
+        "denmark",
+        "norway",
+        "finland",
+        "poland",
+        "belgium",
+        "czech_republic"
+      ],
+      "region_type": "continental"
     }
   }
 }

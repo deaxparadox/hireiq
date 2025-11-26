@@ -1,0 +1,593 @@
+{
+  "schema_metadata": {
+    "version": "1.0.0",
+    "last_updated": "2025-01-26T15:00:00Z",
+    "description": "Language ontology for job market language requirements and user language proficiency matching",
+    "purpose": "Enable cross-border job matching by understanding language requirements, English-friendly markets, and multilingual opportunities",
+    "standards_basis": [
+      "ISO 639-1 (Language Codes)",
+      "ISO 639-2 (Language Codes Extended)",
+      "CEFR (Common European Framework of Reference for Languages)"
+    ],
+    "total_languages": 40,
+    "proficiency_framework": "CEFR"
+  },
+  "proficiency_levels": {
+    "native": {
+      "cefr_equivalent": "C2+",
+      "description": "Native or bilingual proficiency",
+      "synonyms": ["native", "mother tongue", "first language", "L1", "bilingual"]
+    },
+    "fluent": {
+      "cefr_equivalent": "C1-C2",
+      "description": "Full professional proficiency, can handle complex business situations",
+      "synonyms": ["fluent", "proficient", "advanced", "business fluent", "professional"]
+    },
+    "professional": {
+      "cefr_equivalent": "B2-C1",
+      "description": "Professional working proficiency, comfortable in most work situations",
+      "synonyms": ["professional", "working proficiency", "upper intermediate"]
+    },
+    "conversational": {
+      "cefr_equivalent": "B1-B2",
+      "description": "Limited working proficiency, can handle routine situations",
+      "synonyms": ["conversational", "intermediate", "functional"]
+    },
+    "basic": {
+      "cefr_equivalent": "A1-A2",
+      "description": "Elementary proficiency, basic phrases and simple communication",
+      "synonyms": ["basic", "beginner", "elementary", "limited"]
+    }
+  },
+  "languages": {
+    "english": {
+      "canonical_name": "English",
+      "iso_639_1": "en",
+      "iso_639_2": "eng",
+      "synonyms": ["english", "eng", "en"],
+      "native_regions": ["united_states", "united_kingdom", "canada", "australia", "new_zealand", "ireland"],
+      "business_language_in": ["singapore", "india", "philippines", "hong_kong", "netherlands", "sweden", "denmark", "norway", "finland", "germany", "switzerland"],
+      "global_business_language": true,
+      "tech_industry_default": true,
+      "total_speakers_millions": 1500
+    },
+    "mandarin": {
+      "canonical_name": "Mandarin Chinese",
+      "iso_639_1": "zh",
+      "iso_639_2": "cmn",
+      "synonyms": ["mandarin", "chinese", "mandarin chinese", "putonghua", "中文", "普通话"],
+      "native_regions": ["china", "taiwan", "singapore"],
+      "business_language_in": ["china", "taiwan", "singapore", "hong_kong"],
+      "total_speakers_millions": 1100
+    },
+    "spanish": {
+      "canonical_name": "Spanish",
+      "iso_639_1": "es",
+      "iso_639_2": "spa",
+      "synonyms": ["spanish", "español", "castellano", "espanol"],
+      "native_regions": ["spain", "mexico", "argentina", "colombia", "chile", "peru", "costa_rica"],
+      "business_language_in": ["spain", "mexico", "argentina", "colombia", "chile", "peru", "costa_rica"],
+      "total_speakers_millions": 550
+    },
+    "hindi": {
+      "canonical_name": "Hindi",
+      "iso_639_1": "hi",
+      "iso_639_2": "hin",
+      "synonyms": ["hindi", "हिंदी", "hindustani"],
+      "native_regions": ["india"],
+      "business_language_in": ["india"],
+      "total_speakers_millions": 600
+    },
+    "arabic": {
+      "canonical_name": "Arabic",
+      "iso_639_1": "ar",
+      "iso_639_2": "ara",
+      "synonyms": ["arabic", "عربي", "arabi"],
+      "native_regions": ["united_arab_emirates", "saudi_arabia", "qatar", "egypt", "morocco", "jordan", "lebanon"],
+      "business_language_in": ["united_arab_emirates", "saudi_arabia", "qatar", "egypt"],
+      "total_speakers_millions": 420
+    },
+    "portuguese": {
+      "canonical_name": "Portuguese",
+      "iso_639_1": "pt",
+      "iso_639_2": "por",
+      "synonyms": ["portuguese", "português", "portugues", "brazilian portuguese"],
+      "native_regions": ["brazil", "portugal"],
+      "business_language_in": ["brazil", "portugal"],
+      "total_speakers_millions": 260
+    },
+    "french": {
+      "canonical_name": "French",
+      "iso_639_1": "fr",
+      "iso_639_2": "fra",
+      "synonyms": ["french", "français", "francais"],
+      "native_regions": ["france", "canada", "belgium", "switzerland"],
+      "business_language_in": ["france", "belgium", "switzerland", "canada", "morocco", "senegal"],
+      "total_speakers_millions": 280
+    },
+    "german": {
+      "canonical_name": "German",
+      "iso_639_1": "de",
+      "iso_639_2": "deu",
+      "synonyms": ["german", "deutsch", "de"],
+      "native_regions": ["germany", "austria", "switzerland"],
+      "business_language_in": ["germany", "austria", "switzerland"],
+      "english_friendly_market": true,
+      "total_speakers_millions": 130
+    },
+    "japanese": {
+      "canonical_name": "Japanese",
+      "iso_639_1": "ja",
+      "iso_639_2": "jpn",
+      "synonyms": ["japanese", "日本語", "nihongo"],
+      "native_regions": ["japan"],
+      "business_language_in": ["japan"],
+      "total_speakers_millions": 125
+    },
+    "korean": {
+      "canonical_name": "Korean",
+      "iso_639_1": "ko",
+      "iso_639_2": "kor",
+      "synonyms": ["korean", "한국어", "hangugeo"],
+      "native_regions": ["south_korea"],
+      "business_language_in": ["south_korea"],
+      "total_speakers_millions": 80
+    },
+    "russian": {
+      "canonical_name": "Russian",
+      "iso_639_1": "ru",
+      "iso_639_2": "rus",
+      "synonyms": ["russian", "русский", "russkiy"],
+      "native_regions": ["russia", "ukraine", "belarus", "kazakhstan"],
+      "business_language_in": ["russia"],
+      "total_speakers_millions": 250
+    },
+    "italian": {
+      "canonical_name": "Italian",
+      "iso_639_1": "it",
+      "iso_639_2": "ita",
+      "synonyms": ["italian", "italiano"],
+      "native_regions": ["italy", "switzerland"],
+      "business_language_in": ["italy", "switzerland"],
+      "total_speakers_millions": 65
+    },
+    "dutch": {
+      "canonical_name": "Dutch",
+      "iso_639_1": "nl",
+      "iso_639_2": "nld",
+      "synonyms": ["dutch", "nederlands", "flemish", "vlaams"],
+      "native_regions": ["netherlands", "belgium"],
+      "business_language_in": ["netherlands", "belgium"],
+      "english_friendly_market": true,
+      "total_speakers_millions": 25
+    },
+    "polish": {
+      "canonical_name": "Polish",
+      "iso_639_1": "pl",
+      "iso_639_2": "pol",
+      "synonyms": ["polish", "polski"],
+      "native_regions": ["poland"],
+      "business_language_in": ["poland"],
+      "total_speakers_millions": 45
+    },
+    "turkish": {
+      "canonical_name": "Turkish",
+      "iso_639_1": "tr",
+      "iso_639_2": "tur",
+      "synonyms": ["turkish", "türkçe", "turkce"],
+      "native_regions": ["turkey"],
+      "business_language_in": ["turkey"],
+      "total_speakers_millions": 80
+    },
+    "vietnamese": {
+      "canonical_name": "Vietnamese",
+      "iso_639_1": "vi",
+      "iso_639_2": "vie",
+      "synonyms": ["vietnamese", "tiếng việt", "tieng viet"],
+      "native_regions": ["vietnam"],
+      "business_language_in": ["vietnam"],
+      "total_speakers_millions": 85
+    },
+    "thai": {
+      "canonical_name": "Thai",
+      "iso_639_1": "th",
+      "iso_639_2": "tha",
+      "synonyms": ["thai", "ภาษาไทย"],
+      "native_regions": ["thailand"],
+      "business_language_in": ["thailand"],
+      "total_speakers_millions": 60
+    },
+    "indonesian": {
+      "canonical_name": "Indonesian",
+      "iso_639_1": "id",
+      "iso_639_2": "ind",
+      "synonyms": ["indonesian", "bahasa indonesia", "bahasa"],
+      "native_regions": ["indonesia"],
+      "business_language_in": ["indonesia"],
+      "total_speakers_millions": 200
+    },
+    "malay": {
+      "canonical_name": "Malay",
+      "iso_639_1": "ms",
+      "iso_639_2": "msa",
+      "synonyms": ["malay", "bahasa melayu", "malaysian"],
+      "native_regions": ["malaysia", "singapore", "brunei"],
+      "business_language_in": ["malaysia"],
+      "total_speakers_millions": 80
+    },
+    "tamil": {
+      "canonical_name": "Tamil",
+      "iso_639_1": "ta",
+      "iso_639_2": "tam",
+      "synonyms": ["tamil", "தமிழ்"],
+      "native_regions": ["india", "sri_lanka", "singapore", "malaysia"],
+      "business_language_in": [],
+      "total_speakers_millions": 80
+    },
+    "telugu": {
+      "canonical_name": "Telugu",
+      "iso_639_1": "te",
+      "iso_639_2": "tel",
+      "synonyms": ["telugu", "తెలుగు"],
+      "native_regions": ["india"],
+      "business_language_in": [],
+      "total_speakers_millions": 85
+    },
+    "bengali": {
+      "canonical_name": "Bengali",
+      "iso_639_1": "bn",
+      "iso_639_2": "ben",
+      "synonyms": ["bengali", "bangla", "বাংলা"],
+      "native_regions": ["india", "bangladesh"],
+      "business_language_in": ["bangladesh"],
+      "total_speakers_millions": 270
+    },
+    "urdu": {
+      "canonical_name": "Urdu",
+      "iso_639_1": "ur",
+      "iso_639_2": "urd",
+      "synonyms": ["urdu", "اردو"],
+      "native_regions": ["pakistan", "india"],
+      "business_language_in": ["pakistan"],
+      "total_speakers_millions": 230
+    },
+    "persian": {
+      "canonical_name": "Persian",
+      "iso_639_1": "fa",
+      "iso_639_2": "fas",
+      "synonyms": ["persian", "farsi", "فارسی"],
+      "native_regions": ["iran"],
+      "business_language_in": ["iran"],
+      "total_speakers_millions": 110
+    },
+    "swedish": {
+      "canonical_name": "Swedish",
+      "iso_639_1": "sv",
+      "iso_639_2": "swe",
+      "synonyms": ["swedish", "svenska"],
+      "native_regions": ["sweden"],
+      "business_language_in": ["sweden"],
+      "english_friendly_market": true,
+      "total_speakers_millions": 13
+    },
+    "danish": {
+      "canonical_name": "Danish",
+      "iso_639_1": "da",
+      "iso_639_2": "dan",
+      "synonyms": ["danish", "dansk"],
+      "native_regions": ["denmark"],
+      "business_language_in": ["denmark"],
+      "english_friendly_market": true,
+      "total_speakers_millions": 6
+    },
+    "norwegian": {
+      "canonical_name": "Norwegian",
+      "iso_639_1": "no",
+      "iso_639_2": "nor",
+      "synonyms": ["norwegian", "norsk"],
+      "native_regions": ["norway"],
+      "business_language_in": ["norway"],
+      "english_friendly_market": true,
+      "total_speakers_millions": 5
+    },
+    "finnish": {
+      "canonical_name": "Finnish",
+      "iso_639_1": "fi",
+      "iso_639_2": "fin",
+      "synonyms": ["finnish", "suomi"],
+      "native_regions": ["finland"],
+      "business_language_in": ["finland"],
+      "english_friendly_market": true,
+      "total_speakers_millions": 5
+    },
+    "hebrew": {
+      "canonical_name": "Hebrew",
+      "iso_639_1": "he",
+      "iso_639_2": "heb",
+      "synonyms": ["hebrew", "עברית", "ivrit"],
+      "native_regions": ["israel"],
+      "business_language_in": ["israel"],
+      "english_friendly_market": true,
+      "total_speakers_millions": 9
+    },
+    "czech": {
+      "canonical_name": "Czech",
+      "iso_639_1": "cs",
+      "iso_639_2": "ces",
+      "synonyms": ["czech", "čeština", "cestina"],
+      "native_regions": ["czech_republic"],
+      "business_language_in": ["czech_republic"],
+      "total_speakers_millions": 10
+    },
+    "romanian": {
+      "canonical_name": "Romanian",
+      "iso_639_1": "ro",
+      "iso_639_2": "ron",
+      "synonyms": ["romanian", "română", "romana"],
+      "native_regions": ["romania"],
+      "business_language_in": ["romania"],
+      "total_speakers_millions": 25
+    },
+    "hungarian": {
+      "canonical_name": "Hungarian",
+      "iso_639_1": "hu",
+      "iso_639_2": "hun",
+      "synonyms": ["hungarian", "magyar"],
+      "native_regions": ["hungary"],
+      "business_language_in": ["hungary"],
+      "total_speakers_millions": 13
+    },
+    "greek": {
+      "canonical_name": "Greek",
+      "iso_639_1": "el",
+      "iso_639_2": "ell",
+      "synonyms": ["greek", "ελληνικά", "ellinika"],
+      "native_regions": ["greece"],
+      "business_language_in": ["greece"],
+      "total_speakers_millions": 13
+    },
+    "ukrainian": {
+      "canonical_name": "Ukrainian",
+      "iso_639_1": "uk",
+      "iso_639_2": "ukr",
+      "synonyms": ["ukrainian", "українська", "ukrayinska"],
+      "native_regions": ["ukraine"],
+      "business_language_in": ["ukraine"],
+      "total_speakers_millions": 40
+    },
+    "swahili": {
+      "canonical_name": "Swahili",
+      "iso_639_1": "sw",
+      "iso_639_2": "swa",
+      "synonyms": ["swahili", "kiswahili"],
+      "native_regions": ["kenya", "tanzania"],
+      "business_language_in": ["kenya", "tanzania"],
+      "total_speakers_millions": 100
+    },
+    "tagalog": {
+      "canonical_name": "Tagalog",
+      "iso_639_1": "tl",
+      "iso_639_2": "tgl",
+      "synonyms": ["tagalog", "filipino", "pilipino"],
+      "native_regions": ["philippines"],
+      "business_language_in": ["philippines"],
+      "total_speakers_millions": 80
+    },
+    "nepali": {
+      "canonical_name": "Nepali",
+      "iso_639_1": "ne",
+      "iso_639_2": "nep",
+      "synonyms": ["nepali", "नेपाली"],
+      "native_regions": ["nepal"],
+      "business_language_in": ["nepal"],
+      "total_speakers_millions": 25
+    },
+    "sinhala": {
+      "canonical_name": "Sinhala",
+      "iso_639_1": "si",
+      "iso_639_2": "sin",
+      "synonyms": ["sinhala", "sinhalese", "සිංහල"],
+      "native_regions": ["sri_lanka"],
+      "business_language_in": ["sri_lanka"],
+      "total_speakers_millions": 17
+    },
+    "cantonese": {
+      "canonical_name": "Cantonese",
+      "iso_639_1": "zh",
+      "iso_639_2": "yue",
+      "synonyms": ["cantonese", "广东话", "廣東話", "yue"],
+      "native_regions": ["hong_kong", "china"],
+      "business_language_in": ["hong_kong"],
+      "total_speakers_millions": 85
+    }
+  },
+  "english_friendly_markets": {
+    "description": "Countries/regions where English-only speakers can find substantial tech job opportunities",
+    "high_english_adoption": {
+      "description": "Very high chance of finding English-language jobs, especially in tech",
+      "regions": [
+        {
+          "country": "netherlands",
+          "english_job_availability": "very_high",
+          "notes": "Most tech companies operate in English, 90%+ English proficiency"
+        },
+        {
+          "country": "sweden",
+          "english_job_availability": "very_high",
+          "notes": "Spotify, Klarna, many startups work in English"
+        },
+        {
+          "country": "denmark",
+          "english_job_availability": "very_high",
+          "notes": "High English proficiency, international tech scene"
+        },
+        {
+          "country": "norway",
+          "english_job_availability": "high",
+          "notes": "Good English proficiency, some Norwegian preferred"
+        },
+        {
+          "country": "finland",
+          "english_job_availability": "high",
+          "notes": "Tech companies often English-first"
+        },
+        {
+          "country": "germany",
+          "english_job_availability": "high",
+          "notes": "Berlin especially, startups often English-only. Traditional companies may require German"
+        },
+        {
+          "country": "singapore",
+          "english_job_availability": "very_high",
+          "notes": "Official business language is English"
+        },
+        {
+          "country": "israel",
+          "english_job_availability": "very_high",
+          "notes": "Tech industry primarily English, global startup ecosystem"
+        },
+        {
+          "country": "india",
+          "english_job_availability": "very_high",
+          "notes": "English is official business language in tech"
+        },
+        {
+          "country": "philippines",
+          "english_job_availability": "very_high",
+          "notes": "English widely used in business"
+        }
+      ]
+    },
+    "moderate_english_adoption": {
+      "description": "English jobs available but local language often preferred",
+      "regions": [
+        {
+          "country": "switzerland",
+          "english_job_availability": "moderate",
+          "notes": "Depends on canton - Zurich more English-friendly, Geneva French"
+        },
+        {
+          "country": "austria",
+          "english_job_availability": "moderate",
+          "notes": "German usually required, some international companies English"
+        },
+        {
+          "country": "belgium",
+          "english_job_availability": "moderate",
+          "notes": "Brussels international, Flanders Dutch, Wallonia French"
+        },
+        {
+          "country": "czech_republic",
+          "english_job_availability": "moderate",
+          "notes": "Growing English adoption in Prague tech scene"
+        },
+        {
+          "country": "poland",
+          "english_job_availability": "moderate",
+          "notes": "International companies in Warsaw, Krakow often English"
+        },
+        {
+          "country": "portugal",
+          "english_job_availability": "moderate",
+          "notes": "Lisbon startup scene increasingly English-friendly"
+        }
+      ]
+    },
+    "local_language_preferred": {
+      "description": "Local language typically required, limited English-only opportunities",
+      "regions": [
+        {
+          "country": "france",
+          "english_job_availability": "low",
+          "notes": "French usually required, some international companies exception"
+        },
+        {
+          "country": "spain",
+          "english_job_availability": "low",
+          "notes": "Spanish typically required, Barcelona slightly more international"
+        },
+        {
+          "country": "italy",
+          "english_job_availability": "low",
+          "notes": "Italian usually required"
+        },
+        {
+          "country": "japan",
+          "english_job_availability": "low",
+          "notes": "Japanese usually required, some foreign companies exception"
+        },
+        {
+          "country": "south_korea",
+          "english_job_availability": "low",
+          "notes": "Korean usually required"
+        },
+        {
+          "country": "china",
+          "english_job_availability": "low",
+          "notes": "Mandarin required for most positions"
+        },
+        {
+          "country": "brazil",
+          "english_job_availability": "low",
+          "notes": "Portuguese typically required"
+        }
+      ]
+    }
+  },
+  "multilingual_job_requirements": {
+    "description": "Common language combinations requested in job postings",
+    "common_combinations": [
+      {
+        "combination": ["english", "german"],
+        "markets": ["germany", "austria", "switzerland"],
+        "job_types": ["customer success", "sales", "support", "consulting"]
+      },
+      {
+        "combination": ["english", "french"],
+        "markets": ["france", "belgium", "switzerland", "canada"],
+        "job_types": ["customer success", "sales", "support", "consulting"]
+      },
+      {
+        "combination": ["english", "spanish"],
+        "markets": ["spain", "latam"],
+        "job_types": ["customer success", "sales", "support"]
+      },
+      {
+        "combination": ["english", "dutch"],
+        "markets": ["netherlands", "belgium"],
+        "job_types": ["customer success", "sales"]
+      },
+      {
+        "combination": ["english", "mandarin"],
+        "markets": ["china", "singapore", "taiwan"],
+        "job_types": ["business development", "sales", "partnerships"]
+      },
+      {
+        "combination": ["english", "japanese"],
+        "markets": ["japan"],
+        "job_types": ["business development", "sales", "localization"]
+      }
+    ]
+  },
+  "tech_industry_language_patterns": {
+    "description": "Language patterns specific to tech industry roles",
+    "engineering_roles": {
+      "typical_requirement": "english",
+      "notes": "Engineering documentation, code, and collaboration typically in English globally",
+      "exceptions": ["japan", "south_korea", "china", "france"]
+    },
+    "customer_facing_roles": {
+      "typical_requirement": "local_language",
+      "notes": "Sales, support, customer success usually require local language",
+      "english_only_markets": ["singapore", "india", "philippines", "netherlands", "nordics"]
+    },
+    "product_management": {
+      "typical_requirement": "varies",
+      "notes": "Depends on market - B2B enterprise often English, B2C local often requires local"
+    },
+    "data_science_ml": {
+      "typical_requirement": "english",
+      "notes": "Research papers, tools, and collaboration primarily English"
+    }
+  }
+}

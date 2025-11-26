@@ -87,7 +87,8 @@
               "synonyms": [
                 "Python3",
                 "Python Programming",
-                "Py"
+                "Py",
+                "pandas"
               ],
               "description": "General-purpose programming language for web, data, ML",
               "proficiency_levels": [
@@ -241,7 +242,9 @@
               "type": "technical",
               "synonyms": [
                 "CPP",
-                "C Plus Plus"
+                "C Plus Plus",
+                "c",
+                "c language"
               ],
               "description": "High-performance systems and application programming",
               "proficiency_levels": [
@@ -414,7 +417,8 @@
               "type": "technical",
               "synonyms": [
                 "Structured Query Language",
-                "Database Queries"
+                "Database Queries",
+                "nosql"
               ],
               "description": "Database querying and manipulation",
               "proficiency_levels": [
@@ -430,6 +434,20 @@
                 "Data Analysis"
               ],
               "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK_DEV_DSA",
+              "name": "Data Structures and Algorithms",
+              "type": "technical",
+              "synonyms": [
+                "DSA",
+                "dsa",
+                "data structures",
+                "algorithms",
+                "leetcode",
+                "coding interview"
+              ],
+              "description": "Fundamental computer science concepts for efficient problem solving"
             }
           ]
         },
@@ -621,7 +639,8 @@
               "type": "technical",
               "synonyms": [
                 "iPhone Development",
-                "Apple Development"
+                "Apple Development",
+                "ios"
               ],
               "description": "Native iOS application development",
               "proficiency_levels": [
@@ -643,7 +662,8 @@
               "name": "Android Development",
               "type": "technical",
               "synonyms": [
-                "Android App Development"
+                "Android App Development",
+                "android"
               ],
               "description": "Native Android application development",
               "proficiency_levels": [
@@ -1518,7 +1538,8 @@
               "type": "tool",
               "synonyms": [
                 "Spark",
-                "PySpark"
+                "PySpark",
+                "apache"
               ],
               "description": "Distributed data processing engine",
               "proficiency_levels": [
@@ -1829,7 +1850,8 @@
               "synonyms": [
                 "Spark",
                 "PySpark",
-                "Spark SQL"
+                "Spark SQL",
+                "apache"
               ],
               "description": "Big data processing framework",
               "proficiency_levels": [
@@ -2347,7 +2369,18 @@
               "type": "technical",
               "synonyms": [
                 "LLMs",
-                "Foundation Models"
+                "Foundation Models",
+                "LLM",
+                "llm",
+                "large language model",
+                "GPT",
+                "ChatGPT",
+                "Claude",
+                "Gemini",
+                "gen ai",
+                "generative ai",
+                "genai",
+                "Generative AI"
               ],
               "description": "Working with GPT, Claude, and similar models",
               "proficiency_levels": [
@@ -2369,7 +2402,10 @@
               "type": "technical",
               "synonyms": [
                 "Prompt Design",
-                "LLM Prompting"
+                "LLM Prompting",
+                "prompt engineering",
+                "prompt design",
+                "prompt optimization"
               ],
               "description": "Crafting effective prompts for AI models",
               "proficiency_levels": [
@@ -2390,7 +2426,12 @@
               "name": "RAG Systems",
               "type": "technical",
               "synonyms": [
-                "Retrieval Augmented Generation"
+                "Retrieval Augmented Generation",
+                "RAG",
+                "rag",
+                "vector search",
+                "semantic search",
+                "knowledge retrieval"
               ],
               "description": "Combining retrieval with generation",
               "proficiency_levels": [
@@ -2412,7 +2453,11 @@
               "type": "technical",
               "synonyms": [
                 "Autonomous Agents",
-                "LLM Agents"
+                "LLM Agents",
+                "agentic ai",
+                "Agentic AI",
+                "AI agent",
+                "agent framework"
               ],
               "description": "Building autonomous AI agent systems",
               "proficiency_levels": [
@@ -2427,6 +2472,54 @@
                 "Tool Use"
               ],
               "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK_GEN_005",
+              "name": "LangChain",
+              "type": "tool",
+              "synonyms": [
+                "langchain",
+                "LangChain Framework"
+              ],
+              "description": "Framework for building LLM applications"
+            },
+            {
+              "id": "SK_GEN_006",
+              "name": "Vector Databases",
+              "type": "tool",
+              "synonyms": [
+                "vector database",
+                "vector db",
+                "embeddings database",
+                "Pinecone",
+                "Weaviate",
+                "Chroma",
+                "FAISS",
+                "Milvus",
+                "pgvector"
+              ]
+            },
+            {
+              "id": "SK_GEN_007",
+              "name": "Transformers",
+              "type": "technical",
+              "synonyms": [
+                "transformers",
+                "transformer architecture",
+                "attention mechanism",
+                "BERT",
+                "GPT architecture"
+              ]
+            },
+            {
+              "id": "SK_GEN_008",
+              "name": "LlamaIndex",
+              "type": "tool",
+              "synonyms": [
+                "llamaindex",
+                "llama index",
+                "GPT Index"
+              ]
             }
           ]
         },
@@ -2636,7 +2729,9 @@
               "type": "technical",
               "synonyms": [
                 "Continuous Integration",
-                "Continuous Deployment"
+                "Continuous Deployment",
+                "cicd",
+                "ci cd"
               ],
               "description": "Automated build and deployment pipelines",
               "proficiency_levels": [
@@ -4233,7 +4328,10 @@
               "type": "technical",
               "synonyms": [
                 "User Experience Design",
-                "UX"
+                "UX",
+                "ui/ux",
+                "uiux",
+                "ui ux"
               ],
               "description": "Designing user experiences",
               "proficiency_levels": [
@@ -4387,7 +4485,8 @@
               "synonyms": [
                 "Adobe CC",
                 "Photoshop",
-                "Illustrator"
+                "Illustrator",
+                "adobe xd"
               ],
               "description": "Adobe creative applications",
               "proficiency_levels": [
@@ -5198,7 +5297,9 @@
               "type": "soft",
               "synonyms": [
                 "Public Speaking",
-                "Presenting"
+                "Presenting",
+                "presentation",
+                "presentations"
               ],
               "description": "Delivering effective presentations",
               "proficiency_levels": [
@@ -5255,6 +5356,32 @@
                 "Influence"
               ],
               "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK470",
+              "name": "Negotiation",
+              "synonyms": [
+                "negotiation",
+                "negotiation skills",
+                "deal making"
+              ],
+              "related_skills": [
+                "Communication",
+                "Sales"
+              ]
+            },
+            {
+              "id": "SK471",
+              "name": "Conflict Resolution",
+              "synonyms": [
+                "conflict resolution",
+                "dispute resolution",
+                "mediation"
+              ],
+              "related_skills": [
+                "Communication",
+                "Leadership"
+              ]
             }
           ]
         },
@@ -6138,6 +6265,733 @@
               ],
               "demand_trend": "stable",
               "issuing_body": "GARP"
+            }
+          ]
+        }
+      }
+    },
+    "technical": {
+      "name": "Technical",
+      "subcategories": {
+        "programming": {
+          "name": "Programming",
+          "skills": [
+            {
+              "id": "SK350",
+              "name": "MATLAB",
+              "synonyms": [
+                "matlab",
+                "mat lab"
+              ],
+              "related_skills": [
+                "NumPy",
+                "R"
+              ]
+            },
+            {
+              "id": "SK351",
+              "name": "Perl",
+              "synonyms": [
+                "perl",
+                "perl programming"
+              ],
+              "related_skills": [
+                "Python",
+                "Ruby"
+              ]
+            },
+            {
+              "id": "SK352",
+              "name": "Bash",
+              "synonyms": [
+                "bash",
+                "bash scripting",
+                "shell",
+                "shell scripting",
+                "zsh"
+              ],
+              "related_skills": [
+                "Linux",
+                "Unix"
+              ]
+            }
+          ]
+        },
+        "web_development": {
+          "name": "Web Development",
+          "skills": [
+            {
+              "id": "SK360",
+              "name": "HTML",
+              "synonyms": [
+                "html",
+                "html5"
+              ],
+              "related_skills": [
+                "CSS",
+                "JavaScript"
+              ]
+            },
+            {
+              "id": "SK361",
+              "name": "CSS",
+              "synonyms": [
+                "css",
+                "css3",
+                "sass",
+                "scss",
+                "less",
+                "stylesheets"
+              ],
+              "related_skills": [
+                "HTML",
+                "JavaScript"
+              ]
+            }
+          ]
+        },
+        "frameworks_libraries": {
+          "name": "Frameworks Libraries",
+          "skills": [
+            {
+              "id": "SK370",
+              "name": "Express.js",
+              "synonyms": [
+                "express",
+                "expressjs",
+                "express.js"
+              ],
+              "related_skills": [
+                "Node.js",
+                "JavaScript"
+              ]
+            },
+            {
+              "id": "SK371",
+              "name": "Ruby on Rails",
+              "synonyms": [
+                "rails",
+                "ruby on rails",
+                "ror"
+              ],
+              "related_skills": [
+                "Ruby"
+              ]
+            },
+            {
+              "id": "SK372",
+              "name": "Laravel",
+              "synonyms": [
+                "laravel",
+                "laravel framework"
+              ],
+              "related_skills": [
+                "PHP"
+              ]
+            },
+            {
+              "id": "SK373",
+              "name": ".NET",
+              "synonyms": [
+                "dotnet",
+                ".net",
+                "dot net",
+                ".net core",
+                "asp.net"
+              ],
+              "related_skills": [
+                "C#"
+              ]
+            },
+            {
+              "id": "SK374",
+              "name": "Nuxt.js",
+              "synonyms": [
+                "nuxt",
+                "nuxtjs",
+                "nuxt.js"
+              ],
+              "related_skills": [
+                "Vue.js"
+              ]
+            },
+            {
+              "id": "SK375",
+              "name": "Gatsby",
+              "synonyms": [
+                "gatsby",
+                "gatsbyjs"
+              ],
+              "related_skills": [
+                "React",
+                "GraphQL"
+              ]
+            },
+            {
+              "id": "SK376",
+              "name": "Svelte",
+              "synonyms": [
+                "svelte",
+                "sveltekit"
+              ],
+              "related_skills": [
+                "JavaScript"
+              ]
+            }
+          ]
+        },
+        "devops": {
+          "name": "Devops",
+          "skills": [
+            {
+              "id": "SK410",
+              "name": "Jenkins",
+              "synonyms": [
+                "jenkins",
+                "jenkins ci"
+              ],
+              "related_skills": [
+                "CI/CD",
+                "DevOps"
+              ]
+            },
+            {
+              "id": "SK411",
+              "name": "GitHub Actions",
+              "synonyms": [
+                "github actions",
+                "gh actions"
+              ],
+              "related_skills": [
+                "GitHub",
+                "CI/CD"
+              ]
+            },
+            {
+              "id": "SK412",
+              "name": "GitLab CI",
+              "synonyms": [
+                "gitlab ci",
+                "gitlab ci/cd"
+              ],
+              "related_skills": [
+                "GitLab",
+                "CI/CD"
+              ]
+            }
+          ]
+        },
+        "systems_infrastructure": {
+          "name": "Systems Infrastructure",
+          "skills": [
+            {
+              "id": "SK420",
+              "name": "Linux",
+              "synonyms": [
+                "linux",
+                "linux administration",
+                "ubuntu",
+                "centos",
+                "redhat",
+                "rhel",
+                "debian"
+              ],
+              "related_skills": [
+                "Unix",
+                "System Administration"
+              ]
+            },
+            {
+              "id": "SK421",
+              "name": "Unix",
+              "synonyms": [
+                "unix",
+                "unix administration"
+              ],
+              "related_skills": [
+                "Linux"
+              ]
+            },
+            {
+              "id": "SK422",
+              "name": "Windows Server",
+              "synonyms": [
+                "windows server",
+                "windows administration",
+                "active directory"
+              ],
+              "related_skills": [
+                "System Administration"
+              ]
+            },
+            {
+              "id": "SK423",
+              "name": "Nginx",
+              "synonyms": [
+                "nginx",
+                "nginx server"
+              ],
+              "related_skills": [
+                "Web Server",
+                "Load Balancing"
+              ]
+            },
+            {
+              "id": "SK424",
+              "name": "Load Balancing",
+              "synonyms": [
+                "load balancing",
+                "load balancer",
+                "lb"
+              ],
+              "related_skills": [
+                "Nginx",
+                "AWS"
+              ]
+            }
+          ]
+        },
+        "databases": {
+          "name": "Databases",
+          "skills": [
+            {
+              "id": "SK430",
+              "name": "PostgreSQL",
+              "synonyms": [
+                "postgresql",
+                "postgres",
+                "psql"
+              ],
+              "related_skills": [
+                "SQL"
+              ]
+            },
+            {
+              "id": "SK431",
+              "name": "MySQL",
+              "synonyms": [
+                "mysql",
+                "mariadb"
+              ],
+              "related_skills": [
+                "SQL"
+              ]
+            },
+            {
+              "id": "SK432",
+              "name": "MongoDB",
+              "synonyms": [
+                "mongodb",
+                "mongo"
+              ],
+              "related_skills": [
+                "NoSQL"
+              ]
+            },
+            {
+              "id": "SK433",
+              "name": "Elasticsearch",
+              "synonyms": [
+                "elasticsearch",
+                "elastic search",
+                "elk"
+              ],
+              "related_skills": [
+                "Search",
+                "NoSQL"
+              ]
+            },
+            {
+              "id": "SK434",
+              "name": "Cassandra",
+              "synonyms": [
+                "cassandra",
+                "apache cassandra"
+              ],
+              "related_skills": [
+                "NoSQL"
+              ]
+            },
+            {
+              "id": "SK435",
+              "name": "DynamoDB",
+              "synonyms": [
+                "dynamodb",
+                "amazon dynamodb",
+                "aws dynamodb"
+              ],
+              "related_skills": [
+                "NoSQL",
+                "AWS"
+              ]
+            },
+            {
+              "id": "SK436",
+              "name": "Oracle",
+              "synonyms": [
+                "oracle",
+                "oracle db",
+                "oracle database"
+              ],
+              "related_skills": [
+                "SQL"
+              ]
+            },
+            {
+              "id": "SK437",
+              "name": "SQL Server",
+              "synonyms": [
+                "sql server",
+                "mssql",
+                "microsoft sql server"
+              ],
+              "related_skills": [
+                "SQL"
+              ]
+            },
+            {
+              "id": "SK438",
+              "name": "SQLite",
+              "synonyms": [
+                "sqlite",
+                "sqlite3"
+              ],
+              "related_skills": [
+                "SQL"
+              ]
+            },
+            {
+              "id": "SK439",
+              "name": "Neo4j",
+              "synonyms": [
+                "neo4j",
+                "graph database"
+              ],
+              "related_skills": [
+                "Graph",
+                "NoSQL"
+              ]
+            },
+            {
+              "id": "SK440",
+              "name": "GraphQL",
+              "synonyms": [
+                "graphql",
+                "graph ql"
+              ],
+              "related_skills": [
+                "API",
+                "Apollo"
+              ]
+            }
+          ]
+        },
+        "mobile_development": {
+          "name": "Mobile Development",
+          "skills": [
+            {
+              "id": "SK450",
+              "name": "Xamarin",
+              "synonyms": [
+                "xamarin"
+              ],
+              "related_skills": [
+                "C#",
+                "Mobile"
+              ]
+            },
+            {
+              "id": "SK451",
+              "name": "Objective-C",
+              "synonyms": [
+                "objective-c",
+                "obj-c",
+                "objc"
+              ],
+              "related_skills": [
+                "iOS",
+                "Swift"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "data": {
+      "name": "Data",
+      "subcategories": {
+        "data_science": {
+          "name": "Data Science",
+          "skills": [
+            {
+              "id": "SK380",
+              "name": "Keras",
+              "synonyms": [
+                "keras"
+              ],
+              "related_skills": [
+                "TensorFlow",
+                "Deep Learning"
+              ]
+            },
+            {
+              "id": "SK381",
+              "name": "SciPy",
+              "synonyms": [
+                "scipy",
+                "sci py"
+              ],
+              "related_skills": [
+                "NumPy",
+                "Python"
+              ]
+            },
+            {
+              "id": "SK382",
+              "name": "Matplotlib",
+              "synonyms": [
+                "matplotlib",
+                "mpl"
+              ],
+              "related_skills": [
+                "NumPy",
+                "Pandas"
+              ]
+            }
+          ]
+        },
+        "data_engineering": {
+          "name": "Data Engineering",
+          "skills": [
+            {
+              "id": "SK390",
+              "name": "Apache Hive",
+              "synonyms": [
+                "hive",
+                "apache hive",
+                "hiveql"
+              ],
+              "related_skills": [
+                "Hadoop",
+                "SQL"
+              ]
+            },
+            {
+              "id": "SK391",
+              "name": "dbt",
+              "synonyms": [
+                "dbt",
+                "data build tool"
+              ],
+              "related_skills": [
+                "SQL",
+                "Data Modeling"
+              ]
+            },
+            {
+              "id": "SK392",
+              "name": "Snowflake",
+              "synonyms": [
+                "snowflake",
+                "snowflake db"
+              ],
+              "related_skills": [
+                "SQL",
+                "Cloud"
+              ]
+            },
+            {
+              "id": "SK393",
+              "name": "Redshift",
+              "synonyms": [
+                "redshift",
+                "amazon redshift",
+                "aws redshift"
+              ],
+              "related_skills": [
+                "SQL",
+                "AWS"
+              ]
+            },
+            {
+              "id": "SK394",
+              "name": "Metabase",
+              "synonyms": [
+                "metabase"
+              ],
+              "related_skills": [
+                "SQL",
+                "BI"
+              ]
+            }
+          ]
+        },
+        "machine_learning": {
+          "name": "Machine Learning",
+          "skills": [
+            {
+              "id": "SK400",
+              "name": "GPT",
+              "synonyms": [
+                "gpt",
+                "gpt-4",
+                "gpt-3",
+                "chatgpt",
+                "openai"
+              ],
+              "related_skills": [
+                "LLM",
+                "NLP"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "design": {
+      "name": "Design",
+      "subcategories": {
+        "ux_ui_design": {
+          "name": "Ux Ui Design",
+          "skills": [
+            {
+              "id": "SK460",
+              "name": "Product Design",
+              "synonyms": [
+                "product design",
+                "digital product design"
+              ],
+              "related_skills": [
+                "UI Design",
+                "UX Design"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "business": {
+      "name": "Business",
+      "subcategories": {
+        "tools": {
+          "name": "Tools",
+          "skills": [
+            {
+              "id": "SK480",
+              "name": "PowerPoint",
+              "synonyms": [
+                "powerpoint",
+                "ppt",
+                "microsoft powerpoint"
+              ],
+              "related_skills": [
+                "Presentation Skills",
+                "Microsoft Office"
+              ]
+            },
+            {
+              "id": "SK481",
+              "name": "Word",
+              "synonyms": [
+                "word",
+                "microsoft word",
+                "ms word"
+              ],
+              "related_skills": [
+                "Microsoft Office"
+              ]
+            },
+            {
+              "id": "SK482",
+              "name": "Google Sheets",
+              "synonyms": [
+                "google sheets",
+                "gsheets"
+              ],
+              "related_skills": [
+                "Excel",
+                "Google Workspace"
+              ]
+            },
+            {
+              "id": "SK483",
+              "name": "Salesforce",
+              "synonyms": [
+                "salesforce",
+                "sfdc",
+                "salesforce crm"
+              ],
+              "related_skills": [
+                "CRM",
+                "Sales"
+              ]
+            },
+            {
+              "id": "SK484",
+              "name": "HubSpot",
+              "synonyms": [
+                "hubspot",
+                "hubspot crm"
+              ],
+              "related_skills": [
+                "CRM",
+                "Marketing"
+              ]
+            },
+            {
+              "id": "SK485",
+              "name": "Jira",
+              "synonyms": [
+                "jira",
+                "atlassian jira"
+              ],
+              "related_skills": [
+                "Project Management",
+                "Agile"
+              ]
+            },
+            {
+              "id": "SK486",
+              "name": "Confluence",
+              "synonyms": [
+                "confluence",
+                "atlassian confluence"
+              ],
+              "related_skills": [
+                "Documentation",
+                "Jira"
+              ]
+            }
+          ]
+        },
+        "consulting": {
+          "name": "Consulting",
+          "skills": [
+            {
+              "id": "SK490",
+              "name": "Consulting",
+              "synonyms": [
+                "consulting",
+                "consultancy",
+                "advisory"
+              ],
+              "related_skills": [
+                "Strategy",
+                "Business Analysis"
+              ]
+            },
+            {
+              "id": "SK491",
+              "name": "Client Management",
+              "synonyms": [
+                "client management",
+                "client relations",
+                "account management"
+              ],
+              "related_skills": [
+                "Communication",
+                "Sales"
+              ]
             }
           ]
         }

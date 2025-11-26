@@ -6,10 +6,26 @@
     "total_categories": 52,
     "total_subcategories": 180,
     "description": "Comprehensive profession classification based on ISCO-08 standards with modern role definitions and career level integration",
-    "standards_basis": ["ISCO-08", "O*NET 30.0", "ESCO v1.2", "Modern Role Classifications"],
-    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America", "Asia-Pacific"],
+    "standards_basis": [
+      "ISCO-08",
+      "O*NET 30.0",
+      "ESCO v1.2",
+      "Modern Role Classifications"
+    ],
+    "geographic_coverage": [
+      "Global",
+      "Europe",
+      "Netherlands",
+      "North America",
+      "Asia-Pacific"
+    ],
     "coverage": "Complete professional taxonomy with hierarchical structure, modern tech roles, and career level integration",
-    "source_files": ["education_career_paths.json", "role_industry_mapping.json", "domain_taxonomy.json", "career_levels.json"],
+    "source_files": [
+      "education_career_paths.json",
+      "role_industry_mapping.json",
+      "domain_taxonomy.json",
+      "career_levels.json"
+    ],
     "career_levels_reference": "career_levels.json"
   },
   "professions": {
@@ -17,48 +33,112 @@
       "canonical_name": "Managers",
       "description": "Plan, direct, coordinate and evaluate the overall activities of enterprises, governments and other organizations",
       "isco_major_group": "1",
-      "synonyms": ["management", "executives", "directors", "administrators"],
+      "synonyms": [
+        "management",
+        "executives",
+        "directors",
+        "administrators"
+      ],
       "subcategories": {
         "chief_executives": {
           "canonical_name": "Chief Executives, Senior Officials & Legislators",
           "description": "Determine and formulate policies and provide overall direction of companies or organizations",
           "isco_minor_group": "11",
-          "synonyms": ["CEO", "executives", "senior management", "C-suite"],
+          "synonyms": [
+            "CEO",
+            "executives",
+            "senior management",
+            "C-suite",
+            "cto",
+            "chief technology officer",
+            "cio",
+            "chief information officer",
+            "vp engineering",
+            "vp of engineering",
+            "director of engineering",
+            "head of engineering",
+            "head of product",
+            "vp product",
+            "cpo",
+            "chief product officer"
+          ],
           "confidence": 0.95
         },
         "administrative_managers": {
           "canonical_name": "Administrative & Commercial Managers",
           "description": "Plan, direct and coordinate administrative and commercial activities",
           "isco_minor_group": "12",
-          "synonyms": ["administrative managers", "commercial managers", "operations managers"],
+          "synonyms": [
+            "administrative managers",
+            "commercial managers",
+            "operations managers",
+            "engineering manager",
+            "em",
+            "tech lead",
+            "team lead"
+          ],
           "confidence": 0.95
         },
         "production_managers": {
           "canonical_name": "Production & Specialized Services Managers",
           "description": "Plan, direct and coordinate production and specialized services",
           "isco_minor_group": "13",
-          "synonyms": ["production managers", "operations managers", "service managers"],
+          "synonyms": [
+            "production managers",
+            "operations managers",
+            "service managers",
+            "engineering manager",
+            "em",
+            "tech lead",
+            "team lead"
+          ],
           "confidence": 0.95
         },
         "hospitality_managers": {
           "canonical_name": "Hospitality, Retail & Other Services Managers",
           "description": "Plan and direct hospitality, retail and other service operations",
           "isco_minor_group": "14",
-          "synonyms": ["hotel managers", "retail managers", "service managers"],
+          "synonyms": [
+            "hotel managers",
+            "retail managers",
+            "service managers"
+          ],
           "confidence": 0.95
         },
         "project_managers": {
           "canonical_name": "Project Managers",
           "description": "Plan, organize, direct, control and evaluate projects",
           "isco_unit_group": "1211",
-          "synonyms": ["project management", "program managers", "delivery managers"],
+          "synonyms": [
+            "project management",
+            "program managers",
+            "delivery managers",
+            "project manager",
+            "pjm",
+            "delivery manager",
+            "pm",
+            "program manager",
+            "technical program manager",
+            "tpm",
+            "scrum master",
+            "agile coach"
+          ],
           "confidence": 0.95
         },
         "product_managers": {
           "canonical_name": "Product Managers",
           "description": "Define product strategy and roadmap for digital products and services",
           "isco_unit_group": "1213",
-          "synonyms": ["product management", "product owners", "digital product managers"],
+          "synonyms": [
+            "product management",
+            "product owners",
+            "digital product managers",
+            "product manager",
+            "pm",
+            "product owner",
+            "po",
+            "product lead"
+          ],
           "confidence": 0.95
         }
       },
@@ -68,531 +148,966 @@
       "canonical_name": "Professionals",
       "description": "Increase the existing stock of knowledge, apply scientific knowledge, and teach others",
       "isco_major_group": "2",
-      "synonyms": ["professional", "specialists", "experts", "consultants"],
+      "synonyms": [
+        "professional",
+        "specialists",
+        "experts",
+        "consultants"
+      ],
       "subcategories": {
         "science_engineering": {
           "canonical_name": "Science & Engineering Professionals",
           "description": "Apply scientific and mathematical principles to solve technical problems",
           "isco_minor_group": "21",
-          "synonyms": ["scientists", "engineers", "technical professionals"],
+          "synonyms": [
+            "scientists",
+            "engineers",
+            "technical professionals"
+          ],
           "confidence": 0.95
         },
         "health_professionals": {
           "canonical_name": "Health Professionals",
           "description": "Provide health care services to individuals and communities",
           "isco_minor_group": "22",
-          "synonyms": ["doctors", "healthcare professionals", "medical professionals"],
+          "synonyms": [
+            "doctors",
+            "healthcare professionals",
+            "medical professionals"
+          ],
           "confidence": 0.95
         },
         "teaching_professionals": {
           "canonical_name": "Teaching Professionals",
           "description": "Teach and educate students at various educational levels",
           "isco_minor_group": "23",
-          "synonyms": ["teachers", "educators", "instructors", "professors"],
+          "synonyms": [
+            "teachers",
+            "educators",
+            "instructors",
+            "professors"
+          ],
           "confidence": 0.95
         },
         "business_admin": {
           "canonical_name": "Business & Administration Professionals",
           "description": "Provide business and administrative services",
           "isco_minor_group": "24",
-          "synonyms": ["business professionals", "consultants", "analysts"],
+          "synonyms": [
+            "business professionals",
+            "consultants",
+            "analysts",
+            "business development",
+            "bd",
+            "biz dev"
+          ],
           "confidence": 0.95
         },
         "ict_professionals": {
           "canonical_name": "Information & Communications Technology Professionals",
           "description": "Design, develop and maintain ICT systems and applications",
           "isco_minor_group": "25",
-          "synonyms": ["IT professionals", "software developers", "tech professionals"],
+          "synonyms": [
+            "IT professionals",
+            "software developers",
+            "tech professionals"
+          ],
           "confidence": 0.95
         },
         "legal_professionals": {
           "canonical_name": "Legal, Social & Cultural Professionals",
           "description": "Provide legal, social and cultural services",
           "isco_minor_group": "26",
-          "synonyms": ["lawyers", "legal professionals", "social workers"],
+          "synonyms": [
+            "lawyers",
+            "legal professionals",
+            "social workers"
+          ],
           "confidence": 0.95
         },
         "software_developers": {
           "canonical_name": "Software & Applications Developers",
           "description": "Research, analyze, design and develop software systems and applications",
           "isco_unit_group": "2512",
-          "synonyms": ["software engineer", "developer", "programmer", "software architect"],
+          "synonyms": [
+            "software engineer",
+            "developer",
+            "programmer",
+            "software architect",
+            "software developer",
+            "swe",
+            "sde",
+            "software dev",
+            "coder",
+            "frontend engineer",
+            "front-end developer",
+            "backend engineer",
+            "back-end developer",
+            "backend developer",
+            "fullstack engineer",
+            "full-stack developer",
+            "mobile engineer",
+            "mobile developer",
+            "ios developer",
+            "android developer",
+            "developer advocate",
+            "developer relations",
+            "devrel"
+          ],
           "confidence": 0.95
         },
         "web_developers": {
           "canonical_name": "Web & Multimedia Developers",
           "description": "Design and develop websites, web applications, and multimedia content",
           "isco_unit_group": "2513",
-          "synonyms": ["web developer", "frontend developer", "fullstack developer", "web designer"],
+          "synonyms": [
+            "web developer",
+            "frontend developer",
+            "fullstack developer",
+            "web designer",
+            "developer advocate",
+            "developer relations",
+            "devrel"
+          ],
           "confidence": 0.95
         },
         "applications_programmers": {
           "canonical_name": "Applications Programmers",
           "description": "Write and maintain program code for software applications",
           "isco_unit_group": "2514",
-          "synonyms": ["programmer", "application developer", "coding specialist"],
+          "synonyms": [
+            "programmer",
+            "application developer",
+            "coding specialist"
+          ],
           "confidence": 0.95
         },
         "software_analysts": {
           "canonical_name": "Software & Systems Analysts",
           "description": "Analyze business requirements and design technical solutions",
           "isco_unit_group": "2511",
-          "synonyms": ["systems analyst", "business analyst", "technical analyst"],
+          "synonyms": [
+            "systems analyst",
+            "business analyst",
+            "technical analyst",
+            "developer advocate",
+            "developer relations",
+            "devrel"
+          ],
           "confidence": 0.95
         },
         "database_designers": {
           "canonical_name": "Database Designers & Administrators",
           "description": "Design, implement, and maintain database systems",
           "isco_unit_group": "2521",
-          "synonyms": ["database administrator", "DBA", "data architect"],
+          "synonyms": [
+            "database administrator",
+            "DBA",
+            "data architect",
+            "data engineer",
+            "analytics engineer",
+            "bi developer"
+          ],
           "confidence": 0.95
         },
         "systems_administrators": {
           "canonical_name": "Systems Administrators",
           "description": "Install, configure, and maintain computer systems and networks",
           "isco_unit_group": "2522",
-          "synonyms": ["system administrator", "network administrator", "IT operations"],
+          "synonyms": [
+            "system administrator",
+            "network administrator",
+            "IT operations",
+            "systems engineer",
+            "infrastructure engineer"
+          ],
           "confidence": 0.95
         },
         "computer_network": {
           "canonical_name": "Computer Network Professionals",
           "description": "Design, implement, and maintain computer networks",
           "isco_unit_group": "2523",
-          "synonyms": ["network engineer", "network architect", "infrastructure specialist"],
+          "synonyms": [
+            "network engineer",
+            "network architect",
+            "infrastructure specialist"
+          ],
           "confidence": 0.95
         },
         "data_scientists": {
           "canonical_name": "Data Scientists & Analysts",
           "description": "Extract insights from data using statistical and machine learning methods",
           "isco_unit_group": "2120",
-          "synonyms": ["data scientist", "data analyst", "business intelligence analyst"],
+          "synonyms": [
+            "data scientist",
+            "data analyst",
+            "business intelligence analyst",
+            "ds",
+            "data science",
+            "ml scientist",
+            "ml engineer",
+            "machine learning engineer",
+            "ai engineer"
+          ],
           "confidence": 0.95
         },
         "cybersecurity_specialists": {
           "canonical_name": "Cybersecurity Specialists",
           "description": "Protect computer systems and networks from cyber threats",
           "isco_unit_group": "2529",
-          "synonyms": ["cybersecurity analyst", "information security specialist", "security engineer"],
+          "synonyms": [
+            "cybersecurity analyst",
+            "information security specialist",
+            "security engineer",
+            "cybersecurity engineer",
+            "infosec engineer",
+            "security analyst",
+            "infosec analyst"
+          ],
           "confidence": 0.95
         },
         "ai_specialists": {
           "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
           "description": "Develop and implement AI and machine learning solutions",
           "isco_unit_group": "2120",
-          "synonyms": ["AI engineer", "machine learning engineer", "AI researcher"],
+          "synonyms": [
+            "AI engineer",
+            "machine learning engineer",
+            "AI researcher"
+          ],
           "confidence": 0.95
         },
         "devops_engineers": {
           "canonical_name": "DevOps Engineers",
           "description": "Bridge development and operations through automation and continuous integration",
           "isco_unit_group": "2522",
-          "synonyms": ["DevOps engineer", "site reliability engineer", "platform engineer"],
+          "synonyms": [
+            "DevOps engineer",
+            "site reliability engineer",
+            "platform engineer",
+            "sre",
+            "infrastructure engineer",
+            "cloud engineer",
+            "systems engineer"
+          ],
           "confidence": 0.95
         },
         "cloud_architects": {
           "canonical_name": "Cloud Architects & Engineers",
           "description": "Design and implement cloud computing solutions and architecture",
           "isco_unit_group": "2511",
-          "synonyms": ["cloud architect", "cloud engineer", "solutions architect"],
+          "synonyms": [
+            "cloud architect",
+            "cloud engineer",
+            "solutions architect",
+            "implementation engineer"
+          ],
           "confidence": 0.95
         },
         "ux_designers": {
           "canonical_name": "UX/UI Designers",
           "description": "Design user experiences and interfaces for digital products",
           "isco_unit_group": "2166",
-          "synonyms": ["UX designer", "UI designer", "user experience designer"],
+          "synonyms": [
+            "UX designer",
+            "UI designer",
+            "user experience designer",
+            "ux researcher",
+            "user researcher",
+            "design researcher"
+          ],
           "confidence": 0.95
         },
         "product_designers": {
           "canonical_name": "Product Designers",
           "description": "Design physical and digital products, focusing on user needs and business objectives",
           "isco_unit_group": "2166",
-          "synonyms": ["product designer", "product design lead", "design lead"],
+          "synonyms": [
+            "product designer",
+            "product design lead",
+            "design lead",
+            "digital product designer"
+          ],
           "confidence": 0.95
         },
         "creative_directors": {
           "canonical_name": "Creative Directors",
           "description": "Lead creative teams and oversee the artistic vision of design projects",
           "isco_unit_group": "2166",
-          "synonyms": ["creative director", "art director", "design director", "creative lead"],
+          "synonyms": [
+            "creative director",
+            "art director",
+            "design director",
+            "creative lead"
+          ],
           "confidence": 0.95
         },
         "design_managers": {
           "canonical_name": "Design Managers",
           "description": "Manage design teams and coordinate design projects and processes",
           "isco_unit_group": "1324",
-          "synonyms": ["design manager", "design team lead", "design operations manager"],
+          "synonyms": [
+            "design manager",
+            "design team lead",
+            "design operations manager"
+          ],
           "confidence": 0.95
         },
         "interaction_designers": {
           "canonical_name": "Interaction Designers",
           "description": "Design interactive elements and user interface behaviors for digital products",
           "isco_unit_group": "2166",
-          "synonyms": ["interaction designer", "IxD designer", "interface designer"],
+          "synonyms": [
+            "interaction designer",
+            "IxD designer",
+            "interface designer"
+          ],
           "confidence": 0.95
         },
         "industrial_designers": {
           "canonical_name": "Industrial Designers",
           "description": "Design and develop manufactured products, considering function, aesthetics, and user experience",
           "isco_unit_group": "2163",
-          "synonyms": ["industrial designer", "product design engineer", "consumer product designer"],
+          "synonyms": [
+            "industrial designer",
+            "product design engineer",
+            "consumer product designer"
+          ],
           "confidence": 0.95
         },
         "design_strategists": {
           "canonical_name": "Design Strategists",
           "description": "Develop design strategies that align business goals with user needs",
           "isco_unit_group": "2166",
-          "synonyms": ["design strategist", "strategic designer", "design consultant"],
+          "synonyms": [
+            "design strategist",
+            "strategic designer",
+            "design consultant"
+          ],
           "confidence": 0.95
         },
         "visual_designers": {
           "canonical_name": "Visual Designers",
           "description": "Create visual concepts and designs for various media and digital platforms",
           "isco_unit_group": "2166",
-          "synonyms": ["visual designer", "graphic designer", "digital designer"],
+          "synonyms": [
+            "visual designer",
+            "graphic designer",
+            "digital designer"
+          ],
           "confidence": 0.95
         },
         "brand_designers": {
           "canonical_name": "Brand Designers",
           "description": "Develop visual identity and branding materials for companies and products",
           "isco_unit_group": "2166",
-          "synonyms": ["brand designer", "brand identity designer", "visual identity designer"],
+          "synonyms": [
+            "brand designer",
+            "brand identity designer",
+            "visual identity designer"
+          ],
           "confidence": 0.95
         },
         "digital_marketers": {
           "canonical_name": "Digital Marketing Specialists",
           "description": "Plan and execute digital marketing campaigns and strategies",
           "isco_unit_group": "2431",
-          "synonyms": ["digital marketer", "online marketing specialist", "growth marketer"],
+          "synonyms": [
+            "digital marketer",
+            "online marketing specialist",
+            "growth marketer"
+          ],
           "confidence": 0.95
         },
         "financial_analysts": {
           "canonical_name": "Financial Analysts",
           "description": "Evaluate investment opportunities and provide financial guidance to organizations",
           "isco_unit_group": "2412",
-          "synonyms": ["financial analyst", "investment analyst", "budget analyst", "financial planner"],
+          "synonyms": [
+            "financial analyst",
+            "investment analyst",
+            "budget analyst",
+            "financial planner"
+          ],
           "confidence": 0.95
         },
         "marketing_specialists": {
           "canonical_name": "Marketing & Sales Professionals",
           "description": "Develop marketing strategies and promote products and services",
           "isco_unit_group": "2431",
-          "synonyms": ["marketing specialist", "sales professional", "brand manager", "marketing coordinator"],
+          "synonyms": [
+            "marketing specialist",
+            "sales professional",
+            "brand manager",
+            "marketing coordinator",
+            "growth manager",
+            "product marketing",
+            "pmm"
+          ],
           "confidence": 0.95
         },
         "human_resources_specialists": {
           "canonical_name": "Human Resources Professionals",
           "description": "Manage recruitment, employee relations, and organizational development",
           "isco_unit_group": "2423",
-          "synonyms": ["hr specialist", "recruiter", "talent acquisition", "hr business partner"],
+          "synonyms": [
+            "hr specialist",
+            "recruiter",
+            "talent acquisition",
+            "hr business partner"
+          ],
           "confidence": 0.95
         },
         "accountants": {
           "canonical_name": "Accountants & Auditors",
           "description": "Prepare financial records, analyze costs, and ensure compliance with regulations",
           "isco_unit_group": "2411",
-          "synonyms": ["accountant", "auditor", "tax specialist", "financial controller"],
+          "synonyms": [
+            "accountant",
+            "auditor",
+            "tax specialist",
+            "financial controller"
+          ],
           "confidence": 0.95
         },
         "sales_managers": {
           "canonical_name": "Sales Managers",
           "description": "Plan, organize, and coordinate sales activities and manage sales teams",
           "isco_unit_group": "1221",
-          "synonyms": ["sales manager", "sales director", "sales team lead", "regional sales manager"],
+          "synonyms": [
+            "sales manager",
+            "sales director",
+            "sales team lead",
+            "regional sales manager",
+            "sales engineer",
+            "solutions engineer",
+            "account executive",
+            "ae",
+            "account manager",
+            "pre-sales engineer"
+          ],
           "confidence": 0.95
         },
         "marketing_managers": {
           "canonical_name": "Marketing & Advertising Managers",
           "description": "Plan, organize, and coordinate marketing and advertising campaigns and strategies",
           "isco_unit_group": "1431",
-          "synonyms": ["marketing manager", "advertising manager", "marketing director", "advertising executive", "brand manager"],
+          "synonyms": [
+            "marketing manager",
+            "advertising manager",
+            "marketing director",
+            "advertising executive",
+            "brand manager",
+            "growth manager",
+            "growth marketer",
+            "product marketing",
+            "product marketing manager",
+            "pmm"
+          ],
           "confidence": 0.95
         },
         "business_executives": {
           "canonical_name": "Business Development & Executive Managers",
           "description": "Develop business strategies, manage partnerships, and oversee organizational operations",
           "isco_unit_group": "1120",
-          "synonyms": ["business executive", "business development manager", "executive manager", "general manager"],
+          "synonyms": [
+            "business executive",
+            "business development manager",
+            "executive manager",
+            "general manager",
+            "business development",
+            "bd",
+            "biz dev"
+          ],
           "confidence": 0.95
         },
         "market_researchers": {
           "canonical_name": "Market Research Analysts",
           "description": "Study market conditions, analyze consumer behavior, and provide business insights",
           "isco_unit_group": "2413",
-          "synonyms": ["market researcher", "market research analyst", "consumer insights analyst", "business analyst"],
+          "synonyms": [
+            "market researcher",
+            "market research analyst",
+            "consumer insights analyst",
+            "business analyst"
+          ],
           "confidence": 0.95
         },
         "computer_programmers": {
           "canonical_name": "Computer Programmers",
           "description": "Write, test, and maintain computer programs and software applications",
           "isco_unit_group": "2514",
-          "synonyms": ["computer programmer", "programmer", "software programmer", "coding specialist"],
+          "synonyms": [
+            "computer programmer",
+            "programmer",
+            "software programmer",
+            "coding specialist"
+          ],
           "confidence": 0.95
         },
         "research_scientists": {
           "canonical_name": "Research Scientists & Specialists",
           "description": "Conduct scientific research, experiments, and analysis in various fields",
           "isco_unit_group": "2110",
-          "synonyms": ["research scientist", "scientist", "researcher", "laboratory scientist"],
+          "synonyms": [
+            "research scientist",
+            "scientist",
+            "researcher",
+            "laboratory scientist",
+            "applied scientist",
+            "research engineer",
+            "ml researcher",
+            "ai researcher"
+          ],
           "confidence": 0.95
         },
         "chemists": {
           "canonical_name": "Chemists",
           "description": "Study the composition, structure, and properties of matter and chemical reactions",
           "isco_unit_group": "2113",
-          "synonyms": ["chemist", "analytical chemist", "research chemist", "industrial chemist"],
+          "synonyms": [
+            "chemist",
+            "analytical chemist",
+            "research chemist",
+            "industrial chemist"
+          ],
           "confidence": 0.95
         },
         "physicists": {
           "canonical_name": "Physicists",
           "description": "Study matter, energy, and their interactions to understand physical phenomena",
           "isco_unit_group": "2111",
-          "synonyms": ["physicist", "research physicist", "applied physicist", "theoretical physicist"],
+          "synonyms": [
+            "physicist",
+            "research physicist",
+            "applied physicist",
+            "theoretical physicist"
+          ],
           "confidence": 0.95
         },
         "radiographers": {
           "canonical_name": "Medical Radiographers",
           "description": "Operate imaging equipment and perform diagnostic radiographic procedures",
           "isco_unit_group": "2240",
-          "synonyms": ["radiographer", "medical imaging technologist", "radiology technician", "diagnostic radiographer"],
+          "synonyms": [
+            "radiographer",
+            "medical imaging technologist",
+            "radiology technician",
+            "diagnostic radiographer"
+          ],
           "confidence": 0.95
         },
         "psychologists": {
           "canonical_name": "Psychologists",
           "description": "Study human behavior and mental processes, provide therapy and counseling",
           "isco_unit_group": "2634",
-          "synonyms": ["psychologist", "therapist", "counselor", "clinical psychologist"],
+          "synonyms": [
+            "psychologist",
+            "therapist",
+            "counselor",
+            "clinical psychologist"
+          ],
           "confidence": 0.95
         },
         "nurses": {
           "canonical_name": "Professional Nurses",
           "description": "Provide nursing care and medical treatment to patients",
           "isco_unit_group": "2221",
-          "synonyms": ["nurse", "registered nurse", "rn", "nursing specialist"],
+          "synonyms": [
+            "nurse",
+            "registered nurse",
+            "rn",
+            "nursing specialist"
+          ],
           "confidence": 0.95
         },
         "pharmacists": {
           "canonical_name": "Pharmacists",
           "description": "Prepare and dispense medications, provide pharmaceutical advice",
           "isco_unit_group": "2262",
-          "synonyms": ["pharmacist", "clinical pharmacist", "pharmaceutical specialist"],
+          "synonyms": [
+            "pharmacist",
+            "clinical pharmacist",
+            "pharmaceutical specialist"
+          ],
           "confidence": 0.95
         },
         "physical_therapists": {
           "canonical_name": "Physiotherapists & Physical Therapists",
           "description": "Help patients restore movement and manage pain through physical therapy",
           "isco_unit_group": "2264",
-          "synonyms": ["physical therapist", "physiotherapist", "pt", "rehabilitation therapist"],
+          "synonyms": [
+            "physical therapist",
+            "physiotherapist",
+            "pt",
+            "rehabilitation therapist"
+          ],
           "confidence": 0.95
         },
         "dentists": {
           "canonical_name": "Dentists",
           "description": "Diagnose and treat problems with teeth, gums, and mouth",
           "isco_unit_group": "2261",
-          "synonyms": ["dentist", "dental surgeon", "orthodontist", "oral surgeon"],
+          "synonyms": [
+            "dentist",
+            "dental surgeon",
+            "orthodontist",
+            "oral surgeon"
+          ],
           "confidence": 0.95
         },
         "veterinarians": {
           "canonical_name": "Veterinarians",
           "description": "Provide medical care and treatment to animals",
           "isco_unit_group": "2250",
-          "synonyms": ["veterinarian", "vet", "animal doctor", "veterinary surgeon"],
+          "synonyms": [
+            "veterinarian",
+            "vet",
+            "animal doctor",
+            "veterinary surgeon"
+          ],
           "confidence": 0.95
         },
         "architects": {
           "canonical_name": "Architects",
           "description": "Design buildings and structures, prepare architectural plans",
           "isco_unit_group": "2161",
-          "synonyms": ["architect", "building designer", "architectural designer"],
+          "synonyms": [
+            "architect",
+            "building designer",
+            "architectural designer",
+            "implementation engineer",
+            "solutions architect"
+          ],
           "confidence": 0.95
         },
         "civil_engineers": {
           "canonical_name": "Civil Engineers",
           "description": "Design and oversee construction of infrastructure projects",
           "isco_unit_group": "2142",
-          "synonyms": ["civil engineer", "structural engineer", "construction engineer"],
+          "synonyms": [
+            "civil engineer",
+            "structural engineer",
+            "construction engineer"
+          ],
           "confidence": 0.95
         },
         "mechanical_engineers": {
           "canonical_name": "Mechanical Engineers",
           "description": "Design, develop, and test mechanical systems and devices",
           "isco_unit_group": "2144",
-          "synonyms": ["mechanical engineer", "design engineer", "manufacturing engineer"],
+          "synonyms": [
+            "mechanical engineer",
+            "design engineer",
+            "manufacturing engineer"
+          ],
           "confidence": 0.95
         },
         "electrical_engineers": {
           "canonical_name": "Electrical Engineers",
           "description": "Design and develop electrical systems and equipment",
           "isco_unit_group": "2151",
-          "synonyms": ["electrical engineer", "electronics engineer", "power systems engineer"],
+          "synonyms": [
+            "electrical engineer",
+            "electronics engineer",
+            "power systems engineer"
+          ],
           "confidence": 0.95
         },
         "chemical_engineers": {
           "canonical_name": "Chemical Engineers",
           "description": "Design processes for manufacturing chemicals, fuel, food, and other products",
           "isco_unit_group": "2145",
-          "synonyms": ["chemical engineer", "process engineer", "materials engineer"],
+          "synonyms": [
+            "chemical engineer",
+            "process engineer",
+            "materials engineer"
+          ],
           "confidence": 0.95
         },
         "environmental_engineers": {
           "canonical_name": "Environmental Engineers",
           "description": "Develop solutions to environmental problems using engineering principles",
           "isco_unit_group": "2143",
-          "synonyms": ["environmental engineer", "sustainability engineer", "pollution control engineer"],
+          "synonyms": [
+            "environmental engineer",
+            "sustainability engineer",
+            "pollution control engineer"
+          ],
           "confidence": 0.95
         },
         "biomedical_engineers": {
           "canonical_name": "Biomedical Engineers",
           "description": "Combine engineering principles with biological sciences to develop medical devices",
           "isco_unit_group": "2149",
-          "synonyms": ["biomedical engineer", "medical engineer", "clinical engineer"],
+          "synonyms": [
+            "biomedical engineer",
+            "medical engineer",
+            "clinical engineer"
+          ],
           "confidence": 0.95
         },
         "aerospace_engineers": {
           "canonical_name": "Aerospace Engineers",
           "description": "Design and develop aircraft, spacecraft, satellites, and missiles",
           "isco_unit_group": "2149",
-          "synonyms": ["aerospace engineer", "aeronautical engineer", "astronautical engineer", "space engineer"],
+          "synonyms": [
+            "aerospace engineer",
+            "aeronautical engineer",
+            "astronautical engineer",
+            "space engineer"
+          ],
           "confidence": 0.95
         },
         "automotive_engineers": {
           "canonical_name": "Automotive Engineers",
           "description": "Design and develop vehicles, automotive systems, and transportation technologies",
           "isco_unit_group": "2144",
-          "synonyms": ["automotive engineer", "vehicle engineer", "car engineer", "transportation engineer"],
+          "synonyms": [
+            "automotive engineer",
+            "vehicle engineer",
+            "car engineer",
+            "transportation engineer"
+          ],
           "confidence": 0.95
         },
         "robotics_engineers": {
           "canonical_name": "Robotics Engineers",
           "description": "Design, build, and maintain robots and robotic systems",
           "isco_unit_group": "2149",
-          "synonyms": ["robotics engineer", "robot engineer", "automation engineer", "robotic systems engineer"],
+          "synonyms": [
+            "robotics engineer",
+            "robot engineer",
+            "automation engineer",
+            "robotic systems engineer"
+          ],
           "confidence": 0.95
         },
         "mechatronics_engineers": {
           "canonical_name": "Mechatronics Engineers",
           "description": "Combine mechanical, electrical, and computer engineering to design automated systems",
           "isco_unit_group": "2149",
-          "synonyms": ["mechatronics engineer", "mechatronic engineer", "automation systems engineer"],
+          "synonyms": [
+            "mechatronics engineer",
+            "mechatronic engineer",
+            "automation systems engineer"
+          ],
           "confidence": 0.95
         },
         "materials_engineers": {
           "canonical_name": "Materials Engineers",
           "description": "Develop, process, and test materials used to create products and systems",
           "isco_unit_group": "2149",
-          "synonyms": ["materials engineer", "materials science engineer", "metallurgical engineer"],
+          "synonyms": [
+            "materials engineer",
+            "materials science engineer",
+            "metallurgical engineer"
+          ],
           "confidence": 0.95
         },
         "control_systems_engineers": {
           "canonical_name": "Control Systems Engineers",
           "description": "Design and develop control systems for automated processes and machinery",
           "isco_unit_group": "2151",
-          "synonyms": ["control systems engineer", "control engineer", "instrumentation engineer", "automation engineer"],
+          "synonyms": [
+            "control systems engineer",
+            "control engineer",
+            "instrumentation engineer",
+            "automation engineer"
+          ],
           "confidence": 0.95
         },
         "marine_engineers": {
           "canonical_name": "Marine Engineers",
           "description": "Design, build, and maintain ships, boats, and other marine vessels and structures",
           "isco_unit_group": "2149",
-          "synonyms": ["marine engineer", "naval engineer", "maritime engineer", "ship engineer"],
+          "synonyms": [
+            "marine engineer",
+            "naval engineer",
+            "maritime engineer",
+            "ship engineer"
+          ],
           "confidence": 0.95
         },
         "engineers": {
           "canonical_name": "Engineers (General)",
           "description": "Apply engineering principles to design, develop, and maintain systems, structures, and technologies across various engineering disciplines",
           "isco_unit_group": "214",
-          "synonyms": ["engineer", "engineering professional", "technical engineer"],
-          "confidence": 0.90
+          "synonyms": [
+            "engineer",
+            "engineering professional",
+            "technical engineer"
+          ],
+          "confidence": 0.9
         },
         "statisticians": {
           "canonical_name": "Statisticians & Mathematical Scientists",
           "description": "Collect, analyze, and interpret data using statistical methods",
           "isco_unit_group": "2120",
-          "synonyms": ["statistician", "data analyst", "mathematical scientist", "biostatistician"],
+          "synonyms": [
+            "statistician",
+            "data analyst",
+            "mathematical scientist",
+            "biostatistician"
+          ],
           "confidence": 0.95
         },
         "musicians": {
           "canonical_name": "Musicians & Composers",
           "description": "Compose, arrange, conduct, and perform musical works",
           "isco_unit_group": "2652",
-          "synonyms": ["musician", "composer", "performer", "instrumentalist", "vocalist", "singer"],
+          "synonyms": [
+            "musician",
+            "composer",
+            "performer",
+            "instrumentalist",
+            "vocalist",
+            "singer"
+          ],
           "confidence": 0.95
         },
         "actors": {
           "canonical_name": "Actors & Theatre Performers",
           "description": "Perform in films, television, theatre, and other dramatic productions",
           "isco_unit_group": "2655",
-          "synonyms": ["actor", "actress", "performer", "theatre performer", "film actor", "stage actor"],
+          "synonyms": [
+            "actor",
+            "actress",
+            "performer",
+            "theatre performer",
+            "film actor",
+            "stage actor"
+          ],
           "confidence": 0.95
         },
         "writers": {
           "canonical_name": "Writers & Authors",
           "description": "Create written content including books, articles, scripts, and other literary works",
           "isco_unit_group": "2641",
-          "synonyms": ["writer", "author", "novelist", "screenwriter", "copywriter", "content writer"],
+          "synonyms": [
+            "writer",
+            "author",
+            "novelist",
+            "screenwriter",
+            "copywriter",
+            "content writer",
+            "technical writer",
+            "tech writer",
+            "documentation writer"
+          ],
           "confidence": 0.95
         },
         "journalists": {
           "canonical_name": "Journalists & News Reporters",
           "description": "Research, investigate, and report news and current events for various media",
           "isco_unit_group": "2642",
-          "synonyms": ["journalist", "reporter", "news correspondent", "media correspondent", "news writer"],
+          "synonyms": [
+            "journalist",
+            "reporter",
+            "news correspondent",
+            "media correspondent",
+            "news writer"
+          ],
           "confidence": 0.95
         },
         "photographers": {
           "canonical_name": "Professional Photographers",
           "description": "Take and edit photographs for commercial, artistic, or documentary purposes",
           "isco_unit_group": "2654",
-          "synonyms": ["photographer", "commercial photographer", "portrait photographer", "photojournalist"],
+          "synonyms": [
+            "photographer",
+            "commercial photographer",
+            "portrait photographer",
+            "photojournalist"
+          ],
           "confidence": 0.95
         },
         "content_marketers": {
           "canonical_name": "Content Marketing Specialists",
           "description": "Create and manage content strategies to engage audiences and drive business objectives",
           "isco_unit_group": "2431",
-          "synonyms": ["content marketer", "content strategist", "content marketing manager", "digital content specialist"],
+          "synonyms": [
+            "content marketer",
+            "content strategist",
+            "content marketing manager",
+            "digital content specialist"
+          ],
           "confidence": 0.95
         },
         "archaeologists": {
           "canonical_name": "Archaeologists",
           "description": "Study human history and prehistory through excavation and analysis of artifacts",
           "isco_unit_group": "2632",
-          "synonyms": ["archaeologist", "field archaeologist", "prehistoric archaeologist", "cultural resource specialist"],
+          "synonyms": [
+            "archaeologist",
+            "field archaeologist",
+            "prehistoric archaeologist",
+            "cultural resource specialist"
+          ],
           "confidence": 0.95
         },
         "astronomers": {
           "canonical_name": "Astronomers & Astrophysicists",
           "description": "Study celestial objects, space, and the physical universe beyond Earth",
           "isco_unit_group": "2111",
-          "synonyms": ["astronomer", "astrophysicist", "space scientist", "planetary scientist"],
+          "synonyms": [
+            "astronomer",
+            "astrophysicist",
+            "space scientist",
+            "planetary scientist"
+          ],
           "confidence": 0.95
         },
         "agricultural_scientists": {
           "canonical_name": "Agricultural Scientists",
           "description": "Study and develop methods to improve agricultural production and sustainability",
           "isco_unit_group": "2132",
-          "synonyms": ["agricultural scientist", "agronomist", "crop scientist", "soil scientist", "agricultural researcher"],
+          "synonyms": [
+            "agricultural scientist",
+            "agronomist",
+            "crop scientist",
+            "soil scientist",
+            "agricultural researcher"
+          ],
           "confidence": 0.95
         },
         "fashion_designers": {
           "canonical_name": "Fashion Designers",
           "description": "Design clothing, accessories, and fashion products for commercial production and retail",
           "isco_unit_group": "2163",
-          "synonyms": ["fashion designer", "clothing designer", "apparel designer", "fashion stylist", "couture designer"],
+          "synonyms": [
+            "fashion designer",
+            "clothing designer",
+            "apparel designer",
+            "fashion stylist",
+            "couture designer"
+          ],
           "confidence": 0.95
         },
         "trend_forecasters": {
           "canonical_name": "Fashion Trend Forecasters & Analysts",
           "description": "Analyze fashion trends, consumer behavior, and market data to predict future fashion directions",
           "isco_unit_group": "2413",
-          "synonyms": ["trend forecaster", "fashion forecaster", "trend analyst", "fashion trend analyst", "fashion researcher"],
+          "synonyms": [
+            "trend forecaster",
+            "fashion forecaster",
+            "trend analyst",
+            "fashion trend analyst",
+            "fashion researcher"
+          ],
           "confidence": 0.92
         },
         "fashion_merchandisers": {
           "canonical_name": "Fashion Merchandisers & Buyers",
           "description": "Select, purchase, and manage fashion products for retail stores and e-commerce platforms",
           "isco_unit_group": "2431",
-          "synonyms": ["fashion merchandiser", "fashion buyer", "retail buyer", "apparel buyer", "fashion purchasing manager"],
+          "synonyms": [
+            "fashion merchandiser",
+            "fashion buyer",
+            "retail buyer",
+            "apparel buyer",
+            "fashion purchasing manager"
+          ],
           "confidence": 0.93
         }
       },
@@ -602,104 +1117,175 @@
       "canonical_name": "Technicians & Associate Professionals",
       "description": "Perform technical and related tasks connected with research and application of concepts",
       "isco_major_group": "3",
-      "synonyms": ["technicians", "associate professionals", "technical specialists"],
+      "synonyms": [
+        "technicians",
+        "associate professionals",
+        "technical specialists"
+      ],
       "subcategories": {
         "science_engineering_technicians": {
           "canonical_name": "Science & Engineering Associate Professionals",
           "description": "Support scientists and engineers in research and development",
           "isco_minor_group": "31",
-          "synonyms": ["engineering technicians", "science technicians", "technical assistants"],
+          "synonyms": [
+            "engineering technicians",
+            "science technicians",
+            "technical assistants"
+          ],
           "confidence": 0.95
         },
         "health_associate": {
           "canonical_name": "Health Associate Professionals",
           "description": "Provide health care services under supervision of health professionals",
           "isco_minor_group": "32",
-          "synonyms": ["medical technicians", "health technicians", "paramedics"],
+          "synonyms": [
+            "medical technicians",
+            "health technicians",
+            "paramedics"
+          ],
           "confidence": 0.95
         },
         "business_admin_associate": {
           "canonical_name": "Business & Administration Associate Professionals",
           "description": "Provide business and administrative support services",
           "isco_minor_group": "33",
-          "synonyms": ["business associates", "administrative associates", "coordinators"],
+          "synonyms": [
+            "business associates",
+            "administrative associates",
+            "coordinators",
+            "business development",
+            "bd",
+            "biz dev"
+          ],
           "confidence": 0.95
         },
         "legal_social_associate": {
           "canonical_name": "Legal, Social, Cultural & Related Associate Professionals",
           "description": "Provide legal, social and cultural support services",
           "isco_minor_group": "34",
-          "synonyms": ["legal assistants", "social service workers", "cultural workers"],
+          "synonyms": [
+            "legal assistants",
+            "social service workers",
+            "cultural workers"
+          ],
           "confidence": 0.95
         },
         "ict_technicians": {
           "canonical_name": "Information & Communications Technicians",
           "description": "Support ICT operations and provide technical assistance",
           "isco_minor_group": "35",
-          "synonyms": ["IT technicians", "computer technicians", "help desk"],
+          "synonyms": [
+            "IT technicians",
+            "computer technicians",
+            "help desk"
+          ],
           "confidence": 0.95
         },
         "medical_technicians": {
           "canonical_name": "Medical Equipment Technicians",
           "description": "Operate and maintain medical diagnostic equipment",
           "isco_unit_group": "3211",
-          "synonyms": ["medical technician", "lab technician", "radiologic technologist", "medical equipment operator"],
+          "synonyms": [
+            "medical technician",
+            "lab technician",
+            "radiologic technologist",
+            "medical equipment operator"
+          ],
           "confidence": 0.95
         },
         "pharmacy_technicians": {
           "canonical_name": "Pharmaceutical Technicians",
           "description": "Assist pharmacists in preparing and dispensing medications",
           "isco_unit_group": "3213",
-          "synonyms": ["pharmacy technician", "pharmaceutical technician", "pharmacy assistant"],
+          "synonyms": [
+            "pharmacy technician",
+            "pharmaceutical technician",
+            "pharmacy assistant"
+          ],
           "confidence": 0.95
         },
         "dental_technicians": {
           "canonical_name": "Dental Technicians",
           "description": "Create dental prosthetics, crowns, and other dental appliances",
           "isco_unit_group": "3214",
-          "synonyms": ["dental technician", "dental laboratory technician", "prosthetic technician"],
+          "synonyms": [
+            "dental technician",
+            "dental laboratory technician",
+            "prosthetic technician"
+          ],
           "confidence": 0.95
         },
         "veterinary_technicians": {
           "canonical_name": "Veterinary Technicians",
           "description": "Assist veterinarians in animal care and medical procedures",
           "isco_unit_group": "3240",
-          "synonyms": ["veterinary technician", "vet tech", "animal health technician"],
+          "synonyms": [
+            "veterinary technician",
+            "vet tech",
+            "animal health technician"
+          ],
           "confidence": 0.95
         },
         "paramedics": {
           "canonical_name": "Paramedics & Emergency Medical Technicians",
           "description": "Provide emergency medical care and transport patients",
           "isco_unit_group": "3258",
-          "synonyms": ["paramedic", "emt", "emergency medical technician", "ambulance technician"],
+          "synonyms": [
+            "paramedic",
+            "emt",
+            "emergency medical technician",
+            "ambulance technician"
+          ],
           "confidence": 0.95
         },
         "engineering_technicians": {
           "canonical_name": "Engineering Technicians",
           "description": "Support engineers in design, testing, and implementation of projects",
           "isco_unit_group": "3119",
-          "synonyms": ["engineering technician", "technical specialist", "engineering assistant"],
+          "synonyms": [
+            "engineering technician",
+            "technical specialist",
+            "engineering assistant"
+          ],
           "confidence": 0.95
         },
         "surveying_technicians": {
           "canonical_name": "Surveying & Mapping Technicians",
           "description": "Assist in land surveying and mapping activities",
           "isco_unit_group": "3112",
-          "synonyms": ["surveying technician", "mapping technician", "geodetic technician"],
+          "synonyms": [
+            "surveying technician",
+            "mapping technician",
+            "geodetic technician"
+          ],
           "confidence": 0.95
         },
         "drafting_technicians": {
           "canonical_name": "Architectural & Engineering Drafters",
           "description": "Prepare technical drawings and plans for construction and manufacturing",
           "isco_unit_group": "3118",
-          "synonyms": ["drafter", "cad technician", "technical drawer", "design technician"],
+          "synonyms": [
+            "drafter",
+            "cad technician",
+            "technical drawer",
+            "design technician"
+          ],
           "confidence": 0.95
         },
         "quality_control_technicians": {
           "canonical_name": "Quality Control Technicians",
           "description": "Test and inspect products to ensure quality standards",
           "isco_unit_group": "3119",
-          "synonyms": ["quality control technician", "qa technician", "inspector", "testing technician"],
+          "synonyms": [
+            "quality control technician",
+            "qa technician",
+            "inspector",
+            "testing technician",
+            "qa engineer",
+            "test engineer",
+            "sdet",
+            "quality assurance"
+          ],
           "confidence": 0.95
         }
       },
@@ -709,34 +1295,58 @@
       "canonical_name": "Clerical Support Workers",
       "description": "Record, organize, store, and retrieve information, and carry out clerical duties",
       "isco_major_group": "4",
-      "synonyms": ["clerical workers", "administrative support", "office workers"],
+      "synonyms": [
+        "clerical workers",
+        "administrative support",
+        "office workers"
+      ],
       "subcategories": {
         "general_office": {
           "canonical_name": "General & Keyboard Clerks",
           "description": "Perform general office duties and data entry",
           "isco_minor_group": "41",
-          "synonyms": ["office clerks", "data entry", "administrative assistants"],
+          "synonyms": [
+            "office clerks",
+            "data entry",
+            "administrative assistants"
+          ],
           "confidence": 0.95
         },
         "customer_service": {
           "canonical_name": "Customer Services Clerks",
           "description": "Provide customer service and information",
           "isco_minor_group": "42",
-          "synonyms": ["customer service", "call center", "reception"],
+          "synonyms": [
+            "customer service",
+            "call center",
+            "reception",
+            "customer success",
+            "csm",
+            "customer success manager",
+            "client success"
+          ],
           "confidence": 0.95
         },
         "numerical_clerks": {
           "canonical_name": "Numerical & Material Recording Clerks",
           "description": "Record and process numerical and material data",
           "isco_minor_group": "43",
-          "synonyms": ["accounting clerks", "inventory clerks", "bookkeepers"],
+          "synonyms": [
+            "accounting clerks",
+            "inventory clerks",
+            "bookkeepers"
+          ],
           "confidence": 0.95
         },
         "other_clerical": {
           "canonical_name": "Other Clerical Support Workers",
           "description": "Perform specialized clerical and administrative tasks",
           "isco_minor_group": "44",
-          "synonyms": ["specialized clerks", "support staff", "administrative specialists"],
+          "synonyms": [
+            "specialized clerks",
+            "support staff",
+            "administrative specialists"
+          ],
           "confidence": 0.95
         }
       },
@@ -746,167 +1356,297 @@
       "canonical_name": "Service & Sales Workers",
       "description": "Provide personal and protective services and sell goods in shops and markets",
       "isco_major_group": "5",
-      "synonyms": ["service workers", "sales workers", "retail workers"],
+      "synonyms": [
+        "service workers",
+        "sales workers",
+        "retail workers",
+        "sales engineer",
+        "solutions engineer",
+        "account executive",
+        "ae",
+        "account manager",
+        "pre-sales engineer"
+      ],
       "subcategories": {
         "personal_service": {
           "canonical_name": "Personal Service Workers",
           "description": "Provide personal care and other personal services",
           "isco_minor_group": "51",
-          "synonyms": ["personal care", "hospitality workers", "travel services"],
+          "synonyms": [
+            "personal care",
+            "hospitality workers",
+            "travel services"
+          ],
           "confidence": 0.95
         },
         "sales_workers": {
           "canonical_name": "Sales Workers",
           "description": "Sell goods and services to customers",
           "isco_minor_group": "52",
-          "synonyms": ["sales", "retail", "shop assistants", "sales representatives"],
+          "synonyms": [
+            "sales",
+            "retail",
+            "shop assistants",
+            "sales representatives",
+            "sales engineer",
+            "solutions engineer",
+            "account executive",
+            "ae",
+            "account manager",
+            "pre-sales engineer"
+          ],
           "confidence": 0.95
         },
         "personal_care": {
           "canonical_name": "Personal Care Workers",
           "description": "Provide personal care services to individuals",
           "isco_minor_group": "53",
-          "synonyms": ["caregivers", "childcare", "elderly care"],
+          "synonyms": [
+            "caregivers",
+            "childcare",
+            "elderly care"
+          ],
           "confidence": 0.95
         },
         "protective_services": {
           "canonical_name": "Protective Services Workers",
           "description": "Provide protection and security services",
           "isco_minor_group": "54",
-          "synonyms": ["security", "police", "firefighters", "protective services"],
+          "synonyms": [
+            "security",
+            "police",
+            "firefighters",
+            "protective services"
+          ],
           "confidence": 0.95
         },
         "police_officers": {
           "canonical_name": "Police Officers",
           "description": "Maintain law and order, investigate crimes, and protect communities",
           "isco_unit_group": "5412",
-          "synonyms": ["police officer", "law enforcement officer", "detective", "constable"],
+          "synonyms": [
+            "police officer",
+            "law enforcement officer",
+            "detective",
+            "constable"
+          ],
           "confidence": 0.95
         },
         "firefighters": {
           "canonical_name": "Firefighters",
           "description": "Suppress fires, respond to emergencies, and rescue people",
           "isco_unit_group": "5411",
-          "synonyms": ["firefighter", "fire officer", "emergency responder"],
+          "synonyms": [
+            "firefighter",
+            "fire officer",
+            "emergency responder"
+          ],
           "confidence": 0.95
         },
         "security_guards": {
           "canonical_name": "Security Guards",
           "description": "Protect property, assets, and people from security threats",
           "isco_unit_group": "5414",
-          "synonyms": ["security guard", "security officer", "watchman", "loss prevention officer"],
+          "synonyms": [
+            "security guard",
+            "security officer",
+            "watchman",
+            "loss prevention officer",
+            "cybersecurity engineer",
+            "infosec engineer"
+          ],
           "confidence": 0.95
         },
         "chefs": {
           "canonical_name": "Professional Chefs & Cooks",
           "description": "Plan menus, prepare and cook food in restaurants and other establishments",
           "isco_unit_group": "5120",
-          "synonyms": ["chef", "cook", "culinary artist", "kitchen manager"],
+          "synonyms": [
+            "chef",
+            "cook",
+            "culinary artist",
+            "kitchen manager"
+          ],
           "confidence": 0.95
         },
         "waiters": {
           "canonical_name": "Waiters & Food Service Staff",
           "description": "Serve food and beverages to customers in restaurants and hospitality venues",
           "isco_unit_group": "5131",
-          "synonyms": ["waiter", "waitress", "server", "food service worker"],
+          "synonyms": [
+            "waiter",
+            "waitress",
+            "server",
+            "food service worker"
+          ],
           "confidence": 0.95
         },
         "bartenders": {
           "canonical_name": "Bartenders",
           "description": "Mix and serve alcoholic and non-alcoholic beverages",
           "isco_unit_group": "5132",
-          "synonyms": ["bartender", "barman", "mixologist", "bar staff"],
+          "synonyms": [
+            "bartender",
+            "barman",
+            "mixologist",
+            "bar staff"
+          ],
           "confidence": 0.95
         },
         "hairdressers": {
           "canonical_name": "Hairdressers & Beauticians",
           "description": "Cut, style, and treat hair, and provide beauty treatments",
           "isco_unit_group": "5142",
-          "synonyms": ["hairdresser", "beautician", "stylist", "cosmetologist"],
+          "synonyms": [
+            "hairdresser",
+            "beautician",
+            "stylist",
+            "cosmetologist"
+          ],
           "confidence": 0.95
         },
         "childcare_workers": {
           "canonical_name": "Childcare Workers",
           "description": "Care for and supervise children in various settings",
           "isco_unit_group": "5311",
-          "synonyms": ["childcare worker", "daycare worker", "nanny", "child supervisor"],
+          "synonyms": [
+            "childcare worker",
+            "daycare worker",
+            "nanny",
+            "child supervisor"
+          ],
           "confidence": 0.95
         },
         "eldercare_workers": {
           "canonical_name": "Personal Care Workers",
           "description": "Provide personal care and assistance to elderly and disabled individuals",
           "isco_unit_group": "5321",
-          "synonyms": ["eldercare worker", "caregiver", "personal care assistant", "home health aide"],
+          "synonyms": [
+            "eldercare worker",
+            "caregiver",
+            "personal care assistant",
+            "home health aide"
+          ],
           "confidence": 0.95
         },
         "retail_managers": {
           "canonical_name": "Retail Store Managers",
           "description": "Manage retail stores, supervise staff, and ensure customer satisfaction",
           "isco_unit_group": "1420",
-          "synonyms": ["store manager", "retail manager", "shop manager", "branch manager"],
+          "synonyms": [
+            "store manager",
+            "retail manager",
+            "shop manager",
+            "branch manager"
+          ],
           "confidence": 0.95
         },
         "real_estate_agents": {
           "canonical_name": "Real Estate Agents & Property Managers",
           "description": "Buy, sell, rent, and manage real estate properties",
           "isco_unit_group": "3334",
-          "synonyms": ["real estate agent", "property manager", "realtor", "estate agent"],
+          "synonyms": [
+            "real estate agent",
+            "property manager",
+            "realtor",
+            "estate agent"
+          ],
           "confidence": 0.95
         },
         "insurance_agents": {
           "canonical_name": "Insurance Representatives",
           "description": "Sell insurance policies and provide coverage advice to clients",
           "isco_unit_group": "3321",
-          "synonyms": ["insurance agent", "insurance broker", "insurance representative"],
+          "synonyms": [
+            "insurance agent",
+            "insurance broker",
+            "insurance representative"
+          ],
           "confidence": 0.95
         },
         "travel_agents": {
           "canonical_name": "Travel Consultants",
           "description": "Plan and book travel arrangements for individuals and groups",
           "isco_unit_group": "3431",
-          "synonyms": ["travel agent", "travel consultant", "travel advisor", "tour operator"],
+          "synonyms": [
+            "travel agent",
+            "travel consultant",
+            "travel advisor",
+            "tour operator"
+          ],
           "confidence": 0.95
         },
         "bakers": {
           "canonical_name": "Bakers & Pastry Chefs",
           "description": "Prepare bread, cakes, pastries, and other baked goods",
           "isco_unit_group": "7512",
-          "synonyms": ["baker", "pastry chef", "bread maker", "cake decorator"],
+          "synonyms": [
+            "baker",
+            "pastry chef",
+            "bread maker",
+            "cake decorator"
+          ],
           "confidence": 0.95
         },
         "retail_assistants": {
           "canonical_name": "Retail Sales Assistants",
           "description": "Assist customers with purchases and maintain retail store operations",
           "isco_unit_group": "5223",
-          "synonyms": ["retail assistant", "sales assistant", "shop assistant", "store clerk"],
+          "synonyms": [
+            "retail assistant",
+            "sales assistant",
+            "shop assistant",
+            "store clerk"
+          ],
           "confidence": 0.95
         },
         "educational_coordinators": {
           "canonical_name": "Educational Coordinators",
           "description": "Plan, coordinate, and oversee educational programs and activities",
           "isco_unit_group": "2359",
-          "synonyms": ["educational coordinator", "program coordinator", "academic coordinator", "curriculum coordinator"],
+          "synonyms": [
+            "educational coordinator",
+            "program coordinator",
+            "academic coordinator",
+            "curriculum coordinator"
+          ],
           "confidence": 0.95
         },
         "coaches": {
           "canonical_name": "Sports & Fitness Coaches",
           "description": "Train athletes and individuals in sports, fitness, and physical activities",
           "isco_unit_group": "3422",
-          "synonyms": ["coach", "trainer", "fitness coach", "sports coach", "athletic trainer"],
+          "synonyms": [
+            "coach",
+            "trainer",
+            "fitness coach",
+            "sports coach",
+            "athletic trainer"
+          ],
           "confidence": 0.95
         },
         "army_soldiers": {
           "canonical_name": "Military Personnel",
           "description": "Serve in armed forces, maintain national security, and perform military operations",
           "isco_unit_group": "0110",
-          "synonyms": ["army soldier", "military personnel", "service member", "soldier"],
+          "synonyms": [
+            "army soldier",
+            "military personnel",
+            "service member",
+            "soldier"
+          ],
           "confidence": 0.95
         },
         "air_traffic_controllers": {
           "canonical_name": "Air Traffic Controllers",
           "description": "Direct aircraft movements and ensure safe air traffic operations",
           "isco_unit_group": "3154",
-          "synonyms": ["air traffic controller", "atc", "flight controller", "aviation controller"],
+          "synonyms": [
+            "air traffic controller",
+            "atc",
+            "flight controller",
+            "aviation controller"
+          ],
           "confidence": 0.95
         }
       },
@@ -916,41 +1656,65 @@
       "canonical_name": "Skilled Agricultural, Forestry & Fishery Workers",
       "description": "Grow crops, raise livestock, catch fish, and tend forests",
       "isco_major_group": "6",
-      "synonyms": ["farmers", "agricultural workers", "fishermen", "forestry workers"],
+      "synonyms": [
+        "farmers",
+        "agricultural workers",
+        "fishermen",
+        "forestry workers"
+      ],
       "subcategories": {
         "market_gardeners": {
           "canonical_name": "Market-Oriented Skilled Agricultural Workers",
           "description": "Grow and harvest crops for commercial markets",
           "isco_minor_group": "61",
-          "synonyms": ["farmers", "crop growers", "agricultural producers"],
+          "synonyms": [
+            "farmers",
+            "crop growers",
+            "agricultural producers"
+          ],
           "confidence": 0.95
         },
         "animal_producers": {
           "canonical_name": "Market-Oriented Skilled Animal Producers",
           "description": "Raise livestock and poultry for commercial purposes",
           "isco_minor_group": "62",
-          "synonyms": ["livestock farmers", "animal breeders", "poultry farmers"],
+          "synonyms": [
+            "livestock farmers",
+            "animal breeders",
+            "poultry farmers"
+          ],
           "confidence": 0.95
         },
         "mixed_farming": {
           "canonical_name": "Mixed Crop & Animal Producers",
           "description": "Engage in both crop and livestock production",
           "isco_minor_group": "63",
-          "synonyms": ["mixed farmers", "diversified agriculture"],
+          "synonyms": [
+            "mixed farmers",
+            "diversified agriculture"
+          ],
           "confidence": 0.95
         },
         "forestry_workers": {
           "canonical_name": "Forestry & Related Workers",
           "description": "Plant, tend, and harvest forest resources",
           "isco_minor_group": "64",
-          "synonyms": ["foresters", "tree workers", "logging workers"],
+          "synonyms": [
+            "foresters",
+            "tree workers",
+            "logging workers"
+          ],
           "confidence": 0.95
         },
         "fishery_workers": {
           "canonical_name": "Fishery Workers, Hunters & Trappers",
           "description": "Catch fish and other aquatic animals",
           "isco_minor_group": "65",
-          "synonyms": ["fishermen", "aquaculture workers", "marine workers"],
+          "synonyms": [
+            "fishermen",
+            "aquaculture workers",
+            "marine workers"
+          ],
           "confidence": 0.95
         }
       },
@@ -960,55 +1724,91 @@
       "canonical_name": "Craft & Related Trades Workers",
       "description": "Apply specific technical and practical knowledge and skills to construct, maintain and repair",
       "isco_major_group": "7",
-      "synonyms": ["craftsmen", "skilled trades", "tradespeople", "artisans"],
+      "synonyms": [
+        "craftsmen",
+        "skilled trades",
+        "tradespeople",
+        "artisans"
+      ],
       "subcategories": {
         "building_construction": {
           "canonical_name": "Building & Related Trades Workers",
           "description": "Construct and maintain buildings and structures",
           "isco_minor_group": "71",
-          "synonyms": ["construction workers", "builders", "carpenters"],
+          "synonyms": [
+            "construction workers",
+            "builders",
+            "carpenters"
+          ],
           "confidence": 0.95
         },
         "metal_machinery": {
           "canonical_name": "Metal, Machinery & Related Trades Workers",
           "description": "Work with metals and machinery",
           "isco_minor_group": "72",
-          "synonyms": ["metalworkers", "machinists", "mechanics"],
+          "synonyms": [
+            "metalworkers",
+            "machinists",
+            "mechanics"
+          ],
           "confidence": 0.95
         },
         "precision_handicraft": {
           "canonical_name": "Handicraft & Printing Workers",
           "description": "Create handicrafts and printing products",
           "isco_minor_group": "73",
-          "synonyms": ["craftsmen", "artisans", "printing workers"],
+          "synonyms": [
+            "craftsmen",
+            "artisans",
+            "printing workers"
+          ],
           "confidence": 0.95
         },
         "electrical_electronic": {
           "canonical_name": "Electrical & Electronic Trades Workers",
           "description": "Install and maintain electrical and electronic systems",
           "isco_minor_group": "74",
-          "synonyms": ["electricians", "electronics technicians", "electrical workers"],
+          "synonyms": [
+            "electricians",
+            "electronics technicians",
+            "electrical workers",
+            "embedded engineer",
+            "firmware engineer",
+            "hardware engineer"
+          ],
           "confidence": 0.95
         },
         "food_processing": {
           "canonical_name": "Food Processing, Wood Working & Garment Trades Workers",
           "description": "Process food, work with wood, and create garments",
           "isco_minor_group": "75",
-          "synonyms": ["food processors", "woodworkers", "tailors"],
+          "synonyms": [
+            "food processors",
+            "woodworkers",
+            "tailors"
+          ],
           "confidence": 0.95
         },
         "other_craft": {
           "canonical_name": "Other Craft & Related Trades Workers",
           "description": "Perform specialized craft and trade work",
           "isco_minor_group": "75",
-          "synonyms": ["specialized craftsmen", "trade specialists"],
+          "synonyms": [
+            "specialized craftsmen",
+            "trade specialists"
+          ],
           "confidence": 0.95
         },
         "plumbers": {
           "canonical_name": "Plumbers & Pipefitters",
           "description": "Install, maintain, and repair water supply and drainage systems",
           "isco_unit_group": "7126",
-          "synonyms": ["plumber", "pipefitter", "pipe installer", "drainage specialist"],
+          "synonyms": [
+            "plumber",
+            "pipefitter",
+            "pipe installer",
+            "drainage specialist"
+          ],
           "confidence": 0.95
         }
       },
@@ -1018,27 +1818,43 @@
       "canonical_name": "Plant & Machine Operators & Assemblers",
       "description": "Operate industrial plant and machinery and assemble products from component parts",
       "isco_major_group": "8",
-      "synonyms": ["operators", "machine operators", "assemblers"],
+      "synonyms": [
+        "operators",
+        "machine operators",
+        "assemblers"
+      ],
       "subcategories": {
         "stationary_operators": {
           "canonical_name": "Stationary Plant & Machine Operators",
           "description": "Operate stationary industrial plant and machinery",
           "isco_minor_group": "81",
-          "synonyms": ["plant operators", "machine operators", "equipment operators"],
+          "synonyms": [
+            "plant operators",
+            "machine operators",
+            "equipment operators"
+          ],
           "confidence": 0.95
         },
         "assemblers": {
           "canonical_name": "Assemblers",
           "description": "Assemble finished products from component parts",
           "isco_minor_group": "82",
-          "synonyms": ["assembly workers", "production assemblers", "manufacturing assemblers"],
+          "synonyms": [
+            "assembly workers",
+            "production assemblers",
+            "manufacturing assemblers"
+          ],
           "confidence": 0.95
         },
         "drivers": {
           "canonical_name": "Drivers & Mobile Plant Operators",
           "description": "Drive vehicles and operate mobile plant and machinery",
           "isco_minor_group": "83",
-          "synonyms": ["drivers", "vehicle operators", "transport workers"],
+          "synonyms": [
+            "drivers",
+            "vehicle operators",
+            "transport workers"
+          ],
           "confidence": 0.95
         }
       },
@@ -1048,48 +1864,76 @@
       "canonical_name": "Elementary Occupations",
       "description": "Perform simple and routine tasks using hand-held tools and considerable physical effort",
       "isco_major_group": "9",
-      "synonyms": ["elementary workers", "laborers", "general workers"],
+      "synonyms": [
+        "elementary workers",
+        "laborers",
+        "general workers"
+      ],
       "subcategories": {
         "cleaners": {
           "canonical_name": "Cleaners & Helpers",
           "description": "Clean and maintain buildings, offices, and other premises",
           "isco_minor_group": "91",
-          "synonyms": ["cleaners", "maintenance workers", "janitors"],
+          "synonyms": [
+            "cleaners",
+            "maintenance workers",
+            "janitors"
+          ],
           "confidence": 0.95
         },
         "agricultural_laborers": {
           "canonical_name": "Agricultural, Forestry & Fishery Laborers",
           "description": "Perform simple tasks in agriculture, forestry, and fishery",
           "isco_minor_group": "92",
-          "synonyms": ["farm workers", "agricultural laborers", "field workers"],
+          "synonyms": [
+            "farm workers",
+            "agricultural laborers",
+            "field workers"
+          ],
           "confidence": 0.95
         },
         "construction_laborers": {
           "canonical_name": "Laborers in Mining, Construction, Manufacturing & Transport",
           "description": "Perform physical labor in various industries",
           "isco_minor_group": "93",
-          "synonyms": ["laborers", "construction workers", "general workers"],
+          "synonyms": [
+            "laborers",
+            "construction workers",
+            "general workers"
+          ],
           "confidence": 0.95
         },
         "food_preparation": {
           "canonical_name": "Food Preparation Assistants",
           "description": "Assist in food preparation and service",
           "isco_minor_group": "94",
-          "synonyms": ["kitchen assistants", "food service workers", "food handlers"],
+          "synonyms": [
+            "kitchen assistants",
+            "food service workers",
+            "food handlers"
+          ],
           "confidence": 0.95
         },
         "street_vendors": {
           "canonical_name": "Street & Related Sales & Service Workers",
           "description": "Sell goods and provide services on streets and in public places",
           "isco_minor_group": "95",
-          "synonyms": ["street vendors", "hawkers", "street service workers"],
+          "synonyms": [
+            "street vendors",
+            "hawkers",
+            "street service workers"
+          ],
           "confidence": 0.95
         },
         "refuse_workers": {
           "canonical_name": "Refuse Workers & Other Elementary Workers",
           "description": "Collect and dispose of refuse and perform other elementary tasks",
           "isco_minor_group": "96",
-          "synonyms": ["refuse collectors", "waste workers", "general laborers"],
+          "synonyms": [
+            "refuse collectors",
+            "waste workers",
+            "general laborers"
+          ],
           "confidence": 0.95
         }
       },
@@ -1099,31 +1943,131 @@
       "canonical_name": "Armed Forces Occupations",
       "description": "Military personnel serving in armed forces",
       "isco_major_group": "0",
-      "synonyms": ["military", "armed forces", "defense personnel"],
+      "synonyms": [
+        "military",
+        "armed forces",
+        "defense personnel"
+      ],
       "subcategories": {
         "commissioned_officers": {
           "canonical_name": "Commissioned Armed Forces Officers",
           "description": "Officers holding commissioned ranks in armed forces",
           "isco_minor_group": "01",
-          "synonyms": ["military officers", "commissioned officers", "senior military"],
+          "synonyms": [
+            "military officers",
+            "commissioned officers",
+            "senior military"
+          ],
           "confidence": 0.95
         },
         "non_commissioned": {
           "canonical_name": "Non-commissioned Armed Forces Officers",
           "description": "Non-commissioned officers and senior enlisted personnel",
           "isco_minor_group": "02",
-          "synonyms": ["NCOs", "sergeants", "senior enlisted"],
+          "synonyms": [
+            "NCOs",
+            "sergeants",
+            "senior enlisted"
+          ],
           "confidence": 0.95
         },
         "armed_forces_other": {
           "canonical_name": "Armed Forces Occupations, Other Ranks",
           "description": "Other military personnel not elsewhere classified",
           "isco_minor_group": "03",
-          "synonyms": ["enlisted personnel", "military personnel", "soldiers"],
+          "synonyms": [
+            "enlisted personnel",
+            "military personnel",
+            "soldiers"
+          ],
           "confidence": 0.95
         }
       },
       "confidence": 0.95
+    },
+    "prompt_engineer": {
+      "canonical_name": "Prompt Engineer",
+      "synonyms": [
+        "prompt engineer",
+        "ai prompt engineer",
+        "llm engineer",
+        "ai engineer"
+      ],
+      "description": "Specializes in crafting effective prompts for AI models"
+    },
+    "devsecops_engineer": {
+      "canonical_name": "DevSecOps Engineer",
+      "synonyms": [
+        "devsecops",
+        "devsecops engineer",
+        "appsec engineer",
+        "application security engineer",
+        "security engineer"
+      ],
+      "description": "Integrates security into DevOps practices"
+    },
+    "quantitative_analyst": {
+      "canonical_name": "Quantitative Analyst",
+      "synonyms": [
+        "quant",
+        "quantitative analyst",
+        "quant analyst",
+        "quantitative researcher",
+        "quant developer"
+      ],
+      "description": "Applies mathematical and statistical methods in finance"
+    },
+    "technical_product_manager": {
+      "canonical_name": "Technical Product Manager",
+      "synonyms": [
+        "tpm",
+        "technical product manager",
+        "technical pm",
+        "platform pm"
+      ],
+      "description": "Product manager with deep technical expertise"
+    },
+    "senior_software_engineer": {
+      "canonical_name": "Senior Software Engineer",
+      "synonyms": [
+        "senior software engineer",
+        "senior swe",
+        "senior developer",
+        "sr software engineer",
+        "sr. software engineer"
+      ],
+      "description": "Experienced software engineer with 5+ years experience"
+    },
+    "staff_software_engineer": {
+      "canonical_name": "Staff Software Engineer",
+      "synonyms": [
+        "staff engineer",
+        "staff software engineer",
+        "staff swe",
+        "ic4"
+      ],
+      "description": "Advanced IC role with technical leadership responsibilities"
+    },
+    "principal_software_engineer": {
+      "canonical_name": "Principal Software Engineer",
+      "synonyms": [
+        "principal engineer",
+        "principal software engineer",
+        "ic5",
+        "distinguished engineer"
+      ],
+      "description": "Senior technical leadership role"
+    },
+    "mle": {
+      "canonical_name": "Machine Learning Engineer",
+      "synonyms": [
+        "mle",
+        "ml engineer",
+        "mlops engineer",
+        "machine learning engineer",
+        "ai engineer"
+      ],
+      "description": "Engineer specializing in machine learning systems"
     }
   },
   "emerging_roles": {
@@ -1131,513 +2075,1199 @@
       "canonical_name": "Data Engineers",
       "description": "Design and build data pipelines, infrastructure, and systems for data processing",
       "isco_unit_group": "2521",
-      "synonyms": ["data engineer", "data pipeline engineer", "ETL developer", "data infrastructure engineer"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["Python", "SQL", "Apache Spark", "ETL/ELT", "Data Warehousing"],
+      "synonyms": [
+        "data engineer",
+        "data pipeline engineer",
+        "ETL developer",
+        "data infrastructure engineer"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "Python",
+        "SQL",
+        "Apache Spark",
+        "ETL/ELT",
+        "Data Warehousing"
+      ],
       "confidence": 0.95
     },
     "mlops_engineers": {
       "canonical_name": "MLOps Engineers",
       "description": "Operationalize machine learning models and manage ML infrastructure",
       "isco_unit_group": "2522",
-      "synonyms": ["mlops engineer", "ml engineer", "machine learning operations", "ai ops"],
-      "typical_career_levels": ["IC3", "IC4", "IC5"],
-      "skills_required": ["MLOps", "Kubernetes", "Docker", "Python", "CI/CD"],
+      "synonyms": [
+        "mlops engineer",
+        "ml engineer",
+        "machine learning operations",
+        "ai ops"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4",
+        "IC5"
+      ],
+      "skills_required": [
+        "MLOps",
+        "Kubernetes",
+        "Docker",
+        "Python",
+        "CI/CD"
+      ],
       "confidence": 0.93
     },
     "platform_engineers": {
       "canonical_name": "Platform Engineers",
       "description": "Build and maintain internal developer platforms and infrastructure",
       "isco_unit_group": "2522",
-      "synonyms": ["platform engineer", "infrastructure engineer", "developer platform engineer"],
-      "typical_career_levels": ["IC3", "IC4", "IC5"],
-      "skills_required": ["Kubernetes", "Terraform", "CI/CD", "Cloud Platforms"],
+      "synonyms": [
+        "platform engineer",
+        "infrastructure engineer",
+        "developer platform engineer"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4",
+        "IC5"
+      ],
+      "skills_required": [
+        "Kubernetes",
+        "Terraform",
+        "CI/CD",
+        "Cloud Platforms"
+      ],
       "confidence": 0.92
     },
     "site_reliability_engineers": {
       "canonical_name": "Site Reliability Engineers",
       "description": "Ensure reliability and performance of production systems at scale",
       "isco_unit_group": "2522",
-      "synonyms": ["sre", "site reliability engineer", "reliability engineer", "production engineer"],
-      "typical_career_levels": ["IC3", "IC4", "IC5"],
-      "skills_required": ["Site Reliability Engineering", "Monitoring", "Kubernetes", "Python"],
+      "synonyms": [
+        "sre",
+        "site reliability engineer",
+        "reliability engineer",
+        "production engineer"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4",
+        "IC5"
+      ],
+      "skills_required": [
+        "Site Reliability Engineering",
+        "Monitoring",
+        "Kubernetes",
+        "Python"
+      ],
       "confidence": 0.94
     },
     "solutions_architects": {
       "canonical_name": "Solutions Architects",
       "description": "Design technical solutions for customer needs, bridging sales and engineering",
       "isco_unit_group": "2511",
-      "synonyms": ["solutions architect", "sa", "technical architect", "enterprise architect"],
-      "typical_career_levels": ["IC4", "IC5"],
-      "skills_required": ["System Design", "Cloud Platforms", "API Design", "Communication"],
+      "synonyms": [
+        "solutions architect",
+        "sa",
+        "technical architect",
+        "enterprise architect"
+      ],
+      "typical_career_levels": [
+        "IC4",
+        "IC5"
+      ],
+      "skills_required": [
+        "System Design",
+        "Cloud Platforms",
+        "API Design",
+        "Communication"
+      ],
       "confidence": 0.94
     },
     "developer_advocates": {
       "canonical_name": "Developer Advocates & Relations",
       "description": "Build developer communities, create content, and advocate for developer needs",
       "isco_unit_group": "2431",
-      "synonyms": ["developer advocate", "devrel", "developer relations", "developer evangelist"],
-      "typical_career_levels": ["IC3", "IC4", "IC5"],
-      "skills_required": ["Communication", "Technical Writing", "Content Marketing", "Programming"],
-      "confidence": 0.90
+      "synonyms": [
+        "developer advocate",
+        "devrel",
+        "developer relations",
+        "developer evangelist"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4",
+        "IC5"
+      ],
+      "skills_required": [
+        "Communication",
+        "Technical Writing",
+        "Content Marketing",
+        "Programming"
+      ],
+      "confidence": 0.9
     },
     "technical_writers": {
       "canonical_name": "Technical Writers",
       "description": "Create documentation, guides, and technical content for software products",
       "isco_unit_group": "2641",
-      "synonyms": ["technical writer", "documentation engineer", "tech writer", "api writer"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["Technical Writing", "Documentation", "Communication"],
+      "synonyms": [
+        "technical writer",
+        "documentation engineer",
+        "tech writer",
+        "api writer"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "Technical Writing",
+        "Documentation",
+        "Communication"
+      ],
       "confidence": 0.93
     },
     "customer_success_managers": {
       "canonical_name": "Customer Success Managers",
       "description": "Ensure customer outcomes, drive adoption, and manage ongoing relationships",
       "isco_unit_group": "2431",
-      "synonyms": ["csm", "customer success manager", "client success manager", "account manager"],
-      "typical_career_levels": ["IC2", "IC3", "IC4", "M1"],
-      "skills_required": ["Customer Success", "Communication", "Product Knowledge"],
+      "synonyms": [
+        "csm",
+        "customer success manager",
+        "client success manager",
+        "account manager"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4",
+        "M1"
+      ],
+      "skills_required": [
+        "Customer Success",
+        "Communication",
+        "Product Knowledge"
+      ],
       "confidence": 0.93
     },
     "revenue_operations_specialists": {
       "canonical_name": "Revenue Operations Specialists",
       "description": "Align sales, marketing, and customer success operations for revenue growth",
       "isco_unit_group": "2421",
-      "synonyms": ["revops", "revenue operations", "sales operations", "go-to-market operations"],
-      "typical_career_levels": ["IC2", "IC3", "IC4", "M1"],
-      "skills_required": ["Revenue Operations", "CRM", "Analytics", "Process Optimization"],
+      "synonyms": [
+        "revops",
+        "revenue operations",
+        "sales operations",
+        "go-to-market operations"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4",
+        "M1"
+      ],
+      "skills_required": [
+        "Revenue Operations",
+        "CRM",
+        "Analytics",
+        "Process Optimization"
+      ],
       "confidence": 0.88
     },
     "security_engineers": {
       "canonical_name": "Security Engineers",
       "description": "Design and implement security controls and systems to protect applications",
       "isco_unit_group": "2529",
-      "synonyms": ["security engineer", "application security engineer", "appsec engineer", "infosec engineer"],
-      "typical_career_levels": ["IC3", "IC4", "IC5"],
-      "skills_required": ["Cybersecurity", "Application Security", "Cloud Security"],
+      "synonyms": [
+        "security engineer",
+        "application security engineer",
+        "appsec engineer",
+        "infosec engineer"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4",
+        "IC5"
+      ],
+      "skills_required": [
+        "Cybersecurity",
+        "Application Security",
+        "Cloud Security"
+      ],
       "confidence": 0.94
     },
     "penetration_testers": {
       "canonical_name": "Penetration Testers",
       "description": "Conduct authorized security testing to identify vulnerabilities",
       "isco_unit_group": "2529",
-      "synonyms": ["penetration tester", "pen tester", "ethical hacker", "offensive security"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["Penetration Testing", "Security Assessment", "Network Security"],
+      "synonyms": [
+        "penetration tester",
+        "pen tester",
+        "ethical hacker",
+        "offensive security"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "Penetration Testing",
+        "Security Assessment",
+        "Network Security"
+      ],
       "confidence": 0.92
     },
     "ai_ethics_specialists": {
       "canonical_name": "AI Ethics & Responsible AI Specialists",
       "description": "Ensure AI systems are developed and deployed responsibly and ethically",
       "isco_unit_group": "2120",
-      "synonyms": ["ai ethics specialist", "responsible ai", "ai governance", "ml ethics"],
-      "typical_career_levels": ["IC3", "IC4", "IC5"],
-      "skills_required": ["AI Ethics", "Machine Learning", "Policy", "Governance"],
+      "synonyms": [
+        "ai ethics specialist",
+        "responsible ai",
+        "ai governance",
+        "ml ethics"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4",
+        "IC5"
+      ],
+      "skills_required": [
+        "AI Ethics",
+        "Machine Learning",
+        "Policy",
+        "Governance"
+      ],
       "confidence": 0.85
     },
     "design_researchers": {
       "canonical_name": "Design Researchers",
       "description": "Conduct user research to inform product and design decisions",
       "isco_unit_group": "2166",
-      "synonyms": ["design researcher", "ux researcher", "user researcher", "research designer"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["User Research", "Data Analysis", "Communication"],
+      "synonyms": [
+        "design researcher",
+        "ux researcher",
+        "user researcher",
+        "research designer"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "User Research",
+        "Data Analysis",
+        "Communication"
+      ],
       "confidence": 0.92
     },
     "design_ops_specialists": {
       "canonical_name": "DesignOps Specialists",
       "description": "Optimize design team operations, tools, and processes",
       "isco_unit_group": "2166",
-      "synonyms": ["designops", "design operations", "design program manager"],
-      "typical_career_levels": ["IC3", "IC4", "M1"],
-      "skills_required": ["Design Systems", "Process Optimization", "Project Management"],
+      "synonyms": [
+        "designops",
+        "design operations",
+        "design program manager"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4",
+        "M1"
+      ],
+      "skills_required": [
+        "Design Systems",
+        "Process Optimization",
+        "Project Management"
+      ],
       "confidence": 0.85
     },
     "motion_designers": {
       "canonical_name": "Motion Designers",
       "description": "Create animated graphics and visual effects for digital media",
       "isco_unit_group": "2166",
-      "synonyms": ["motion designer", "motion graphics designer", "animator", "vfx artist"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["Motion Design", "After Effects", "Animation"],
+      "synonyms": [
+        "motion designer",
+        "motion graphics designer",
+        "animator",
+        "vfx artist"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "Motion Design",
+        "After Effects",
+        "Animation"
+      ],
       "confidence": 0.91
     },
     "3d_designers": {
       "canonical_name": "3D Designers & Artists",
       "description": "Create 3D models and assets for games, VR/AR, and digital experiences",
       "isco_unit_group": "2166",
-      "synonyms": ["3d designer", "3d artist", "3d modeler", "game artist"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["3D Modeling", "Blender", "Unity", "Unreal Engine"],
-      "confidence": 0.90
+      "synonyms": [
+        "3d designer",
+        "3d artist",
+        "3d modeler",
+        "game artist"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "3D Modeling",
+        "Blender",
+        "Unity",
+        "Unreal Engine"
+      ],
+      "confidence": 0.9
     },
     "content_designers": {
       "canonical_name": "Content Designers",
       "description": "Design content strategy and UX writing for digital products",
       "isco_unit_group": "2641",
-      "synonyms": ["content designer", "ux writer", "product writer", "content strategist"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["UX Writing", "Content Strategy", "Communication"],
+      "synonyms": [
+        "content designer",
+        "ux writer",
+        "product writer",
+        "content strategist"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "UX Writing",
+        "Content Strategy",
+        "Communication"
+      ],
       "confidence": 0.89
     },
     "nurse_practitioners": {
       "canonical_name": "Nurse Practitioners",
       "description": "Advanced practice nurses providing primary and specialty healthcare",
       "isco_unit_group": "2221",
-      "synonyms": ["nurse practitioner", "np", "advanced practice nurse", "aprn"],
-      "typical_career_levels": ["IC3", "IC4"],
-      "skills_required": ["Nursing", "Healthcare", "Clinical Skills"],
+      "synonyms": [
+        "nurse practitioner",
+        "np",
+        "advanced practice nurse",
+        "aprn"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "Nursing",
+        "Healthcare",
+        "Clinical Skills"
+      ],
       "confidence": 0.95
     },
     "physician_assistants": {
       "canonical_name": "Physician Assistants",
       "description": "Medical professionals practicing under physician supervision",
       "isco_unit_group": "2240",
-      "synonyms": ["physician assistant", "pa", "pa-c", "associate physician"],
-      "typical_career_levels": ["IC3", "IC4"],
-      "skills_required": ["Clinical Skills", "Healthcare", "Medical Knowledge"],
+      "synonyms": [
+        "physician assistant",
+        "pa",
+        "pa-c",
+        "associate physician"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "Clinical Skills",
+        "Healthcare",
+        "Medical Knowledge"
+      ],
       "confidence": 0.94
     },
     "genetic_counselors": {
       "canonical_name": "Genetic Counselors",
       "description": "Assess genetic risks and counsel patients on genetic conditions",
       "isco_unit_group": "2269",
-      "synonyms": ["genetic counselor", "genetics counselor", "genomic counselor"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["Genetics", "Counseling", "Healthcare"],
+      "synonyms": [
+        "genetic counselor",
+        "genetics counselor",
+        "genomic counselor"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "Genetics",
+        "Counseling",
+        "Healthcare"
+      ],
       "confidence": 0.91
     },
     "clinical_trial_managers": {
       "canonical_name": "Clinical Trial Managers",
       "description": "Manage and coordinate clinical research trials and studies",
       "isco_unit_group": "1342",
-      "synonyms": ["clinical trial manager", "clinical research manager", "ctm"],
-      "typical_career_levels": ["IC3", "IC4", "M1"],
-      "skills_required": ["Clinical Research", "Project Management", "Regulatory Compliance"],
+      "synonyms": [
+        "clinical trial manager",
+        "clinical research manager",
+        "ctm"
+      ],
+      "typical_career_levels": [
+        "IC3",
+        "IC4",
+        "M1"
+      ],
+      "skills_required": [
+        "Clinical Research",
+        "Project Management",
+        "Regulatory Compliance"
+      ],
       "confidence": 0.92
     },
     "sustainability_specialists": {
       "canonical_name": "Sustainability & ESG Specialists",
       "description": "Develop and implement sustainability strategies and ESG initiatives",
-      "synonyms": ["sustainability consultant", "ESG analyst", "environmental specialist"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["ESG", "Sustainability", "Carbon Accounting"],
-      "confidence": 0.90
+      "synonyms": [
+        "sustainability consultant",
+        "ESG analyst",
+        "environmental specialist"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "ESG",
+        "Sustainability",
+        "Carbon Accounting"
+      ],
+      "confidence": 0.9
     },
     "blockchain_specialists": {
       "canonical_name": "Blockchain & Cryptocurrency Specialists",
       "description": "Develop and implement blockchain solutions and cryptocurrency systems",
-      "synonyms": ["blockchain developer", "crypto specialist", "DeFi engineer"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["Blockchain", "Smart Contracts", "Web3"],
-      "confidence": 0.90
+      "synonyms": [
+        "blockchain developer",
+        "crypto specialist",
+        "DeFi engineer"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "Blockchain",
+        "Smart Contracts",
+        "Web3"
+      ],
+      "confidence": 0.9
     },
     "remote_work_coordinators": {
       "canonical_name": "Remote Work & Digital Collaboration Specialists",
       "description": "Facilitate remote work and digital collaboration initiatives",
-      "synonyms": ["remote work specialist", "digital workplace coordinator"],
-      "typical_career_levels": ["IC2", "IC3", "M1"],
-      "skills_required": ["Remote Collaboration", "Digital Tools", "Process Optimization"],
+      "synonyms": [
+        "remote work specialist",
+        "digital workplace coordinator"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "M1"
+      ],
+      "skills_required": [
+        "Remote Collaboration",
+        "Digital Tools",
+        "Process Optimization"
+      ],
       "confidence": 0.85
     },
     "growth_hackers": {
       "canonical_name": "Growth Hackers & Performance Marketers",
       "description": "Drive rapid business growth through data-driven marketing strategies",
-      "synonyms": ["growth hacker", "performance marketer", "growth specialist"],
-      "typical_career_levels": ["IC2", "IC3", "IC4"],
-      "skills_required": ["Growth Marketing", "Analytics", "Experimentation"],
+      "synonyms": [
+        "growth hacker",
+        "performance marketer",
+        "growth specialist"
+      ],
+      "typical_career_levels": [
+        "IC2",
+        "IC3",
+        "IC4"
+      ],
+      "skills_required": [
+        "Growth Marketing",
+        "Analytics",
+        "Experimentation"
+      ],
       "confidence": 0.88
     },
     "content_creators": {
       "canonical_name": "Content Creators & Social Media Specialists",
       "description": "Create digital content for social media and online platforms including YouTube, TikTok, and streaming",
-      "synonyms": ["content creator", "social media manager", "digital content specialist", "youtuber", "youtube creator", "influencer", "tiktoker", "streamer", "vlogger"],
+      "synonyms": [
+        "content creator",
+        "social media manager",
+        "digital content specialist",
+        "youtuber",
+        "youtube creator",
+        "influencer",
+        "tiktoker",
+        "streamer",
+        "vlogger"
+      ],
       "confidence": 0.92
     },
     "prompt_engineers": {
       "canonical_name": "AI Prompt Engineers",
       "description": "Design and optimize prompts for AI systems and large language models",
-      "synonyms": ["prompt engineer", "AI trainer", "LLM specialist"],
+      "synonyms": [
+        "prompt engineer",
+        "AI trainer",
+        "LLM specialist"
+      ],
       "confidence": 0.85
     },
     "acting_instructors": {
       "canonical_name": "Acting Teachers & Drama Instructors",
       "description": "Teach acting techniques, dramatic performance, and theater arts to students and aspiring actors",
       "isco_unit_group": "2355",
-      "synonyms": ["acting teacher", "drama instructor", "theater teacher", "acting coach", 
-                  "performance instructor", "drama teacher", "theatre instructor"],
-      "skills": ["dramatic_performance", "voice_coaching", "movement_coaching", "script_analysis", "directing"],
+      "synonyms": [
+        "acting teacher",
+        "drama instructor",
+        "theater teacher",
+        "acting coach",
+        "performance instructor",
+        "drama teacher",
+        "theatre instructor"
+      ],
+      "skills": [
+        "dramatic_performance",
+        "voice_coaching",
+        "movement_coaching",
+        "script_analysis",
+        "directing"
+      ],
       "confidence": 0.95
     },
     "voice_coaches": {
-      "canonical_name": "Voice Coaches & Speech Instructors", 
+      "canonical_name": "Voice Coaches & Speech Instructors",
       "description": "Teach voice projection, speech clarity, accent coaching, and vocal performance techniques",
       "isco_unit_group": "2355",
-      "synonyms": ["voice coach", "speech instructor", "vocal coach", "diction teacher", "accent coach"],
-      "skills": ["voice_coaching", "speech_therapy", "accent_reduction", "vocal_performance"],
+      "synonyms": [
+        "voice coach",
+        "speech instructor",
+        "vocal coach",
+        "diction teacher",
+        "accent coach"
+      ],
+      "skills": [
+        "voice_coaching",
+        "speech_therapy",
+        "accent_reduction",
+        "vocal_performance"
+      ],
       "confidence": 0.95
     },
     "dance_instructors": {
       "canonical_name": "Dance Teachers & Choreographers",
       "description": "Teach dance techniques, choreography, and movement to students across various dance styles",
       "isco_unit_group": "2355",
-      "synonyms": ["dance teacher", "choreographer", "dance instructor", "movement coach"],
-      "skills": ["choreography", "dance_instruction", "movement_coaching", "performance_direction"],
+      "synonyms": [
+        "dance teacher",
+        "choreographer",
+        "dance instructor",
+        "movement coach"
+      ],
+      "skills": [
+        "choreography",
+        "dance_instruction",
+        "movement_coaching",
+        "performance_direction"
+      ],
       "confidence": 0.95
     },
     "music_instructors": {
       "canonical_name": "Music Teachers & Instructors",
       "description": "Teach musical instruments, music theory, composition, and musical performance",
       "isco_unit_group": "2355",
-      "synonyms": ["music teacher", "music instructor", "instrumental teacher", "music tutor"],
-      "skills": ["music_instruction", "instrument_proficiency", "music_theory", "performance_coaching"],
+      "synonyms": [
+        "music teacher",
+        "music instructor",
+        "instrumental teacher",
+        "music tutor"
+      ],
+      "skills": [
+        "music_instruction",
+        "instrument_proficiency",
+        "music_theory",
+        "performance_coaching"
+      ],
       "confidence": 0.95
     },
     "youtubers": {
       "canonical_name": "YouTube Content Creators",
       "description": "Create, produce, and publish video content on YouTube platform for entertainment, education, or marketing purposes",
-      "synonyms": ["youtuber", "youtube creator", "video content creator", "youtube influencer", "vlogger"],
-      "skills": ["video_production", "content_creation", "audience_engagement", "monetization_strategies"],
+      "synonyms": [
+        "youtuber",
+        "youtube creator",
+        "video content creator",
+        "youtube influencer",
+        "vlogger"
+      ],
+      "skills": [
+        "video_production",
+        "content_creation",
+        "audience_engagement",
+        "monetization_strategies"
+      ],
       "education_requirements": "none",
       "confidence": 0.92
     },
     "twitch_streamers": {
       "canonical_name": "Live Streamers & Gaming Content Creators",
       "description": "Stream live content on platforms like Twitch, YouTube Live, focusing on gaming, entertainment, or educational content",
-      "synonyms": ["twitch streamer", "live streamer", "gaming streamer", "content streamer", "broadcaster"],
-      "skills": ["live_streaming", "audience_interaction", "gaming_expertise", "entertainment_hosting"],
+      "synonyms": [
+        "twitch streamer",
+        "live streamer",
+        "gaming streamer",
+        "content streamer",
+        "broadcaster"
+      ],
+      "skills": [
+        "live_streaming",
+        "audience_interaction",
+        "gaming_expertise",
+        "entertainment_hosting"
+      ],
       "education_requirements": "none",
-      "confidence": 0.90
+      "confidence": 0.9
     },
     "tiktok_creators": {
       "canonical_name": "TikTok Content Creators",
       "description": "Create short-form video content on TikTok and other social platforms, focusing on viral trends and entertainment",
-      "synonyms": ["tiktok creator", "tiktoker", "short-form content creator", "viral content creator"],
-      "skills": ["short_form_video", "trend_analysis", "viral_marketing", "social_media_optimization"],
+      "synonyms": [
+        "tiktok creator",
+        "tiktoker",
+        "short-form content creator",
+        "viral content creator"
+      ],
+      "skills": [
+        "short_form_video",
+        "trend_analysis",
+        "viral_marketing",
+        "social_media_optimization"
+      ],
       "education_requirements": "none",
       "confidence": 0.88
     },
     "instagram_influencers": {
       "canonical_name": "Social Media Influencers",
       "description": "Build personal brands and influence audiences across social media platforms, partnering with brands for sponsored content",
-      "synonyms": ["instagram influencer", "social media influencer", "brand ambassador", "content influencer"],
-      "skills": ["personal_branding", "audience_building", "brand_partnerships", "social_media_marketing"],
+      "synonyms": [
+        "instagram influencer",
+        "social media influencer",
+        "brand ambassador",
+        "content influencer"
+      ],
+      "skills": [
+        "personal_branding",
+        "audience_building",
+        "brand_partnerships",
+        "social_media_marketing"
+      ],
       "education_requirements": "none",
-      "confidence": 0.90
+      "confidence": 0.9
     },
     "podcast_hosts": {
       "canonical_name": "Podcast Hosts & Audio Content Creators",
       "description": "Host podcasts, create audio content, and build audiences through storytelling and conversation",
-      "synonyms": ["podcast host", "podcaster", "audio content creator", "radio personality"],
-      "skills": ["audio_production", "interviewing", "storytelling", "audience_engagement"],
+      "synonyms": [
+        "podcast host",
+        "podcaster",
+        "audio content creator",
+        "radio personality"
+      ],
+      "skills": [
+        "audio_production",
+        "interviewing",
+        "storytelling",
+        "audience_engagement"
+      ],
       "education_requirements": "none",
       "confidence": 0.89
     },
     "nft_artists": {
       "canonical_name": "NFT Digital Artists",
       "description": "Create digital art and collectibles for blockchain-based NFT marketplaces",
-      "synonyms": ["nft artist", "digital artist", "crypto artist", "blockchain artist"],
-      "skills": ["digital_art", "blockchain_technology", "nft_creation", "marketplace_knowledge"],
+      "synonyms": [
+        "nft artist",
+        "digital artist",
+        "crypto artist",
+        "blockchain artist"
+      ],
+      "skills": [
+        "digital_art",
+        "blockchain_technology",
+        "nft_creation",
+        "marketplace_knowledge"
+      ],
       "education_requirements": "none",
       "confidence": 0.85
     },
     "crypto_traders": {
       "canonical_name": "Cryptocurrency Traders & Analysts",
       "description": "Trade cryptocurrencies, analyze market trends, and provide investment insights in digital asset markets",
-      "synonyms": ["crypto trader", "cryptocurrency analyst", "digital asset trader", "defi trader"],
-      "skills": ["technical_analysis", "risk_management", "market_research", "blockchain_knowledge"],
+      "synonyms": [
+        "crypto trader",
+        "cryptocurrency analyst",
+        "digital asset trader",
+        "defi trader"
+      ],
+      "skills": [
+        "technical_analysis",
+        "risk_management",
+        "market_research",
+        "blockchain_knowledge"
+      ],
       "education_requirements": "none",
       "confidence": 0.82
     },
     "freelance_writers": {
       "canonical_name": "Freelance Content Writers",
       "description": "Write articles, blogs, marketing copy, and other content on a freelance basis for various clients",
-      "synonyms": ["freelance writer", "content writer", "copywriter", "blog writer", "ghostwriter"],
-      "skills": ["writing", "content_strategy", "seo_writing", "client_communication"],
+      "synonyms": [
+        "freelance writer",
+        "content writer",
+        "copywriter",
+        "blog writer",
+        "ghostwriter"
+      ],
+      "skills": [
+        "writing",
+        "content_strategy",
+        "seo_writing",
+        "client_communication"
+      ],
       "education_requirements": "none",
       "confidence": 0.93
     },
     "dropshippers": {
       "canonical_name": "E-commerce Dropshippers",
       "description": "Sell products online without inventory through dropshipping business models",
-      "synonyms": ["dropshipper", "e-commerce entrepreneur", "online retailer", "digital merchant"],
-      "skills": ["e_commerce_platforms", "digital_marketing", "supplier_management", "customer_service"],
+      "synonyms": [
+        "dropshipper",
+        "e-commerce entrepreneur",
+        "online retailer",
+        "digital merchant"
+      ],
+      "skills": [
+        "e_commerce_platforms",
+        "digital_marketing",
+        "supplier_management",
+        "customer_service"
+      ],
       "education_requirements": "none",
       "confidence": 0.87
     },
     "affiliate_marketers": {
       "canonical_name": "Affiliate Marketing Specialists",
       "description": "Promote products and services through affiliate marketing programs, earning commissions on sales",
-      "synonyms": ["affiliate marketer", "performance marketer", "commission-based marketer"],
-      "skills": ["affiliate_marketing", "conversion_optimization", "traffic_generation", "analytics"],
+      "synonyms": [
+        "affiliate marketer",
+        "performance marketer",
+        "commission-based marketer"
+      ],
+      "skills": [
+        "affiliate_marketing",
+        "conversion_optimization",
+        "traffic_generation",
+        "analytics"
+      ],
       "education_requirements": "none",
       "confidence": 0.85
     },
     "online_tutors": {
       "canonical_name": "Online Tutors & Course Creators",
       "description": "Teach skills and subjects through online platforms, creating courses and providing personalized instruction",
-      "synonyms": ["online tutor", "course creator", "online instructor", "digital educator"],
-      "skills": ["subject_expertise", "online_teaching", "course_development", "student_engagement"],
+      "synonyms": [
+        "online tutor",
+        "course creator",
+        "online instructor",
+        "digital educator"
+      ],
+      "skills": [
+        "subject_expertise",
+        "online_teaching",
+        "course_development",
+        "student_engagement"
+      ],
       "education_requirements": "none",
       "confidence": 0.91
     },
     "virtual_assistants": {
       "canonical_name": "Virtual Assistants & Remote Support Specialists",
       "description": "Provide administrative, technical, or creative assistance remotely to businesses and entrepreneurs",
-      "synonyms": ["virtual assistant", "VA", "remote assistant", "online assistant"],
-      "skills": ["administrative_tasks", "communication", "time_management", "digital_tools"],
+      "synonyms": [
+        "virtual assistant",
+        "VA",
+        "remote assistant",
+        "online assistant"
+      ],
+      "skills": [
+        "administrative_tasks",
+        "communication",
+        "time_management",
+        "digital_tools"
+      ],
       "education_requirements": "none",
       "confidence": 0.94
     },
     "social_media_managers": {
       "canonical_name": "Freelance Social Media Managers",
       "description": "Manage social media accounts, create content strategies, and engage audiences for businesses and personal brands",
-      "synonyms": ["social media manager", "social media specialist", "community manager"],
-      "skills": ["social_media_strategy", "content_creation", "community_management", "analytics"],
+      "synonyms": [
+        "social media manager",
+        "social media specialist",
+        "community manager"
+      ],
+      "skills": [
+        "social_media_strategy",
+        "content_creation",
+        "community_management",
+        "analytics"
+      ],
       "education_requirements": "none",
       "confidence": 0.92
     },
     "user_generated_content_creators": {
       "canonical_name": "UGC Content Creators",
       "description": "Create user-generated content for brands, including product reviews, unboxing videos, and testimonials",
-      "synonyms": ["ugc creator", "user generated content creator", "brand content creator"],
-      "skills": ["content_creation", "product_photography", "video_production", "brand_collaboration"],
+      "synonyms": [
+        "ugc creator",
+        "user generated content creator",
+        "brand content creator"
+      ],
+      "skills": [
+        "content_creation",
+        "product_photography",
+        "video_production",
+        "brand_collaboration"
+      ],
       "education_requirements": "none",
       "confidence": 0.86
     },
     "online_coaches": {
       "canonical_name": "Online Life & Business Coaches",
       "description": "Provide coaching services in areas like personal development, business, fitness, or lifestyle through digital platforms",
-      "synonyms": ["online coach", "life coach", "business coach", "digital coach"],
-      "skills": ["coaching_techniques", "personal_development", "client_communication", "goal_setting"],
+      "synonyms": [
+        "online coach",
+        "life coach",
+        "business coach",
+        "digital coach"
+      ],
+      "skills": [
+        "coaching_techniques",
+        "personal_development",
+        "client_communication",
+        "goal_setting"
+      ],
       "education_requirements": "none",
       "confidence": 0.88
     },
     "print_on_demand_designers": {
       "canonical_name": "Print-on-Demand Product Designers",
       "description": "Create designs for t-shirts, mugs, and other products sold through print-on-demand platforms",
-      "synonyms": ["pod designer", "print on demand designer", "product designer"],
-      "skills": ["graphic_design", "product_design", "trend_analysis", "marketplace_optimization"],
+      "synonyms": [
+        "pod designer",
+        "print on demand designer",
+        "product designer"
+      ],
+      "skills": [
+        "graphic_design",
+        "product_design",
+        "trend_analysis",
+        "marketplace_optimization"
+      ],
       "education_requirements": "none",
       "confidence": 0.84
     },
     "online_resellers": {
       "canonical_name": "Online Resellers & Flippers",
       "description": "Buy and resell products online through various platforms, including vintage items, electronics, and collectibles",
-      "synonyms": ["online reseller", "flipper", "thrift flipper", "marketplace seller"],
-      "skills": ["product_sourcing", "market_analysis", "pricing_strategy", "customer_service"],
+      "synonyms": [
+        "online reseller",
+        "flipper",
+        "thrift flipper",
+        "marketplace seller"
+      ],
+      "skills": [
+        "product_sourcing",
+        "market_analysis",
+        "pricing_strategy",
+        "customer_service"
+      ],
       "education_requirements": "none",
       "confidence": 0.86
     },
     "micro_influencers": {
       "canonical_name": "Micro-Influencers & Niche Content Creators",
       "description": "Build engaged audiences in specific niches, partnering with brands for targeted marketing campaigns",
-      "synonyms": ["micro influencer", "niche influencer", "micro content creator"],
-      "skills": ["niche_expertise", "audience_engagement", "brand_partnerships", "authentic_marketing"],
+      "synonyms": [
+        "micro influencer",
+        "niche influencer",
+        "micro content creator"
+      ],
+      "skills": [
+        "niche_expertise",
+        "audience_engagement",
+        "brand_partnerships",
+        "authentic_marketing"
+      ],
       "education_requirements": "none",
       "confidence": 0.87
     },
     "digital_nomad_consultants": {
       "canonical_name": "Digital Nomad & Remote Work Consultants",
       "description": "Help individuals and businesses transition to remote work and digital nomad lifestyles",
-      "synonyms": ["digital nomad consultant", "remote work consultant", "location independence advisor"],
-      "skills": ["remote_work_expertise", "travel_planning", "digital_tools", "lifestyle_design"],
+      "synonyms": [
+        "digital nomad consultant",
+        "remote work consultant",
+        "location independence advisor"
+      ],
+      "skills": [
+        "remote_work_expertise",
+        "travel_planning",
+        "digital_tools",
+        "lifestyle_design"
+      ],
       "education_requirements": "none",
       "confidence": 0.83
     },
     "vr_content_creators": {
       "canonical_name": "VR Content Creators & Experience Designers",
       "description": "Create immersive virtual reality content, games, and experiences for VR platforms",
-      "synonyms": ["vr creator", "virtual reality designer", "vr experience designer", "immersive content creator"],
-      "skills": ["vr_development", "3d_modeling", "immersive_design", "unity_development"],
+      "synonyms": [
+        "vr creator",
+        "virtual reality designer",
+        "vr experience designer",
+        "immersive content creator"
+      ],
+      "skills": [
+        "vr_development",
+        "3d_modeling",
+        "immersive_design",
+        "unity_development"
+      ],
       "education_requirements": "none",
       "confidence": 0.85
     },
     "ar_filters_creators": {
       "canonical_name": "AR Filter & Effect Creators",
       "description": "Design and create augmented reality filters and effects for social media platforms and apps",
-      "synonyms": ["ar creator", "filter creator", "instagram filter creator", "snapchat lens creator"],
-      "skills": ["ar_development", "3d_design", "spark_ar", "lens_studio"],
+      "synonyms": [
+        "ar creator",
+        "filter creator",
+        "instagram filter creator",
+        "snapchat lens creator"
+      ],
+      "skills": [
+        "ar_development",
+        "3d_design",
+        "spark_ar",
+        "lens_studio"
+      ],
       "education_requirements": "none",
       "confidence": 0.82
     },
     "community_managers": {
       "canonical_name": "Online Community Managers",
       "description": "Build and manage online communities, fostering engagement and growth across digital platforms",
-      "synonyms": ["community manager", "community builder", "online community specialist"],
-      "skills": ["community_building", "engagement_strategies", "moderation", "event_planning"],
+      "synonyms": [
+        "community manager",
+        "community builder",
+        "online community specialist"
+      ],
+      "skills": [
+        "community_building",
+        "engagement_strategies",
+        "moderation",
+        "event_planning"
+      ],
       "education_requirements": "none",
       "confidence": 0.91
     },
     "discord_moderators": {
       "canonical_name": "Discord Server Managers & Moderators",
       "description": "Manage and moderate Discord servers, create engaging communities, and facilitate online events",
-      "synonyms": ["discord moderator", "server manager", "community moderator"],
-      "skills": ["discord_management", "community_moderation", "bot_configuration", "event_coordination"],
+      "synonyms": [
+        "discord moderator",
+        "server manager",
+        "community moderator"
+      ],
+      "skills": [
+        "discord_management",
+        "community_moderation",
+        "bot_configuration",
+        "event_coordination"
+      ],
       "education_requirements": "none",
       "confidence": 0.86
     },
     "online_fitness_coaches": {
       "canonical_name": "Online Fitness & Wellness Coaches",
       "description": "Provide fitness coaching, workout programs, and wellness guidance through digital platforms",
-      "synonyms": ["online fitness coach", "virtual trainer", "fitness influencer", "wellness coach"],
-      "skills": ["fitness_expertise", "program_design", "client_motivation", "video_content_creation"],
+      "synonyms": [
+        "online fitness coach",
+        "virtual trainer",
+        "fitness influencer",
+        "wellness coach"
+      ],
+      "skills": [
+        "fitness_expertise",
+        "program_design",
+        "client_motivation",
+        "video_content_creation"
+      ],
       "education_requirements": "none",
       "confidence": 0.89
     },
     "etsy_sellers": {
       "canonical_name": "Handmade & Vintage Product Sellers",
       "description": "Create and sell handmade crafts, vintage items, and unique products through online marketplaces",
-      "synonyms": ["etsy seller", "handmade entrepreneur", "craft seller", "artisan seller"],
-      "skills": ["crafting", "product_photography", "marketplace_optimization", "customer_service"],
+      "synonyms": [
+        "etsy seller",
+        "handmade entrepreneur",
+        "craft seller",
+        "artisan seller"
+      ],
+      "skills": [
+        "crafting",
+        "product_photography",
+        "marketplace_optimization",
+        "customer_service"
+      ],
       "education_requirements": "none",
       "confidence": 0.88
     },
     "stock_photographers": {
       "canonical_name": "Stock Photographers & Visual Content Creators",
       "description": "Create and sell photographs, illustrations, and visual content through stock photo platforms",
-      "synonyms": ["stock photographer", "microstock photographer", "content photographer"],
-      "skills": ["photography", "photo_editing", "market_research", "keywording"],
+      "synonyms": [
+        "stock photographer",
+        "microstock photographer",
+        "content photographer"
+      ],
+      "skills": [
+        "photography",
+        "photo_editing",
+        "market_research",
+        "keywording"
+      ],
       "education_requirements": "none",
       "confidence": 0.87
     },
     "proofreaders": {
       "canonical_name": "Freelance Proofreaders & Editors",
       "description": "Provide proofreading and editing services for various types of written content",
-      "synonyms": ["proofreader", "copy editor", "freelance editor", "content editor"],
-      "skills": ["editing", "proofreading", "grammar_expertise", "attention_to_detail"],
+      "synonyms": [
+        "proofreader",
+        "copy editor",
+        "freelance editor",
+        "content editor"
+      ],
+      "skills": [
+        "editing",
+        "proofreading",
+        "grammar_expertise",
+        "attention_to_detail"
+      ],
       "education_requirements": "none",
-      "confidence": 0.90
+      "confidence": 0.9
     },
     "transcriptionists": {
       "canonical_name": "Audio Transcriptionists",
       "description": "Convert audio recordings into written text for various industries and purposes",
-      "synonyms": ["transcriptionist", "audio typist", "medical transcriptionist"],
-      "skills": ["typing_speed", "listening_accuracy", "formatting", "time_management"],
+      "synonyms": [
+        "transcriptionist",
+        "audio typist",
+        "medical transcriptionist"
+      ],
+      "skills": [
+        "typing_speed",
+        "listening_accuracy",
+        "formatting",
+        "time_management"
+      ],
       "education_requirements": "none",
       "confidence": 0.92
     },
     "beta_testers": {
       "canonical_name": "Software Beta Testers & QA Freelancers",
       "description": "Test software applications, games, and digital products to identify bugs and provide feedback",
-      "synonyms": ["beta tester", "game tester", "qa tester", "user tester"],
-      "skills": ["testing_methodologies", "bug_reporting", "user_experience_evaluation", "attention_to_detail"],
+      "synonyms": [
+        "beta tester",
+        "game tester",
+        "qa tester",
+        "user tester"
+      ],
+      "skills": [
+        "testing_methodologies",
+        "bug_reporting",
+        "user_experience_evaluation",
+        "attention_to_detail"
+      ],
       "education_requirements": "none",
       "confidence": 0.84
     },
     "voice_actors": {
       "canonical_name": "Freelance Voice Actors & Narrators",
       "description": "Provide voice-over services for commercials, audiobooks, animations, and other media",
-      "synonyms": ["voice actor", "voice over artist", "narrator", "vo artist"],
-      "skills": ["voice_acting", "audio_recording", "character_voices", "script_interpretation"],
+      "synonyms": [
+        "voice actor",
+        "voice over artist",
+        "narrator",
+        "vo artist"
+      ],
+      "skills": [
+        "voice_acting",
+        "audio_recording",
+        "character_voices",
+        "script_interpretation"
+      ],
       "education_requirements": "none",
       "confidence": 0.86
     },
     "sustainable_lifestyle_influencers": {
       "canonical_name": "Sustainability & Eco-Lifestyle Influencers",
       "description": "Promote sustainable living practices, eco-friendly products, and environmental awareness through content",
-      "synonyms": ["eco influencer", "sustainability influencer", "green lifestyle blogger"],
-      "skills": ["sustainability_knowledge", "content_creation", "environmental_advocacy", "green_living"],
+      "synonyms": [
+        "eco influencer",
+        "sustainability influencer",
+        "green lifestyle blogger"
+      ],
+      "skills": [
+        "sustainability_knowledge",
+        "content_creation",
+        "environmental_advocacy",
+        "green_living"
+      ],
       "education_requirements": "none",
       "confidence": 0.83
     }
@@ -1646,25 +3276,41 @@
     "change_management": {
       "canonical_name": "Change Management Specialists",
       "description": "Guide organizations through transformation and change initiatives",
-      "synonyms": ["change manager", "transformation specialist", "organizational development"],
-      "confidence": 0.90
+      "synonyms": [
+        "change manager",
+        "transformation specialist",
+        "organizational development"
+      ],
+      "confidence": 0.9
     },
     "innovation_specialists": {
       "canonical_name": "Innovation & R&D Specialists",
       "description": "Drive innovation and research & development initiatives",
-      "synonyms": ["innovation manager", "R&D specialist", "innovation consultant"],
-      "confidence": 0.90
+      "synonyms": [
+        "innovation manager",
+        "R&D specialist",
+        "innovation consultant"
+      ],
+      "confidence": 0.9
     },
     "quality_assurance": {
       "canonical_name": "Quality Assurance & Control Specialists",
       "description": "Ensure quality standards and implement quality control processes",
-      "synonyms": ["QA specialist", "quality manager", "quality engineer"],
+      "synonyms": [
+        "QA specialist",
+        "quality manager",
+        "quality engineer"
+      ],
       "confidence": 0.92
     },
     "compliance_specialists": {
       "canonical_name": "Compliance & Risk Management Specialists",
       "description": "Ensure regulatory compliance and manage organizational risk",
-      "synonyms": ["compliance officer", "risk manager", "regulatory specialist"],
+      "synonyms": [
+        "compliance officer",
+        "risk manager",
+        "regulatory specialist"
+      ],
       "confidence": 0.93
     }
   },
@@ -1680,7 +3326,7 @@
         "international_trade_specialists": {
           "canonical_name": "International Trade & Logistics Specialists",
           "description": "Professionals managing global trade and logistics operations",
-          "global_relevance": 0.90
+          "global_relevance": 0.9
         },
         "sustainable_agriculture_specialists": {
           "canonical_name": "Sustainable Agriculture & Food Innovation Specialists",
@@ -1696,7 +3342,7 @@
     }
   },
   "validation_rules": {
-    "minimum_confidence": 0.70,
+    "minimum_confidence": 0.7,
     "require_isco_mapping": true,
     "allow_emerging_roles": true,
     "regional_preference_weight": 0.15
