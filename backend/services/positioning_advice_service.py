@@ -238,43 +238,26 @@ class PositioningAdviceService:
         if user_profile.get("current_role"):
             user_context.append(f"Current Role: {user_profile['current_role']}")
 
-        prompt = f"""You are a career advisor helping a job seeker position themselves for {signals.name}.
+        prompt = f"""Generate 2-3 SHORT positioning tips for applying to {signals.name}.
 
-COMPANY SIGNALS:
-{chr(10).join(f"- {s}" for s in signal_summary)}
+COMPANY: {signals.name}
+SIGNALS: {', '.join(signal_summary[:5])}
+CANDIDATE: {', '.join(user_context[:3]) if user_context else 'General job seeker'}
 
-CANDIDATE PROFILE:
-{chr(10).join(f"- {c}" for c in user_context) if user_context else "- General job seeker"}
+RULES:
+- MAX 15 WORDS per tip (this is critical - be concise!)
+- Format: "emoji Short tip"
+- Be specific to this company, not generic
 
-TASK: Generate exactly 2-3 specific, actionable positioning tips for this candidate applying to {signals.name}.
+GOOD (short):
+- 💻 Highlight Python + ML skills - they use PyTorch
+- 🚀 Mention scaling experience - Series B growth phase
+- 🌍 Note remote work experience - distributed team
 
-CRITICAL REQUIREMENTS:
-1. Each tip must be SPECIFIC to this company's signals (not generic advice)
-2. Reference concrete company data (tech stack, funding stage, culture keywords, etc.)
-3. Tell the candidate WHAT TO EMPHASIZE or MENTION in their application
-4. Use this format: "emoji Advice - brief reasoning"
+BAD (too long - DO NOT DO THIS):
+- "Highlight your expertise in optimizing high-precision manufacturing..." (WAY too long)
 
-GOOD EXAMPLES:
-- Highlight your Python + ML skills - they use PyTorch for production ML
-- Mention experience with distributed systems - their tech stack includes Kafka
-- Emphasize growth mindset - they're Series B and scaling fast
-- Note your remote collaboration experience - 60% of team is distributed
-- Reference their commitment to diversity - they value inclusive culture
-
-BAD EXAMPLES (DO NOT USE):
-- "Research the company before applying" (too generic)
-- "Customize your resume" (not company-specific)
-- "Show enthusiasm" (obvious/generic)
-- "Network with employees" (action, not positioning)
-
-EMOJIS TO USE:
-- Use these emojis to categorize advice type (pick the most relevant):
-  - Skills/Tech: Use emoji that fits the context
-  - Culture/Values: Use emoji that fits the context
-  - Timing/Urgency: Use emoji that fits the context
-  - Growth/Career: Use emoji that fits the context
-
-Return ONLY the 2-3 tips, one per line, starting with an emoji."""
+Return 2-3 tips, one per line. Keep each under 15 words."""
 
         try:
             response = await llm.ainvoke(prompt)
@@ -289,6 +272,14 @@ Return ONLY the 2-3 tips, one per line, starting with an emoji."""
                     # Remove bullet points or numbers at start
                     line = line.lstrip('- ').lstrip('* ').lstrip('1234567890.').strip()
                     if line:
+                        # Truncate long tips to ~80 chars max for readability
+                        if len(line) > 80:
+                            # Try to cut at a natural break point
+                            cut_point = line.rfind(' ', 0, 77)
+                            if cut_point > 40:
+                                line = line[:cut_point] + "..."
+                            else:
+                                line = line[:77] + "..."
                         tips.append(line)
 
             return tips[:3] if tips else []
