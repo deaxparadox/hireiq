@@ -272,14 +272,6 @@ Return 2-3 tips, one per line. Keep each under 15 words."""
                     # Remove bullet points or numbers at start
                     line = line.lstrip('- ').lstrip('* ').lstrip('1234567890.').strip()
                     if line:
-                        # Truncate long tips to ~80 chars max for readability
-                        if len(line) > 80:
-                            # Try to cut at a natural break point
-                            cut_point = line.rfind(' ', 0, 77)
-                            if cut_point > 40:
-                                line = line[:cut_point] + "..."
-                            else:
-                                line = line[:77] + "..."
                         tips.append(line)
 
             return tips[:3] if tips else []
