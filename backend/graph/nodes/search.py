@@ -34,6 +34,7 @@ PHASE 3 REFACTOR:
 
 from graph.state import ConversationState
 from core.llm import llm
+from core.embeddings import get_embedding_generator
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
 from services.explainability_service import get_explainability_engine
@@ -130,6 +131,105 @@ def _normalize_company_name(name: str) -> str:
 # Function removed: _get_industries_from_profession
 # Phase 3 refactor: Profession-to-industry mapping now handled by normalization node
 # Search should trust normalized context.target_industry field
+
+# ============================================
+# SEMANTIC SIMILARITY SCORING (Embeddings-Based)
+# ============================================
+# Uses sentence-transformers (all-MiniLM-L6-v2) for true semantic matching
+# This enables finding companies by meaning, not just keyword overlap
+# Example: "sustainable companies" will match "green tech", "climate solutions", etc.
+
+# Semantic similarity weight in final scoring (adjustable)
+SEMANTIC_SIMILARITY_WEIGHT = 0.15  # 15% contribution to final score
+
+def _calculate_semantic_similarity_batch(
+    query_text: str,
+    companies: List[Dict],
+    thread_id: str
+) -> Dict[str, float]:
+    """
+    Calculate semantic similarity between user query and company descriptions.
+    Uses sentence-transformers embeddings for true semantic matching.
+
+    Returns: Dict mapping company name to semantic similarity score (0.0 to 1.0)
+    """
+    if not query_text or not companies:
+        return {}
+
+    try:
+        embedding_generator = get_embedding_generator()
+
+        # Build company texts for comparison (name + description + industry)
+        company_texts = []
+        company_names = []
+        for company in companies:
+            name = company.get("name", "")
+            description = company.get("description", "")
+            industry = company.get("industry", "")
+            industries = company.get("industries", [])
+
+            # Combine relevant fields for semantic matching
+            combined_text = f"{name}. {description}. Industry: {industry}"
+            if industries:
+                combined_text += f". Sectors: {', '.join(industries[:3])}"
+
+            company_texts.append(combined_text)
+            company_names.append(name)
+
+        # Compute batch similarities
+        similarities = embedding_generator.compute_similarities_batch(query_text, company_texts)
+
+        # Map to company names
+        similarity_map = {}
+        for name, sim in zip(company_names, similarities):
+            # Normalize similarity to 0-1 range (cosine similarity can be -1 to 1)
+            normalized_sim = max(0.0, min(1.0, (sim + 1) / 2)) if sim < 0 else min(1.0, sim)
+            similarity_map[name] = normalized_sim
+
+        logger.info(f"[{thread_id}] 🧠 Computed semantic similarity for {len(companies)} companies")
+
+        # Log top 3 semantic matches
+        top_matches = sorted(similarity_map.items(), key=lambda x: x[1], reverse=True)[:3]
+        for name, score in top_matches:
+            logger.debug(f"[{thread_id}]   Semantic match: '{name}' = {score:.3f}")
+
+        return similarity_map
+
+    except Exception as e:
+        logger.warning(f"[{thread_id}] Semantic similarity calculation failed: {e}")
+        return {}
+
+def _build_semantic_query(context: Dict, params: Dict) -> str:
+    """
+    Build a semantic query string from user context and search parameters.
+    This creates a rich query for embedding-based comparison.
+    """
+    parts = []
+
+    # User's original message
+    current_message = context.get("current_message", "")
+    if current_message:
+        parts.append(current_message)
+
+    # Target industry/role from params
+    if params.get("industry"):
+        parts.append(f"Industry: {params['industry']}")
+
+    if params.get("current_role"):
+        parts.append(f"Role: {params['current_role']}")
+
+    # User profile info
+    profile = context.get("user_profile", {})
+    if profile.get("skills"):
+        skills = profile["skills"]
+        if isinstance(skills, list):
+            skills = ", ".join(skills[:5])
+        parts.append(f"Skills: {skills}")
+
+    if profile.get("target_industry"):
+        parts.append(f"Target: {profile['target_industry']}")
+
+    return " ".join(parts)
 
 # ============================================
 # SUPABASE CLIENT MANAGEMENT
@@ -1847,25 +1947,40 @@ def _rank_companies(
 ) -> List[Dict]:
     """
     REFACTORED: Rank companies using multi-dimensional scoring system
-    Removed legacy scorer - uses only multi-dimensional scoring now
+    Enhanced with semantic similarity scoring using embeddings
     """
-    
+
     dimensions = context.get("dimensions", {})
     profile = context.get("user_profile", {})
-    
+
     logger.info(f"[{thread_id}] Applying multi-dimensional scoring to {len(companies)} companies")
     logger.info(f"[{thread_id}] Active dimensions: {len([d for d in dimensions.values() if d.get('score', 0) > 0.2])}")
-    
+
+    # NEW: Calculate semantic similarity scores for all companies in batch
+    semantic_query = _build_semantic_query(context, params)
+    semantic_scores = {}
+    if semantic_query and companies:
+        semantic_scores = _calculate_semantic_similarity_batch(semantic_query, companies, thread_id)
+        logger.info(f"[{thread_id}] 🧠 Semantic similarity enabled with query: '{semantic_query[:80]}...'")
+
     scored_companies = []
-    
+
     for i, company in enumerate(companies):
         try:
             scoring_result = calculate_multi_dimensional_score(
                 company, dimensions, profile, thread_id
             )
-            
-            # REFACTORED: Use only multi-dimensional score (no legacy scorer)
-            final_score = scoring_result["overall_score"]
+
+            # Get base multi-dimensional score
+            base_score = scoring_result["overall_score"]
+
+            # NEW: Add semantic similarity bonus
+            company_name = company.get("name", "")
+            semantic_sim = semantic_scores.get(company_name, 0.0)
+            semantic_bonus = semantic_sim * SEMANTIC_SIMILARITY_WEIGHT
+
+            # Combine scores (capped at 1.0)
+            final_score = min(1.0, base_score + semantic_bonus)
             
             # Generate comprehensive explanation
             comprehensive_explanation = _generate_comprehensive_explanation(
@@ -1877,6 +1992,7 @@ def _rank_companies(
             company.update({
                 "relevance_score": final_score,
                 "multi_dimensional_score": scoring_result["overall_score"],
+                "semantic_similarity_score": semantic_sim,  # NEW: Embedding-based similarity
                 "match_quality": scoring_result["match_quality"],
                 "match_explanation": comprehensive_explanation.get("summary", scoring_result["explanation"]),
                 "explanation_details": comprehensive_explanation,
@@ -1885,6 +2001,7 @@ def _rank_companies(
                     "active_dimensions": scoring_result["active_dimensions"],
                     "multi_dimension_bonus": scoring_result["multi_dimension_bonus"],
                     "profile_alignment_bonus": scoring_result["profile_alignment_bonus"],
+                    "semantic_similarity_bonus": semantic_bonus,  # NEW: Semantic bonus contribution
                     "final_combined_score": final_score
                 },
                 "scoring_metadata": scoring_result["scoring_metadata"]
@@ -1894,7 +2011,8 @@ def _rank_companies(
             
             if i < 3:
                 logger.info(f"[{thread_id}] Company '{company.get('name', 'Unknown')}': "
-                          f"score={final_score:.3f}, quality={scoring_result['match_quality']}")
+                          f"score={final_score:.3f} (base={base_score:.3f}, semantic={semantic_bonus:.3f}), "
+                          f"quality={scoring_result['match_quality']}")
                 
         except Exception as e:
             import traceback
