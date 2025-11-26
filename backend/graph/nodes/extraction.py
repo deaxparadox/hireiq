@@ -843,6 +843,64 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
 
     return extracted
 
+def detect_career_transition(message: str) -> Dict[str, str]:
+    """
+    Detect career transition patterns and extract current_role and target_role.
+    Patterns: "transition from X to Y", "switch from X to Y", "move from X to Y", etc.
+
+    Returns dict with 'current_role' and 'target_role' if transition detected.
+    """
+    message_lower = message.lower()
+    extracted = {}
+
+    # Career transition patterns - capture "from X to Y" structures
+    # Note: Order matters - more specific patterns should come first
+    transition_patterns = [
+        # "transitioning/switching/moving from X to Y" (gerund form at START of sentence) - handles end of string
+        r'(?:transitioning|switching|moving|pivoting)\s+from\s+([a-zA-Z\s]+?)\s+to\s+([a-zA-Z\s]+?)(?:\s*[,.]|\s+(?:and|what|which|where|how|companies|opportunities)|$)',
+        # "transition/switch/move/pivot/change from X to Y" - handles end of string
+        r'(?:transition|switch|move|pivot|change|shifting)\s+from\s+([a-zA-Z\s]+?)\s+to\s+([a-zA-Z\s]+?)(?:\s*[,.]|\s+(?:and|what|which|where|how|companies|opportunities)|$)',
+        # "from X to Y transition/switch"
+        r'from\s+([a-zA-Z\s]+?)\s+to\s+([a-zA-Z\s]+?)\s+(?:transition|switch|move|pivot|change)',
+        # "currently X, looking to become Y" - handles end of string
+        r"(?:currently|i'm)\s+(?:a\s+)?([a-zA-Z\s]+?)\s*[,.]?\s*(?:want|looking|trying|hoping)\s+to\s+(?:become|be|work as|get into)\s+(?:a\s+)?([a-zA-Z\s]+?)(?:\s*[,.]|\s+(?:and|what|which)|$)",
+        # "I'm a X looking to move into Y"
+        r"(?:i'm|i am)\s+(?:a\s+)?([a-zA-Z\s]+?)\s+(?:looking|wanting|trying|hoping)\s+to\s+(?:move|transition|switch|get)\s+(?:into|to)\s+([a-zA-Z\s]+?)(?:\s*[,.]|\s+(?:and|what|which)|$)",
+        # "X transitioning/pivoting to Y" - handles end of string
+        r'([a-zA-Z\s]+?)\s+(?:transitioning|switching|moving|pivoting)\s+to\s+([a-zA-Z\s]+?)(?:\s*[,.]|\s+(?:and|what|which|companies|opportunities)|$)',
+        # Simpler pattern: "transition from X to Y" at any position
+        r'transition\s+from\s+([a-zA-Z\s]+?)\s+to\s+([a-zA-Z\s]+)',
+        r'transitioning\s+from\s+([a-zA-Z\s]+?)\s+to\s+([a-zA-Z\s]+)',
+        r'switch\s+from\s+([a-zA-Z\s]+?)\s+to\s+([a-zA-Z\s]+)',
+        r'move\s+from\s+([a-zA-Z\s]+?)\s+to\s+([a-zA-Z\s]+)',
+        r'pivot\s+from\s+([a-zA-Z\s]+?)\s+to\s+([a-zA-Z\s]+)',
+    ]
+
+    for pattern in transition_patterns:
+        match = re.search(pattern, message_lower)
+        if match:
+            current = match.group(1).strip()
+            target = match.group(2).strip()
+
+            # Clean up the extracted roles
+            # Remove common noise words
+            noise_words = ['a', 'an', 'the', 'role', 'position', 'job', 'career']
+            for noise in noise_words:
+                current = re.sub(rf'\b{noise}\b', '', current).strip()
+                target = re.sub(rf'\b{noise}\b', '', target).strip()
+
+            # Capitalize properly (title case)
+            current = ' '.join(word.capitalize() for word in current.split())
+            target = ' '.join(word.capitalize() for word in target.split())
+
+            if current and target and len(current) > 1 and len(target) > 1:
+                extracted['current_role'] = current
+                extracted['target_role'] = target
+                logger.info(f"🔄 CAREER TRANSITION DETECTED: '{current}' → '{target}'")
+                return extracted
+
+    return extracted
+
 def detect_continuation_context(message: str, conversation_context: Dict = None) -> Dict[str, Any]:
     """
     Detect if this message is a continuation/refinement of previous search context.
@@ -1912,11 +1970,22 @@ async def _perform_primary_extraction(message: str, context: str, thread_id: str
         acronym_hint = f"\n\n🔍 CRITICAL: Detected technical term '{detected_industry}' in query - MUST extract as target_industry"
         logger.info(f"[{thread_id}] Injecting acronym hint into LLM prompt: {detected_industry}")
 
+    # Pre-detect career transition patterns before LLM call
+    # This helps ensure accurate extraction of both current_role and target_role
+    career_transition = detect_career_transition(message)
+    transition_hint = ""
+    if career_transition:
+        pre_detected.update(career_transition)  # Merge into pre_detected for later use
+        current = career_transition.get('current_role', '')
+        target = career_transition.get('target_role', '')
+        transition_hint = f"\n\n🔄 CAREER TRANSITION DETECTED: User wants to transition from '{current}' to '{target}' - MUST extract current_role: '{current}' AND target_role: '{target}'"
+        logger.info(f"[{thread_id}] Injecting career transition hint: {current} → {target}")
+
     # Build the extraction prompt
     prompt = f"""Extract career information from the user message. Be fast and accurate.
 
 CONTEXT: {context[:500]}
-MESSAGE: "{message}"{acronym_hint}
+MESSAGE: "{message}"{acronym_hint}{transition_hint}
 
 IMPORTANT EXTRACTION RULES:
 - "Show me companies in X" → extract X as target_industry
@@ -2056,6 +2125,28 @@ When user mentions their profession and ANY search intent, CAREFULLY DISTINGUISH
 
 ⚠️ REMINDER: If someone says "I am an [PROFESSION]" and mentions looking for companies, you MUST extract target_industry!
 
+🔄 CAREER TRANSITION DETECTION (CRITICAL - FROM → TO PATTERNS):
+When users express career transition intent, extract BOTH current_role AND target_role:
+
+TRANSITION PATTERNS TO DETECT:
+• "transition from X to Y" → current_role: X, target_role: Y
+• "switch from X to Y" → current_role: X, target_role: Y
+• "move from X to Y" → current_role: X, target_role: Y
+• "pivot from X to Y" → current_role: X, target_role: Y
+• "change from X to Y" → current_role: X, target_role: Y
+• "currently X, want to become Y" → current_role: X, target_role: Y
+• "I'm a X looking to become Y" → current_role: X, target_role: Y
+• "X transitioning to Y" → current_role: X, target_role: Y
+
+EXAMPLES:
+• "transition from backend developer to ML engineer" → current_role: "Backend Developer", target_role: "ML Engineer"
+• "I want to switch from marketing to product management" → current_role: "Marketing", target_role: "Product Manager"
+• "currently a data analyst, want to become a data scientist" → current_role: "Data Analyst", target_role: "Data Scientist"
+• "software engineer looking to move into devops" → current_role: "Software Engineer", target_role: "DevOps Engineer"
+
+⚠️ CRITICAL: For transition queries, the target_role drives the company search (companies hiring for target_role).
+⚠️ CRITICAL: Do NOT confuse target_role with target_industry. target_role is the JOB TITLE they want, target_industry is the SECTOR.
+
 REQUIRED JSON SCHEMA (STRICT FORMAT):
 {{
     "intent": "string (one of: search_companies, get_more_results, share_info, ask_information, conversation_flow, unclear)",
@@ -2064,7 +2155,8 @@ REQUIRED JSON SCHEMA (STRICT FORMAT):
         "target_industry": "string or null (REQUIRED if profession mentioned + search intent)",
         "location": "string or null",
         "target_company_type": "string or null (size/stage only: startup, scaleup, mid-sized, large, enterprise)",
-        "current_role": "string or null",
+        "current_role": "string or null (user's CURRENT job title - extract from 'I am a X', 'currently X', 'transition from X')",
+        "target_role": "string or null (user's DESIRED job title - extract from 'become Y', 'transition to Y', 'move to Y')",
         "career_goal": "string or null",
         "years_experience": "string or null",
         "skills": "array of strings or null",
@@ -2202,6 +2294,33 @@ Background + search intent patterns (ALWAYS search_companies):
     "intent": "search_companies",
     "confidence": 0.9,
     "entities": {{ "current_role": "Acting Teacher", "target_industry": "Arts & Entertainment", "target_company_type": "drama schools" }}
+}}
+
+🔄 CAREER TRANSITION EXAMPLES (CRITICAL - EXTRACT BOTH ROLES):
+"I want to transition from backend developer to ML engineer, what companies should I target?" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Backend Developer", "target_role": "ML Engineer" }}
+}}
+"Currently a data analyst, looking to become a data scientist" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Data Analyst", "target_role": "Data Scientist" }}
+}}
+"I want to switch from marketing to product management, what opportunities are there?" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Marketing", "target_role": "Product Manager" }}
+}}
+"Software engineer pivoting to DevOps" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Software Engineer", "target_role": "DevOps Engineer" }}
+}}
+"I'm a frontend developer wanting to move into full stack" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "current_role": "Frontend Developer", "target_role": "Full Stack Developer" }}
 }}
 
 Portfolio creation request:
