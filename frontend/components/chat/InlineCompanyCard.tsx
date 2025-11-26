@@ -3,7 +3,17 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Building, MapPin, Users, ExternalLink, Heart } from 'lucide-react';
+import {
+  Building2,
+  MapPin,
+  Users,
+  ExternalLink,
+  Heart,
+  TrendingUp,
+  Briefcase,
+  Sparkles,
+  Target
+} from 'lucide-react';
 
 interface Company {
   id?: string;
@@ -20,6 +30,11 @@ interface Company {
   positioning_advice?: string[];
   relevance_score?: number;
   source?: string;
+  // Additional fields for signal badges
+  funding_stage?: string;
+  is_hiring?: boolean;
+  active_job_count?: number;
+  headcount_growth_rate?: string;
 }
 
 interface InlineCompanyCardProps {
@@ -57,6 +72,75 @@ export default function InlineCompanyCard({
     }
   };
 
+  // Strip emojis from text (backend might still send them)
+  const stripEmojis = (text: string): string => {
+    return text
+      .replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]/gu, '')
+      .trim();
+  };
+
+  // Generate signal badges based on company data
+  const getSignalBadges = () => {
+    const badges: { label: string; color: string; icon?: React.ReactNode }[] = [];
+
+    // Company type badge - always show if available
+    if (company.company_type) {
+      const type = company.company_type.toLowerCase();
+      if (type.includes('startup')) {
+        badges.push({ label: 'Startup', color: 'bg-purple-100 text-purple-700' });
+      } else if (type.includes('enterprise') || type.includes('public')) {
+        badges.push({ label: 'Enterprise', color: 'bg-blue-100 text-blue-700' });
+      } else {
+        badges.push({ label: company.company_type, color: 'bg-gray-100 text-gray-700' });
+      }
+    }
+
+    // Size badge - use employee_count or size
+    if (company.size) {
+      const size = company.size.toLowerCase();
+      if (size.includes('1-10') || size.includes('11-50') || size.includes('small')) {
+        badges.push({ label: 'Small Team', color: 'bg-amber-100 text-amber-700' });
+      } else if (size.includes('1000') || size.includes('enterprise') || size.includes('large')) {
+        badges.push({ label: 'Large Company', color: 'bg-indigo-100 text-indigo-700' });
+      }
+    }
+
+    // Funding stage badge
+    if (company.funding_stage) {
+      const stage = company.funding_stage.toLowerCase();
+      if (stage.includes('seed') || stage.includes('series a')) {
+        badges.push({ label: 'Early Stage', color: 'bg-orange-100 text-orange-700' });
+      } else if (stage.includes('series b') || stage.includes('series c')) {
+        badges.push({ label: 'Growth Stage', color: 'bg-green-100 text-green-700' });
+      }
+    }
+
+    // Hiring badge
+    if (company.active_job_count && company.active_job_count > 0) {
+      badges.push({
+        label: `${company.active_job_count} jobs`,
+        color: 'bg-emerald-100 text-emerald-700',
+        icon: <Briefcase className="w-3 h-3" />
+      });
+    }
+
+    // Growth badge
+    if (company.headcount_growth_rate) {
+      const growth = parseFloat(company.headcount_growth_rate.replace('%', ''));
+      if (growth > 20) {
+        badges.push({
+          label: 'Growing fast',
+          color: 'bg-teal-100 text-teal-700',
+          icon: <TrendingUp className="w-3 h-3" />
+        });
+      }
+    }
+
+    return badges;
+  };
+
+  const signalBadges = getSignalBadges();
+
   return (
     <div
       className={`
@@ -68,13 +152,19 @@ export default function InlineCompanyCard({
       onMouseLeave={() => setIsHovered(false)}
       onClick={handleCardClick}
     >
-      {/* Header: Company Name and Save Button */}
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex-1">
-          <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
-            <Building className="w-4 h-4 text-gray-600" />
+      {/* Header: Company Name + Employee Count + Save Button */}
+      <div className="flex items-start justify-between mb-1.5">
+        <div className="flex items-center gap-2">
+          <Building2 className="w-4 h-4 text-gray-500 flex-shrink-0" />
+          <h3 className="text-base font-semibold text-gray-900">
             {company.name}
           </h3>
+          {company.employee_count && (
+            <span className="text-xs text-gray-500 flex items-center gap-1">
+              <Users className="w-3 h-3" />
+              {company.employee_count}
+            </span>
+          )}
         </div>
 
         {/* Save/Bookmark Button */}
@@ -83,7 +173,7 @@ export default function InlineCompanyCard({
             onClick={handleSave}
             disabled={saving}
             className={`
-              p-1.5 rounded-full transition-colors
+              p-1.5 rounded-full transition-colors flex-shrink-0
               ${isSaved
                 ? 'text-red-500 hover:text-red-600 bg-red-50'
                 : 'text-gray-400 hover:text-red-500 hover:bg-red-50'
@@ -92,76 +182,74 @@ export default function InlineCompanyCard({
             `}
             title={isSaved ? 'Unsave company' : 'Save company'}
           >
-            <Heart
-              className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`}
-            />
+            <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
           </button>
         )}
       </div>
 
-      {/* Industry and Location */}
-      <div className="flex flex-wrap items-center gap-3 mb-2 text-sm text-gray-600">
-        <span className="font-medium text-blue-600">{company.industry}</span>
-
-        {company.location && (
-          <span className="flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5" />
-            {company.location}
-          </span>
-        )}
-
-        {company.company_type && (
-          <span className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs">
-            {company.company_type}
-          </span>
-        )}
-
-        {company.employee_count && (
-          <span className="flex items-center gap-1 text-xs">
-            <Users className="w-3.5 h-3.5" />
-            {company.employee_count}
-          </span>
-        )}
-      </div>
-
-      {/* Description */}
+      {/* Tagline/Description - one line */}
       {company.description && (
-        <p className="text-sm text-gray-700 mb-3 line-clamp-2">
+        <p className="text-sm text-gray-600 mb-2 line-clamp-1">
           {company.description}
         </p>
       )}
 
-      {/* Match Reasons (Why this match) */}
+      {/* Industry + Location Row */}
+      <div className="flex flex-wrap items-center gap-2 mb-2 text-xs text-gray-600">
+        <span className="font-medium text-blue-600">{company.industry}</span>
+        {company.location && (
+          <span className="flex items-center gap-1">
+            <MapPin className="w-3 h-3" />
+            {company.location}
+          </span>
+        )}
+      </div>
+
+      {/* Signal Badges - Wellfound style pills */}
+      {signalBadges.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {signalBadges.map((badge, index) => (
+            <span
+              key={index}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${badge.color}`}
+            >
+              {badge.icon}
+              {badge.label}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Why This Match - compact single line with icon */}
       {company.match_reasons && company.match_reasons.length > 0 && (
-        <div className="mt-3 p-2.5 bg-blue-50 rounded-md border border-blue-100">
-          <p className="text-xs text-blue-700 font-medium mb-1">
-            💡 Why this match:
-          </p>
-          <p className="text-xs text-blue-600 leading-relaxed">
+        <div className="flex items-start gap-2 mb-2 p-2 bg-blue-50 rounded border border-blue-100">
+          <Sparkles className="w-3.5 h-3.5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-blue-700 leading-relaxed">
             {company.match_reasons[0]}
           </p>
         </div>
       )}
 
-      {/* Positioning Advice (How to position yourself) */}
+      {/* Positioning Tips - compact list */}
       {company.positioning_advice && company.positioning_advice.length > 0 && (
-        <div className="mt-2 p-2.5 bg-green-50 rounded-md border border-green-100">
-          <p className="text-xs text-green-700 font-medium mb-1.5">
-            🎯 How to position yourself:
-          </p>
-          <ul className="space-y-1">
-            {company.positioning_advice.slice(0, 3).map((tip, index) => (
-              <li key={index} className="text-xs text-green-600 leading-relaxed">
-                {tip}
+        <div className="p-2 bg-green-50 rounded border border-green-100">
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <Target className="w-3.5 h-3.5 text-green-600" />
+            <span className="text-xs font-medium text-green-700">Position yourself:</span>
+          </div>
+          <ul className="space-y-1 ml-5">
+            {company.positioning_advice.slice(0, 2).map((tip, index) => (
+              <li key={index} className="text-xs text-green-600 leading-relaxed list-disc">
+                {stripEmojis(tip)}
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      {/* Website Link Indicator */}
-      {company.website && (
-        <div className="absolute top-3 right-12 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Website Link Indicator - visible on hover */}
+      {company.website && isHovered && (
+        <div className="absolute top-3 right-10 transition-opacity">
           <ExternalLink className="w-4 h-4 text-gray-400" />
         </div>
       )}
