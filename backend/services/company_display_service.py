@@ -161,6 +161,13 @@ class CompanyDisplayService:
                     else:
                         company_text += f"\n   {reason}"
 
+        # Add positioning advice if available (NEW: tells user HOW to position themselves)
+        positioning_advice = company.get("positioning_advice", [])
+        if positioning_advice:
+            company_text += f"\n   **How to position yourself:**"
+            for tip in positioning_advice[:2]:  # Show up to 2 tips
+                company_text += f"\n   {tip}"
+
         # Add insights if available
         if config.show_insights:
             insights = company.get("insights", [])
@@ -446,6 +453,13 @@ class CompanyDisplayService:
             details += f"\n## ✨ Why This Matches\n"
             for reason in match_reasons[:3]:
                 details += f"• {reason}\n"
+
+        # Positioning advice (NEW: tells user HOW to position themselves)
+        positioning_advice = company.get("positioning_advice", [])
+        if positioning_advice:
+            details += f"\n## 🎯 How to Position Yourself\n"
+            for tip in positioning_advice[:3]:
+                details += f"• {tip}\n"
 
         # Insights
         insights = company.get("insights", [])

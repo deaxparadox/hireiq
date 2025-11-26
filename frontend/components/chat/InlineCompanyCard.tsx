@@ -17,6 +17,7 @@ interface Company {
   employee_count?: string;
   founded?: number;
   match_reasons?: string[];
+  positioning_advice?: string[];
   relevance_score?: number;
   source?: string;
 }
@@ -139,6 +140,22 @@ export default function InlineCompanyCard({
           <p className="text-xs text-blue-600 leading-relaxed">
             {company.match_reasons[0]}
           </p>
+        </div>
+      )}
+
+      {/* Positioning Advice (How to position yourself) */}
+      {company.positioning_advice && company.positioning_advice.length > 0 && (
+        <div className="mt-2 p-2.5 bg-green-50 rounded-md border border-green-100">
+          <p className="text-xs text-green-700 font-medium mb-1.5">
+            🎯 How to position yourself:
+          </p>
+          <ul className="space-y-1">
+            {company.positioning_advice.slice(0, 3).map((tip, index) => (
+              <li key={index} className="text-xs text-green-600 leading-relaxed">
+                {tip}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

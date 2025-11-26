@@ -275,17 +275,23 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
             # Create a lookup map by company name for enriched results
             enriched_lookup = {comp.get("name", ""): comp for comp in enriched_results}
             
-            # For each fresh company, try to get match_reasons from enriched version
+            # For each fresh company, try to get match_reasons and positioning_advice from enriched version
             for i, company in enumerate(companies_to_display):
                 company_name = company.get("name", "")
                 if company_name in enriched_lookup:
                     enriched_version = enriched_lookup[company_name]
                     enriched_match_reasons = enriched_version.get("match_reasons")
-                    
+                    enriched_positioning_advice = enriched_version.get("positioning_advice")
+
                     # Only update if enriched version has better match_reasons
                     if enriched_match_reasons and len(enriched_match_reasons) > 0:
                         companies_to_display[i]["match_reasons"] = enriched_match_reasons
                         logger.info(f"[{thread_id}] 🔧 Merged match_reasons for {company_name}: {enriched_match_reasons}")
+
+                    # Also merge positioning_advice from enriched results
+                    if enriched_positioning_advice and len(enriched_positioning_advice) > 0:
+                        companies_to_display[i]["positioning_advice"] = enriched_positioning_advice
+                        logger.info(f"[{thread_id}] 🎯 Merged positioning_advice for {company_name}: {len(enriched_positioning_advice)} tips")
         
         logger.info(f"[{thread_id}] 🔄 FORCE FRESH SEARCH - Using fresh query results: {len(companies_from_query)} companies")
         

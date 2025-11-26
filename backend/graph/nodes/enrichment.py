@@ -9,6 +9,7 @@ from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import track_node
 from utils.db_auth import get_user_profile
+from services.positioning_advice_service import generate_positioning_advice_for_company
 from typing import Dict, List, Optional
 import logging
 
@@ -86,7 +87,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
         # PERFORMANCE OPTIMIZATION: Process all companies in parallel using asyncio.gather()
         # This reduces enrichment time from ~25s (10 × 2.5s) to ~5-8s (parallel execution)
         async def enrich_single_company(company: Dict, index: int) -> Dict:
-            """Enrich a single company with match reasons, relevance score, and insights."""
+            """Enrich a single company with match reasons, positioning advice, relevance score, and insights."""
             enriched_company = company.copy()
             company_name = company.get("name", "Unknown")
 
@@ -101,11 +102,22 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                 match_reasons = await _generate_match_reasons(company, comprehensive_context)
                 enriched_company["match_reasons"] = match_reasons
 
-                logger.info(f"[{thread_id}] ✨ {index+1}/{len(companies)} {company_name}: {len(match_reasons)} reasons generated")
+                # Generate positioning advice (NEW: tells user HOW to position themselves)
+                # This is distinct from match_reasons which explain WHY they match
+                target_role = extracted_fields.get("target_role") or fresh_db_profile.get("target_role", "")
+                positioning_advice = await generate_positioning_advice_for_company(
+                    company=company,
+                    user_profile=fresh_db_profile,
+                    target_role=target_role
+                )
+                enriched_company["positioning_advice"] = positioning_advice
+
+                logger.info(f"[{thread_id}] ✨ {index+1}/{len(companies)} {company_name}: {len(match_reasons)} reasons, {len(positioning_advice)} positioning tips")
 
             except Exception as e:
                 logger.error(f"[{thread_id}] ❌ Failed enrichment for {company_name}: {e}")
                 enriched_company["match_reasons"] = [f"Good match based on your search criteria"]
+                enriched_company["positioning_advice"] = []
 
             # Calculate relevance score (fast, synchronous)
             relevance_score = _calculate_relevance_score(company, search_params, profile)
@@ -191,9 +203,19 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             try:
                 match_reasons = await _generate_match_reasons(company, comprehensive_context)
                 company_copy["match_reasons"] = match_reasons
+
+                # Generate positioning advice in fallback as well
+                target_role = extracted_fields.get("target_role") or fresh_db_profile.get("target_role", "")
+                positioning_advice = await generate_positioning_advice_for_company(
+                    company=company,
+                    user_profile=fresh_db_profile,
+                    target_role=target_role
+                )
+                company_copy["positioning_advice"] = positioning_advice
             except Exception as fallback_error:
                 logger.error(f"[{thread_id}] Fallback failed for {company.get('name', 'Unknown')}: {fallback_error}")
                 company_copy["match_reasons"] = ["Matches your search criteria"]
+                company_copy["positioning_advice"] = []
 
             return company_copy
 
