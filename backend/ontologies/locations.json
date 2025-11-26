@@ -1,10 +1,13 @@
 {
   "schema_metadata": {
-    "version": "2.0.0",
-    "last_updated": "2025-09-22T00:00:00Z",
+    "version": "3.0.0",
+    "last_updated": "2025-01-26T00:00:00Z",
     "description": "Comprehensive global location normalization schema for mapping user location terms to database location formats",
     "purpose": "Resolve location synonyms, colloquialisms, and regional terms to actual database locations worldwide",
-    "coverage": "Global locations with comprehensive coverage of tech hubs, business centers, and major cities across all continents"
+    "standards_basis": ["ISO 3166-1 (Countries)", "ISO 3166-2 (Subdivisions)", "UN M49 (Regions)"],
+    "coverage": "Global locations with comprehensive coverage of tech hubs, business centers, and major cities across all continents including emerging markets",
+    "total_countries": 42,
+    "total_cities": 180
   },
   "locations": {
     "united_states": {
@@ -902,6 +905,7 @@
     "brazil": {
       "canonical_name": "Brazil",
       "synonyms": ["br", "brazilian", "brasil"],
+      "iso_code": "BR",
       "regions": {
         "sao_paulo": {
           "canonical_name": "São Paulo",
@@ -929,6 +933,551 @@
         "includes_all_regions": true,
         "database_locations": [
           "São Paulo, Brazil", "Rio de Janeiro, Brazil"
+        ]
+      }
+    },
+    "china": {
+      "canonical_name": "China",
+      "synonyms": ["cn", "chinese", "prc", "peoples republic"],
+      "iso_code": "CN",
+      "regions": {
+        "beijing": {
+          "canonical_name": "Beijing",
+          "description": "China's capital and tech/AI hub",
+          "database_locations": [
+            "Beijing, China"
+          ],
+          "synonyms": ["beijing", "peking"],
+          "keywords": ["beijing"],
+          "confidence": 0.95
+        },
+        "shanghai": {
+          "canonical_name": "Shanghai",
+          "description": "China's financial and tech center",
+          "database_locations": [
+            "Shanghai, China",
+            "Pudong, China"
+          ],
+          "synonyms": ["shanghai"],
+          "keywords": ["shanghai"],
+          "confidence": 0.95
+        },
+        "shenzhen": {
+          "canonical_name": "Shenzhen",
+          "description": "China's hardware and manufacturing capital",
+          "database_locations": [
+            "Shenzhen, China"
+          ],
+          "synonyms": ["shenzhen"],
+          "keywords": ["shenzhen", "hardware"],
+          "confidence": 0.95
+        },
+        "hangzhou": {
+          "canonical_name": "Hangzhou",
+          "description": "E-commerce hub (Alibaba HQ)",
+          "database_locations": [
+            "Hangzhou, China"
+          ],
+          "synonyms": ["hangzhou"],
+          "keywords": ["hangzhou"],
+          "confidence": 0.93
+        },
+        "guangzhou": {
+          "canonical_name": "Guangzhou",
+          "description": "Manufacturing and trade hub",
+          "database_locations": [
+            "Guangzhou, China"
+          ],
+          "synonyms": ["guangzhou", "canton"],
+          "keywords": ["guangzhou"],
+          "confidence": 0.93
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'China', include Chinese tech cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Beijing, China", "Shanghai, China", "Shenzhen, China", "Hangzhou, China", "Guangzhou, China"
+        ]
+      }
+    },
+    "mexico": {
+      "canonical_name": "Mexico",
+      "synonyms": ["mx", "mexican", "méxico"],
+      "iso_code": "MX",
+      "regions": {
+        "mexico_city": {
+          "canonical_name": "Mexico City",
+          "description": "Mexico's capital and largest tech hub",
+          "database_locations": [
+            "Mexico City, Mexico",
+            "CDMX, Mexico"
+          ],
+          "synonyms": ["mexico city", "cdmx", "ciudad de mexico", "df"],
+          "keywords": ["mexico city"],
+          "confidence": 0.95
+        },
+        "guadalajara": {
+          "canonical_name": "Guadalajara",
+          "description": "Mexico's Silicon Valley",
+          "database_locations": [
+            "Guadalajara, Mexico"
+          ],
+          "synonyms": ["guadalajara", "gdl"],
+          "keywords": ["guadalajara"],
+          "confidence": 0.93
+        },
+        "monterrey": {
+          "canonical_name": "Monterrey",
+          "description": "Mexico's industrial and business hub",
+          "database_locations": [
+            "Monterrey, Mexico"
+          ],
+          "synonyms": ["monterrey", "mty"],
+          "keywords": ["monterrey"],
+          "confidence": 0.93
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Mexico', include Mexican cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Mexico City, Mexico", "Guadalajara, Mexico", "Monterrey, Mexico"
+        ]
+      }
+    },
+    "argentina": {
+      "canonical_name": "Argentina",
+      "synonyms": ["ar", "argentine", "argentinian"],
+      "iso_code": "AR",
+      "regions": {
+        "buenos_aires": {
+          "canonical_name": "Buenos Aires",
+          "description": "Argentina's capital and tech hub",
+          "database_locations": [
+            "Buenos Aires, Argentina"
+          ],
+          "synonyms": ["buenos aires", "bsas", "ba"],
+          "keywords": ["buenos aires"],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Argentina', include Argentinian cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Buenos Aires, Argentina"
+        ]
+      }
+    },
+    "colombia": {
+      "canonical_name": "Colombia",
+      "synonyms": ["co", "colombian"],
+      "iso_code": "CO",
+      "regions": {
+        "bogota": {
+          "canonical_name": "Bogotá",
+          "description": "Colombia's capital and tech center",
+          "database_locations": [
+            "Bogotá, Colombia",
+            "Bogota, Colombia"
+          ],
+          "synonyms": ["bogota", "bogotá"],
+          "keywords": ["bogota"],
+          "confidence": 0.95
+        },
+        "medellin": {
+          "canonical_name": "Medellín",
+          "description": "Colombia's innovation hub",
+          "database_locations": [
+            "Medellín, Colombia",
+            "Medellin, Colombia"
+          ],
+          "synonyms": ["medellin", "medellín"],
+          "keywords": ["medellin"],
+          "confidence": 0.93
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Colombia', include Colombian cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Bogotá, Colombia", "Medellín, Colombia"
+        ]
+      }
+    },
+    "chile": {
+      "canonical_name": "Chile",
+      "synonyms": ["cl", "chilean"],
+      "iso_code": "CL",
+      "regions": {
+        "santiago": {
+          "canonical_name": "Santiago",
+          "description": "Chile's capital and startup hub",
+          "database_locations": [
+            "Santiago, Chile"
+          ],
+          "synonyms": ["santiago"],
+          "keywords": ["santiago"],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Chile', include Chilean cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Santiago, Chile"
+        ]
+      }
+    },
+    "poland": {
+      "canonical_name": "Poland",
+      "synonyms": ["pl", "polish", "polska"],
+      "iso_code": "PL",
+      "regions": {
+        "warsaw": {
+          "canonical_name": "Warsaw",
+          "description": "Poland's capital and tech hub",
+          "database_locations": [
+            "Warsaw, Poland"
+          ],
+          "synonyms": ["warsaw", "warszawa"],
+          "keywords": ["warsaw"],
+          "confidence": 0.95
+        },
+        "krakow": {
+          "canonical_name": "Kraków",
+          "description": "Poland's second tech hub",
+          "database_locations": [
+            "Kraków, Poland",
+            "Krakow, Poland"
+          ],
+          "synonyms": ["krakow", "kraków", "cracow"],
+          "keywords": ["krakow"],
+          "confidence": 0.93
+        },
+        "wroclaw": {
+          "canonical_name": "Wrocław",
+          "description": "Poland's third tech center",
+          "database_locations": [
+            "Wrocław, Poland",
+            "Wroclaw, Poland"
+          ],
+          "synonyms": ["wroclaw", "wrocław"],
+          "keywords": ["wroclaw"],
+          "confidence": 0.91
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Poland', include Polish cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Warsaw, Poland", "Kraków, Poland", "Wrocław, Poland"
+        ]
+      }
+    },
+    "portugal": {
+      "canonical_name": "Portugal",
+      "synonyms": ["pt", "portuguese"],
+      "iso_code": "PT",
+      "regions": {
+        "lisbon": {
+          "canonical_name": "Lisbon",
+          "description": "Portugal's capital and startup hub (Web Summit)",
+          "database_locations": [
+            "Lisbon, Portugal"
+          ],
+          "synonyms": ["lisbon", "lisboa"],
+          "keywords": ["lisbon"],
+          "confidence": 0.95
+        },
+        "porto": {
+          "canonical_name": "Porto",
+          "description": "Portugal's second tech center",
+          "database_locations": [
+            "Porto, Portugal"
+          ],
+          "synonyms": ["porto", "oporto"],
+          "keywords": ["porto"],
+          "confidence": 0.91
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Portugal', include Portuguese cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Lisbon, Portugal", "Porto, Portugal"
+        ]
+      }
+    },
+    "czech_republic": {
+      "canonical_name": "Czech Republic",
+      "synonyms": ["cz", "czech", "czechia"],
+      "iso_code": "CZ",
+      "regions": {
+        "prague": {
+          "canonical_name": "Prague",
+          "description": "Czech Republic's capital and tech hub",
+          "database_locations": [
+            "Prague, Czech Republic"
+          ],
+          "synonyms": ["prague", "praha"],
+          "keywords": ["prague"],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Czech Republic', include Czech cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Prague, Czech Republic"
+        ]
+      }
+    },
+    "romania": {
+      "canonical_name": "Romania",
+      "synonyms": ["ro", "romanian"],
+      "iso_code": "RO",
+      "regions": {
+        "bucharest": {
+          "canonical_name": "Bucharest",
+          "description": "Romania's capital and outsourcing hub",
+          "database_locations": [
+            "Bucharest, Romania"
+          ],
+          "synonyms": ["bucharest", "bucuresti"],
+          "keywords": ["bucharest"],
+          "confidence": 0.95
+        },
+        "cluj": {
+          "canonical_name": "Cluj-Napoca",
+          "description": "Romania's tech valley",
+          "database_locations": [
+            "Cluj-Napoca, Romania",
+            "Cluj, Romania"
+          ],
+          "synonyms": ["cluj", "cluj-napoca"],
+          "keywords": ["cluj"],
+          "confidence": 0.91
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Romania', include Romanian cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Bucharest, Romania", "Cluj-Napoca, Romania"
+        ]
+      }
+    },
+    "vietnam": {
+      "canonical_name": "Vietnam",
+      "synonyms": ["vn", "vietnamese"],
+      "iso_code": "VN",
+      "regions": {
+        "ho_chi_minh": {
+          "canonical_name": "Ho Chi Minh City",
+          "description": "Vietnam's business capital",
+          "database_locations": [
+            "Ho Chi Minh City, Vietnam",
+            "Saigon, Vietnam"
+          ],
+          "synonyms": ["ho chi minh city", "hcmc", "saigon"],
+          "keywords": ["ho chi minh", "saigon"],
+          "confidence": 0.95
+        },
+        "hanoi": {
+          "canonical_name": "Hanoi",
+          "description": "Vietnam's capital and tech center",
+          "database_locations": [
+            "Hanoi, Vietnam"
+          ],
+          "synonyms": ["hanoi"],
+          "keywords": ["hanoi"],
+          "confidence": 0.93
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Vietnam', include Vietnamese cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Ho Chi Minh City, Vietnam", "Hanoi, Vietnam"
+        ]
+      }
+    },
+    "indonesia": {
+      "canonical_name": "Indonesia",
+      "synonyms": ["id", "indonesian"],
+      "iso_code": "ID",
+      "regions": {
+        "jakarta": {
+          "canonical_name": "Jakarta",
+          "description": "Indonesia's capital and largest tech hub",
+          "database_locations": [
+            "Jakarta, Indonesia"
+          ],
+          "synonyms": ["jakarta"],
+          "keywords": ["jakarta"],
+          "confidence": 0.95
+        },
+        "bandung": {
+          "canonical_name": "Bandung",
+          "description": "Indonesia's tech education hub",
+          "database_locations": [
+            "Bandung, Indonesia"
+          ],
+          "synonyms": ["bandung"],
+          "keywords": ["bandung"],
+          "confidence": 0.88
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Indonesia', include Indonesian cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Jakarta, Indonesia", "Bandung, Indonesia"
+        ]
+      }
+    },
+    "philippines": {
+      "canonical_name": "Philippines",
+      "synonyms": ["ph", "filipino", "philippine"],
+      "iso_code": "PH",
+      "regions": {
+        "manila": {
+          "canonical_name": "Manila",
+          "description": "Philippines' capital and BPO hub",
+          "database_locations": [
+            "Manila, Philippines",
+            "Makati, Philippines",
+            "BGC, Philippines"
+          ],
+          "synonyms": ["manila", "makati", "bgc", "metro manila"],
+          "keywords": ["manila"],
+          "confidence": 0.95
+        },
+        "cebu": {
+          "canonical_name": "Cebu",
+          "description": "Philippines' second BPO center",
+          "database_locations": [
+            "Cebu, Philippines"
+          ],
+          "synonyms": ["cebu"],
+          "keywords": ["cebu"],
+          "confidence": 0.90
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Philippines', include Filipino cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Manila, Philippines", "Cebu, Philippines"
+        ]
+      }
+    },
+    "south_africa": {
+      "canonical_name": "South Africa",
+      "synonyms": ["za", "south african"],
+      "iso_code": "ZA",
+      "regions": {
+        "cape_town": {
+          "canonical_name": "Cape Town",
+          "description": "South Africa's tech hub",
+          "database_locations": [
+            "Cape Town, South Africa"
+          ],
+          "synonyms": ["cape town", "capetown"],
+          "keywords": ["cape town"],
+          "confidence": 0.95
+        },
+        "johannesburg": {
+          "canonical_name": "Johannesburg",
+          "description": "South Africa's business capital",
+          "database_locations": [
+            "Johannesburg, South Africa",
+            "Sandton, South Africa"
+          ],
+          "synonyms": ["johannesburg", "joburg", "jozi", "sandton"],
+          "keywords": ["johannesburg"],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'South Africa', include South African cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Cape Town, South Africa", "Johannesburg, South Africa"
+        ]
+      }
+    },
+    "nigeria": {
+      "canonical_name": "Nigeria",
+      "synonyms": ["ng", "nigerian"],
+      "iso_code": "NG",
+      "regions": {
+        "lagos": {
+          "canonical_name": "Lagos",
+          "description": "Nigeria's business capital and fintech hub",
+          "database_locations": [
+            "Lagos, Nigeria"
+          ],
+          "synonyms": ["lagos"],
+          "keywords": ["lagos"],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Nigeria', include Nigerian cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Lagos, Nigeria"
+        ]
+      }
+    },
+    "kenya": {
+      "canonical_name": "Kenya",
+      "synonyms": ["ke", "kenyan"],
+      "iso_code": "KE",
+      "regions": {
+        "nairobi": {
+          "canonical_name": "Nairobi",
+          "description": "Kenya's capital and Africa's Silicon Savannah",
+          "database_locations": [
+            "Nairobi, Kenya"
+          ],
+          "synonyms": ["nairobi"],
+          "keywords": ["nairobi"],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Kenya', include Kenyan cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Nairobi, Kenya"
+        ]
+      }
+    },
+    "egypt": {
+      "canonical_name": "Egypt",
+      "synonyms": ["eg", "egyptian"],
+      "iso_code": "EG",
+      "regions": {
+        "cairo": {
+          "canonical_name": "Cairo",
+          "description": "Egypt's capital and tech hub",
+          "database_locations": [
+            "Cairo, Egypt"
+          ],
+          "synonyms": ["cairo"],
+          "keywords": ["cairo"],
+          "confidence": 0.95
+        }
+      },
+      "country_mapping": {
+        "description": "When user searches 'Egypt', include Egyptian cities",
+        "includes_all_regions": true,
+        "database_locations": [
+          "Cairo, Egypt"
         ]
       }
     }
@@ -1007,6 +1556,82 @@
         "Stockholm, Sweden", "Copenhagen, Denmark", "Helsinki, Finland", "Oslo, Norway"
       ],
       "confidence": 0.90
+    },
+    "latam": {
+      "canonical_name": "Latin America",
+      "description": "Latin American tech and business hubs",
+      "synonyms": ["latam", "latin america", "south america", "central america"],
+      "keywords": ["latam", "latin", "south america"],
+      "database_locations": [
+        "São Paulo, Brazil", "Mexico City, Mexico", "Buenos Aires, Argentina",
+        "Bogotá, Colombia", "Santiago, Chile", "Lima, Peru"
+      ],
+      "confidence": 0.88
+    },
+    "mena": {
+      "canonical_name": "Middle East & North Africa",
+      "description": "MENA region tech and business centers",
+      "synonyms": ["mena", "middle east", "north africa", "gulf"],
+      "keywords": ["mena", "middle east", "gulf"],
+      "database_locations": [
+        "Dubai, UAE", "Tel Aviv, Israel", "Cairo, Egypt", "Riyadh, Saudi Arabia"
+      ],
+      "confidence": 0.85
+    },
+    "africa_tech": {
+      "canonical_name": "African Tech Hubs",
+      "description": "African technology and startup ecosystems",
+      "synonyms": ["africa tech", "african startups", "african tech", "silicon savannah"],
+      "keywords": ["africa", "african tech"],
+      "database_locations": [
+        "Lagos, Nigeria", "Nairobi, Kenya", "Cape Town, South Africa",
+        "Johannesburg, South Africa", "Cairo, Egypt"
+      ],
+      "confidence": 0.85
+    },
+    "southeast_asia": {
+      "canonical_name": "Southeast Asia",
+      "description": "Southeast Asian tech hubs",
+      "synonyms": ["sea", "southeast asia", "asean"],
+      "keywords": ["southeast asia", "asean"],
+      "database_locations": [
+        "Singapore", "Jakarta, Indonesia", "Bangkok, Thailand",
+        "Ho Chi Minh City, Vietnam", "Manila, Philippines"
+      ],
+      "confidence": 0.88
+    },
+    "biotech_hubs": {
+      "canonical_name": "Biotech & Life Sciences Hubs",
+      "description": "Major biotechnology and pharmaceutical centers",
+      "synonyms": ["biotech hub", "life sciences hub", "pharma hub"],
+      "keywords": ["biotech", "life sciences", "pharma"],
+      "database_locations": [
+        "Boston, MA, USA", "San Francisco, CA, USA", "San Diego, CA, USA",
+        "Cambridge, UK", "Basel, Switzerland", "Singapore"
+      ],
+      "confidence": 0.88
+    },
+    "gaming_hubs": {
+      "canonical_name": "Gaming Industry Hubs",
+      "description": "Video game development centers",
+      "synonyms": ["gaming hub", "game development", "video game"],
+      "keywords": ["gaming", "game development"],
+      "database_locations": [
+        "Los Angeles, CA, USA", "Tokyo, Japan", "Montreal, QC, Canada",
+        "Stockholm, Sweden", "Seoul, South Korea", "Warsaw, Poland"
+      ],
+      "confidence": 0.85
+    },
+    "hardware_manufacturing": {
+      "canonical_name": "Hardware & Manufacturing Hubs",
+      "description": "Electronics and hardware manufacturing centers",
+      "synonyms": ["hardware hub", "manufacturing hub", "electronics"],
+      "keywords": ["hardware", "manufacturing", "electronics"],
+      "database_locations": [
+        "Shenzhen, China", "Taipei, Taiwan", "Seoul, South Korea",
+        "Munich, Germany", "Tokyo, Japan"
+      ],
+      "confidence": 0.88
     }
   }
 }

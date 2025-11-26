@@ -315,40 +315,42 @@
           "naics_codes": ["336"],
           "synonyms": ["automotive", "vehicles", "transportation equipment", "auto manufacturing"],
           "keywords": ["automotive", "cars", "vehicles", "transportation", "electric vehicles"],
-          "subcategories": {
-            "electric_vehicle_manufacturing": {
-              "canonical_name": "Electric Vehicle Manufacturing",
-              "description": "Design, development, and production of electric vehicles, EVs, and electric automotive systems",
-              "naics_codes": ["336111", "336112"],
-              "synonyms": ["ev manufacturing", "electric car production", "ev production", "electric vehicle manufacturing"],
-              "keywords": ["electric vehicles", "ev", "electric cars", "automotive electric", "ev manufacturing", "tesla", "rivian"],
-              "confidence": 0.95
-            },
-            "ev_charging_infrastructure": {
-              "canonical_name": "Electric Vehicle Charging Infrastructure",
-              "description": "EV charging stations, charging networks, and electric vehicle supply equipment (EVSE)",
-              "naics_codes": ["237130", "221111"],
-              "synonyms": ["ev charging", "charging stations", "ev infrastructure", "evse", "charging networks"],
-              "keywords": ["ev charging", "charging stations", "evse", "charging infrastructure", "supercharger", "fast charging"],
-              "confidence": 0.95
-            },
-            "ev_battery_technology": {
-              "canonical_name": "Electric Vehicle Battery Technology",
-              "description": "EV battery development, manufacturing, and battery management systems for electric vehicles",
-              "naics_codes": ["335911", "335912"],
-              "synonyms": ["ev battery", "electric vehicle battery", "automotive battery", "ev battery systems"],
-              "keywords": ["ev battery", "lithium ion", "battery management", "automotive battery", "battery cells"],
-              "confidence": 0.95
-            },
-            "traditional_automotive": {
-              "canonical_name": "Traditional Automotive Manufacturing",
-              "description": "Internal combustion engine vehicles, automotive parts, and traditional automotive systems",
-              "naics_codes": ["336111", "336112", "336300"],
-              "synonyms": ["automotive manufacturing", "car manufacturing", "vehicle production", "auto parts"],
-              "keywords": ["automotive", "cars", "vehicles", "auto parts", "manufacturing"],
-              "confidence": 0.95
-            }
-          },
+          "confidence": 0.95
+        },
+        "electric_vehicle_manufacturing": {
+          "canonical_name": "Electric Vehicle Manufacturing",
+          "description": "Design, development, and production of electric vehicles, EVs, and electric automotive systems",
+          "naics_codes": ["336111", "336112"],
+          "synonyms": ["ev manufacturing", "electric car production", "ev production", "electric vehicle manufacturing"],
+          "keywords": ["electric vehicles", "ev", "electric cars", "automotive electric", "ev manufacturing", "tesla", "rivian"],
+          "parent_category": "automotive",
+          "confidence": 0.95
+        },
+        "ev_charging_infrastructure": {
+          "canonical_name": "Electric Vehicle Charging Infrastructure",
+          "description": "EV charging stations, charging networks, and electric vehicle supply equipment (EVSE)",
+          "naics_codes": ["237130", "221111"],
+          "synonyms": ["ev charging", "charging stations", "ev infrastructure", "evse", "charging networks"],
+          "keywords": ["ev charging", "charging stations", "evse", "charging infrastructure", "supercharger", "fast charging"],
+          "parent_category": "automotive",
+          "confidence": 0.95
+        },
+        "ev_battery_technology": {
+          "canonical_name": "Electric Vehicle Battery Technology",
+          "description": "EV battery development, manufacturing, and battery management systems for electric vehicles",
+          "naics_codes": ["335911", "335912"],
+          "synonyms": ["ev battery", "electric vehicle battery", "automotive battery", "ev battery systems"],
+          "keywords": ["ev battery", "lithium ion", "battery management", "automotive battery", "battery cells"],
+          "parent_category": "automotive",
+          "confidence": 0.95
+        },
+        "traditional_automotive": {
+          "canonical_name": "Traditional Automotive Manufacturing",
+          "description": "Internal combustion engine vehicles, automotive parts, and traditional automotive systems",
+          "naics_codes": ["336111", "336112", "336300"],
+          "synonyms": ["automotive manufacturing", "car manufacturing", "vehicle production", "auto parts"],
+          "keywords": ["automotive", "cars", "vehicles", "auto parts", "manufacturing"],
+          "parent_category": "automotive",
           "confidence": 0.95
         },
         "furniture": {
@@ -854,63 +856,94 @@
             "design consulting", "architectural design", "landscape architecture",
             "urban planning", "creative design", "visual design", "digital design"
           ],
-          "subcategories": {
-            "product_design": {
-              "canonical_name": "Product Design",
-              "description": "Design and development of consumer and industrial products",
-              "synonyms": ["product design", "product development design", "consumer product design"]
-            },
-            "industrial_design": {
-              "canonical_name": "Industrial Design",
-              "description": "Design of manufactured products focusing on function and aesthetics",
-              "synonyms": ["industrial design", "product industrial design"]
-            },
-            "graphic_design": {
-              "canonical_name": "Graphic Design",
-              "description": "Visual communication design for print and digital media",
-              "synonyms": ["graphic design", "visual design", "print design"]
-            },
-            "digital_design": {
-              "canonical_name": "Digital Design",
-              "description": "User interface and user experience design for digital products",
-              "synonyms": ["web design", "ui design", "ux design", "ui/ux design", "digital design", "user experience design", "user interface design"]
-            },
-            "interior_design": {
-              "canonical_name": "Interior Design",
-              "description": "Design of interior spaces for residential and commercial use",
-              "synonyms": ["interior design", "space design", "interior architecture"]
-            },
-            "fashion_design": {
-              "canonical_name": "Fashion Design",
-              "description": "Design of clothing, accessories, and fashion products",
-              "synonyms": ["fashion design", "clothing design", "apparel design"]
-            },
-            "game_design": {
-              "canonical_name": "Game Design",
-              "description": "Design of video games, gameplay mechanics, and interactive experiences",
-              "synonyms": ["game design", "video game design", "interactive design"]
-            },
-            "service_design": {
-              "canonical_name": "Service Design",
-              "description": "Design of service experiences and customer journey optimization",
-              "synonyms": ["service design", "experience design", "customer experience design"]
-            },
-            "brand_design": {
-              "canonical_name": "Brand Design",
-              "description": "Visual identity and brand experience design",
-              "synonyms": ["brand design", "branding", "visual identity design", "advertising design"]
-            },
-            "architecture_design": {
-              "canonical_name": "Architecture & Planning",
-              "description": "Architectural design, landscape architecture, and urban planning",
-              "synonyms": ["architecture", "architectural design", "landscape architecture", "urban planning", "city planning"]
-            },
-            "design_technology": {
-              "canonical_name": "Design Technology",
-              "description": "Technology-enabled design services and design engineering",
-              "synonyms": ["design technology", "design engineering", "technical design", "design consulting"]
-            }
-          },
+          "confidence": 0.95
+        },
+        "product_design": {
+          "canonical_name": "Product Design",
+          "description": "Design and development of consumer and industrial products",
+          "naics_codes": ["541420"],
+          "synonyms": ["product design", "product development design", "consumer product design"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "industrial_design": {
+          "canonical_name": "Industrial Design",
+          "description": "Design of manufactured products focusing on function and aesthetics",
+          "naics_codes": ["541420"],
+          "synonyms": ["industrial design", "product industrial design"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "graphic_design": {
+          "canonical_name": "Graphic Design",
+          "description": "Visual communication design for print and digital media",
+          "naics_codes": ["541430"],
+          "synonyms": ["graphic design", "visual design", "print design"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "digital_design": {
+          "canonical_name": "Digital Design",
+          "description": "User interface and user experience design for digital products",
+          "naics_codes": ["541430"],
+          "synonyms": ["web design", "ui design", "ux design", "ui/ux design", "digital design", "user experience design", "user interface design"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "interior_design": {
+          "canonical_name": "Interior Design",
+          "description": "Design of interior spaces for residential and commercial use",
+          "naics_codes": ["541410"],
+          "synonyms": ["interior design", "space design", "interior architecture"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "fashion_design": {
+          "canonical_name": "Fashion Design",
+          "description": "Design of clothing, accessories, and fashion products",
+          "naics_codes": ["541490"],
+          "synonyms": ["fashion design", "clothing design", "apparel design"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "game_design": {
+          "canonical_name": "Game Design",
+          "description": "Design of video games, gameplay mechanics, and interactive experiences",
+          "naics_codes": ["541490"],
+          "synonyms": ["game design", "video game design", "interactive design"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "service_design": {
+          "canonical_name": "Service Design",
+          "description": "Design of service experiences and customer journey optimization",
+          "naics_codes": ["541490"],
+          "synonyms": ["service design", "experience design", "customer experience design"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "brand_design": {
+          "canonical_name": "Brand Design",
+          "description": "Visual identity and brand experience design",
+          "naics_codes": ["541430"],
+          "synonyms": ["brand design", "branding", "visual identity design", "advertising design"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "architecture_planning": {
+          "canonical_name": "Architecture & Planning",
+          "description": "Architectural design, landscape architecture, and urban planning",
+          "naics_codes": ["541310", "541320"],
+          "synonyms": ["architecture", "architectural design", "landscape architecture", "urban planning", "city planning"],
+          "parent_category": "specialized_design",
+          "confidence": 0.95
+        },
+        "design_technology": {
+          "canonical_name": "Design Technology",
+          "description": "Technology-enabled design services and design engineering",
+          "naics_codes": ["541490"],
+          "synonyms": ["design technology", "design engineering", "technical design", "design consulting"],
+          "parent_category": "specialized_design",
           "confidence": 0.95
         },
         "computer_systems": {
@@ -1931,6 +1964,356 @@
         }
       },
       "confidence": 0.95
+    },
+    "space_aerospace": {
+      "canonical_name": "Space Technology & Aerospace",
+      "description": "Commercial space, satellites, launch services, and aerospace technology",
+      "naics_codes": ["336411", "541715"],
+      "nace_codes": ["C30", "M72"],
+      "synonyms": ["space tech", "aerospace", "space industry", "satellites", "launch services"],
+      "growth_trend": "high_growth",
+      "subcategories": {
+        "commercial_space": {
+          "canonical_name": "Commercial Space & Launch Services",
+          "description": "Private space launch, satellite services, and commercial space operations",
+          "naics_codes": ["336411", "541715"],
+          "synonyms": ["commercial space", "space launch", "rockets", "spacex", "blue origin"],
+          "keywords": ["space", "rockets", "launch", "orbital", "spaceflight"],
+          "confidence": 0.92
+        },
+        "satellite_services": {
+          "canonical_name": "Satellite Technology & Services",
+          "description": "Satellite manufacturing, communications, and earth observation",
+          "naics_codes": ["336419", "517410"],
+          "synonyms": ["satellites", "satellite communications", "earth observation", "remote sensing"],
+          "keywords": ["satellite", "starlink", "earth observation", "communications"],
+          "confidence": 0.93
+        },
+        "space_infrastructure": {
+          "canonical_name": "Space Infrastructure & Habitation",
+          "description": "Space stations, in-space manufacturing, and space infrastructure",
+          "naics_codes": ["541715"],
+          "synonyms": ["space stations", "space infrastructure", "orbital habitat"],
+          "keywords": ["space station", "orbital", "space habitat"],
+          "confidence": 0.85
+        }
+      },
+      "confidence": 0.93
+    },
+    "quantum_technology": {
+      "canonical_name": "Quantum Technology",
+      "description": "Quantum computing, quantum sensing, and quantum communications",
+      "naics_codes": ["541715", "541512"],
+      "nace_codes": ["M72", "J62"],
+      "synonyms": ["quantum computing", "quantum tech", "quantum information", "qubits"],
+      "growth_trend": "emerging",
+      "subcategories": {
+        "quantum_computing": {
+          "canonical_name": "Quantum Computing & Hardware",
+          "description": "Quantum computers, quantum processors, and quantum hardware",
+          "naics_codes": ["541715", "334111"],
+          "synonyms": ["quantum computing", "quantum computers", "qubits", "quantum hardware"],
+          "keywords": ["quantum", "qubit", "quantum processor", "superconducting"],
+          "confidence": 0.88
+        },
+        "quantum_software": {
+          "canonical_name": "Quantum Software & Algorithms",
+          "description": "Quantum programming, algorithms, and quantum simulations",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["quantum software", "quantum algorithms", "quantum programming"],
+          "keywords": ["quantum algorithms", "qiskit", "quantum simulation"],
+          "confidence": 0.85
+        },
+        "quantum_sensing": {
+          "canonical_name": "Quantum Sensing & Metrology",
+          "description": "Quantum sensors for precision measurement and navigation",
+          "naics_codes": ["541715", "334519"],
+          "synonyms": ["quantum sensing", "quantum metrology", "precision measurement"],
+          "keywords": ["quantum sensors", "precision", "metrology"],
+          "confidence": 0.82
+        }
+      },
+      "confidence": 0.87
+    },
+    "synthetic_biology": {
+      "canonical_name": "Synthetic Biology & Bioengineering",
+      "description": "Engineering biology for applications in medicine, materials, and agriculture",
+      "naics_codes": ["541714", "325411"],
+      "nace_codes": ["M72", "C21"],
+      "synonyms": ["synthetic biology", "synbio", "bioengineering", "genetic engineering"],
+      "growth_trend": "high_growth",
+      "subcategories": {
+        "cell_engineering": {
+          "canonical_name": "Cell & Tissue Engineering",
+          "description": "Engineering cells and tissues for therapeutics and materials",
+          "naics_codes": ["541714", "325414"],
+          "synonyms": ["cell engineering", "tissue engineering", "cell therapy"],
+          "keywords": ["cell engineering", "tissue", "stem cells", "regenerative"],
+          "confidence": 0.90
+        },
+        "biomanufacturing": {
+          "canonical_name": "Biomanufacturing & Biofoundries",
+          "description": "Using engineered organisms for manufacturing materials and chemicals",
+          "naics_codes": ["541714", "325199"],
+          "synonyms": ["biomanufacturing", "biofoundry", "fermentation", "industrial biotech"],
+          "keywords": ["biomanufacturing", "fermentation", "bio-based materials"],
+          "confidence": 0.88
+        },
+        "precision_fermentation": {
+          "canonical_name": "Precision Fermentation & Alternative Proteins",
+          "description": "Fermentation-derived proteins and sustainable food ingredients",
+          "naics_codes": ["311999", "325199"],
+          "synonyms": ["precision fermentation", "alternative proteins", "cultured proteins"],
+          "keywords": ["precision fermentation", "alternative protein", "cultivated"],
+          "confidence": 0.87
+        }
+      },
+      "confidence": 0.89
+    },
+    "climate_adaptation": {
+      "canonical_name": "Climate Adaptation & Resilience",
+      "description": "Technologies and services for adapting to climate change impacts",
+      "naics_codes": ["541620", "541330"],
+      "nace_codes": ["M71", "M72"],
+      "synonyms": ["climate adaptation", "climate resilience", "climate risk", "adaptation tech"],
+      "growth_trend": "high_growth",
+      "subcategories": {
+        "climate_risk": {
+          "canonical_name": "Climate Risk Assessment & Analytics",
+          "description": "Climate risk modeling, analytics, and disclosure services",
+          "naics_codes": ["541620", "541511"],
+          "synonyms": ["climate risk", "climate analytics", "physical risk", "transition risk"],
+          "keywords": ["climate risk", "physical risk", "tcfd", "climate disclosure"],
+          "confidence": 0.90
+        },
+        "resilience_infrastructure": {
+          "canonical_name": "Resilient Infrastructure & Construction",
+          "description": "Climate-resilient building and infrastructure solutions",
+          "naics_codes": ["237990", "236220"],
+          "synonyms": ["resilient infrastructure", "climate-proof", "adaptation infrastructure"],
+          "keywords": ["resilient", "climate-proof", "flood defense", "heat resilience"],
+          "confidence": 0.88
+        },
+        "disaster_tech": {
+          "canonical_name": "Disaster Technology & Early Warning",
+          "description": "Early warning systems, disaster response, and emergency technology",
+          "naics_codes": ["541620", "541511"],
+          "synonyms": ["disaster tech", "early warning", "emergency response"],
+          "keywords": ["early warning", "disaster", "emergency", "alerts"],
+          "confidence": 0.86
+        }
+      },
+      "confidence": 0.88
+    },
+    "mental_health_tech": {
+      "canonical_name": "Mental Health Technology",
+      "description": "Digital mental health, teletherapy, and mental wellness technology",
+      "naics_codes": ["621330", "541511"],
+      "nace_codes": ["Q86", "J62"],
+      "synonyms": ["mental health tech", "digital mental health", "teletherapy", "mental wellness"],
+      "growth_trend": "high_growth",
+      "subcategories": {
+        "digital_therapy": {
+          "canonical_name": "Digital Therapy & Mental Health Apps",
+          "description": "Mental health applications, digital therapeutics, and self-help tools",
+          "naics_codes": ["541511", "621330"],
+          "synonyms": ["digital therapy", "mental health apps", "dtx", "digital therapeutics"],
+          "keywords": ["mental health app", "digital therapy", "cbt app", "mindfulness"],
+          "confidence": 0.91
+        },
+        "teletherapy_platforms": {
+          "canonical_name": "Teletherapy & Virtual Care",
+          "description": "Online therapy platforms and virtual mental health services",
+          "naics_codes": ["621330", "621999"],
+          "synonyms": ["teletherapy", "online therapy", "virtual counseling"],
+          "keywords": ["teletherapy", "online counseling", "virtual therapy"],
+          "confidence": 0.92
+        },
+        "employee_wellness": {
+          "canonical_name": "Employee Mental Health & Wellness",
+          "description": "Corporate mental health programs and employee wellness platforms",
+          "naics_codes": ["541612", "621330"],
+          "synonyms": ["employee wellness", "corporate mental health", "eap", "workplace wellness"],
+          "keywords": ["employee wellness", "workplace mental health", "eap"],
+          "confidence": 0.90
+        }
+      },
+      "confidence": 0.91
+    },
+    "longevity_eldercare": {
+      "canonical_name": "Longevity & Elder Care Technology",
+      "description": "Aging technology, longevity research, and elder care solutions",
+      "naics_codes": ["623110", "541714"],
+      "nace_codes": ["Q87", "M72"],
+      "synonyms": ["longevity tech", "elder care tech", "aging tech", "senior care"],
+      "growth_trend": "high_growth",
+      "subcategories": {
+        "longevity_science": {
+          "canonical_name": "Longevity Science & Anti-Aging Research",
+          "description": "Research and therapeutics targeting biological aging",
+          "naics_codes": ["541714", "325414"],
+          "synonyms": ["longevity science", "anti-aging", "aging research", "senolytics"],
+          "keywords": ["longevity", "aging", "senescence", "lifespan"],
+          "confidence": 0.85
+        },
+        "senior_care_tech": {
+          "canonical_name": "Senior Care Technology & Monitoring",
+          "description": "Remote monitoring, fall detection, and care coordination for seniors",
+          "naics_codes": ["623110", "541511"],
+          "synonyms": ["senior care tech", "elder monitoring", "aging in place"],
+          "keywords": ["senior care", "fall detection", "aging in place", "remote monitoring"],
+          "confidence": 0.89
+        },
+        "assistive_technology": {
+          "canonical_name": "Assistive Technology & Accessibility",
+          "description": "Devices and software improving accessibility for elderly and disabled",
+          "naics_codes": ["339112", "541511"],
+          "synonyms": ["assistive technology", "accessibility tech", "disability tech"],
+          "keywords": ["assistive", "accessibility", "adaptive", "disability"],
+          "confidence": 0.88
+        }
+      },
+      "confidence": 0.88
+    },
+    "govtech": {
+      "canonical_name": "GovTech & Smart Cities",
+      "description": "Technology solutions for government, public services, and urban management",
+      "naics_codes": ["541511", "541519"],
+      "nace_codes": ["J62", "O84"],
+      "synonyms": ["govtech", "smart cities", "civic tech", "public sector technology"],
+      "growth_trend": "growing",
+      "subcategories": {
+        "government_digital": {
+          "canonical_name": "Government Digital Services",
+          "description": "Digital transformation of government services and citizen engagement",
+          "naics_codes": ["541511", "541519"],
+          "synonyms": ["digital government", "e-government", "civic services"],
+          "keywords": ["digital government", "e-government", "citizen services"],
+          "confidence": 0.91
+        },
+        "smart_city_infrastructure": {
+          "canonical_name": "Smart City Infrastructure",
+          "description": "IoT, sensors, and connected systems for urban management",
+          "naics_codes": ["541511", "334220"],
+          "synonyms": ["smart city", "urban tech", "connected city", "iot city"],
+          "keywords": ["smart city", "urban iot", "connected infrastructure"],
+          "confidence": 0.90
+        },
+        "regtech": {
+          "canonical_name": "RegTech & Compliance Technology",
+          "description": "Regulatory technology and compliance automation",
+          "naics_codes": ["541511", "541219"],
+          "synonyms": ["regtech", "regulatory technology", "compliance tech"],
+          "keywords": ["regtech", "compliance", "regulatory", "aml", "kyc"],
+          "confidence": 0.92
+        }
+      },
+      "confidence": 0.90
+    },
+    "defense_technology": {
+      "canonical_name": "Defense Technology & National Security",
+      "description": "Defense technology, cybersecurity for government, and security solutions",
+      "naics_codes": ["336411", "541511"],
+      "nace_codes": ["C25", "J62"],
+      "synonyms": ["defense tech", "military technology", "national security", "dual-use technology"],
+      "growth_trend": "growing",
+      "subcategories": {
+        "defense_software": {
+          "canonical_name": "Defense Software & Systems",
+          "description": "Software solutions for defense and intelligence applications",
+          "naics_codes": ["541511", "541512"],
+          "synonyms": ["defense software", "military software", "intelligence systems"],
+          "keywords": ["defense", "military", "intelligence", "classified"],
+          "confidence": 0.88
+        },
+        "autonomous_defense": {
+          "canonical_name": "Autonomous Defense & Robotics",
+          "description": "Unmanned systems, drones, and autonomous defense platforms",
+          "naics_codes": ["336411", "334511"],
+          "synonyms": ["autonomous defense", "military drones", "unmanned systems"],
+          "keywords": ["drone", "uav", "autonomous", "unmanned"],
+          "confidence": 0.87
+        },
+        "cybersecurity_gov": {
+          "canonical_name": "Government Cybersecurity",
+          "description": "Cybersecurity solutions for government and critical infrastructure",
+          "naics_codes": ["541512", "541519"],
+          "synonyms": ["government cybersecurity", "critical infrastructure security"],
+          "keywords": ["government security", "critical infrastructure", "cyber defense"],
+          "confidence": 0.91
+        }
+      },
+      "confidence": 0.89
+    },
+    "pet_technology": {
+      "canonical_name": "Pet Technology & Animal Care",
+      "description": "Technology solutions for pets, veterinary care, and animal wellness",
+      "naics_codes": ["453910", "541940"],
+      "nace_codes": ["G47", "M75"],
+      "synonyms": ["pet tech", "animal tech", "veterinary tech", "pet care technology"],
+      "growth_trend": "growing",
+      "subcategories": {
+        "pet_health": {
+          "canonical_name": "Pet Health & Veterinary Tech",
+          "description": "Veterinary technology, pet health monitoring, and telemedicine",
+          "naics_codes": ["541940", "541511"],
+          "synonyms": ["pet health tech", "veterinary tech", "pet telemedicine"],
+          "keywords": ["pet health", "veterinary", "pet monitoring"],
+          "confidence": 0.88
+        },
+        "pet_services_platform": {
+          "canonical_name": "Pet Services Platforms",
+          "description": "Pet sitting, walking, grooming, and care service platforms",
+          "naics_codes": ["812910", "541511"],
+          "synonyms": ["pet services", "pet sitting apps", "dog walking platforms"],
+          "keywords": ["pet sitting", "dog walking", "pet care services"],
+          "confidence": 0.87
+        },
+        "pet_products_dtp": {
+          "canonical_name": "Smart Pet Products",
+          "description": "Connected pet devices, smart feeders, and pet wearables",
+          "naics_codes": ["339999", "334220"],
+          "synonyms": ["smart pet products", "pet wearables", "connected pet devices"],
+          "keywords": ["smart feeder", "pet tracker", "pet wearable"],
+          "confidence": 0.85
+        }
+      },
+      "confidence": 0.87
+    },
+    "sleep_technology": {
+      "canonical_name": "Sleep Technology & Wellness",
+      "description": "Sleep tracking, sleep health solutions, and rest optimization",
+      "naics_codes": ["335210", "541511"],
+      "nace_codes": ["C27", "J62"],
+      "synonyms": ["sleep tech", "sleep wellness", "rest technology"],
+      "growth_trend": "growing",
+      "subcategories": {
+        "sleep_tracking": {
+          "canonical_name": "Sleep Tracking & Monitoring",
+          "description": "Wearables and devices for sleep monitoring and analysis",
+          "naics_codes": ["334510", "541511"],
+          "synonyms": ["sleep tracking", "sleep monitoring", "sleep wearables"],
+          "keywords": ["sleep tracker", "sleep monitoring", "sleep analysis"],
+          "confidence": 0.88
+        },
+        "sleep_products": {
+          "canonical_name": "Smart Sleep Products",
+          "description": "Smart mattresses, pillows, and sleep environment optimization",
+          "naics_codes": ["337910", "335210"],
+          "synonyms": ["smart mattress", "sleep products", "sleep environment"],
+          "keywords": ["smart mattress", "sleep optimization", "sleep environment"],
+          "confidence": 0.85
+        },
+        "sleep_health": {
+          "canonical_name": "Sleep Health & Treatment",
+          "description": "Sleep disorder treatment and sleep health services",
+          "naics_codes": ["621330", "621999"],
+          "synonyms": ["sleep health", "sleep treatment", "sleep disorders"],
+          "keywords": ["sleep disorder", "insomnia", "sleep apnea", "sleep medicine"],
+          "confidence": 0.87
+        }
+      },
+      "confidence": 0.86
     }
   },
   "regional_specializations": {

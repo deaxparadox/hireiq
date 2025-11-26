@@ -1,0 +1,662 @@
+{
+  "schema_metadata": {
+    "version": "1.0.0",
+    "last_updated": "2025-01-26T00:00:00Z",
+    "description": "Career level taxonomy with dual-ladder progression (Individual Contributor & Management tracks)",
+    "standards_basis": [
+      "Radford Global Job Leveling",
+      "Mercer Career Framework",
+      "Industry dual-ladder career frameworks (Google, Meta, Microsoft)"
+    ],
+    "total_levels": 14,
+    "tracks": ["individual_contributor", "management"],
+    "coverage": "Global technology and professional services organizations"
+  },
+  "career_tracks": {
+    "individual_contributor": {
+      "canonical_name": "Individual Contributor Track",
+      "description": "Career progression for technical experts and specialists who do not manage people",
+      "track_code": "IC",
+      "characteristics": [
+        "Technical depth over breadth",
+        "Direct contribution to deliverables",
+        "Influence through expertise",
+        "Mentoring without direct reports"
+      ],
+      "levels": {
+        "IC1": {
+          "canonical_name": "Entry Level",
+          "level_code": "IC1",
+          "typical_titles": [
+            "Junior Engineer",
+            "Associate",
+            "Analyst I",
+            "Coordinator",
+            "Junior Designer"
+          ],
+          "scope": "task",
+          "description": "Learning role focused on developing foundational skills",
+          "characteristics": {
+            "experience_range": "0-2 years",
+            "autonomy": "Works with close supervision and guidance",
+            "complexity": "Well-defined tasks with clear outcomes",
+            "impact": "Individual task completion",
+            "influence": "Limited to immediate work"
+          },
+          "competency_expectations": {
+            "technical_skills": "Developing foundational skills in discipline",
+            "communication": "Asks questions effectively, documents own work",
+            "problem_solving": "Solves routine problems with guidance",
+            "collaboration": "Works effectively within immediate team"
+          },
+          "progression_requirements": {
+            "typical_duration": "1-2 years",
+            "criteria": [
+              "Demonstrates consistent delivery on assigned tasks",
+              "Shows initiative in learning",
+              "Receives positive feedback from mentors"
+            ]
+          },
+          "compensation_band": "Entry",
+          "equivalent_management_level": null
+        },
+        "IC2": {
+          "canonical_name": "Developing Professional",
+          "level_code": "IC2",
+          "typical_titles": [
+            "Engineer",
+            "Analyst II",
+            "Designer",
+            "Specialist",
+            "Developer"
+          ],
+          "scope": "feature",
+          "description": "Developing professional gaining independence",
+          "characteristics": {
+            "experience_range": "2-4 years",
+            "autonomy": "Works independently on standard work",
+            "complexity": "Moderate complexity tasks",
+            "impact": "Feature or project component completion",
+            "influence": "Team decisions on assigned work"
+          },
+          "competency_expectations": {
+            "technical_skills": "Solid foundational skills, growing expertise",
+            "communication": "Communicates clearly in meetings and documentation",
+            "problem_solving": "Solves moderately complex problems independently",
+            "collaboration": "Effective cross-functional collaboration"
+          },
+          "progression_requirements": {
+            "typical_duration": "2-3 years",
+            "criteria": [
+              "Independently delivers quality work",
+              "Proactively identifies and addresses issues",
+              "Begins mentoring IC1 peers"
+            ]
+          },
+          "compensation_band": "Market Rate",
+          "equivalent_management_level": null
+        },
+        "IC3": {
+          "canonical_name": "Senior Professional",
+          "level_code": "IC3",
+          "typical_titles": [
+            "Senior Engineer",
+            "Senior Analyst",
+            "Senior Designer",
+            "Senior Specialist",
+            "Senior Developer"
+          ],
+          "scope": "project",
+          "description": "Seasoned professional with proven track record",
+          "characteristics": {
+            "experience_range": "4-7 years",
+            "autonomy": "Fully autonomous within domain",
+            "complexity": "Complex tasks and ambiguous problems",
+            "impact": "Full project delivery",
+            "influence": "Technical decisions within team"
+          },
+          "competency_expectations": {
+            "technical_skills": "Deep expertise in primary domain",
+            "communication": "Persuades and influences, clear written communication",
+            "problem_solving": "Solves complex, ambiguous problems",
+            "collaboration": "Leads cross-functional initiatives"
+          },
+          "progression_requirements": {
+            "typical_duration": "2-4 years",
+            "criteria": [
+              "Recognized expert in domain",
+              "Delivers complex projects independently",
+              "Actively mentors junior team members",
+              "Contributes to team processes and standards"
+            ]
+          },
+          "compensation_band": "Above Market",
+          "equivalent_management_level": "M1",
+          "is_career_bifurcation_point": true
+        },
+        "IC4": {
+          "canonical_name": "Staff Level",
+          "level_code": "IC4",
+          "typical_titles": [
+            "Staff Engineer",
+            "Staff Designer",
+            "Lead Analyst",
+            "Staff Scientist",
+            "Technical Lead"
+          ],
+          "scope": "team_or_system",
+          "description": "Technical leader driving team-wide or system-wide initiatives",
+          "characteristics": {
+            "experience_range": "7-12 years",
+            "autonomy": "Sets own agenda within team scope",
+            "complexity": "Multi-system or cross-team problems",
+            "impact": "Team or system success",
+            "influence": "Architecture and technical direction"
+          },
+          "competency_expectations": {
+            "technical_skills": "Expert in domain, broad technical knowledge",
+            "communication": "Influences technical decisions, represents team externally",
+            "problem_solving": "Solves problems across systems and teams",
+            "collaboration": "Drives cross-team collaboration and alignment"
+          },
+          "progression_requirements": {
+            "typical_duration": "3-5 years",
+            "criteria": [
+              "Drives significant technical initiatives",
+              "Influences team direction and roadmap",
+              "Recognized as go-to expert across teams",
+              "Mentors senior engineers"
+            ]
+          },
+          "compensation_band": "High Performer",
+          "equivalent_management_level": "M2"
+        },
+        "IC5": {
+          "canonical_name": "Principal Level",
+          "level_code": "IC5",
+          "typical_titles": [
+            "Principal Engineer",
+            "Principal Designer",
+            "Principal Architect",
+            "Principal Scientist",
+            "Distinguished Engineer"
+          ],
+          "scope": "organization_or_domain",
+          "description": "Organization-wide technical leader",
+          "characteristics": {
+            "experience_range": "12-18 years",
+            "autonomy": "Defines own priorities aligned with company goals",
+            "complexity": "Organization-wide technical challenges",
+            "impact": "Multiple teams or product lines",
+            "influence": "Technical strategy and standards"
+          },
+          "competency_expectations": {
+            "technical_skills": "World-class expertise, industry recognition",
+            "communication": "Communicates vision, influences executives",
+            "problem_solving": "Identifies and solves strategic technical problems",
+            "collaboration": "Builds alignment across organization"
+          },
+          "progression_requirements": {
+            "typical_duration": "4-6 years",
+            "criteria": [
+              "Drives org-wide technical strategy",
+              "External recognition (conferences, publications)",
+              "Shapes technical culture",
+              "Recruits and develops top talent"
+            ]
+          },
+          "compensation_band": "Executive",
+          "equivalent_management_level": "M3"
+        },
+        "IC6": {
+          "canonical_name": "Distinguished Level",
+          "level_code": "IC6",
+          "typical_titles": [
+            "Distinguished Engineer",
+            "Fellow",
+            "Chief Scientist",
+            "Technical Fellow"
+          ],
+          "scope": "company_or_industry",
+          "description": "Company-wide or industry-recognized technical leader",
+          "characteristics": {
+            "experience_range": "18+ years",
+            "autonomy": "Shapes company technical direction",
+            "complexity": "Industry-defining challenges",
+            "impact": "Company success and market position",
+            "influence": "Industry and company strategy"
+          },
+          "competency_expectations": {
+            "technical_skills": "Industry-leading expertise",
+            "communication": "Executive presence, industry thought leader",
+            "problem_solving": "Identifies existential technical risks and opportunities",
+            "collaboration": "Influences across company and industry"
+          },
+          "progression_requirements": {
+            "typical_duration": "Exceptional only",
+            "criteria": [
+              "Industry-recognized thought leader",
+              "Significant business impact",
+              "Shapes company's technical future",
+              "Attracts top talent to company"
+            ]
+          },
+          "compensation_band": "Executive",
+          "equivalent_management_level": "M4"
+        }
+      }
+    },
+    "management": {
+      "canonical_name": "Management Track",
+      "description": "Career progression for people leaders and organizational managers",
+      "track_code": "M",
+      "characteristics": [
+        "People development and management",
+        "Organizational leadership",
+        "Strategic planning and execution",
+        "Cross-functional coordination"
+      ],
+      "levels": {
+        "M1": {
+          "canonical_name": "First-Line Manager",
+          "level_code": "M1",
+          "typical_titles": [
+            "Engineering Manager",
+            "Team Lead",
+            "Manager",
+            "Design Manager",
+            "Technical Manager"
+          ],
+          "scope": "team",
+          "description": "First-time manager leading a small team",
+          "characteristics": {
+            "experience_range": "5-8 years (including IC experience)",
+            "direct_reports": "3-8 people",
+            "autonomy": "Team-level decisions",
+            "complexity": "Team execution and people management",
+            "impact": "Team performance and delivery",
+            "influence": "Team direction and priorities"
+          },
+          "competency_expectations": {
+            "leadership": "Develops and coaches team members",
+            "people_management": "Hiring, performance management, career development",
+            "execution": "Delivers team commitments reliably",
+            "communication": "Clear team communication, represents team to stakeholders"
+          },
+          "progression_requirements": {
+            "typical_duration": "2-4 years",
+            "criteria": [
+              "Builds high-performing team",
+              "Develops team members' careers",
+              "Delivers consistently on team commitments",
+              "Effective cross-team collaboration"
+            ]
+          },
+          "compensation_band": "Above Market",
+          "equivalent_ic_level": "IC3"
+        },
+        "M2": {
+          "canonical_name": "Senior Manager",
+          "level_code": "M2",
+          "typical_titles": [
+            "Senior Engineering Manager",
+            "Senior Manager",
+            "Head of",
+            "Associate Director"
+          ],
+          "scope": "multiple_teams",
+          "description": "Experienced manager leading multiple teams or larger organization",
+          "characteristics": {
+            "experience_range": "8-12 years",
+            "direct_reports": "8-15 people (may include other managers)",
+            "autonomy": "Org-level decisions within scope",
+            "complexity": "Cross-team coordination, resource allocation",
+            "impact": "Multi-team or department performance",
+            "influence": "Department direction and strategy"
+          },
+          "competency_expectations": {
+            "leadership": "Develops other managers, builds leadership bench",
+            "people_management": "Organizational design, talent strategy",
+            "execution": "Delivers department/org commitments",
+            "communication": "Executive communication, stakeholder management"
+          },
+          "progression_requirements": {
+            "typical_duration": "3-5 years",
+            "criteria": [
+              "Successfully scales organization",
+              "Develops manager capabilities",
+              "Drives cross-functional initiatives",
+              "Strategic contributor to broader org"
+            ]
+          },
+          "compensation_band": "High Performer",
+          "equivalent_ic_level": "IC4"
+        },
+        "M3": {
+          "canonical_name": "Director",
+          "level_code": "M3",
+          "typical_titles": [
+            "Director",
+            "Director of Engineering",
+            "Director of Product",
+            "Director of Design"
+          ],
+          "scope": "department",
+          "description": "Department leader responsible for strategic function",
+          "characteristics": {
+            "experience_range": "12-18 years",
+            "direct_reports": "Multiple managers",
+            "autonomy": "Department strategy and execution",
+            "complexity": "Organization-wide challenges",
+            "impact": "Department and company success",
+            "influence": "Company strategy within domain"
+          },
+          "competency_expectations": {
+            "leadership": "Inspires and aligns large organizations",
+            "people_management": "Organizational health, culture building",
+            "execution": "Strategic planning and execution",
+            "communication": "Executive presence, board-level communication"
+          },
+          "progression_requirements": {
+            "typical_duration": "4-6 years",
+            "criteria": [
+              "Delivers significant business results",
+              "Builds world-class organization",
+              "Shapes company strategy",
+              "Industry recognition as leader"
+            ]
+          },
+          "compensation_band": "Executive",
+          "equivalent_ic_level": "IC5"
+        },
+        "M4": {
+          "canonical_name": "Vice President",
+          "level_code": "M4",
+          "typical_titles": [
+            "Vice President",
+            "VP of Engineering",
+            "VP of Product",
+            "VP of Operations",
+            "General Manager"
+          ],
+          "scope": "multiple_departments",
+          "description": "Executive leader responsible for major business function",
+          "characteristics": {
+            "experience_range": "15-20+ years",
+            "direct_reports": "Directors and senior managers",
+            "autonomy": "Function-level strategy",
+            "complexity": "Company-wide, market-level challenges",
+            "impact": "Business unit or function success",
+            "influence": "Company direction and culture"
+          },
+          "competency_expectations": {
+            "leadership": "Shapes company culture and values",
+            "people_management": "Executive talent development",
+            "execution": "Business unit P&L ownership",
+            "communication": "Board and investor communication"
+          },
+          "progression_requirements": {
+            "typical_duration": "Varies",
+            "criteria": [
+              "Significant business impact",
+              "Recognized industry leader",
+              "Board-level presence",
+              "Succession planning for key roles"
+            ]
+          },
+          "compensation_band": "Executive",
+          "equivalent_ic_level": "IC6"
+        },
+        "M5": {
+          "canonical_name": "Senior Vice President",
+          "level_code": "M5",
+          "typical_titles": [
+            "Senior Vice President",
+            "SVP",
+            "Executive Vice President",
+            "EVP"
+          ],
+          "scope": "company",
+          "description": "Senior executive with company-wide responsibility",
+          "characteristics": {
+            "experience_range": "20+ years",
+            "direct_reports": "VPs and Directors",
+            "autonomy": "Company strategy input",
+            "complexity": "Market and industry challenges",
+            "impact": "Company performance",
+            "influence": "Company strategy and market position"
+          },
+          "competency_expectations": {
+            "leadership": "Transformational leadership",
+            "people_management": "C-suite succession planning",
+            "execution": "Major business transformation",
+            "communication": "Public company communication"
+          },
+          "compensation_band": "C-Suite",
+          "equivalent_ic_level": null
+        },
+        "M6": {
+          "canonical_name": "C-Level Executive",
+          "level_code": "M6",
+          "typical_titles": [
+            "Chief Technology Officer",
+            "Chief Product Officer",
+            "Chief Operating Officer",
+            "Chief Executive Officer",
+            "CTO",
+            "CPO",
+            "COO",
+            "CEO"
+          ],
+          "scope": "company_and_industry",
+          "description": "Top executive responsible for company success",
+          "characteristics": {
+            "experience_range": "20+ years",
+            "direct_reports": "Executive team",
+            "autonomy": "Full strategic autonomy",
+            "complexity": "Company survival and growth",
+            "impact": "Company and industry",
+            "influence": "Market, industry, and stakeholders"
+          },
+          "competency_expectations": {
+            "leadership": "Defines company vision and culture",
+            "people_management": "Board relationship, executive team",
+            "execution": "Company performance and value creation",
+            "communication": "Public figure, industry voice"
+          },
+          "compensation_band": "C-Suite",
+          "equivalent_ic_level": null
+        }
+      }
+    }
+  },
+  "hybrid_roles": {
+    "description": "Roles that combine IC and management responsibilities",
+    "examples": [
+      {
+        "role": "Tech Lead",
+        "ic_component": "IC3-IC4 technical work",
+        "management_component": "Light people management (no direct reports)",
+        "description": "Technical leader with team coordination responsibilities"
+      },
+      {
+        "role": "Engineering Manager (hands-on)",
+        "ic_component": "IC2-IC3 coding",
+        "management_component": "M1 people management",
+        "description": "Manager who also writes code regularly"
+      },
+      {
+        "role": "Architect",
+        "ic_component": "IC4-IC5 technical leadership",
+        "management_component": "Dotted-line influence",
+        "description": "Technical leader with cross-team influence but no direct reports"
+      }
+    ]
+  },
+  "track_transitions": {
+    "ic_to_management": {
+      "typical_transition_point": "IC3",
+      "requirements": [
+        "Demonstrated leadership and mentoring",
+        "Interest in people development",
+        "Organizational skills",
+        "Communication skills"
+      ],
+      "success_factors": [
+        "Letting go of being the expert",
+        "Measuring success through team",
+        "Developing patience for indirect impact"
+      ],
+      "failure_patterns": [
+        "Micromanaging technical decisions",
+        "Continuing to do IC work instead of managing",
+        "Avoiding difficult conversations"
+      ]
+    },
+    "management_to_ic": {
+      "description": "Returning to IC track after management experience",
+      "typical_scenarios": [
+        "Preference for technical depth over breadth",
+        "Organizational changes",
+        "Career re-evaluation"
+      ],
+      "considerations": [
+        "Technical skills may need refreshing",
+        "Adjustment to different success metrics",
+        "Potentially different compensation"
+      ]
+    }
+  },
+  "level_mapping_to_functions": {
+    "engineering": {
+      "IC1": "Junior Software Engineer",
+      "IC2": "Software Engineer",
+      "IC3": "Senior Software Engineer",
+      "IC4": "Staff Software Engineer",
+      "IC5": "Principal Engineer",
+      "IC6": "Distinguished Engineer",
+      "M1": "Engineering Manager",
+      "M2": "Senior Engineering Manager",
+      "M3": "Director of Engineering",
+      "M4": "VP of Engineering",
+      "M5": "SVP of Engineering",
+      "M6": "CTO"
+    },
+    "product": {
+      "IC1": "Associate Product Manager",
+      "IC2": "Product Manager",
+      "IC3": "Senior Product Manager",
+      "IC4": "Staff Product Manager",
+      "IC5": "Principal Product Manager",
+      "IC6": "Distinguished Product Manager",
+      "M1": "Group Product Manager",
+      "M2": "Senior Group Product Manager",
+      "M3": "Director of Product",
+      "M4": "VP of Product",
+      "M5": "SVP of Product",
+      "M6": "CPO"
+    },
+    "design": {
+      "IC1": "Junior Designer",
+      "IC2": "Designer",
+      "IC3": "Senior Designer",
+      "IC4": "Staff Designer",
+      "IC5": "Principal Designer",
+      "IC6": "Distinguished Designer",
+      "M1": "Design Manager",
+      "M2": "Senior Design Manager",
+      "M3": "Director of Design",
+      "M4": "VP of Design",
+      "M5": "SVP of Design",
+      "M6": "Chief Design Officer"
+    },
+    "data_science": {
+      "IC1": "Junior Data Scientist",
+      "IC2": "Data Scientist",
+      "IC3": "Senior Data Scientist",
+      "IC4": "Staff Data Scientist",
+      "IC5": "Principal Data Scientist",
+      "IC6": "Distinguished Data Scientist",
+      "M1": "Data Science Manager",
+      "M2": "Senior Data Science Manager",
+      "M3": "Director of Data Science",
+      "M4": "VP of Data Science",
+      "M5": "SVP of Data",
+      "M6": "Chief Data Officer"
+    },
+    "marketing": {
+      "IC1": "Marketing Coordinator",
+      "IC2": "Marketing Specialist",
+      "IC3": "Senior Marketing Specialist",
+      "IC4": "Staff Marketing Manager",
+      "IC5": "Principal Marketing Manager",
+      "IC6": "Distinguished Marketer",
+      "M1": "Marketing Manager",
+      "M2": "Senior Marketing Manager",
+      "M3": "Director of Marketing",
+      "M4": "VP of Marketing",
+      "M5": "SVP of Marketing",
+      "M6": "CMO"
+    },
+    "sales": {
+      "IC1": "Sales Development Representative",
+      "IC2": "Account Executive",
+      "IC3": "Senior Account Executive",
+      "IC4": "Enterprise Account Executive",
+      "IC5": "Strategic Account Executive",
+      "IC6": "Distinguished Sales Executive",
+      "M1": "Sales Manager",
+      "M2": "Senior Sales Manager",
+      "M3": "Director of Sales",
+      "M4": "VP of Sales",
+      "M5": "SVP of Sales",
+      "M6": "CRO"
+    },
+    "finance": {
+      "IC1": "Financial Analyst I",
+      "IC2": "Financial Analyst II",
+      "IC3": "Senior Financial Analyst",
+      "IC4": "Staff Financial Analyst",
+      "IC5": "Principal Financial Analyst",
+      "IC6": "Distinguished Financial Expert",
+      "M1": "Finance Manager",
+      "M2": "Senior Finance Manager",
+      "M3": "Director of Finance",
+      "M4": "VP of Finance",
+      "M5": "SVP of Finance",
+      "M6": "CFO"
+    }
+  },
+  "compensation_bands": {
+    "Entry": {
+      "percentile_range": "25th-50th",
+      "description": "Below market for developing professionals"
+    },
+    "Market Rate": {
+      "percentile_range": "50th-65th",
+      "description": "Competitive market compensation"
+    },
+    "Above Market": {
+      "percentile_range": "65th-80th",
+      "description": "Premium for high performers"
+    },
+    "High Performer": {
+      "percentile_range": "80th-90th",
+      "description": "Top of market for exceptional talent"
+    },
+    "Executive": {
+      "percentile_range": "90th+",
+      "description": "Executive compensation packages"
+    },
+    "C-Suite": {
+      "percentile_range": "Top 5%",
+      "description": "C-level executive compensation"
+    }
+  },
+  "validation_rules": {
+    "require_experience_range": true,
+    "require_competency_expectations": true,
+    "require_equivalent_level": true,
+    "level_code_format": "(IC|M)[1-6]"
+  }
+}

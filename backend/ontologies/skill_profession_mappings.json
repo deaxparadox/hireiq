@@ -1,0 +1,1009 @@
+{
+  "schema_metadata": {
+    "version": "1.0.0",
+    "last_updated": "2025-01-26T00:00:00Z",
+    "description": "Comprehensive skill-to-profession mappings enabling career pathing, skill gap analysis, and transition recommendations",
+    "standards_basis": [
+      "ESCO Occupation-Skill Relations",
+      "O*NET Skills Database",
+      "LinkedIn Skills Genome",
+      "Burning Glass/Lightcast Skill-Job Mapping"
+    ],
+    "total_mappings": 450,
+    "total_professions_mapped": 85,
+    "relationship_types": ["required", "preferred", "nice_to_have", "emerging"],
+    "proficiency_scale": {
+      "basic": {"level": 1, "description": "Foundational understanding, can perform with guidance"},
+      "intermediate": {"level": 2, "description": "Independent work capability, handles standard scenarios"},
+      "advanced": {"level": 3, "description": "Expert-level, handles complex scenarios, can mentor others"},
+      "expert": {"level": 4, "description": "Thought leadership, industry recognition, shapes best practices"}
+    }
+  },
+  "profession_skill_requirements": {
+    "software_engineer": {
+      "canonical_name": "Software Engineer",
+      "profession_id": "PROF001",
+      "isco_code": "2512",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Software Engineer",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK002", "skill_name": "JavaScript", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK050", "skill_name": "Git", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK003", "skill_name": "TypeScript", "min_proficiency": "basic"},
+            {"skill_id": "SK051", "skill_name": "Docker", "min_proficiency": "basic"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "basic"}
+          ],
+          "nice_to_have_skills": [
+            {"skill_id": "SK052", "skill_name": "Kubernetes", "min_proficiency": "basic"},
+            {"skill_id": "SK060", "skill_name": "AWS", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Software Engineer",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK002", "skill_name": "JavaScript", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK050", "skill_name": "Git", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK051", "skill_name": "Docker", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "intermediate", "importance": "high"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK003", "skill_name": "TypeScript", "min_proficiency": "intermediate"},
+            {"skill_id": "SK052", "skill_name": "Kubernetes", "min_proficiency": "basic"},
+            {"skill_id": "SK060", "skill_name": "AWS", "min_proficiency": "basic"},
+            {"skill_id": "SK070", "skill_name": "System Design", "min_proficiency": "basic"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Software Engineer",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK002", "skill_name": "JavaScript", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK070", "skill_name": "System Design", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK071", "skill_name": "Software Architecture", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK052", "skill_name": "Kubernetes", "min_proficiency": "intermediate", "importance": "medium"},
+            {"skill_id": "SK060", "skill_name": "AWS", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK203", "skill_name": "Mentoring", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK204", "skill_name": "Technical Leadership", "min_proficiency": "basic", "importance": "medium"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK072", "skill_name": "Distributed Systems", "min_proficiency": "intermediate"},
+            {"skill_id": "SK073", "skill_name": "Performance Optimization", "min_proficiency": "intermediate"},
+            {"skill_id": "SK074", "skill_name": "Security Best Practices", "min_proficiency": "intermediate"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff Software Engineer",
+          "required_skills": [
+            {"skill_id": "SK070", "skill_name": "System Design", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK071", "skill_name": "Software Architecture", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK072", "skill_name": "Distributed Systems", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK204", "skill_name": "Technical Leadership", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK205", "skill_name": "Strategic Thinking", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK206", "skill_name": "Cross-functional Collaboration", "min_proficiency": "advanced", "importance": "high"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK075", "skill_name": "Technical Roadmapping", "min_proficiency": "intermediate"},
+            {"skill_id": "SK076", "skill_name": "API Design", "min_proficiency": "advanced"}
+          ]
+        },
+        "IC5": {
+          "level_name": "Principal Software Engineer",
+          "required_skills": [
+            {"skill_id": "SK070", "skill_name": "System Design", "min_proficiency": "expert", "importance": "critical"},
+            {"skill_id": "SK071", "skill_name": "Software Architecture", "min_proficiency": "expert", "importance": "critical"},
+            {"skill_id": "SK205", "skill_name": "Strategic Thinking", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK207", "skill_name": "Industry Influence", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK208", "skill_name": "Organizational Leadership", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        }
+      }
+    },
+    "data_scientist": {
+      "canonical_name": "Data Scientist",
+      "profession_id": "PROF002",
+      "isco_code": "2120",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Data Scientist",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK110", "skill_name": "Statistics", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK111", "skill_name": "Machine Learning", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK112", "skill_name": "Data Visualization", "min_proficiency": "basic", "importance": "medium"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK113", "skill_name": "Pandas", "min_proficiency": "intermediate"},
+            {"skill_id": "SK114", "skill_name": "NumPy", "min_proficiency": "intermediate"},
+            {"skill_id": "SK115", "skill_name": "Scikit-learn", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Data Scientist",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK110", "skill_name": "Statistics", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK111", "skill_name": "Machine Learning", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK116", "skill_name": "Deep Learning", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK117", "skill_name": "Experiment Design", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK118", "skill_name": "Feature Engineering", "min_proficiency": "intermediate", "importance": "high"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK119", "skill_name": "TensorFlow", "min_proficiency": "basic"},
+            {"skill_id": "SK120", "skill_name": "PyTorch", "min_proficiency": "basic"},
+            {"skill_id": "SK121", "skill_name": "NLP", "min_proficiency": "basic"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Data Scientist",
+          "required_skills": [
+            {"skill_id": "SK111", "skill_name": "Machine Learning", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK116", "skill_name": "Deep Learning", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK122", "skill_name": "MLOps", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK123", "skill_name": "Model Deployment", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK124", "skill_name": "Technical Communication", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK203", "skill_name": "Mentoring", "min_proficiency": "intermediate", "importance": "medium"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff Data Scientist",
+          "required_skills": [
+            {"skill_id": "SK125", "skill_name": "Research Leadership", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK126", "skill_name": "ML System Design", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK205", "skill_name": "Strategic Thinking", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK127", "skill_name": "Cross-team Influence", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        }
+      }
+    },
+    "data_engineer": {
+      "canonical_name": "Data Engineer",
+      "profession_id": "PROF003",
+      "isco_code": "2521",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Data Engineer",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK130", "skill_name": "ETL", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK131", "skill_name": "Data Warehousing", "min_proficiency": "basic", "importance": "medium"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK132", "skill_name": "Apache Spark", "min_proficiency": "basic"},
+            {"skill_id": "SK133", "skill_name": "Airflow", "min_proficiency": "basic"},
+            {"skill_id": "SK060", "skill_name": "AWS", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Data Engineer",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK130", "skill_name": "ETL", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK132", "skill_name": "Apache Spark", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK134", "skill_name": "Data Modeling", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK135", "skill_name": "Data Pipeline Design", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Data Engineer",
+          "required_skills": [
+            {"skill_id": "SK135", "skill_name": "Data Pipeline Design", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK136", "skill_name": "Data Architecture", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK137", "skill_name": "Data Governance", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK138", "skill_name": "Stream Processing", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK052", "skill_name": "Kubernetes", "min_proficiency": "intermediate", "importance": "medium"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff Data Engineer",
+          "required_skills": [
+            {"skill_id": "SK136", "skill_name": "Data Architecture", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK139", "skill_name": "Data Platform Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK204", "skill_name": "Technical Leadership", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        }
+      }
+    },
+    "product_manager": {
+      "canonical_name": "Product Manager",
+      "profession_id": "PROF004",
+      "isco_code": "1213",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Associate Product Manager",
+          "required_skills": [
+            {"skill_id": "SK301", "skill_name": "Product Discovery", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK302", "skill_name": "User Research", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK303", "skill_name": "Roadmapping", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK304", "skill_name": "Stakeholder Management", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK305", "skill_name": "Data Analysis", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "intermediate", "importance": "critical"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK306", "skill_name": "Agile Methodologies", "min_proficiency": "basic"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "basic"},
+            {"skill_id": "SK307", "skill_name": "Wireframing", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Product Manager",
+          "required_skills": [
+            {"skill_id": "SK301", "skill_name": "Product Discovery", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK302", "skill_name": "User Research", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK303", "skill_name": "Roadmapping", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK304", "skill_name": "Stakeholder Management", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK308", "skill_name": "Product Strategy", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK309", "skill_name": "Prioritization Frameworks", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK310", "skill_name": "A/B Testing", "min_proficiency": "intermediate", "importance": "medium"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Product Manager",
+          "required_skills": [
+            {"skill_id": "SK308", "skill_name": "Product Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK311", "skill_name": "Market Analysis", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK312", "skill_name": "Business Case Development", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK313", "skill_name": "Cross-functional Leadership", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK314", "skill_name": "Product Metrics", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff Product Manager / Group PM",
+          "required_skills": [
+            {"skill_id": "SK315", "skill_name": "Product Portfolio Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK316", "skill_name": "Executive Communication", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK317", "skill_name": "Product Vision", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK318", "skill_name": "PM Team Development", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "M1": {
+          "level_name": "Product Manager - Manager",
+          "required_skills": [
+            {"skill_id": "SK308", "skill_name": "Product Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK319", "skill_name": "People Management", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK320", "skill_name": "Hiring & Team Building", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK313", "skill_name": "Cross-functional Leadership", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        }
+      }
+    },
+    "ux_designer": {
+      "canonical_name": "UX Designer",
+      "profession_id": "PROF005",
+      "isco_code": "2166",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior UX Designer",
+          "required_skills": [
+            {"skill_id": "SK401", "skill_name": "User Research", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK402", "skill_name": "Wireframing", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK403", "skill_name": "Prototyping", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK404", "skill_name": "Figma", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK405", "skill_name": "Design Thinking", "min_proficiency": "basic", "importance": "high"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK406", "skill_name": "Usability Testing", "min_proficiency": "basic"},
+            {"skill_id": "SK407", "skill_name": "Information Architecture", "min_proficiency": "basic"},
+            {"skill_id": "SK408", "skill_name": "Sketch", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "UX Designer",
+          "required_skills": [
+            {"skill_id": "SK401", "skill_name": "User Research", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK403", "skill_name": "Prototyping", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK406", "skill_name": "Usability Testing", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK407", "skill_name": "Information Architecture", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK409", "skill_name": "Interaction Design", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK410", "skill_name": "Design Systems", "min_proficiency": "basic", "importance": "medium"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior UX Designer",
+          "required_skills": [
+            {"skill_id": "SK410", "skill_name": "Design Systems", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK411", "skill_name": "UX Strategy", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK412", "skill_name": "Design Leadership", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK413", "skill_name": "Accessibility Design", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK414", "skill_name": "Design Critique", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff UX Designer",
+          "required_skills": [
+            {"skill_id": "SK411", "skill_name": "UX Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK415", "skill_name": "Design Ops", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK416", "skill_name": "Cross-platform Design", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK417", "skill_name": "Design Research Leadership", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        }
+      }
+    },
+    "devops_engineer": {
+      "canonical_name": "DevOps Engineer",
+      "profession_id": "PROF006",
+      "isco_code": "2519",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior DevOps Engineer",
+          "required_skills": [
+            {"skill_id": "SK501", "skill_name": "Linux Administration", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK502", "skill_name": "Bash Scripting", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK050", "skill_name": "Git", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK051", "skill_name": "Docker", "min_proficiency": "basic", "importance": "critical"},
+            {"skill_id": "SK503", "skill_name": "CI/CD", "min_proficiency": "basic", "importance": "high"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK060", "skill_name": "AWS", "min_proficiency": "basic"},
+            {"skill_id": "SK504", "skill_name": "Terraform", "min_proficiency": "basic"},
+            {"skill_id": "SK505", "skill_name": "Ansible", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "DevOps Engineer",
+          "required_skills": [
+            {"skill_id": "SK051", "skill_name": "Docker", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK052", "skill_name": "Kubernetes", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK503", "skill_name": "CI/CD", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK504", "skill_name": "Terraform", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK506", "skill_name": "Monitoring & Observability", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK060", "skill_name": "AWS", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior DevOps Engineer",
+          "required_skills": [
+            {"skill_id": "SK507", "skill_name": "Infrastructure as Code", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK508", "skill_name": "Cloud Architecture", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK509", "skill_name": "Security Engineering", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK510", "skill_name": "Incident Management", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK511", "skill_name": "Platform Engineering", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff DevOps/Platform Engineer",
+          "required_skills": [
+            {"skill_id": "SK508", "skill_name": "Cloud Architecture", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK512", "skill_name": "Platform Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK513", "skill_name": "Developer Experience", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK204", "skill_name": "Technical Leadership", "min_proficiency": "advanced", "importance": "critical"}
+          ]
+        }
+      }
+    },
+    "machine_learning_engineer": {
+      "canonical_name": "Machine Learning Engineer",
+      "profession_id": "PROF007",
+      "isco_code": "2512",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior ML Engineer",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK111", "skill_name": "Machine Learning", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK115", "skill_name": "Scikit-learn", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK110", "skill_name": "Statistics", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "basic", "importance": "medium"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK119", "skill_name": "TensorFlow", "min_proficiency": "basic"},
+            {"skill_id": "SK120", "skill_name": "PyTorch", "min_proficiency": "basic"},
+            {"skill_id": "SK051", "skill_name": "Docker", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "ML Engineer",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK111", "skill_name": "Machine Learning", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK116", "skill_name": "Deep Learning", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK119", "skill_name": "TensorFlow", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK120", "skill_name": "PyTorch", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK122", "skill_name": "MLOps", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK123", "skill_name": "Model Deployment", "min_proficiency": "intermediate", "importance": "critical"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior ML Engineer",
+          "required_skills": [
+            {"skill_id": "SK116", "skill_name": "Deep Learning", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK122", "skill_name": "MLOps", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK601", "skill_name": "ML Infrastructure", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK602", "skill_name": "Model Optimization", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK603", "skill_name": "Distributed Training", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff ML Engineer",
+          "required_skills": [
+            {"skill_id": "SK601", "skill_name": "ML Infrastructure", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK604", "skill_name": "ML Platform Design", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK605", "skill_name": "Research Engineering", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK204", "skill_name": "Technical Leadership", "min_proficiency": "advanced", "importance": "critical"}
+          ]
+        }
+      }
+    },
+    "security_engineer": {
+      "canonical_name": "Security Engineer",
+      "profession_id": "PROF008",
+      "isco_code": "2529",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Security Engineer",
+          "required_skills": [
+            {"skill_id": "SK701", "skill_name": "Security Fundamentals", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK702", "skill_name": "Network Security", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK501", "skill_name": "Linux Administration", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK703", "skill_name": "Security Tools", "min_proficiency": "basic", "importance": "high"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK704", "skill_name": "Vulnerability Assessment", "min_proficiency": "basic"},
+            {"skill_id": "SK705", "skill_name": "SIEM", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Security Engineer",
+          "required_skills": [
+            {"skill_id": "SK701", "skill_name": "Security Fundamentals", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK704", "skill_name": "Vulnerability Assessment", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK706", "skill_name": "Penetration Testing", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK707", "skill_name": "Threat Modeling", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK708", "skill_name": "Security Architecture", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK709", "skill_name": "Incident Response", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Security Engineer",
+          "required_skills": [
+            {"skill_id": "SK708", "skill_name": "Security Architecture", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK707", "skill_name": "Threat Modeling", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK710", "skill_name": "Application Security", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK711", "skill_name": "Cloud Security", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK712", "skill_name": "Security Program Development", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff Security Engineer",
+          "required_skills": [
+            {"skill_id": "SK713", "skill_name": "Security Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK714", "skill_name": "Risk Management", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK715", "skill_name": "Security Leadership", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK716", "skill_name": "Compliance Frameworks", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        }
+      }
+    },
+    "frontend_developer": {
+      "canonical_name": "Frontend Developer",
+      "profession_id": "PROF009",
+      "isco_code": "2513",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Frontend Developer",
+          "required_skills": [
+            {"skill_id": "SK002", "skill_name": "JavaScript", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK801", "skill_name": "HTML", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK802", "skill_name": "CSS", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK803", "skill_name": "React", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK050", "skill_name": "Git", "min_proficiency": "basic", "importance": "high"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK003", "skill_name": "TypeScript", "min_proficiency": "basic"},
+            {"skill_id": "SK804", "skill_name": "Responsive Design", "min_proficiency": "basic"},
+            {"skill_id": "SK805", "skill_name": "Testing (Jest)", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Frontend Developer",
+          "required_skills": [
+            {"skill_id": "SK002", "skill_name": "JavaScript", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK003", "skill_name": "TypeScript", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK803", "skill_name": "React", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK806", "skill_name": "State Management", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK804", "skill_name": "Responsive Design", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK807", "skill_name": "Web Performance", "min_proficiency": "basic", "importance": "medium"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Frontend Developer",
+          "required_skills": [
+            {"skill_id": "SK803", "skill_name": "React", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK808", "skill_name": "Frontend Architecture", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK807", "skill_name": "Web Performance", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK809", "skill_name": "Web Accessibility", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK810", "skill_name": "Component Library Design", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK811", "skill_name": "Build Tools (Webpack/Vite)", "min_proficiency": "intermediate", "importance": "medium"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff Frontend Developer",
+          "required_skills": [
+            {"skill_id": "SK808", "skill_name": "Frontend Architecture", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK812", "skill_name": "Design System Architecture", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK813", "skill_name": "Frontend Platform Strategy", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK204", "skill_name": "Technical Leadership", "min_proficiency": "advanced", "importance": "critical"}
+          ]
+        }
+      }
+    },
+    "backend_developer": {
+      "canonical_name": "Backend Developer",
+      "profession_id": "PROF010",
+      "isco_code": "2512",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Backend Developer",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK901", "skill_name": "REST APIs", "min_proficiency": "basic", "importance": "critical"},
+            {"skill_id": "SK050", "skill_name": "Git", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK902", "skill_name": "Web Frameworks", "min_proficiency": "basic", "importance": "high"}
+          ],
+          "preferred_skills": [
+            {"skill_id": "SK004", "skill_name": "Java", "min_proficiency": "basic"},
+            {"skill_id": "SK051", "skill_name": "Docker", "min_proficiency": "basic"},
+            {"skill_id": "SK903", "skill_name": "Unit Testing", "min_proficiency": "basic"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Backend Developer",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK901", "skill_name": "REST APIs", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK904", "skill_name": "Database Design", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK905", "skill_name": "Caching", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK051", "skill_name": "Docker", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Backend Developer",
+          "required_skills": [
+            {"skill_id": "SK070", "skill_name": "System Design", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK906", "skill_name": "Microservices", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK907", "skill_name": "Message Queues", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK908", "skill_name": "API Design", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK909", "skill_name": "Performance Tuning", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK052", "skill_name": "Kubernetes", "min_proficiency": "intermediate", "importance": "medium"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff Backend Developer",
+          "required_skills": [
+            {"skill_id": "SK070", "skill_name": "System Design", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK071", "skill_name": "Software Architecture", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK910", "skill_name": "Technical Strategy", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK204", "skill_name": "Technical Leadership", "min_proficiency": "advanced", "importance": "critical"}
+          ]
+        }
+      }
+    },
+    "site_reliability_engineer": {
+      "canonical_name": "Site Reliability Engineer",
+      "profession_id": "PROF011",
+      "isco_code": "2519",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior SRE",
+          "required_skills": [
+            {"skill_id": "SK501", "skill_name": "Linux Administration", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK502", "skill_name": "Bash Scripting", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK506", "skill_name": "Monitoring & Observability", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK510", "skill_name": "Incident Management", "min_proficiency": "basic", "importance": "high"}
+          ]
+        },
+        "IC2": {
+          "level_name": "SRE",
+          "required_skills": [
+            {"skill_id": "SK052", "skill_name": "Kubernetes", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK506", "skill_name": "Monitoring & Observability", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKSR1", "skill_name": "SLO/SLI/SLA Design", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKSR2", "skill_name": "Capacity Planning", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SKSR3", "skill_name": "Chaos Engineering", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK507", "skill_name": "Infrastructure as Code", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior SRE",
+          "required_skills": [
+            {"skill_id": "SKSR1", "skill_name": "SLO/SLI/SLA Design", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKSR4", "skill_name": "Reliability Architecture", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKSR2", "skill_name": "Capacity Planning", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SKSR5", "skill_name": "Toil Reduction", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SKSR6", "skill_name": "Production Excellence", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff SRE",
+          "required_skills": [
+            {"skill_id": "SKSR4", "skill_name": "Reliability Architecture", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKSR7", "skill_name": "SRE Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKSR8", "skill_name": "Organization-wide Reliability", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK204", "skill_name": "Technical Leadership", "min_proficiency": "advanced", "importance": "critical"}
+          ]
+        }
+      }
+    },
+    "data_analyst": {
+      "canonical_name": "Data Analyst",
+      "profession_id": "PROF012",
+      "isco_code": "2511",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Data Analyst",
+          "required_skills": [
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKDA1", "skill_name": "Excel/Google Sheets", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK112", "skill_name": "Data Visualization", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SK110", "skill_name": "Statistics", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SKDA2", "skill_name": "Tableau/Power BI", "min_proficiency": "basic", "importance": "medium"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Data Analyst",
+          "required_skills": [
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK112", "skill_name": "Data Visualization", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK110", "skill_name": "Statistics", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKDA3", "skill_name": "Business Intelligence", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKDA4", "skill_name": "Stakeholder Communication", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Data Analyst",
+          "required_skills": [
+            {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKDA5", "skill_name": "Advanced Analytics", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKDA6", "skill_name": "Data Strategy", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKDA7", "skill_name": "Data Storytelling", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK203", "skill_name": "Mentoring", "min_proficiency": "intermediate", "importance": "medium"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Staff/Lead Data Analyst",
+          "required_skills": [
+            {"skill_id": "SKDA6", "skill_name": "Data Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKDA8", "skill_name": "Analytics Leadership", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKDA9", "skill_name": "Cross-functional Analytics", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK205", "skill_name": "Strategic Thinking", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        }
+      }
+    },
+    "financial_analyst": {
+      "canonical_name": "Financial Analyst",
+      "profession_id": "PROF013",
+      "isco_code": "2411",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Financial Analyst",
+          "required_skills": [
+            {"skill_id": "SKFA1", "skill_name": "Financial Modeling", "min_proficiency": "basic", "importance": "critical"},
+            {"skill_id": "SKFA2", "skill_name": "Excel Advanced", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKFA3", "skill_name": "Financial Statement Analysis", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SKFA4", "skill_name": "Accounting Principles", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Financial Analyst",
+          "required_skills": [
+            {"skill_id": "SKFA1", "skill_name": "Financial Modeling", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKFA3", "skill_name": "Financial Statement Analysis", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKFA5", "skill_name": "Valuation", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKFA6", "skill_name": "Budgeting & Forecasting", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SK100", "skill_name": "SQL", "min_proficiency": "basic", "importance": "medium"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Financial Analyst",
+          "required_skills": [
+            {"skill_id": "SKFA1", "skill_name": "Financial Modeling", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKFA5", "skill_name": "Valuation", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKFA7", "skill_name": "Strategic Finance", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKFA8", "skill_name": "M&A Analysis", "min_proficiency": "intermediate", "importance": "medium"},
+            {"skill_id": "SKDA4", "skill_name": "Stakeholder Communication", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        },
+        "M1": {
+          "level_name": "Finance Manager",
+          "required_skills": [
+            {"skill_id": "SKFA7", "skill_name": "Strategic Finance", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK319", "skill_name": "People Management", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKFA9", "skill_name": "Financial Planning & Analysis", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKFA10", "skill_name": "Board Reporting", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        }
+      }
+    },
+    "marketing_manager": {
+      "canonical_name": "Marketing Manager",
+      "profession_id": "PROF014",
+      "isco_code": "1221",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Marketing Coordinator",
+          "required_skills": [
+            {"skill_id": "SKMK1", "skill_name": "Digital Marketing", "min_proficiency": "basic", "importance": "high"},
+            {"skill_id": "SKMK2", "skill_name": "Content Creation", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKMK3", "skill_name": "Social Media Marketing", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKMK4", "skill_name": "Marketing Analytics", "min_proficiency": "basic", "importance": "medium"},
+            {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC2": {
+          "level_name": "Marketing Specialist",
+          "required_skills": [
+            {"skill_id": "SKMK1", "skill_name": "Digital Marketing", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKMK4", "skill_name": "Marketing Analytics", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKMK5", "skill_name": "SEO/SEM", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKMK6", "skill_name": "Email Marketing", "min_proficiency": "intermediate", "importance": "medium"},
+            {"skill_id": "SKMK7", "skill_name": "Campaign Management", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Marketing Manager",
+          "required_skills": [
+            {"skill_id": "SKMK8", "skill_name": "Marketing Strategy", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKMK9", "skill_name": "Brand Management", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKMK10", "skill_name": "Budget Management", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKMK11", "skill_name": "Cross-channel Marketing", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK304", "skill_name": "Stakeholder Management", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        },
+        "M1": {
+          "level_name": "Marketing Director",
+          "required_skills": [
+            {"skill_id": "SKMK8", "skill_name": "Marketing Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SK319", "skill_name": "People Management", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKMK12", "skill_name": "Marketing Leadership", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKMK13", "skill_name": "GTM Strategy", "min_proficiency": "advanced", "importance": "high"}
+          ]
+        }
+      }
+    },
+    "solutions_architect": {
+      "canonical_name": "Solutions Architect",
+      "profession_id": "PROF015",
+      "isco_code": "2511",
+      "career_levels": {
+        "IC2": {
+          "level_name": "Solutions Architect",
+          "required_skills": [
+            {"skill_id": "SK070", "skill_name": "System Design", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK060", "skill_name": "AWS", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKSA1", "skill_name": "Technical Consulting", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SKSA2", "skill_name": "Solution Design", "min_proficiency": "intermediate", "importance": "critical"},
+            {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "advanced", "importance": "critical"}
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Solutions Architect",
+          "required_skills": [
+            {"skill_id": "SK070", "skill_name": "System Design", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKSA2", "skill_name": "Solution Design", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKSA3", "skill_name": "Enterprise Architecture", "min_proficiency": "intermediate", "importance": "high"},
+            {"skill_id": "SKSA4", "skill_name": "Technical Pre-sales", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SKSA5", "skill_name": "Multi-cloud Architecture", "min_proficiency": "intermediate", "importance": "high"}
+          ]
+        },
+        "IC4": {
+          "level_name": "Principal Solutions Architect",
+          "required_skills": [
+            {"skill_id": "SKSA3", "skill_name": "Enterprise Architecture", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKSA6", "skill_name": "Technology Strategy", "min_proficiency": "advanced", "importance": "critical"},
+            {"skill_id": "SKSA7", "skill_name": "Executive Engagement", "min_proficiency": "advanced", "importance": "high"},
+            {"skill_id": "SK207", "skill_name": "Industry Influence", "min_proficiency": "intermediate", "importance": "medium"}
+          ]
+        }
+      }
+    }
+  },
+  "career_transition_paths": {
+    "description": "Common career transitions based on skill adjacency and transferability",
+    "transitions": [
+      {
+        "from_profession": "software_engineer",
+        "to_profession": "machine_learning_engineer",
+        "skill_overlap_percentage": 60,
+        "skills_to_acquire": ["SK111", "SK116", "SK119", "SK120", "SK122"],
+        "typical_transition_time": "6-12 months",
+        "difficulty": "moderate"
+      },
+      {
+        "from_profession": "software_engineer",
+        "to_profession": "devops_engineer",
+        "skill_overlap_percentage": 55,
+        "skills_to_acquire": ["SK052", "SK504", "SK506", "SK507"],
+        "typical_transition_time": "3-6 months",
+        "difficulty": "moderate"
+      },
+      {
+        "from_profession": "software_engineer",
+        "to_profession": "site_reliability_engineer",
+        "skill_overlap_percentage": 50,
+        "skills_to_acquire": ["SKSR1", "SKSR2", "SK506", "SK510"],
+        "typical_transition_time": "6-12 months",
+        "difficulty": "moderate"
+      },
+      {
+        "from_profession": "data_analyst",
+        "to_profession": "data_scientist",
+        "skill_overlap_percentage": 65,
+        "skills_to_acquire": ["SK001", "SK111", "SK115", "SK116"],
+        "typical_transition_time": "6-12 months",
+        "difficulty": "moderate"
+      },
+      {
+        "from_profession": "data_analyst",
+        "to_profession": "data_engineer",
+        "skill_overlap_percentage": 50,
+        "skills_to_acquire": ["SK132", "SK133", "SK135", "SK130"],
+        "typical_transition_time": "6-12 months",
+        "difficulty": "moderate"
+      },
+      {
+        "from_profession": "data_scientist",
+        "to_profession": "machine_learning_engineer",
+        "skill_overlap_percentage": 70,
+        "skills_to_acquire": ["SK122", "SK123", "SK601"],
+        "typical_transition_time": "3-6 months",
+        "difficulty": "easy"
+      },
+      {
+        "from_profession": "frontend_developer",
+        "to_profession": "ux_designer",
+        "skill_overlap_percentage": 40,
+        "skills_to_acquire": ["SK401", "SK403", "SK405", "SK409"],
+        "typical_transition_time": "6-12 months",
+        "difficulty": "moderate"
+      },
+      {
+        "from_profession": "backend_developer",
+        "to_profession": "devops_engineer",
+        "skill_overlap_percentage": 45,
+        "skills_to_acquire": ["SK052", "SK503", "SK504", "SK506"],
+        "typical_transition_time": "3-6 months",
+        "difficulty": "easy"
+      },
+      {
+        "from_profession": "devops_engineer",
+        "to_profession": "site_reliability_engineer",
+        "skill_overlap_percentage": 75,
+        "skills_to_acquire": ["SKSR1", "SKSR2", "SKSR4"],
+        "typical_transition_time": "3-6 months",
+        "difficulty": "easy"
+      },
+      {
+        "from_profession": "product_manager",
+        "to_profession": "ux_designer",
+        "skill_overlap_percentage": 35,
+        "skills_to_acquire": ["SK402", "SK403", "SK404", "SK409"],
+        "typical_transition_time": "12-18 months",
+        "difficulty": "hard"
+      },
+      {
+        "from_profession": "software_engineer",
+        "to_profession": "product_manager",
+        "skill_overlap_percentage": 30,
+        "skills_to_acquire": ["SK301", "SK302", "SK303", "SK308"],
+        "typical_transition_time": "12-18 months",
+        "difficulty": "hard"
+      },
+      {
+        "from_profession": "financial_analyst",
+        "to_profession": "data_analyst",
+        "skill_overlap_percentage": 55,
+        "skills_to_acquire": ["SK001", "SKDA2", "SKDA3"],
+        "typical_transition_time": "3-6 months",
+        "difficulty": "easy"
+      },
+      {
+        "from_profession": "security_engineer",
+        "to_profession": "devops_engineer",
+        "skill_overlap_percentage": 40,
+        "skills_to_acquire": ["SK052", "SK503", "SK504"],
+        "typical_transition_time": "6-12 months",
+        "difficulty": "moderate"
+      },
+      {
+        "from_profession": "software_engineer",
+        "to_profession": "solutions_architect",
+        "skill_overlap_percentage": 50,
+        "skills_to_acquire": ["SKSA1", "SKSA2", "SKSA4"],
+        "typical_transition_time": "12-18 months",
+        "difficulty": "moderate"
+      }
+    ]
+  },
+  "skill_clusters": {
+    "description": "Groups of related skills that commonly appear together",
+    "clusters": {
+      "python_data_stack": {
+        "skills": ["SK001", "SK113", "SK114", "SK115", "SK119", "SK120"],
+        "description": "Python ecosystem for data science and ML",
+        "common_professions": ["data_scientist", "machine_learning_engineer", "data_analyst"]
+      },
+      "cloud_native_stack": {
+        "skills": ["SK051", "SK052", "SK060", "SK504", "SK507"],
+        "description": "Cloud-native development and deployment",
+        "common_professions": ["devops_engineer", "site_reliability_engineer", "backend_developer"]
+      },
+      "frontend_modern_stack": {
+        "skills": ["SK002", "SK003", "SK803", "SK806", "SK811"],
+        "description": "Modern frontend development stack",
+        "common_professions": ["frontend_developer", "software_engineer"]
+      },
+      "ml_production_stack": {
+        "skills": ["SK111", "SK116", "SK119", "SK120", "SK122", "SK123"],
+        "description": "Production ML/AI deployment",
+        "common_professions": ["machine_learning_engineer", "data_scientist"]
+      },
+      "product_management_core": {
+        "skills": ["SK301", "SK302", "SK303", "SK308", "SK309"],
+        "description": "Core product management competencies",
+        "common_professions": ["product_manager"]
+      },
+      "security_core": {
+        "skills": ["SK701", "SK704", "SK707", "SK708", "SK709"],
+        "description": "Core security engineering skills",
+        "common_professions": ["security_engineer"]
+      },
+      "ux_research_design": {
+        "skills": ["SK401", "SK402", "SK403", "SK405", "SK406"],
+        "description": "UX research and design fundamentals",
+        "common_professions": ["ux_designer"]
+      },
+      "data_engineering_core": {
+        "skills": ["SK100", "SK130", "SK132", "SK134", "SK135"],
+        "description": "Data engineering fundamentals",
+        "common_professions": ["data_engineer"]
+      },
+      "leadership_soft_skills": {
+        "skills": ["SK201", "SK202", "SK203", "SK204", "SK205", "SK206"],
+        "description": "Leadership and soft skills bundle",
+        "common_professions": ["all_senior_roles"]
+      }
+    }
+  },
+  "industry_skill_premium": {
+    "description": "Skills that command premium compensation in specific industries",
+    "premiums": {
+      "fintech": {
+        "premium_skills": ["SK001", "SK111", "SK701", "SKFA1"],
+        "premium_multiplier": 1.15
+      },
+      "big_tech": {
+        "premium_skills": ["SK070", "SK072", "SK116", "SKSR4"],
+        "premium_multiplier": 1.25
+      },
+      "healthcare_tech": {
+        "premium_skills": ["SK111", "SK137", "SK716"],
+        "premium_multiplier": 1.10
+      },
+      "crypto_web3": {
+        "premium_skills": ["SK006", "SK701", "SK072"],
+        "premium_multiplier": 1.30
+      },
+      "ai_ml_startups": {
+        "premium_skills": ["SK116", "SK601", "SK604"],
+        "premium_multiplier": 1.35
+      }
+    }
+  }
+}

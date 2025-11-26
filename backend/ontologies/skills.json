@@ -1,0 +1,6257 @@
+{
+  "schema_metadata": {
+    "version": "1.1.0",
+    "last_updated": "2025-01-27T00:00:00Z",
+    "description": "Comprehensive skills taxonomy for career matching and skill gap analysis",
+    "standards_basis": [
+      "ESCO Skills Pillar (European Commission)",
+      "O*NET Content Model (US Department of Labor)",
+      "LinkedIn Skills Graph",
+      "Lightcast Open Skills Taxonomy"
+    ],
+    "total_skills": 292,
+    "total_categories": 12,
+    "total_subcategories": 53,
+    "skill_types": [
+      "technical",
+      "soft",
+      "domain",
+      "tool",
+      "certification"
+    ],
+    "geographic_coverage": [
+      "Global",
+      "Europe",
+      "Netherlands",
+      "North America",
+      "Asia-Pacific"
+    ],
+    "update_frequency": "quarterly"
+  },
+  "skill_types": {
+    "technical": {
+      "description": "Hard skills requiring specific training or education",
+      "examples": [
+        "Python",
+        "Financial Modeling",
+        "Data Analysis"
+      ]
+    },
+    "soft": {
+      "description": "Interpersonal and cognitive skills transferable across roles",
+      "examples": [
+        "Communication",
+        "Leadership",
+        "Problem Solving"
+      ]
+    },
+    "domain": {
+      "description": "Industry or function-specific knowledge areas",
+      "examples": [
+        "HIPAA Compliance",
+        "GDPR",
+        "Supply Chain Management"
+      ]
+    },
+    "tool": {
+      "description": "Proficiency with specific software, platforms, or equipment",
+      "examples": [
+        "Salesforce",
+        "Adobe Creative Suite",
+        "Kubernetes"
+      ]
+    },
+    "certification": {
+      "description": "Professional certifications and licenses",
+      "examples": [
+        "AWS Solutions Architect",
+        "PMP",
+        "CFA"
+      ]
+    }
+  },
+  "categories": {
+    "software_development": {
+      "canonical_name": "Software Development & Engineering",
+      "description": "Programming, software architecture, and development methodologies",
+      "esco_mapping": "S1",
+      "onet_mapping": "2.B.3",
+      "subcategories": {
+        "programming_languages": {
+          "canonical_name": "Programming Languages",
+          "skills": [
+            {
+              "id": "SK001",
+              "name": "Python",
+              "type": "technical",
+              "synonyms": [
+                "Python3",
+                "Python Programming",
+                "Py"
+              ],
+              "description": "General-purpose programming language for web, data, ML",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Django",
+                "Flask",
+                "NumPy",
+                "Pandas"
+              ],
+              "demand_trend": "high_growth",
+              "industry_relevance": [
+                "Information",
+                "Finance & Insurance",
+                "Health Care"
+              ],
+              "learning_resources": [
+                "official_docs",
+                "coursera",
+                "udemy"
+              ]
+            },
+            {
+              "id": "SK002",
+              "name": "JavaScript",
+              "type": "technical",
+              "synonyms": [
+                "JS",
+                "ECMAScript",
+                "ES6",
+                "ES2015+"
+              ],
+              "description": "Web development language for frontend and backend",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "React",
+                "Node.js",
+                "TypeScript",
+                "Vue.js"
+              ],
+              "demand_trend": "stable_high",
+              "industry_relevance": [
+                "Information",
+                "Retail Trade",
+                "Finance & Insurance"
+              ]
+            },
+            {
+              "id": "SK003",
+              "name": "TypeScript",
+              "type": "technical",
+              "synonyms": [
+                "TS"
+              ],
+              "description": "Typed superset of JavaScript for large-scale applications",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "JavaScript",
+                "React",
+                "Angular",
+                "Node.js"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK004",
+              "name": "Java",
+              "type": "technical",
+              "synonyms": [
+                "Java SE",
+                "Java EE",
+                "JDK"
+              ],
+              "description": "Enterprise programming language for backend systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Spring Boot",
+                "Maven",
+                "Hibernate",
+                "Microservices"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK005",
+              "name": "Go",
+              "type": "technical",
+              "synonyms": [
+                "Golang",
+                "Go Programming"
+              ],
+              "description": "Systems programming language for cloud and infrastructure",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Kubernetes",
+                "Docker",
+                "Microservices",
+                "gRPC"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK006",
+              "name": "Rust",
+              "type": "technical",
+              "synonyms": [
+                "Rust Programming",
+                "Rust Lang"
+              ],
+              "description": "Systems programming language emphasizing safety and performance",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Systems Programming",
+                "WebAssembly",
+                "Embedded Systems"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK007",
+              "name": "C++",
+              "type": "technical",
+              "synonyms": [
+                "CPP",
+                "C Plus Plus"
+              ],
+              "description": "High-performance systems and application programming",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Systems Programming",
+                "Game Development",
+                "Embedded Systems"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK008",
+              "name": "C#",
+              "type": "technical",
+              "synonyms": [
+                "CSharp",
+                "C Sharp",
+                ".NET"
+              ],
+              "description": "Microsoft ecosystem programming language",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                ".NET Core",
+                "ASP.NET",
+                "Unity",
+                "Azure"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK009",
+              "name": "Kotlin",
+              "type": "technical",
+              "synonyms": [
+                "Kotlin Programming"
+              ],
+              "description": "Modern JVM language for Android and backend",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Android Development",
+                "Spring Boot",
+                "Java"
+              ],
+              "demand_trend": "growing"
+            },
+            {
+              "id": "SK010",
+              "name": "Swift",
+              "type": "technical",
+              "synonyms": [
+                "Swift Programming",
+                "SwiftUI"
+              ],
+              "description": "Apple ecosystem programming language",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "iOS Development",
+                "macOS Development",
+                "Xcode"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK011",
+              "name": "Ruby",
+              "type": "technical",
+              "synonyms": [
+                "Ruby Programming"
+              ],
+              "description": "Dynamic programming language for web development",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Ruby on Rails",
+                "Web Development"
+              ],
+              "demand_trend": "declining"
+            },
+            {
+              "id": "SK012",
+              "name": "PHP",
+              "type": "technical",
+              "synonyms": [
+                "PHP Programming"
+              ],
+              "description": "Server-side scripting for web development",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Laravel",
+                "WordPress",
+                "Symfony"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK013",
+              "name": "Scala",
+              "type": "technical",
+              "synonyms": [
+                "Scala Programming"
+              ],
+              "description": "Functional/OOP language for data engineering",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Apache Spark",
+                "Akka",
+                "Big Data"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK014",
+              "name": "R",
+              "type": "technical",
+              "synonyms": [
+                "R Programming",
+                "R Language"
+              ],
+              "description": "Statistical computing and data analysis",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Statistical Analysis",
+                "Data Visualization",
+                "Bioinformatics"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK015",
+              "name": "SQL",
+              "type": "technical",
+              "synonyms": [
+                "Structured Query Language",
+                "Database Queries"
+              ],
+              "description": "Database querying and manipulation",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "PostgreSQL",
+                "MySQL",
+                "Database Design",
+                "Data Analysis"
+              ],
+              "demand_trend": "stable_high"
+            }
+          ]
+        },
+        "web_frameworks": {
+          "canonical_name": "Web Development Frameworks",
+          "skills": [
+            {
+              "id": "SK020",
+              "name": "React",
+              "type": "tool",
+              "synonyms": [
+                "React.js",
+                "ReactJS"
+              ],
+              "description": "JavaScript library for building user interfaces",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "JavaScript",
+                "TypeScript",
+                "Redux",
+                "Next.js"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK021",
+              "name": "Angular",
+              "type": "tool",
+              "synonyms": [
+                "Angular.js",
+                "AngularJS"
+              ],
+              "description": "TypeScript-based web application framework",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "TypeScript",
+                "RxJS",
+                "NgRx"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK022",
+              "name": "Vue.js",
+              "type": "tool",
+              "synonyms": [
+                "Vue",
+                "VueJS"
+              ],
+              "description": "Progressive JavaScript framework",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "JavaScript",
+                "Vuex",
+                "Nuxt.js"
+              ],
+              "demand_trend": "growing"
+            },
+            {
+              "id": "SK023",
+              "name": "Next.js",
+              "type": "tool",
+              "synonyms": [
+                "NextJS"
+              ],
+              "description": "React framework for production applications",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "React",
+                "TypeScript",
+                "Vercel",
+                "SSR"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK024",
+              "name": "Node.js",
+              "type": "tool",
+              "synonyms": [
+                "NodeJS",
+                "Node"
+              ],
+              "description": "JavaScript runtime for backend development",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "JavaScript",
+                "Express.js",
+                "npm",
+                "REST APIs"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK025",
+              "name": "Django",
+              "type": "tool",
+              "synonyms": [
+                "Django Framework"
+              ],
+              "description": "Python web framework for rapid development",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Python",
+                "REST APIs",
+                "PostgreSQL"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK026",
+              "name": "FastAPI",
+              "type": "tool",
+              "synonyms": [],
+              "description": "Modern Python web framework for APIs",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Python",
+                "REST APIs",
+                "Async Programming"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK027",
+              "name": "Spring Boot",
+              "type": "tool",
+              "synonyms": [
+                "Spring Framework",
+                "Spring"
+              ],
+              "description": "Java framework for microservices",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Java",
+                "Microservices",
+                "REST APIs"
+              ],
+              "demand_trend": "stable_high"
+            }
+          ]
+        },
+        "mobile_development": {
+          "canonical_name": "Mobile Development",
+          "skills": [
+            {
+              "id": "SK030",
+              "name": "iOS Development",
+              "type": "technical",
+              "synonyms": [
+                "iPhone Development",
+                "Apple Development"
+              ],
+              "description": "Native iOS application development",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Swift",
+                "SwiftUI",
+                "Xcode",
+                "UIKit"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK031",
+              "name": "Android Development",
+              "type": "technical",
+              "synonyms": [
+                "Android App Development"
+              ],
+              "description": "Native Android application development",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Kotlin",
+                "Java",
+                "Android Studio",
+                "Jetpack Compose"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK032",
+              "name": "React Native",
+              "type": "tool",
+              "synonyms": [
+                "RN"
+              ],
+              "description": "Cross-platform mobile development with React",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "React",
+                "JavaScript",
+                "Mobile Development"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK033",
+              "name": "Flutter",
+              "type": "tool",
+              "synonyms": [
+                "Flutter SDK"
+              ],
+              "description": "Cross-platform UI toolkit by Google",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Dart",
+                "Mobile Development",
+                "Cross-Platform"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "software_architecture": {
+          "canonical_name": "Software Architecture & Design",
+          "skills": [
+            {
+              "id": "SK040",
+              "name": "Microservices Architecture",
+              "type": "technical",
+              "synonyms": [
+                "Microservices",
+                "MSA"
+              ],
+              "description": "Distributed systems design pattern",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "API Design",
+                "Docker",
+                "Kubernetes",
+                "Service Mesh"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK041",
+              "name": "System Design",
+              "type": "technical",
+              "synonyms": [
+                "Systems Architecture",
+                "Distributed Systems"
+              ],
+              "description": "Large-scale system architecture design",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Scalability",
+                "High Availability",
+                "Load Balancing"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK042",
+              "name": "API Design",
+              "type": "technical",
+              "synonyms": [
+                "REST API Design",
+                "API Architecture"
+              ],
+              "description": "Designing robust and scalable APIs",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "REST",
+                "GraphQL",
+                "OpenAPI",
+                "gRPC"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK043",
+              "name": "Design Patterns",
+              "type": "technical",
+              "synonyms": [
+                "Software Design Patterns",
+                "GoF Patterns"
+              ],
+              "description": "Reusable software design solutions",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Object-Oriented Programming",
+                "Clean Code"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "devops_and_version_control": {
+          "canonical_name": "DevOps & Version Control",
+          "skills": [
+            {
+              "id": "SK050",
+              "name": "Git",
+              "type": "tool",
+              "synonyms": [
+                "Git Version Control",
+                "GitHub",
+                "GitLab"
+              ],
+              "description": "Distributed version control system",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK051",
+              "name": "Docker",
+              "type": "tool",
+              "synonyms": [
+                "Docker Containers",
+                "Containerization"
+              ],
+              "description": "Container platform for application deployment",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK052",
+              "name": "Kubernetes",
+              "type": "tool",
+              "synonyms": [
+                "K8s",
+                "K8s Orchestration"
+              ],
+              "description": "Container orchestration platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "software_architecture_and_design": {
+          "canonical_name": "Software Architecture & Design",
+          "skills": [
+            {
+              "id": "SK070",
+              "name": "System Design",
+              "type": "technical",
+              "synonyms": [
+                "Systems Design",
+                "Architecture Design"
+              ],
+              "description": "Designing scalable software systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK071",
+              "name": "Software Architecture",
+              "type": "technical",
+              "synonyms": [
+                "Architecture Patterns",
+                "Enterprise Architecture"
+              ],
+              "description": "Designing software structure and components",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK072",
+              "name": "Distributed Systems",
+              "type": "technical",
+              "synonyms": [
+                "Distributed Computing",
+                "Distributed Architecture"
+              ],
+              "description": "Designing systems across multiple machines",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK073",
+              "name": "Performance Optimization",
+              "type": "technical",
+              "synonyms": [
+                "Performance Tuning",
+                "Optimization"
+              ],
+              "description": "Improving system and code performance",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK074",
+              "name": "Security Best Practices",
+              "type": "technical",
+              "synonyms": [
+                "Secure Coding",
+                "AppSec"
+              ],
+              "description": "Security-focused development practices",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK075",
+              "name": "Technical Roadmapping",
+              "type": "technical",
+              "synonyms": [
+                "Technology Roadmap",
+                "Tech Strategy"
+              ],
+              "description": "Planning technical direction and milestones",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK076",
+              "name": "API Design",
+              "type": "technical",
+              "synonyms": [
+                "API Architecture",
+                "REST API Design"
+              ],
+              "description": "Designing application programming interfaces",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "frontend_development": {
+          "canonical_name": "Frontend Development",
+          "skills": [
+            {
+              "id": "SK804",
+              "name": "Responsive Design",
+              "type": "technical",
+              "synonyms": [
+                "Mobile-First",
+                "Adaptive Design"
+              ],
+              "description": "Designing for multiple screen sizes",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK805",
+              "name": "Testing (Jest)",
+              "type": "tool",
+              "synonyms": [
+                "Jest Testing",
+                "JavaScript Testing"
+              ],
+              "description": "JavaScript testing framework",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK806",
+              "name": "State Management",
+              "type": "technical",
+              "synonyms": [
+                "Redux",
+                "State Libraries"
+              ],
+              "description": "Managing application state",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK807",
+              "name": "Web Performance",
+              "type": "technical",
+              "synonyms": [
+                "Performance",
+                "Page Speed"
+              ],
+              "description": "Optimizing web performance",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK808",
+              "name": "Frontend Architecture",
+              "type": "technical",
+              "synonyms": [
+                "Frontend Design",
+                "Component Architecture"
+              ],
+              "description": "Structuring frontend applications",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK809",
+              "name": "Web Accessibility",
+              "type": "technical",
+              "synonyms": [
+                "a11y",
+                "WCAG"
+              ],
+              "description": "Making web accessible to all",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "backend_development": {
+          "canonical_name": "Backend Development",
+          "skills": [
+            {
+              "id": "SK903",
+              "name": "Unit Testing",
+              "type": "technical",
+              "synonyms": [
+                "Test Writing",
+                "TDD"
+              ],
+              "description": "Writing unit tests",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK904",
+              "name": "Database Design",
+              "type": "technical",
+              "synonyms": [
+                "Schema Design",
+                "DB Architecture"
+              ],
+              "description": "Designing database schemas",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK905",
+              "name": "Caching",
+              "type": "technical",
+              "synonyms": [
+                "Redis",
+                "Cache Strategy"
+              ],
+              "description": "Implementing caching systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK906",
+              "name": "Microservices",
+              "type": "technical",
+              "synonyms": [
+                "Microservice Architecture",
+                "Service-Oriented"
+              ],
+              "description": "Building microservice systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK907",
+              "name": "Message Queues",
+              "type": "technical",
+              "synonyms": [
+                "RabbitMQ",
+                "Kafka",
+                "Message Broker"
+              ],
+              "description": "Asynchronous messaging systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK908",
+              "name": "API Design",
+              "type": "technical",
+              "synonyms": [
+                "API Architecture",
+                "REST Design"
+              ],
+              "description": "Designing APIs",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK909",
+              "name": "Performance Tuning",
+              "type": "technical",
+              "synonyms": [
+                "Backend Optimization",
+                "Query Optimization"
+              ],
+              "description": "Optimizing backend performance",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "solutions_architecture": {
+          "canonical_name": "Solutions Architecture",
+          "skills": [
+            {
+              "id": "SKSA1",
+              "name": "Technical Consulting",
+              "type": "soft",
+              "synonyms": [
+                "Tech Consulting",
+                "Advisory"
+              ],
+              "description": "Technical advisory services",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSA2",
+              "name": "Solution Design",
+              "type": "technical",
+              "synonyms": [
+                "Solution Architecture",
+                "System Solutions"
+              ],
+              "description": "Designing technical solutions",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSA3",
+              "name": "Enterprise Architecture",
+              "type": "technical",
+              "synonyms": [
+                "EA",
+                "Enterprise Design"
+              ],
+              "description": "Organization-wide architecture",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSA4",
+              "name": "Technical Pre-sales",
+              "type": "soft",
+              "synonyms": [
+                "Pre-sales Engineering",
+                "Sales Engineering"
+              ],
+              "description": "Technical sales support",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSA5",
+              "name": "Multi-cloud Architecture",
+              "type": "technical",
+              "synonyms": [
+                "Hybrid Cloud",
+                "Cloud Agnostic"
+              ],
+              "description": "Multi-cloud system design",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSA6",
+              "name": "Technology Strategy",
+              "type": "technical",
+              "synonyms": [
+                "Tech Strategy",
+                "IT Strategy"
+              ],
+              "description": "Strategic technology planning",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSA7",
+              "name": "Executive Engagement",
+              "type": "soft",
+              "synonyms": [
+                "C-level Engagement",
+                "Executive Relations"
+              ],
+              "description": "Engaging with executives",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        }
+      }
+    },
+    "data_analytics": {
+      "canonical_name": "Data & Analytics",
+      "description": "Data analysis, visualization, business intelligence, and statistical methods",
+      "esco_mapping": "S2",
+      "onet_mapping": "2.B.4",
+      "subcategories": {
+        "data_analysis": {
+          "canonical_name": "Data Analysis",
+          "skills": [
+            {
+              "id": "SK100",
+              "name": "Data Analysis",
+              "type": "technical",
+              "synonyms": [
+                "Data Analytics",
+                "Analytical Skills"
+              ],
+              "description": "Extracting insights from data",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "SQL",
+                "Excel",
+                "Python",
+                "Statistical Analysis"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK101",
+              "name": "Statistical Analysis",
+              "type": "technical",
+              "synonyms": [
+                "Statistics",
+                "Statistical Methods"
+              ],
+              "description": "Applying statistical methods to data",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "R",
+                "Python",
+                "Hypothesis Testing",
+                "Regression Analysis"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK102",
+              "name": "A/B Testing",
+              "type": "technical",
+              "synonyms": [
+                "Split Testing",
+                "Experimentation"
+              ],
+              "description": "Controlled experiments for decision making",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Statistical Analysis",
+                "Product Analytics"
+              ],
+              "demand_trend": "growing"
+            }
+          ]
+        },
+        "data_visualization": {
+          "canonical_name": "Data Visualization",
+          "skills": [
+            {
+              "id": "SK110",
+              "name": "Tableau",
+              "type": "tool",
+              "synonyms": [
+                "Tableau Desktop",
+                "Tableau Server"
+              ],
+              "description": "Business intelligence and visualization platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Data Visualization",
+                "SQL",
+                "Business Intelligence"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK111",
+              "name": "Power BI",
+              "type": "tool",
+              "synonyms": [
+                "Microsoft Power BI",
+                "PowerBI"
+              ],
+              "description": "Microsoft business analytics service",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Data Visualization",
+                "DAX",
+                "SQL",
+                "Excel"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK112",
+              "name": "Looker",
+              "type": "tool",
+              "synonyms": [
+                "Google Looker",
+                "LookML"
+              ],
+              "description": "Business intelligence and data exploration",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "SQL",
+                "LookML",
+                "Data Modeling"
+              ],
+              "demand_trend": "growing"
+            },
+            {
+              "id": "SK113",
+              "name": "Data Storytelling",
+              "type": "soft",
+              "synonyms": [
+                "Data Communication",
+                "Insight Communication"
+              ],
+              "description": "Communicating data insights effectively",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Data Visualization",
+                "Presentation Skills",
+                "Communication"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "big_data": {
+          "canonical_name": "Big Data Technologies",
+          "skills": [
+            {
+              "id": "SK120",
+              "name": "Apache Spark",
+              "type": "tool",
+              "synonyms": [
+                "Spark",
+                "PySpark"
+              ],
+              "description": "Distributed data processing engine",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Python",
+                "Scala",
+                "Big Data",
+                "Data Engineering"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK121",
+              "name": "Apache Kafka",
+              "type": "tool",
+              "synonyms": [
+                "Kafka"
+              ],
+              "description": "Distributed event streaming platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Event-Driven Architecture",
+                "Streaming",
+                "Microservices"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK122",
+              "name": "Hadoop",
+              "type": "tool",
+              "synonyms": [
+                "Apache Hadoop",
+                "HDFS"
+              ],
+              "description": "Distributed storage and processing framework",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Big Data",
+                "MapReduce",
+                "Hive"
+              ],
+              "demand_trend": "declining"
+            },
+            {
+              "id": "SK123",
+              "name": "Data Warehousing",
+              "type": "technical",
+              "synonyms": [
+                "DWH",
+                "Enterprise Data Warehouse"
+              ],
+              "description": "Centralized data storage for analytics",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "SQL",
+                "ETL",
+                "Snowflake",
+                "Redshift"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK124",
+              "name": "ETL/ELT",
+              "type": "technical",
+              "synonyms": [
+                "Data Pipelines",
+                "Data Integration"
+              ],
+              "description": "Extract, transform, load data processes",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "SQL",
+                "Python",
+                "Airflow",
+                "dbt"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "machine_learning_and_ai_extended": {
+          "canonical_name": "Machine Learning & AI Extended",
+          "skills": [
+            {
+              "id": "SK114",
+              "name": "NumPy",
+              "type": "tool",
+              "synonyms": [
+                "Numerical Python",
+                "NumPy Arrays"
+              ],
+              "description": "Numerical computing library for Python",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK115",
+              "name": "Scikit-learn",
+              "type": "tool",
+              "synonyms": [
+                "sklearn",
+                "Scikit Learn"
+              ],
+              "description": "Machine learning library for Python",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK116",
+              "name": "Deep Learning",
+              "type": "technical",
+              "synonyms": [
+                "Neural Networks",
+                "DL"
+              ],
+              "description": "Advanced machine learning with neural networks",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK117",
+              "name": "Experiment Design",
+              "type": "technical",
+              "synonyms": [
+                "A/B Testing",
+                "Experimental Methods"
+              ],
+              "description": "Designing data experiments",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK118",
+              "name": "Feature Engineering",
+              "type": "technical",
+              "synonyms": [
+                "Feature Selection",
+                "Feature Extraction"
+              ],
+              "description": "Creating ML features from data",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK119",
+              "name": "TensorFlow",
+              "type": "tool",
+              "synonyms": [
+                "TF",
+                "TensorFlow 2.0"
+              ],
+              "description": "Deep learning framework by Google",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK125",
+              "name": "Research Leadership",
+              "type": "soft",
+              "synonyms": [
+                "Research Direction",
+                "Scientific Leadership"
+              ],
+              "description": "Leading research teams and projects",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK126",
+              "name": "ML System Design",
+              "type": "technical",
+              "synonyms": [
+                "ML Architecture",
+                "MLOps Design"
+              ],
+              "description": "Designing production ML systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK127",
+              "name": "Cross-team Influence",
+              "type": "soft",
+              "synonyms": [
+                "Influence Without Authority",
+                "Stakeholder Influence"
+              ],
+              "description": "Influencing across organizational boundaries",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "data_engineering": {
+          "canonical_name": "Data Engineering",
+          "skills": [
+            {
+              "id": "SK130",
+              "name": "ETL",
+              "type": "technical",
+              "synonyms": [
+                "Extract Transform Load",
+                "ETL Pipelines",
+                "ELT"
+              ],
+              "description": "Data extraction and transformation processes",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK131",
+              "name": "Data Warehousing",
+              "type": "technical",
+              "synonyms": [
+                "DWH",
+                "Data Warehouse"
+              ],
+              "description": "Central data storage and retrieval systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK132",
+              "name": "Apache Spark",
+              "type": "tool",
+              "synonyms": [
+                "Spark",
+                "PySpark",
+                "Spark SQL"
+              ],
+              "description": "Big data processing framework",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK133",
+              "name": "Airflow",
+              "type": "tool",
+              "synonyms": [
+                "Apache Airflow",
+                "DAG Orchestration"
+              ],
+              "description": "Workflow orchestration platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK134",
+              "name": "Data Modeling",
+              "type": "technical",
+              "synonyms": [
+                "Data Models",
+                "Schema Design"
+              ],
+              "description": "Structuring data for storage and analysis",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK135",
+              "name": "Data Pipeline Design",
+              "type": "technical",
+              "synonyms": [
+                "Pipeline Architecture",
+                "Data Flows"
+              ],
+              "description": "Designing data movement systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK136",
+              "name": "Data Architecture",
+              "type": "technical",
+              "synonyms": [
+                "Data Infrastructure",
+                "Data Platform"
+              ],
+              "description": "Overall data system design",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK137",
+              "name": "Data Governance",
+              "type": "technical",
+              "synonyms": [
+                "Data Management",
+                "Data Quality"
+              ],
+              "description": "Managing data policies and quality",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK138",
+              "name": "Stream Processing",
+              "type": "technical",
+              "synonyms": [
+                "Real-time Processing",
+                "Event Streaming",
+                "Kafka"
+              ],
+              "description": "Processing data in real-time",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK139",
+              "name": "Data Platform Strategy",
+              "type": "technical",
+              "synonyms": [
+                "Data Strategy",
+                "Platform Architecture"
+              ],
+              "description": "Strategic data platform planning",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "business_analytics": {
+          "canonical_name": "Business Analytics",
+          "skills": [
+            {
+              "id": "SKDA1",
+              "name": "Excel/Google Sheets",
+              "type": "tool",
+              "synonyms": [
+                "Spreadsheets",
+                "Excel"
+              ],
+              "description": "Spreadsheet analysis tools",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKDA2",
+              "name": "Tableau/Power BI",
+              "type": "tool",
+              "synonyms": [
+                "BI Tools",
+                "Visualization Tools"
+              ],
+              "description": "Business intelligence tools",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKDA3",
+              "name": "Business Intelligence",
+              "type": "technical",
+              "synonyms": [
+                "BI",
+                "Business Analytics"
+              ],
+              "description": "Business data analysis",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKDA4",
+              "name": "Stakeholder Communication",
+              "type": "soft",
+              "synonyms": [
+                "Business Communication",
+                "Presenting to Stakeholders"
+              ],
+              "description": "Communicating with business stakeholders",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKDA5",
+              "name": "Advanced Analytics",
+              "type": "technical",
+              "synonyms": [
+                "Predictive Analytics",
+                "Advanced Statistics"
+              ],
+              "description": "Advanced analytical methods",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKDA6",
+              "name": "Data Strategy",
+              "type": "technical",
+              "synonyms": [
+                "Analytics Strategy",
+                "Data Direction"
+              ],
+              "description": "Strategic data planning",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKDA7",
+              "name": "Data Storytelling",
+              "type": "soft",
+              "synonyms": [
+                "Data Narrative",
+                "Insight Communication"
+              ],
+              "description": "Presenting data insights",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKDA8",
+              "name": "Analytics Leadership",
+              "type": "soft",
+              "synonyms": [
+                "Analytics Management",
+                "Data Team Lead"
+              ],
+              "description": "Leading analytics teams",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKDA9",
+              "name": "Cross-functional Analytics",
+              "type": "technical",
+              "synonyms": [
+                "Enterprise Analytics",
+                "Organization-wide Analytics"
+              ],
+              "description": "Analytics across departments",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        }
+      }
+    },
+    "artificial_intelligence": {
+      "canonical_name": "Artificial Intelligence & Machine Learning",
+      "description": "AI, ML, deep learning, NLP, and computer vision",
+      "esco_mapping": "S3",
+      "onet_mapping": "2.B.5",
+      "subcategories": {
+        "machine_learning": {
+          "canonical_name": "Machine Learning",
+          "skills": [
+            {
+              "id": "SK200",
+              "name": "Machine Learning",
+              "type": "technical",
+              "synonyms": [
+                "ML",
+                "Statistical Learning"
+              ],
+              "description": "Building predictive models from data",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Python",
+                "Statistics",
+                "Data Science",
+                "Feature Engineering"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK201",
+              "name": "Deep Learning",
+              "type": "technical",
+              "synonyms": [
+                "DL",
+                "Neural Networks"
+              ],
+              "description": "Multi-layer neural network architectures",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "TensorFlow",
+                "PyTorch",
+                "Computer Vision",
+                "NLP"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK202",
+              "name": "Natural Language Processing",
+              "type": "technical",
+              "synonyms": [
+                "NLP",
+                "Text Analytics",
+                "Computational Linguistics"
+              ],
+              "description": "Processing and understanding human language",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Python",
+                "Transformers",
+                "BERT",
+                "GPT",
+                "spaCy"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK203",
+              "name": "Computer Vision",
+              "type": "technical",
+              "synonyms": [
+                "CV",
+                "Image Recognition"
+              ],
+              "description": "Visual data processing and analysis",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Deep Learning",
+                "OpenCV",
+                "CNN",
+                "Image Processing"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK204",
+              "name": "Reinforcement Learning",
+              "type": "technical",
+              "synonyms": [
+                "RL"
+              ],
+              "description": "Learning through environment interaction",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Deep Learning",
+                "Python",
+                "Robotics"
+              ],
+              "demand_trend": "growing"
+            }
+          ]
+        },
+        "ml_frameworks": {
+          "canonical_name": "ML Frameworks & Tools",
+          "skills": [
+            {
+              "id": "SK210",
+              "name": "TensorFlow",
+              "type": "tool",
+              "synonyms": [
+                "TF"
+              ],
+              "description": "Google's ML framework",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Deep Learning",
+                "Keras",
+                "Python"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK211",
+              "name": "PyTorch",
+              "type": "tool",
+              "synonyms": [
+                "Torch"
+              ],
+              "description": "Facebook's ML framework",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Deep Learning",
+                "Python",
+                "Research"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK212",
+              "name": "scikit-learn",
+              "type": "tool",
+              "synonyms": [
+                "sklearn"
+              ],
+              "description": "Python ML library for classical algorithms",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Machine Learning",
+                "Python",
+                "Data Science"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK213",
+              "name": "Hugging Face",
+              "type": "tool",
+              "synonyms": [
+                "HuggingFace",
+                "Transformers Library"
+              ],
+              "description": "NLP and ML model hub and library",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "NLP",
+                "Transformers",
+                "LLMs"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "generative_ai": {
+          "canonical_name": "Generative AI",
+          "skills": [
+            {
+              "id": "SK220",
+              "name": "Large Language Models",
+              "type": "technical",
+              "synonyms": [
+                "LLMs",
+                "Foundation Models"
+              ],
+              "description": "Working with GPT, Claude, and similar models",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Prompt Engineering",
+                "NLP",
+                "API Integration"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK221",
+              "name": "Prompt Engineering",
+              "type": "technical",
+              "synonyms": [
+                "Prompt Design",
+                "LLM Prompting"
+              ],
+              "description": "Crafting effective prompts for AI models",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "LLMs",
+                "NLP",
+                "AI Applications"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK222",
+              "name": "RAG Systems",
+              "type": "technical",
+              "synonyms": [
+                "Retrieval Augmented Generation"
+              ],
+              "description": "Combining retrieval with generation",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "LLMs",
+                "Vector Databases",
+                "Information Retrieval"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK223",
+              "name": "AI Agents",
+              "type": "technical",
+              "synonyms": [
+                "Autonomous Agents",
+                "LLM Agents"
+              ],
+              "description": "Building autonomous AI agent systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "LLMs",
+                "LangChain",
+                "Tool Use"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "mlops": {
+          "canonical_name": "MLOps & Model Deployment",
+          "skills": [
+            {
+              "id": "SK230",
+              "name": "MLOps",
+              "type": "technical",
+              "synonyms": [
+                "ML Operations",
+                "Machine Learning Operations"
+              ],
+              "description": "Operationalizing ML models in production",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "DevOps",
+                "CI/CD",
+                "Model Monitoring",
+                "Kubernetes"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK231",
+              "name": "Model Deployment",
+              "type": "technical",
+              "synonyms": [
+                "ML Deployment",
+                "Model Serving"
+              ],
+              "description": "Deploying ML models to production",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Docker",
+                "Kubernetes",
+                "FastAPI",
+                "TensorFlow Serving"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK232",
+              "name": "Feature Engineering",
+              "type": "technical",
+              "synonyms": [
+                "Feature Extraction",
+                "Feature Selection"
+              ],
+              "description": "Creating features for ML models",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Data Science",
+                "Machine Learning",
+                "Domain Knowledge"
+              ],
+              "demand_trend": "stable_high"
+            }
+          ]
+        }
+      }
+    },
+    "cloud_infrastructure": {
+      "canonical_name": "Cloud & Infrastructure",
+      "description": "Cloud platforms, DevOps, infrastructure management",
+      "esco_mapping": "S4",
+      "onet_mapping": "2.B.6",
+      "subcategories": {
+        "cloud_platforms": {
+          "canonical_name": "Cloud Platforms",
+          "skills": [
+            {
+              "id": "SK300",
+              "name": "Amazon Web Services",
+              "type": "tool",
+              "synonyms": [
+                "AWS",
+                "Amazon Cloud"
+              ],
+              "description": "Amazon's cloud computing platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "EC2",
+                "S3",
+                "Lambda",
+                "CloudFormation"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK301",
+              "name": "Microsoft Azure",
+              "type": "tool",
+              "synonyms": [
+                "Azure",
+                "Azure Cloud"
+              ],
+              "description": "Microsoft's cloud computing platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Azure Functions",
+                "Azure DevOps",
+                "Active Directory"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK302",
+              "name": "Google Cloud Platform",
+              "type": "tool",
+              "synonyms": [
+                "GCP",
+                "Google Cloud"
+              ],
+              "description": "Google's cloud computing platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "BigQuery",
+                "Cloud Run",
+                "Kubernetes Engine"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "devops": {
+          "canonical_name": "DevOps & SRE",
+          "skills": [
+            {
+              "id": "SK310",
+              "name": "Docker",
+              "type": "tool",
+              "synonyms": [
+                "Containerization",
+                "Docker Containers"
+              ],
+              "description": "Container platform for applications",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Kubernetes",
+                "CI/CD",
+                "Microservices"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK311",
+              "name": "Kubernetes",
+              "type": "tool",
+              "synonyms": [
+                "K8s",
+                "Container Orchestration"
+              ],
+              "description": "Container orchestration platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Docker",
+                "Helm",
+                "Cloud Platforms"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK312",
+              "name": "CI/CD",
+              "type": "technical",
+              "synonyms": [
+                "Continuous Integration",
+                "Continuous Deployment"
+              ],
+              "description": "Automated build and deployment pipelines",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Jenkins",
+                "GitHub Actions",
+                "GitLab CI"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK313",
+              "name": "Infrastructure as Code",
+              "type": "technical",
+              "synonyms": [
+                "IaC"
+              ],
+              "description": "Managing infrastructure through code",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Terraform",
+                "CloudFormation",
+                "Ansible"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK314",
+              "name": "Terraform",
+              "type": "tool",
+              "synonyms": [
+                "HashiCorp Terraform"
+              ],
+              "description": "Infrastructure provisioning tool",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "IaC",
+                "Cloud Platforms",
+                "DevOps"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK315",
+              "name": "Site Reliability Engineering",
+              "type": "technical",
+              "synonyms": [
+                "SRE"
+              ],
+              "description": "Ensuring reliability of production systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Monitoring",
+                "Incident Response",
+                "Automation"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "security": {
+          "canonical_name": "Cybersecurity",
+          "skills": [
+            {
+              "id": "SK320",
+              "name": "Cybersecurity",
+              "type": "technical",
+              "synonyms": [
+                "Information Security",
+                "InfoSec"
+              ],
+              "description": "Protecting systems and data from threats",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Network Security",
+                "Application Security",
+                "Risk Management"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK321",
+              "name": "Penetration Testing",
+              "type": "technical",
+              "synonyms": [
+                "Pen Testing",
+                "Ethical Hacking"
+              ],
+              "description": "Testing systems for vulnerabilities",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Network Security",
+                "Vulnerability Assessment"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK322",
+              "name": "Cloud Security",
+              "type": "technical",
+              "synonyms": [
+                "Cloud InfoSec"
+              ],
+              "description": "Securing cloud infrastructure",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "AWS Security",
+                "Azure Security",
+                "IAM"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK323",
+              "name": "Security Operations",
+              "type": "technical",
+              "synonyms": [
+                "SecOps",
+                "SOC"
+              ],
+              "description": "Managing security monitoring and response",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "SIEM",
+                "Incident Response",
+                "Threat Detection"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "cloud_platforms_extended": {
+          "canonical_name": "Cloud Platforms Extended",
+          "skills": [
+            {
+              "id": "SK060",
+              "name": "AWS",
+              "type": "tool",
+              "synonyms": [
+                "Amazon Web Services",
+                "AWS Cloud"
+              ],
+              "description": "Amazon cloud computing platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "infrastructure_and_devops": {
+          "canonical_name": "Infrastructure & DevOps",
+          "skills": [
+            {
+              "id": "SK504",
+              "name": "Terraform",
+              "type": "tool",
+              "synonyms": [
+                "TF",
+                "HashiCorp Terraform"
+              ],
+              "description": "Infrastructure as code tool",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK505",
+              "name": "Ansible",
+              "type": "tool",
+              "synonyms": [
+                "Ansible Playbooks",
+                "Configuration Management"
+              ],
+              "description": "Configuration management tool",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK506",
+              "name": "Monitoring & Observability",
+              "type": "technical",
+              "synonyms": [
+                "Monitoring",
+                "Observability",
+                "APM"
+              ],
+              "description": "System monitoring and observability",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK507",
+              "name": "Infrastructure as Code",
+              "type": "technical",
+              "synonyms": [
+                "IaC",
+                "Infrastructure Automation"
+              ],
+              "description": "Managing infrastructure through code",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK508",
+              "name": "Cloud Architecture",
+              "type": "technical",
+              "synonyms": [
+                "Cloud Design",
+                "Cloud Solutions"
+              ],
+              "description": "Designing cloud infrastructure",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK509",
+              "name": "Security Engineering",
+              "type": "technical",
+              "synonyms": [
+                "SecEng",
+                "Security Development"
+              ],
+              "description": "Building secure systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "cybersecurity": {
+          "canonical_name": "Cybersecurity",
+          "skills": [
+            {
+              "id": "SK706",
+              "name": "Penetration Testing",
+              "type": "technical",
+              "synonyms": [
+                "Pen Testing",
+                "Ethical Hacking"
+              ],
+              "description": "Testing security by simulating attacks",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK707",
+              "name": "Threat Modeling",
+              "type": "technical",
+              "synonyms": [
+                "Threat Analysis",
+                "Risk Assessment"
+              ],
+              "description": "Identifying security threats",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK708",
+              "name": "Security Architecture",
+              "type": "technical",
+              "synonyms": [
+                "Security Design",
+                "Security Infrastructure"
+              ],
+              "description": "Designing secure systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK709",
+              "name": "Incident Response",
+              "type": "technical",
+              "synonyms": [
+                "IR",
+                "Security Incidents"
+              ],
+              "description": "Responding to security incidents",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK715",
+              "name": "Security Leadership",
+              "type": "soft",
+              "synonyms": [
+                "Security Management",
+                "CISO Skills"
+              ],
+              "description": "Leading security teams",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK716",
+              "name": "Compliance Frameworks",
+              "type": "domain",
+              "synonyms": [
+                "SOC 2",
+                "ISO 27001",
+                "GDPR"
+              ],
+              "description": "Security compliance standards",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "site_reliability_engineering": {
+          "canonical_name": "Site Reliability Engineering",
+          "skills": [
+            {
+              "id": "SKSR1",
+              "name": "SLO/SLI/SLA Design",
+              "type": "technical",
+              "synonyms": [
+                "Service Levels",
+                "Reliability Metrics"
+              ],
+              "description": "Defining service level objectives",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSR2",
+              "name": "Capacity Planning",
+              "type": "technical",
+              "synonyms": [
+                "Resource Planning",
+                "Scaling Strategy"
+              ],
+              "description": "Planning system capacity",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSR3",
+              "name": "Chaos Engineering",
+              "type": "technical",
+              "synonyms": [
+                "Fault Injection",
+                "Resilience Testing"
+              ],
+              "description": "Testing system resilience",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSR4",
+              "name": "Reliability Architecture",
+              "type": "technical",
+              "synonyms": [
+                "Reliability Design",
+                "Fault Tolerance"
+              ],
+              "description": "Designing reliable systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSR5",
+              "name": "Toil Reduction",
+              "type": "technical",
+              "synonyms": [
+                "Automation",
+                "Manual Work Elimination"
+              ],
+              "description": "Automating repetitive tasks",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSR6",
+              "name": "Production Excellence",
+              "type": "technical",
+              "synonyms": [
+                "Production Operations",
+                "Operational Excellence"
+              ],
+              "description": "Maintaining production systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSR7",
+              "name": "SRE Strategy",
+              "type": "technical",
+              "synonyms": [
+                "Reliability Strategy",
+                "SRE Planning"
+              ],
+              "description": "Strategic SRE planning",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKSR8",
+              "name": "Organization-wide Reliability",
+              "type": "technical",
+              "synonyms": [
+                "Enterprise Reliability",
+                "Org-level SRE"
+              ],
+              "description": "Enterprise reliability practices",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        }
+      }
+    },
+    "business_management": {
+      "canonical_name": "Business & Management",
+      "description": "Business strategy, management, operations, and leadership",
+      "esco_mapping": "S5",
+      "onet_mapping": "2.A",
+      "subcategories": {
+        "strategy": {
+          "canonical_name": "Strategy & Planning",
+          "skills": [
+            {
+              "id": "SK400",
+              "name": "Strategic Planning",
+              "type": "domain",
+              "synonyms": [
+                "Business Strategy",
+                "Strategic Thinking"
+              ],
+              "description": "Developing long-term organizational strategy",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Business Analysis",
+                "Market Research",
+                "Financial Planning"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK401",
+              "name": "Business Analysis",
+              "type": "domain",
+              "synonyms": [
+                "BA",
+                "Business Requirements"
+              ],
+              "description": "Analyzing business needs and solutions",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Requirements Gathering",
+                "Process Modeling",
+                "Documentation"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK402",
+              "name": "Market Research",
+              "type": "domain",
+              "synonyms": [
+                "Market Analysis"
+              ],
+              "description": "Researching market trends and competitors",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Data Analysis",
+                "Competitive Analysis",
+                "Customer Research"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "product_management": {
+          "canonical_name": "Product Management",
+          "skills": [
+            {
+              "id": "SK410",
+              "name": "Product Management",
+              "type": "domain",
+              "synonyms": [
+                "PM",
+                "Product Strategy"
+              ],
+              "description": "Managing product lifecycle and strategy",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Roadmapping",
+                "User Research",
+                "Prioritization"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK411",
+              "name": "Product Roadmapping",
+              "type": "domain",
+              "synonyms": [
+                "Roadmap Planning"
+              ],
+              "description": "Planning product development timelines",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Product Management",
+                "Stakeholder Management"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK412",
+              "name": "User Research",
+              "type": "domain",
+              "synonyms": [
+                "UX Research",
+                "Customer Research"
+              ],
+              "description": "Understanding user needs and behaviors",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Interviews",
+                "Usability Testing",
+                "Data Analysis"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK413",
+              "name": "Agile Product Development",
+              "type": "domain",
+              "synonyms": [
+                "Agile PM",
+                "Scrum Product Owner"
+              ],
+              "description": "Managing products in agile environments",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Scrum",
+                "Kanban",
+                "Sprint Planning"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK303",
+              "name": "Roadmapping",
+              "type": "technical",
+              "synonyms": [
+                "Product Roadmap",
+                "Planning"
+              ],
+              "description": "Creating product roadmaps",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK304",
+              "name": "Stakeholder Management",
+              "type": "soft",
+              "synonyms": [
+                "Stakeholder Communication",
+                "Stakeholder Relations"
+              ],
+              "description": "Managing stakeholder relationships",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK305",
+              "name": "Data Analysis",
+              "type": "technical",
+              "synonyms": [
+                "Analytics",
+                "Data Insights"
+              ],
+              "description": "Analyzing data for insights",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK306",
+              "name": "Agile Methodologies",
+              "type": "technical",
+              "synonyms": [
+                "Agile",
+                "Scrum",
+                "Kanban"
+              ],
+              "description": "Agile development practices",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK307",
+              "name": "Wireframing",
+              "type": "tool",
+              "synonyms": [
+                "Wireframes",
+                "Lo-fi Design"
+              ],
+              "description": "Creating low-fidelity designs",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK308",
+              "name": "Product Strategy",
+              "type": "technical",
+              "synonyms": [
+                "Product Direction",
+                "Strategic Planning"
+              ],
+              "description": "Defining product direction",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK309",
+              "name": "Prioritization Frameworks",
+              "type": "technical",
+              "synonyms": [
+                "Prioritization",
+                "RICE",
+                "MoSCoW"
+              ],
+              "description": "Methods for feature prioritization",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK316",
+              "name": "Executive Communication",
+              "type": "soft",
+              "synonyms": [
+                "Executive Presence",
+                "C-level Communication"
+              ],
+              "description": "Communicating with executives",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK317",
+              "name": "Product Vision",
+              "type": "soft",
+              "synonyms": [
+                "Vision Setting",
+                "Product Direction"
+              ],
+              "description": "Defining product vision",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK318",
+              "name": "PM Team Development",
+              "type": "soft",
+              "synonyms": [
+                "Team Building",
+                "PM Coaching"
+              ],
+              "description": "Developing product management teams",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK319",
+              "name": "People Management",
+              "type": "soft",
+              "synonyms": [
+                "Team Management",
+                "Direct Reports"
+              ],
+              "description": "Managing people and teams",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "project_management": {
+          "canonical_name": "Project Management",
+          "skills": [
+            {
+              "id": "SK420",
+              "name": "Project Management",
+              "type": "domain",
+              "synonyms": [
+                "PM",
+                "Project Planning"
+              ],
+              "description": "Planning and executing projects",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Scheduling",
+                "Risk Management",
+                "Stakeholder Management"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK421",
+              "name": "Agile Methodologies",
+              "type": "domain",
+              "synonyms": [
+                "Agile",
+                "Scrum",
+                "Kanban"
+              ],
+              "description": "Iterative development methodologies",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Scrum",
+                "Sprint Planning",
+                "Retrospectives"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK422",
+              "name": "Scrum Master",
+              "type": "domain",
+              "synonyms": [
+                "Scrum Facilitation"
+              ],
+              "description": "Facilitating scrum teams and ceremonies",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Agile",
+                "Team Facilitation",
+                "Coaching"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK423",
+              "name": "Risk Management",
+              "type": "domain",
+              "synonyms": [
+                "Risk Assessment"
+              ],
+              "description": "Identifying and mitigating project risks",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Project Management",
+                "Analysis",
+                "Mitigation Planning"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "operations": {
+          "canonical_name": "Operations Management",
+          "skills": [
+            {
+              "id": "SK430",
+              "name": "Operations Management",
+              "type": "domain",
+              "synonyms": [
+                "Ops Management",
+                "Business Operations"
+              ],
+              "description": "Managing day-to-day business operations",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Process Improvement",
+                "Resource Management"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK431",
+              "name": "Process Improvement",
+              "type": "domain",
+              "synonyms": [
+                "Process Optimization",
+                "Continuous Improvement"
+              ],
+              "description": "Optimizing business processes",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Lean",
+                "Six Sigma",
+                "BPM"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK432",
+              "name": "Supply Chain Management",
+              "type": "domain",
+              "synonyms": [
+                "SCM",
+                "Logistics Management"
+              ],
+              "description": "Managing supply chain operations",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Inventory Management",
+                "Procurement",
+                "Logistics"
+              ],
+              "demand_trend": "stable_high"
+            }
+          ]
+        },
+        "leadership_and_strategy_extended": {
+          "canonical_name": "Leadership & Strategy Extended",
+          "skills": [
+            {
+              "id": "SK205",
+              "name": "Strategic Thinking",
+              "type": "soft",
+              "synonyms": [
+                "Strategy",
+                "Strategic Planning"
+              ],
+              "description": "Long-term planning and vision",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK206",
+              "name": "Cross-functional Collaboration",
+              "type": "soft",
+              "synonyms": [
+                "Cross-team Work",
+                "Interdepartmental"
+              ],
+              "description": "Working across organizational functions",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK207",
+              "name": "Industry Influence",
+              "type": "soft",
+              "synonyms": [
+                "Thought Leadership",
+                "Industry Recognition"
+              ],
+              "description": "Influence within the industry",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK208",
+              "name": "Organizational Leadership",
+              "type": "soft",
+              "synonyms": [
+                "Org Leadership",
+                "Executive Leadership"
+              ],
+              "description": "Leading at organizational level",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        }
+      }
+    },
+    "finance_accounting": {
+      "canonical_name": "Finance & Accounting",
+      "description": "Financial analysis, accounting, investment, and risk management",
+      "esco_mapping": "S6",
+      "onet_mapping": "2.C.3",
+      "subcategories": {
+        "financial_analysis": {
+          "canonical_name": "Financial Analysis",
+          "skills": [
+            {
+              "id": "SK500",
+              "name": "Financial Modeling",
+              "type": "technical",
+              "synonyms": [
+                "Financial Analysis",
+                "DCF Modeling"
+              ],
+              "description": "Building financial models for analysis",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Excel",
+                "Valuation",
+                "Forecasting"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK501",
+              "name": "Valuation",
+              "type": "technical",
+              "synonyms": [
+                "Business Valuation",
+                "Company Valuation"
+              ],
+              "description": "Determining business and asset values",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Financial Modeling",
+                "Due Diligence",
+                "M&A"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK502",
+              "name": "Financial Planning & Analysis",
+              "type": "domain",
+              "synonyms": [
+                "FP&A",
+                "Corporate Finance"
+              ],
+              "description": "Budgeting, forecasting, and financial planning",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Budgeting",
+                "Forecasting",
+                "Variance Analysis"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK503",
+              "name": "Investment Analysis",
+              "type": "technical",
+              "synonyms": [
+                "Investment Research"
+              ],
+              "description": "Analyzing investment opportunities",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Financial Modeling",
+                "Market Analysis",
+                "Risk Assessment"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA1",
+              "name": "Financial Modeling",
+              "type": "technical",
+              "synonyms": [
+                "Financial Models",
+                "DCF Modeling"
+              ],
+              "description": "Building financial models",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA2",
+              "name": "Excel Advanced",
+              "type": "tool",
+              "synonyms": [
+                "Advanced Excel",
+                "Excel Macros"
+              ],
+              "description": "Advanced Excel functions",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA3",
+              "name": "Financial Statement Analysis",
+              "type": "technical",
+              "synonyms": [
+                "Statement Analysis",
+                "Financial Analysis"
+              ],
+              "description": "Analyzing financial statements",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA4",
+              "name": "Accounting Principles",
+              "type": "domain",
+              "synonyms": [
+                "GAAP",
+                "IFRS",
+                "Accounting Standards"
+              ],
+              "description": "Accounting standards and principles",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA5",
+              "name": "Valuation",
+              "type": "technical",
+              "synonyms": [
+                "Company Valuation",
+                "Asset Valuation"
+              ],
+              "description": "Valuing companies and assets",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA6",
+              "name": "Budgeting & Forecasting",
+              "type": "technical",
+              "synonyms": [
+                "FP&A",
+                "Financial Planning"
+              ],
+              "description": "Budget planning and forecasting",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA7",
+              "name": "Strategic Finance",
+              "type": "technical",
+              "synonyms": [
+                "Corporate Finance",
+                "Finance Strategy"
+              ],
+              "description": "Strategic financial planning",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA8",
+              "name": "M&A Analysis",
+              "type": "technical",
+              "synonyms": [
+                "Mergers & Acquisitions",
+                "Deal Analysis"
+              ],
+              "description": "M&A transaction analysis",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA9",
+              "name": "Financial Planning & Analysis",
+              "type": "technical",
+              "synonyms": [
+                "FP&A",
+                "Financial Planning"
+              ],
+              "description": "FP&A function",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKFA10",
+              "name": "Board Reporting",
+              "type": "soft",
+              "synonyms": [
+                "Executive Reporting",
+                "Board Presentations"
+              ],
+              "description": "Reporting to board of directors",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "accounting": {
+          "canonical_name": "Accounting",
+          "skills": [
+            {
+              "id": "SK510",
+              "name": "Financial Accounting",
+              "type": "domain",
+              "synonyms": [
+                "GAAP",
+                "IFRS"
+              ],
+              "description": "Recording and reporting financial transactions",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "GAAP",
+                "Financial Statements",
+                "Bookkeeping"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK511",
+              "name": "Management Accounting",
+              "type": "domain",
+              "synonyms": [
+                "Cost Accounting",
+                "Managerial Accounting"
+              ],
+              "description": "Internal financial analysis and control",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Cost Analysis",
+                "Budgeting",
+                "Performance Measurement"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK512",
+              "name": "Tax Accounting",
+              "type": "domain",
+              "synonyms": [
+                "Tax Planning",
+                "Tax Compliance"
+              ],
+              "description": "Managing tax obligations and planning",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Tax Law",
+                "Compliance",
+                "Financial Reporting"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK513",
+              "name": "Audit",
+              "type": "domain",
+              "synonyms": [
+                "Internal Audit",
+                "External Audit"
+              ],
+              "description": "Examining financial records and controls",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Risk Assessment",
+                "Compliance",
+                "Internal Controls"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "fintech": {
+          "canonical_name": "Financial Technology",
+          "skills": [
+            {
+              "id": "SK520",
+              "name": "Quantitative Finance",
+              "type": "technical",
+              "synonyms": [
+                "Quant Finance",
+                "Quantitative Analysis"
+              ],
+              "description": "Mathematical finance and modeling",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Python",
+                "Statistics",
+                "Financial Modeling",
+                "Machine Learning"
+              ],
+              "demand_trend": "growing"
+            },
+            {
+              "id": "SK521",
+              "name": "Algorithmic Trading",
+              "type": "technical",
+              "synonyms": [
+                "Algo Trading",
+                "Automated Trading"
+              ],
+              "description": "Building automated trading systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Python",
+                "Machine Learning",
+                "Financial Markets"
+              ],
+              "demand_trend": "growing"
+            },
+            {
+              "id": "SK522",
+              "name": "Blockchain Finance",
+              "type": "technical",
+              "synonyms": [
+                "DeFi",
+                "Crypto Finance"
+              ],
+              "description": "Blockchain-based financial applications",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Blockchain",
+                "Smart Contracts",
+                "Cryptocurrency"
+              ],
+              "demand_trend": "volatile"
+            }
+          ]
+        }
+      }
+    },
+    "design_creative": {
+      "canonical_name": "Design & Creative",
+      "description": "UX/UI design, graphic design, and creative work",
+      "esco_mapping": "S7",
+      "onet_mapping": "1.A.1",
+      "subcategories": {
+        "ux_design": {
+          "canonical_name": "UX Design",
+          "skills": [
+            {
+              "id": "SK600",
+              "name": "UX Design",
+              "type": "technical",
+              "synonyms": [
+                "User Experience Design",
+                "UX"
+              ],
+              "description": "Designing user experiences",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "User Research",
+                "Wireframing",
+                "Prototyping",
+                "Usability Testing"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK601",
+              "name": "UI Design",
+              "type": "technical",
+              "synonyms": [
+                "User Interface Design",
+                "Visual Design"
+              ],
+              "description": "Designing visual interfaces",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Figma",
+                "Visual Design",
+                "Design Systems"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK602",
+              "name": "Wireframing",
+              "type": "technical",
+              "synonyms": [
+                "Low-Fidelity Design"
+              ],
+              "description": "Creating structural layouts",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "UX Design",
+                "Figma",
+                "Information Architecture"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK603",
+              "name": "Prototyping",
+              "type": "technical",
+              "synonyms": [
+                "Interactive Prototyping"
+              ],
+              "description": "Building interactive design prototypes",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Figma",
+                "Principle",
+                "InVision"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK604",
+              "name": "Design Systems",
+              "type": "technical",
+              "synonyms": [
+                "Component Libraries"
+              ],
+              "description": "Creating scalable design systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "UI Design",
+                "Figma",
+                "Documentation"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK605",
+              "name": "Service Design",
+              "type": "technical",
+              "synonyms": [
+                "Experience Design"
+              ],
+              "description": "Designing end-to-end service experiences",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Journey Mapping",
+                "UX Design",
+                "Systems Thinking"
+              ],
+              "demand_trend": "growing"
+            }
+          ]
+        },
+        "design_tools": {
+          "canonical_name": "Design Tools",
+          "skills": [
+            {
+              "id": "SK610",
+              "name": "Figma",
+              "type": "tool",
+              "synonyms": [],
+              "description": "Collaborative design platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "UI Design",
+                "Prototyping",
+                "Design Systems"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK611",
+              "name": "Adobe Creative Suite",
+              "type": "tool",
+              "synonyms": [
+                "Adobe CC",
+                "Photoshop",
+                "Illustrator"
+              ],
+              "description": "Adobe creative applications",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Graphic Design",
+                "Photo Editing",
+                "Illustration"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK612",
+              "name": "Sketch",
+              "type": "tool",
+              "synonyms": [],
+              "description": "Mac design application",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "UI Design",
+                "Prototyping"
+              ],
+              "demand_trend": "declining"
+            }
+          ]
+        },
+        "graphic_design": {
+          "canonical_name": "Graphic Design",
+          "skills": [
+            {
+              "id": "SK620",
+              "name": "Graphic Design",
+              "type": "technical",
+              "synonyms": [
+                "Visual Communication"
+              ],
+              "description": "Creating visual content",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Typography",
+                "Color Theory",
+                "Layout Design"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK621",
+              "name": "Brand Design",
+              "type": "technical",
+              "synonyms": [
+                "Brand Identity",
+                "Branding"
+              ],
+              "description": "Creating brand visual identity",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Logo Design",
+                "Brand Guidelines",
+                "Visual Identity"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK622",
+              "name": "Motion Design",
+              "type": "technical",
+              "synonyms": [
+                "Motion Graphics",
+                "Animation"
+              ],
+              "description": "Creating animated visual content",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "After Effects",
+                "Animation",
+                "Video Production"
+              ],
+              "demand_trend": "growing"
+            }
+          ]
+        },
+        "ux_ui_design_extended": {
+          "canonical_name": "UX/UI Design Extended",
+          "skills": [
+            {
+              "id": "SK403",
+              "name": "Prototyping",
+              "type": "technical",
+              "synonyms": [
+                "Prototype",
+                "Interactive Mockups"
+              ],
+              "description": "Creating interactive prototypes",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK404",
+              "name": "Figma",
+              "type": "tool",
+              "synonyms": [
+                "Figma Design",
+                "Figma Prototyping"
+              ],
+              "description": "Collaborative design tool",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK405",
+              "name": "Design Thinking",
+              "type": "technical",
+              "synonyms": [
+                "Human-Centered Design",
+                "Design Process"
+              ],
+              "description": "Human-centered design methodology",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK406",
+              "name": "Usability Testing",
+              "type": "technical",
+              "synonyms": [
+                "User Testing",
+                "UX Testing"
+              ],
+              "description": "Testing designs with users",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK407",
+              "name": "Information Architecture",
+              "type": "technical",
+              "synonyms": [
+                "IA",
+                "Content Structure"
+              ],
+              "description": "Organizing and structuring content",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK408",
+              "name": "Sketch",
+              "type": "tool",
+              "synonyms": [
+                "Sketch App",
+                "Sketch Design"
+              ],
+              "description": "Digital design tool for Mac",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK409",
+              "name": "Interaction Design",
+              "type": "technical",
+              "synonyms": [
+                "IxD",
+                "Interactive Design"
+              ],
+              "description": "Designing interactive experiences",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK414",
+              "name": "Design Critique",
+              "type": "soft",
+              "synonyms": [
+                "Design Feedback",
+                "Design Review"
+              ],
+              "description": "Providing constructive design feedback",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK415",
+              "name": "Design Ops",
+              "type": "technical",
+              "synonyms": [
+                "DesignOps",
+                "Design Operations"
+              ],
+              "description": "Scaling design processes",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK416",
+              "name": "Cross-platform Design",
+              "type": "technical",
+              "synonyms": [
+                "Multi-platform",
+                "Responsive Design"
+              ],
+              "description": "Designing for multiple platforms",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK417",
+              "name": "Design Research Leadership",
+              "type": "soft",
+              "synonyms": [
+                "Research Leadership",
+                "UX Research Management"
+              ],
+              "description": "Leading design research teams",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        }
+      }
+    },
+    "marketing_sales": {
+      "canonical_name": "Marketing & Sales",
+      "description": "Digital marketing, sales, growth, and customer acquisition",
+      "esco_mapping": "S8",
+      "onet_mapping": "2.B.1",
+      "subcategories": {
+        "digital_marketing": {
+          "canonical_name": "Digital Marketing",
+          "skills": [
+            {
+              "id": "SK700",
+              "name": "Digital Marketing",
+              "type": "domain",
+              "synonyms": [
+                "Online Marketing"
+              ],
+              "description": "Marketing through digital channels",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "SEO",
+                "Social Media",
+                "Content Marketing",
+                "PPC"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK701",
+              "name": "SEO",
+              "type": "technical",
+              "synonyms": [
+                "Search Engine Optimization"
+              ],
+              "description": "Optimizing for search engines",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Content Marketing",
+                "Analytics",
+                "Technical SEO"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK702",
+              "name": "Content Marketing",
+              "type": "domain",
+              "synonyms": [
+                "Content Strategy"
+              ],
+              "description": "Creating and distributing valuable content",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Copywriting",
+                "SEO",
+                "Social Media"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK703",
+              "name": "Social Media Marketing",
+              "type": "domain",
+              "synonyms": [
+                "SMM",
+                "Social Marketing"
+              ],
+              "description": "Marketing through social platforms",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Content Creation",
+                "Community Management",
+                "Analytics"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK704",
+              "name": "Marketing Analytics",
+              "type": "technical",
+              "synonyms": [
+                "Marketing Measurement"
+              ],
+              "description": "Measuring marketing performance",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Google Analytics",
+                "Attribution",
+                "A/B Testing"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK705",
+              "name": "Growth Marketing",
+              "type": "domain",
+              "synonyms": [
+                "Growth Hacking"
+              ],
+              "description": "Data-driven marketing for growth",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Analytics",
+                "Experimentation",
+                "Product Marketing"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SKMK1",
+              "name": "Digital Marketing",
+              "type": "technical",
+              "synonyms": [
+                "Online Marketing",
+                "Internet Marketing"
+              ],
+              "description": "Marketing through digital channels",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK2",
+              "name": "Content Creation",
+              "type": "technical",
+              "synonyms": [
+                "Content Marketing",
+                "Content Development"
+              ],
+              "description": "Creating marketing content",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK3",
+              "name": "Social Media Marketing",
+              "type": "technical",
+              "synonyms": [
+                "Social Media",
+                "SMM"
+              ],
+              "description": "Marketing on social platforms",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK4",
+              "name": "Marketing Analytics",
+              "type": "technical",
+              "synonyms": [
+                "Marketing Metrics",
+                "Campaign Analytics"
+              ],
+              "description": "Analyzing marketing performance",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK5",
+              "name": "SEO/SEM",
+              "type": "technical",
+              "synonyms": [
+                "Search Marketing",
+                "Search Optimization"
+              ],
+              "description": "Search engine optimization/marketing",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK6",
+              "name": "Email Marketing",
+              "type": "technical",
+              "synonyms": [
+                "Email Campaigns",
+                "Newsletter Marketing"
+              ],
+              "description": "Marketing through email",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK7",
+              "name": "Campaign Management",
+              "type": "technical",
+              "synonyms": [
+                "Campaign Planning",
+                "Marketing Campaigns"
+              ],
+              "description": "Managing marketing campaigns",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK8",
+              "name": "Marketing Strategy",
+              "type": "technical",
+              "synonyms": [
+                "Marketing Planning",
+                "Strategic Marketing"
+              ],
+              "description": "Strategic marketing planning",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK9",
+              "name": "Brand Management",
+              "type": "technical",
+              "synonyms": [
+                "Branding",
+                "Brand Strategy"
+              ],
+              "description": "Managing brand identity",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK10",
+              "name": "Budget Management",
+              "type": "technical",
+              "synonyms": [
+                "Marketing Budget",
+                "Budget Planning"
+              ],
+              "description": "Managing marketing budgets",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK11",
+              "name": "Cross-channel Marketing",
+              "type": "technical",
+              "synonyms": [
+                "Omnichannel",
+                "Multi-channel"
+              ],
+              "description": "Marketing across channels",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK12",
+              "name": "Marketing Leadership",
+              "type": "soft",
+              "synonyms": [
+                "Marketing Management",
+                "CMO Skills"
+              ],
+              "description": "Leading marketing teams",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SKMK13",
+              "name": "GTM Strategy",
+              "type": "technical",
+              "synonyms": [
+                "Go-to-Market",
+                "Launch Strategy"
+              ],
+              "description": "Go-to-market planning",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "sales": {
+          "canonical_name": "Sales",
+          "skills": [
+            {
+              "id": "SK710",
+              "name": "Sales",
+              "type": "domain",
+              "synonyms": [
+                "Selling",
+                "Business Development"
+              ],
+              "description": "Selling products and services",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Negotiation",
+                "Relationship Building",
+                "CRM"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK711",
+              "name": "B2B Sales",
+              "type": "domain",
+              "synonyms": [
+                "Enterprise Sales",
+                "Business Sales"
+              ],
+              "description": "Selling to businesses",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Account Management",
+                "Solution Selling",
+                "Negotiation"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK712",
+              "name": "SaaS Sales",
+              "type": "domain",
+              "synonyms": [
+                "Software Sales"
+              ],
+              "description": "Selling software subscriptions",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "B2B Sales",
+                "Demo Skills",
+                "Pipeline Management"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK713",
+              "name": "Customer Success",
+              "type": "domain",
+              "synonyms": [
+                "CSM",
+                "Client Success"
+              ],
+              "description": "Ensuring customer outcomes",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Account Management",
+                "Relationship Building",
+                "Product Knowledge"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK714",
+              "name": "Revenue Operations",
+              "type": "domain",
+              "synonyms": [
+                "RevOps"
+              ],
+              "description": "Aligning sales, marketing, and CS operations",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "CRM",
+                "Analytics",
+                "Process Optimization"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        }
+      }
+    },
+    "soft_skills": {
+      "canonical_name": "Professional & Soft Skills",
+      "description": "Communication, leadership, and interpersonal skills",
+      "esco_mapping": "T",
+      "onet_mapping": "4.A",
+      "subcategories": {
+        "communication": {
+          "canonical_name": "Communication",
+          "skills": [
+            {
+              "id": "SK800",
+              "name": "Communication",
+              "type": "soft",
+              "synonyms": [
+                "Communication Skills"
+              ],
+              "description": "Effective verbal and written communication",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Writing",
+                "Presentation",
+                "Active Listening"
+              ],
+              "demand_trend": "evergreen"
+            },
+            {
+              "id": "SK801",
+              "name": "Presentation Skills",
+              "type": "soft",
+              "synonyms": [
+                "Public Speaking",
+                "Presenting"
+              ],
+              "description": "Delivering effective presentations",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Communication",
+                "Storytelling",
+                "Visual Design"
+              ],
+              "demand_trend": "evergreen"
+            },
+            {
+              "id": "SK802",
+              "name": "Technical Writing",
+              "type": "soft",
+              "synonyms": [
+                "Documentation"
+              ],
+              "description": "Writing technical documentation",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Writing",
+                "Documentation",
+                "Communication"
+              ],
+              "demand_trend": "growing"
+            },
+            {
+              "id": "SK803",
+              "name": "Stakeholder Management",
+              "type": "soft",
+              "synonyms": [
+                "Stakeholder Communication"
+              ],
+              "description": "Managing stakeholder relationships",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Communication",
+                "Negotiation",
+                "Influence"
+              ],
+              "demand_trend": "stable_high"
+            }
+          ]
+        },
+        "leadership": {
+          "canonical_name": "Leadership",
+          "skills": [
+            {
+              "id": "SK810",
+              "name": "Leadership",
+              "type": "soft",
+              "synonyms": [
+                "Team Leadership"
+              ],
+              "description": "Leading teams and organizations",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "People Management",
+                "Decision Making",
+                "Strategy"
+              ],
+              "demand_trend": "evergreen"
+            },
+            {
+              "id": "SK811",
+              "name": "People Management",
+              "type": "soft",
+              "synonyms": [
+                "Team Management",
+                "Managing People"
+              ],
+              "description": "Managing and developing team members",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Coaching",
+                "Performance Management",
+                "Feedback"
+              ],
+              "demand_trend": "evergreen"
+            },
+            {
+              "id": "SK812",
+              "name": "Coaching",
+              "type": "soft",
+              "synonyms": [
+                "Mentoring"
+              ],
+              "description": "Developing others through coaching",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Leadership",
+                "Communication",
+                "Feedback"
+              ],
+              "demand_trend": "growing"
+            },
+            {
+              "id": "SK813",
+              "name": "Change Management",
+              "type": "soft",
+              "synonyms": [
+                "Organizational Change"
+              ],
+              "description": "Leading organizational change",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Leadership",
+                "Communication",
+                "Strategy"
+              ],
+              "demand_trend": "stable_high"
+            }
+          ]
+        },
+        "cognitive": {
+          "canonical_name": "Cognitive Skills",
+          "skills": [
+            {
+              "id": "SK820",
+              "name": "Problem Solving",
+              "type": "soft",
+              "synonyms": [
+                "Analytical Thinking"
+              ],
+              "description": "Solving complex problems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Critical Thinking",
+                "Analysis",
+                "Decision Making"
+              ],
+              "demand_trend": "evergreen"
+            },
+            {
+              "id": "SK821",
+              "name": "Critical Thinking",
+              "type": "soft",
+              "synonyms": [
+                "Analytical Skills"
+              ],
+              "description": "Evaluating information objectively",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Problem Solving",
+                "Analysis",
+                "Logic"
+              ],
+              "demand_trend": "evergreen"
+            },
+            {
+              "id": "SK822",
+              "name": "Decision Making",
+              "type": "soft",
+              "synonyms": [
+                "Judgment"
+              ],
+              "description": "Making effective decisions",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Analysis",
+                "Risk Assessment",
+                "Critical Thinking"
+              ],
+              "demand_trend": "evergreen"
+            },
+            {
+              "id": "SK823",
+              "name": "Creativity",
+              "type": "soft",
+              "synonyms": [
+                "Innovation",
+                "Creative Thinking"
+              ],
+              "description": "Generating novel ideas",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Problem Solving",
+                "Design Thinking"
+              ],
+              "demand_trend": "growing"
+            },
+            {
+              "id": "SK824",
+              "name": "Adaptability",
+              "type": "soft",
+              "synonyms": [
+                "Flexibility",
+                "Agility"
+              ],
+              "description": "Adapting to change",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Learning Agility",
+                "Resilience"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "collaboration": {
+          "canonical_name": "Collaboration",
+          "skills": [
+            {
+              "id": "SK830",
+              "name": "Teamwork",
+              "type": "soft",
+              "synonyms": [
+                "Collaboration",
+                "Team Player"
+              ],
+              "description": "Working effectively in teams",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Communication",
+                "Cooperation",
+                "Conflict Resolution"
+              ],
+              "demand_trend": "evergreen"
+            },
+            {
+              "id": "SK831",
+              "name": "Cross-functional Collaboration",
+              "type": "soft",
+              "synonyms": [
+                "Cross-team Collaboration"
+              ],
+              "description": "Working across departments",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Communication",
+                "Stakeholder Management"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK832",
+              "name": "Remote Collaboration",
+              "type": "soft",
+              "synonyms": [
+                "Virtual Collaboration"
+              ],
+              "description": "Working effectively in distributed teams",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Communication",
+                "Tools",
+                "Time Management"
+              ],
+              "demand_trend": "high_growth"
+            }
+          ]
+        }
+      }
+    },
+    "domain_specific": {
+      "canonical_name": "Domain & Industry Knowledge",
+      "description": "Industry-specific knowledge and compliance",
+      "esco_mapping": "K",
+      "onet_mapping": "2.C",
+      "subcategories": {
+        "healthcare": {
+          "canonical_name": "Healthcare",
+          "skills": [
+            {
+              "id": "SK900",
+              "name": "Healthcare Domain Knowledge",
+              "type": "domain",
+              "synonyms": [
+                "Healthcare Industry"
+              ],
+              "description": "Understanding healthcare systems and processes",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "HIPAA",
+                "Clinical Workflows",
+                "Medical Terminology"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK901",
+              "name": "HIPAA Compliance",
+              "type": "domain",
+              "synonyms": [
+                "Healthcare Compliance"
+              ],
+              "description": "Health data privacy regulations",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Data Privacy",
+                "Compliance",
+                "Healthcare"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK902",
+              "name": "Clinical Informatics",
+              "type": "domain",
+              "synonyms": [
+                "Health Informatics"
+              ],
+              "description": "Healthcare information systems",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "EHR Systems",
+                "Healthcare Analytics"
+              ],
+              "demand_trend": "growing"
+            }
+          ]
+        },
+        "finance_domain": {
+          "canonical_name": "Finance Domain",
+          "skills": [
+            {
+              "id": "SK910",
+              "name": "Financial Services Domain",
+              "type": "domain",
+              "synonyms": [
+                "Banking Domain"
+              ],
+              "description": "Understanding financial services industry",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Regulatory Compliance",
+                "Risk Management"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK911",
+              "name": "Regulatory Compliance",
+              "type": "domain",
+              "synonyms": [
+                "Financial Compliance",
+                "AML",
+                "KYC"
+              ],
+              "description": "Financial regulations and compliance",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Risk Management",
+                "Audit",
+                "Legal"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK912",
+              "name": "Capital Markets",
+              "type": "domain",
+              "synonyms": [
+                "Trading",
+                "Securities"
+              ],
+              "description": "Securities and trading knowledge",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Trading Systems",
+                "Risk Management"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "legal": {
+          "canonical_name": "Legal",
+          "skills": [
+            {
+              "id": "SK920",
+              "name": "GDPR",
+              "type": "domain",
+              "synonyms": [
+                "Data Protection",
+                "Privacy Compliance"
+              ],
+              "description": "EU data protection regulations",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Data Privacy",
+                "Compliance",
+                "Legal"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK921",
+              "name": "Contract Law",
+              "type": "domain",
+              "synonyms": [
+                "Contract Management"
+              ],
+              "description": "Legal contracts and agreements",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Negotiation",
+                "Legal",
+                "Compliance"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK922",
+              "name": "Intellectual Property",
+              "type": "domain",
+              "synonyms": [
+                "IP",
+                "Patents",
+                "Trademarks"
+              ],
+              "description": "IP protection and management",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Legal",
+                "Patent Law",
+                "Licensing"
+              ],
+              "demand_trend": "stable"
+            }
+          ]
+        },
+        "sustainability": {
+          "canonical_name": "Sustainability",
+          "skills": [
+            {
+              "id": "SK930",
+              "name": "ESG",
+              "type": "domain",
+              "synonyms": [
+                "Environmental Social Governance",
+                "Sustainability"
+              ],
+              "description": "Environmental, social, governance practices",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Sustainability",
+                "Reporting",
+                "Compliance"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK931",
+              "name": "Carbon Accounting",
+              "type": "domain",
+              "synonyms": [
+                "GHG Accounting",
+                "Carbon Footprint"
+              ],
+              "description": "Measuring and reporting carbon emissions",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "ESG",
+                "Sustainability",
+                "Data Analysis"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK932",
+              "name": "Circular Economy",
+              "type": "domain",
+              "synonyms": [
+                "Sustainable Business"
+              ],
+              "description": "Circular and sustainable business models",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Sustainability",
+                "Supply Chain",
+                "Innovation"
+              ],
+              "demand_trend": "growing"
+            }
+          ]
+        }
+      }
+    },
+    "certifications": {
+      "canonical_name": "Professional Certifications",
+      "description": "Industry-recognized professional certifications",
+      "esco_mapping": "Q",
+      "subcategories": {
+        "cloud_certifications": {
+          "canonical_name": "Cloud Certifications",
+          "skills": [
+            {
+              "id": "CERT001",
+              "name": "AWS Solutions Architect",
+              "type": "certification",
+              "synonyms": [
+                "AWS SA",
+                "AWS Certified Solutions Architect"
+              ],
+              "description": "AWS architecture certification",
+              "proficiency_levels": [
+                "associate",
+                "professional"
+              ],
+              "related_skills": [
+                "AWS",
+                "Cloud Architecture"
+              ],
+              "demand_trend": "high_growth",
+              "issuing_body": "Amazon Web Services",
+              "validity_period": "3 years"
+            },
+            {
+              "id": "CERT002",
+              "name": "Azure Solutions Architect",
+              "type": "certification",
+              "synonyms": [
+                "Azure Architect",
+                "AZ-305"
+              ],
+              "description": "Microsoft Azure architecture certification",
+              "proficiency_levels": [
+                "expert"
+              ],
+              "related_skills": [
+                "Azure",
+                "Cloud Architecture"
+              ],
+              "demand_trend": "high_growth",
+              "issuing_body": "Microsoft"
+            },
+            {
+              "id": "CERT003",
+              "name": "Google Cloud Professional",
+              "type": "certification",
+              "synonyms": [
+                "GCP Professional"
+              ],
+              "description": "Google Cloud architecture certification",
+              "proficiency_levels": [
+                "professional"
+              ],
+              "related_skills": [
+                "GCP",
+                "Cloud Architecture"
+              ],
+              "demand_trend": "growing",
+              "issuing_body": "Google"
+            },
+            {
+              "id": "CERT004",
+              "name": "Kubernetes Administrator",
+              "type": "certification",
+              "synonyms": [
+                "CKA",
+                "Certified Kubernetes Administrator"
+              ],
+              "description": "Kubernetes administration certification",
+              "proficiency_levels": [
+                "professional"
+              ],
+              "related_skills": [
+                "Kubernetes",
+                "DevOps"
+              ],
+              "demand_trend": "high_growth",
+              "issuing_body": "CNCF"
+            }
+          ]
+        },
+        "project_certifications": {
+          "canonical_name": "Project Management Certifications",
+          "skills": [
+            {
+              "id": "CERT010",
+              "name": "PMP",
+              "type": "certification",
+              "synonyms": [
+                "Project Management Professional"
+              ],
+              "description": "Project management certification",
+              "proficiency_levels": [
+                "professional"
+              ],
+              "related_skills": [
+                "Project Management"
+              ],
+              "demand_trend": "stable_high",
+              "issuing_body": "PMI"
+            },
+            {
+              "id": "CERT011",
+              "name": "Certified Scrum Master",
+              "type": "certification",
+              "synonyms": [
+                "CSM"
+              ],
+              "description": "Scrum methodology certification",
+              "proficiency_levels": [
+                "professional"
+              ],
+              "related_skills": [
+                "Agile",
+                "Scrum"
+              ],
+              "demand_trend": "stable",
+              "issuing_body": "Scrum Alliance"
+            },
+            {
+              "id": "CERT012",
+              "name": "PRINCE2",
+              "type": "certification",
+              "synonyms": [
+                "PRINCE2 Practitioner"
+              ],
+              "description": "Project management methodology",
+              "proficiency_levels": [
+                "foundation",
+                "practitioner"
+              ],
+              "related_skills": [
+                "Project Management"
+              ],
+              "demand_trend": "stable",
+              "issuing_body": "Axelos"
+            }
+          ]
+        },
+        "security_certifications": {
+          "canonical_name": "Security Certifications",
+          "skills": [
+            {
+              "id": "CERT020",
+              "name": "CISSP",
+              "type": "certification",
+              "synonyms": [
+                "Certified Information Systems Security Professional"
+              ],
+              "description": "Advanced security certification",
+              "proficiency_levels": [
+                "professional"
+              ],
+              "related_skills": [
+                "Cybersecurity",
+                "Security Architecture"
+              ],
+              "demand_trend": "stable_high",
+              "issuing_body": "ISC2"
+            },
+            {
+              "id": "CERT021",
+              "name": "CompTIA Security+",
+              "type": "certification",
+              "synonyms": [
+                "Security+",
+                "Sec+"
+              ],
+              "description": "Entry-level security certification",
+              "proficiency_levels": [
+                "entry"
+              ],
+              "related_skills": [
+                "Cybersecurity"
+              ],
+              "demand_trend": "stable",
+              "issuing_body": "CompTIA"
+            },
+            {
+              "id": "CERT022",
+              "name": "CEH",
+              "type": "certification",
+              "synonyms": [
+                "Certified Ethical Hacker"
+              ],
+              "description": "Ethical hacking certification",
+              "proficiency_levels": [
+                "professional"
+              ],
+              "related_skills": [
+                "Penetration Testing",
+                "Cybersecurity"
+              ],
+              "demand_trend": "stable",
+              "issuing_body": "EC-Council"
+            }
+          ]
+        },
+        "data_certifications": {
+          "canonical_name": "Data Certifications",
+          "skills": [
+            {
+              "id": "CERT030",
+              "name": "Google Data Engineer",
+              "type": "certification",
+              "synonyms": [
+                "GCP Data Engineer"
+              ],
+              "description": "Google data engineering certification",
+              "proficiency_levels": [
+                "professional"
+              ],
+              "related_skills": [
+                "Data Engineering",
+                "GCP",
+                "BigQuery"
+              ],
+              "demand_trend": "high_growth",
+              "issuing_body": "Google"
+            },
+            {
+              "id": "CERT031",
+              "name": "AWS Data Analytics",
+              "type": "certification",
+              "synonyms": [
+                "AWS Analytics Specialty"
+              ],
+              "description": "AWS data analytics certification",
+              "proficiency_levels": [
+                "specialty"
+              ],
+              "related_skills": [
+                "Data Analytics",
+                "AWS"
+              ],
+              "demand_trend": "growing",
+              "issuing_body": "Amazon Web Services"
+            },
+            {
+              "id": "CERT032",
+              "name": "Databricks Certified",
+              "type": "certification",
+              "synonyms": [
+                "Databricks Data Engineer"
+              ],
+              "description": "Databricks platform certification",
+              "proficiency_levels": [
+                "associate",
+                "professional"
+              ],
+              "related_skills": [
+                "Spark",
+                "Data Engineering"
+              ],
+              "demand_trend": "high_growth",
+              "issuing_body": "Databricks"
+            }
+          ]
+        },
+        "finance_certifications": {
+          "canonical_name": "Finance Certifications",
+          "skills": [
+            {
+              "id": "CERT040",
+              "name": "CFA",
+              "type": "certification",
+              "synonyms": [
+                "Chartered Financial Analyst"
+              ],
+              "description": "Investment management certification",
+              "proficiency_levels": [
+                "level_1",
+                "level_2",
+                "level_3"
+              ],
+              "related_skills": [
+                "Investment Analysis",
+                "Financial Modeling"
+              ],
+              "demand_trend": "stable",
+              "issuing_body": "CFA Institute"
+            },
+            {
+              "id": "CERT041",
+              "name": "CPA",
+              "type": "certification",
+              "synonyms": [
+                "Certified Public Accountant"
+              ],
+              "description": "Accounting professional certification",
+              "proficiency_levels": [
+                "professional"
+              ],
+              "related_skills": [
+                "Accounting",
+                "Audit",
+                "Tax"
+              ],
+              "demand_trend": "stable",
+              "issuing_body": "AICPA"
+            },
+            {
+              "id": "CERT042",
+              "name": "FRM",
+              "type": "certification",
+              "synonyms": [
+                "Financial Risk Manager"
+              ],
+              "description": "Risk management certification",
+              "proficiency_levels": [
+                "part_1",
+                "part_2"
+              ],
+              "related_skills": [
+                "Risk Management",
+                "Financial Analysis"
+              ],
+              "demand_trend": "stable",
+              "issuing_body": "GARP"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "skill_relationships": {
+    "relationship_types": [
+      {
+        "type": "prerequisite",
+        "description": "Skill A is required before learning Skill B"
+      },
+      {
+        "type": "complementary",
+        "description": "Skills commonly used together"
+      },
+      {
+        "type": "similar",
+        "description": "Skills with overlapping concepts"
+      },
+      {
+        "type": "specialization",
+        "description": "Skill B is a specialization of Skill A"
+      },
+      {
+        "type": "tool_for",
+        "description": "Tool used to apply a skill"
+      }
+    ],
+    "examples": [
+      {
+        "from_skill": "Python",
+        "to_skill": "Machine Learning",
+        "relationship": "prerequisite"
+      },
+      {
+        "from_skill": "React",
+        "to_skill": "TypeScript",
+        "relationship": "complementary"
+      },
+      {
+        "from_skill": "Deep Learning",
+        "to_skill": "Machine Learning",
+        "relationship": "specialization"
+      },
+      {
+        "from_skill": "Figma",
+        "to_skill": "UI Design",
+        "relationship": "tool_for"
+      }
+    ]
+  },
+  "proficiency_levels": {
+    "basic": {
+      "level": 1,
+      "onet_equivalent": "1-2",
+      "description": "Foundational knowledge, can perform basic tasks with guidance",
+      "typical_experience": "0-1 years"
+    },
+    "intermediate": {
+      "level": 2,
+      "onet_equivalent": "3-4",
+      "description": "Working knowledge, can perform independently",
+      "typical_experience": "1-3 years"
+    },
+    "advanced": {
+      "level": 3,
+      "onet_equivalent": "5-6",
+      "description": "Deep expertise, can handle complex scenarios",
+      "typical_experience": "3-7 years"
+    },
+    "expert": {
+      "level": 4,
+      "onet_equivalent": "7",
+      "description": "Recognized expert, can innovate and lead others",
+      "typical_experience": "7+ years"
+    }
+  },
+  "demand_trends": {
+    "high_growth": {
+      "description": "Rapidly increasing demand, high job growth",
+      "growth_rate": "> 15% annually"
+    },
+    "growing": {
+      "description": "Steady increase in demand",
+      "growth_rate": "5-15% annually"
+    },
+    "stable_high": {
+      "description": "Consistent high demand",
+      "growth_rate": "0-5% annually"
+    },
+    "stable": {
+      "description": "Steady, consistent demand",
+      "growth_rate": "~0% annually"
+    },
+    "declining": {
+      "description": "Decreasing demand over time",
+      "growth_rate": "< 0% annually"
+    },
+    "volatile": {
+      "description": "Unpredictable demand fluctuations",
+      "growth_rate": "varies significantly"
+    },
+    "evergreen": {
+      "description": "Always in demand regardless of trends",
+      "growth_rate": "perpetual demand"
+    }
+  },
+  "validation_rules": {
+    "minimum_skills_per_subcategory": 3,
+    "require_related_skills": true,
+    "require_proficiency_levels": true,
+    "allow_emerging_skills": true,
+    "synonym_minimum": 0,
+    "id_format": "SK[0-9]{3}|CERT[0-9]{3}"
+  }
+}

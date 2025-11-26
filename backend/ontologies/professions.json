@@ -1,15 +1,16 @@
 {
   "schema_metadata": {
-    "version": "3.0.0",
-    "last_updated": "2025-08-29T23:15:00Z",
-    "total_professions": 500,
-    "total_categories": 47,
-    "total_subcategories": 156,
-    "description": "Comprehensive profession classification based on ISCO-08 standards with modern role definitions",
-    "standards_basis": ["ISCO-08", "O*NET", "Modern Role Classifications"],
-    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
-    "coverage": "Complete professional taxonomy with hierarchical structure and modern tech roles",
-    "source_files": ["education_career_paths.json", "role_industry_mapping.json", "domain_taxonomy.json"]
+    "version": "4.0.0",
+    "last_updated": "2025-01-26T00:00:00Z",
+    "total_professions": 550,
+    "total_categories": 52,
+    "total_subcategories": 180,
+    "description": "Comprehensive profession classification based on ISCO-08 standards with modern role definitions and career level integration",
+    "standards_basis": ["ISCO-08", "O*NET 30.0", "ESCO v1.2", "Modern Role Classifications"],
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America", "Asia-Pacific"],
+    "coverage": "Complete professional taxonomy with hierarchical structure, modern tech roles, and career level integration",
+    "source_files": ["education_career_paths.json", "role_industry_mapping.json", "domain_taxonomy.json", "career_levels.json"],
+    "career_levels_reference": "career_levels.json"
   },
   "professions": {
     "managers": {
@@ -502,13 +503,6 @@
           "isco_unit_group": "214",
           "synonyms": ["engineer", "engineering professional", "technical engineer"],
           "confidence": 0.90
-        },
-        "research_scientists": {
-          "canonical_name": "Research Scientists",
-          "description": "Conduct research and experiments to advance scientific knowledge",
-          "isco_unit_group": "2110",
-          "synonyms": ["research scientist", "scientist", "researcher", "laboratory scientist"],
-          "confidence": 0.95
         },
         "statisticians": {
           "canonical_name": "Statisticians & Mathematical Scientists",
@@ -1133,28 +1127,225 @@
     }
   },
   "emerging_roles": {
+    "data_engineers": {
+      "canonical_name": "Data Engineers",
+      "description": "Design and build data pipelines, infrastructure, and systems for data processing",
+      "isco_unit_group": "2521",
+      "synonyms": ["data engineer", "data pipeline engineer", "ETL developer", "data infrastructure engineer"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["Python", "SQL", "Apache Spark", "ETL/ELT", "Data Warehousing"],
+      "confidence": 0.95
+    },
+    "mlops_engineers": {
+      "canonical_name": "MLOps Engineers",
+      "description": "Operationalize machine learning models and manage ML infrastructure",
+      "isco_unit_group": "2522",
+      "synonyms": ["mlops engineer", "ml engineer", "machine learning operations", "ai ops"],
+      "typical_career_levels": ["IC3", "IC4", "IC5"],
+      "skills_required": ["MLOps", "Kubernetes", "Docker", "Python", "CI/CD"],
+      "confidence": 0.93
+    },
+    "platform_engineers": {
+      "canonical_name": "Platform Engineers",
+      "description": "Build and maintain internal developer platforms and infrastructure",
+      "isco_unit_group": "2522",
+      "synonyms": ["platform engineer", "infrastructure engineer", "developer platform engineer"],
+      "typical_career_levels": ["IC3", "IC4", "IC5"],
+      "skills_required": ["Kubernetes", "Terraform", "CI/CD", "Cloud Platforms"],
+      "confidence": 0.92
+    },
+    "site_reliability_engineers": {
+      "canonical_name": "Site Reliability Engineers",
+      "description": "Ensure reliability and performance of production systems at scale",
+      "isco_unit_group": "2522",
+      "synonyms": ["sre", "site reliability engineer", "reliability engineer", "production engineer"],
+      "typical_career_levels": ["IC3", "IC4", "IC5"],
+      "skills_required": ["Site Reliability Engineering", "Monitoring", "Kubernetes", "Python"],
+      "confidence": 0.94
+    },
+    "solutions_architects": {
+      "canonical_name": "Solutions Architects",
+      "description": "Design technical solutions for customer needs, bridging sales and engineering",
+      "isco_unit_group": "2511",
+      "synonyms": ["solutions architect", "sa", "technical architect", "enterprise architect"],
+      "typical_career_levels": ["IC4", "IC5"],
+      "skills_required": ["System Design", "Cloud Platforms", "API Design", "Communication"],
+      "confidence": 0.94
+    },
+    "developer_advocates": {
+      "canonical_name": "Developer Advocates & Relations",
+      "description": "Build developer communities, create content, and advocate for developer needs",
+      "isco_unit_group": "2431",
+      "synonyms": ["developer advocate", "devrel", "developer relations", "developer evangelist"],
+      "typical_career_levels": ["IC3", "IC4", "IC5"],
+      "skills_required": ["Communication", "Technical Writing", "Content Marketing", "Programming"],
+      "confidence": 0.90
+    },
+    "technical_writers": {
+      "canonical_name": "Technical Writers",
+      "description": "Create documentation, guides, and technical content for software products",
+      "isco_unit_group": "2641",
+      "synonyms": ["technical writer", "documentation engineer", "tech writer", "api writer"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["Technical Writing", "Documentation", "Communication"],
+      "confidence": 0.93
+    },
+    "customer_success_managers": {
+      "canonical_name": "Customer Success Managers",
+      "description": "Ensure customer outcomes, drive adoption, and manage ongoing relationships",
+      "isco_unit_group": "2431",
+      "synonyms": ["csm", "customer success manager", "client success manager", "account manager"],
+      "typical_career_levels": ["IC2", "IC3", "IC4", "M1"],
+      "skills_required": ["Customer Success", "Communication", "Product Knowledge"],
+      "confidence": 0.93
+    },
+    "revenue_operations_specialists": {
+      "canonical_name": "Revenue Operations Specialists",
+      "description": "Align sales, marketing, and customer success operations for revenue growth",
+      "isco_unit_group": "2421",
+      "synonyms": ["revops", "revenue operations", "sales operations", "go-to-market operations"],
+      "typical_career_levels": ["IC2", "IC3", "IC4", "M1"],
+      "skills_required": ["Revenue Operations", "CRM", "Analytics", "Process Optimization"],
+      "confidence": 0.88
+    },
+    "security_engineers": {
+      "canonical_name": "Security Engineers",
+      "description": "Design and implement security controls and systems to protect applications",
+      "isco_unit_group": "2529",
+      "synonyms": ["security engineer", "application security engineer", "appsec engineer", "infosec engineer"],
+      "typical_career_levels": ["IC3", "IC4", "IC5"],
+      "skills_required": ["Cybersecurity", "Application Security", "Cloud Security"],
+      "confidence": 0.94
+    },
+    "penetration_testers": {
+      "canonical_name": "Penetration Testers",
+      "description": "Conduct authorized security testing to identify vulnerabilities",
+      "isco_unit_group": "2529",
+      "synonyms": ["penetration tester", "pen tester", "ethical hacker", "offensive security"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["Penetration Testing", "Security Assessment", "Network Security"],
+      "confidence": 0.92
+    },
+    "ai_ethics_specialists": {
+      "canonical_name": "AI Ethics & Responsible AI Specialists",
+      "description": "Ensure AI systems are developed and deployed responsibly and ethically",
+      "isco_unit_group": "2120",
+      "synonyms": ["ai ethics specialist", "responsible ai", "ai governance", "ml ethics"],
+      "typical_career_levels": ["IC3", "IC4", "IC5"],
+      "skills_required": ["AI Ethics", "Machine Learning", "Policy", "Governance"],
+      "confidence": 0.85
+    },
+    "design_researchers": {
+      "canonical_name": "Design Researchers",
+      "description": "Conduct user research to inform product and design decisions",
+      "isco_unit_group": "2166",
+      "synonyms": ["design researcher", "ux researcher", "user researcher", "research designer"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["User Research", "Data Analysis", "Communication"],
+      "confidence": 0.92
+    },
+    "design_ops_specialists": {
+      "canonical_name": "DesignOps Specialists",
+      "description": "Optimize design team operations, tools, and processes",
+      "isco_unit_group": "2166",
+      "synonyms": ["designops", "design operations", "design program manager"],
+      "typical_career_levels": ["IC3", "IC4", "M1"],
+      "skills_required": ["Design Systems", "Process Optimization", "Project Management"],
+      "confidence": 0.85
+    },
+    "motion_designers": {
+      "canonical_name": "Motion Designers",
+      "description": "Create animated graphics and visual effects for digital media",
+      "isco_unit_group": "2166",
+      "synonyms": ["motion designer", "motion graphics designer", "animator", "vfx artist"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["Motion Design", "After Effects", "Animation"],
+      "confidence": 0.91
+    },
+    "3d_designers": {
+      "canonical_name": "3D Designers & Artists",
+      "description": "Create 3D models and assets for games, VR/AR, and digital experiences",
+      "isco_unit_group": "2166",
+      "synonyms": ["3d designer", "3d artist", "3d modeler", "game artist"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["3D Modeling", "Blender", "Unity", "Unreal Engine"],
+      "confidence": 0.90
+    },
+    "content_designers": {
+      "canonical_name": "Content Designers",
+      "description": "Design content strategy and UX writing for digital products",
+      "isco_unit_group": "2641",
+      "synonyms": ["content designer", "ux writer", "product writer", "content strategist"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["UX Writing", "Content Strategy", "Communication"],
+      "confidence": 0.89
+    },
+    "nurse_practitioners": {
+      "canonical_name": "Nurse Practitioners",
+      "description": "Advanced practice nurses providing primary and specialty healthcare",
+      "isco_unit_group": "2221",
+      "synonyms": ["nurse practitioner", "np", "advanced practice nurse", "aprn"],
+      "typical_career_levels": ["IC3", "IC4"],
+      "skills_required": ["Nursing", "Healthcare", "Clinical Skills"],
+      "confidence": 0.95
+    },
+    "physician_assistants": {
+      "canonical_name": "Physician Assistants",
+      "description": "Medical professionals practicing under physician supervision",
+      "isco_unit_group": "2240",
+      "synonyms": ["physician assistant", "pa", "pa-c", "associate physician"],
+      "typical_career_levels": ["IC3", "IC4"],
+      "skills_required": ["Clinical Skills", "Healthcare", "Medical Knowledge"],
+      "confidence": 0.94
+    },
+    "genetic_counselors": {
+      "canonical_name": "Genetic Counselors",
+      "description": "Assess genetic risks and counsel patients on genetic conditions",
+      "isco_unit_group": "2269",
+      "synonyms": ["genetic counselor", "genetics counselor", "genomic counselor"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["Genetics", "Counseling", "Healthcare"],
+      "confidence": 0.91
+    },
+    "clinical_trial_managers": {
+      "canonical_name": "Clinical Trial Managers",
+      "description": "Manage and coordinate clinical research trials and studies",
+      "isco_unit_group": "1342",
+      "synonyms": ["clinical trial manager", "clinical research manager", "ctm"],
+      "typical_career_levels": ["IC3", "IC4", "M1"],
+      "skills_required": ["Clinical Research", "Project Management", "Regulatory Compliance"],
+      "confidence": 0.92
+    },
     "sustainability_specialists": {
       "canonical_name": "Sustainability & ESG Specialists",
       "description": "Develop and implement sustainability strategies and ESG initiatives",
       "synonyms": ["sustainability consultant", "ESG analyst", "environmental specialist"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["ESG", "Sustainability", "Carbon Accounting"],
       "confidence": 0.90
     },
     "blockchain_specialists": {
       "canonical_name": "Blockchain & Cryptocurrency Specialists",
       "description": "Develop and implement blockchain solutions and cryptocurrency systems",
       "synonyms": ["blockchain developer", "crypto specialist", "DeFi engineer"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["Blockchain", "Smart Contracts", "Web3"],
       "confidence": 0.90
     },
     "remote_work_coordinators": {
       "canonical_name": "Remote Work & Digital Collaboration Specialists",
       "description": "Facilitate remote work and digital collaboration initiatives",
       "synonyms": ["remote work specialist", "digital workplace coordinator"],
+      "typical_career_levels": ["IC2", "IC3", "M1"],
+      "skills_required": ["Remote Collaboration", "Digital Tools", "Process Optimization"],
       "confidence": 0.85
     },
     "growth_hackers": {
       "canonical_name": "Growth Hackers & Performance Marketers",
       "description": "Drive rapid business growth through data-driven marketing strategies",
       "synonyms": ["growth hacker", "performance marketer", "growth specialist"],
+      "typical_career_levels": ["IC2", "IC3", "IC4"],
+      "skills_required": ["Growth Marketing", "Analytics", "Experimentation"],
       "confidence": 0.88
     },
     "content_creators": {

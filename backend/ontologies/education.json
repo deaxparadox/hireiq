@@ -1,16 +1,17 @@
 {
   "schema_metadata": {
-    "version": "3.0.0",
-    "last_updated": "2025-08-29T23:30:00Z",
-    "total_fields": 320,
+    "version": "4.0.0",
+    "last_updated": "2025-01-26T00:00:00Z",
+    "total_fields": 380,
     "total_broad_fields": 11,
-    "total_narrow_fields": 89,
-    "total_detailed_fields": 167,
-    "description": "Comprehensive education field classification based on ISCED-F 2013 standards",
-    "standards_basis": ["ISCED-F 2013", "UNESCO Classification"],
-    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
-    "coverage": "Complete educational field taxonomy with hierarchical structure",
-    "source_files": ["education_fields.json"]
+    "total_narrow_fields": 102,
+    "total_detailed_fields": 215,
+    "description": "Comprehensive education field classification based on ISCED-F 2013 standards with interdisciplinary fields and skills integration",
+    "standards_basis": ["ISCED-F 2013", "UNESCO Classification", "Emerging Fields 2025"],
+    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America", "Asia-Pacific"],
+    "coverage": "Complete educational field taxonomy with hierarchical structure, interdisciplinary fields, and skills references",
+    "source_files": ["education_fields.json", "skills.json"],
+    "skills_taxonomy_reference": "skills.json"
   },
   "fields": {
     "generic_programmes": {
@@ -870,6 +871,201 @@
     }
   },
   "emerging_educational_fields": {
+    "interdisciplinary_sciences": {
+      "canonical_name": "Interdisciplinary Sciences",
+      "description": "Programs combining multiple scientific disciplines for complex problem-solving",
+      "subcategories": {
+        "computational_biology": {
+          "canonical_name": "Computational Biology & Bioinformatics",
+          "description": "Combining computer science with biological sciences for data analysis and modeling",
+          "synonyms": ["computational biology", "bioinformatics", "computational genomics", "systems biology"],
+          "related_fields": ["computer_science", "biology", "data_science"],
+          "skills_developed": ["Python", "R", "Machine Learning", "Statistical Analysis", "Data Analysis"],
+          "typical_professions": ["bioinformatics_specialist", "computational_biologist", "genomics_data_scientist"],
+          "confidence": 0.93
+        },
+        "cognitive_science": {
+          "canonical_name": "Cognitive Science",
+          "description": "Multidisciplinary study of mind combining psychology, neuroscience, AI, philosophy, and linguistics",
+          "synonyms": ["cognitive science", "cognitive studies", "mind sciences", "cognitive psychology"],
+          "related_fields": ["psychology", "neuroscience", "computer_science", "philosophy", "linguistics"],
+          "skills_developed": ["Research Methods", "Statistical Analysis", "Machine Learning", "Critical Thinking"],
+          "typical_professions": ["cognitive_scientist", "ux_researcher", "ai_researcher"],
+          "confidence": 0.91
+        },
+        "digital_humanities": {
+          "canonical_name": "Digital Humanities",
+          "description": "Applying computational methods to humanities research and cultural heritage",
+          "synonyms": ["digital humanities", "computational humanities", "digital scholarship"],
+          "related_fields": ["humanities", "computer_science", "library_science"],
+          "skills_developed": ["Data Analysis", "Programming", "Text Mining", "Digital Archives"],
+          "typical_professions": ["digital_archivist", "digital_humanities_researcher", "cultural_data_analyst"],
+          "confidence": 0.88
+        },
+        "environmental_informatics": {
+          "canonical_name": "Environmental Informatics & GeoScience",
+          "description": "Combining environmental science with information technology for sustainability",
+          "synonyms": ["environmental informatics", "geo-informatics", "environmental data science"],
+          "related_fields": ["environmental_science", "computer_science", "geography"],
+          "skills_developed": ["GIS", "Remote Sensing", "Data Analysis", "Environmental Modeling"],
+          "typical_professions": ["environmental_data_scientist", "gis_analyst", "climate_analyst"],
+          "confidence": 0.90
+        },
+        "health_informatics": {
+          "canonical_name": "Health Informatics & Medical Data Science",
+          "description": "Applying data science and IT to healthcare and medical research",
+          "synonyms": ["health informatics", "medical informatics", "clinical informatics", "biomedical informatics"],
+          "related_fields": ["medicine", "computer_science", "data_science"],
+          "skills_developed": ["Healthcare Analytics", "Clinical Data", "Machine Learning", "HIPAA Compliance"],
+          "typical_professions": ["health_data_analyst", "clinical_informaticist", "medical_data_scientist"],
+          "confidence": 0.92
+        },
+        "neurocomputing": {
+          "canonical_name": "Neurocomputing & Brain-Computer Interfaces",
+          "description": "Intersection of neuroscience and computing for brain-machine interaction",
+          "synonyms": ["neurocomputing", "brain-computer interfaces", "neural engineering", "computational neuroscience"],
+          "related_fields": ["neuroscience", "computer_science", "electrical_engineering"],
+          "skills_developed": ["Signal Processing", "Machine Learning", "Neuroscience", "Hardware"],
+          "typical_professions": ["neural_engineer", "bci_researcher", "computational_neuroscientist"],
+          "confidence": 0.85
+        }
+      }
+    },
+    "modern_tech_education": {
+      "canonical_name": "Modern Technology Education",
+      "description": "Education programs focused on emerging technology areas",
+      "subcategories": {
+        "human_computer_interaction": {
+          "canonical_name": "Human-Computer Interaction (HCI)",
+          "description": "Study of designing and evaluating computer interfaces and user experiences",
+          "synonyms": ["human-computer interaction", "hci", "interaction design", "user experience"],
+          "related_fields": ["computer_science", "psychology", "design"],
+          "skills_developed": ["UX Design", "User Research", "Prototyping", "Usability Testing"],
+          "typical_professions": ["ux_designer", "interaction_designer", "user_researcher"],
+          "confidence": 0.94
+        },
+        "game_design": {
+          "canonical_name": "Game Design & Interactive Media",
+          "description": "Design and development of video games and interactive experiences",
+          "synonyms": ["game design", "game development", "interactive media", "game studies"],
+          "related_fields": ["computer_science", "design", "media_studies"],
+          "skills_developed": ["Game Design", "Unity", "Unreal Engine", "3D Modeling", "Storytelling"],
+          "typical_professions": ["game_designer", "game_developer", "narrative_designer"],
+          "confidence": 0.91
+        },
+        "quantum_computing": {
+          "canonical_name": "Quantum Computing & Quantum Information",
+          "description": "Study of quantum mechanics applied to computation and information processing",
+          "synonyms": ["quantum computing", "quantum information science", "quantum technology"],
+          "related_fields": ["physics", "computer_science", "mathematics"],
+          "skills_developed": ["Quantum Algorithms", "Linear Algebra", "Physics", "Programming"],
+          "typical_professions": ["quantum_researcher", "quantum_software_engineer"],
+          "confidence": 0.82
+        },
+        "robotics_studies": {
+          "canonical_name": "Robotics & Autonomous Systems",
+          "description": "Design and programming of robotic systems and autonomous machines",
+          "synonyms": ["robotics", "autonomous systems", "robotic engineering"],
+          "related_fields": ["mechanical_engineering", "computer_science", "electrical_engineering"],
+          "skills_developed": ["Robotics", "Python", "Machine Learning", "Computer Vision", "Control Systems"],
+          "typical_professions": ["robotics_engineer", "automation_engineer", "autonomous_vehicle_engineer"],
+          "confidence": 0.93
+        },
+        "cybersecurity_studies": {
+          "canonical_name": "Cybersecurity & Information Assurance",
+          "description": "Protecting digital systems and data from cyber threats",
+          "synonyms": ["cybersecurity", "information security", "cyber defense", "infosec"],
+          "related_fields": ["computer_science", "information_technology"],
+          "skills_developed": ["Cybersecurity", "Network Security", "Penetration Testing", "Cloud Security"],
+          "typical_professions": ["security_engineer", "penetration_tester", "security_analyst"],
+          "confidence": 0.95
+        }
+      }
+    },
+    "business_interdisciplinary": {
+      "canonical_name": "Business & Technology Intersections",
+      "description": "Programs combining business with technology and specialized domains",
+      "subcategories": {
+        "supply_chain_management": {
+          "canonical_name": "Supply Chain Management & Logistics",
+          "description": "End-to-end management of supply chain operations and logistics",
+          "synonyms": ["supply chain management", "scm", "logistics management", "operations management"],
+          "related_fields": ["business", "operations", "information_systems"],
+          "skills_developed": ["Supply Chain Management", "Analytics", "ERP Systems", "Process Optimization"],
+          "typical_professions": ["supply_chain_analyst", "logistics_manager", "operations_manager"],
+          "confidence": 0.94
+        },
+        "product_management_studies": {
+          "canonical_name": "Product Management & Strategy",
+          "description": "Strategic product development and management for technology products",
+          "synonyms": ["product management", "product strategy", "digital product management"],
+          "related_fields": ["business", "computer_science", "design"],
+          "skills_developed": ["Product Management", "User Research", "Analytics", "Agile Methodologies"],
+          "typical_professions": ["product_manager", "product_owner", "product_strategist"],
+          "confidence": 0.90
+        },
+        "business_analytics": {
+          "canonical_name": "Business Analytics & Intelligence",
+          "description": "Data-driven decision making and business intelligence",
+          "synonyms": ["business analytics", "business intelligence", "data analytics", "analytics"],
+          "related_fields": ["business", "statistics", "computer_science"],
+          "skills_developed": ["Data Analysis", "SQL", "Tableau", "Power BI", "Statistical Analysis"],
+          "typical_professions": ["business_analyst", "data_analyst", "bi_analyst"],
+          "confidence": 0.94
+        },
+        "sports_management": {
+          "canonical_name": "Sports Management & Science",
+          "description": "Business and science of sports, athletics, and physical performance",
+          "synonyms": ["sports management", "sports science", "kinesiology", "athletic management"],
+          "related_fields": ["business", "biology", "physiology"],
+          "skills_developed": ["Sports Management", "Performance Analysis", "Business Management"],
+          "typical_professions": ["sports_manager", "athletic_director", "sports_analyst"],
+          "confidence": 0.89
+        },
+        "actuarial_science": {
+          "canonical_name": "Actuarial Science",
+          "description": "Mathematical and statistical analysis for insurance and finance risk assessment",
+          "synonyms": ["actuarial science", "actuarial studies", "risk mathematics"],
+          "related_fields": ["mathematics", "statistics", "finance"],
+          "skills_developed": ["Statistical Analysis", "Financial Modeling", "Risk Assessment", "Programming"],
+          "typical_professions": ["actuary", "risk_analyst", "insurance_analyst"],
+          "confidence": 0.93
+        }
+      }
+    },
+    "design_interdisciplinary": {
+      "canonical_name": "Design & Creative Technology",
+      "description": "Programs combining design thinking with technology",
+      "subcategories": {
+        "urban_planning_studies": {
+          "canonical_name": "Urban Planning & Urban Studies",
+          "description": "City planning, urban development, and sustainable communities",
+          "synonyms": ["urban planning", "city planning", "urban studies", "urban design"],
+          "related_fields": ["architecture", "geography", "environmental_science", "public_policy"],
+          "skills_developed": ["GIS", "Urban Planning", "Sustainability", "Policy Analysis"],
+          "typical_professions": ["urban_planner", "city_planner", "urban_designer"],
+          "confidence": 0.92
+        },
+        "service_design_studies": {
+          "canonical_name": "Service Design & Innovation",
+          "description": "Designing end-to-end service experiences and organizational innovation",
+          "synonyms": ["service design", "design thinking", "innovation design"],
+          "related_fields": ["design", "business", "psychology"],
+          "skills_developed": ["Service Design", "Design Thinking", "UX Design", "Process Design"],
+          "typical_professions": ["service_designer", "innovation_consultant", "design_strategist"],
+          "confidence": 0.88
+        },
+        "sound_design_studies": {
+          "canonical_name": "Sound Design & Audio Engineering",
+          "description": "Creating and engineering sound for media, games, and experiences",
+          "synonyms": ["sound design", "audio engineering", "music production", "sound engineering"],
+          "related_fields": ["music", "physics", "computer_science"],
+          "skills_developed": ["Sound Design", "Audio Production", "Music Theory", "Software Tools"],
+          "typical_professions": ["sound_designer", "audio_engineer", "music_producer"],
+          "confidence": 0.90
+        }
+      }
+    },
     "sustainability_climate": {
       "canonical_name": "Sustainability & Climate Studies",
       "description": "Environmental sustainability, climate change, and green technology education",
@@ -878,19 +1074,29 @@
           "canonical_name": "Renewable Energy & Clean Technology",
           "description": "Solar, wind, and renewable energy systems education",
           "synonyms": ["renewable energy", "clean technology", "sustainable energy"],
+          "skills_developed": ["Renewable Energy Systems", "Sustainability", "Engineering"],
           "confidence": 0.90
         },
         "circular_economy": {
           "canonical_name": "Circular Economy & Waste Management",
           "description": "Sustainable business models and waste reduction strategies",
           "synonyms": ["circular economy", "waste management", "sustainable business"],
+          "skills_developed": ["Sustainability", "Business Strategy", "Environmental Science"],
           "confidence": 0.87
         },
         "climate_science": {
           "canonical_name": "Climate Science & Environmental Policy",
           "description": "Climate change science and environmental policy studies",
           "synonyms": ["climate science", "environmental policy", "climate policy"],
+          "skills_developed": ["Climate Modeling", "Policy Analysis", "Data Analysis"],
           "confidence": 0.92
+        },
+        "sustainable_development": {
+          "canonical_name": "Sustainable Development Studies",
+          "description": "Integrating economic, social, and environmental sustainability",
+          "synonyms": ["sustainable development", "sustainability studies", "sdg studies"],
+          "skills_developed": ["ESG", "Sustainability", "Project Management", "Policy Analysis"],
+          "confidence": 0.91
         }
       }
     },
