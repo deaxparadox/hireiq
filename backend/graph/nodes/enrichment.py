@@ -381,68 +381,54 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
             logger.warning(f"[{company_name}] ⚠️  NO dimensional scores available for LLM prompt!")
 
         # Use LLM to generate intelligent match reasons with comprehensive context
-        match_prompt = f"""You are an expert career advisor analyzing company-candidate fit.
+        match_prompt = f"""Generate ONE concise match reason for {company_info['name']} combining 2-3 key fit points.
 
-COMPANY PROFILE:
-Name: {company_info['name']}
-Industry: {company_info['industry']}
-Type: {company_info['company_type']} | Size: {company_info['size']}
-Location: {company_info['location']}
-Founded: {company_info['founded']}
-Tech Stack: {', '.join(company_info['tech_stack']) if company_info['tech_stack'] else 'Not specified'}
-Required Skills: {', '.join(company_info['required_skills']) if company_info['required_skills'] else 'Not specified'}
-Description: {company_info['description']}{scoring_context}
+COMPANY: {company_info['name']} ({company_info['industry']}, {company_info['company_type']})
+Location: {company_info['location']} | Size: {company_info['size']}
+Tech: {', '.join(company_info['tech_stack'][:5]) if company_info['tech_stack'] else 'N/A'}{scoring_context}
 
-CANDIDATE PROFILE:
-Technical Skills: {', '.join(complete_user_profile['skills']) if complete_user_profile['skills'] else 'Not specified'}
-Current Role: {complete_user_profile['current_role'] or 'Not specified'}
-Target Role: {complete_user_profile['target_role'] or 'Not specified'}
-Experience: {complete_user_profile['years_experience']} years
-Career Goal: {complete_user_profile['career_goal'] or 'Not specified'}
-Target Industry: {complete_user_profile['target_industry'] or 'Not specified'}
-Location Preference: {complete_user_profile['location'] or 'Not specified'}{priority_text}
+CANDIDATE: {complete_user_profile['current_role'] or 'Job seeker'}
+Skills: {', '.join(complete_user_profile['skills'][:5]) if complete_user_profile['skills'] else 'N/A'}
+Target: {complete_user_profile['target_role'] or complete_user_profile['target_industry'] or 'Not specified'}{priority_text}
 
-CURRENT SEARCH CONTEXT:
-User Query: "{complete_user_profile['current_message']}"
-Search Focus: {complete_user_profile['search_focus']['industry']} companies in {complete_user_profile['search_focus']['location']}
+RULES:
+- Return EXACTLY ONE match reason on a single line
+- Combine 2-3 relevant fit points (industry, location, skills, experience)
+- Keep under 25 words total
+- NO emojis - plain text only
+- Focus on the PRIMARY reasons: industry match, location preference, skills/experience fit
+- Include numeric scores if available in parentheses
 
-TASK: Generate exactly 2 compelling, VARIED match reasons. Each company should have DIFFERENT reasons based on what they excel at.
-{f"IMPORTANT: Prioritize explaining how this company aligns with the candidate's top priorities: {', '.join(top_priorities)}" if top_priorities else ""}
+GOOD examples (ONE line, 2-3 fit points, no emojis):
+- Strong semiconductor industry fit (0.50), Eindhoven location matches your Netherlands preference, operations experience valued.
+- Matches your AI/ML target industry (0.85), Bangalore location preferred, Python skills align with their tech stack.
+- Your 15 years operations experience fits their manufacturing focus (0.60), Netherlands location matches your preference.
 
-CRITICAL REQUIREMENTS:
-1. 🚨 MANDATORY: Reference AT LEAST ONE dimensional score (with numeric value in parentheses) from KEY SCORING INSIGHTS above
-2. Focus on what THIS SPECIFIC company excels at based on their highest-scoring dimensions
-3. Create VARIED reasons - don't repeat the same pattern for every company
-4. Write REAL, PERSONALIZED content - NO placeholder text, NO brackets, NO generic templates
-5. Use these emojis: 🎯 for skills/tech alignment, 📈 for growth/career opportunity, 💼 for work-life/culture
-6. Be 1-2 sentences maximum
-7. If no KEY SCORING INSIGHTS are provided, focus on company attributes and candidate profile alignment
+BAD (too long, multiple lines, or irrelevant):
+- Multiple separate lines
+- Mentioning work-life balance when user searched for industry/location match
+- Using emojis
+- Paragraphs of text
 
-GOOD EXAMPLES (note the variety):
-🎯 Strong tech stack alignment (0.92) - they use cutting-edge Python and React frameworks you're proficient in
-💼 Exceptional work-life balance score (0.88) - known for flexible remote work and generous PTO policies
-📈 High career growth potential (0.85) - rapidly scaling startup with clear advancement opportunities
-
-BAD EXAMPLES (DO NOT USE - too generic):
-🎯 Your [Candidate's Specific Technical Skill] aligns with [Company's needs]
-📈 With [Candidate's Years] years of experience in [Field], you are positioned for [Role]
-🎯 Your operations experience aligns with this company... (too vague, repeated for every company)
-
-RESPONSE FORMAT:
-- Start each reason with the emoji (🎯, 📈, or 💼)
-- Reference specific scores or company attributes to create VARIETY
-- Make each company's reasons unique based on what they score highest in
-- Focus on real connections between the candidate and {company_info['name']}"""
+Return exactly ONE line with 2-3 combined match points, no emojis."""
         
         response = await llm.ainvoke(match_prompt)
         generated_reasons = response.content.strip()
-        
-        # Parse the generated reasons into a list
+
+        # Parse the generated reason - we expect ONE line with combined points
         reasons = []
         for line in generated_reasons.split('\n'):
             line = line.strip()
-            if line and ('🚀' in line or '📈' in line or '💰' in line or '🔧' in line or '🎯' in line):
+            # Remove leading bullet/dash if present
+            if line.startswith('- '):
+                line = line[2:]
+            # Strip any emojis that might still appear
+            for emoji in ['🚀', '📈', '💰', '🔧', '🎯', '💼']:
+                line = line.replace(emoji, '').strip()
+            # Accept meaningful content (at least 20 chars for a proper reason)
+            if line and len(line) >= 20:
                 reasons.append(line)
+                break  # Only take the first valid line
         
         # PHASE 2 FIX: Filter out placeholder text and clean up LLM responses
         filtered_reasons = []
