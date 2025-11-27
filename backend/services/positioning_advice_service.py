@@ -155,129 +155,113 @@ class PositioningAdviceService:
         user_profile: Dict[str, Any]
     ) -> List[str]:
         """
-        Generate positioning advice using LLM based on company signals.
+        Generate company-specific positioning advice using LLM.
+
+        Key insight: Even with minimal signal data, we can generate valuable advice
+        because we have the company NAME - and the LLM knows about major companies.
         """
+        company_name = signals.name
 
-        # Build signal summary for the prompt
-        signal_summary = []
-
-        # Tech stack signals
-        if signals.tech_stack:
-            matching_skills = [s for s in user_skills if any(
-                t.lower() in s.lower() or s.lower() in t.lower()
-                for t in signals.tech_stack
-            )]
-            signal_summary.append(f"Tech Stack: {', '.join(signals.tech_stack[:8])}")
-            if matching_skills:
-                signal_summary.append(f"Your Matching Skills: {', '.join(matching_skills)}")
-
-        # Funding/growth signals
-        if signals.funding_stage:
-            signal_summary.append(f"Funding Stage: {signals.funding_stage}")
-        if signals.headcount_growth_rate:
-            signal_summary.append(f"Headcount Growth: {signals.headcount_growth_rate}")
-
-        # Hiring signals
-        if signals.active_job_count and signals.active_job_count > 0:
-            signal_summary.append(f"Active Job Openings: {signals.active_job_count}")
-        if signals.hiring_urgency:
-            signal_summary.append(f"Hiring Urgency: {', '.join(signals.hiring_urgency[:3])}")
-
-        # Culture signals
-        if signals.culture_keywords:
-            signal_summary.append(f"Culture Keywords: {', '.join(signals.culture_keywords[:5])}")
-        if signals.engineering_culture:
-            signal_summary.append(f"Engineering Culture: {', '.join(signals.engineering_culture[:3])}")
-
-        # Work environment
-        if signals.remote_policy:
-            signal_summary.append(f"Work Environment: {signals.remote_policy}")
-
-        # Company stage
-        if signals.company_type:
-            signal_summary.append(f"Company Type: {signals.company_type}")
-        if signals.size:
-            signal_summary.append(f"Company Size: {signals.size}")
-
-        # Perks
-        if signals.perks:
-            signal_summary.append(f"Notable Perks: {', '.join(signals.perks[:4])}")
-
-        # Review scores
-        if signals.review_scores:
-            high_scores = [f"{k}: {v}" for k, v in signals.review_scores.items()
-                         if isinstance(v, (int, float)) and v >= 4.0]
-            if high_scores:
-                signal_summary.append(f"High Review Scores: {', '.join(high_scores[:3])}")
-
-        # If no rich signals, at least include basic company info
-        if not signal_summary:
-            # Fall back to basic company info
-            if signals.name and signals.name != "Unknown":
-                signal_summary.append(f"Company: {signals.name}")
-            if signals.industry:
-                signal_summary.append(f"Industry: {signals.industry}")
-            if signals.size:
-                signal_summary.append(f"Size: {signals.size}")
-
-        # Still no signals? Return empty to trigger fallback
-        if not signal_summary:
-            self.logger.warning(f"[{signals.name}] No signals extracted for positioning advice")
+        if not company_name or company_name == "Unknown":
+            self.logger.warning("No company name for positioning advice")
             return []
 
-        self.logger.info(f"[{signals.name}] Signal summary has {len(signal_summary)} items")
+        self.logger.info(f"[{company_name}] Generating positioning advice via LLM")
+
+        # Build context from what we have
+        company_context_parts = [f"Company: {company_name}"]
+        if signals.industry:
+            company_context_parts.append(f"Industry: {signals.industry}")
+        if signals.company_type:
+            company_context_parts.append(f"Type: {signals.company_type}")
+        if signals.size:
+            company_context_parts.append(f"Size: {signals.size}")
+        if signals.tech_stack:
+            company_context_parts.append(f"Tech: {', '.join(signals.tech_stack[:5])}")
+        if signals.funding_stage:
+            company_context_parts.append(f"Stage: {signals.funding_stage}")
+
+        company_context = "\n".join(company_context_parts)
 
         # Build user context
-        user_context = []
-        if user_skills:
-            user_context.append(f"Skills: {', '.join(user_skills[:10])}")
-        if target_role:
-            user_context.append(f"Target Role: {target_role}")
-        if user_profile.get("years_experience"):
-            user_context.append(f"Experience: {user_profile['years_experience']} years")
+        user_context_parts = []
         if user_profile.get("current_role"):
-            user_context.append(f"Current Role: {user_profile['current_role']}")
+            user_context_parts.append(f"Current role: {user_profile['current_role']}")
+        if user_profile.get("years_experience"):
+            user_context_parts.append(f"Experience: {user_profile['years_experience']} years")
+        if target_role:
+            user_context_parts.append(f"Target: {target_role}")
+        if user_skills:
+            user_context_parts.append(f"Skills: {', '.join(user_skills[:6])}")
 
-        prompt = f"""Generate 2-3 SHORT positioning tips for applying to {signals.name}.
+        user_context = "\n".join(user_context_parts) if user_context_parts else "Job seeker looking for opportunities"
 
-COMPANY: {signals.name}
-SIGNALS: {', '.join(signal_summary[:5])}
-CANDIDATE: {', '.join(user_context[:3]) if user_context else 'General job seeker'}
+        prompt = f"""You're a career coach who knows what it takes to get hired at {company_name}.
+
+Give 2 specific, insider tips that would help someone stand out when applying to {company_name}.
+
+COMPANY INFO:
+{company_context}
+
+CANDIDATE:
+{user_context}
+
+IMPORTANT: Your advice must be SPECIFIC to {company_name}. Ask yourself: "Would this advice be different for a competitor?" If not, it's too generic.
+
+Think about:
+- What is {company_name} known for? What do they value that's unique to them?
+- What interview style or culture do they have?
+- What kind of projects or experience would impress them specifically?
+- What's a common mistake applicants make with {company_name}?
+
+EXAMPLES OF GOOD ADVICE (company-specific):
+- For Apple: "Apple's 'secrecy culture' means showing you can work on confidential projects without leaking - mention any NDA-bound work you've handled professionally."
+- For Amazon: "Amazon is obsessed with data - quantify every achievement. 'Improved efficiency' won't cut it; 'Reduced processing time by 23%, saving $400K annually' will."
+- For Micron: "Micron is in a memory chip war with Samsung/SK Hynix - show you understand the competitive landscape and can help them win market share."
+- For Tesla: "Tesla moves fast and breaks things - show you're comfortable with ambiguity and can make decisions with 70% information."
+
+EXAMPLES OF BAD ADVICE (too generic - don't do this):
+- "Research the company" (obvious)
+- "Highlight relevant experience" (vague)
+- "Show passion for the industry" (empty)
+- "Find recent news to reference" (applies to ANY company)
 
 RULES:
-- MAX 15 WORDS per tip (this is critical - be concise!)
-- Format: "emoji Short tip"
-- Be specific to this company, not generic
+- 2 tips, one per line
+- 15-35 words each
+- NO emojis
+- Each tip MUST mention something specific about {company_name}'s culture, products, interview process, or values
 
-GOOD (short):
-- 💻 Highlight Python + ML skills - they use PyTorch
-- 🚀 Mention scaling experience - Series B growth phase
-- 🌍 Note remote work experience - distributed team
-
-BAD (too long - DO NOT DO THIS):
-- "Highlight your expertise in optimizing high-precision manufacturing..." (WAY too long)
-
-Return 2-3 tips, one per line. Keep each under 15 words."""
+Return exactly 2 lines of advice:"""
 
         try:
             response = await llm.ainvoke(prompt)
             generated = response.content.strip()
 
-            # Parse response into tips
+            # Parse response
             tips = []
             for line in generated.split('\n'):
                 line = line.strip()
-                # Accept lines that start with emoji or common patterns
-                if line and len(line) > 10:
-                    # Remove bullet points or numbers at start
-                    line = line.lstrip('- ').lstrip('* ').lstrip('1234567890.').strip()
-                    if line:
-                        tips.append(line)
+                if not line:
+                    continue
+                # Clean up formatting
+                line = line.lstrip('- ').lstrip('* ').lstrip('1234567890.)').strip()
+                for prefix in ['Tip:', 'Advice:', 'For ' + company_name + ':']:
+                    if line.lower().startswith(prefix.lower()):
+                        line = line[len(prefix):].strip()
+                # Strip emojis
+                import re
+                line = re.sub(r'[\U0001F300-\U0001F9FF]', '', line).strip()
 
-            return tips[:3] if tips else []
+                # Accept meaningful content
+                if line and 15 <= len(line) <= 200:
+                    tips.append(line)
+
+            self.logger.info(f"[{company_name}] LLM generated {len(tips)} tips")
+            return tips[:2] if tips else []
 
         except Exception as e:
-            self.logger.error(f"LLM positioning advice generation failed: {e}")
+            self.logger.error(f"[{company_name}] LLM positioning advice failed: {e}")
             return []
 
     def _generate_fallback_advice(
@@ -286,86 +270,57 @@ Return 2-3 tips, one per line. Keep each under 15 words."""
         user_skills: List[str]
     ) -> List[str]:
         """
-        Generate rule-based fallback advice when LLM fails.
+        Generate company-specific fallback advice when LLM fails.
+        Even in fallback, we try to be specific to the company using what we know.
         """
         tips = []
+        company_name = signals.name if signals.name and signals.name != "Unknown" else None
 
-        # Tech stack matching
+        # Tech stack matching - specific to their stack
         if signals.tech_stack and user_skills:
             matching = [s for s in user_skills if any(
                 t.lower() in s.lower() or s.lower() in t.lower()
                 for t in signals.tech_stack
             )]
-            if matching:
-                tips.append(f"Highlight your {', '.join(matching[:2])} experience - key tech they use")
+            if matching and company_name:
+                tips.append(f"{company_name} uses {signals.tech_stack[0]} - prepare a deep-dive story on your {matching[0]} work showing problem-solving, not just usage")
 
-        # Funding stage advice
-        if signals.funding_stage:
+        # Company stage - tailored to their phase
+        if signals.funding_stage and company_name:
             stage = signals.funding_stage.lower()
             if "seed" in stage or "series a" in stage:
-                tips.append("Emphasize adaptability and willingness to wear multiple hats - early-stage startup")
+                tips.append(f"{company_name} is early-stage - show you can build from zero, not just optimize existing systems")
             elif "series b" in stage or "series c" in stage:
-                tips.append("Mention experience with scaling teams or processes - they're in growth mode")
-            elif "public" in stage or "ipo" in stage:
-                tips.append("Highlight experience with enterprise processes - established company")
+                tips.append(f"{company_name} is scaling - demonstrate you've helped teams grow 2-3x without chaos")
 
-        # Hiring urgency
-        if signals.active_job_count and signals.active_job_count > 10:
-            tips.append("They're actively hiring - emphasize your immediate availability")
+        # Industry-specific with company name
+        if not tips and signals.industry and company_name:
+            industry_lower = signals.industry.lower()
+            if "semiconductor" in industry_lower or "electronic" in industry_lower:
+                tips.append(f"{company_name} competes on manufacturing precision - show you understand yield optimization and quality control at scale")
+                tips.append(f"The semiconductor industry is cyclical - demonstrate you can manage operations through both boom and bust periods")
+            elif "ai" in industry_lower or "machine learning" in industry_lower:
+                tips.append(f"{company_name} is in AI - lead with business impact, not just model accuracy. What revenue or efficiency did your work drive?")
+            elif "fintech" in industry_lower or "finance" in industry_lower:
+                tips.append(f"{company_name} handles money - show you understand regulatory constraints and can innovate within compliance guardrails")
+            elif "manufacturing" in industry_lower:
+                tips.append(f"{company_name} is in manufacturing - emphasize your experience with lean operations, supply chain optimization, or quality systems")
 
-        # Remote work
-        if signals.remote_policy:
-            remote_lower = signals.remote_policy.lower()
-            if "remote" in remote_lower or "distributed" in remote_lower:
-                tips.append("Mention remote work experience and async communication skills")
+        # Company size positioning
+        if not tips and company_name:
+            if signals.size:
+                size_lower = signals.size.lower()
+                if "1000" in size_lower or "enterprise" in size_lower or "10000" in size_lower:
+                    tips.append(f"{company_name} is large - show you can navigate matrix organizations and influence without direct authority")
+                elif "startup" in size_lower or "1-50" in size_lower or "51-200" in size_lower:
+                    tips.append(f"{company_name} is lean - demonstrate versatility and willingness to go beyond your job description")
 
-        # Growth rate
-        if signals.headcount_growth_rate:
-            try:
-                growth = signals.headcount_growth_rate.replace('%', '').strip()
-                if float(growth) > 20:
-                    tips.append("Fast-growing team - highlight experience in high-growth environments")
-            except (ValueError, TypeError):
-                pass
+        # Last resort - but still company-specific
+        if not tips and company_name:
+            tips.append(f"Before interviewing at {company_name}, find someone who works there on LinkedIn and ask what they wish they'd known before joining")
+            tips.append(f"In your {company_name} cover letter, lead with a specific reason you're excited about THEIR mission, not generic industry interest")
 
-        # Culture keywords
-        if signals.culture_keywords:
-            keywords = [k.lower() for k in signals.culture_keywords[:3]]
-            if "ownership" in keywords or "autonomy" in keywords:
-                tips.append("They value ownership - share examples of end-to-end project leadership")
-            if "collaboration" in keywords or "teamwork" in keywords:
-                tips.append("Emphasize cross-functional collaboration experience")
-            if "innovation" in keywords or "creative" in keywords:
-                tips.append("Highlight innovative projects or creative problem-solving")
-
-        # Ensure we have at least one tip based on available info
-        if not tips:
-            # Try industry-based advice
-            if signals.industry:
-                industry_lower = signals.industry.lower()
-                if "tech" in industry_lower or "software" in industry_lower or "ai" in industry_lower:
-                    tips.append("Tech company - emphasize your technical skills and passion for innovation")
-                elif "finance" in industry_lower or "fintech" in industry_lower:
-                    tips.append("Finance industry - highlight analytical skills and attention to detail")
-                elif "health" in industry_lower or "medical" in industry_lower:
-                    tips.append("Healthcare sector - emphasize your commitment to improving patient outcomes")
-                elif "retail" in industry_lower or "ecommerce" in industry_lower:
-                    tips.append("Retail/E-commerce - highlight customer-centric mindset and adaptability")
-                else:
-                    tips.append(f"In {signals.industry} - research industry trends to reference in your application")
-
-            # Try company type advice
-            if not tips:
-                if signals.company_type == "startup":
-                    tips.append("Startup environment - emphasize versatility and learning agility")
-                elif signals.size and "enterprise" in signals.size.lower():
-                    tips.append("Large company - highlight experience with complex systems")
-                elif signals.name and signals.name != "Unknown":
-                    tips.append(f"Research {signals.name}'s recent news to reference in your cover letter")
-                else:
-                    tips.append("Tailor your resume to highlight relevant experience for this role")
-
-        return tips[:3]
+        return tips[:2]
 
 
 # Global service instance

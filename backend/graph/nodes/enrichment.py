@@ -375,42 +375,51 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
 
         scoring_context = ""
         if top_dimensions:
-            scoring_context = f"\n\nKEY SCORING INSIGHTS (use these to create VARIED, SPECIFIC reasons):\n{chr(10).join(f'- {d}' for d in top_dimensions)}\nOverall Match Score: {company_info.get('overall_score', 0):.2f}\n\n⚠️ IMPORTANT: Reference these specific scores in your match reasons to explain WHY this company is a good fit."
-            logger.info(f"[{company_name}] 📊 Dimensional scores being sent to LLM: {top_dimensions}")
+            # NOTE: We pass dimension names to help LLM understand strong fit areas,
+            # but explicitly tell it NOT to include numeric scores in output
+            dimension_names = [d.split(':')[0].strip() for d in top_dimensions]
+            scoring_context = f"\n\nSTRONG FIT AREAS (reference these topics, but do NOT include numbers/scores in output):\n{chr(10).join(f'- {d}' for d in dimension_names)}"
+            logger.info(f"[{company_name}] 📊 Dimensional areas being sent to LLM: {dimension_names}")
         else:
             logger.warning(f"[{company_name}] ⚠️  NO dimensional scores available for LLM prompt!")
 
-        # Use LLM to generate intelligent match reasons with comprehensive context
-        match_prompt = f"""Generate ONE concise match reason for {company_info['name']} combining 2-3 key fit points.
+        # Use LLM to generate compelling match reasons that explain the SPECIFIC value proposition
+        # The goal: User reads this and immediately understands "THIS is why I should care about this company"
 
-COMPANY: {company_info['name']} ({company_info['industry']}, {company_info['company_type']})
-Location: {company_info['location']} | Size: {company_info['size']}
-Tech: {', '.join(company_info['tech_stack'][:5]) if company_info['tech_stack'] else 'N/A'}{scoring_context}
+        # Build company-specific context
+        company_description = company_info.get('description', '')[:200]
 
-CANDIDATE: {complete_user_profile['current_role'] or 'Job seeker'}
-Skills: {', '.join(complete_user_profile['skills'][:5]) if complete_user_profile['skills'] else 'N/A'}
-Target: {complete_user_profile['target_role'] or complete_user_profile['target_industry'] or 'Not specified'}{priority_text}
+        match_prompt = f"""You're explaining to a job seeker why {company_info['name']} is a compelling match for them specifically.
 
-RULES:
-- Return EXACTLY ONE match reason on a single line
-- Combine 2-3 relevant fit points (industry, location, skills, experience)
-- Keep under 25 words total
-- NO emojis - plain text only
-- Focus on the PRIMARY reasons: industry match, location preference, skills/experience fit
-- Include numeric scores if available in parentheses
+COMPANY: {company_info['name']}
+What they do: {company_description if company_description else f"{company_info['industry']} company"}
+Location: {company_info['location']} | Type: {company_info['company_type']} | Size: {company_info['size']}
+Tech: {', '.join(company_info['tech_stack'][:5]) if company_info['tech_stack'] else 'Not specified'}{scoring_context}
 
-GOOD examples (ONE line, 2-3 fit points, no emojis):
-- Strong semiconductor industry fit (0.50), Eindhoven location matches your Netherlands preference, operations experience valued.
-- Matches your AI/ML target industry (0.85), Bangalore location preferred, Python skills align with their tech stack.
-- Your 15 years operations experience fits their manufacturing focus (0.60), Netherlands location matches your preference.
+CANDIDATE:
+Role: {complete_user_profile['current_role'] or 'Not specified'}
+Experience: {complete_user_profile.get('years_experience', 'Not specified')} years
+Skills: {', '.join(complete_user_profile['skills'][:6]) if complete_user_profile['skills'] else 'Not specified'}
+Looking for: {complete_user_profile['target_role'] or complete_user_profile['target_industry'] or 'career opportunities'}{priority_text}
 
-BAD (too long, multiple lines, or irrelevant):
-- Multiple separate lines
-- Mentioning work-life balance when user searched for industry/location match
-- Using emojis
-- Paragraphs of text
+YOUR TASK: Write ONE compelling sentence that answers "Why should I apply HERE vs somewhere else?"
 
-Return exactly ONE line with 2-3 combined match points, no emojis."""
+The match reason should:
+1. Connect something SPECIFIC about the candidate to something SPECIFIC about this company
+2. Highlight an opportunity or advantage unique to this company (not generic industry stuff)
+3. Make the candidate feel "oh, I didn't think about it that way - that's a good angle"
+
+GOOD EXAMPLES:
+- "Your supply chain optimization experience + Apple's notoriously complex global supply network = you'd be solving problems at a scale few companies can offer."
+- "Foxconn's 800K+ workforce means your operations leadership would have impact most companies can't match - and Taiwan HQ gives exposure to Asia manufacturing ecosystem."
+- "Dell's hybrid model (direct + retail) needs ops leaders who understand both - your background bridges that gap."
+
+BAD EXAMPLES (too generic, don't do these):
+- "Strong industry alignment with your experience" (vague - which industry? what experience?)
+- "Your skills match their requirements" (says nothing specific)
+- "Good cultural fit" (meaningless without specifics)
+
+Return EXACTLY ONE sentence, 20-35 words, no emojis, that makes the candidate think "huh, that's actually a compelling reason to look at this company."""
         
         response = await llm.ainvoke(match_prompt)
         generated_reasons = response.content.strip()

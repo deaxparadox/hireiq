@@ -234,30 +234,35 @@ export default function InlineCompanyCard({
         </div>
       )}
 
-      {/* Why This Match - compact single line with icon */}
+      {/* Why This Match - the compelling value proposition */}
       {company.match_reasons && company.match_reasons.length > 0 && (
-        <div className="flex items-start gap-2 mb-2 p-2 bg-blue-50 rounded border border-blue-100">
-          <Sparkles className="w-3.5 h-3.5 text-blue-600 flex-shrink-0 mt-0.5" />
-          <p className="text-xs text-blue-700 leading-relaxed">
-            {company.match_reasons[0]}
-          </p>
+        <div className="flex items-start gap-2 mb-2 p-2.5 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100">
+          <Sparkles className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <span className="text-[10px] font-semibold text-blue-500 uppercase tracking-wide">Why you'd thrive here</span>
+            <p className="text-sm text-blue-800 leading-relaxed mt-0.5">
+              {company.match_reasons[0]}
+            </p>
+          </div>
         </div>
       )}
 
-      {/* Positioning Tips - compact list */}
+      {/* Positioning Strategy - compelling, actionable advice */}
       {company.positioning_advice && company.positioning_advice.length > 0 && (
-        <div className="p-2 bg-green-50 rounded border border-green-100">
-          <div className="flex items-center gap-1.5 mb-1.5">
-            <Target className="w-3.5 h-3.5 text-green-600" />
-            <span className="text-xs font-medium text-green-700">Position yourself:</span>
+        <div className="p-3 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg border border-emerald-100">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="p-1 bg-emerald-100 rounded">
+              <Target className="w-3.5 h-3.5 text-emerald-600" />
+            </div>
+            <span className="text-xs font-semibold text-emerald-800">How to get in</span>
           </div>
-          <ul className="space-y-1 ml-5">
+          <div className="space-y-2">
             {company.positioning_advice.slice(0, 2).map((tip, index) => (
-              <li key={index} className="text-xs text-green-600 leading-relaxed list-disc">
+              <p key={index} className="text-sm text-emerald-700 leading-relaxed pl-1 border-l-2 border-emerald-200">
                 {stripEmojis(tip)}
-              </li>
+              </p>
             ))}
-          </ul>
+          </div>
         </div>
       )}
 
