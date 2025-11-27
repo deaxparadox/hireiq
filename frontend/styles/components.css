@@ -1,0 +1,470 @@
+/* frontend/styles/components.css */
+/* Component-specific styles: chat interface, auth pages, UI elements */
+
+/* ========== LANDING PAGE ========== */
+.landing-page-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+.landing-heading {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  text-align: center;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.landing-subtitle {
+  font-size: 1.125rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin: 0.5rem 0 0 0;
+  line-height: 1.4;
+}
+
+.landing-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 600px;
+}
+
+.landing-input-container {
+  width: 100%;
+  max-width: 600px;
+}
+
+.landing-hint {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+  margin-top: 0.75rem;
+  line-height: 1.4;
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+.landing-header-section {
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+/* ========== LANDING TO CHAT TRANSITION ========== */
+.landing-transitioning {
+  pointer-events: none;
+}
+
+.landing-header-exit {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.landing-input-exit {
+  transform: translateY(calc(50vh - 100px));
+  transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.landing-hint-exit {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* ========== CHAT INPUT STYLES ========== */
+.chat-input-container-large {
+  background-color: var(--color-card);
+  border-radius: 28px;
+  border-color: var(--color-accent-light);
+  min-height: 100px;
+  max-width: 600px;
+  width: 100%;
+}
+
+.chat-input-container-small {
+  background-color: var(--color-card);
+  border-radius: 16px;
+  border-color: var(--color-border);
+  min-height: 56px;
+  max-width: 100%;
+  width: auto;
+}
+
+.chat-input-large:focus-within {
+  box-shadow: 0 0 0 4px var(--color-accent-light), 0 20px 40px rgba(0, 0, 0, 0.15);
+  border-color: var(--color-accent);
+}
+
+.chat-input-textarea-large {
+  max-height: 200px;
+}
+
+.chat-input-textarea-small {
+  max-height: 120px;
+}
+
+.chat-input-textarea-aligned {
+  vertical-align: top !important;
+  padding-top: 0.75rem !important;
+  line-height: 1.5 !important;
+}
+
+.chat-input-textarea-aligned::placeholder {
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+/* Send button */
+.chat-input-send-button-active {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.chat-input-send-button-active:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.chat-input-send-button-inactive {
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.send-button-upward {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  transition: all 0.2s ease-in-out;
+  transform: rotate(0deg);
+}
+
+.send-button-upward:hover {
+  background-color: var(--color-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.send-button-upward:active {
+  transform: translateY(0);
+}
+
+.send-button-upward-inactive {
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.arrow-up-icon {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2.5;
+}
+
+/* ========== CHAT MESSAGES ========== */
+.chat-messages-container {
+  padding-bottom: 120px;
+}
+
+.chat-input-backdrop {
+  background-color: rgba(248, 250, 252, 0.8);
+  backdrop-filter: blur(8px);
+  margin: -10px;
+}
+
+.chat-profile-indicator {
+  background-color: var(--color-accent-light);
+  border-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.chat-profile-indicator-pulse {
+  background-color: var(--color-accent);
+}
+
+/* Message bubble styles */
+.message-bubble {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+.message-avatar-user {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.message-avatar-bot {
+  background-color: var(--color-accent-subtle);
+  border-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.message-content-text {
+  color: var(--color-text-primary);
+}
+
+/* Message actions */
+.action-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.action-button:hover {
+  background-color: var(--color-border-light);
+}
+
+.action-button:active {
+  background-color: var(--color-border);
+}
+
+.action-button-text {
+  color: var(--color-text-secondary);
+}
+
+.action-button-success {
+  color: var(--color-success);
+}
+
+.action-button-error {
+  color: var(--color-error);
+}
+
+.action-button-muted {
+  color: var(--color-text-muted);
+}
+
+/* Feedback states */
+.feedback-positive {
+  color: var(--color-success) !important;
+}
+
+.feedback-negative {
+  color: var(--color-error) !important;
+}
+
+/* ========== TYPING INDICATOR ========== */
+.typing-indicator-container {
+  background-color: var(--color-accent-subtle);
+  border-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.typing-indicator-bubble {
+  background-color: var(--color-border-light);
+}
+
+.typing-indicator-dots {
+  background-color: var(--color-text-muted);
+}
+
+.typing-indicator-dot-1 { animation-delay: 0ms; }
+.typing-indicator-dot-2 { animation-delay: 150ms; }
+.typing-indicator-dot-3 { animation-delay: 300ms; }
+
+/* ========== BREADCRUMBS MENU ========== */
+.breadcrumbs-menu-container {
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.breadcrumbs-menu-item {
+  color: var(--color-text-secondary);
+}
+
+.breadcrumbs-menu-item-danger {
+  color: var(--color-error);
+}
+
+/* ========== MISCELLANEOUS UI ========== */
+.hint-text {
+  color: var(--color-text-secondary);
+}
+
+.loading-spinner-border {
+  border-color: #d1d5db #d1d5db #d1d5db #2563eb;
+}
+
+.message-divider {
+  background-color: var(--color-border-light);
+}
+
+.copy-tooltip {
+  background-color: var(--color-text-primary);
+  color: var(--color-text-inverse);
+}
+
+/* ========== AUTHENTICATION PAGES ========== */
+.auth-page-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: var(--color-background);
+}
+
+.auth-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  padding: 2rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.auth-subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.auth-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.auth-input {
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  color: var(--color-text-primary);
+  background-color: var(--color-card);
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.auth-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.auth-button {
+  padding: 0.75rem 1rem;
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+}
+
+.auth-button:hover {
+  background-color: var(--color-accent-hover);
+  transform: translateY(-1px);
+}
+
+.auth-button:active {
+  transform: translateY(0);
+}
+
+.auth-button:disabled {
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.auth-error {
+  background-color: var(--color-error-light);
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.auth-success {
+  background-color: var(--color-success-light);
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.auth-links {
+  text-align: center;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.auth-link {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color 0.2s ease-in-out;
+}
+
+.auth-link:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: 0.875rem;
+  margin-bottom: 2rem;
+  transition: color 0.2s ease-in-out;
+}
+
+.auth-back-link:hover {
+  color: var(--color-text-primary);
+}
+
+.auth-back-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.auth-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  border-top-color: var(--color-accent);
+  animation: spin 1s ease-in-out infinite;
+}
