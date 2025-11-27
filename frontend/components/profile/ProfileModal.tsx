@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
+import PowerSkillsAssessment from './PowerSkillsAssessment';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -103,6 +104,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
   const [profileData, setProfileData] = useState<Record<string, any>>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [showAssessment, setShowAssessment] = useState(false);
 
   // Initialize data when modal opens or props change
   useEffect(() => {
@@ -187,6 +189,20 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
   };
 
+  // Handle assessment completion - update all power skills at once
+  const handleAssessmentComplete = (results: {
+    communication_style: string;
+    teamwork_leadership: string;
+    adaptability_creativity: string;
+    personality_type: string;
+  }) => {
+    setProfileData(prev => ({
+      ...prev,
+      ...results
+    }));
+    setShowAssessment(false);
+  };
+
   if (!isOpen) return null;
 
   // Check if current tab is a standard form section (not Persona or Resume)
@@ -254,6 +270,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 {PROFILE_FIELDS[currentSection].description}
               </p>
 
+              {/* Take Assessment button for Power Skills tab */}
+              {activeTab === 'softSkills' && !showAssessment && (
+                <button
+                  onClick={() => setShowAssessment(true)}
+                  className="w-full mt-6 px-4 py-3 bg-indigo-500 text-white rounded-lg text-sm font-medium hover:bg-indigo-600 transition-colors"
+                >
+                  Take Assessment
+                </button>
+              )}
+
               {/* Validation warnings */}
               {missingFields.length > 0 && (
                 <div className="mt-6">
@@ -269,6 +295,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
             {/* Right Form Area */}
             <div className="flex-1 overflow-y-auto p-8 bg-white">
+              {/* Show assessment when active on Power Skills tab */}
+              {activeTab === 'softSkills' && showAssessment ? (
+                <div className="max-w-2xl">
+                  <PowerSkillsAssessment
+                    onComplete={handleAssessmentComplete}
+                    onCancel={() => setShowAssessment(false)}
+                  />
+                </div>
+              ) : (
               <div className="max-w-2xl space-y-6">
                 {PROFILE_FIELDS[currentSection].fields.map((field) => (
                   <div key={field.key} className={field.type === 'header' ? 'space-y-1 mt-8 first:mt-0' : 'space-y-2'}>
@@ -408,6 +443,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
                 ))}
               </div>
+              )}
             </div>
           </>
         ) : activeTab === 'resume' ? (
