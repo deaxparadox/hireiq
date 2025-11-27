@@ -1,11 +1,7 @@
 "use client";
 
-import React from 'react';
-import { 
-  ShareIcon, 
-  DocumentArrowDownIcon, 
-  ArrowPathIcon 
-} from '@heroicons/react/24/outline';
+import React, { useState } from 'react';
+import { Share2, Download, RefreshCw, Check, Loader2 } from 'lucide-react';
 
 interface ActionBarProps {
   messageId: number;
@@ -14,6 +10,10 @@ interface ActionBarProps {
 }
 
 const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser }) => {
+  const [shareState, setShareState] = useState<'idle' | 'success'>('idle');
+  const [exportState, setExportState] = useState<'idle' | 'loading' | 'success'>('idle');
+  const [rewriteState, setRewriteState] = useState<'idle' | 'loading'>('idle');
+
   const handleShare = async () => {
     try {
       if (navigator.share) {
@@ -142,35 +142,84 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
     }
   };
 
-  return (
-    <div className="flex items-center gap-1">
-      <button
-        onClick={handleShare}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 hover:bg-gray-50 action-button-text"
-        aria-label="Share message"
-      >
-        <ShareIcon className="w-4 h-4" />
-        <span>Share</span>
-      </button>
+  // Button component for consistent styling
+  const ActionButton = ({
+    onClick,
+    icon: Icon,
+    label,
+    state = 'idle',
+    ariaLabel
+  }: {
+    onClick: () => void;
+    icon: React.ElementType;
+    label: string;
+    state?: 'idle' | 'loading' | 'success';
+    ariaLabel: string;
+  }) => (
+    <button
+      onClick={onClick}
+      disabled={state === 'loading'}
+      className={`
+        group/btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg
+        text-xs font-medium transition-all duration-200
+        ${state === 'success'
+          ? 'bg-green-50 text-green-600'
+          : 'hover:bg-gray-100 text-gray-500 hover:text-gray-700'
+        }
+        active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed
+      `}
+      aria-label={ariaLabel}
+    >
+      {state === 'loading' ? (
+        <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2} />
+      ) : state === 'success' ? (
+        <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+      ) : (
+        <Icon className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2} />
+      )}
+      <span className="tracking-wide">{state === 'success' ? 'Done' : label}</span>
+    </button>
+  );
 
-      <button
-        onClick={handleExport}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 hover:bg-gray-50 action-button-text"
-        aria-label="Export message"
-      >
-        <DocumentArrowDownIcon className="w-4 h-4" />
-        <span>Export</span>
-      </button>
+  return (
+    <div className="flex items-center gap-0.5">
+      <ActionButton
+        onClick={async () => {
+          await handleShare();
+          setShareState('success');
+          setTimeout(() => setShareState('idle'), 2000);
+        }}
+        icon={Share2}
+        label="Share"
+        state={shareState}
+        ariaLabel="Share message"
+      />
+
+      <ActionButton
+        onClick={async () => {
+          setExportState('loading');
+          await handleExport();
+          setExportState('success');
+          setTimeout(() => setExportState('idle'), 2000);
+        }}
+        icon={Download}
+        label="Export"
+        state={exportState}
+        ariaLabel="Export message"
+      />
 
       {!isUser && (
-        <button
-          onClick={handleRewrite}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 hover:bg-gray-50 action-button-text"
-          aria-label="Rewrite message"
-        >
-          <ArrowPathIcon className="w-4 h-4" />
-          <span>Rewrite</span>
-        </button>
+        <ActionButton
+          onClick={async () => {
+            setRewriteState('loading');
+            await handleRewrite();
+            setRewriteState('idle');
+          }}
+          icon={RefreshCw}
+          label="Rewrite"
+          state={rewriteState}
+          ariaLabel="Rewrite message"
+        />
       )}
     </div>
   );

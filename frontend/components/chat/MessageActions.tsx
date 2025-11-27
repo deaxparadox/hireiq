@@ -1,16 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { 
-  HandThumbUpIcon, 
-  HandThumbDownIcon, 
-  DocumentDuplicateIcon,
-  EllipsisHorizontalIcon
-} from '@heroicons/react/24/outline';
-import {
-  HandThumbUpIcon as HandThumbUpSolid,
-  HandThumbDownIcon as HandThumbDownSolid
-} from '@heroicons/react/24/solid';
+import { ThumbsUp, ThumbsDown, Copy, MoreHorizontal, Check } from 'lucide-react';
 import BreadcrumbsMenu from './BreadcrumbsMenu';
 import { submitThumbsUp, submitThumbsDown, createBookmark, submitReport } from '../../lib/userInteractionsApi';
 import { useChat } from '../../hooks/useChat';
@@ -229,63 +220,91 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
   };
 
   return (
-    <div className="flex items-center gap-1">
-      {/* Thumbs Up */}
+    <div className="flex items-center gap-0.5">
+      {/* Thumbs Up - Enhanced with micro-interactions */}
       <button
         onClick={handleThumbsUp}
-        className={`p-2 rounded-lg transition-all duration-200 hover:bg-gray-50 ${
-          feedback === 'up' ? 'text-green-600' : 'text-gray-500 hover:text-gray-700'
-        }`}
+        className={`
+          p-2 rounded-lg transition-all duration-200 active:scale-90
+          ${feedback === 'up'
+            ? 'bg-green-50 text-green-600'
+            : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
+          }
+        `}
         aria-label="Like message"
         aria-pressed={feedback === 'up'}
       >
-        {feedback === 'up' ? (
-          <HandThumbUpSolid className="w-4 h-4" />
-        ) : (
-          <HandThumbUpIcon className="w-4 h-4" />
-        )}
+        <ThumbsUp
+          className={`w-4 h-4 transition-all duration-200 ${feedback === 'up' ? 'scale-110' : ''}`}
+          strokeWidth={feedback === 'up' ? 2.5 : 2}
+          fill={feedback === 'up' ? 'currentColor' : 'none'}
+        />
       </button>
 
-      {/* Thumbs Down */}
+      {/* Thumbs Down - Enhanced with micro-interactions */}
       <button
         onClick={handleThumbsDown}
-        className={`p-2 rounded-lg transition-all duration-200 hover:bg-gray-50 ${
-          feedback === 'down' ? 'text-red-600' : 'text-gray-500 hover:text-gray-700'
-        }`}
+        className={`
+          p-2 rounded-lg transition-all duration-200 active:scale-90
+          ${feedback === 'down'
+            ? 'bg-red-50 text-red-500'
+            : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
+          }
+        `}
         aria-label="Dislike message"
         aria-pressed={feedback === 'down'}
       >
-        {feedback === 'down' ? (
-          <HandThumbDownSolid className="w-4 h-4" />
-        ) : (
-          <HandThumbDownIcon className="w-4 h-4" />
-        )}
+        <ThumbsDown
+          className={`w-4 h-4 transition-all duration-200 ${feedback === 'down' ? 'scale-110' : ''}`}
+          strokeWidth={feedback === 'down' ? 2.5 : 2}
+          fill={feedback === 'down' ? 'currentColor' : 'none'}
+        />
       </button>
 
-      {/* Copy */}
+      {/* Copy - Enhanced with success state */}
       <button
         onClick={handleCopy}
-        className="p-2 rounded-lg transition-all duration-200 hover:bg-gray-50 relative text-gray-500 hover:text-gray-700"
+        className={`
+          p-2 rounded-lg transition-all duration-200 relative active:scale-90
+          ${copied
+            ? 'bg-green-50 text-green-600'
+            : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
+          }
+        `}
         aria-label={copied ? "Copied!" : "Copy message"}
       >
-        <DocumentDuplicateIcon className="w-4 h-4" />
+        {copied ? (
+          <Check className="w-4 h-4" strokeWidth={2.5} />
+        ) : (
+          <Copy className="w-4 h-4" strokeWidth={2} />
+        )}
         {copied && (
-          <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 px-2 py-1 bg-green-600 text-white rounded text-xs whitespace-nowrap shadow-lg">
+          <div className="absolute -top-9 left-1/2 transform -translate-x-1/2
+            px-2.5 py-1 bg-gray-900 text-white rounded-lg text-xs font-medium
+            whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150">
             Copied!
+            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1
+              border-4 border-transparent border-t-gray-900" />
           </div>
         )}
       </button>
 
-      {/* Three Dots Menu */}
+      {/* Three Dots Menu - Enhanced */}
       <div className="relative">
         <button
           onClick={() => setShowMenu(!showMenu)}
-          className="p-2 rounded-lg transition-all duration-200 hover:bg-gray-50 text-gray-500 hover:text-gray-700"
+          className={`
+            p-2 rounded-lg transition-all duration-200 active:scale-90
+            ${showMenu
+              ? 'bg-gray-100 text-gray-700'
+              : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
+            }
+          `}
           aria-label="More options"
           aria-expanded={showMenu}
           aria-haspopup="menu"
         >
-          <EllipsisHorizontalIcon className="w-4 h-4" />
+          <MoreHorizontal className="w-4 h-4" strokeWidth={2} />
         </button>
 
         {showMenu && (

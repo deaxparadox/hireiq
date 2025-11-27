@@ -242,6 +242,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   onEditMessage={handleEditMessage}
                   onSaveCompany={handleSaveCompany}
                   savedCompanyIds={savedCompanyIds}
+                  onSendMessage={(msg) => {
+                    setInputValue(msg);
+                    // Auto-send the message
+                    setTimeout(() => {
+                      sendMessage(msg);
+                    }, 100);
+                  }}
                 />
               ))}
               

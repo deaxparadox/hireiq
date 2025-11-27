@@ -1,13 +1,7 @@
 "use client";
 
 import React from 'react';
-import { 
-  SparklesIcon, 
-  MagnifyingGlassIcon, 
-  UserIcon, 
-  ArrowPathIcon,
-  InformationCircleIcon 
-} from '@heroicons/react/24/outline';
+import { Sparkles, Search, User, RefreshCw, Info, ChevronRight } from 'lucide-react';
 
 interface QuickAction {
   label: string;
@@ -23,9 +17,9 @@ interface QuickActionsProps {
   className?: string;
 }
 
-const QuickActions: React.FC<QuickActionsProps> = ({ 
-  actions, 
-  onActionClick, 
+const QuickActions: React.FC<QuickActionsProps> = ({
+  actions,
+  onActionClick,
   disabled = false,
   className = ''
 }) => {
@@ -34,39 +28,52 @@ const QuickActions: React.FC<QuickActionsProps> = ({
   }
 
   const getActionIcon = (type: string) => {
+    const iconProps = { className: "w-4 h-4", strokeWidth: 2 };
     switch (type) {
       case 'primary':
-        return <SparklesIcon className="w-4 h-4" />;
+        return <Sparkles {...iconProps} />;
       case 'secondary':
-        return <MagnifyingGlassIcon className="w-4 h-4" />;
+        return <Search {...iconProps} />;
       case 'info':
-        return <InformationCircleIcon className="w-4 h-4" />;
+        return <Info {...iconProps} />;
       case 'profile':
-        return <UserIcon className="w-4 h-4" />;
+        return <User {...iconProps} />;
       default:
-        return <ArrowPathIcon className="w-4 h-4" />;
+        return <RefreshCw {...iconProps} />;
     }
   };
 
   const getActionStyles = (type: string) => {
     const baseStyles = `
-      inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium
-      transition-all duration-200 cursor-pointer border
-      hover:transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2
-      disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none
+      group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium
+      transition-all duration-300 ease-out cursor-pointer border
+      hover:-translate-y-0.5 hover:shadow-md
+      focus:outline-none focus:ring-2 focus:ring-offset-2
+      disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none
+      active:scale-[0.98]
     `;
 
     switch (type) {
       case 'primary':
-        return `${baseStyles} bg-blue-600 text-white border-blue-600 hover:bg-blue-700 focus:ring-blue-500`;
+        return `${baseStyles} bg-indigo-600 text-white border-indigo-600
+          hover:bg-indigo-700 hover:border-indigo-700 hover:shadow-indigo-200
+          focus:ring-indigo-500`;
       case 'secondary':
-        return `${baseStyles} bg-white text-gray-700 border-gray-300 hover:bg-gray-50 hover:border-gray-400 focus:ring-gray-500`;
+        return `${baseStyles} bg-white text-gray-700 border-gray-200
+          hover:bg-gray-50 hover:border-gray-300 hover:shadow-gray-100
+          focus:ring-gray-400`;
       case 'info':
-        return `${baseStyles} bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100 focus:ring-indigo-500`;
+        return `${baseStyles} bg-indigo-50 text-indigo-700 border-indigo-100
+          hover:bg-indigo-100 hover:border-indigo-200 hover:shadow-indigo-100
+          focus:ring-indigo-400`;
       case 'profile':
-        return `${baseStyles} bg-green-50 text-green-700 border-green-200 hover:bg-green-100 focus:ring-green-500`;
+        return `${baseStyles} bg-emerald-50 text-emerald-700 border-emerald-100
+          hover:bg-emerald-100 hover:border-emerald-200 hover:shadow-emerald-100
+          focus:ring-emerald-400`;
       default:
-        return `${baseStyles} bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200 focus:ring-gray-500`;
+        return `${baseStyles} bg-gray-50 text-gray-600 border-gray-200
+          hover:bg-gray-100 hover:border-gray-300 hover:shadow-gray-100
+          focus:ring-gray-400`;
     }
   };
 
@@ -76,17 +83,18 @@ const QuickActions: React.FC<QuickActionsProps> = ({
   };
 
   return (
-    <div className={`flex flex-wrap gap-2 mt-4 ${className}`}>
+    <div className={`flex flex-wrap gap-2.5 mt-4 ${className}`}>
       {actions.map((action, index) => (
         <button
           key={`${action.type}-${index}`}
           onClick={() => handleActionClick(action)}
           disabled={disabled}
           className={getActionStyles(action.type)}
-          title={action.payload} // Show full payload on hover
+          title={action.payload}
         >
           {getActionIcon(action.type)}
-          <span>{action.label}</span>
+          <span className="tracking-wide">{action.label}</span>
+          <ChevronRight className="w-3.5 h-3.5 opacity-0 -ml-1 group-hover:opacity-70 group-hover:ml-0 transition-all duration-200" strokeWidth={2.5} />
         </button>
       ))}
     </div>

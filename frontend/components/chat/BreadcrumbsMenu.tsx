@@ -1,12 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from 'react';
-import { 
-  ExclamationTriangleIcon, 
-  TrashIcon,
-  DocumentTextIcon,
-  BookmarkIcon
-} from '@heroicons/react/24/outline';
+import { AlertTriangle, Trash2, FileText, Bookmark } from 'lucide-react';
 
 interface BreadcrumbsMenuProps {
   onReport: () => void;
@@ -18,10 +13,10 @@ interface BreadcrumbsMenuProps {
   onDeleteMessage?: (messageId: number) => void;
 }
 
-const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({ 
-  onReport, 
-  onDelete, 
-  onClose, 
+const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({
+  onReport,
+  onDelete,
+  onClose,
   isUser,
   onSources,
   onBookmark,
@@ -48,59 +43,85 @@ const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({
     }
   };
 
+  // Menu item component for consistent styling
+  const MenuItem = ({
+    onClick,
+    icon: Icon,
+    label,
+    variant = 'default',
+    ariaLabel
+  }: {
+    onClick: () => void;
+    icon: React.ElementType;
+    label: string;
+    variant?: 'default' | 'danger';
+    ariaLabel: string;
+  }) => (
+    <button
+      onClick={onClick}
+      className={`
+        w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium
+        transition-all duration-200 active:scale-[0.98]
+        ${variant === 'danger'
+          ? 'text-red-600 hover:bg-red-50'
+          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+        }
+      `}
+      role="menuitem"
+      aria-label={ariaLabel}
+    >
+      <Icon className="w-4 h-4" strokeWidth={2} />
+      <span>{label}</span>
+    </button>
+  );
+
   return (
     <div
       ref={menuRef}
-      className="absolute right-0 top-full mt-1 w-48 py-2 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
+      className="absolute right-0 top-full mt-1.5 w-48 py-1.5 bg-white rounded-xl
+        shadow-lg border border-gray-100 z-50
+        animate-in fade-in slide-in-from-top-1 duration-150"
       role="menu"
       aria-orientation="vertical"
       onKeyDown={handleKeyDown}
     >
       {!isUser && onBookmark && (
-        <button
+        <MenuItem
           onClick={onBookmark}
-          className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-gray-50 text-gray-700"
-          role="menuitem"
-          aria-label="Bookmark this answer"
-        >
-          <BookmarkIcon className="w-4 h-4" />
-          <span>Bookmark</span>
-        </button>
+          icon={Bookmark}
+          label="Bookmark"
+          ariaLabel="Bookmark this answer"
+        />
       )}
 
       {!isUser && onSources && (
-        <button
+        <MenuItem
           onClick={onSources}
-          className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-gray-50 text-gray-700"
-          role="menuitem"
-          aria-label="View sources"
-        >
-          <DocumentTextIcon className="w-4 h-4" />
-          <span>Sources</span>
-        </button>
+          icon={FileText}
+          label="Sources"
+          ariaLabel="View sources"
+        />
       )}
 
       {!isUser && (
-        <button
+        <MenuItem
           onClick={onReport}
-          className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-gray-50 text-gray-700"
-          role="menuitem"
-          aria-label="Report this message"
-        >
-          <ExclamationTriangleIcon className="w-4 h-4" />
-          <span>Report</span>
-        </button>
+          icon={AlertTriangle}
+          label="Report"
+          ariaLabel="Report this message"
+        />
       )}
-      
-      <button
+
+      {/* Divider before delete */}
+      <div className="h-px bg-gray-100 my-1.5 mx-3" />
+
+      <MenuItem
         onClick={onDelete}
-        className="w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors duration-200 hover:bg-red-50 text-red-600"
-        role="menuitem"
-        aria-label="Delete this message"
-      >
-        <TrashIcon className="w-4 h-4" />
-        <span>Delete</span>
-      </button>
+        icon={Trash2}
+        label="Delete"
+        variant="danger"
+        ariaLabel="Delete this message"
+      />
     </div>
   );
 };

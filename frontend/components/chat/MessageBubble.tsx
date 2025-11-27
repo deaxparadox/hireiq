@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { SparklesIcon, UserIcon, DocumentDuplicateIcon, PencilIcon } from '@heroicons/react/24/outline';
+import { Sparkles, User, Copy, Pencil, Check } from 'lucide-react';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
 import InlineCompanyCard from './InlineCompanyCard';
@@ -45,6 +45,7 @@ interface MessageBubbleProps {
   onDeleteMessage?: (messageId: number) => void;
   onSaveCompany?: (company: Company) => void;
   savedCompanyIds?: string[];
+  onSendMessage?: (message: string) => void;
 }
 
 const MessageBubble: React.FC<MessageBubbleProps> = ({
@@ -54,36 +55,79 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   onEditMessage,
   onDeleteMessage,
   onSaveCompany,
-  savedCompanyIds = []
+  savedCompanyIds = [],
+  onSendMessage
 }) => {
   const [isEditing, setIsEditing] = React.useState(false);
   const [editContent, setEditContent] = React.useState(message.content);
   const [copied, setCopied] = React.useState(false);
+
+  // Parse text and make quoted suggestions clickable (Perplexity-style subtle links)
+  const renderClickableContent = (text: string) => {
+    // Match patterns like "show me more" or 'companies in Amsterdam' (quoted text)
+    const quotePattern = /"([^"]+)"/g;
+    const parts: (string | React.ReactElement)[] = [];
+    let lastIndex = 0;
+    let match;
+
+    while ((match = quotePattern.exec(text)) !== null) {
+      // Add text before the match
+      if (match.index > lastIndex) {
+        parts.push(text.slice(lastIndex, match.index));
+      }
+
+      // Add clickable suggestion - subtle underlined link style like Perplexity
+      const suggestion = match[1];
+      parts.push(
+        <button
+          key={`suggestion-${match.index}`}
+          onClick={() => onSendMessage?.(suggestion)}
+          className="inline text-indigo-600 hover:text-indigo-700
+            underline decoration-indigo-300 hover:decoration-indigo-500
+            decoration-1 underline-offset-2
+            transition-colors duration-150 cursor-pointer"
+        >
+          {suggestion}
+        </button>
+      );
+
+      lastIndex = match.index + match[0].length;
+    }
+
+    // Add remaining text
+    if (lastIndex < text.length) {
+      parts.push(text.slice(lastIndex));
+    }
+
+    return parts.length > 0 ? parts : text;
+  };
+
   return (
-    <div className="w-full">
+    <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
       {/* Divider between user question and bot answer */}
       {showDivider && (
-        <div className="w-full h-px my-6 message-divider" />
+        <div className="w-full h-px my-6 message-divider opacity-50" />
       )}
-      
+
       <div className="group w-full">
         {/* Message Container - Both user and bot messages are left-aligned */}
         <div className="flex gap-4 w-full">
-          {/* Avatar */}
+          {/* Avatar with enhanced styling */}
           <div className="flex-shrink-0 mt-1">
-            <div 
+            <div
               className={`
                 w-8 h-8 rounded-full flex items-center justify-center
-                ${isUser 
-                  ? 'message-avatar-user' 
-                  : 'border message-avatar-bot'
+                transition-all duration-300 ease-out
+                ${isUser
+                  ? 'message-avatar-user hover:scale-105'
+                  : 'border message-avatar-bot hover:border-indigo-300 hover:shadow-sm'
                 }
               `}
             >
               {isUser ? (
-                <UserIcon className="w-4 h-4" />
+                <User className="w-4 h-4" strokeWidth={2} />
               ) : (
-                <SparklesIcon className="w-4 h-4" />
+                <Sparkles className="w-4 h-4 text-indigo-500" strokeWidth={2} />
               )}
             </div>
           </div>
@@ -92,11 +136,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div className="flex-1 min-w-0">
             {/* Message Content - No right-side actions */}
             {isEditing ? (
-              <div className="space-y-3">
+              <div className="space-y-3 animate-in fade-in duration-200">
                 <textarea
                   value={editContent}
                   onChange={(e) => setEditContent(e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full p-3 border border-gray-200 rounded-xl resize-none
+                    focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300
+                    transition-all duration-200 text-sm leading-relaxed"
                   rows={Math.max(2, editContent.split('\n').length)}
                   placeholder="Edit your message..."
                   autoFocus
@@ -109,8 +155,11 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       }
                       setIsEditing(false);
                     }}
-                    className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white
+                      rounded-lg text-sm font-medium hover:bg-indigo-700
+                      transition-all duration-200 active:scale-95"
                   >
+                    <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
                     Save
                   </button>
                   <button
@@ -118,7 +167,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       setEditContent(message.content);
                       setIsEditing(false);
                     }}
-                    className="px-3 py-1.5 bg-gray-200 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-300 transition-colors"
+                    className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium
+                      hover:bg-gray-200 transition-all duration-200 active:scale-95"
                   >
                     Cancel
                   </button>
@@ -158,10 +208,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                           {introContent}
                         </div>
 
-                        {/* Company Cards in the middle - minimal gaps for tight layout */}
-                        <div className="mt-3 mb-1 space-y-3">
-                          {message.panel_data.companies
-                            .slice(0, message.panel_data.inline_display_count || 3)
+                        {/* Company Cards in the middle - no bottom margin */}
+                        <div className="mt-3 space-y-3">
+                          {message.panel_data!.companies
+                            .slice(0, message.panel_data!.inline_display_count || 3)
                             .map((company, idx) => (
                               <InlineCompanyCard
                                 key={company.id || `${company.name}-${idx}`}
@@ -172,31 +222,31 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                             ))}
                         </div>
 
-                        {/* Tips/suggestions after company cards */}
+                        {/* Tips/suggestions after company cards - with clickable quotes */}
                         {tipsContent && (
-                          <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text">
-                            {tipsContent}
+                          <div className="text-sm leading-relaxed break-words message-content-text mt-3 whitespace-pre-wrap">
+                            {renderClickableContent(tipsContent.trim())}
                           </div>
                         )}
                       </>
                     );
                   }
 
-                  // No companies - render message content as-is
+                  // No companies - render message content with clickable suggestions
                   return (
-                    <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text">
-                      {message.content}
+                    <div className="text-sm leading-relaxed break-words message-content-text whitespace-pre-wrap">
+                      {renderClickableContent(message.content)}
                     </div>
                   );
                 })()}
               </>
             )}
 
-            {/* Bottom Actions Row */}
-            <div className="flex items-center justify-between mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            {/* Bottom Actions Row with smooth reveal */}
+            <div className="flex items-center justify-between mt-3 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-out translate-y-1 group-hover:translate-y-0">
               {isUser ? (
                 /* User messages: Only Copy and Edit actions like ChatGPT/Perplexity */
-                <div className="flex items-center justify-end flex-1 gap-1">
+                <div className="flex items-center justify-end flex-1 gap-0.5">
                   <button
                     onClick={async () => {
                       try {
@@ -216,22 +266,39 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                         setTimeout(() => setCopied(false), 2000);
                       }
                     }}
-                    className="p-2 rounded-lg transition-all duration-200 hover:bg-gray-50 text-gray-500 hover:text-gray-700 relative"
+                    className={`
+                      p-2 rounded-lg transition-all duration-200 relative
+                      ${copied
+                        ? 'bg-green-50 text-green-600'
+                        : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
+                      }
+                      active:scale-95
+                    `}
                     aria-label={copied ? "Copied!" : "Copy message"}
                   >
-                    <DocumentDuplicateIcon className="w-4 h-4" />
+                    {copied ? (
+                      <Check className="w-4 h-4" strokeWidth={2.5} />
+                    ) : (
+                      <Copy className="w-4 h-4" strokeWidth={2} />
+                    )}
                     {copied && (
-                      <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 px-2 py-1 bg-green-600 text-white rounded text-xs whitespace-nowrap shadow-lg">
+                      <div className="absolute -top-9 left-1/2 transform -translate-x-1/2
+                        px-2.5 py-1 bg-gray-900 text-white rounded-lg text-xs font-medium
+                        whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150">
                         Copied!
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1
+                          border-4 border-transparent border-t-gray-900" />
                       </div>
                     )}
                   </button>
                   <button
                     onClick={() => setIsEditing(true)}
-                    className="p-2 rounded-lg transition-all duration-200 hover:bg-gray-50 text-gray-500 hover:text-gray-700"
+                    className="p-2 rounded-lg transition-all duration-200
+                      hover:bg-gray-100 text-gray-400 hover:text-gray-600
+                      active:scale-95"
                     aria-label="Edit message"
                   >
-                    <PencilIcon className="w-4 h-4" />
+                    <Pencil className="w-4 h-4" strokeWidth={2} />
                   </button>
                 </div>
               ) : (

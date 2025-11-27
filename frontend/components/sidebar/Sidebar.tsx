@@ -2,27 +2,26 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { 
-  PlusIcon, 
-  ChatBubbleLeftIcon, 
-  UserCircleIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  SparklesIcon,
-  UserIcon,
-  ArrowRightOnRectangleIcon,
-  ArrowLeftOnRectangleIcon,
-  LanguageIcon,
-  QuestionMarkCircleIcon,
-  ClipboardDocumentListIcon,
-  ChevronRightIcon as ChevronRightSmallIcon,
-  Cog6ToothIcon,
-  ExclamationTriangleIcon,
-  BuildingOfficeIcon,
-  ChartBarIcon,
-  HeartIcon,
-  TrashIcon
-} from '@heroicons/react/24/outline';
+import {
+  Plus,
+  MessageSquare,
+  UserCircle,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  User,
+  LogIn,
+  LogOut,
+  Globe,
+  HelpCircle,
+  ClipboardList,
+  Settings,
+  AlertTriangle,
+  Building2,
+  BarChart3,
+  Heart,
+  Trash2
+} from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import ProfileModal from '../profile/ProfileModal';
 import SavedCompaniesKanban from '../dashboard/SavedCompaniesKanban';
@@ -256,7 +255,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
         <div className="flex items-center justify-between">
           {!collapsed && (
             <div className="flex items-center gap-2">
-              <SparklesIcon className="w-6 h-6 sidebar-accent-icon" />
+              <Sparkles className="w-6 h-6 sidebar-accent-icon" strokeWidth={1.5} />
               <h1 className="sidebar-title">
                 InterestInk
               </h1>
@@ -269,9 +268,9 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? (
-              <ChevronRightIcon className="w-6 h-6" />
+              <ChevronRight className="w-6 h-6" strokeWidth={1.5} />
             ) : (
-              <ChevronLeftIcon className="w-5 h-5" />
+              <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
             )}
           </button>
         </div>
@@ -284,7 +283,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
           className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 sidebar-new-chat-button"
           title="Start new conversation"
         >
-          <PlusIcon className="w-4 h-4" />
+          <Plus className="w-4 h-4" strokeWidth={2} />
         </button>
       </div>
 
@@ -303,7 +302,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                 className="w-full text-left p-3 rounded-lg transition-colors group hover:bg-gray-50"
               >
                 <div className="flex items-start gap-3">
-                  <ChatBubbleLeftIcon className="w-5 h-5 mt-0.5 flex-shrink-0 sidebar-text-muted" />
+                  <MessageSquare className="w-5 h-5 mt-0.5 flex-shrink-0 sidebar-text-muted" strokeWidth={1.5} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm truncate sidebar-text-primary">
                       {chat.title}
@@ -333,7 +332,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
               `}
               title="Saved Companies Dashboard"
             >
-              <BuildingOfficeIcon className={collapsed ? "w-8 h-8" : "w-5 h-5"} />
+              <Building2 className={collapsed ? "w-8 h-8" : "w-5 h-5"} strokeWidth={1.5} />
               {!collapsed && <span>Saved Companies</span>}
             </button>
           </div>
@@ -358,7 +357,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                 ${collapsed ? 'justify-center p-3' : 'gap-3 p-3'}
               `}
             >
-              <UserCircleIcon className={collapsed ? "w-8 h-8" : "w-5 h-5"} />
+              <UserCircle className={collapsed ? "w-8 h-8" : "w-5 h-5"} strokeWidth={1.5} />
               {!collapsed && <span>Profile</span>}
               {!collapsed && profileCompletion > 0 && (
                 <div className="w-2 h-2 rounded-full bg-green-500 ml-auto"></div>
@@ -392,7 +391,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
           {!collapsed && profileCompletion < 20 && !showProfileModal && (
             <div className="mx-4 mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
               <div className="flex items-start gap-2">
-                <ExclamationTriangleIcon className="w-4 h-4 text-amber-600 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5" strokeWidth={1.5} />
                 <div>
                   <p className="text-xs font-medium text-amber-900">
                     Profile {profileCompletion}% complete
@@ -415,7 +414,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
               `}
               title="Account"
             >
-              <UserIcon className={collapsed ? "w-8 h-8" : "w-5 h-5"} />
+              <User className={collapsed ? "w-8 h-8" : "w-5 h-5"} strokeWidth={1.5} />
               {!collapsed && <span>Account</span>}
             </button>
 
@@ -447,7 +446,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                     onClick={() => handleAdminAction('manage-companies')}
                     className="account-dropdown-item"
                   >
-                    <BuildingOfficeIcon className="account-dropdown-item-icon" />
+                    <Building2 className="account-dropdown-item-icon" strokeWidth={1.5} />
                     Manage Companies
                   </button>
                   
@@ -455,7 +454,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                     onClick={() => handleAdminAction('view-analytics')}
                     className="account-dropdown-item"
                   >
-                    <ChartBarIcon className="account-dropdown-item-icon" />
+                    <BarChart3 className="account-dropdown-item-icon" strokeWidth={1.5} />
                     View Analytics
                   </button>
                   
@@ -463,7 +462,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                     onClick={() => handleAdminAction('system-health')}
                     className="account-dropdown-item"
                   >
-                    <HeartIcon className="account-dropdown-item-icon" />
+                    <Heart className="account-dropdown-item-icon" strokeWidth={1.5} />
                     System Health
                   </button>
                 </div>
@@ -479,7 +478,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                         className="account-dropdown-item"
                         style={{ color: 'var(--color-error)' }}
                       >
-                        <TrashIcon className="account-dropdown-item-icon" />
+                        <Trash2 className="account-dropdown-item-icon" strokeWidth={1.5} />
                         Delete My Data
                       </button>
                     </div>
@@ -493,11 +492,11 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                   {!user ? (
                     <>
                       <Link href="/auth/login" className="account-dropdown-item">
-                        <ArrowRightOnRectangleIcon className="account-dropdown-item-icon" />
+                        <LogIn className="account-dropdown-item-icon" strokeWidth={1.5} />
                         Log in
                       </Link>
                       <Link href="/auth/signup" className="account-dropdown-item">
-                        <UserIcon className="account-dropdown-item-icon" />
+                        <User className="account-dropdown-item-icon" strokeWidth={1.5} />
                         Sign up
                       </Link>
                     </>
@@ -506,7 +505,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                       onClick={() => handleAccountAction('logout')}
                       className="account-dropdown-item"
                     >
-                      <ArrowLeftOnRectangleIcon className="account-dropdown-item-icon" />
+                      <LogOut className="account-dropdown-item-icon" strokeWidth={1.5} />
                       Log out
                     </button>
                   )}
@@ -520,22 +519,22 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                     onClick={() => handleAccountAction('settings')}
                     className="account-dropdown-item"
                   >
-                    <Cog6ToothIcon className="account-dropdown-item-icon" />
+                    <Settings className="account-dropdown-item-icon" strokeWidth={1.5} />
                     Settings
                   </button>
                   <button
                     onClick={() => handleAccountAction('language')}
                     className="account-dropdown-item account-dropdown-item-with-arrow"
                   >
-                    <LanguageIcon className="account-dropdown-item-icon" />
+                    <Globe className="account-dropdown-item-icon" strokeWidth={1.5} />
                     Language
-                    <ChevronRightSmallIcon className="account-dropdown-arrow" />
+                    <ChevronRight className="account-dropdown-arrow" strokeWidth={1.5} />
                   </button>
                   <button
                     onClick={() => handleAccountAction('tasks')}
                     className="account-dropdown-item"
                   >
-                    <ClipboardDocumentListIcon className="account-dropdown-item-icon" />
+                    <ClipboardList className="account-dropdown-item-icon" />
                     Tasks
                   </button>
                 </div>
@@ -548,14 +547,14 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                     onClick={() => handleAccountAction('help')}
                     className="account-dropdown-item"
                   >
-                    <QuestionMarkCircleIcon className="account-dropdown-item-icon" />
+                    <HelpCircle className="account-dropdown-item-icon" />
                     Get help
                   </button>
                   <button
                     onClick={() => handleAccountAction('upgrade')}
                     className="account-dropdown-item"
                   >
-                    <SparklesIcon className="account-dropdown-item-icon" />
+                    <Sparkles className="account-dropdown-item-icon" />
                     Upgrade plan
                   </button>
                 </div>
