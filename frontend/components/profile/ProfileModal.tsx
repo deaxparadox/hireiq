@@ -20,8 +20,9 @@ interface ProfileModalProps {
 
 // All profile fields for accurate completion calculation
 const ALL_PROFILE_FIELDS = [
-  // Essential (1)
-  'career_goal',
+  // Essential (6)
+  'career_goal', 'min_salary_fulltime', 'min_salary_parttime',
+  'availability_to_start', 'preferred_hours_per_week', 'timezone',
   // Career Priorities (6)
   'purpose_culture_priority', 'diversity_inclusion_priority', 'career_growth_priority',
   'work_life_balance_priority', 'tech_stack_priority', 'location_flexibility_priority',
@@ -51,7 +52,20 @@ const PROFILE_FIELDS = {
     title: "Essential Info",
     description: "Tell us about your career aspirations",
     fields: [
-      { key: 'career_goal', label: 'Career Goal', type: 'textarea', required: true, placeholder: 'Describe your target role (e.g., Senior Product Manager), target industry (e.g., FinTech, Healthcare), and preferred company type (e.g., startup, enterprise, remote-first)' }
+      { key: 'career_goal', label: 'Career Goal', type: 'textarea', required: true, placeholder: 'Describe your target role (e.g., Senior Product Manager), target industry (e.g., FinTech, Healthcare), and preferred company type (e.g., startup, enterprise, remote-first)' },
+      { key: 'compensation_header', label: 'Minimum expected compensation', type: 'header', hint: "We won't reach out about roles below this. This stays private and won't impact your offers." },
+      { key: 'min_salary_fulltime', label: 'Full-time', type: 'currency', suffix: '/ year' },
+      { key: 'min_salary_parttime', label: 'Part-time', type: 'currency', suffix: '/ hour' },
+      { key: 'availability_header', label: 'Availability', type: 'header', hint: 'Set when you are typically available for work.' },
+      { key: 'availability_to_start', label: 'Availability to start', type: 'select', required: true, hint: 'How soon you could begin a new role if offered', options: [
+        { value: 'immediately', label: 'Immediately' },
+        { value: '2_weeks', label: '2 weeks' },
+        { value: '1_month', label: '1 month' },
+        { value: '2_months', label: '2 months' },
+        { value: '3_months', label: '3+ months' }
+      ]},
+      { key: 'preferred_hours_per_week', label: 'Preferred time commitment', type: 'number', required: true, hint: "Ideal number of hours you'd like to work each week", placeholder: 'Ex: 40' },
+      { key: 'timezone', label: 'Timezone', type: 'timezone', required: true, hint: 'Select the time zone you primarily work from. This will be used to interpret your weekly availability hours.' }
     ]
   },
   softSkills: {
@@ -257,17 +271,31 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             <div className="flex-1 overflow-y-auto p-8 bg-white">
               <div className="max-w-2xl space-y-6">
                 {PROFILE_FIELDS[currentSection].fields.map((field) => (
-                  <div key={field.key} className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      {field.label}
-                      {(field as any).required && <span className="text-red-500 ml-1">*</span>}
-                    </label>
+                  <div key={field.key} className={field.type === 'header' ? 'space-y-1 mt-8 first:mt-0' : 'space-y-2'}>
+                    {field.type === 'header' ? (
+                      /* Section header - displays title with info icon and hint */
+                      <>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-gray-900">{field.label}</span>
+                          <div className="w-4 h-4 rounded-full border border-gray-400 flex items-center justify-center text-xs text-gray-400">i</div>
+                        </div>
+                        {field.hint && (
+                          <p className="text-xs text-gray-500">{field.hint}</p>
+                        )}
+                      </>
+                    ) : (
+                      /* Regular field rendering */
+                      <>
+                        <label className="block text-sm font-medium text-gray-700">
+                          {field.label}
+                          {(field as any).required && <span className="text-red-500 ml-1">*</span>}
+                        </label>
 
-                    {field.hint && (
-                      <p className="text-xs text-gray-500">{field.hint}</p>
-                    )}
+                        {field.hint && (
+                          <p className="text-xs text-gray-500">{field.hint}</p>
+                        )}
 
-                    {field.type === 'rating' ? (
+                        {field.type === 'rating' ? (
                       <div className="mt-2">
                         {/* Slider row with labels aligned to slider only */}
                         <div className="flex items-center gap-4">
@@ -300,6 +328,65 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                           <div className="w-10 flex-shrink-0"></div>
                         </div>
                       </div>
+                    ) : field.type === 'currency' ? (
+                      <div className="flex items-center border-2 border-gray-300 rounded-lg focus-within:border-indigo-500 transition-colors duration-200">
+                        <span className="px-4 py-3 text-gray-500 bg-gray-50 border-r border-gray-300 rounded-l-lg">$</span>
+                        <input
+                          type="number"
+                          min="0"
+                          className="flex-1 px-4 py-3 text-sm focus:outline-none rounded-r-lg [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          value={profileData[field.key] || ''}
+                          onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                          placeholder="0"
+                        />
+                        <span className="px-4 py-3 text-gray-500 bg-gray-50 border-l border-gray-300 rounded-r-lg">{(field as any).suffix}</span>
+                      </div>
+                    ) : field.type === 'select' ? (
+                      <select
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none bg-white appearance-none cursor-pointer"
+                        value={profileData[field.key] || ''}
+                        onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
+                      >
+                        <option value="">Select an option</option>
+                        {(field as any).options?.map((opt: { value: string; label: string }) => (
+                          <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                      </select>
+                    ) : field.type === 'number' ? (
+                      <input
+                        type="number"
+                        min="0"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        value={profileData[field.key] || ''}
+                        onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                        placeholder={(field as any).placeholder || ''}
+                      />
+                    ) : field.type === 'timezone' ? (
+                      <select
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none bg-white appearance-none cursor-pointer"
+                        value={profileData[field.key] || ''}
+                        onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
+                      >
+                        <option value="">Select timezone</option>
+                        <option value="America/New_York">Eastern Time (ET)</option>
+                        <option value="America/Chicago">Central Time (CT)</option>
+                        <option value="America/Denver">Mountain Time (MT)</option>
+                        <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                        <option value="America/Anchorage">Alaska Time (AKT)</option>
+                        <option value="Pacific/Honolulu">Hawaii Time (HT)</option>
+                        <option value="Europe/London">London (GMT/BST)</option>
+                        <option value="Europe/Paris">Central European (CET)</option>
+                        <option value="Europe/Berlin">Berlin (CET)</option>
+                        <option value="Asia/Dubai">Dubai (GST)</option>
+                        <option value="Asia/Kolkata">India (IST)</option>
+                        <option value="Asia/Singapore">Singapore (SGT)</option>
+                        <option value="Asia/Tokyo">Tokyo (JST)</option>
+                        <option value="Asia/Shanghai">China (CST)</option>
+                        <option value="Australia/Sydney">Sydney (AEST)</option>
+                        <option value="Pacific/Auckland">New Zealand (NZST)</option>
+                      </select>
                     ) : field.type === 'textarea' ? (
                       <textarea
                         className="w-full px-4 py-3 rounded-lg min-h-[120px] resize-y text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none"
@@ -315,6 +402,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         placeholder={(field as any).placeholder || field.hint || `Enter your ${field.label.toLowerCase()}`}
                       />
+                    )}
+                      </>
                     )}
                   </div>
                 ))}
