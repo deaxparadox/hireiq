@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
+import { SettingsProvider } from "@/contexts/SettingsContext";
 
 // Mercor-style Inter font configuration
 const inter = Inter({
@@ -24,9 +25,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className={`${inter.className} antialiased`}>
-        <ToastProvider>
-          {children}
-        </ToastProvider>
+        <SettingsProvider>
+          <ToastProvider>
+            {children}
+          </ToastProvider>
+        </SettingsProvider>
       </body>
     </html>
   );

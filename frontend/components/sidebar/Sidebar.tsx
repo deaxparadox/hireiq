@@ -25,6 +25,11 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import ProfileModal from '../profile/ProfileModal';
 import SavedCompaniesKanban from '../dashboard/SavedCompaniesKanban';
+import SettingsModal from '../settings/SettingsModal';
+import LanguageSelector from '../settings/LanguageSelector';
+import HelpModal from '../settings/HelpModal';
+import TasksModal from '../settings/TasksModal';
+import UpgradePlanModal from '../settings/UpgradePlanModal';
 import '../../styles/Sidebar.css';  // Import the CSS file
 
 interface SidebarProps {
@@ -46,6 +51,12 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const [showKanban, setShowKanban] = useState(false);
   const [userRole, setUserRole] = useState<string>('user');
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showLanguageSelector, setShowLanguageSelector] = useState(false);
+  const [languageSelectorPosition, setLanguageSelectorPosition] = useState({ x: 0, y: 0 });
+  const [showHelpModal, setShowHelpModal] = useState(false);
+  const [showTasksModal, setShowTasksModal] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
   // GET SESSION FROM useAuth
   const { user, signOut, session } = useAuth();
@@ -268,12 +279,37 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
   };
 
   // Account dropdown handlers
-  const handleAccountAction = async (action: string) => {
+  const handleAccountAction = async (action: string, event?: React.MouseEvent) => {
     console.log(`Account action: ${action}`);
     setShowAccountDropdown(false);
-    
-    if (action === 'logout' && user) {
-      await signOut();
+
+    switch (action) {
+      case 'logout':
+        if (user) {
+          await signOut();
+        }
+        break;
+      case 'settings':
+        setShowSettingsModal(true);
+        break;
+      case 'language':
+        if (event) {
+          const rect = (event.target as HTMLElement).getBoundingClientRect();
+          setLanguageSelectorPosition({ x: rect.right + 8, y: rect.top });
+        }
+        setShowLanguageSelector(true);
+        break;
+      case 'tasks':
+        setShowTasksModal(true);
+        break;
+      case 'help':
+        setShowHelpModal(true);
+        break;
+      case 'upgrade':
+        setShowUpgradeModal(true);
+        break;
+      default:
+        console.log(`Unhandled action: ${action}`);
     }
   };
 
@@ -567,7 +603,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                     Settings
                   </button>
                   <button
-                    onClick={() => handleAccountAction('language')}
+                    onClick={(e) => handleAccountAction('language', e)}
                     className="account-dropdown-item account-dropdown-item-with-arrow"
                   >
                     <Globe className="account-dropdown-item-icon" strokeWidth={1.5} />
@@ -645,6 +681,38 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
       <SavedCompaniesKanban
         isOpen={showKanban}
         onClose={() => setShowKanban(false)}
+      />
+
+      {/* Settings Modal */}
+      <SettingsModal
+        isOpen={showSettingsModal}
+        onClose={() => setShowSettingsModal(false)}
+        userToken={session?.access_token}
+      />
+
+      {/* Language Selector */}
+      <LanguageSelector
+        isOpen={showLanguageSelector}
+        onClose={() => setShowLanguageSelector(false)}
+        anchorPosition={languageSelectorPosition}
+      />
+
+      {/* Help Modal */}
+      <HelpModal
+        isOpen={showHelpModal}
+        onClose={() => setShowHelpModal(false)}
+      />
+
+      {/* Tasks Modal */}
+      <TasksModal
+        isOpen={showTasksModal}
+        onClose={() => setShowTasksModal(false)}
+      />
+
+      {/* Upgrade Plan Modal */}
+      <UpgradePlanModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
       />
     </div>
   );
