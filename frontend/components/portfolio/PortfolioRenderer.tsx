@@ -404,18 +404,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         </p>
         <button
           onClick={() => generatePortfolio(false)}
-          className="portfolio-generate-btn"
-          style={{
-            marginTop: '1rem',
-            backgroundColor: '#2563EB',
-            color: 'white',
-            padding: '0.75rem 1.5rem',
-            border: 'none',
-            borderRadius: '0.5rem',
-            cursor: 'pointer',
-            fontSize: '1rem',
-            fontWeight: '500'
-          }}
+          className="portfolio-generate-btn mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg cursor-pointer text-base font-medium transition-colors"
         >
           Generate My Portfolio
         </button>
