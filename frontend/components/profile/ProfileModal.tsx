@@ -278,29 +278,36 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     )}
 
                     {field.type === 'rating' ? (
-                      <div className="flex items-center gap-4 mt-2">
-                        <span className="text-xs text-gray-500 w-24">Not important</span>
-                        <div className="flex-1">
+                      <div className="mt-2">
+                        {/* Slider row with labels aligned to slider only */}
+                        <div className="flex items-center gap-4">
+                          <span className="text-xs text-gray-500 w-20 flex-shrink-0">Not important</span>
                           <input
                             type="range"
                             min="1"
                             max="5"
                             step="1"
-                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                            className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
                             value={profileData[field.key] || 3}
                             onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           />
-                          <div className="flex justify-between text-xs text-gray-400 mt-1 px-1">
+                          <span className="text-xs text-gray-500 w-20 text-right flex-shrink-0">Very important</span>
+                          <div className="w-10 h-10 flex items-center justify-center bg-purple-600 text-white font-semibold rounded-lg text-lg flex-shrink-0">
+                            {profileData[field.key] || 3}
+                          </div>
+                        </div>
+                        {/* Number labels below - aligned with slider */}
+                        <div className="flex gap-4">
+                          <div className="w-20 flex-shrink-0"></div>
+                          <div className="flex-1 flex justify-between text-xs text-gray-400 mt-1 px-1">
                             <span>1</span>
                             <span>2</span>
                             <span>3</span>
                             <span>4</span>
                             <span>5</span>
                           </div>
-                        </div>
-                        <span className="text-xs text-gray-500 w-24 text-right">Very important</span>
-                        <div className="w-10 h-10 flex items-center justify-center bg-purple-600 text-white font-semibold rounded-lg text-lg">
-                          {profileData[field.key] || 3}
+                          <div className="w-20 flex-shrink-0"></div>
+                          <div className="w-10 flex-shrink-0"></div>
                         </div>
                       </div>
                     ) : field.type === 'textarea' ? (

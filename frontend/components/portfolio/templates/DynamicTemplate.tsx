@@ -78,7 +78,7 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
         return (
           <div className="flex flex-wrap gap-2">
             {items.map((item: string, idx: number) => (
-              <span key={idx} className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm">
+              <span key={idx} className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">
                 {item}
               </span>
             ))}
@@ -115,7 +115,7 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
     <div className="dynamic-portfolio max-w-4xl mx-auto">
       {/* Professional Summary */}
       {portfolioData.professional_summary && (
-        <div className="bg-white border-l-4 border-blue-600 p-8 mb-8">
+        <div className="bg-white border-l-4 border-purple-600 p-8 mb-8">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Professional Profile</h1>
@@ -132,10 +132,10 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           if (section.title === "Skill Fluidity Map" && section.data?.skill_matrix) {
             return (
               <div key={index} className="bg-white border border-gray-200 mb-8">
-                <div className="border-l-4 border-emerald-500 p-6">
+                <div className="border-l-4 border-purple-500 p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-emerald-600 text-lg">🔄</span>
+                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-purple-600 text-lg">🔄</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">Skill Fluidity Map</h2>
@@ -182,10 +182,10 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           if (section.title === "Industry Fit Matrix" && section.data?.industry_matrix) {
             return (
               <div key={index} className="bg-white border border-gray-200 mb-8">
-                <div className="border-l-4 border-blue-500 p-6">
+                <div className="border-l-4 border-purple-500 p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-blue-600 text-lg">🎯</span>
+                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-purple-600 text-lg">🎯</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">Industry Fit Matrix</h2>
@@ -195,7 +195,7 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                   
                   <div className="mt-6 grid gap-4">
                     {section.data.industry_matrix.map((industry: any, idx: number) => (
-                      <div key={idx} className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg p-5 border border-gray-100">
+                      <div key={idx} className="bg-gradient-to-r from-gray-50 to-purple-50 rounded-lg p-5 border border-gray-100">
                         <div className="flex items-start justify-between mb-3">
                           <h3 className="text-lg font-bold text-gray-900">{industry.industry}</h3>
                           <div className="flex items-center space-x-3">
@@ -242,12 +242,12 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                     )}
 
                     {section.data.superpowers && section.data.superpowers.length > 0 && (
-                      <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-5 border border-green-100">
-                        <h3 className="text-sm font-bold text-green-900 uppercase tracking-wide mb-4">Leadership Superpowers</h3>
+                      <div className="bg-gradient-to-r from-purple-50 to-violet-50 rounded-lg p-5 border border-purple-100">
+                        <h3 className="text-sm font-bold text-purple-900 uppercase tracking-wide mb-4">Leadership Superpowers</h3>
                         <div className="space-y-3">
                           {section.data.superpowers.map((power: string, idx: number) => (
                             <div key={idx} className="flex items-start">
-                              <div className="w-2 h-2 bg-green-500 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                              <div className="w-2 h-2 bg-purple-500 rounded-full mt-2 mr-3 flex-shrink-0"></div>
                               <p className="text-gray-700 leading-relaxed">{power}</p>
                             </div>
                           ))}
@@ -256,12 +256,12 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                     )}
 
                     {section.data.growth_edge && section.data.growth_edge.length > 0 && (
-                      <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg p-5 border border-amber-100">
-                        <h3 className="text-sm font-bold text-amber-900 uppercase tracking-wide mb-4">Growth Edge</h3>
+                      <div className="bg-gradient-to-r from-violet-50 to-purple-50 rounded-lg p-5 border border-violet-100">
+                        <h3 className="text-sm font-bold text-violet-900 uppercase tracking-wide mb-4">Growth Edge</h3>
                         <div className="space-y-3">
                           {section.data.growth_edge.map((edge: string, idx: number) => (
                             <div key={idx} className="flex items-start">
-                              <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                              <div className="w-2 h-2 bg-violet-500 rounded-full mt-2 mr-3 flex-shrink-0"></div>
                               <p className="text-gray-700 leading-relaxed">{edge}</p>
                             </div>
                           ))}
@@ -309,10 +309,10 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           if (section.title === "Aspirational Path" && section.data) {
             return (
               <div key={index} className="bg-white border border-gray-200 mb-8">
-                <div className="border-l-4 border-orange-500 p-6">
+                <div className="border-l-4 border-purple-500 p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-orange-600 text-lg">🚀</span>
+                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-purple-600 text-lg">🚀</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">Aspirational Path</h2>
@@ -323,23 +323,23 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                   {/* Career Path Visualization */}
                   {section.data.career_path && (
                     <div className="mt-6 mb-8">
-                      <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-lg p-6 border border-orange-100">
-                        <h3 className="text-sm font-bold text-orange-900 uppercase tracking-wide mb-4">Career Progression</h3>
+                      <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-lg p-6 border border-purple-100">
+                        <h3 className="text-sm font-bold text-purple-900 uppercase tracking-wide mb-4">Career Progression</h3>
                         <div className="flex flex-col items-center space-y-4">
                           {section.data.career_path.split(' → ').map((role: string, idx: number, array: string[]) => (
                             <div key={idx} className="text-center">
-                              <div className="bg-white rounded-lg px-6 py-4 border border-orange-200 shadow-sm">
+                              <div className="bg-white rounded-lg px-6 py-4 border border-purple-200 shadow-sm">
                                 <div className="font-bold text-gray-900 text-lg">{role.split(' (')[0]}</div>
                                 {role.includes('(') && (
-                                  <div className="text-orange-600 text-sm font-medium mt-1">
+                                  <div className="text-purple-600 text-sm font-medium mt-1">
                                     {role.match(/\(([^)]+)\)/)?.[1]}
                                   </div>
                                 )}
                               </div>
                               {idx < array.length - 1 && (
                                 <div className="mt-3 mb-3">
-                                  <div className="w-0.5 h-6 bg-orange-300 mx-auto"></div>
-                                  <div className="text-orange-600 text-lg font-bold">↓</div>
+                                  <div className="w-0.5 h-6 bg-purple-300 mx-auto"></div>
+                                  <div className="text-purple-600 text-lg font-bold">↓</div>
                                 </div>
                               )}
                             </div>
@@ -377,11 +377,11 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
 
           // Fallback to legacy section rendering if not a strategic section
           const IconComponent = section.icon ? iconMap[section.icon] : null;
-          
+
           return (
             <div key={index} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
               <div className="flex items-center mb-4">
-                {IconComponent && <IconComponent className="w-6 h-6 text-indigo-600 mr-3" />}
+                {IconComponent && <IconComponent className="w-6 h-6 text-purple-600 mr-3" />}
                 <h3 className="text-lg font-semibold text-gray-900">{section.title}</h3>
               </div>
               
@@ -407,6 +407,87 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           );
         })
       )}
+
+      {/* Empty State Placeholders for Missing Sections */}
+      {(() => {
+        const sectionTitles = portfolioData.sections?.map(s => s.title) || [];
+        const hasSkillMap = sectionTitles.includes("Skill Fluidity Map") &&
+          portfolioData.sections?.find(s => s.title === "Skill Fluidity Map")?.data?.skill_matrix;
+        const hasIndustryMatrix = sectionTitles.includes("Industry Fit Matrix") &&
+          portfolioData.sections?.find(s => s.title === "Industry Fit Matrix")?.data?.industry_matrix;
+        const hasAspirations = sectionTitles.includes("Aspirational Path") &&
+          portfolioData.sections?.find(s => s.title === "Aspirational Path")?.data;
+
+        return (
+          <>
+            {/* Skill Fluidity Map Placeholder */}
+            {!hasSkillMap && (
+              <div className="bg-white border border-gray-200 mb-8 opacity-60">
+                <div className="border-l-4 border-purple-300 p-6">
+                  <div className="flex items-center mb-4">
+                    <div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-purple-400 text-lg">🔄</span>
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-gray-400">Skill Fluidity Map</h2>
+                      <p className="text-gray-400 text-sm">How your skills translate across different contexts</p>
+                    </div>
+                  </div>
+                  <div className="bg-purple-50 border border-purple-100 rounded-lg p-4 mt-4">
+                    <p className="text-purple-700 text-sm">
+                      <span className="font-semibold">Complete your profile to unlock:</span> Add your <span className="font-medium">skills</span>, <span className="font-medium">current role</span>, and <span className="font-medium">project experience</span> in the Essential Info and Extended Info tabs.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Industry Fit Matrix Placeholder */}
+            {!hasIndustryMatrix && (
+              <div className="bg-white border border-gray-200 mb-8 opacity-60">
+                <div className="border-l-4 border-purple-300 p-6">
+                  <div className="flex items-center mb-4">
+                    <div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-purple-400 text-lg">🎯</span>
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-gray-400">Industry Fit Matrix</h2>
+                      <p className="text-gray-400 text-sm">Where your profile creates unique value</p>
+                    </div>
+                  </div>
+                  <div className="bg-purple-50 border border-purple-100 rounded-lg p-4 mt-4">
+                    <p className="text-purple-700 text-sm">
+                      <span className="font-semibold">Complete your profile to unlock:</span> Add your <span className="font-medium">target industry</span>, <span className="font-medium">target role</span>, and <span className="font-medium">years of experience</span> in the Essential Info tab.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Aspirational Path Placeholder */}
+            {!hasAspirations && (
+              <div className="bg-white border border-gray-200 mb-8 opacity-60">
+                <div className="border-l-4 border-purple-300 p-6">
+                  <div className="flex items-center mb-4">
+                    <div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-purple-400 text-lg">🚀</span>
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-gray-400">Aspirational Path</h2>
+                      <p className="text-gray-400 text-sm">Strategic career progression pathway</p>
+                    </div>
+                  </div>
+                  <div className="bg-purple-50 border border-purple-100 rounded-lg p-4 mt-4">
+                    <p className="text-purple-700 text-sm">
+                      <span className="font-semibold">Complete your profile to unlock:</span> Add your <span className="font-medium">career goal</span>, <span className="font-medium">target role</span>, and <span className="font-medium">current role</span> in the Essential Info tab.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 };

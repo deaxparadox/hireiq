@@ -39,11 +39,11 @@ class PortfolioRequest(BaseModel):
 
 class PortfolioResponse(BaseModel):
     """Response model for portfolio generation"""
-    template: str  # Template identifier
-    persona: str  # Detected persona/profession
-    professional_summary: str  # Main narrative/summary
-    sections: List[PortfolioSection]  # Ordered sections
-    field_order: List[str]  # Global field priority
+    template: str = "dynamic_profile"  # Template identifier (default to dynamic)
+    persona: str = "Professional"  # Detected persona/profession (default fallback)
+    professional_summary: str = ""  # Main narrative/summary
+    sections: List[PortfolioSection] = []  # Ordered sections
+    field_order: List[str] = []  # Global field priority
     metadata: Dict[str, Any] = {}  # Additional metadata
     confidence: float = 0.0  # Confidence in persona detection
     
