@@ -3,18 +3,7 @@
 import React from 'react';
 import { PortfolioData } from '../PortfolioRenderer';
 import CircularProgress from '../../ui/CircularProgress';
-import { 
-  BriefcaseIcon, 
-  UserGroupIcon,
-  ChartBarIcon,
-  AcademicCapIcon,
-  LightBulbIcon,
-  BuildingOfficeIcon,
-  GlobeAltIcon,
-  StarIcon,
-  ClipboardDocumentListIcon,
-  RocketLaunchIcon
-} from '@heroicons/react/24/outline';
+import { BriefcaseIcon } from '@heroicons/react/24/outline';
 
 interface ManagerTemplateProps {
   portfolioData: PortfolioData;
@@ -308,90 +297,6 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
 
         return null;
       })}
-
-      {/* Legacy sections - remove these */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6" style={{display: 'none'}}>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center mb-4">
-            <UserGroupIcon className="w-6 h-6 text-indigo-600 mr-3" />
-            <h3 className="text-lg font-semibold text-gray-900">Leadership Profile (Hidden)</h3>
-          </div>
-          
-          <div className="space-y-3">
-            {profileData.teamwork_leadership && (
-              <div>
-                <label className="text-sm font-medium text-gray-600">Leadership Style</label>
-                <p className="text-gray-900 capitalize">{profileData.teamwork_leadership.replace('_', ' ')}</p>
-              </div>
-            )}
-            
-            {profileData.communication_style && (
-              <div>
-                <label className="text-sm font-medium text-gray-600">Communication</label>
-                <p className="text-gray-900 capitalize">{profileData.communication_style}</p>
-              </div>
-            )}
-            
-            {profileData.adaptability_creativity && (
-              <div>
-                <label className="text-sm font-medium text-gray-600">Adaptability</label>
-                <p className="text-gray-900 capitalize">{profileData.adaptability_creativity.replace('_', ' ')}</p>
-              </div>
-            )}
-            
-            {profileData.personality_type && (
-              <div>
-                <label className="text-sm font-medium text-gray-600">Personality Type</label>
-                <p className="text-gray-900">{profileData.personality_type}</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Skills & Competencies */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center mb-4">
-            <StarIcon className="w-6 h-6 text-indigo-600 mr-3" />
-            <h3 className="text-lg font-semibold text-gray-900">Core Competencies</h3>
-          </div>
-          
-          {Array.isArray(profileData.skills) && profileData.skills.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {profileData.skills.map((skill: string, idx: number) => (
-                <span 
-                  key={idx}
-                  className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <span className="block px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Project Management</span>
-              <span className="block px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Team Leadership</span>
-              <span className="block px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Strategic Planning</span>
-            </div>
-          )}
-          
-          {Array.isArray(profileData.certifications) && profileData.certifications.length > 0 && (
-            <div className="mt-4 pt-4 border-t">
-              <label className="text-sm font-medium text-gray-600 block mb-2">Certifications</label>
-              <div className="flex flex-wrap gap-2">
-                {profileData.certifications.map((cert: string, idx: number) => (
-                  <span 
-                    key={idx}
-                    className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm"
-                  >
-                    ✓ {cert}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
     </div>
   );
 };

@@ -75,8 +75,8 @@
 /* ========== PROFILE TOOLTIP ========== */
 
 .profile-tooltip {
-  position: fixed !important;
-  z-index: 9999 !important;
+  position: fixed;
+  z-index: 9999;
   pointer-events: none;
   animation: tooltipFadeIn 0.2s ease-in-out;
 }
@@ -100,7 +100,7 @@
   padding: 0.5rem 0.75rem;
   white-space: nowrap;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  position: relative;  /* For arrow positioning */
+  position: relative;
 }
 
 .profile-tooltip-info {
@@ -111,7 +111,7 @@
 
 .profile-tooltip-completion {
   font-weight: 500;
-  color: white;  /* Ensure text is white */
+  color: white;
 }
 
 .profile-tooltip-suggestions {
@@ -122,7 +122,7 @@
 /* Tooltip arrow */
 .profile-tooltip-arrow {
   position: absolute;
-  left: -6px;  /* Position on left side */
+  left: -6px;
   top: 50%;
   transform: translateY(-50%);
   width: 0;
@@ -134,151 +134,143 @@
 
 /* ========== ACCOUNT DROPDOWN ========== */
 
-div.account-dropdown {
-  position: fixed !important;
-  bottom: 60px !important;
-  left: 270px !important;
-  background: white !important;
-  border: 1px solid #E5E7EB !important; /* Normal border */
-  border-radius: 12px !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
-  z-index: 99999 !important;
-  width: 320px !important;
-  max-height: 600px !important;
-  overflow-y: auto !important;
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
+.account-dropdown {
+  position: fixed;
+  bottom: 60px;
+  left: 270px;
+  background: white;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  z-index: 99999;
+  width: 320px;
+  max-height: 600px;
+  overflow-y: auto;
 }
 
-div.account-dropdown-collapsed {
-  left: 70px !important;
+.account-dropdown-collapsed {
+  left: 70px;
 }
 
-/* Force scrollbar to show if content overflows */
-div.account-dropdown::-webkit-scrollbar {
-  width: 8px !important;
+/* Scrollbar styling */
+.account-dropdown::-webkit-scrollbar {
+  width: 8px;
 }
 
-div.account-dropdown::-webkit-scrollbar-track {
-  background: #f1f1f1 !important;
+.account-dropdown::-webkit-scrollbar-track {
+  background: #f1f1f1;
 }
 
-div.account-dropdown::-webkit-scrollbar-thumb {
-  background: #888 !important;
-  border-radius: 4px !important;
+.account-dropdown::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
 }
 
-div.account-dropdown::-webkit-scrollbar-thumb:hover {
-  background: #555 !important;
+.account-dropdown::-webkit-scrollbar-thumb:hover {
+  background: #555;
 }
 
 .account-dropdown-header {
-  padding: 12px 16px !important;
-  background: #F9FAFB !important;
-  border-bottom: 1px solid #E5E7EB !important;
-  display: block !important;
+  padding: 12px 16px;
+  background: #F9FAFB;
+  border-bottom: 1px solid #E5E7EB;
 }
 
 .account-dropdown-email {
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  color: #111827 !important;
-  display: block !important;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+  display: block;
 }
 
 .account-dropdown-plan {
-  font-size: 12px !important;
-  color: #6B7280 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  margin-top: 4px !important;
+  font-size: 12px;
+  color: #6B7280;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .account-dropdown-plan-badge {
-  background: #6366F1 !important;
-  color: white !important;
-  padding: 2px 8px !important;
-  border-radius: 12px !important;
-  font-size: 11px !important;
-  font-weight: 500 !important;
+  background: #6366F1;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .account-dropdown-section {
-  padding: 4px 0 !important;
-  display: block !important;
+  padding: 4px 0;
 }
 
 .account-dropdown-item {
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  padding: 8px 16px !important;
-  width: 100% !important;
-  text-align: left !important;
-  font-size: 14px !important;
-  color: #374151 !important;
-  background: transparent !important;
-  border: none !important;
-  cursor: pointer !important;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  color: #374151;
+  background: transparent;
+  border: none;
+  cursor: pointer;
   transition: background-color 0.15s;
-  text-decoration: none !important;
+  text-decoration: none;
 }
 
 .account-dropdown-item:hover {
-  background-color: #F3F4F6 !important;
+  background-color: #F3F4F6;
 }
 
 .account-dropdown-item-icon {
-  width: 20px !important;
-  height: 20px !important;
-  color: #6B7280 !important;
+  width: 20px;
+  height: 20px;
+  color: #6B7280;
 }
 
 .account-dropdown-item-with-arrow {
-  padding-right: 32px !important;
-  position: relative !important;
+  padding-right: 32px;
+  position: relative;
 }
 
 .account-dropdown-arrow {
-  position: absolute !important;
-  right: 16px !important;
-  width: 16px !important;
-  height: 16px !important;
-  color: #9CA3AF !important;
+  position: absolute;
+  right: 16px;
+  width: 16px;
+  height: 16px;
+  color: #9CA3AF;
 }
 
 .account-dropdown-separator {
-  height: 1px !important;
-  background: #E5E7EB !important;
-  margin: 4px 0 !important;
+  height: 1px;
+  background: #E5E7EB;
+  margin: 4px 0;
 }
 
 /* Admin Actions Label */
-div.account-dropdown h4 {
-  padding: 8px 16px !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
-  color: #9CA3AF !important;
-  margin: 0 !important;
+.account-dropdown h4 {
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9CA3AF;
+  margin: 0;
+}
+
+/* Error text color utility */
+.text-error {
+  color: var(--color-error, #EF4444);
 }
 
 /* ========== RESPONSIVE DESIGN ========== */
 
 @media (max-width: 768px) {
-  div.account-dropdown {
-    width: 280px !important;
-    left: 70px !important;
-  }
-}
-
-@media (max-width: 768px) {
   .account-dropdown {
-    width: 260px;
+    width: 280px;
+    left: 70px;
   }
 }
-
-/* NOTE: Duplicate definitions removed - see lines 1-276 for the canonical styles */

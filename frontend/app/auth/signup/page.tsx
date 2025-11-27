@@ -122,7 +122,7 @@ export default function SignupPage() {
               minLength={6}
             />
             {confirmPassword && !passwordsMatch && (
-              <span className="text-xs" style={{ color: 'var(--color-error)' }}>
+              <span className="text-xs text-error">
                 Passwords don't match
               </span>
             )}

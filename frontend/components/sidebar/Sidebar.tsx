@@ -475,8 +475,7 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                     <div className="account-dropdown-section">
                       <button
                         onClick={() => handleAdminAction('delete-my-data')}
-                        className="account-dropdown-item"
-                        style={{ color: 'var(--color-error)' }}
+                        className="account-dropdown-item text-error"
                       >
                         <Trash2 className="account-dropdown-item-icon" strokeWidth={1.5} />
                         Delete My Data
