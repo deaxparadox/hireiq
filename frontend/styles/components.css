@@ -108,9 +108,9 @@
 }
 
 .chat-input-textarea-aligned {
-  vertical-align: top !important;
-  padding-top: 0.75rem !important;
-  line-height: 1.5 !important;
+  vertical-align: top;
+  padding-top: 0.75rem;
+  line-height: 1.5;
 }
 
 .chat-input-textarea-aligned::placeholder {
@@ -235,13 +235,13 @@
   color: var(--color-text-muted);
 }
 
-/* Feedback states */
+/* Feedback states - high specificity via class chaining not !important */
 .feedback-positive {
-  color: var(--color-success) !important;
+  color: var(--color-success);
 }
 
 .feedback-negative {
-  color: var(--color-error) !important;
+  color: var(--color-error);
 }
 
 /* ========== TYPING INDICATOR ========== */
