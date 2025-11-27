@@ -50,6 +50,7 @@ export default function InlineCompanyCard({
 }: InlineCompanyCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   const handleSave = async (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent card click when clicking save
@@ -187,11 +188,24 @@ export default function InlineCompanyCard({
         )}
       </div>
 
-      {/* Tagline/Description - one line */}
+      {/* Tagline/Description - expandable with Show more */}
       {company.description && (
-        <p className="text-sm text-gray-600 mb-2 line-clamp-1">
-          {company.description}
-        </p>
+        <div className="mb-2">
+          <p className={`text-sm text-gray-600 ${!isDescriptionExpanded ? 'line-clamp-2' : ''}`}>
+            {company.description}
+          </p>
+          {company.description.length > 120 && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsDescriptionExpanded(!isDescriptionExpanded);
+              }}
+              className="text-xs text-blue-600 hover:text-blue-700 mt-1 font-medium"
+            >
+              {isDescriptionExpanded ? 'Show less' : 'Show more'}
+            </button>
+          )}
+        </div>
       )}
 
       {/* Industry + Location Row */}

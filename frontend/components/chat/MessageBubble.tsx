@@ -131,31 +131,24 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   const hasCompanies = message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0;
 
                   if (hasCompanies) {
-                    // Find the split point - look for tips/suggestions section markers
-                    // These markers indicate content that should appear AFTER the company cards
-                    // Order matters: check for double newline versions first, then single newline
-                    const splitMarkers = [
-                      '\n\nTo help you discover',  // Common intro to suggestions
-                      '\nTo help you discover',    // Single newline version
-                      'To help you discover',      // No newline version (start of paragraph)
-                      '\n\n💡 What to try next:',
-                      '\n💡 What to try next:',
-                      '\n\n💡 Tip:',
-                      '\n💡 Tip:',
-                      '\n\nWould you like to',
-                      '\nWould you like to'
-                    ];
+                    // STRUCTURAL SOLUTION: Split after the first paragraph
+                    // The first paragraph is always the intro (e.g., "I've found X companies...")
+                    // Everything after goes below the company cards
+                    // This is robust regardless of LLM response variations
 
-                    let introContent = message.content;
-                    let tipsContent = '';
+                    const firstParagraphEnd = message.content.indexOf('\n\n');
 
-                    for (const marker of splitMarkers) {
-                      const splitIndex = message.content.indexOf(marker);
-                      if (splitIndex !== -1) {
-                        introContent = message.content.substring(0, splitIndex);
-                        tipsContent = message.content.substring(splitIndex);
-                        break;
-                      }
+                    let introContent: string;
+                    let tipsContent: string;
+
+                    if (firstParagraphEnd !== -1) {
+                      // Split after first paragraph
+                      introContent = message.content.substring(0, firstParagraphEnd);
+                      tipsContent = message.content.substring(firstParagraphEnd);
+                    } else {
+                      // No paragraph break found - show all content as intro
+                      introContent = message.content;
+                      tipsContent = '';
                     }
 
                     return (
@@ -165,8 +158,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                           {introContent}
                         </div>
 
-                        {/* Company Cards in the middle */}
-                        <div className="mt-4 mb-4 space-y-3">
+                        {/* Company Cards in the middle - minimal gaps for tight layout */}
+                        <div className="mt-3 mb-1 space-y-3">
                           {message.panel_data.companies
                             .slice(0, message.panel_data.inline_display_count || 3)
                             .map((company, idx) => (
