@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../ui/Toast';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
@@ -34,6 +35,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   } = useChat();
 
   const { session } = useAuth();
+  const toast = useToast();
 
   const [inputValue, setInputValue] = useState('');
   const [hasMessages, setHasMessages] = useState(false);
@@ -129,7 +131,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     // Check if user is authenticated
     if (!session?.access_token) {
       console.warn('User not authenticated - cannot save company');
-      alert('Please log in to save companies');
+      toast.warning('Login required', 'Please log in to save companies');
       return;
     }
 
@@ -156,8 +158,10 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         if (response.ok) {
           setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
           console.log('❌ Unsaved company:', company.name);
+          toast.info('Company removed', `${company.name} removed from your list`);
         } else {
           console.error('Failed to unsave company:', await response.text());
+          toast.error('Remove failed', 'Could not remove company. Please try again.');
         }
       } else {
         // Save company
@@ -203,16 +207,17 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         if (response.ok) {
           setSavedCompanyIds(prev => [...prev, companyId]);
           console.log('✅ Saved company:', company.name);
+          toast.success('Company saved', `${company.name} added to your list`);
           const result = await response.json();
           console.log('Save response:', result);
         } else {
           console.error('Failed to save company:', await response.text());
-          alert('Failed to save company. Please try again.');
+          toast.error('Save failed', 'Could not save company. Please try again.');
         }
       }
     } catch (error) {
       console.error('Error saving/unsaving company:', error);
-      alert('An error occurred. Please try again.');
+      toast.error('Error', 'An unexpected error occurred. Please try again.');
     }
   };
 

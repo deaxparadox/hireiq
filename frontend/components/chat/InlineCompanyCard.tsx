@@ -4,7 +4,6 @@
 
 import React, { useState } from 'react';
 import {
-  Building2,
   MapPin,
   Users,
   ExternalLink,
@@ -13,7 +12,6 @@ import {
   Briefcase,
   Sparkles,
   Target,
-  Check,
   Loader2,
   Globe,
   Calendar
@@ -52,22 +50,20 @@ export default function InlineCompanyCard({
   isSaved = false
 }: InlineCompanyCardProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [isSaving, setIsSaving] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   const handleSave = async (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
 
-    if (saveState !== 'idle' || !onSave) return;
+    if (isSaving || !onSave) return;
 
-    setSaveState('saving');
+    setIsSaving(true);
     try {
       await onSave(company);
-      setSaveState('saved');
-      setTimeout(() => setSaveState('idle'), 2000);
-    } catch {
-      setSaveState('idle');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -225,24 +221,20 @@ export default function InlineCompanyCard({
           {onSave && (
             <button
               onClick={handleSave}
-              disabled={saveState !== 'idle'}
+              disabled={isSaving}
               aria-label={isSaved ? 'Remove from saved' : 'Save company'}
               className={`
                 flex-shrink-0 p-2 rounded-lg transition-all duration-200
-                ${saveState === 'saving'
+                ${isSaving
                   ? 'bg-gray-100 text-gray-400 cursor-wait'
-                  : saveState === 'saved'
-                  ? 'bg-emerald-50 text-emerald-600'
                   : isSaved
                   ? 'bg-rose-50 text-rose-500 hover:bg-rose-100'
                   : 'bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-rose-500'
                 }
               `}
             >
-              {saveState === 'saving' ? (
+              {isSaving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
-              ) : saveState === 'saved' ? (
-                <Check className="w-4 h-4" />
               ) : (
                 <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
               )}

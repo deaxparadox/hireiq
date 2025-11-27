@@ -1,0 +1,220 @@
+// frontend/components/ui/Toast.tsx
+
+'use client';
+
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from 'lucide-react';
+
+// Toast types
+type ToastType = 'success' | 'error' | 'info' | 'warning';
+
+interface Toast {
+  id: string;
+  type: ToastType;
+  title: string;
+  message?: string;
+  duration?: number;
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
+}
+
+interface ToastContextType {
+  toasts: Toast[];
+  addToast: (toast: Omit<Toast, 'id'>) => string;
+  removeToast: (id: string) => void;
+  // Convenience methods
+  success: (title: string, message?: string) => string;
+  error: (title: string, message?: string) => string;
+  info: (title: string, message?: string) => string;
+  warning: (title: string, message?: string) => string;
+}
+
+const ToastContext = createContext<ToastContextType | undefined>(undefined);
+
+// Generate unique ID
+const generateId = () => `toast-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+// Toast Provider Component
+export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+
+  const addToast = useCallback((toast: Omit<Toast, 'id'>) => {
+    const id = generateId();
+    const newToast: Toast = {
+      ...toast,
+      id,
+      duration: toast.duration ?? 5000, // Default 5 seconds
+    };
+
+    setToasts((prev) => [...prev, newToast]);
+    return id;
+  }, []);
+
+  const removeToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  }, []);
+
+  // Convenience methods
+  const success = useCallback(
+    (title: string, message?: string) => addToast({ type: 'success', title, message }),
+    [addToast]
+  );
+
+  const error = useCallback(
+    (title: string, message?: string) => addToast({ type: 'error', title, message, duration: 7000 }),
+    [addToast]
+  );
+
+  const info = useCallback(
+    (title: string, message?: string) => addToast({ type: 'info', title, message }),
+    [addToast]
+  );
+
+  const warning = useCallback(
+    (title: string, message?: string) => addToast({ type: 'warning', title, message, duration: 6000 }),
+    [addToast]
+  );
+
+  return (
+    <ToastContext.Provider value={{ toasts, addToast, removeToast, success, error, info, warning }}>
+      {children}
+      <ToastContainer toasts={toasts} removeToast={removeToast} />
+    </ToastContext.Provider>
+  );
+}
+
+// Hook to use toast
+export function useToast() {
+  const context = useContext(ToastContext);
+  if (!context) {
+    throw new Error('useToast must be used within a ToastProvider');
+  }
+  return context;
+}
+
+// Toast Container - renders all toasts
+function ToastContainer({
+  toasts,
+  removeToast,
+}: {
+  toasts: Toast[];
+  removeToast: (id: string) => void;
+}) {
+  return (
+    <div
+      aria-live="polite"
+      aria-label="Notifications"
+      className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-3 pointer-events-none"
+    >
+      {toasts.map((toast) => (
+        <ToastItem key={toast.id} toast={toast} onDismiss={() => removeToast(toast.id)} />
+      ))}
+    </div>
+  );
+}
+
+// Individual Toast Item
+function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
+  const [isVisible, setIsVisible] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  // Animate in
+  useEffect(() => {
+    const timer = setTimeout(() => setIsVisible(true), 10);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Auto dismiss
+  useEffect(() => {
+    if (toast.duration && toast.duration > 0) {
+      const timer = setTimeout(() => {
+        handleDismiss();
+      }, toast.duration);
+      return () => clearTimeout(timer);
+    }
+  }, [toast.duration]);
+
+  const handleDismiss = () => {
+    setIsLeaving(true);
+    setTimeout(() => {
+      onDismiss();
+    }, 200);
+  };
+
+  const getIcon = () => {
+    const iconClass = 'w-5 h-5 flex-shrink-0';
+    switch (toast.type) {
+      case 'success':
+        return <CheckCircle className={`${iconClass} text-emerald-500`} />;
+      case 'error':
+        return <AlertCircle className={`${iconClass} text-red-500`} />;
+      case 'warning':
+        return <AlertTriangle className={`${iconClass} text-amber-500`} />;
+      case 'info':
+      default:
+        return <Info className={`${iconClass} text-blue-500`} />;
+    }
+  };
+
+  const getStyles = () => {
+    const base = 'bg-white border shadow-lg';
+    switch (toast.type) {
+      case 'success':
+        return `${base} border-emerald-200`;
+      case 'error':
+        return `${base} border-red-200`;
+      case 'warning':
+        return `${base} border-amber-200`;
+      case 'info':
+      default:
+        return `${base} border-blue-200`;
+    }
+  };
+
+  return (
+    <div
+      role="alert"
+      className={`
+        pointer-events-auto max-w-sm w-full rounded-xl p-4
+        transition-all duration-200 ease-out
+        ${getStyles()}
+        ${isVisible && !isLeaving
+          ? 'opacity-100 translate-x-0'
+          : 'opacity-0 translate-x-4'
+        }
+      `}
+    >
+      <div className="flex gap-3">
+        {getIcon()}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-gray-900">{toast.title}</p>
+          {toast.message && (
+            <p className="mt-1 text-sm text-gray-600">{toast.message}</p>
+          )}
+          {toast.action && (
+            <button
+              onClick={() => {
+                toast.action?.onClick();
+                handleDismiss();
+              }}
+              className="mt-2 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+            >
+              {toast.action.label}
+            </button>
+          )}
+        </div>
+        <button
+          onClick={handleDismiss}
+          className="flex-shrink-0 p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+          aria-label="Dismiss notification"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default ToastProvider;
