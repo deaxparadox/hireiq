@@ -309,7 +309,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
       {/* Chat Input Positioning - Only for conversation mode */}
       {hasMessages && (
-        <div className="absolute bottom-5 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-4xl px-6">
+        <div className="absolute bottom-3 md:bottom-5 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-4xl px-3 md:px-6">
           <div className="chat-input-backdrop absolute inset-0 -z-10 rounded-2xl" />
           <ChatInput
             value={inputValue}
@@ -319,8 +319,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             disabled={!sessionId}
             isLarge={false}
             placeholder={
-              sessionId 
-                ? "Ask anything or @mention a Space" 
+              sessionId
+                ? "Ask anything..."
                 : "Initializing..."
             }
           />
