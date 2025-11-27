@@ -64,7 +64,6 @@ textarea:focus::placeholder {
 /* Remove default focus styles for custom styling */
 textarea:focus {
   outline: none;
-  border: none;
   box-shadow: none;
 }
 

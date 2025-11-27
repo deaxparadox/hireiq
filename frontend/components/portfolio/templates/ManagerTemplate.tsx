@@ -142,10 +142,10 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
         if (section.title === "Leadership DNA" && section.data) {
           return (
             <div key={index} className="bg-white border border-gray-200 mb-8">
-              <div className="border-l-4 border-purple-500 p-6">
+              <div className="border-l-4 border-indigo-500 p-6">
                 <div className="flex items-center mb-4">
-                  <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
-                    <span className="text-purple-600 text-lg">🧠</span>
+                  <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-4">
+                    <span className="text-indigo-600 text-lg">🧠</span>
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-gray-900">Leadership DNA</h2>
@@ -155,8 +155,8 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
                 
                 <div className="mt-6 grid gap-6">
                   {section.data.personality && (
-                    <div className="bg-purple-50 rounded-lg p-5 border border-purple-100">
-                      <h3 className="text-sm font-bold text-purple-900 uppercase tracking-wide mb-2">Personality Profile</h3>
+                    <div className="bg-indigo-50 rounded-lg p-5 border border-indigo-100">
+                      <h3 className="text-sm font-bold text-indigo-900 uppercase tracking-wide mb-2">Personality Profile</h3>
                       <p className="text-gray-800 font-medium text-lg">{section.data.personality}</p>
                     </div>
                   )}
@@ -210,7 +210,7 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
                 
                 <div className="mt-6 grid gap-4">
                   {section.data.hidden_assets.map((asset: any, idx: number) => (
-                    <div key={idx} className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-5 border border-indigo-100">
+                    <div key={idx} className="bg-gradient-to-r from-indigo-50 to-violet-50 rounded-lg p-5 border border-indigo-100">
                       <div className="flex items-start">
                         <div className="w-3 h-3 bg-indigo-500 rounded-full mt-1.5 mr-4 flex-shrink-0"></div>
                         <div className="flex-1">

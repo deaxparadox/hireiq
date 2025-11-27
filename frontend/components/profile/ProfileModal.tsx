@@ -1,5 +1,5 @@
 // frontend/components/profile/ProfileModal.tsx
-// Mercor-inspired profile design with horizontal tabs, two-column layout, and purple FAB
+// Mercor-inspired profile design with horizontal tabs, two-column layout, and indigo-violet FAB
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -218,7 +218,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       </div>
 
-      {/* Tab Navigation - Mercor style with purple underline */}
+      {/* Tab Navigation - Mercor style with indigo underline */}
       <div className="border-b border-gray-200 bg-white">
         <nav className="flex gap-8 px-6">
           {TABS.map((tab) => (
@@ -226,7 +226,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               key={tab.key}
               className={`py-4 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.key
-                  ? 'border-purple-600 text-purple-600'
+                  ? 'border-indigo-500 text-indigo-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
               onClick={() => setActiveTab(tab.key)}
@@ -287,12 +287,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                             min="1"
                             max="5"
                             step="1"
-                            className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                            className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                             value={profileData[field.key] || 3}
                             onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           />
                           <span className="text-xs text-gray-500 w-20 text-right flex-shrink-0">Very important</span>
-                          <div className="w-10 h-10 flex items-center justify-center bg-purple-600 text-white font-semibold rounded-lg text-lg flex-shrink-0">
+                          <div className="w-10 h-10 flex items-center justify-center bg-indigo-500 text-white font-semibold rounded-lg text-lg flex-shrink-0">
                             {profileData[field.key] || 3}
                           </div>
                         </div>
@@ -312,7 +312,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       </div>
                     ) : field.type === 'textarea' ? (
                       <textarea
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 min-h-[120px] resize-y text-sm"
+                        className="w-full px-4 py-3 rounded-lg min-h-[120px] resize-y text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         placeholder={field.hint || `Enter your ${field.label.toLowerCase()}`}
@@ -320,7 +320,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     ) : (
                       <input
                         type="text"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         placeholder={field.hint || `Enter your ${field.label.toLowerCase()}`}
@@ -355,7 +355,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="fixed bottom-8 right-8 w-14 h-14 bg-purple-600 hover:bg-purple-700 text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
+          className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-br from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
           title="Save Profile"
         >
           {isSaving ? (
