@@ -272,7 +272,7 @@ export const useChat = () => {
       
       let greeting = data.message;
       if (!data.is_returning) {
-        greeting = "Hi! I'm your Career Discovery Assistant 🚀 I help professionals find amazing companies that match their skills, interests, and ambitions. Tell me about your experience or what kind of opportunities you're exploring!";
+        greeting = "Hi, I'm Akira, your mascot to help you find companies where you will thrive, how to get in, who to contact and where to go to meet relevant people.";
       }
       
       setMessages([{
@@ -313,7 +313,7 @@ export const useChat = () => {
       setMessages([{
         id: nextMessageId.current++,
         type: 'bot',
-        content: "Hi! I'm your Career Discovery Assistant 🚀 I help professionals find amazing companies that match their skills, interests, and ambitions. Tell me about your experience or what kind of opportunities you're exploring!"
+        content: "Hi, I'm Akira, your mascot to help you find companies where you will thrive, how to get in, who to contact and where to go to meet relevant people."
       }]);
 
       // Try to restore session state from sessionStorage (error case)

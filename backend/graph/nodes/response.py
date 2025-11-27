@@ -855,7 +855,7 @@ def _generate_template_response(strategy: Dict[str, Any], context: Dict[str, Any
     strategy_name = strategy["name"]
     
     templates = {
-        "greeting": "Hi! I'm your Career Discovery Assistant. I help professionals find amazing opportunities that match their ambitions. What would you like to explore today?",
+        "greeting": "Hi, I'm Akira, your mascot to help you find companies where you will thrive, how to get in, who to contact and where to go to meet relevant people.",
         
         "acknowledge_info": "Thanks for sharing that information! What kind of companies or opportunities would you like to explore?",
         

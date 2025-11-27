@@ -62,7 +62,7 @@ async def check_user_status(state: ConversationState) -> ConversationState:
         
         # Safe fallback
         state["is_returning_user"] = False
-        state["user_greeting"] = "Hi! I'm your Career Discovery Assistant. What would you like to explore today?"
+        state["user_greeting"] = "Hi, I'm Akira, your mascot to help you find companies where you will thrive, how to get in, who to contact and where to go to meet relevant people."
         
         return state
 
@@ -149,9 +149,8 @@ def _generate_returning_user_greeting(profile: Dict[str, Any], analysis: Dict[st
 
 def _generate_new_user_greeting(analysis: Dict[str, Any]) -> str:
     """Generate greeting for new user"""
-    
+
     return (
-        "Hi! I'm your Career Discovery Assistant. I help professionals find amazing "
-        "opportunities that match their ambitions. Tell me about yourself - "
-        "what's your current role or what kind of work are you looking for?"
+        "Hi, I'm Akira, your mascot to help you find companies where you will thrive, "
+        "how to get in, who to contact and where to go to meet relevant people."
     )

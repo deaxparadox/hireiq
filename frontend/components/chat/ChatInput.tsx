@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useEffect, useState } from 'react';
-import { ArrowUp, Sparkles } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 
 interface ChatInputProps {
   value: string;
@@ -49,17 +49,6 @@ const ChatInput: React.FC<ChatInputProps> = ({
           ${isFocused ? 'ring-2 ring-indigo-500/20 border-indigo-300' : ''}
         `}
       >
-        {/* Subtle AI indicator for large input */}
-        {isLarge && (
-          <div className={`
-            absolute left-4 top-4 flex items-center gap-1.5 text-xs font-medium
-            transition-all duration-300
-            ${isFocused || hasContent ? 'opacity-0 -translate-y-2' : 'opacity-50'}
-          `}>
-            <Sparkles className="w-3 h-3 text-indigo-500" />
-            <span className="text-gray-400">AI-powered career advisor</span>
-          </div>
-        )}
 
         {/* Text Input with improved typography */}
         <div className="flex-1 relative">

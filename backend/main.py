@@ -531,7 +531,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
         logger.info(f"✅ INIT: New user conversation initialized")
         
         return {
-            "message": result.get("response", "Hi! I'm your Career Discovery Assistant 🚀 I help professionals discover amazing companies that match their skills, interests, and career goals.\n\nWhether you're exploring new opportunities, making a career change, or searching for your perfect company match, I can help you find relevant companies, understand industry trends, and connect your background to exciting opportunities.\n\n💡 **Tell me about yourself:**\n• Your current role and experience\n• Industries or company types you're interested in\n• Your location preferences\n• What you're looking for in your next opportunity\n\nWhat would you like to explore?"),
+            "message": result.get("response", "Hi, I'm Akira, your mascot to help you find companies where you will thrive, how to get in, who to contact and where to go to meet relevant people."),
             "session_id": thread_id,
             "profile": {},
             "pending_suggestions": [],  # Empty for new users
