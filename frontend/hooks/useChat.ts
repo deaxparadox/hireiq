@@ -38,6 +38,16 @@ interface PanelData {
   totalShown?: number;
 }
 
+// Progress event from backend SSE
+interface ProgressEvent {
+  type: 'progress' | 'complete' | 'ping';
+  node?: string;
+  display_name?: string;
+  step_index?: number;
+  total_steps?: number;
+  timestamp?: string;
+}
+
 interface ChatState {
   messages: Message[];
   isTyping: boolean;
@@ -45,7 +55,11 @@ interface ChatState {
   profile: Profile;
   sessionId: string | null;
   isReturningUser: boolean;
+  progress: ProgressEvent | null;
 }
+
+// EventSource reference for SSE cleanup
+let progressEventSource: EventSource | null = null;
 
 export const useChat = () => {
   // Core state
@@ -56,6 +70,9 @@ export const useChat = () => {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isReturningUser, setIsReturningUser] = useState(false);
   const [checkingExistingSession, setCheckingExistingSession] = useState(false);
+
+  // Real-time progress from backend SSE
+  const [progress, setProgress] = useState<ProgressEvent | null>(null);
 
   // Use a ref to track next message ID (persists across renders and filtering)
   const nextMessageId = useRef(1);
@@ -337,7 +354,58 @@ export const useChat = () => {
     }
   };
 
-  // MODIFIED: Your sendMessage function with panel_data detection
+  // Helper function to connect to SSE progress stream
+  const connectProgressStream = (currentSessionId: string) => {
+    // Clean up any existing connection
+    if (progressEventSource) {
+      progressEventSource.close();
+      progressEventSource = null;
+    }
+
+    // Reset progress state
+    setProgress(null);
+
+    try {
+      const sseUrl = `${process.env.NEXT_PUBLIC_API_URL}/chat/progress/${currentSessionId}`;
+      console.log('📡 Connecting to SSE progress stream:', sseUrl);
+
+      progressEventSource = new EventSource(sseUrl);
+
+      progressEventSource.onmessage = (event) => {
+        try {
+          const progressData: ProgressEvent = JSON.parse(event.data);
+          console.log('📡 Progress event:', progressData);
+
+          if (progressData.type === 'progress') {
+            setProgress(progressData);
+          } else if (progressData.type === 'complete') {
+            console.log('📡 Progress stream complete');
+            setProgress(null);
+            if (progressEventSource) {
+              progressEventSource.close();
+              progressEventSource = null;
+            }
+          }
+          // Ignore 'ping' events - they're just keepalives
+        } catch (err) {
+          console.error('📡 Error parsing progress event:', err);
+        }
+      };
+
+      progressEventSource.onerror = (error) => {
+        console.log('📡 SSE connection closed or error:', error);
+        if (progressEventSource) {
+          progressEventSource.close();
+          progressEventSource = null;
+        }
+      };
+
+    } catch (err) {
+      console.error('📡 Failed to connect to progress stream:', err);
+    }
+  };
+
+  // MODIFIED: Your sendMessage function with panel_data detection and SSE progress
   const sendMessage = async (content: string) => {
     if (!content.trim() || !sessionId) return;
 
@@ -349,6 +417,10 @@ export const useChat = () => {
 
     setMessages(prev => [...prev, userMessage]);
     setIsTyping(true);
+
+    // Connect to SSE progress stream BEFORE sending the message
+    // This ensures we catch all progress events from the start
+    connectProgressStream(sessionId);
 
     try {
       console.log('Sending message with session_id:', sessionId);
@@ -406,6 +478,12 @@ export const useChat = () => {
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsTyping(false);
+      // Clean up SSE connection (it should have closed itself, but ensure cleanup)
+      setProgress(null);
+      if (progressEventSource) {
+        progressEventSource.close();
+        progressEventSource = null;
+      }
     }
   };
 
@@ -483,6 +561,7 @@ export const useChat = () => {
     sessionId,
     isReturningUser,
     checkingExistingSession,
+    progress,  // Real-time progress from backend SSE
 
     // Actions
     sendMessage,

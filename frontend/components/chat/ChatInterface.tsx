@@ -30,6 +30,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     profile,
     sessionId,
     isReturningUser,
+    progress,
     sendMessage,
     uploadFile
   } = useChat();
@@ -282,7 +283,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               
               {isTyping && (
                 <div className="mt-8">
-                  <TypingIndicator />
+                  <TypingIndicator progress={progress} />
                 </div>
               )}
               <div ref={messagesEndRef} />

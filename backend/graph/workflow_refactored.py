@@ -36,6 +36,9 @@ from graph.nodes.state_lifecycle import clear_turn_state
 from core.metrics import metrics_collector
 from middleware.error_handler import global_error_handler
 
+# Import workflow monitor for SSE progress broadcasting
+from utils.workflow_monitor import track_node
+
 # REMOVED: Profile management node - simplified workflow
 # Profile updates now handled directly through manual modal entry
 
@@ -65,17 +68,20 @@ class NodeTracker:
         logger.info(f"{'🚀' * 80}\n")
     
     def track_node_start(self, node_name: str, thread_id: str):
-        """Track when a node starts"""
+        """Track when a node starts - also broadcasts to SSE for frontend progress"""
         start_time = datetime.now()
         self.execution_times[node_name] = {'start': start_time}
         self.execution_order.append(node_name)
-        
+
         logger.info(f"\n{'⚡' * 60}")
         logger.info(f"⚡ NODE EXECUTION: {node_name.upper()}")
         logger.info(f"⚡ Thread ID: {thread_id}")
         logger.info(f"⚡ Execution Order: {' → '.join(self.execution_order)}")
         logger.info(f"⚡ Node Start Time: {start_time}")
         logger.info(f"{'⚡' * 60}")
+
+        # Broadcast to SSE subscribers for real-time frontend progress
+        track_node(thread_id, node_name, "started")
     
     def track_node_end(self, node_name: str, success: bool, thread_id: str):
         """Track when a node ends"""

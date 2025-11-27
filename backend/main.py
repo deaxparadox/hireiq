@@ -21,6 +21,8 @@ from graph.workflow_refactored import get_enhanced_workflow
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+import asyncio
 from typing import Dict, Any, Optional, List
 from datetime import datetime
 import uuid
@@ -376,6 +378,50 @@ async def debug_get_context(thread_id: str):
             "error": f"Failed to retrieve context: {str(e)}",
             "timestamp": datetime.utcnow().isoformat()
         }
+
+# ============================================
+# WORKFLOW PROGRESS STREAMING (SSE)
+# ============================================
+
+from utils.workflow_monitor import get_workflow_monitor
+
+@app.get("/chat/progress/{session_id}")
+async def stream_workflow_progress(session_id: str):
+    """
+    Server-Sent Events endpoint for real-time workflow progress streaming.
+    Frontend subscribes to this before sending a chat message.
+    """
+    monitor = get_workflow_monitor()
+    queue = monitor.subscribe(session_id)
+
+    async def event_generator():
+        try:
+            while True:
+                try:
+                    # Wait for next event with timeout
+                    event = await asyncio.wait_for(queue.get(), timeout=60.0)
+
+                    # Format as SSE
+                    yield f"data: {json.dumps(event)}\n\n"
+
+                    # If complete event, stop streaming
+                    if event.get("type") == "complete":
+                        break
+                except asyncio.TimeoutError:
+                    # Send keepalive ping
+                    yield f"data: {json.dumps({'type': 'ping'})}\n\n"
+        finally:
+            monitor.unsubscribe(session_id, queue)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no"  # Disable nginx buffering
+        }
+    )
 
 # ============================================
 # CONVERSATION INITIALIZATION WITH ENHANCED DEBUGGING
@@ -900,7 +946,11 @@ async def chat(message: ChatMessage, request: Request):
         if panel_data:
             logger.info(f"   - Companies for panel: {len(panel_data.get('companies', []))}")
         logger.info(f"{'💬' * 80}\n")
-        
+
+        # Broadcast completion to SSE subscribers
+        monitor = get_workflow_monitor()
+        await monitor.broadcast_complete(thread_id)
+
         return response
         
     except HTTPException:
