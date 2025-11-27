@@ -422,16 +422,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           <p className="portfolio-loading-text">Preparing your portfolio...</p>
           <button
             onClick={handleRetry}
-            className="portfolio-error-retry"
-            style={{
-              marginTop: '1rem',
-              backgroundColor: '#DC2626',
-              color: 'white',
-              padding: '0.5rem 1rem',
-              border: 'none',
-              borderRadius: '0.375rem',
-              cursor: 'pointer'
-            }}
+            className="portfolio-error-retry mt-4 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md cursor-pointer transition-colors"
           >
             Click here if it's taking too long
           </button>
