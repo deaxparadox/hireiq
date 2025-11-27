@@ -7,6 +7,7 @@ import {
   CheckIcon,
 } from '@heroicons/react/24/outline';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
+import ResumeTab from './ResumeTab';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -17,20 +18,19 @@ interface ProfileModalProps {
   userToken?: string;
 }
 
-// All 29 fields for accurate completion calculation (including career priorities)
+// All profile fields for accurate completion calculation
 const ALL_PROFILE_FIELDS = [
-  // Essential (12)
-  'current_role', 'current_company', 'target_industry', 'target_company',
-  'work_preferences', 'target_company_type', 'target_role', 'career_goal',
-  'years_experience', 'skills', 'education', 'location',
+  // Essential (1)
+  'career_goal',
   // Career Priorities (6)
   'purpose_culture_priority', 'diversity_inclusion_priority', 'career_growth_priority',
   'work_life_balance_priority', 'tech_stack_priority', 'location_flexibility_priority',
   // Soft Skills (4)
   'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type',
-  // Extended (7) - only fields that exist in database
-  'project_experience', 'certifications', 'languages',
-  'interests_hobbies', 'achievements', 'portfolio_links', 'published_works'
+  // Resume fields (tracked separately in ResumeTab)
+  'resume_full_name', 'resume_email', 'resume_city', 'resume_country',
+  'resume_education', 'resume_work_experience', 'resume_skills', 'resume_certifications',
+  'resume_projects', 'resume_languages', 'resume_achievements', 'resume_published_works', 'resume_interests'
 ];
 
 // Field categorization for UI display
@@ -49,20 +49,9 @@ const PROFILE_FIELDS = {
   },
   essential: {
     title: "Essential Info",
-    description: "Basic information to help us match you with relevant opportunities",
+    description: "Tell us about your career aspirations",
     fields: [
-      { key: 'career_goal', label: 'Career Goal', type: 'textarea', required: true, hint: 'Describe your long-term career aspirations' },
-      { key: 'target_role', label: 'Target Role', type: 'text', hint: 'The specific job title you are seeking' },
-      { key: 'target_industry', label: 'Target Industry', type: 'text', hint: 'The industry you want to work in' },
-      { key: 'target_company', label: 'Target Company', type: 'text', hint: 'Specific companies you are interested in' },
-      { key: 'target_company_type', label: 'Company Type', type: 'text', hint: 'Type and size of companies you prefer' },
-      { key: 'location', label: 'Location', type: 'text', hint: 'Your preferred work location' },
-      { key: 'work_preferences', label: 'Work Preferences', type: 'text', hint: 'Remote, hybrid, or on-site preferences' },
-      { key: 'current_role', label: 'Current Role', type: 'text', required: true, hint: 'Your current job title' },
-      { key: 'current_company', label: 'Current Company', type: 'text', hint: 'Your current employer' },
-      { key: 'years_experience', label: 'Years of Experience', type: 'text', hint: 'Total years in your field' },
-      { key: 'education', label: 'Education', type: 'text', hint: 'Your highest degree and field' },
-      { key: 'skills', label: 'Skills', type: 'text', hint: 'Key skills, separated by commas' }
+      { key: 'career_goal', label: 'Career Goal', type: 'textarea', required: true, placeholder: 'Describe your target role (e.g., Senior Product Manager), target industry (e.g., FinTech, Healthcare), and preferred company type (e.g., startup, enterprise, remote-first)' }
     ]
   },
   softSkills: {
@@ -74,32 +63,20 @@ const PROFILE_FIELDS = {
       { key: 'adaptability_creativity', label: 'Adaptability & Creativity', type: 'text', hint: 'How you handle change and solve problems' },
       { key: 'personality_type', label: 'Personality Type', type: 'text', hint: 'Your personality characteristics' }
     ]
-  },
-  extended: {
-    title: "Extended Info",
-    description: "Additional details to strengthen your profile",
-    fields: [
-      { key: 'project_experience', label: 'Project Experience', type: 'textarea', hint: 'Describe 2-3 key projects' },
-      { key: 'certifications', label: 'Certifications', type: 'text', hint: 'Professional certifications' },
-      { key: 'languages', label: 'Languages', type: 'text', hint: 'Languages you speak' },
-      { key: 'interests_hobbies', label: 'Interests & Hobbies', type: 'text', hint: 'Personal interests' },
-      { key: 'achievements', label: 'Achievements', type: 'textarea', hint: 'Notable accomplishments' },
-      { key: 'portfolio_links', label: 'Portfolio Links', type: 'text', hint: 'URLs to your work' },
-      { key: 'published_works', label: 'Published Works', type: 'text', hint: 'Articles, papers, or blog posts' }
-    ]
   }
 };
 
-// Tab configuration including Persona
-type TabKey = 'careerPriorities' | 'essential' | 'softSkills' | 'extended' | 'persona';
+// Tab configuration including Resume and Persona
+type TabKey = 'careerPriorities' | 'resume' | 'essential' | 'softSkills' | 'persona';
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: 'careerPriorities', label: 'Career Priorities' },
-  { key: 'essential', label: 'Essential Info' },
+  { key: 'essential', label: 'Goal' },
+  { key: 'careerPriorities', label: 'Priorities' },
+  { key: 'resume', label: 'Resume' },
   { key: 'softSkills', label: 'Power Skills' },
-  { key: 'extended', label: 'Extended Info' },
-  { key: 'persona', label: 'Persona' },
 ];
+
+const PERSONA_TAB = { key: 'persona' as TabKey, label: 'Your Persona' };
 
 const ProfileModal: React.FC<ProfileModalProps> = ({
   isOpen,
@@ -109,7 +86,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   onProfileUpdate,
   userToken
 }) => {
-  const [activeTab, setActiveTab] = useState<TabKey>('careerPriorities');
+  const [activeTab, setActiveTab] = useState<TabKey>('essential');
   const [profileData, setProfileData] = useState<Record<string, any>>({});
   const [isSaving, setIsSaving] = useState(false);
 
@@ -198,9 +175,10 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Check if current tab is a form section (not Persona)
-  const isFormTab = activeTab !== 'persona';
-  const currentSection = isFormTab ? activeTab as keyof typeof PROFILE_FIELDS : null;
+  // Check if current tab is a standard form section (not Persona or Resume)
+  const isStandardFormTab = activeTab !== 'persona' && activeTab !== 'resume';
+  const isFormTab = activeTab !== 'persona'; // Resume tab also shows save button
+  const currentSection = isStandardFormTab ? activeTab as keyof typeof PROFILE_FIELDS : null;
   const missingFields = currentSection ? getMissingFields(currentSection) : [];
 
   return (
@@ -220,26 +198,38 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
       {/* Tab Navigation - Mercor style with indigo underline */}
       <div className="border-b border-gray-200 bg-white">
-        <nav className="flex gap-8 px-6">
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              className={`py-4 text-sm font-medium border-b-2 transition-colors ${
-                activeTab === tab.key
-                  ? 'border-indigo-500 text-indigo-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-              onClick={() => setActiveTab(tab.key)}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <nav className="flex justify-between px-6">
+          <div className="flex gap-8">
+            {TABS.map((tab) => (
+              <button
+                key={tab.key}
+                className={`py-4 text-sm font-medium border-b-2 transition-colors ${
+                  activeTab === tab.key
+                    ? 'border-indigo-500 text-indigo-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+                onClick={() => setActiveTab(tab.key)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <button
+            className={`py-4 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === PERSONA_TAB.key
+                ? 'border-indigo-500 text-indigo-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+            onClick={() => setActiveTab(PERSONA_TAB.key)}
+          >
+            {PERSONA_TAB.label}
+          </button>
         </nav>
       </div>
 
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
-        {isFormTab && currentSection ? (
+        {isStandardFormTab && currentSection ? (
           <>
             {/* Left Sidebar - Section info + validation */}
             <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
@@ -315,7 +305,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         className="w-full px-4 py-3 rounded-lg min-h-[120px] resize-y text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                        placeholder={field.hint || `Enter your ${field.label.toLowerCase()}`}
+                        placeholder={(field as any).placeholder || field.hint || `Enter your ${field.label.toLowerCase()}`}
                       />
                     ) : (
                       <input
@@ -323,7 +313,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                        placeholder={field.hint || `Enter your ${field.label.toLowerCase()}`}
+                        placeholder={(field as any).placeholder || field.hint || `Enter your ${field.label.toLowerCase()}`}
                       />
                     )}
                   </div>
@@ -331,6 +321,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               </div>
             </div>
           </>
+        ) : activeTab === 'resume' ? (
+          /* Resume Tab - Mercor-style structured resume */
+          <div className="flex-1 overflow-y-auto p-8 bg-white">
+            <ResumeTab
+              profileData={profileData}
+              onFieldChange={handleFieldChange}
+            />
+          </div>
         ) : (
           /* Persona Tab - Portfolio Renderer */
           <div className="flex-1 overflow-y-auto bg-gray-50">
