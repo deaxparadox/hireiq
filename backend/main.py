@@ -1814,22 +1814,126 @@ async def get_migration_status(request: Request):
     """Get database migration status (debug mode only)"""
     if not settings.debug:
         raise HTTPException(status_code=404, detail="Not found")
-    
+
     try:
         logger.info(f"🔧 MIGRATION_STATUS: Debug query")
-        
+
         from utils.db_auth import db_auth_manager
         status = await db_auth_manager.get_migration_status()
-        
+
         return {
             "migration_status": status,
             "database_available": is_database_available(),
             "debug_mode": True
         }
-        
+
     except Exception as e:
         logger.error(f"❌ MIGRATION_STATUS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get status: {str(e)}")
+
+
+class SetRoleRequest(BaseModel):
+    """Request model for setting user role"""
+    target_user_id: str = Field(..., description="User ID to update")
+    role: str = Field(..., description="Role to set (user or admin)")
+
+
+@app.post("/admin/set-role")
+async def set_user_role(role_request: SetRoleRequest, request: Request):
+    """
+    Set a user's role in app_metadata (admin only)
+    This uses Supabase Admin API with service role key
+    """
+    # Only allow in debug mode or when called by an admin
+    current_user = get_current_user(request)
+
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    # Check if current user is admin (using service key to verify)
+    try:
+        from supabase import create_client
+
+        if not settings.supabase_service_key:
+            raise HTTPException(status_code=500, detail="Service key not configured")
+
+        # Create admin client with service role key
+        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+
+        # Get current user's role from app_metadata
+        current_user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+        current_user_role = current_user_data.user.app_metadata.get('role', 'user') if current_user_data.user else 'user'
+
+        # Only admins can set roles (or first user in debug mode)
+        if current_user_role != 'admin' and not settings.debug:
+            raise HTTPException(status_code=403, detail="Only admins can set user roles")
+
+        # Validate role
+        if role_request.role not in ['user', 'admin']:
+            raise HTTPException(status_code=400, detail="Role must be 'user' or 'admin'")
+
+        # Update target user's app_metadata with role
+        logger.info(f"🔐 ADMIN: Setting role '{role_request.role}' for user {role_request.target_user_id}")
+
+        result = admin_client.auth.admin.update_user_by_id(
+            role_request.target_user_id,
+            {"app_metadata": {"role": role_request.role}}
+        )
+
+        if result.user:
+            logger.info(f"✅ ADMIN: Role updated successfully")
+            return {
+                "success": True,
+                "user_id": role_request.target_user_id,
+                "role": role_request.role,
+                "message": f"Role set to '{role_request.role}' successfully"
+            }
+        else:
+            raise HTTPException(status_code=500, detail="Failed to update user role")
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ ADMIN SET_ROLE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to set role: {str(e)}")
+
+
+@app.get("/user/role")
+async def get_user_role(request: Request):
+    """
+    Get the current user's role from app_metadata
+    This is the secure way for frontend to check role
+    """
+    current_user = get_current_user(request)
+
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        from supabase import create_client
+
+        if not settings.supabase_service_key:
+            # Fallback: return 'user' if no service key
+            return {"role": "user", "source": "fallback"}
+
+        # Use service key to get user's app_metadata
+        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+
+        if user_data.user:
+            role = user_data.user.app_metadata.get('role', 'user')
+            return {
+                "role": role,
+                "user_id": current_user.id,
+                "source": "app_metadata"
+            }
+        else:
+            return {"role": "user", "source": "default"}
+
+    except Exception as e:
+        logger.error(f"❌ GET_USER_ROLE FAILED: {str(e)}")
+        # Default to 'user' on error for security
+        return {"role": "user", "source": "error_fallback"}
 
 @app.get("/test/db-connection")
 async def test_db_connection():

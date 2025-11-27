@@ -45,7 +45,8 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const [showKanban, setShowKanban] = useState(false);
-  
+  const [userRole, setUserRole] = useState<string>('user');
+
   // GET SESSION FROM useAuth
   const { user, signOut, session } = useAuth();
 
@@ -142,10 +143,43 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
     }
   };
 
-  // Fetch profile from database on mount and when user authenticates
+  // Fetch user role from backend (secure approach)
+  const fetchUserRole = async () => {
+    if (!session?.access_token) {
+      console.log('📭 No auth token - cannot fetch user role');
+      setUserRole('user');
+      return;
+    }
+
+    console.log('🔐 Fetching user role from backend...');
+
+    try {
+      const response = await fetch('http://localhost:8000/user/role', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log('✅ User role fetched:', data.role);
+        setUserRole(data.role || 'user');
+      } else {
+        console.log('❌ Failed to fetch user role, defaulting to user');
+        setUserRole('user');
+      }
+    } catch (error) {
+      console.error('❌ Error fetching user role:', error);
+      setUserRole('user');
+    }
+  };
+
+  // Fetch profile and role from database on mount and when user authenticates
   useEffect(() => {
     if (session?.access_token) {
       fetchDatabaseProfile();
+      fetchUserRole();
     }
   }, [session?.access_token]);
 
@@ -241,6 +275,9 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
 
   // Calculate completion percentage for tooltip
   const profileCompletion = calculateProfileCompletion(databaseProfile);
+
+  // Check if user is admin (role-based access control from backend)
+  const isAdmin = userRole === 'admin';
 
   return (
     <div 
@@ -434,40 +471,44 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                   </div>
                 </div>
 
-                {/* Admin Actions Section */}
-                <div className="account-dropdown-section">
-                  <div className="px-3 py-2">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider sidebar-text-muted">
-                      Admin Actions
-                    </h4>
-                  </div>
-                  
-                  <button
-                    onClick={() => handleAdminAction('manage-companies')}
-                    className="account-dropdown-item"
-                  >
-                    <Building2 className="account-dropdown-item-icon" strokeWidth={1.5} />
-                    Manage Companies
-                  </button>
-                  
-                  <button
-                    onClick={() => handleAdminAction('view-analytics')}
-                    className="account-dropdown-item"
-                  >
-                    <BarChart3 className="account-dropdown-item-icon" strokeWidth={1.5} />
-                    View Analytics
-                  </button>
-                  
-                  <button
-                    onClick={() => handleAdminAction('system-health')}
-                    className="account-dropdown-item"
-                  >
-                    <Heart className="account-dropdown-item-icon" strokeWidth={1.5} />
-                    System Health
-                  </button>
-                </div>
+                {/* Admin Actions Section - Only visible to admins */}
+                {isAdmin && (
+                  <>
+                    <div className="account-dropdown-section">
+                      <div className="px-3 py-2">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider sidebar-text-muted">
+                          Admin Actions
+                        </h4>
+                      </div>
 
-                <div className="account-dropdown-separator"></div>
+                      <button
+                        onClick={() => handleAdminAction('manage-companies')}
+                        className="account-dropdown-item"
+                      >
+                        <Building2 className="account-dropdown-item-icon" strokeWidth={1.5} />
+                        Manage Companies
+                      </button>
+
+                      <button
+                        onClick={() => handleAdminAction('view-analytics')}
+                        className="account-dropdown-item"
+                      >
+                        <BarChart3 className="account-dropdown-item-icon" strokeWidth={1.5} />
+                        View Analytics
+                      </button>
+
+                      <button
+                        onClick={() => handleAdminAction('system-health')}
+                        className="account-dropdown-item"
+                      >
+                        <Heart className="account-dropdown-item-icon" strokeWidth={1.5} />
+                        System Health
+                      </button>
+                    </div>
+
+                    <div className="account-dropdown-separator"></div>
+                  </>
+                )}
 
                 {/* GDPR Delete My Data */}
                 {user && (
