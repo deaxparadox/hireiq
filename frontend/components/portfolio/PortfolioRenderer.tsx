@@ -27,6 +27,34 @@ export interface PortfolioSection {
   layout: 'list' | 'grid' | 'narrative' | 'badges';
   priority: number;
   icon?: string;
+  data?: {
+    skill_matrix?: Array<{
+      skill: string;
+      proof_impact?: string;
+      impact?: string;
+      transferable_trait?: string;
+      applies_to?: string;
+    }>;
+    industry_matrix?: Array<{
+      industry: string;
+      stars: number;
+      value_prop: string;
+    }>;
+    hidden_assets?: Array<{
+      asset: string;
+      value: string;
+    }>;
+    personality?: string;
+    superpowers?: string[];
+    growth_edge?: string[];
+    career_path?: string;
+    accelerators?: Array<{
+      status: string;
+      action: string;
+      note?: string;
+    }>;
+    [key: string]: unknown;
+  };
 }
 
 export interface PortfolioData {
@@ -425,7 +453,12 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   // SUCCESS STATE - Portfolio ready
   console.log('✅ Rendering portfolio');
-  
+
+  // Guard against null portfolioData (TypeScript safety)
+  if (!portfolioData) {
+    return null;
+  }
+
   // Select appropriate template
   const TemplateComponent = templateRegistry[portfolioData.template] || DynamicTemplate;
   

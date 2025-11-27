@@ -422,9 +422,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 onError={(error) => {
                   console.error('Portfolio generation error:', error);
                 }}
-                onCacheClear={(clearCacheFn: any) => {
-                  // Store clearCache function reference for use when profile is saved
-                  (window as any).portfolioClearCache = clearCacheFn;
+                onCacheClear={() => {
+                  // Portfolio cache cleared callback
+                  console.log('Portfolio cache was cleared');
                 }}
               />
             </div>

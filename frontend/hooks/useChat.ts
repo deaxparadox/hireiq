@@ -401,7 +401,7 @@ export const useChat = () => {
       const errorMessage: Message = {
         id: nextMessageId.current++,
         type: 'bot',
-        content: `Sorry, I'm having trouble connecting to the server. Error: ${error.message}`
+        content: `Sorry, I'm having trouble connecting to the server. Error: ${error instanceof Error ? error.message : 'Unknown error'}`
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
@@ -466,7 +466,7 @@ export const useChat = () => {
       const errorMessage: Message = {
         id: nextMessageId.current++,
         type: 'bot',
-        content: `Sorry, I couldn't process your file. Error: ${error.message}`
+        content: `Sorry, I couldn't process your file. Error: ${error instanceof Error ? error.message : 'Unknown error'}`
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
