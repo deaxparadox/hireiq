@@ -207,7 +207,7 @@ class CompanyInfo(BaseModel):
     strategy_weight: Optional[float] = None
 
 class UserProfile(BaseModel):
-    """Comprehensive user profile model"""
+    """Comprehensive user profile model - synced with Supabase user_profiles table"""
     # Basic information
     name: Optional[str] = Field(None, max_length=100)
     current_role: Optional[str] = Field(None, max_length=200)
@@ -232,6 +232,36 @@ class UserProfile(BaseModel):
     tech_stack_priority: Optional[int] = Field(None, ge=1, le=5)
     location_flexibility_priority: Optional[int] = Field(None, ge=1, le=5)
 
+    # Compensation
+    min_salary_fulltime: Optional[int] = Field(None, ge=0, description="Minimum full-time salary per year")
+    min_salary_parttime: Optional[int] = Field(None, ge=0, description="Minimum part-time hourly rate")
+
+    # Availability
+    availability_to_start: Optional[str] = Field(None, description="When user can start: immediately, 2_weeks, 1_month, 2_months, 3_months")
+    preferred_hours_per_week: Optional[int] = Field(None, ge=0, le=168, description="Preferred weekly work hours")
+    timezone: Optional[str] = Field(None, max_length=50, description="User timezone (IANA format)")
+
+    # Power Skills / Soft Skills
+    communication_style: Optional[str] = Field(None, max_length=200, description="Self-assessed communication style")
+    teamwork_leadership: Optional[str] = Field(None, max_length=200, description="Teamwork and leadership approach")
+    adaptability_creativity: Optional[str] = Field(None, max_length=200, description="Adaptability and problem-solving style")
+    personality_type: Optional[str] = Field(None, max_length=100, description="Personality type (e.g., MBTI)")
+
+    # Resume Data (stored as nested object, maps to JSONB in Supabase)
+    resume_full_name: Optional[str] = Field(None, max_length=100)
+    resume_email: Optional[str] = Field(None, max_length=255)
+    resume_city: Optional[str] = Field(None, max_length=100)
+    resume_country: Optional[str] = Field(None, max_length=100)
+    resume_education: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    resume_work_experience: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    resume_skills: Optional[List[str]] = Field(default_factory=list)
+    resume_certifications: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    resume_projects: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    resume_languages: Optional[List[str]] = Field(default_factory=list)
+    resume_achievements: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    resume_published_works: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    resume_interests: Optional[List[str]] = Field(default_factory=list)
+
     # Current context
     company: Optional[str] = Field(None, max_length=200)
 
@@ -239,35 +269,72 @@ class UserProfile(BaseModel):
     profile_completeness: Optional[float] = Field(default=0.0, ge=0.0, le=1.0)
     last_updated: Optional[datetime] = Field(default_factory=datetime.now)
     confidence_scores: Dict[str, float] = Field(default_factory=dict)
-    
+
     @validator('skills')
     def validate_skills(cls, v):
         """Clean and validate skills list"""
         if v:
             return [skill.strip() for skill in v if skill and skill.strip()]
         return []
-    
+
     @validator('years_experience')
     def validate_experience(cls, v):
         """Validate years of experience"""
         if v is not None and (v < 0 or v > 50):
             raise ValueError("Years of experience must be between 0 and 50")
         return v
-    
+
+    @validator('availability_to_start')
+    def validate_availability(cls, v):
+        """Validate availability option"""
+        valid_options = ['immediately', '2_weeks', '1_month', '2_months', '3_months']
+        if v is not None and v not in valid_options:
+            raise ValueError(f"availability_to_start must be one of: {valid_options}")
+        return v
+
     def calculate_completeness(self) -> float:
-        """Calculate profile completeness score"""
-        total_fields = 8  # Key fields for completeness
+        """Calculate profile completeness score - matches Supabase function"""
+        total_fields = 20
         filled_fields = 0
-        
+
+        # Basic Info (4 fields)
         if self.name: filled_fields += 1
         if self.current_role: filled_fields += 1
         if self.career_goal: filled_fields += 1
         if self.years_experience is not None: filled_fields += 1
+
+        # Skills & Education (3 fields)
         if self.skills: filled_fields += 1
+        if self.education: filled_fields += 1
         if self.location: filled_fields += 1
+
+        # Preferences (3 fields)
         if self.work_preferences: filled_fields += 1
         if self.target_industry: filled_fields += 1
-        
+        if self.target_company_type: filled_fields += 1
+
+        # Compensation (2 fields)
+        if self.min_salary_fulltime is not None: filled_fields += 1
+        if self.min_salary_parttime is not None: filled_fields += 1
+
+        # Availability (3 fields)
+        if self.availability_to_start: filled_fields += 1
+        if self.preferred_hours_per_week is not None: filled_fields += 1
+        if self.timezone: filled_fields += 1
+
+        # Power Skills (4 fields)
+        if self.communication_style: filled_fields += 1
+        if self.teamwork_leadership: filled_fields += 1
+        if self.adaptability_creativity: filled_fields += 1
+        if self.personality_type: filled_fields += 1
+
+        # Resume Data (1 field - check if has any content)
+        has_resume_data = any([
+            self.resume_full_name, self.resume_email, self.resume_education,
+            self.resume_work_experience, self.resume_skills, self.resume_projects
+        ])
+        if has_resume_data: filled_fields += 1
+
         return filled_fields / total_fields
 
 class SearchResults(BaseModel):
