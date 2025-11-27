@@ -37,8 +37,25 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const { session } = useAuth();
   const toast = useToast();
 
+  // Extract user initial from session (email or name)
+  const getUserInitial = (): string => {
+    if (!session?.user) return 'U';
+    // Try to get name from user metadata first
+    const name = session.user.user_metadata?.name || session.user.user_metadata?.full_name;
+    if (name && typeof name === 'string') {
+      return name.charAt(0).toUpperCase();
+    }
+    // Fall back to email
+    if (session.user.email) {
+      return session.user.email.charAt(0).toUpperCase();
+    }
+    return 'U';
+  };
+  const userInitial = getUserInitial();
+
   const [inputValue, setInputValue] = useState('');
   const [hasMessages, setHasMessages] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -90,15 +107,20 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   const handleSend = async () => {
     if (!inputValue.trim() || !sessionId) return;
-    
+
     const messageToSend = inputValue;
     setInputValue('');
-    
-    // Immediately set hasMessages to true for smooth transition
-    if (!hasMessages) {
-      setHasMessages(true);
+
+    // Trigger smooth transition animation when first message is sent
+    if (!hasMessages && !isTransitioning) {
+      setIsTransitioning(true);
+      // Wait for animation to complete before showing messages
+      setTimeout(() => {
+        setHasMessages(true);
+        setIsTransitioning(false);
+      }, 400); // Match CSS transition duration
     }
-    
+
     await sendMessage(messageToSend);
   };
 
@@ -236,9 +258,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       
       {/* Chat Messages Area - Only visible when there are messages */}
       {hasMessages && (
-        <div className="flex-1 overflow-y-auto chat-messages-container">
+        <div className="flex-1 overflow-y-auto chat-messages-container chat-messages-enter">
           <div className="max-w-4xl mx-auto px-6 py-8">
-            <div className="space-y-8">
+            <div className="space-y-4">
               {messages.map((message, index) => (
                 <MessageBubble
                   key={message.id}
@@ -254,6 +276,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                       sendMessage(msg);
                     }, 100);
                   }}
+                  userInitial={userInitial}
                 />
               ))}
               
@@ -270,10 +293,10 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
       {/* Perplexity-style Landing Page - Centered heading + input */}
       {!hasMessages && (
-        <div className="landing-page-container">
+        <div className={`landing-page-container ${isTransitioning ? 'landing-transitioning' : ''}`}>
           <div className="landing-content">
-            {/* Prominent heading */}
-            <div>
+            {/* Prominent heading - fades out during transition */}
+            <div className={`landing-header-section ${isTransitioning ? 'landing-header-exit' : ''}`}>
               <h1 className="landing-heading">
                 InterestInk
               </h1>
@@ -282,25 +305,25 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               </p>
             </div>
 
-            {/* Chat input */}
-            <div className="landing-input-container">
+            {/* Chat input - slides down during transition */}
+            <div className={`landing-input-container ${isTransitioning ? 'landing-input-exit' : ''}`}>
               <ChatInput
                 value={inputValue}
                 onChange={setInputValue}
                 onSend={handleSend}
                 onKeyPress={handleKeyPress}
-                disabled={!sessionId}
-                isLarge={true}
+                disabled={!sessionId || isTransitioning}
+                isLarge={!isTransitioning}
                 placeholder={
-                  sessionId 
-                    ? "Who do you want to work with next?" 
+                  sessionId
+                    ? "Who do you want to work with next?"
                     : "Initializing..."
                 }
               />
-              
-              {/* Centered hint text */}
-              <div className="landing-hint">
-                💡 Try: "I'm a frontend developer interested in fintech startups" or "Show me companies in Amsterdam"
+
+              {/* Centered hint text - fades out during transition */}
+              <div className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}>
+                Try: "I'm a frontend developer interested in fintech startups" or "Show me companies in Amsterdam"
               </div>
             </div>
           </div>
@@ -309,7 +332,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
       {/* Chat Input Positioning - Only for conversation mode */}
       {hasMessages && (
-        <div className="absolute bottom-3 md:bottom-5 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-4xl px-3 md:px-6">
+        <div className="absolute bottom-3 md:bottom-5 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-4xl px-3 md:px-6 chat-input-enter">
           <div className="chat-input-backdrop absolute inset-0 -z-10 rounded-2xl" />
           <ChatInput
             value={inputValue}

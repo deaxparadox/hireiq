@@ -412,6 +412,67 @@ button:focus-visible {
   text-align: center;
   margin-top: 0.75rem;
   line-height: 1.4;
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+/* Landing page header section */
+.landing-header-section {
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+/* ========== LANDING TO CHAT TRANSITION ========== */
+
+/* Container transition state */
+.landing-transitioning {
+  pointer-events: none;
+}
+
+/* Header fade out and slide up */
+.landing-header-exit {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+/* Input slides down to bottom position */
+.landing-input-exit {
+  transform: translateY(calc(50vh - 100px));
+  transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Hint fades out quickly */
+.landing-hint-exit {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* Chat messages fade in animation */
+.chat-messages-enter {
+  animation: chatMessagesEnter 400ms ease-out forwards;
+}
+
+@keyframes chatMessagesEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Chat input position entrance animation - uses opacity only to avoid transform conflicts */
+.chat-input-enter {
+  animation: chatInputEnter 300ms ease-out forwards;
+}
+
+@keyframes chatInputEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Chat input styles */
