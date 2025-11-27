@@ -6,7 +6,6 @@
 .sidebar-container {
   background-color: #FFFFFF;
   border-color: #E5E7EB;
-  position: relative;
 }
 
 /* Sidebar Header */
@@ -46,8 +45,6 @@
   background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
   color: white;
   box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
-  cursor: pointer;
-  border: none;
 }
 
 .sidebar-new-chat-button:hover {
@@ -103,7 +100,7 @@
   padding: 0.5rem 0.75rem;
   white-space: nowrap;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  position: relative;
+  position: relative;  /* For arrow positioning */
 }
 
 .profile-tooltip-info {
@@ -114,7 +111,7 @@
 
 .profile-tooltip-completion {
   font-weight: 500;
-  color: white;
+  color: white;  /* Ensure text is white */
 }
 
 .profile-tooltip-suggestions {
@@ -125,7 +122,7 @@
 /* Tooltip arrow */
 .profile-tooltip-arrow {
   position: absolute;
-  left: -6px;
+  left: -6px;  /* Position on left side */
   top: 50%;
   transform: translateY(-50%);
   width: 0;
@@ -142,7 +139,7 @@ div.account-dropdown {
   bottom: 60px !important;
   left: 270px !important;
   background: white !important;
-  border: 1px solid #E5E7EB !important;
+  border: 1px solid #E5E7EB !important; /* Normal border */
   border-radius: 12px !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
   z-index: 99999 !important;
@@ -158,7 +155,7 @@ div.account-dropdown-collapsed {
   left: 70px !important;
 }
 
-/* Scrollbar styling for dropdown */
+/* Force scrollbar to show if content overflows */
 div.account-dropdown::-webkit-scrollbar {
   width: 8px !important;
 }
@@ -276,4 +273,213 @@ div.account-dropdown h4 {
     width: 280px !important;
     left: 70px !important;
   }
+}
+
+@media (max-width: 768px) {
+  .account-dropdown {
+    width: 260px;
+  }
+}
+
+.profile-tooltip-content {
+  background-color: rgb(17, 24, 39);
+  color: white;
+  font-size: 0.75rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  white-space: nowrap;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.profile-tooltip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-tooltip-completion {
+  font-weight: 500;
+}
+
+.profile-tooltip-suggestions {
+  color: rgb(253, 186, 116);
+  font-weight: 500;
+}
+
+/* Tooltip arrow */
+.profile-tooltip-arrow {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-right: 6px solid rgb(17, 24, 39);
+  border-bottom: 6px solid transparent;
+}
+
+/* Ensure tooltip shows above other elements */
+.sidebar-container {
+  position: relative;
+}
+
+/* Profile button states */
+.profile-button-active {
+  background-color: rgba(99, 102, 241, 0.05);
+  color: rgb(99, 102, 241);
+}
+
+.profile-button-active:hover {
+  background-color: rgba(99, 102, 241, 0.1);
+}
+
+/* Sidebar text colors */
+.sidebar-text-primary {
+  color: rgb(17, 24, 39);
+}
+
+.sidebar-text-secondary {
+  color: rgb(107, 114, 128);
+}
+
+.sidebar-text-muted {
+  color: rgb(156, 163, 175);
+}
+
+/* Sidebar borders */
+.sidebar-header-border {
+  border-color: rgb(229, 231, 235);
+}
+
+/* Sidebar title */
+.sidebar-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: rgb(17, 24, 39);
+}
+
+/* Sidebar accent icon */
+.sidebar-accent-icon {
+  color: rgb(99, 102, 241);
+}
+
+/* New chat button */
+.sidebar-new-chat-button {
+  background: linear-gradient(135deg, rgb(99, 102, 241) 0%, rgb(139, 92, 246) 100%);
+  color: white;
+  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+}
+
+.sidebar-new-chat-button:hover {
+  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.3);
+}
+
+/* Account dropdown styles */
+.account-dropdown {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  margin-bottom: 0.5rem;
+  background: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgb(229, 231, 235);
+  overflow: hidden;
+  z-index: 50;
+  min-width: 280px;
+}
+
+.account-dropdown-collapsed {
+  left: auto;
+  right: auto;
+  width: 280px;
+}
+
+.account-dropdown-header {
+  padding: 1rem;
+  background: rgb(249, 250, 251);
+  border-bottom: 1px solid rgb(229, 231, 235);
+}
+
+.account-dropdown-email {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(17, 24, 39);
+  margin-bottom: 0.25rem;
+}
+
+.account-dropdown-plan {
+  font-size: 0.75rem;
+  color: rgb(107, 114, 128);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account-dropdown-plan-badge {
+  background: rgb(99, 102, 241);
+  color: white;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-weight: 500;
+}
+
+.account-dropdown-section {
+  padding: 0.5rem 0;
+}
+
+.account-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  width: 100%;
+  text-align: left;
+  font-size: 0.875rem;
+  color: rgb(55, 65, 81);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  text-decoration: none;
+}
+
+.account-dropdown-item:hover {
+  background-color: rgb(243, 244, 246);
+}
+
+.account-dropdown-item-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: rgb(107, 114, 128);
+}
+
+.account-dropdown-item-with-arrow {
+  position: relative;
+  padding-right: 2rem;
+}
+
+.account-dropdown-arrow {
+  position: absolute;
+  right: 1rem;
+  width: 1rem;
+  height: 1rem;
+  color: rgb(156, 163, 175);
+}
+
+.account-dropdown-separator {
+  height: 1px;
+  background: rgb(229, 231, 235);
+  margin: 0.25rem 0;
+}
+
+.account-button {
+  background: transparent;
+  color: rgb(107, 114, 128);
+}
+
+.account-button:hover {
+  background: rgb(243, 244, 246);
 }
