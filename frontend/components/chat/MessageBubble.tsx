@@ -125,25 +125,78 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text">
-                {message.content}
-              </div>
-            )}
+              <>
+                {/* Split message content to insert company cards in the middle */}
+                {(() => {
+                  const hasCompanies = message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0;
 
-            {/* Inline Company Cards */}
-            {message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0 && (
-              <div className="mt-4 space-y-3">
-                {message.panel_data.companies
-                  .slice(0, message.panel_data.inline_display_count || 3)
-                  .map((company, idx) => (
-                    <InlineCompanyCard
-                      key={company.id || `${company.name}-${idx}`}
-                      company={company}
-                      onSave={onSaveCompany}
-                      isSaved={savedCompanyIds.includes(company.id || company.name)}
-                    />
-                  ))}
-              </div>
+                  if (hasCompanies) {
+                    // Find the split point - look for tips/suggestions section markers
+                    // These markers indicate content that should appear AFTER the company cards
+                    // Order matters: check for double newline versions first, then single newline
+                    const splitMarkers = [
+                      '\n\nTo help you discover',  // Common intro to suggestions
+                      '\nTo help you discover',    // Single newline version
+                      'To help you discover',      // No newline version (start of paragraph)
+                      '\n\n💡 What to try next:',
+                      '\n💡 What to try next:',
+                      '\n\n💡 Tip:',
+                      '\n💡 Tip:',
+                      '\n\nWould you like to',
+                      '\nWould you like to'
+                    ];
+
+                    let introContent = message.content;
+                    let tipsContent = '';
+
+                    for (const marker of splitMarkers) {
+                      const splitIndex = message.content.indexOf(marker);
+                      if (splitIndex !== -1) {
+                        introContent = message.content.substring(0, splitIndex);
+                        tipsContent = message.content.substring(splitIndex);
+                        break;
+                      }
+                    }
+
+                    return (
+                      <>
+                        {/* Intro text before company cards */}
+                        <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text">
+                          {introContent}
+                        </div>
+
+                        {/* Company Cards in the middle */}
+                        <div className="mt-4 mb-4 space-y-3">
+                          {message.panel_data.companies
+                            .slice(0, message.panel_data.inline_display_count || 3)
+                            .map((company, idx) => (
+                              <InlineCompanyCard
+                                key={company.id || `${company.name}-${idx}`}
+                                company={company}
+                                onSave={onSaveCompany}
+                                isSaved={savedCompanyIds.includes(company.id || company.name)}
+                              />
+                            ))}
+                        </div>
+
+                        {/* Tips/suggestions after company cards */}
+                        {tipsContent && (
+                          <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text">
+                            {tipsContent}
+                          </div>
+                        )}
+                      </>
+                    );
+                  }
+
+                  // No companies - render message content as-is
+                  return (
+                    <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text">
+                      {message.content}
+                    </div>
+                  );
+                })()}
+              </>
             )}
 
             {/* Bottom Actions Row */}
