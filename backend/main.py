@@ -1197,6 +1197,56 @@ async def get_saved_companies(request: Request, limit: int = 100):
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Failed to get saved companies: {str(e)}")
 
+@app.get("/api/companies/browse")
+async def browse_companies(request: Request, limit: int = 15):
+    """
+    Browse companies from the database (public endpoint for discovery)
+    Returns a list of companies from Supabase
+    """
+    try:
+        logger.info(f"🔍 BROWSE_COMPANIES: Fetching {limit} companies from database")
+
+        # Import database manager
+        from utils.db_auth import db_auth_manager
+
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=500, detail="Database not available")
+
+        # Query companies from the companies table - fetch all columns
+        result = db_auth_manager.supabase.table('companies').select('*').limit(limit).execute()
+
+        raw_companies = result.data or []
+
+        # Transform to frontend-friendly format
+        companies = []
+        for c in raw_companies:
+            companies.append({
+                "id": c.get("id"),
+                "name": c.get("name"),
+                "industry": c.get("industries", [None])[0] if c.get("industries") else None,
+                "location": c.get("location") or c.get("locations", [None])[0] if c.get("locations") else None,
+                "description": c.get("description"),
+                "website": c.get("website"),
+                "size": c.get("size") or c.get("employee_count"),
+                "company_type": c.get("company_type")
+            })
+
+        logger.info(f"   - Found: {len(companies)} companies")
+
+        return {
+            "success": True,
+            "companies": companies,
+            "total": len(companies)
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ BROWSE_COMPANIES FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to browse companies: {str(e)}")
+
 @app.patch("/api/companies/saved/{company_id}/status")
 async def update_company_status(company_id: str, request: Request):
     """

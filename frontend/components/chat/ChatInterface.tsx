@@ -254,9 +254,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   return (
     <div className="flex-1 flex flex-col h-screen relative layout-background">
-      
-      {/* Removed redundant Hide/Show Companies button - users can use the X in the panel header */}
-      
+
       {/* Chat Messages Area - Only visible when there are messages */}
       {hasMessages && (
         <div className="flex-1 overflow-y-auto chat-messages-container chat-messages-enter">

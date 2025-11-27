@@ -7,7 +7,6 @@ import { useAuth } from '../../hooks/useAuth';
 import { Menu, X } from 'lucide-react';
 
 const MainLayout = () => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [fileUploadTrigger, setFileUploadTrigger] = useState<File | null>(null);
@@ -99,14 +98,6 @@ const MainLayout = () => {
         }
       `}>
         <Sidebar
-          collapsed={isMobile ? false : sidebarCollapsed}
-          onToggle={() => {
-            if (isMobile) {
-              setMobileMenuOpen(false);
-            } else {
-              setSidebarCollapsed(!sidebarCollapsed);
-            }
-          }}
           onFileUpload={handleFileUpload}
           profile={profile}
           sessionId={sessionId}
@@ -114,16 +105,16 @@ const MainLayout = () => {
         />
       </div>
 
-      {/* Main Content Area */}
-      <div className={`flex flex-1 transition-all duration-300 ${
+      {/* Main Content Area - Fixed 64px left margin for icon sidebar */}
+      <div className={`flex flex-1 ${
         isMobile
           ? 'ml-0 pt-14' // Mobile: no margin, add padding for fixed header
-          : sidebarCollapsed ? 'ml-16' : 'ml-64'
+          : 'ml-16' // Desktop: fixed 64px margin for icon sidebar
       }`}>
         <div className="flex-1 flex flex-col bg-white">
           <ChatInterface
             fileUploadTrigger={fileUploadTrigger}
-            sidebarCollapsed={sidebarCollapsed}
+            sidebarCollapsed={true}
             onProfileUpdate={handleProfileUpdate}
             onSessionIdUpdate={handleSessionIdUpdate}
           />
