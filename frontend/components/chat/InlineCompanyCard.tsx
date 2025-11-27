@@ -12,7 +12,11 @@ import {
   TrendingUp,
   Briefcase,
   Sparkles,
-  Target
+  Target,
+  Check,
+  Loader2,
+  Globe,
+  Calendar
 } from 'lucide-react';
 
 interface Company {
@@ -30,7 +34,6 @@ interface Company {
   positioning_advice?: string[];
   relevance_score?: number;
   source?: string;
-  // Additional fields for signal badges
   funding_stage?: string;
   is_hiring?: boolean;
   active_job_count?: number;
@@ -49,229 +52,290 @@ export default function InlineCompanyCard({
   isSaved = false
 }: InlineCompanyCardProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   const handleSave = async (e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent card click when clicking save
+    e.stopPropagation();
     e.preventDefault();
 
-    if (saving || !onSave) return;
+    if (saveState !== 'idle' || !onSave) return;
 
-    setSaving(true);
+    setSaveState('saving');
     try {
       await onSave(company);
-    } finally {
-      setSaving(false);
+      setSaveState('saved');
+      setTimeout(() => setSaveState('idle'), 2000);
+    } catch {
+      setSaveState('idle');
     }
   };
 
   const handleCardClick = () => {
-    // TODO: Open company detail page in new tab when implemented
     if (company.website) {
       window.open(company.website, '_blank', 'noopener,noreferrer');
     }
   };
 
-  // Strip emojis from text (backend might still send them)
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleCardClick();
+    }
+  };
+
   const stripEmojis = (text: string): string => {
     return text
       .replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]/gu, '')
       .trim();
   };
 
-  // Generate signal badges based on company data
-  const getSignalBadges = () => {
-    const badges: { label: string; color: string; icon?: React.ReactNode }[] = [];
+  // Get accent color based on company type/industry
+  const getAccentColor = () => {
+    const type = company.company_type?.toLowerCase() || '';
+    const industry = company.industry?.toLowerCase() || '';
 
-    // Company type badge - always show if available
+    if (type.includes('startup')) return 'from-violet-500 to-purple-600';
+    if (type.includes('enterprise') || type.includes('public')) return 'from-blue-500 to-indigo-600';
+    if (industry.includes('ai') || industry.includes('tech')) return 'from-cyan-500 to-blue-600';
+    if (industry.includes('fintech') || industry.includes('finance')) return 'from-emerald-500 to-teal-600';
+    if (industry.includes('health')) return 'from-rose-500 to-pink-600';
+    return 'from-slate-500 to-gray-600';
+  };
+
+  const getSignalBadges = () => {
+    const badges: { label: string; variant: 'purple' | 'blue' | 'amber' | 'emerald' | 'teal' | 'gray'; icon?: React.ReactNode }[] = [];
+
     if (company.company_type) {
       const type = company.company_type.toLowerCase();
       if (type.includes('startup')) {
-        badges.push({ label: 'Startup', color: 'bg-purple-100 text-purple-700' });
+        badges.push({ label: 'Startup', variant: 'purple' });
       } else if (type.includes('enterprise') || type.includes('public')) {
-        badges.push({ label: 'Enterprise', color: 'bg-blue-100 text-blue-700' });
-      } else {
-        badges.push({ label: company.company_type, color: 'bg-gray-100 text-gray-700' });
+        badges.push({ label: 'Enterprise', variant: 'blue' });
       }
     }
 
-    // Size badge - use employee_count or size
-    if (company.size) {
-      const size = company.size.toLowerCase();
-      if (size.includes('1-10') || size.includes('11-50') || size.includes('small')) {
-        badges.push({ label: 'Small Team', color: 'bg-amber-100 text-amber-700' });
-      } else if (size.includes('1000') || size.includes('enterprise') || size.includes('large')) {
-        badges.push({ label: 'Large Company', color: 'bg-indigo-100 text-indigo-700' });
-      }
-    }
-
-    // Funding stage badge
     if (company.funding_stage) {
       const stage = company.funding_stage.toLowerCase();
       if (stage.includes('seed') || stage.includes('series a')) {
-        badges.push({ label: 'Early Stage', color: 'bg-orange-100 text-orange-700' });
+        badges.push({ label: 'Early Stage', variant: 'amber' });
       } else if (stage.includes('series b') || stage.includes('series c')) {
-        badges.push({ label: 'Growth Stage', color: 'bg-green-100 text-green-700' });
+        badges.push({ label: 'Growth Stage', variant: 'emerald' });
       }
     }
 
-    // Hiring badge
     if (company.active_job_count && company.active_job_count > 0) {
       badges.push({
-        label: `${company.active_job_count} jobs`,
-        color: 'bg-emerald-100 text-emerald-700',
+        label: `${company.active_job_count} open roles`,
+        variant: 'emerald',
         icon: <Briefcase className="w-3 h-3" />
       });
     }
 
-    // Growth badge
     if (company.headcount_growth_rate) {
       const growth = parseFloat(company.headcount_growth_rate.replace('%', ''));
       if (growth > 20) {
         badges.push({
-          label: 'Growing fast',
-          color: 'bg-teal-100 text-teal-700',
+          label: 'Rapidly growing',
+          variant: 'teal',
           icon: <TrendingUp className="w-3 h-3" />
         });
       }
     }
 
-    return badges;
+    return badges.slice(0, 3); // Max 3 badges
+  };
+
+  const getBadgeStyles = (variant: string) => {
+    const styles: Record<string, string> = {
+      purple: 'bg-purple-50 text-purple-700 ring-purple-600/20',
+      blue: 'bg-blue-50 text-blue-700 ring-blue-600/20',
+      amber: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+      emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      teal: 'bg-teal-50 text-teal-700 ring-teal-600/20',
+      gray: 'bg-gray-50 text-gray-700 ring-gray-600/20',
+    };
+    return styles[variant] || styles.gray;
   };
 
   const signalBadges = getSignalBadges();
+  const shouldTruncate = (company.description?.length || 0) > 150;
 
   return (
     <div
       className={`
-        relative bg-white border rounded-lg p-4
-        transition-all duration-200 cursor-pointer
-        ${isHovered ? 'border-blue-300 shadow-md' : 'border-gray-200 shadow-sm'}
+        group relative overflow-hidden bg-white rounded-xl
+        border transition-all duration-300 ease-out
+        ${isHovered
+          ? 'border-gray-300 shadow-lg shadow-gray-200/50 -translate-y-0.5'
+          : 'border-gray-200 shadow-sm'
+        }
       `}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={handleCardClick}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+      role="button"
+      aria-label={`View ${company.name} - ${company.industry}`}
     >
-      {/* Header: Company Name + Employee Count + Save Button */}
-      <div className="flex items-start justify-between mb-1.5">
-        <div className="flex items-center gap-2">
-          <Building2 className="w-4 h-4 text-gray-500 flex-shrink-0" />
-          <h3 className="text-base font-semibold text-gray-900">
-            {company.name}
-          </h3>
-          {company.employee_count && (
-            <span className="text-xs text-gray-500 flex items-center gap-1">
-              <Users className="w-3 h-3" />
-              {company.employee_count}
-            </span>
-          )}
-        </div>
+      {/* Left Accent Bar */}
+      <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${getAccentColor()}`} />
 
-        {/* Save/Bookmark Button */}
-        {onSave && (
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className={`
-              p-1.5 rounded-full transition-colors flex-shrink-0
-              ${isSaved
-                ? 'text-red-500 hover:text-red-600 bg-red-50'
-                : 'text-gray-400 hover:text-red-500 hover:bg-red-50'
-              }
-              ${saving ? 'opacity-50 cursor-not-allowed' : ''}
-            `}
-            title={isSaved ? 'Unsave company' : 'Save company'}
-          >
-            <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
-          </button>
-        )}
-      </div>
+      {/* Card Content */}
+      <div className="pl-4 pr-4 py-4">
+        {/* Header Row */}
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="flex-1 min-w-0">
+            {/* Company Name */}
+            <div className="flex items-center gap-2 mb-1">
+              <h3 className="text-[15px] font-semibold text-gray-900 truncate">
+                {company.name}
+              </h3>
+              {company.website && (
+                <ExternalLink className={`w-3.5 h-3.5 flex-shrink-0 transition-opacity duration-200 ${isHovered ? 'text-gray-400 opacity-100' : 'opacity-0'}`} />
+              )}
+            </div>
 
-      {/* Tagline/Description - expandable with Show more */}
-      {company.description && (
-        <div className="mb-2">
-          <p className={`text-sm text-gray-600 ${!isDescriptionExpanded ? 'line-clamp-2' : ''}`}>
-            {company.description}
-          </p>
-          {company.description.length > 120 && (
+            {/* Meta Row: Industry, Location, Size */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-gray-500">
+              <span className="font-medium text-gray-700">{company.industry}</span>
+              {company.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin className="w-3 h-3" />
+                  {company.location}
+                </span>
+              )}
+              {company.employee_count && (
+                <span className="flex items-center gap-1">
+                  <Users className="w-3 h-3" />
+                  {company.employee_count}
+                </span>
+              )}
+              {company.founded && (
+                <span className="flex items-center gap-1">
+                  <Calendar className="w-3 h-3" />
+                  {company.founded}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Save Button */}
+          {onSave && (
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsDescriptionExpanded(!isDescriptionExpanded);
-              }}
-              className="text-xs text-blue-600 hover:text-blue-700 mt-1 font-medium"
+              onClick={handleSave}
+              disabled={saveState !== 'idle'}
+              aria-label={isSaved ? 'Remove from saved' : 'Save company'}
+              className={`
+                flex-shrink-0 p-2 rounded-lg transition-all duration-200
+                ${saveState === 'saving'
+                  ? 'bg-gray-100 text-gray-400 cursor-wait'
+                  : saveState === 'saved'
+                  ? 'bg-emerald-50 text-emerald-600'
+                  : isSaved
+                  ? 'bg-rose-50 text-rose-500 hover:bg-rose-100'
+                  : 'bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-rose-500'
+                }
+              `}
             >
-              {isDescriptionExpanded ? 'Show less' : 'Show more'}
+              {saveState === 'saving' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : saveState === 'saved' ? (
+                <Check className="w-4 h-4" />
+              ) : (
+                <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
+              )}
             </button>
           )}
         </div>
-      )}
 
-      {/* Industry + Location Row */}
-      <div className="flex flex-wrap items-center gap-2 mb-2 text-xs text-gray-600">
-        <span className="font-medium text-blue-600">{company.industry}</span>
-        {company.location && (
-          <span className="flex items-center gap-1">
-            <MapPin className="w-3 h-3" />
-            {company.location}
-          </span>
-        )}
-      </div>
-
-      {/* Signal Badges - Wellfound style pills */}
-      {signalBadges.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          {signalBadges.map((badge, index) => (
-            <span
-              key={index}
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${badge.color}`}
-            >
-              {badge.icon}
-              {badge.label}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* Why This Match - the compelling value proposition */}
-      {company.match_reasons && company.match_reasons.length > 0 && (
-        <div className="flex items-start gap-2 mb-2 p-2.5 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100">
-          <Sparkles className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
-          <div>
-            <span className="text-[10px] font-semibold text-blue-500 uppercase tracking-wide">Why you'd thrive here</span>
-            <p className="text-sm text-blue-800 leading-relaxed mt-0.5">
-              {company.match_reasons[0]}
+        {/* Description */}
+        {company.description && (
+          <div className="mb-3">
+            <p className={`text-[13px] text-gray-600 leading-relaxed ${!isDescriptionExpanded && shouldTruncate ? 'line-clamp-2' : ''}`}>
+              {company.description}
             </p>
+            {shouldTruncate && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsDescriptionExpanded(!isDescriptionExpanded);
+                }}
+                className="text-[12px] font-medium text-blue-600 hover:text-blue-700 mt-1 transition-colors"
+              >
+                {isDescriptionExpanded ? 'Show less' : 'Show more'}
+              </button>
+            )}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Positioning Strategy - compelling, actionable advice */}
-      {company.positioning_advice && company.positioning_advice.length > 0 && (
-        <div className="p-3 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg border border-emerald-100">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="p-1 bg-emerald-100 rounded">
-              <Target className="w-3.5 h-3.5 text-emerald-600" />
-            </div>
-            <span className="text-xs font-semibold text-emerald-800">How to get in</span>
-          </div>
-          <div className="space-y-2">
-            {company.positioning_advice.slice(0, 2).map((tip, index) => (
-              <p key={index} className="text-sm text-emerald-700 leading-relaxed pl-1 border-l-2 border-emerald-200">
-                {stripEmojis(tip)}
-              </p>
+        {/* Signal Badges */}
+        {signalBadges.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-4">
+            {signalBadges.map((badge, index) => (
+              <span
+                key={index}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium ring-1 ring-inset ${getBadgeStyles(badge.variant)}`}
+              >
+                {badge.icon}
+                {badge.label}
+              </span>
             ))}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Website Link Indicator - visible on hover */}
-      {company.website && isHovered && (
-        <div className="absolute top-3 right-10 transition-opacity">
-          <ExternalLink className="w-4 h-4 text-gray-400" />
-        </div>
-      )}
+        {/* Match Reasons - Primary highlight */}
+        {company.match_reasons && company.match_reasons.length > 0 && (
+          <div className="mb-3 p-3 bg-gradient-to-r from-blue-50 via-indigo-50/50 to-transparent rounded-lg border border-blue-100/80">
+            <div className="flex gap-2.5">
+              <div className="flex-shrink-0 w-6 h-6 rounded-md bg-blue-100 flex items-center justify-center">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-wide mb-1">
+                  Why you'd thrive here
+                </p>
+                <p className="text-[13px] text-gray-700 leading-relaxed">
+                  {company.match_reasons[0]}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Positioning Advice - Secondary, actionable */}
+        {company.positioning_advice && company.positioning_advice.length > 0 && (
+          <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
+            <div className="flex items-center gap-2 mb-2.5">
+              <div className="flex-shrink-0 w-5 h-5 rounded bg-gray-200 flex items-center justify-center">
+                <Target className="w-3 h-3 text-gray-600" />
+              </div>
+              <p className="text-[11px] font-semibold text-gray-600 uppercase tracking-wide">
+                How to get in
+              </p>
+            </div>
+            <ul className="space-y-2">
+              {company.positioning_advice.slice(0, 2).map((tip, index) => (
+                <li key={index} className="flex gap-2 text-[13px] text-gray-600 leading-relaxed">
+                  <span className="text-gray-400 select-none">•</span>
+                  <span>{stripEmojis(tip)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Website CTA - visible on hover */}
+        {company.website && isHovered && (
+          <div className="mt-3 pt-3 border-t border-gray-100">
+            <div className="flex items-center gap-2 text-[12px] text-gray-500">
+              <Globe className="w-3.5 h-3.5" />
+              <span className="truncate">{company.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
