@@ -9,3 +9,15 @@
 @import "../styles/animations.css";
 @import "../styles/components.css";
 @import "../styles/utilities.css";
+
+/* Tailwind v4 Theme Integration - expose CSS variables to Tailwind utilities */
+@theme inline {
+  --color-primary: var(--color-text-primary);
+  --color-secondary: var(--color-text-secondary);
+  --color-accent: var(--color-accent);
+  --color-background: var(--color-background);
+  --color-border: var(--color-border);
+  --color-success: var(--color-success);
+  --color-error: var(--color-error);
+  --font-family-system: var(--font-family);
+}
