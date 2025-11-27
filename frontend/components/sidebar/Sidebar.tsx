@@ -197,23 +197,27 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
   const handleAdminAction = async (action: string) => {
     console.log(`Admin action: ${action}`);
     setShowAccountDropdown(false);
-    
+
     if (!user) {
       alert('Please log in to access this feature.');
       return;
     }
 
     switch (action) {
-      case 'manage-companies':
-        alert('Please use Supabase Dashboard to manage companies.');
+      case 'admin-dashboard':
+        window.location.href = '/admin';
         break;
-        
+
+      case 'manage-users':
+        window.location.href = '/admin/users';
+        break;
+
       case 'view-analytics':
-        alert('Please use Supabase Dashboard to view analytics.');
+        window.location.href = '/admin';
         break;
-        
-      case 'system-health':
-        alert('Please use Supabase Dashboard to check system health.');
+
+      case 'audit-logs':
+        window.location.href = '/admin/audit-logs';
         break;
         
       case 'delete-my-data':
@@ -482,27 +486,27 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, profile = {}, se
                       </div>
 
                       <button
-                        onClick={() => handleAdminAction('manage-companies')}
-                        className="account-dropdown-item"
-                      >
-                        <Building2 className="account-dropdown-item-icon" strokeWidth={1.5} />
-                        Manage Companies
-                      </button>
-
-                      <button
-                        onClick={() => handleAdminAction('view-analytics')}
+                        onClick={() => handleAdminAction('admin-dashboard')}
                         className="account-dropdown-item"
                       >
                         <BarChart3 className="account-dropdown-item-icon" strokeWidth={1.5} />
-                        View Analytics
+                        Admin Dashboard
                       </button>
 
                       <button
-                        onClick={() => handleAdminAction('system-health')}
+                        onClick={() => handleAdminAction('manage-users')}
                         className="account-dropdown-item"
                       >
-                        <Heart className="account-dropdown-item-icon" strokeWidth={1.5} />
-                        System Health
+                        <User className="account-dropdown-item-icon" strokeWidth={1.5} />
+                        Manage Users
+                      </button>
+
+                      <button
+                        onClick={() => handleAdminAction('audit-logs')}
+                        className="account-dropdown-item"
+                      >
+                        <ClipboardList className="account-dropdown-item-icon" strokeWidth={1.5} />
+                        Audit Logs
                       </button>
                     </div>
 

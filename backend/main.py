@@ -1806,6 +1806,51 @@ async def get_user_data_summary(request: Request):
         raise HTTPException(status_code=500, detail=f"Failed to get data summary: {str(e)}")
 
 # ============================================
+# AUDIT LOGS SYSTEM (defined early for use in admin endpoints)
+# ============================================
+
+# In-memory audit log storage (in production, use database)
+audit_logs = []
+
+def log_audit_event(
+    action: str,
+    actor_id: str,
+    actor_email: str,
+    target_type: str,
+    target_id: str = None,
+    details: dict = None,
+    ip_address: str = None
+):
+    """Log an audit event"""
+    from datetime import datetime
+
+    event = {
+        "id": str(len(audit_logs) + 1),
+        "timestamp": datetime.utcnow().isoformat(),
+        "action": action,
+        "actor": {
+            "id": actor_id,
+            "email": actor_email
+        },
+        "target": {
+            "type": target_type,
+            "id": target_id
+        },
+        "details": details or {},
+        "ip_address": ip_address
+    }
+
+    audit_logs.insert(0, event)  # Insert at beginning (newest first)
+
+    # Keep only last 1000 events in memory
+    if len(audit_logs) > 1000:
+        audit_logs.pop()
+
+    logger.info(f"📋 AUDIT: {action} by {actor_email} on {target_type}")
+    return event
+
+
+# ============================================
 # ADMINISTRATIVE AND DEBUG ENDPOINTS (PRESERVED)
 # ============================================
 
@@ -1882,6 +1927,18 @@ async def set_user_role(role_request: SetRoleRequest, request: Request):
 
         if result.user:
             logger.info(f"✅ ADMIN: Role updated successfully")
+
+            # Log audit event for role change
+            log_audit_event(
+                action="SET_USER_ROLE",
+                actor_id=current_user.id,
+                actor_email=current_user.email,
+                target_type="user",
+                target_id=role_request.target_user_id,
+                details={"new_role": role_request.role},
+                ip_address=request.client.host if request.client else None
+            )
+
             return {
                 "success": True,
                 "user_id": role_request.target_user_id,
@@ -1934,6 +1991,215 @@ async def get_user_role(request: Request):
         logger.error(f"❌ GET_USER_ROLE FAILED: {str(e)}")
         # Default to 'user' on error for security
         return {"role": "user", "source": "error_fallback"}
+
+
+# ============================================
+# ADMIN USER MANAGEMENT ENDPOINTS
+# ============================================
+
+@app.get("/admin/users")
+async def get_all_users(request: Request):
+    """
+    Get all users with their roles (admin only)
+    Returns user list with email, role, last sign in, etc.
+    """
+    current_user = get_current_user(request)
+
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        from supabase import create_client
+
+        if not settings.supabase_service_key:
+            raise HTTPException(status_code=500, detail="Service key not configured")
+
+        # Create admin client with service role key
+        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+
+        # Verify current user is admin
+        current_user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+        current_user_role = current_user_data.user.app_metadata.get('role', 'user') if current_user_data.user else 'user'
+
+        if current_user_role != 'admin' and not settings.debug:
+            raise HTTPException(status_code=403, detail="Admin access required")
+
+        # Get all users using Supabase Admin API
+        users_response = admin_client.auth.admin.list_users()
+
+        users = []
+        for user in users_response:
+            users.append({
+                "id": user.id,
+                "email": user.email,
+                "role": user.app_metadata.get('role', 'user') if user.app_metadata else 'user',
+                "created_at": user.created_at,
+                "last_sign_in_at": user.last_sign_in_at,
+                "email_confirmed_at": user.email_confirmed_at,
+                "is_current_user": user.id == current_user.id
+            })
+
+        logger.info(f"✅ ADMIN: Listed {len(users)} users")
+        return {
+            "success": True,
+            "users": users,
+            "total": len(users)
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ ADMIN GET_USERS FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get users: {str(e)}")
+
+
+# ============================================
+# AUDIT LOGS ENDPOINTS
+# ============================================
+
+@app.get("/admin/audit-logs")
+async def get_audit_logs(
+    request: Request,
+    limit: int = 50,
+    offset: int = 0,
+    action_filter: str = None,
+    actor_filter: str = None
+):
+    """
+    Get audit logs (admin only)
+    Returns recent admin actions with filtering support
+    """
+    current_user = get_current_user(request)
+
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        from supabase import create_client
+
+        if not settings.supabase_service_key:
+            raise HTTPException(status_code=500, detail="Service key not configured")
+
+        # Create admin client with service role key
+        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+
+        # Verify current user is admin
+        current_user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+        current_user_role = current_user_data.user.app_metadata.get('role', 'user') if current_user_data.user else 'user'
+
+        if current_user_role != 'admin' and not settings.debug:
+            raise HTTPException(status_code=403, detail="Admin access required")
+
+        # Filter logs
+        filtered_logs = audit_logs.copy()
+
+        if action_filter:
+            filtered_logs = [log for log in filtered_logs if action_filter.lower() in log['action'].lower()]
+
+        if actor_filter:
+            filtered_logs = [log for log in filtered_logs if actor_filter.lower() in log['actor']['email'].lower()]
+
+        # Paginate
+        total = len(filtered_logs)
+        paginated_logs = filtered_logs[offset:offset + limit]
+
+        return {
+            "success": True,
+            "logs": paginated_logs,
+            "total": total,
+            "limit": limit,
+            "offset": offset
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ ADMIN GET_AUDIT_LOGS FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get audit logs: {str(e)}")
+
+
+@app.get("/admin/analytics")
+async def get_admin_analytics(request: Request):
+    """
+    Get platform analytics (admin only)
+    Returns user statistics, activity metrics, etc.
+    """
+    current_user = get_current_user(request)
+
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        from supabase import create_client
+        from datetime import datetime, timedelta, timezone
+
+        if not settings.supabase_service_key:
+            raise HTTPException(status_code=500, detail="Service key not configured")
+
+        # Create admin client with service role key
+        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+
+        # Verify current user is admin
+        current_user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+        current_user_role = current_user_data.user.app_metadata.get('role', 'user') if current_user_data.user else 'user'
+
+        if current_user_role != 'admin' and not settings.debug:
+            raise HTTPException(status_code=403, detail="Admin access required")
+
+        # Get all users for analytics (returns list of gotrue.types.User objects)
+        users = admin_client.auth.admin.list_users()
+
+        # Calculate analytics
+        total_users = len(users)
+        seven_days_ago = datetime.now(timezone.utc) - timedelta(days=7)
+
+        # Count admins
+        admin_count = sum(
+            1 for u in users
+            if u.app_metadata and u.app_metadata.get('role') == 'admin'
+        )
+
+        # Count active users (last_sign_in_at is already a datetime object)
+        active_users = sum(
+            1 for u in users
+            if u.last_sign_in_at and u.last_sign_in_at > seven_days_ago
+        )
+
+        # Count new users (created_at is already a datetime object)
+        new_users = sum(
+            1 for u in users
+            if u.created_at and u.created_at > seven_days_ago
+        )
+
+        logger.info(f"✅ ADMIN: Analytics generated")
+        return {
+            "success": True,
+            "analytics": {
+                "users": {
+                    "total": total_users,
+                    "admins": admin_count,
+                    "regular_users": total_users - admin_count,
+                    "active_last_7_days": active_users,
+                    "new_last_7_days": new_users
+                },
+                "audit_logs": {
+                    "total_events": len(audit_logs),
+                    "recent_actions": audit_logs[:5] if audit_logs else []
+                },
+                "system": {
+                    "debug_mode": settings.debug,
+                    "database_configured": bool(settings.supabase_url and settings.supabase_key)
+                }
+            },
+            "generated_at": datetime.utcnow().isoformat()
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ ADMIN GET_ANALYTICS FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get analytics: {str(e)}")
+
 
 @app.get("/test/db-connection")
 async def test_db_connection():
