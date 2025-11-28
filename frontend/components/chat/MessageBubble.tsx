@@ -41,6 +41,7 @@ interface MessageBubbleProps {
   message: Message;
   isUser: boolean;
   showDivider?: boolean;
+  showActions?: boolean;
   onEditMessage?: (messageId: number, newContent: string) => void;
   onDeleteMessage?: (messageId: number) => void;
   onSaveCompany?: (company: Company) => void;
@@ -53,6 +54,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   message,
   isUser,
   showDivider = false,
+  showActions = true,
   onEditMessage,
   onDeleteMessage,
   onSaveCompany,
@@ -187,14 +189,14 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                   title="Copy"
                 >
-                  {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                  {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
                 <button
                   onClick={() => setIsEditing(true)}
                   className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                   title="Edit"
                 >
-                  <Pencil className="w-4 h-4" />
+                  <Pencil className="w-3.5 h-3.5" />
                 </button>
               </div>
             )}
@@ -269,23 +271,25 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                 })()}
             </>
 
-            {/* Bottom Actions Row with smooth reveal - Bot messages only */}
-            <div className="flex items-center justify-between mt-3 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-out translate-y-1 group-hover:translate-y-0">
-              {/* Left side - Share, Export, Rewrite */}
-              <ActionBar
-                messageId={message.id}
-                messageContent={message.content}
-                isUser={isUser}
-              />
+            {/* Bottom Actions Row with smooth reveal - Bot messages only, hidden for welcome message */}
+            {showActions && (
+              <div className="flex items-center justify-between mt-3 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-out translate-y-1 group-hover:translate-y-0">
+                {/* Left side - Share, Export, Rewrite */}
+                <ActionBar
+                  messageId={message.id}
+                  messageContent={message.content}
+                  isUser={isUser}
+                />
 
-              {/* Right side - Thumbs, Copy, Menu */}
-              <MessageActions
-                messageId={message.id}
-                messageContent={message.content}
-                isUser={isUser}
-                onDeleteMessage={onDeleteMessage}
-              />
-            </div>
+                {/* Right side - Thumbs, Copy, Menu */}
+                <MessageActions
+                  messageId={message.id}
+                  messageContent={message.content}
+                  isUser={isUser}
+                  onDeleteMessage={onDeleteMessage}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>

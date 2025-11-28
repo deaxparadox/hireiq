@@ -260,24 +260,29 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         <div className="flex-1 overflow-y-auto chat-messages-container chat-messages-enter">
           <div className="max-w-4xl mx-auto px-6 py-8">
             <div className="space-y-4">
-              {messages.map((message, index) => (
-                <MessageBubble
-                  key={message.id}
-                  message={message}
-                  isUser={message.type === 'user'}
-                  onEditMessage={handleEditMessage}
-                  onSaveCompany={handleSaveCompany}
-                  savedCompanyIds={savedCompanyIds}
-                  onSendMessage={(msg) => {
-                    setInputValue(msg);
-                    // Auto-send the message
-                    setTimeout(() => {
-                      sendMessage(msg);
-                    }, 100);
-                  }}
-                  userInitial={userInitial}
-                />
-              ))}
+              {messages.map((message, index) => {
+                // Hide actions on the first bot message (welcome message)
+                const isWelcomeMessage = index === 0 && message.type === 'bot';
+                return (
+                  <MessageBubble
+                    key={message.id}
+                    message={message}
+                    isUser={message.type === 'user'}
+                    showActions={!isWelcomeMessage}
+                    onEditMessage={handleEditMessage}
+                    onSaveCompany={handleSaveCompany}
+                    savedCompanyIds={savedCompanyIds}
+                    onSendMessage={(msg) => {
+                      setInputValue(msg);
+                      // Auto-send the message
+                      setTimeout(() => {
+                        sendMessage(msg);
+                      }, 100);
+                    }}
+                    userInitial={userInitial}
+                  />
+                );
+              })}
               
               {isTyping && (
                 <div className="mt-8">
