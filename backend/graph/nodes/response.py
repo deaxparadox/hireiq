@@ -9,9 +9,11 @@ from core.llm import llm
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import track_node, log_workflow_summary
+from graph.nodes.search import search_recruiters
 from typing import Dict, Any, List, Optional
 import json
 import logging
+import asyncio
 from datetime import datetime
 
 # Configure detailed logging
@@ -381,11 +383,78 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         logger.info(f"  - Is continuation: {is_continuation}")
         logger.info(f"  - Total shown so far: {len(shown_companies)}")
         logger.info(f"  - Intent: {intent}")
-        
+
         # Log first company name for debugging
         if panel_data['companies']:
             first_company = panel_data['companies'][0].get('name', 'Unknown')
             logger.info(f"  - First company in panel: {first_company}")
+
+        # =================================================================
+        # RECRUITER SEARCH: Find relevant recruiters for user's industries
+        # =================================================================
+        try:
+            # Get target industries from various sources
+            extracted_fields = state.get("extracted_fields", {})
+            profile = state.get("profile", {})
+
+            # Try to get industries from extracted fields, profile, or company search results
+            target_industries = (
+                extracted_fields.get("industries", []) or
+                profile.get("target_industries", []) or
+                profile.get("industries", []) or
+                []
+            )
+
+            # If no industries found, try to infer from company results
+            if not target_industries and companies_to_display:
+                # Extract unique industries from found companies
+                company_industries = set()
+                for company in companies_to_display[:5]:
+                    industry = company.get("industry", "")
+                    if industry:
+                        company_industries.add(industry)
+                target_industries = list(company_industries)
+
+            logger.info(f"[{thread_id}] 🔍 Searching recruiters for industries: {target_industries}")
+
+            # Search for matching recruiters using sync wrapper
+            # Note: search_recruiters is async, so we need to handle it properly
+            try:
+                loop = asyncio.get_running_loop()
+                # If we're already in an async context, create a task
+                import concurrent.futures
+                with concurrent.futures.ThreadPoolExecutor() as executor:
+                    future = executor.submit(
+                        asyncio.run,
+                        search_recruiters(
+                            industries=target_industries,
+                            countries=["Netherlands"],
+                            limit=5
+                        )
+                    )
+                    recruiters = future.result(timeout=10)
+            except RuntimeError:
+                # No running loop, safe to use asyncio.run
+                recruiters = asyncio.run(
+                    search_recruiters(
+                        industries=target_industries,
+                        countries=["Netherlands"],
+                        limit=5
+                    )
+                )
+
+            if recruiters:
+                panel_data["recruiters"] = recruiters
+                state["panel_data"] = panel_data
+                logger.info(f"[{thread_id}] ✅ Added {len(recruiters)} recruiters to panel_data")
+                if recruiters:
+                    logger.info(f"  - First recruiter: {recruiters[0].get('name', 'Unknown')}")
+            else:
+                logger.info(f"[{thread_id}] No recruiters found for industries: {target_industries}")
+
+        except Exception as e:
+            logger.warning(f"[{thread_id}] Failed to fetch recruiters: {e}")
+            # Don't fail the whole response if recruiter search fails
     else:
         logger.info(f"[{thread_id}] No companies found for panel display")
 

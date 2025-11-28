@@ -3181,5 +3181,59 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
             "search_params": {},
             "source": "error"
         }
-        
+
         return state
+
+
+# =============================================================================
+# RECRUITER SEARCH FUNCTIONS
+# =============================================================================
+
+async def search_recruiters(
+    industries: List[str] = None,
+    countries: List[str] = None,
+    limit: int = 5
+) -> List[Dict[str, Any]]:
+    """
+    Search recruiters matching user's target industries and location.
+
+    Args:
+        industries: List of industries to match (uses array overlap)
+        countries: List of countries to filter by (default: Netherlands)
+        limit: Maximum number of recruiters to return
+
+    Returns:
+        List of recruiter dictionaries
+    """
+    logger.info(f"[recruiters] Searching recruiters - industries: {industries}, countries: {countries}")
+
+    supabase_client, client_error = get_supabase_client()
+
+    if not supabase_client:
+        logger.error(f"[recruiters] Supabase client not available: {client_error}")
+        return []
+
+    try:
+        # Start with base query
+        query = supabase_client.table('recruiters').select('*')
+
+        # Filter by industries if provided (using overlap for array matching)
+        if industries and len(industries) > 0:
+            # Supabase uses 'ov' for overlap operator on arrays
+            query = query.overlaps('industries', industries)
+
+        # Filter by countries if provided
+        if countries and len(countries) > 0:
+            query = query.overlaps('countries', countries)
+
+        # Execute query with limit
+        result = query.limit(limit).execute()
+
+        recruiters = result.data if result.data else []
+        logger.info(f"[recruiters] Found {len(recruiters)} recruiters matching criteria")
+
+        return recruiters
+
+    except Exception as e:
+        logger.error(f"[recruiters] Error searching recruiters: {e}")
+        return []

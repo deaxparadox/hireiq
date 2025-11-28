@@ -143,33 +143,60 @@ Extract & return: event name, date, location, URL
 
 ---
 
-## 3. Features to Build
+## 3. Implementation Plan
 
-### Phase 1: Data Enrichment
-1. Run existing enrichment pipeline for logos & career URLs
-2. Build recruiters scraper
-3. Build job listings scraper (ATS platforms)
+### Phase 1: Recruiters MVP
 
-### Phase 2: User Features
-4. Trending companies (track views/searches)
-5. Show recruiters by industry/location
-6. Show active job count per company
+> Goal: Recruiters working in chat alongside companies.
 
-### Phase 3: Intelligence
-7. Transition intelligence - skill gaps, success rates for role changes
-8. Company graph navigation - "companies similar to X"
-9. Outcome tracking - did user get hired?
+| Step | Task | Time |
+|------|------|------|
+| 1.1 | Create `recruiters` table in Supabase | 5 min |
+| 1.2 | Manually add ~100 recruiters (Netherlands, mixed industries) | 30 min |
+| 1.3 | Backend: `/api/recruiters/search` endpoint | 20 min |
+| 1.4 | Frontend: Show recruiters in chat alongside companies | 45 min |
+| 1.5 | Test with real user profile | 15 min |
 
----
+### Phase 1.5: Events MVP
 
-## 4. Priority Order
+> Goal: Events working in chat alongside companies + recruiters.
 
-| # | Task | Impact | Effort | Monetizable |
-|---|------|--------|--------|-------------|
-| 1 | Run enrichment pipeline (logos, career URLs) | High | Low | No |
-| 2 | Build recruiters scraper | High | Medium | **Yes** |
-| 3 | Build events search (SERP + Grounded) | High | Low | **Yes** |
-| 4 | Build job listings scraper | High | Medium | No |
-| 5 | Add trending/analytics tracking | Medium | Low | No |
-| 6 | Implement paywall (Stripe) | High | Medium | **Yes** |
-| 7 | Transition intelligence | High | High | No |
+| Step | Task | Time |
+|------|------|------|
+| 1.6 | Backend: `/api/events/search` endpoint (SERP + Grounded) | 30 min |
+| 1.7 | Frontend: Show events in chat | 30 min |
+| 1.8 | Test full pipeline: Companies + Recruiters + Events | 15 min |
+
+### Phase 2: Scale Data
+
+> Goal: Full recruiter database, automated enrichment.
+
+| Step | Task |
+|------|------|
+| 2.1 | Build `recruiters_scraper.py` in company-enrichment-tool |
+| 2.2 | Scrape all 4,210 Netherlands recruiters |
+| 2.3 | Expand to Belgium, Germany, UK, France (10k+ total) |
+| 2.4 | Run company enrichment pipeline (logos, career URLs) |
+| 2.5 | Build job listings scraper (ATS platforms) |
+
+### Phase 3: Monetization
+
+> Goal: Paywall for recruiters & events.
+
+| Step | Task |
+|------|------|
+| 3.1 | Implement Stripe integration |
+| 3.2 | Add user tier (free/premium) to database |
+| 3.3 | Lock recruiters & events for free tier (show preview only) |
+| 3.4 | Premium unlock flow |
+
+### Phase 4: Intelligence
+
+> Goal: Advanced features for retention.
+
+| Step | Task |
+|------|------|
+| 4.1 | Trending companies (track views/searches) |
+| 4.2 | Transition intelligence - skill gaps, success rates |
+| 4.3 | Company graph navigation - "companies similar to X" |
+| 4.4 | Outcome tracking - did user get hired?
