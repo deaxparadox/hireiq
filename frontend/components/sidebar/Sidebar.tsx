@@ -253,76 +253,108 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   const profileCompletion = calculateProfileCompletion(databaseProfile);
   const isAdmin = userRole === 'admin';
 
+  // Track active nav item
+  const [activeNav, setActiveNav] = useState<string>('home');
+
   return (
     <>
-      {/* Fixed Icon Sidebar */}
-      <div className="fixed left-0 top-0 h-full w-16 border-r border-gray-200 bg-white z-30 flex flex-col">
+      {/* Fixed Icon Sidebar - Mercor Style */}
+      <div className="fixed left-0 top-0 h-full w-20 border-r border-gray-200 bg-white z-30 flex flex-col">
         {/* Logo */}
-        <div className="p-3 flex justify-center border-b border-gray-100">
+        <div className="py-6 flex justify-center">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center">
-            <span className="text-white font-bold text-lg">I</span>
+            <span className="text-white font-bold text-xl">I</span>
           </div>
         </div>
 
-        {/* Main Navigation */}
-        <div className="flex-1 py-4 flex flex-col items-center gap-2">
-          {/* New Chat */}
+        {/* Main Navigation - Vertical stack with labels */}
+        <div className="flex-1 flex flex-col items-center pt-2">
+          {/* Home / New Chat - First item */}
           <button
-            onClick={handleNewChat}
-            className="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 flex items-center justify-center transition-colors group"
-            title="New Chat"
+            onClick={() => {
+              setActiveNav('home');
+              handleNewChat();
+            }}
+            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
+              activeNav === 'home'
+                ? 'bg-indigo-50 text-indigo-600'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+            }`}
           >
-            <Plus className="w-5 h-5 text-white" strokeWidth={2} />
+            <Plus className="w-6 h-6" strokeWidth={1.5} />
+            <span className="text-[11px] font-medium">Home</span>
           </button>
 
-          {/* Discover */}
+          {/* Explore - Second item */}
           <button
-            onClick={() => setShowDiscoverModal(true)}
-            className="w-10 h-10 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-colors text-gray-500 hover:text-gray-700"
-            title="Discover"
+            onClick={() => {
+              setActiveNav('discover');
+              setShowDiscoverModal(true);
+            }}
+            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
+              activeNav === 'discover'
+                ? 'bg-indigo-50 text-indigo-600'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+            }`}
           >
-            <Compass className="w-5 h-5" strokeWidth={1.5} />
+            <Compass className="w-6 h-6" strokeWidth={1.5} />
+            <span className="text-[11px] font-medium">Explore</span>
           </button>
 
-          {/* Saved Companies / Dashboard */}
+          {/* Saved Companies */}
           <button
-            onClick={() => setShowKanban(true)}
-            className="w-10 h-10 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-colors text-gray-500 hover:text-gray-700"
-            title="Saved Companies"
+            onClick={() => {
+              setActiveNav('saved');
+              setShowKanban(true);
+            }}
+            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
+              activeNav === 'saved'
+                ? 'bg-indigo-50 text-indigo-600'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+            }`}
           >
-            <Building2 className="w-5 h-5" strokeWidth={1.5} />
+            <Building2 className="w-6 h-6" strokeWidth={1.5} />
+            <span className="text-[11px] font-medium">Saved</span>
           </button>
 
           {/* Profile */}
           <button
             ref={profileButtonRef}
-            onClick={() => setShowProfileModal(true)}
+            onClick={() => {
+              setActiveNav('profile');
+              setShowProfileModal(true);
+            }}
             onMouseEnter={handleMouseEnterProfile}
             onMouseLeave={() => setShowTooltip(false)}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors relative ${
-              profileCompletion > 0
-                ? 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'
-                : 'hover:bg-gray-100 text-gray-500 hover:text-gray-700'
+            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors relative ${
+              activeNav === 'profile'
+                ? 'bg-indigo-50 text-indigo-600'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
             }`}
-            title="Profile"
           >
-            <UserCircle className="w-5 h-5" strokeWidth={1.5} />
+            <UserCircle className="w-6 h-6" strokeWidth={1.5} />
+            <span className="text-[11px] font-medium">Profile</span>
             {profileCompletion > 0 && profileCompletion < 100 && (
-              <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white"></div>
+              <div className="absolute top-2 right-4 w-2 h-2 rounded-full bg-amber-500"></div>
             )}
           </button>
         </div>
 
-        {/* Bottom Section */}
-        <div className="py-4 flex flex-col items-center gap-2 border-t border-gray-100">
-          {/* Account */}
+        {/* Bottom Section - User Avatar only */}
+        <div className="py-4 flex flex-col items-center gap-3">
+          {/* User Avatar / Account */}
           <div className="relative">
             <button
               onClick={() => setShowAccountDropdown(!showAccountDropdown)}
-              className="w-10 h-10 rounded-xl hover:bg-gray-100 flex items-center justify-center transition-colors text-gray-500 hover:text-gray-700"
-              title="Account"
+              className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors overflow-hidden"
             >
-              <User className="w-5 h-5" strokeWidth={1.5} />
+              {user ? (
+                <span className="text-sm font-medium text-gray-600">
+                  {user.email?.charAt(0).toUpperCase() || 'U'}
+                </span>
+              ) : (
+                <User className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
+              )}
             </button>
 
             {/* Account Dropdown Menu */}

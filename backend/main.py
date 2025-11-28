@@ -1198,13 +1198,26 @@ async def get_saved_companies(request: Request, limit: int = 100):
         raise HTTPException(status_code=500, detail=f"Failed to get saved companies: {str(e)}")
 
 @app.get("/api/companies/browse")
-async def browse_companies(request: Request, limit: int = 15):
+async def browse_companies(
+    request: Request,
+    limit: int = 15,
+    sort: Optional[str] = "best_match",
+    industry: Optional[str] = None,
+    search: Optional[str] = None
+):
     """
     Browse companies from the database (public endpoint for discovery)
-    Returns a list of companies from Supabase
+    Returns a list of companies from Supabase with filtering and sorting
+
+    Query params:
+    - limit: Max number of companies to return (default 15)
+    - sort: Sort mode - 'best_match', 'trending', 'newest' (default 'best_match')
+    - industry: Filter by industry category (e.g., 'technology', 'finance')
+    - search: Search query to filter by company name or description
     """
     try:
-        logger.info(f"🔍 BROWSE_COMPANIES: Fetching {limit} companies from database")
+        logger.info(f"🔍 BROWSE_COMPANIES: Fetching companies from database")
+        logger.info(f"   - Params: limit={limit}, sort={sort}, industry={industry}, search={search}")
 
         # Import database manager
         from utils.db_auth import db_auth_manager
@@ -1212,31 +1225,218 @@ async def browse_companies(request: Request, limit: int = 15):
         if not db_auth_manager.is_available():
             raise HTTPException(status_code=500, detail="Database not available")
 
-        # Query companies from the companies table - fetch all columns
-        result = db_auth_manager.supabase.table('companies').select('*').limit(limit).execute()
+        # Try to get user profile for best_match sorting
+        user_profile = None
+        if sort == 'best_match':
+            current_user = get_current_user(request)
+            if current_user:
+                try:
+                    user_profile = await get_user_profile(current_user.id)
+                    if user_profile:
+                        logger.info(f"   - User profile found for best_match scoring")
+                        logger.info(f"   - Skills: {user_profile.get('skills', [])}")
+                        logger.info(f"   - Target Industry: {user_profile.get('target_industry', '')}")
+                        logger.info(f"   - Target Role: {user_profile.get('target_role', '')}")
+                        logger.info(f"   - Location: {user_profile.get('location', '')}")
+                        logger.info(f"   - Career Goal: {user_profile.get('career_goal', '')[:50]}...")
+                except Exception as e:
+                    logger.warning(f"   - Could not fetch user profile: {e}")
+
+        # Build the query
+        query = db_auth_manager.supabase.table('companies').select('*')
+
+        # Apply sorting based on sort mode
+        if sort == 'newest':
+            # Sort by created_at descending (newest first)
+            query = query.order('created_at', desc=True)
+        elif sort == 'trending':
+            # Sort by a popularity metric if available, or fallback to random-ish order
+            # For now, use updated_at as a proxy for "trending" (recently updated = more activity)
+            query = query.order('updated_at', desc=True)
+        else:
+            # Default 'best_match' - fetch more for scoring, then sort by relevance
+            query = query.order('name', desc=False)
+
+        # Fetch more results for best_match scoring or if filtering is applied
+        fetch_limit = limit * 10 if (industry or search or (sort == 'best_match' and user_profile)) else limit
+        query = query.limit(fetch_limit)
+
+        result = query.execute()
 
         raw_companies = result.data or []
 
+        # Apply client-side filtering for industry and search
+        # (Supabase filtering on arrays and text search requires more complex queries)
+        filtered_companies = raw_companies
+
+        # Industry filter mapping from frontend categories to database values
+        industry_mapping = {
+            'technology': ['technology', 'software', 'tech', 'it', 'information technology', 'computer', 'saas', 'internet'],
+            'finance': ['finance', 'financial', 'banking', 'fintech', 'investment', 'insurance'],
+            'healthcare': ['healthcare', 'health', 'medical', 'biotech', 'pharmaceutical', 'hospital'],
+            'consulting': ['consulting', 'professional services', 'advisory', 'management consulting'],
+            'government': ['government', 'public sector', 'federal', 'state', 'municipal'],
+            'manufacturing': ['manufacturing', 'industrial', 'production', 'automotive', 'aerospace'],
+            'design': ['design', 'creative', 'agency', 'advertising', 'marketing'],
+            'education': ['education', 'edtech', 'university', 'school', 'training', 'learning'],
+            'media': ['media', 'entertainment', 'news', 'publishing', 'broadcast', 'streaming'],
+            'other': []  # Catch-all for unmatched
+        }
+
+        if industry and industry != 'other':
+            industry_keywords = industry_mapping.get(industry.lower(), [])
+            if industry_keywords:
+                def matches_industry(company):
+                    # Check the industries array
+                    company_industries = company.get('industries', []) or []
+                    if isinstance(company_industries, list):
+                        for ind in company_industries:
+                            if ind and any(kw in ind.lower() for kw in industry_keywords):
+                                return True
+                    # Also check description for industry keywords
+                    description = (company.get('description') or '').lower()
+                    return any(kw in description for kw in industry_keywords)
+
+                filtered_companies = [c for c in filtered_companies if matches_industry(c)]
+
+        # Search filter - match against name and description
+        if search:
+            search_lower = search.lower()
+            def matches_search(company):
+                name = (company.get('name') or '').lower()
+                description = (company.get('description') or '').lower()
+                return search_lower in name or search_lower in description
+
+            filtered_companies = [c for c in filtered_companies if matches_search(c)]
+
+        # Apply best_match scoring based on user profile
+        if sort == 'best_match' and user_profile:
+            def calculate_match_score(company):
+                """Calculate a match score between user profile and company"""
+                score = 0
+
+                # Get user profile data - use actual field names from database schema
+                user_skills = [s.lower() for s in (user_profile.get('skills') or [])]
+                # target_industry is a single string, not an array
+                target_industry = (user_profile.get('target_industry') or '').lower()
+                # target_role is a single string, not an array
+                target_role = (user_profile.get('target_role') or '').lower()
+                # location is a single string, not an array
+                user_location = (user_profile.get('location') or '').lower()
+                # Also use career_goal for matching
+                career_goal = (user_profile.get('career_goal') or '').lower()
+                # current_role can also help with matching
+                current_role = (user_profile.get('current_role') or '').lower()
+
+                # Get company data
+                company_industries = [i.lower() for i in (company.get('industries') or [])]
+                company_description = (company.get('description') or '').lower()
+                company_name = (company.get('name') or '').lower()
+                company_locations = [l.lower() for l in (company.get('locations') or [])]
+                company_location = (company.get('location') or '').lower()
+                company_skills = [s.lower() for s in (company.get('required_skills') or [])]
+
+                # Industry match (high weight - 30 points)
+                if target_industry:
+                    for comp_ind in company_industries:
+                        if target_industry in comp_ind or comp_ind in target_industry:
+                            score += 30
+                            break
+                    # Also check description for industry keywords
+                    if target_industry in company_description:
+                        score += 15
+
+                # Skills match (medium weight - 5 points per skill)
+                for user_skill in user_skills:
+                    if user_skill in company_description:
+                        score += 5
+                    for comp_skill in company_skills:
+                        if user_skill in comp_skill or comp_skill in user_skill:
+                            score += 5
+                            break
+
+                # Target role match in description (medium weight - 20 points)
+                if target_role:
+                    if target_role in company_description:
+                        score += 20
+                    # Check for role keywords
+                    role_words = target_role.split()
+                    for word in role_words:
+                        if len(word) > 3 and word in company_description:
+                            score += 5
+
+                # Current role match (shows relevant experience) - 10 points
+                if current_role:
+                    role_words = current_role.split()
+                    for word in role_words:
+                        if len(word) > 3 and word in company_description:
+                            score += 3
+
+                # Career goal match - 15 points
+                if career_goal:
+                    goal_words = career_goal.split()
+                    for word in goal_words:
+                        if len(word) > 4 and word in company_description:
+                            score += 5
+                        if len(word) > 4 and word in company_name:
+                            score += 10
+
+                # Location match (medium weight - 15 points)
+                if user_location:
+                    for comp_loc in company_locations:
+                        if user_location in comp_loc or comp_loc in user_location:
+                            score += 15
+                            break
+                    if user_location in company_location:
+                        score += 15
+
+                return score
+
+            # Score and sort companies by match
+            scored_companies = [(c, calculate_match_score(c)) for c in filtered_companies]
+            scored_companies.sort(key=lambda x: x[1], reverse=True)
+            # Keep scores for response
+            company_scores = {c.get('id'): score for c, score in scored_companies}
+            filtered_companies = [c for c, score in scored_companies]
+            logger.info(f"   - Applied profile-based scoring, top scores: {[s for _, s in scored_companies[:3]]}")
+        else:
+            company_scores = {}
+
+        # Limit results after filtering/scoring to the requested limit
+        filtered_companies = filtered_companies[:limit]
+
         # Transform to frontend-friendly format
         companies = []
-        for c in raw_companies:
+        for idx, c in enumerate(filtered_companies):
+            company_id = c.get("id")
+            match_score = company_scores.get(company_id, 0) if company_scores else None
             companies.append({
-                "id": c.get("id"),
+                "id": company_id,
                 "name": c.get("name"),
                 "industry": c.get("industries", [None])[0] if c.get("industries") else None,
                 "location": c.get("location") or c.get("locations", [None])[0] if c.get("locations") else None,
                 "description": c.get("description"),
                 "website": c.get("website"),
                 "size": c.get("size") or c.get("employee_count"),
-                "company_type": c.get("company_type")
+                "company_type": c.get("company_type"),
+                # Add flags for trending/new based on sort mode or position
+                "is_trending": sort == 'trending' and idx < 3,
+                "is_new": sort == 'newest' and idx < 5,
+                # Add match score for best_match mode
+                "match_score": match_score
             })
 
-        logger.info(f"   - Found: {len(companies)} companies")
+        logger.info(f"   - Found: {len(companies)} companies (after filtering)")
 
         return {
             "success": True,
             "companies": companies,
-            "total": len(companies)
+            "total": len(companies),
+            "filters_applied": {
+                "sort": sort,
+                "industry": industry,
+                "search": search
+            }
         }
 
     except HTTPException:

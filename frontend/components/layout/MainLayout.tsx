@@ -105,11 +105,11 @@ const MainLayout = () => {
         />
       </div>
 
-      {/* Main Content Area - Fixed 64px left margin for icon sidebar */}
+      {/* Main Content Area - Fixed 80px left margin for icon sidebar with labels */}
       <div className={`flex flex-1 ${
         isMobile
           ? 'ml-0 pt-14' // Mobile: no margin, add padding for fixed header
-          : 'ml-16' // Desktop: fixed 64px margin for icon sidebar
+          : 'ml-20' // Desktop: fixed 80px margin for icon sidebar with labels
       }`}>
         <div className="flex-1 flex flex-col bg-white">
           <ChatInterface
