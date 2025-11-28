@@ -1,0 +1,805 @@
+{
+  "industries": {
+    "missing": [
+      "tech",
+      "technology",
+      "software",
+      "banking tech",
+      "education technology",
+      "insurtech",
+      "insurance technology",
+      "legaltech",
+      "legal technology",
+      "hrtech",
+      "hr technology",
+      "people tech",
+      "martech",
+      "marketing technology",
+      "adtech",
+      "cleantech",
+      "greentech",
+      "agriculture technology",
+      "foodtech",
+      "health",
+      "commerce",
+      "games",
+      "law",
+      "academia",
+      "platform",
+      "api",
+      "developer tools",
+      "devtools",
+      "nfts"
+    ],
+    "suggestions": [
+      {
+        "term": "tech",
+        "similar_existing": [
+          "disaster_tech",
+          "audio technology",
+          "quantum tech"
+        ],
+        "suggestion": "Add 'tech' as synonym to existing category"
+      },
+      {
+        "term": "technology",
+        "similar_existing": [
+          "public sector technology",
+          "audio technology",
+          "ev_battery_technology"
+        ],
+        "suggestion": "Add 'technology' as synonym to existing category"
+      },
+      {
+        "term": "software",
+        "similar_existing": [
+          "software as a service",
+          "enterprise software",
+          "enterprise_software"
+        ],
+        "suggestion": "Add 'software' as synonym to existing category"
+      },
+      {
+        "term": "banking tech",
+        "similar_existing": [
+          "music tech",
+          "quantum tech",
+          "real estate tech"
+        ],
+        "suggestion": "Add 'banking tech' as synonym to existing category"
+      },
+      {
+        "term": "education technology",
+        "similar_existing": [
+          "public sector technology",
+          "audio technology",
+          "regulatory technology"
+        ],
+        "suggestion": "Add 'education technology' as synonym to existing category"
+      },
+      {
+        "term": "insurtech",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'insurtech'"
+      },
+      {
+        "term": "insurance technology",
+        "similar_existing": [
+          "public sector technology",
+          "audio technology",
+          "regulatory technology"
+        ],
+        "suggestion": "Add 'insurance technology' as synonym to existing category"
+      },
+      {
+        "term": "legaltech",
+        "similar_existing": [
+          "legal"
+        ],
+        "suggestion": "Add 'legaltech' as synonym to existing category"
+      },
+      {
+        "term": "legal technology",
+        "similar_existing": [
+          "public sector technology",
+          "audio technology",
+          "regulatory technology"
+        ],
+        "suggestion": "Add 'legal technology' as synonym to existing category"
+      },
+      {
+        "term": "hrtech",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'hrtech'"
+      },
+      {
+        "term": "hr technology",
+        "similar_existing": [
+          "public sector technology",
+          "audio technology",
+          "regulatory technology"
+        ],
+        "suggestion": "Add 'hr technology' as synonym to existing category"
+      },
+      {
+        "term": "people tech",
+        "similar_existing": [
+          "music tech",
+          "quantum tech",
+          "real estate tech"
+        ],
+        "suggestion": "Add 'people tech' as synonym to existing category"
+      },
+      {
+        "term": "martech",
+        "similar_existing": [
+          "ar"
+        ],
+        "suggestion": "Add 'martech' as synonym to existing category"
+      },
+      {
+        "term": "marketing technology",
+        "similar_existing": [
+          "public sector technology",
+          "audio technology",
+          "regulatory technology"
+        ],
+        "suggestion": "Add 'marketing technology' as synonym to existing category"
+      },
+      {
+        "term": "adtech",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'adtech'"
+      },
+      {
+        "term": "cleantech",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'cleantech'"
+      },
+      {
+        "term": "greentech",
+        "similar_existing": [
+          "green"
+        ],
+        "suggestion": "Add 'greentech' as synonym to existing category"
+      },
+      {
+        "term": "agriculture technology",
+        "similar_existing": [
+          "public sector technology",
+          "sustainable agriculture",
+          "audio technology"
+        ],
+        "suggestion": "Add 'agriculture technology' as synonym to existing category"
+      },
+      {
+        "term": "foodtech",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'foodtech'"
+      },
+      {
+        "term": "health",
+        "similar_existing": [
+          "healthcare analytics",
+          "healthtech",
+          "sleep health"
+        ],
+        "suggestion": "Add 'health' as synonym to existing category"
+      },
+      {
+        "term": "commerce",
+        "similar_existing": [
+          "ecommerce",
+          "global commerce",
+          "international e-commerce"
+        ],
+        "suggestion": "Add 'commerce' as synonym to existing category"
+      },
+      {
+        "term": "games",
+        "similar_existing": [
+          "video games",
+          "mobile games"
+        ],
+        "suggestion": "Add 'games' as synonym to existing category"
+      },
+      {
+        "term": "law",
+        "similar_existing": [
+          "law firms",
+          "law enforcement"
+        ],
+        "suggestion": "Add 'law' as synonym to existing category"
+      },
+      {
+        "term": "academia",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'academia'"
+      },
+      {
+        "term": "platform",
+        "similar_existing": [
+          "google cloud platform",
+          "iot platforms",
+          "dog walking platforms"
+        ],
+        "suggestion": "Add 'platform' as synonym to existing category"
+      },
+      {
+        "term": "api",
+        "similar_existing": [
+          "capital markets"
+        ],
+        "suggestion": "Add 'api' as synonym to existing category"
+      },
+      {
+        "term": "developer tools",
+        "similar_existing": [
+          "ev"
+        ],
+        "suggestion": "Add 'developer tools' as synonym to existing category"
+      },
+      {
+        "term": "devtools",
+        "similar_existing": [
+          "ev"
+        ],
+        "suggestion": "Add 'devtools' as synonym to existing category"
+      },
+      {
+        "term": "nfts",
+        "similar_existing": [
+          "nft"
+        ],
+        "suggestion": "Add 'nfts' as synonym to existing category"
+      }
+    ]
+  },
+  "locations": {
+    "missing": [],
+    "suggestions": []
+  },
+  "skills": {
+    "missing": [
+      "c",
+      "flask",
+      "pandas",
+      "databricks",
+      "llm",
+      "transformers",
+      "management",
+      "analytical"
+    ],
+    "suggestions": [
+      {
+        "term": "c",
+        "similar_existing": [
+          "architecture patterns",
+          "sketch",
+          "feature selection"
+        ],
+        "suggestion": "Add 'c' as synonym to existing category"
+      },
+      {
+        "term": "flask",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'flask'"
+      },
+      {
+        "term": "pandas",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'pandas'"
+      },
+      {
+        "term": "databricks",
+        "similar_existing": [
+          "databricks certified",
+          "r",
+          "databricks data engineer"
+        ],
+        "suggestion": "Add 'databricks' as synonym to existing category"
+      },
+      {
+        "term": "llm",
+        "similar_existing": [
+          "llms",
+          "llm agents",
+          "llm prompting"
+        ],
+        "suggestion": "Add 'llm' as synonym to existing category"
+      },
+      {
+        "term": "transformers",
+        "similar_existing": [
+          "r",
+          "transformers library"
+        ],
+        "suggestion": "Add 'transformers' as synonym to existing category"
+      },
+      {
+        "term": "management",
+        "similar_existing": [
+          "project management professional",
+          "ops management",
+          "client management"
+        ],
+        "suggestion": "Add 'management' as synonym to existing category"
+      },
+      {
+        "term": "analytical",
+        "similar_existing": [
+          "analytical thinking",
+          "analytical skills"
+        ],
+        "suggestion": "Add 'analytical' as synonym to existing category"
+      }
+    ]
+  },
+  "professions": {
+    "missing": [
+      "frontend engineer",
+      "front-end developer",
+      "backend engineer",
+      "back-end developer",
+      "backend developer",
+      "fullstack engineer",
+      "full-stack developer",
+      "mobile engineer",
+      "mobile developer",
+      "ios developer",
+      "android developer",
+      "systems engineer",
+      "qa engineer",
+      "test engineer",
+      "sdet",
+      "quality assurance",
+      "embedded engineer",
+      "firmware engineer",
+      "hardware engineer",
+      "data engineer",
+      "analytics engineer",
+      "bi developer",
+      "ml engineer",
+      "program manager",
+      "technical program manager",
+      "tpm",
+      "engineering manager",
+      "em",
+      "tech lead",
+      "team lead",
+      "consultant",
+      "management consultant",
+      "strategy consultant",
+      "business development",
+      "bd",
+      "sales engineer",
+      "account executive",
+      "ae",
+      "account manager",
+      "technical writer",
+      "developer advocate",
+      "developer relations",
+      "devrel",
+      "scrum master",
+      "agile coach",
+      "solutions engineer",
+      "pre-sales engineer",
+      "implementation engineer"
+    ],
+    "suggestions": [
+      {
+        "term": "frontend engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'frontend engineer' as synonym to existing category"
+      },
+      {
+        "term": "front-end developer",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'front-end developer' as synonym to existing category"
+      },
+      {
+        "term": "backend engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'backend engineer' as synonym to existing category"
+      },
+      {
+        "term": "back-end developer",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'back-end developer' as synonym to existing category"
+      },
+      {
+        "term": "backend developer",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'backend developer' as synonym to existing category"
+      },
+      {
+        "term": "fullstack engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'fullstack engineer' as synonym to existing category"
+      },
+      {
+        "term": "full-stack developer",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'full-stack developer' as synonym to existing category"
+      },
+      {
+        "term": "mobile engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'mobile engineer' as synonym to existing category"
+      },
+      {
+        "term": "mobile developer",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'mobile developer' as synonym to existing category"
+      },
+      {
+        "term": "ios developer",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'ios developer' as synonym to existing category"
+      },
+      {
+        "term": "android developer",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'android developer' as synonym to existing category"
+      },
+      {
+        "term": "systems engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'systems engineer' as synonym to existing category"
+      },
+      {
+        "term": "qa engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'qa engineer' as synonym to existing category"
+      },
+      {
+        "term": "test engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'test engineer' as synonym to existing category"
+      },
+      {
+        "term": "sdet",
+        "similar_existing": [
+          "sde"
+        ],
+        "suggestion": "Add 'sdet' as synonym to existing category"
+      },
+      {
+        "term": "quality assurance",
+        "similar_existing": [
+          "quality control technician"
+        ],
+        "suggestion": "Add 'quality assurance' as synonym to existing category"
+      },
+      {
+        "term": "embedded engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'embedded engineer' as synonym to existing category"
+      },
+      {
+        "term": "firmware engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'firmware engineer' as synonym to existing category"
+      },
+      {
+        "term": "hardware engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'hardware engineer' as synonym to existing category"
+      },
+      {
+        "term": "data engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'data engineer' as synonym to existing category"
+      },
+      {
+        "term": "analytics engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'analytics engineer' as synonym to existing category"
+      },
+      {
+        "term": "bi developer",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'bi developer' as synonym to existing category"
+      },
+      {
+        "term": "ml engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'ml engineer' as synonym to existing category"
+      },
+      {
+        "term": "program manager",
+        "similar_existing": [
+          "retail manager",
+          "fashion purchasing manager",
+          "general manager"
+        ],
+        "suggestion": "Add 'program manager' as synonym to existing category"
+      },
+      {
+        "term": "technical program manager",
+        "similar_existing": [
+          "retail manager",
+          "technical specialist",
+          "technical drawer"
+        ],
+        "suggestion": "Add 'technical program manager' as synonym to existing category"
+      },
+      {
+        "term": "tpm",
+        "similar_existing": [
+          "pm"
+        ],
+        "suggestion": "Add 'tpm' as synonym to existing category"
+      },
+      {
+        "term": "engineering manager",
+        "similar_existing": [
+          "retail manager",
+          "engineering technicians",
+          "vp of engineering"
+        ],
+        "suggestion": "Add 'engineering manager' as synonym to existing category"
+      },
+      {
+        "term": "em",
+        "similar_existing": [
+          "academic coordinator",
+          "assembly workers",
+          "control systems engineer"
+        ],
+        "suggestion": "Add 'em' as synonym to existing category"
+      },
+      {
+        "term": "tech lead",
+        "similar_existing": [
+          "design lead",
+          "product lead",
+          "product design lead"
+        ],
+        "suggestion": "Add 'tech lead' as synonym to existing category"
+      },
+      {
+        "term": "team lead",
+        "similar_existing": [
+          "design lead",
+          "product lead",
+          "design team lead"
+        ],
+        "suggestion": "Add 'team lead' as synonym to existing category"
+      },
+      {
+        "term": "consultant",
+        "similar_existing": [
+          "consultants",
+          "design consultant",
+          "travel consultant"
+        ],
+        "suggestion": "Add 'consultant' as synonym to existing category"
+      },
+      {
+        "term": "management consultant",
+        "similar_existing": [
+          "project management",
+          "design consultant",
+          "travel consultant"
+        ],
+        "suggestion": "Add 'management consultant' as synonym to existing category"
+      },
+      {
+        "term": "strategy consultant",
+        "similar_existing": [
+          "design consultant",
+          "travel consultant"
+        ],
+        "suggestion": "Add 'strategy consultant' as synonym to existing category"
+      },
+      {
+        "term": "business development",
+        "similar_existing": [
+          "business associates",
+          "business analyst",
+          "business intelligence analyst"
+        ],
+        "suggestion": "Add 'business development' as synonym to existing category"
+      },
+      {
+        "term": "bd",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'bd'"
+      },
+      {
+        "term": "sales engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'sales engineer' as synonym to existing category"
+      },
+      {
+        "term": "account executive",
+        "similar_existing": [
+          "advertising executive",
+          "executive manager",
+          "business executive"
+        ],
+        "suggestion": "Add 'account executive' as synonym to existing category"
+      },
+      {
+        "term": "ae",
+        "similar_existing": [
+          "archaeologist",
+          "aeronautical engineer",
+          "field archaeologist"
+        ],
+        "suggestion": "Add 'ae' as synonym to existing category"
+      },
+      {
+        "term": "account manager",
+        "similar_existing": [
+          "retail manager",
+          "fashion purchasing manager",
+          "general manager"
+        ],
+        "suggestion": "Add 'account manager' as synonym to existing category"
+      },
+      {
+        "term": "technical writer",
+        "similar_existing": [
+          "technical specialists",
+          "technical specialist",
+          "content writer"
+        ],
+        "suggestion": "Add 'technical writer' as synonym to existing category"
+      },
+      {
+        "term": "developer advocate",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'developer advocate' as synonym to existing category"
+      },
+      {
+        "term": "developer relations",
+        "similar_existing": [
+          "web developer",
+          "developer",
+          "fullstack developer"
+        ],
+        "suggestion": "Add 'developer relations' as synonym to existing category"
+      },
+      {
+        "term": "devrel",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'devrel'"
+      },
+      {
+        "term": "scrum master",
+        "similar_existing": [],
+        "suggestion": "Create new entry for 'scrum master'"
+      },
+      {
+        "term": "agile coach",
+        "similar_existing": [
+          "coach",
+          "fitness coach",
+          "sports coach"
+        ],
+        "suggestion": "Add 'agile coach' as synonym to existing category"
+      },
+      {
+        "term": "solutions engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'solutions engineer' as synonym to existing category"
+      },
+      {
+        "term": "pre-sales engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'pre-sales engineer' as synonym to existing category"
+      },
+      {
+        "term": "implementation engineer",
+        "similar_existing": [
+          "control systems engineer",
+          "mechatronic engineer",
+          "software engineer"
+        ],
+        "suggestion": "Add 'implementation engineer' as synonym to existing category"
+      }
+    ]
+  }
+}

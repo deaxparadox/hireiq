@@ -29,8 +29,8 @@ interface Recruiter {
   website?: string;
   logo_url?: string;
   description?: string;
-  industries: string[];
-  countries: string[];
+  industries?: string[];
+  countries?: string[];
   city?: string;
   email?: string;
   phone?: string;
