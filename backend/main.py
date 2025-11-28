@@ -1258,7 +1258,13 @@ async def browse_companies(
             query = query.order('name', desc=False)
 
         # Fetch more results for best_match scoring or if filtering is applied
-        fetch_limit = limit * 10 if (industry or search or (sort == 'best_match' and user_profile)) else limit
+        # For search, we need to fetch significantly more since we're doing client-side filtering
+        if search:
+            fetch_limit = 1000  # Fetch many more for search to find matches across entire dataset
+        elif industry or (sort == 'best_match' and user_profile):
+            fetch_limit = limit * 10
+        else:
+            fetch_limit = limit
         query = query.limit(fetch_limit)
 
         result = query.execute()
@@ -1299,13 +1305,42 @@ async def browse_companies(
 
                 filtered_companies = [c for c in filtered_companies if matches_industry(c)]
 
-        # Search filter - match against name and description
+        # Search filter - match against name, description, and industries
         if search:
             search_lower = search.lower()
+
+            # Search term synonyms for better matching
+            search_synonyms = {
+                'fintech': ['fintech', 'financial technology', 'finance tech', 'financial services technology'],
+                'ai': ['ai', 'artificial intelligence', 'machine learning', 'ml', 'deep learning'],
+                'tech': ['tech', 'technology', 'software', 'it'],
+                'healthcare': ['healthcare', 'health care', 'health tech', 'healthtech', 'medical'],
+                'edtech': ['edtech', 'education technology', 'education tech', 'ed tech'],
+                'biotech': ['biotech', 'biotechnology', 'bio tech'],
+                'saas': ['saas', 'software as a service', 'cloud software'],
+                'ecommerce': ['ecommerce', 'e-commerce', 'online retail', 'digital commerce'],
+            }
+
+            # Get all search terms (original + synonyms)
+            search_terms = [search_lower]
+            for key, synonyms in search_synonyms.items():
+                if search_lower in synonyms or search_lower == key:
+                    search_terms.extend(synonyms)
+            search_terms = list(set(search_terms))  # Remove duplicates
+
             def matches_search(company):
                 name = (company.get('name') or '').lower()
                 description = (company.get('description') or '').lower()
-                return search_lower in name or search_lower in description
+
+                # Also search in industries array
+                industries = company.get('industries') or []
+                industries_text = ' '.join([str(i).lower() for i in industries if i])
+
+                # Check all search terms against all text fields
+                for term in search_terms:
+                    if term in name or term in description or term in industries_text:
+                        return True
+                return False
 
             filtered_companies = [c for c in filtered_companies if matches_search(c)]
 
@@ -1410,6 +1445,20 @@ async def browse_companies(
         for idx, c in enumerate(filtered_companies):
             company_id = c.get("id")
             match_score = company_scores.get(company_id, 0) if company_scores else None
+            # Extract funding info from JSONB
+            funding_status = c.get("funding_status") or {}
+            funding_type = funding_status.get("type") if isinstance(funding_status, dict) else None
+
+            # Extract salary range summary from JSONB
+            salary_ranges = c.get("salary_ranges") or {}
+            salary_summary = None
+            if isinstance(salary_ranges, dict) and salary_ranges:
+                # Get first role's salary as a sample
+                first_role = next(iter(salary_ranges.values()), {})
+                if isinstance(first_role, dict) and first_role.get("min") and first_role.get("max"):
+                    currency = first_role.get("currency", "USD")
+                    salary_summary = f"{currency} {first_role['min']//1000}k-{first_role['max']//1000}k"
+
             companies.append({
                 "id": company_id,
                 "name": c.get("name"),
@@ -1417,8 +1466,17 @@ async def browse_companies(
                 "location": c.get("location") or c.get("locations", [None])[0] if c.get("locations") else None,
                 "description": c.get("description"),
                 "website": c.get("website"),
-                "size": c.get("size") or c.get("employee_count"),
+                "size": c.get("employee_count") or c.get("employees") or c.get("size"),
                 "company_type": c.get("company_type"),
+                "founded": c.get("founded"),
+                # Rich data fields
+                "tech_stack": c.get("tech_stack", [])[:5] if c.get("tech_stack") else [],  # Limit to 5 for display
+                "perks": c.get("perks", [])[:4] if c.get("perks") else [],  # Limit to 4 for display
+                "funding_type": funding_type,
+                "salary_summary": salary_summary,
+                "work_env_type": c.get("work_env_type"),
+                "active_job_count": c.get("active_job_count"),
+                "review_scores": c.get("review_scores"),
                 # Add flags for trending/new based on sort mode or position
                 "is_trending": sort == 'trending' and idx < 3,
                 "is_new": sort == 'newest' and idx < 5,

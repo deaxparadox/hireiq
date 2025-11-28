@@ -8,7 +8,7 @@ import {
   X, Building2, Users, Calendar, MapPin, Globe, ArrowLeft, Loader2,
   Search, Zap, TrendingUp, Clock, ChevronDown, SlidersHorizontal,
   Code, Briefcase, Landmark, BarChart3, DollarSign, Cpu, Palette,
-  Languages, GraduationCap, Layers, Trash2
+  Languages, GraduationCap, Layers, Trash2, Star, Home, Wifi
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -28,8 +28,21 @@ interface Company {
   website?: string;
   size?: string;
   company_type?: string;
+  founded?: number;
   is_trending?: boolean;
   is_new?: boolean;
+  // Rich data fields
+  tech_stack?: string[];
+  perks?: string[];
+  funding_type?: string;
+  salary_summary?: string;
+  work_env_type?: string;
+  active_job_count?: number;
+  review_scores?: {
+    glassdoor?: number;
+    blind?: number;
+    builtin?: number;
+  };
 }
 
 type ViewMode = 'lists' | 'companies';
@@ -453,12 +466,25 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
                             )}
                           </div>
 
-                          {/* Industry Tag */}
-                          {company.industry && (
-                            <span className="inline-block mt-1.5 px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full">
-                              {company.industry}
-                            </span>
-                          )}
+                          {/* Industry & Company Type Tags */}
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            {company.industry && (
+                              <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full">
+                                {company.industry}
+                              </span>
+                            )}
+                            {company.company_type && (
+                              <span className={`px-2 py-0.5 text-xs rounded-full ${
+                                company.company_type.toLowerCase().includes('startup')
+                                  ? 'bg-violet-100 text-violet-700'
+                                  : company.company_type.toLowerCase().includes('enterprise') || company.company_type.toLowerCase().includes('public')
+                                  ? 'bg-blue-100 text-blue-700'
+                                  : 'bg-indigo-100 text-indigo-700'
+                              }`}>
+                                {company.company_type}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         {/* Description - compact */}
@@ -466,6 +492,50 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
                           <p className="text-sm text-gray-500 line-clamp-2 mb-3 min-h-[40px]">
                             {company.description}
                           </p>
+                        )}
+
+                        {/* Rich Info Badges */}
+                        <div className="flex flex-wrap gap-1.5 mb-3">
+                          {company.work_env_type && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs rounded-full">
+                              {company.work_env_type === 'remote' ? <Wifi className="w-3 h-3" /> : <Home className="w-3 h-3" />}
+                              {company.work_env_type}
+                            </span>
+                          )}
+                          {company.salary_summary && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-700 text-xs rounded-full">
+                              <DollarSign className="w-3 h-3" />
+                              {company.salary_summary}
+                            </span>
+                          )}
+                          {company.active_job_count && company.active_job_count > 0 && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded-full">
+                              <Briefcase className="w-3 h-3" />
+                              {company.active_job_count} open
+                            </span>
+                          )}
+                          {company.review_scores?.glassdoor && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-yellow-50 text-yellow-700 text-xs rounded-full">
+                              <Star className="w-3 h-3" />
+                              {company.review_scores.glassdoor}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Tech Stack - shown if available */}
+                        {company.tech_stack && company.tech_stack.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mb-3">
+                            {company.tech_stack.slice(0, 4).map((tech, idx) => (
+                              <span key={idx} className="px-1.5 py-0.5 bg-gray-50 text-gray-600 text-[10px] rounded border border-gray-200">
+                                {tech}
+                              </span>
+                            ))}
+                            {company.tech_stack.length > 4 && (
+                              <span className="px-1.5 py-0.5 text-gray-400 text-[10px]">
+                                +{company.tech_stack.length - 4}
+                              </span>
+                            )}
+                          </div>
                         )}
 
                         {/* Bottom Row - Location & Website */}
