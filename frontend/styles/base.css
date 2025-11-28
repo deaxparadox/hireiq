@@ -12,7 +12,14 @@ html {
 }
 
 body {
-  background: var(--color-background);
+  /* Subtle gradient background for visual warmth - uses CSS variables from tokens.css */
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-gradient-start) 0%,
+    var(--color-bg-gradient-mid) 50%,
+    var(--color-bg-gradient-end) 100%
+  );
+  background-attachment: fixed;
   color: var(--color-text-primary);
   font-family: var(--font-family);
   font-size: var(--font-size-base);

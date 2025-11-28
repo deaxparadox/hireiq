@@ -228,7 +228,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           p-2 rounded-lg transition-all duration-200 active:scale-90
           ${feedback === 'up'
             ? 'bg-green-50 text-green-600'
-            : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
+            : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
           }
         `}
         aria-label="Like message"
@@ -248,7 +248,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           p-2 rounded-lg transition-all duration-200 active:scale-90
           ${feedback === 'down'
             ? 'bg-red-50 text-red-500'
-            : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
+            : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
           }
         `}
         aria-label="Dislike message"
@@ -268,7 +268,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           p-2 rounded-lg transition-all duration-200 relative active:scale-90
           ${copied
             ? 'bg-green-50 text-green-600'
-            : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
+            : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
           }
         `}
         aria-label={copied ? "Copied!" : "Copy message"}
@@ -296,8 +296,8 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           className={`
             p-2 rounded-lg transition-all duration-200 active:scale-90
             ${showMenu
-              ? 'bg-gray-100 text-gray-700'
-              : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
+              ? 'bg-stone-100 text-stone-700'
+              : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
             }
           `}
           aria-label="More options"

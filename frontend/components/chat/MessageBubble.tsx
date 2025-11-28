@@ -120,9 +120,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div className="group/user">
             {isEditing ? (
               /* Edit mode */
-              <div className="bg-gray-100 rounded-2xl px-4 py-3">
+              <div className="bg-gradient-to-r from-stone-100 to-stone-50 rounded-2xl px-4 py-3 border border-stone-200/50">
                 <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-gray-700 text-white flex items-center justify-center text-xs font-semibold mt-0.5">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xs font-semibold mt-0.5 shadow-sm">
                     {userInitial}
                   </div>
                   <div className="flex-1">
@@ -165,13 +165,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                 </div>
               </div>
             ) : (
-              /* Display mode */
-              <div className="bg-gray-100 rounded-2xl px-4 py-3">
+              /* Display mode - with subtle gradient background */
+              <div className="bg-gradient-to-r from-stone-100 to-stone-50 rounded-2xl px-4 py-3 border border-stone-200/50">
                 <div className="flex items-center gap-3">
-                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-gray-700 text-white flex items-center justify-center text-xs font-semibold">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xs font-semibold shadow-sm">
                     {userInitial}
                   </div>
-                  <div className="flex-1 text-sm leading-relaxed text-gray-900">
+                  <div className="flex-1 text-sm leading-relaxed text-stone-800">
                     {message.content}
                   </div>
                 </div>
@@ -186,14 +186,14 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                  className="p-1.5 rounded-md text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors"
                   title="Copy"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                  className="p-1.5 rounded-md text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors"
                   title="Edit"
                 >
                   <Pencil className="w-3.5 h-3.5" />
@@ -234,12 +234,12 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     return (
                       <>
                         {/* Intro text before company cards */}
-                        <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text">
+                        <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text pb-1">
                           {introContent}
                         </div>
 
-                        {/* Company Cards in the middle - no bottom margin */}
-                        <div className="mt-3 space-y-3">
+                        {/* Company Cards in the middle */}
+                        <div className="mt-4 space-y-3">
                           {message.panel_data!.companies
                             .slice(0, message.panel_data!.inline_display_count || 3)
                             .map((company, idx) => (

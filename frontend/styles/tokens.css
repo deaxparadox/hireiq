@@ -2,23 +2,32 @@
 /* Design tokens - CSS Custom Properties */
 
 :root {
-  /* Mercor-inspired color palette - clean, professional */
-  --color-background: #FAFAFA;
+  /* Warm, professional color palette with subtle polish */
+  --color-background: #FAFAF8;
   --color-card: #FFFFFF;
-  --color-border: #E8E8E8;
-  --color-border-light: #F2F2F2;
+  --color-border: #E5E5E0;
+  --color-border-light: #F0F0EC;
 
-  /* Refined text colors with better contrast */
-  --color-text-primary: #111111;
-  --color-text-secondary: #555555;
-  --color-text-muted: #888888;
+  /* Refined text colors with warmer undertones */
+  --color-text-primary: #1A1A18;
+  --color-text-secondary: #52524D;
+  --color-text-muted: #8A8A82;
   --color-text-inverse: #FFFFFF;
 
-  /* Accent colors */
+  /* Accent colors - slightly warmer indigo */
   --color-accent: #5046E5;
   --color-accent-hover: #4038C7;
-  --color-accent-light: #EEF2FF;
-  --color-accent-subtle: #F5F7FF;
+  --color-accent-light: #EEEEFF;
+  --color-accent-subtle: #F6F6FF;
+
+  /* Warm highlight for special elements */
+  --color-warm-bg: #FAF9F6;
+  --color-warm-border: #EAE8E0;
+
+  /* Background gradient colors */
+  --color-bg-gradient-start: #FAFAF8;
+  --color-bg-gradient-mid: #F8F7F5;
+  --color-bg-gradient-end: #FAF9F7;
 
   --color-success: #10B981;
   --color-success-light: #D1FAE5;
