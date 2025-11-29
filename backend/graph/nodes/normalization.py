@@ -411,7 +411,12 @@ async def _normalize_raw_extractions(
                     ontology_key = full_entry.get('ontology_key')
 
             # Store detailed metadata for this normalization
+            # STRUCTURE FIX (2024-11-29): Match the format expected by search.py
+            # Search expects: field_results[field_name].metadata.synonyms
+            # So we wrap synonyms in a 'metadata' sub-dict for compatibility
             normalization_metadata[field_name] = {
+                'success': True,
+                'normalized_value': canonical,
                 'raw_input': term,
                 'canonical': canonical,
                 'ontology_key': ontology_key,
@@ -419,12 +424,18 @@ async def _normalize_raw_extractions(
                 'field_hint': field_hint,
                 'detection_method': detection_method,
                 'confidence': confidence,
-                'synonyms_for_search': synonyms if 'synonyms' in dir() else [],
                 'normalized_by': 'raw_extraction_pipeline',
-                # Knowledge graph readiness fields
-                'standard_codes': standard_codes,
-                'relationships': relationships,
-                'provenance': provenance
+                # CRITICAL: 'metadata' sub-dict for search.py compatibility
+                # search.py reads: field_results[field].metadata.synonyms
+                'metadata': {
+                    'method': 'raw_extraction_pipeline',
+                    'synonyms': synonyms if 'synonyms' in dir() else [],
+                    'standard_codes': standard_codes,
+                    'relationships': relationships,
+                    'provenance': provenance
+                },
+                # Also keep flat synonyms_for_search for backward compatibility
+                'synonyms_for_search': synonyms if 'synonyms' in dir() else []
             }
 
             logger.info(

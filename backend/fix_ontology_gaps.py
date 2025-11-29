@@ -322,7 +322,10 @@ SKILL_FIXES = {
             "related": ["Node.js", "JavaScript"]
         },
         "Flask": {
-            "add_synonyms": ["flask", "flask framework"]
+            "add_skill": True,
+            "id": "SK369",
+            "synonyms": ["flask", "flask framework", "flask python"],
+            "related": ["Python", "Web Development"]
         },
         "Ruby on Rails": {
             "add_skill": True,
@@ -408,7 +411,10 @@ SKILL_FIXES = {
             "related": ["SQL", "Cloud"]
         },
         "Databricks": {
-            "add_synonyms": ["databricks"]
+            "add_skill": True,
+            "id": "SK395",
+            "synonyms": ["databricks", "databricks platform", "databricks lakehouse"],
+            "related": ["Apache Spark", "Data Engineering", "Machine Learning"]
         },
         "Redshift": {
             "add_skill": True,
@@ -613,13 +619,19 @@ SKILL_FIXES = {
     # Soft Skills
     "soft_skills": {
         "Management": {
-            "add_synonyms": ["management", "people management", "team management"]
+            "add_skill": True,
+            "id": "SK468",
+            "synonyms": ["management", "people management", "team management", "managing teams"],
+            "related": ["Leadership", "Communication"]
         },
         "Presentation Skills": {
             "add_synonyms": ["presentation", "presentations", "public speaking"]
         },
         "Analytical Thinking": {
-            "add_synonyms": ["analytical", "analytical skills", "analysis"]
+            "add_skill": True,
+            "id": "SK469",
+            "synonyms": ["analytical", "analytical skills", "analysis", "analytical thinking", "critical analysis"],
+            "related": ["Problem Solving", "Critical Thinking"]
         },
         "Negotiation": {
             "add_skill": True,
@@ -803,7 +815,9 @@ PROFESSION_FIXES = {
     # Consulting/Business
     "consulting_business": {
         "consultant": {
-            "add_synonyms": ["consultant", "management consultant", "strategy consultant", "business consultant"]
+            "add_profession": True,
+            "canonical_name": "Consultant",
+            "synonyms": ["consultant", "management consultant", "strategy consultant", "business consultant", "senior consultant", "associate consultant"]
         },
         "business_development": {
             "add_synonyms": ["business development", "bd", "biz dev", "business development manager"]
@@ -1194,6 +1208,34 @@ def apply_profession_fixes():
                         profession['synonyms'] = profession.get('synonyms', []) + new_synonyms
                         print(f"  Added {len(new_synonyms)} synonyms to {prof_name}")
                         fixes_applied += len(new_synonyms)
+
+            elif fix.get('add_profession'):
+                # Add new profession to business_and_administration major group
+                target_major = 'business_and_administration'
+                if target_major in data.get('professions', {}):
+                    # Add to consulting subcategory if exists, else create
+                    target_subcat = 'management_consulting'
+                    major = data['professions'][target_major]
+                    if 'subcategories' not in major:
+                        major['subcategories'] = {}
+
+                    if target_subcat not in major['subcategories']:
+                        major['subcategories'][target_subcat] = {
+                            "canonical_name": "Management Consulting",
+                            "description": "Management and strategy consulting professionals",
+                            "synonyms": fix.get('synonyms', []),
+                            "niches": {}
+                        }
+                        print(f"  Added new subcategory: {target_subcat}")
+                        fixes_applied += len(fix.get('synonyms', []))
+                    else:
+                        # Add synonyms to existing
+                        existing = set(s.lower() for s in major['subcategories'][target_subcat].get('synonyms', []))
+                        new_synonyms = [s for s in fix.get('synonyms', []) if s.lower() not in existing]
+                        if new_synonyms:
+                            major['subcategories'][target_subcat]['synonyms'] = major['subcategories'][target_subcat].get('synonyms', []) + new_synonyms
+                            print(f"  Added {len(new_synonyms)} synonyms to {target_subcat}")
+                            fixes_applied += len(new_synonyms)
 
     with open('ontologies/professions.json', 'w') as f:
         json.dump(data, f, indent=2)

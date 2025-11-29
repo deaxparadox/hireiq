@@ -572,7 +572,135 @@ Each node in `backend/graph/nodes/` has a main processing function:
 ## Performance Considerations
 
 - **Response Time**: Target < 2 seconds for 95% of requests
-- **Memory Usage**: < 512MB per conversation 
+- **Memory Usage**: < 512MB per conversation
 - **Database Queries**: Optimized for < 100ms response
 - **Error Rate**: < 1% for production traffic
-- Memorize what you were doing
+
+---
+
+## 🚧 CURRENT WORK IN PROGRESS (2024-11-29)
+
+### Architecture Refactor: Clean Separation & Ontology Completeness
+
+**Goal:** Make the architecture so tight that it never needs fundamental changes.
+
+**Reference Document:** `backend/ARCHITECTURE_REFACTOR_PLAN.md`
+
+---
+
+### PHASE 1: Ontology Cache Completeness ✅ COMPLETED
+
+**File:** `backend/core/ontology_cache.py`
+
+**What was done:**
+1. Loaded 4 missing ontology files:
+   - `skills.json` (207KB) - 15 categories, 1267 skill synonym entries
+   - `languages.json` - 39 languages, 184 synonym entries
+   - `career_levels.json` - IC (6 levels) + Management (6 levels)
+   - `skill_profession_mappings.json` - 15 profession→skill mappings
+
+2. Removed references to 2 missing files:
+   - `domain_taxonomy.json` → removed `_load_professional_domains()`
+   - `industry_schema.json` → removed `_load_industry_schema()`
+
+3. Added synonym indexing for skills and languages with O(1) lookup
+
+---
+
+### PHASE 2: Cross-Mapping Relationships ✅ COMPLETED
+
+**File:** `backend/core/ontology_cache.py` - `get_relationships()` method
+
+**What was done:**
+Fixed ALL 4 cross-mapping lookups to use correct JSON paths:
+
+| Mapping | OLD (broken) | NEW (fixed) |
+|---------|--------------|-------------|
+| Profession→Industry | `self.profession_to_industry[key]` | `self.profession_to_industry['mappings'][key]['industry_distribution']['primary_industries']` |
+| Industry→Profession | `mapping.get('common_roles', [])` | `mapping['profession_opportunities'][category]['professions']` |
+| Education→Profession | `mapping.get('leads_to', [])` | `mapping['pathways'][category]['professions']` |
+| Education→Industry | (missing) | `mapping['industry_pathways'][category]['industries']` |
+
+**Test Results:**
+- Profession→Industry: 8 relationships for `software_developers`
+- Industry→Profession: 15 relationships for `information` sector
+- Education→Profession: 53 relationships for `engineering`
+- Education→Industry: 22 relationships for `engineering`
+
+---
+
+### PHASE 3: Clean Extraction ✅ COMPLETED
+
+**File:** `backend/graph/nodes/extraction.py`
+
+**What was done:**
+1. `detect_raw_extractions()` function already existed - outputs raw terms only
+2. `extract_with_gemini()` writes to `state["raw_extractions"]`
+3. **KEY FIX:** Removed merge of `pre_detected` (canonical forms) into `extracted_fields`
+   - Lines 2784-2806: Removed the code that merged canonical forms from `detect_known_acronyms()`
+   - Extraction now ONLY outputs raw terms, canonical forms come from normalization
+4. LLM hints still use canonical forms for accuracy (acceptable - doesn't pollute state)
+
+---
+
+### PHASE 4: Clean Normalization ✅ COMPLETED
+
+**File:** `backend/graph/nodes/normalization.py`
+
+**What was done:**
+1. `_normalize_raw_extractions()` function exists (line 315) - reads from `raw_extractions`
+2. Converts raw terms to canonical forms with full metadata
+3. Includes knowledge graph readiness data:
+   - `standard_codes` - NAICS, NACE, ISCO codes
+   - `relationships` - for Neo4j edges
+   - `provenance` - audit trail
+
+**Normalization output structure:**
+```python
+{
+    "normalized_fields": {"target_industry": "Financial Technology"},
+    "normalization_metadata": {
+        "target_industry": {
+            "raw_input": "fintech",
+            "canonical": "Financial Technology",
+            "match_method": "synonym",
+            "confidence": 0.95,
+            "synonyms_for_search": ["fintech", "fin-tech"],
+            "standard_codes": {"NAICS": "5239", "NACE": "64.19"},
+            "relationships": [...],
+            "provenance": {...}
+        }
+    }
+}
+```
+
+---
+
+### PHASE 5: State Schema Update ✅ COMPLETED
+
+**File:** `backend/graph/state.py`
+
+**What was done:**
+1. `raw_extractions` field already declared
+2. Added field ownership table documenting which node writes which fields:
+   - `raw_extractions` → extraction node
+   - `extracted_fields` → extraction node (LEGACY)
+   - `extraction_metadata` → extraction node
+   - `normalized_fields` → normalization node
+   - `normalization_metadata` → normalization node
+
+---
+
+### OPTIONAL ENHANCEMENTS ✅ COMPLETED
+
+1. ✅ Handle `cross_sector_themes` in `industry_to_professions.json` (8 synonyms)
+2. ✅ Handle `emerging_roles` in `professions.json` (62 entries indexed)
+
+---
+
+### ALL PHASES COMPLETE (2024-11-29)
+
+The architecture refactor is DONE. Clean separation achieved:
+- **Extraction** outputs raw terms only → `raw_extractions`
+- **Normalization** converts to canonical forms → `normalized_fields` + `normalization_metadata`
+- **State** has documented field ownership
