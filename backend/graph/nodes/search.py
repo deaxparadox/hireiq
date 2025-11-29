@@ -82,6 +82,45 @@ from graph.nodes.search_config import (
     COMPANY_TYPE_CONSTRAINTS
 )
 
+# ============================================
+# MODULAR IMPORTS (Phase: Break up search.py)
+# ============================================
+# These modules were extracted from this file to improve maintainability.
+# The functions below re-export from these modules for backward compatibility.
+
+# Import utility functions
+from graph.nodes.search_utils import (
+    safe_lower,
+    safe_str,
+    normalize_company_name,
+    get_supabase_client,
+    calculate_semantic_similarity_batch,
+    build_semantic_query,
+    apply_location_filter,
+    apply_enriched_filters,
+    deduplicate_companies,
+    SEMANTIC_SIMILARITY_WEIGHT
+)
+
+# Import scoring functions
+from graph.nodes.search_scoring import (
+    adjust_weights_by_priorities,
+    calculate_enriched_score,
+    calculate_dimension_alignment,
+    calculate_multi_dimensional_score,
+    calculate_profile_alignment_bonus,
+    determine_match_quality,
+    generate_score_explanation,
+    generate_comprehensive_explanation
+)
+
+# Import recruiter search functions
+from graph.nodes.search_recruiters import (
+    extract_industries_for_recruiter_search,
+    search_recruiters,
+    search_recruiters_by_criteria
+)
+
 # Configure detailed logging
 logger = logging.getLogger(__name__)
 

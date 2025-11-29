@@ -1,0 +1,316 @@
+# backend/graph/nodes/search_utils.py
+"""
+Search Utility Functions
+
+Contains shared utility functions used across search modules:
+- String/value normalization helpers
+- Supabase client management
+- Location and filter helpers
+- Company name normalization for deduplication
+- Semantic similarity computation
+
+EXTRACTED FROM: search.py (Phase: Break up search.py into modular files)
+"""
+
+from typing import Dict, Any, List, Optional, Tuple
+import os
+import re
+import logging
+from supabase import create_client, Client
+from config.settings import settings
+
+logger = logging.getLogger(__name__)
+
+# ============================================
+# BASIC UTILITY FUNCTIONS
+# ============================================
+
+def safe_lower(value) -> str:
+    """Safely convert value to lowercase string, handling lists and arrays"""
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        return " ".join(str(item) for item in value).lower().strip()
+    return str(value).lower().strip()
+
+
+def safe_str(value, default="") -> str:
+    """Safely convert value to string"""
+    if value is None:
+        return default
+    return str(value)
+
+
+def normalize_company_name(name: str) -> str:
+    """Aggressively normalize company name for duplicate detection"""
+    normalized = safe_lower(name)
+
+    suffixes = [
+        "inc", "inc.", "corp", "corp.", "ltd", "ltd.", "llc", "llc.",
+        "company", "co", "co.", "corporation", "incorporated", "limited",
+        "technologies", "tech", "systems", "solutions", "services",
+        "group", "holdings", "enterprises", "international", "intl"
+    ]
+
+    for suffix in suffixes:
+        if normalized.endswith(f" {suffix}"):
+            normalized = normalized[:-len(f" {suffix}")]
+        elif normalized.endswith(suffix) and len(normalized) > len(suffix):
+            normalized = normalized[:-len(suffix)]
+
+    normalized = re.sub(r'[^a-z0-9\s]', '', normalized)
+    normalized = re.sub(r'\s+', ' ', normalized).strip()
+
+    return normalized
+
+
+# ============================================
+# SEMANTIC SIMILARITY SCORING (Embeddings-Based)
+# ============================================
+# Uses sentence-transformers (all-MiniLM-L6-v2) for true semantic matching
+# This enables finding companies by meaning, not just keyword overlap
+# Example: "sustainable companies" will match "green tech", "climate solutions", etc.
+
+# Semantic similarity weight in final scoring (adjustable)
+SEMANTIC_SIMILARITY_WEIGHT = 0.15  # 15% contribution to final score
+
+
+def calculate_semantic_similarity_batch(
+    query_text: str,
+    companies: List[Dict],
+    thread_id: str
+) -> Dict[str, float]:
+    """
+    Calculate semantic similarity between user query and company descriptions.
+    Uses sentence-transformers embeddings for true semantic matching.
+
+    Returns: Dict mapping company name to semantic similarity score (0.0 to 1.0)
+    """
+    if not query_text or not companies:
+        return {}
+
+    try:
+        from core.embeddings import get_embedding_generator
+        embedding_generator = get_embedding_generator()
+
+        # Build company texts for comparison (name + description + industry)
+        company_texts = []
+        company_names = []
+        for company in companies:
+            name = company.get("name", "")
+            description = company.get("description", "")
+            industry = company.get("industry", "")
+            industries = company.get("industries", [])
+
+            # Combine relevant fields for semantic matching
+            combined_text = f"{name}. {description}. Industry: {industry}"
+            if industries:
+                combined_text += f". Sectors: {', '.join(industries[:3])}"
+
+            company_texts.append(combined_text)
+            company_names.append(name)
+
+        # Compute batch similarities
+        similarities = embedding_generator.compute_similarities_batch(query_text, company_texts)
+
+        # Map to company names
+        similarity_map = {}
+        for name, sim in zip(company_names, similarities):
+            # Normalize similarity to 0-1 range (cosine similarity can be -1 to 1)
+            normalized_sim = max(0.0, min(1.0, (sim + 1) / 2)) if sim < 0 else min(1.0, sim)
+            similarity_map[name] = normalized_sim
+
+        logger.info(f"[{thread_id}] Computed semantic similarity for {len(companies)} companies")
+
+        # Log top 3 semantic matches
+        top_matches = sorted(similarity_map.items(), key=lambda x: x[1], reverse=True)[:3]
+        for name, score in top_matches:
+            logger.debug(f"[{thread_id}]   Semantic match: '{name}' = {score:.3f}")
+
+        return similarity_map
+
+    except Exception as e:
+        logger.warning(f"[{thread_id}] Semantic similarity calculation failed: {e}")
+        return {}
+
+
+def build_semantic_query(context: Dict, params: Dict) -> str:
+    """
+    Build a semantic query string from user context and search parameters.
+    This creates a rich query for embedding-based comparison.
+    """
+    parts = []
+
+    # User's original message
+    current_message = context.get("current_message", "")
+    if current_message:
+        parts.append(current_message)
+
+    # Target industry/role from params
+    if params.get("industry"):
+        parts.append(f"Industry: {params['industry']}")
+
+    if params.get("current_role"):
+        parts.append(f"Role: {params['current_role']}")
+
+    # User profile info
+    profile = context.get("user_profile", {})
+    if profile.get("skills"):
+        skills = profile["skills"]
+        if isinstance(skills, list):
+            skills = ", ".join(skills[:5])
+        parts.append(f"Skills: {skills}")
+
+    if profile.get("target_industry"):
+        parts.append(f"Target: {profile['target_industry']}")
+
+    return " ".join(parts)
+
+
+# ============================================
+# SUPABASE CLIENT MANAGEMENT
+# ============================================
+
+_supabase_client = None
+_client_initialized = False
+_initialization_error = None
+
+
+def get_supabase_client() -> Tuple[Optional[Client], Optional[str]]:
+    """Get Supabase client with service role key for backend operations"""
+    global _supabase_client, _client_initialized, _initialization_error
+
+    if _client_initialized:
+        return _supabase_client, _initialization_error
+
+    try:
+        url = os.getenv("SUPABASE_URL") or settings.supabase_url
+        # Use service role key for backend operations (bypasses RLS)
+        key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_KEY")
+
+        if not url or not key:
+            _initialization_error = "Missing Supabase URL or Key"
+            _client_initialized = True
+            return None, _initialization_error
+
+        _supabase_client = create_client(url, key)
+        _client_initialized = True
+
+        logger.info("Supabase client initialized successfully")
+        return _supabase_client, None
+
+    except Exception as e:
+        _initialization_error = str(e)
+        _client_initialized = True
+        logger.error(f"Failed to initialize Supabase client: {e}")
+        return None, _initialization_error
+
+
+# ============================================
+# FILTER HELPERS
+# ============================================
+
+def apply_location_filter(query, location_filter, thread_id: str):
+    """Apply location filtering to Supabase query with flexible matching"""
+    if not location_filter:
+        return query
+
+    # Normalize input - handle both string and list
+    if isinstance(location_filter, str):
+        locations = [location_filter]
+    else:
+        locations = location_filter
+
+    # Filter out empty values
+    locations = [loc for loc in locations if loc]
+
+    if not locations:
+        return query
+
+    # Build location patterns for flexible matching
+    location_patterns = []
+    for loc in locations:
+        loc_lower = loc.lower().strip()
+        # Add variations for common location formats
+        location_patterns.append(loc_lower)
+
+        # Handle city/country variations
+        if "," in loc_lower:
+            city = loc_lower.split(",")[0].strip()
+            location_patterns.append(city)
+
+        # Handle UK variations
+        if "uk" in loc_lower or "united kingdom" in loc_lower:
+            location_patterns.extend(["uk", "united kingdom", "england", "london"])
+
+        # Handle US variations
+        if "usa" in loc_lower or "united states" in loc_lower:
+            location_patterns.extend(["usa", "us", "united states"])
+
+    logger.info(f"[{thread_id}] Applying location filter: {location_patterns[:5]}")
+
+    # Use ilike for case-insensitive matching on location field
+    # Build OR conditions for multiple location patterns
+    for pattern in location_patterns[:3]:  # Limit to first 3 to avoid query complexity
+        query = query.ilike("location", f"%{pattern}%")
+
+    return query
+
+
+def apply_enriched_filters(query, filters: Dict[str, Any], thread_id: str):
+    """Apply enriched filters from search context"""
+    if not filters:
+        return query
+
+    # Company size filter
+    if filters.get("company_size"):
+        size = filters["company_size"]
+        if isinstance(size, list):
+            query = query.in_("company_type", size)
+        else:
+            query = query.eq("company_type", size)
+        logger.debug(f"[{thread_id}] Applied company_size filter: {size}")
+
+    # Work environment filter
+    if filters.get("work_env_type"):
+        work_env = filters["work_env_type"]
+        if isinstance(work_env, list):
+            query = query.in_("work_env_type", work_env)
+        else:
+            query = query.eq("work_env_type", work_env)
+        logger.debug(f"[{thread_id}] Applied work_env filter: {work_env}")
+
+    # Industry filter (using array overlap)
+    if filters.get("industries"):
+        industries = filters["industries"]
+        if isinstance(industries, list) and industries:
+            query = query.overlaps("industries", industries)
+            logger.debug(f"[{thread_id}] Applied industries filter: {industries[:3]}")
+
+    return query
+
+
+# ============================================
+# DEDUPLICATION
+# ============================================
+
+def deduplicate_companies(companies: List[Dict], thread_id: str) -> List[Dict]:
+    """Remove duplicate companies based on normalized name"""
+    if not companies:
+        return []
+
+    seen_names = set()
+    unique_companies = []
+
+    for company in companies:
+        name = company.get("name", company.get("company_name", ""))
+        normalized = normalize_company_name(name)
+
+        if normalized and normalized not in seen_names:
+            seen_names.add(normalized)
+            unique_companies.append(company)
+        else:
+            logger.debug(f"[{thread_id}] Filtered duplicate: {name}")
+
+    logger.info(f"[{thread_id}] Deduplicated: {len(companies)} -> {len(unique_companies)} companies")
+    return unique_companies
