@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
-    "version": "3.2.0",
-    "last_updated": "2025-01-26T14:00:00Z",
+    "version": "4.0.0",
+    "last_updated": "2025-11-29T15:12:42.608479Z",
     "description": "Comprehensive global location normalization schema for mapping user location terms to database location formats",
     "purpose": "Resolve location synonyms, colloquialisms, and regional terms to actual database locations worldwide",
     "standards_basis": [
@@ -10,8 +10,8 @@
       "UN M49 (Regions)"
     ],
     "coverage": "Global locations with comprehensive coverage of tech hubs, business centers, and major cities across all continents including Middle East, Africa, Eastern Europe, Oceania, and emerging markets",
-    "total_countries": 64,
-    "total_cities": 240
+    "total_countries": 74,
+    "total_cities": 169
   },
   "locations": {
     "united_states": {
@@ -596,7 +596,7 @@
           ],
           "synonyms": [
             "munich",
-            "m\u00fcnchen"
+            "münchen"
           ],
           "keywords": [
             "munich"
@@ -808,7 +808,7 @@
           ],
           "synonyms": [
             "gothenburg",
-            "g\u00f6teborg"
+            "göteborg"
           ],
           "keywords": [
             "gothenburg"
@@ -840,7 +840,7 @@
           ],
           "synonyms": [
             "zurich",
-            "z\u00fcrich"
+            "zürich"
           ],
           "keywords": [
             "zurich"
@@ -855,7 +855,7 @@
           ],
           "synonyms": [
             "geneva",
-            "gen\u00e8ve"
+            "genève"
           ],
           "keywords": [
             "geneva"
@@ -917,7 +917,7 @@
           ],
           "synonyms": [
             "copenhagen",
-            "k\u00f8benhavn"
+            "københavn"
           ],
           "keywords": [
             "copenhagen"
@@ -998,7 +998,7 @@
       "synonyms": [
         "es",
         "spanish",
-        "espa\u00f1a"
+        "españa"
       ],
       "regions": {
         "madrid": {
@@ -1625,14 +1625,14 @@
       "iso_code": "BR",
       "regions": {
         "sao_paulo": {
-          "canonical_name": "S\u00e3o Paulo",
+          "canonical_name": "São Paulo",
           "description": "Brazil's business capital",
           "database_locations": [
-            "S\u00e3o Paulo, Brazil"
+            "São Paulo, Brazil"
           ],
           "synonyms": [
             "sao paulo",
-            "s\u00e3o paulo",
+            "são paulo",
             "sp"
           ],
           "keywords": [
@@ -1655,13 +1655,59 @@
             "rio"
           ],
           "confidence": 0.95
+        },
+        "belo_horizonte": {
+          "canonical_name": "Belo Horizonte",
+          "description": "Ranked #4 in Dealroom's emerging tech ecosystems",
+          "database_locations": [
+            "Belo Horizonte, Brazil"
+          ],
+          "synonyms": [
+            "belo horizonte",
+            "bh",
+            "beagá"
+          ],
+          "keywords": [
+            "belo horizonte"
+          ],
+          "confidence": 0.9
+        },
+        "curitiba": {
+          "canonical_name": "Curitiba",
+          "description": "Ranked #6 in emerging tech ecosystems",
+          "database_locations": [
+            "Curitiba, Brazil"
+          ],
+          "synonyms": [
+            "curitiba"
+          ],
+          "keywords": [
+            "curitiba"
+          ],
+          "confidence": 0.88
+        },
+        "florianopolis": {
+          "canonical_name": "Florianópolis",
+          "description": "Silicon Island of Brazil",
+          "database_locations": [
+            "Florianópolis, Brazil",
+            "Florianopolis, Brazil"
+          ],
+          "synonyms": [
+            "florianopolis",
+            "floripa"
+          ],
+          "keywords": [
+            "florianopolis"
+          ],
+          "confidence": 0.88
         }
       },
       "country_mapping": {
         "description": "When user searches 'Brazil', include Brazilian cities",
         "includes_all_regions": true,
         "database_locations": [
-          "S\u00e3o Paulo, Brazil",
+          "São Paulo, Brazil",
           "Rio de Janeiro, Brazil"
         ]
       }
@@ -1768,7 +1814,7 @@
       "synonyms": [
         "mx",
         "mexican",
-        "m\u00e9xico"
+        "méxico"
       ],
       "iso_code": "MX",
       "regions": {
@@ -1874,15 +1920,15 @@
       "iso_code": "CO",
       "regions": {
         "bogota": {
-          "canonical_name": "Bogot\u00e1",
+          "canonical_name": "Bogotá",
           "description": "Colombia's capital and tech center",
           "database_locations": [
-            "Bogot\u00e1, Colombia",
+            "Bogotá, Colombia",
             "Bogota, Colombia"
           ],
           "synonyms": [
             "bogota",
-            "bogot\u00e1"
+            "bogotá"
           ],
           "keywords": [
             "bogota"
@@ -1890,15 +1936,15 @@
           "confidence": 0.95
         },
         "medellin": {
-          "canonical_name": "Medell\u00edn",
+          "canonical_name": "Medellín",
           "description": "Colombia's innovation hub",
           "database_locations": [
-            "Medell\u00edn, Colombia",
+            "Medellín, Colombia",
             "Medellin, Colombia"
           ],
           "synonyms": [
             "medellin",
-            "medell\u00edn"
+            "medellín"
           ],
           "keywords": [
             "medellin"
@@ -1910,8 +1956,8 @@
         "description": "When user searches 'Colombia', include Colombian cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Bogot\u00e1, Colombia",
-          "Medell\u00edn, Colombia"
+          "Bogotá, Colombia",
+          "Medellín, Colombia"
         ]
       }
     },
@@ -1971,15 +2017,15 @@
           "confidence": 0.95
         },
         "krakow": {
-          "canonical_name": "Krak\u00f3w",
+          "canonical_name": "Kraków",
           "description": "Poland's second tech hub",
           "database_locations": [
-            "Krak\u00f3w, Poland",
+            "Kraków, Poland",
             "Krakow, Poland"
           ],
           "synonyms": [
             "krakow",
-            "krak\u00f3w",
+            "kraków",
             "cracow"
           ],
           "keywords": [
@@ -1988,15 +2034,15 @@
           "confidence": 0.93
         },
         "wroclaw": {
-          "canonical_name": "Wroc\u0142aw",
+          "canonical_name": "Wrocław",
           "description": "Poland's third tech center",
           "database_locations": [
-            "Wroc\u0142aw, Poland",
+            "Wrocław, Poland",
             "Wroclaw, Poland"
           ],
           "synonyms": [
             "wroclaw",
-            "wroc\u0142aw"
+            "wrocław"
           ],
           "keywords": [
             "wroclaw"
@@ -2009,8 +2055,8 @@
         "includes_all_regions": true,
         "database_locations": [
           "Warsaw, Poland",
-          "Krak\u00f3w, Poland",
-          "Wroc\u0142aw, Poland"
+          "Kraków, Poland",
+          "Wrocław, Poland"
         ]
       }
     },
@@ -2366,6 +2412,21 @@
             "lagos"
           ],
           "confidence": 0.95
+        },
+        "abuja": {
+          "canonical_name": "Abuja",
+          "description": "Nigerian capital, government tech and startups",
+          "database_locations": [
+            "Abuja, Nigeria"
+          ],
+          "synonyms": [
+            "abuja",
+            "fct"
+          ],
+          "keywords": [
+            "abuja"
+          ],
+          "confidence": 0.9
         }
       },
       "country_mapping": {
@@ -2397,6 +2458,20 @@
             "nairobi"
           ],
           "confidence": 0.95
+        },
+        "mombasa": {
+          "canonical_name": "Mombasa",
+          "description": "Coastal hub, port city",
+          "database_locations": [
+            "Mombasa, Kenya"
+          ],
+          "synonyms": [
+            "mombasa"
+          ],
+          "keywords": [
+            "mombasa"
+          ],
+          "confidence": 0.85
         }
       },
       "country_mapping": {
@@ -2428,6 +2503,21 @@
             "cairo"
           ],
           "confidence": 0.95
+        },
+        "alexandria": {
+          "canonical_name": "Alexandria",
+          "description": "Second-largest city, growing tech scene",
+          "database_locations": [
+            "Alexandria, Egypt"
+          ],
+          "synonyms": [
+            "alexandria",
+            "alex"
+          ],
+          "keywords": [
+            "alexandria"
+          ],
+          "confidence": 0.85
         }
       },
       "country_mapping": {
@@ -2903,6 +2993,20 @@
             "ankara"
           ],
           "confidence": 0.93
+        },
+        "izmir": {
+          "canonical_name": "Izmir",
+          "description": "Growing tech scene",
+          "database_locations": [
+            "Izmir, Turkey"
+          ],
+          "synonyms": [
+            "izmir"
+          ],
+          "keywords": [
+            "izmir"
+          ],
+          "confidence": 0.82
         }
       },
       "country_mapping": {
@@ -3085,15 +3189,15 @@
       "iso_code": "CR",
       "regions": {
         "san_jose": {
-          "canonical_name": "San Jos\u00e9",
+          "canonical_name": "San José",
           "description": "Costa Rica's capital and nearshore tech hub",
           "database_locations": [
-            "San Jos\u00e9, Costa Rica",
+            "San José, Costa Rica",
             "San Jose, Costa Rica"
           ],
           "synonyms": [
             "san jose",
-            "san jos\u00e9"
+            "san josé"
           ],
           "confidence": 0.95
         }
@@ -3101,7 +3205,7 @@
       "country_mapping": {
         "includes_all_regions": true,
         "database_locations": [
-          "San Jos\u00e9, Costa Rica"
+          "San José, Costa Rica"
         ]
       }
     },
@@ -3280,6 +3384,323 @@
         "database_locations": [
           "Phnom Penh, Cambodia"
         ]
+      }
+    },
+    "senegal": {
+      "canonical_name": "Senegal",
+      "synonyms": [
+        "senegal",
+        "sn",
+        "senegalese"
+      ],
+      "regions": {
+        "dakar": {
+          "canonical_name": "Dakar",
+          "description": "Pan-African tech hub for Francophone West Africa",
+          "database_locations": [
+            "Dakar, Senegal"
+          ],
+          "synonyms": [
+            "dakar",
+            "dakar senegal"
+          ],
+          "keywords": [
+            "dakar",
+            "senegal tech"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "namibia": {
+      "canonical_name": "Namibia",
+      "synonyms": [
+        "namibia",
+        "na",
+        "namibian"
+      ],
+      "regions": {
+        "windhoek": {
+          "canonical_name": "Windhoek",
+          "description": "41% startup growth 2021-2024, renewable energy focus",
+          "database_locations": [
+            "Windhoek, Namibia"
+          ],
+          "synonyms": [
+            "windhoek"
+          ],
+          "keywords": [
+            "windhoek",
+            "namibia tech"
+          ],
+          "confidence": 0.85
+        }
+      }
+    },
+    "lithuania": {
+      "canonical_name": "Lithuania",
+      "synonyms": [
+        "lithuania",
+        "lt",
+        "lithuanian"
+      ],
+      "regions": {
+        "vilnius": {
+          "canonical_name": "Vilnius",
+          "description": "Fintech powerhouse, most startup-friendly fintech regulations in EU",
+          "database_locations": [
+            "Vilnius, Lithuania"
+          ],
+          "synonyms": [
+            "vilnius"
+          ],
+          "keywords": [
+            "vilnius",
+            "lithuania fintech"
+          ],
+          "confidence": 0.92,
+          "english_friendly": true
+        },
+        "kaunas": {
+          "canonical_name": "Kaunas",
+          "description": "Second-largest city, IT sector growth",
+          "database_locations": [
+            "Kaunas, Lithuania"
+          ],
+          "synonyms": [
+            "kaunas"
+          ],
+          "keywords": [
+            "kaunas"
+          ],
+          "confidence": 0.85
+        }
+      }
+    },
+    "estonia": {
+      "canonical_name": "Estonia",
+      "synonyms": [
+        "estonia",
+        "ee",
+        "estonian"
+      ],
+      "regions": {
+        "tallinn": {
+          "canonical_name": "Tallinn",
+          "description": "E-residency, Pipedrive, most startups per capita",
+          "database_locations": [
+            "Tallinn, Estonia"
+          ],
+          "synonyms": [
+            "tallinn"
+          ],
+          "keywords": [
+            "tallinn",
+            "estonia tech"
+          ],
+          "confidence": 0.95,
+          "english_friendly": true
+        },
+        "tartu": {
+          "canonical_name": "Tartu",
+          "description": "Biotech, AI, and health innovation hub",
+          "database_locations": [
+            "Tartu, Estonia"
+          ],
+          "synonyms": [
+            "tartu"
+          ],
+          "keywords": [
+            "tartu"
+          ],
+          "confidence": 0.88
+        }
+      }
+    },
+    "latvia": {
+      "canonical_name": "Latvia",
+      "synonyms": [
+        "latvia",
+        "lv",
+        "latvian"
+      ],
+      "regions": {
+        "riga": {
+          "canonical_name": "Riga",
+          "description": "Baltic tech hub, growing startup scene",
+          "database_locations": [
+            "Riga, Latvia"
+          ],
+          "synonyms": [
+            "riga"
+          ],
+          "keywords": [
+            "riga"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "bulgaria": {
+      "canonical_name": "Bulgaria",
+      "synonyms": [
+        "bulgaria",
+        "bg",
+        "bulgarian"
+      ],
+      "regions": {
+        "sofia": {
+          "canonical_name": "Sofia",
+          "description": "Low-cost tech talent, growing startup ecosystem",
+          "database_locations": [
+            "Sofia, Bulgaria"
+          ],
+          "synonyms": [
+            "sofia"
+          ],
+          "keywords": [
+            "sofia"
+          ],
+          "confidence": 0.88
+        }
+      }
+    },
+    "serbia": {
+      "canonical_name": "Serbia",
+      "synonyms": [
+        "serbia",
+        "rs",
+        "serbian"
+      ],
+      "regions": {
+        "belgrade": {
+          "canonical_name": "Belgrade",
+          "description": "Growing tech scene, competitive salaries",
+          "database_locations": [
+            "Belgrade, Serbia"
+          ],
+          "synonyms": [
+            "belgrade",
+            "beograd"
+          ],
+          "keywords": [
+            "belgrade"
+          ],
+          "confidence": 0.88
+        }
+      }
+    },
+    "croatia": {
+      "canonical_name": "Croatia",
+      "synonyms": [
+        "croatia",
+        "hr",
+        "croatian"
+      ],
+      "regions": {
+        "zagreb": {
+          "canonical_name": "Zagreb",
+          "description": "EU member, growing tech sector",
+          "database_locations": [
+            "Zagreb, Croatia"
+          ],
+          "synonyms": [
+            "zagreb"
+          ],
+          "keywords": [
+            "zagreb"
+          ],
+          "confidence": 0.88
+        }
+      }
+    },
+    "slovenia": {
+      "canonical_name": "Slovenia",
+      "synonyms": [
+        "slovenia",
+        "si",
+        "slovenian"
+      ],
+      "regions": {
+        "ljubljana": {
+          "canonical_name": "Ljubljana",
+          "description": "Small but vibrant tech scene",
+          "database_locations": [
+            "Ljubljana, Slovenia"
+          ],
+          "synonyms": [
+            "ljubljana"
+          ],
+          "keywords": [
+            "ljubljana"
+          ],
+          "confidence": 0.85
+        }
+      }
+    },
+    "kazakhstan": {
+      "canonical_name": "Kazakhstan",
+      "synonyms": [
+        "kazakhstan",
+        "kz",
+        "kazakh"
+      ],
+      "regions": {
+        "almaty": {
+          "canonical_name": "Almaty",
+          "description": "Central Asian tech hub, fintech growth",
+          "database_locations": [
+            "Almaty, Kazakhstan"
+          ],
+          "synonyms": [
+            "almaty",
+            "alma-ata"
+          ],
+          "keywords": [
+            "almaty"
+          ],
+          "confidence": 0.85
+        },
+        "astana": {
+          "canonical_name": "Astana",
+          "description": "Capital city, AIFC financial center",
+          "database_locations": [
+            "Astana, Kazakhstan",
+            "Nur-Sultan, Kazakhstan"
+          ],
+          "synonyms": [
+            "astana",
+            "nur-sultan"
+          ],
+          "keywords": [
+            "astana"
+          ],
+          "confidence": 0.85
+        }
+      }
+    },
+    "uzbekistan": {
+      "canonical_name": "Uzbekistan",
+      "synonyms": [
+        "uzbekistan",
+        "uz",
+        "uzbek"
+      ],
+      "regions": {
+        "tashkent": {
+          "canonical_name": "Tashkent",
+          "description": "Emerging tech market, IT park initiative",
+          "database_locations": [
+            "Tashkent, Uzbekistan"
+          ],
+          "synonyms": [
+            "tashkent"
+          ],
+          "keywords": [
+            "tashkent"
+          ],
+          "confidence": 0.8
+        }
       }
     }
   },
@@ -3469,10 +3890,10 @@
         "south america"
       ],
       "database_locations": [
-        "S\u00e3o Paulo, Brazil",
+        "São Paulo, Brazil",
         "Mexico City, Mexico",
         "Buenos Aires, Argentina",
-        "Bogot\u00e1, Colombia",
+        "Bogotá, Colombia",
         "Santiago, Chile",
         "Lima, Peru"
       ],

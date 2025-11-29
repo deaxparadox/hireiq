@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
-    "version": "1.0.0",
-    "last_updated": "2025-01-26T15:00:00Z",
+    "version": "2.0.0",
+    "last_updated": "2025-11-29T15:12:42.607067Z",
     "description": "Language ontology for job market language requirements and user language proficiency matching",
     "purpose": "Enable cross-border job matching by understanding language requirements, English-friendly markets, and multilingual opportunities",
     "standards_basis": [
@@ -9,34 +9,59 @@
       "ISO 639-2 (Language Codes Extended)",
       "CEFR (Common European Framework of Reference for Languages)"
     ],
-    "total_languages": 40,
+    "total_languages": 69,
     "proficiency_framework": "CEFR"
   },
   "proficiency_levels": {
     "native": {
       "cefr_equivalent": "C2+",
       "description": "Native or bilingual proficiency",
-      "synonyms": ["native", "mother tongue", "first language", "L1", "bilingual"]
+      "synonyms": [
+        "native",
+        "mother tongue",
+        "first language",
+        "L1",
+        "bilingual"
+      ]
     },
     "fluent": {
       "cefr_equivalent": "C1-C2",
       "description": "Full professional proficiency, can handle complex business situations",
-      "synonyms": ["fluent", "proficient", "advanced", "business fluent", "professional"]
+      "synonyms": [
+        "fluent",
+        "proficient",
+        "advanced",
+        "business fluent",
+        "professional"
+      ]
     },
     "professional": {
       "cefr_equivalent": "B2-C1",
       "description": "Professional working proficiency, comfortable in most work situations",
-      "synonyms": ["professional", "working proficiency", "upper intermediate"]
+      "synonyms": [
+        "professional",
+        "working proficiency",
+        "upper intermediate"
+      ]
     },
     "conversational": {
       "cefr_equivalent": "B1-B2",
       "description": "Limited working proficiency, can handle routine situations",
-      "synonyms": ["conversational", "intermediate", "functional"]
+      "synonyms": [
+        "conversational",
+        "intermediate",
+        "functional"
+      ]
     },
     "basic": {
       "cefr_equivalent": "A1-A2",
       "description": "Elementary proficiency, basic phrases and simple communication",
-      "synonyms": ["basic", "beginner", "elementary", "limited"]
+      "synonyms": [
+        "basic",
+        "beginner",
+        "elementary",
+        "limited"
+      ]
     }
   },
   "languages": {
@@ -44,9 +69,32 @@
       "canonical_name": "English",
       "iso_639_1": "en",
       "iso_639_2": "eng",
-      "synonyms": ["english", "eng", "en"],
-      "native_regions": ["united_states", "united_kingdom", "canada", "australia", "new_zealand", "ireland"],
-      "business_language_in": ["singapore", "india", "philippines", "hong_kong", "netherlands", "sweden", "denmark", "norway", "finland", "germany", "switzerland"],
+      "synonyms": [
+        "english",
+        "eng",
+        "en"
+      ],
+      "native_regions": [
+        "united_states",
+        "united_kingdom",
+        "canada",
+        "australia",
+        "new_zealand",
+        "ireland"
+      ],
+      "business_language_in": [
+        "singapore",
+        "india",
+        "philippines",
+        "hong_kong",
+        "netherlands",
+        "sweden",
+        "denmark",
+        "norway",
+        "finland",
+        "germany",
+        "switzerland"
+      ],
       "global_business_language": true,
       "tech_industry_default": true,
       "total_speakers_millions": 1500
@@ -55,63 +103,164 @@
       "canonical_name": "Mandarin Chinese",
       "iso_639_1": "zh",
       "iso_639_2": "cmn",
-      "synonyms": ["mandarin", "chinese", "mandarin chinese", "putonghua", "中文", "普通话"],
-      "native_regions": ["china", "taiwan", "singapore"],
-      "business_language_in": ["china", "taiwan", "singapore", "hong_kong"],
+      "synonyms": [
+        "mandarin",
+        "chinese",
+        "mandarin chinese",
+        "putonghua",
+        "中文",
+        "普通话"
+      ],
+      "native_regions": [
+        "china",
+        "taiwan",
+        "singapore"
+      ],
+      "business_language_in": [
+        "china",
+        "taiwan",
+        "singapore",
+        "hong_kong"
+      ],
       "total_speakers_millions": 1100
     },
     "spanish": {
       "canonical_name": "Spanish",
       "iso_639_1": "es",
       "iso_639_2": "spa",
-      "synonyms": ["spanish", "español", "castellano", "espanol"],
-      "native_regions": ["spain", "mexico", "argentina", "colombia", "chile", "peru", "costa_rica"],
-      "business_language_in": ["spain", "mexico", "argentina", "colombia", "chile", "peru", "costa_rica"],
+      "synonyms": [
+        "spanish",
+        "español",
+        "castellano",
+        "espanol"
+      ],
+      "native_regions": [
+        "spain",
+        "mexico",
+        "argentina",
+        "colombia",
+        "chile",
+        "peru",
+        "costa_rica"
+      ],
+      "business_language_in": [
+        "spain",
+        "mexico",
+        "argentina",
+        "colombia",
+        "chile",
+        "peru",
+        "costa_rica"
+      ],
       "total_speakers_millions": 550
     },
     "hindi": {
       "canonical_name": "Hindi",
       "iso_639_1": "hi",
       "iso_639_2": "hin",
-      "synonyms": ["hindi", "हिंदी", "hindustani"],
-      "native_regions": ["india"],
-      "business_language_in": ["india"],
+      "synonyms": [
+        "hindi",
+        "हिंदी",
+        "hindustani"
+      ],
+      "native_regions": [
+        "india"
+      ],
+      "business_language_in": [
+        "india"
+      ],
       "total_speakers_millions": 600
     },
     "arabic": {
       "canonical_name": "Arabic",
       "iso_639_1": "ar",
       "iso_639_2": "ara",
-      "synonyms": ["arabic", "عربي", "arabi"],
-      "native_regions": ["united_arab_emirates", "saudi_arabia", "qatar", "egypt", "morocco", "jordan", "lebanon"],
-      "business_language_in": ["united_arab_emirates", "saudi_arabia", "qatar", "egypt"],
+      "synonyms": [
+        "arabic",
+        "عربي",
+        "arabi"
+      ],
+      "native_regions": [
+        "united_arab_emirates",
+        "saudi_arabia",
+        "qatar",
+        "egypt",
+        "morocco",
+        "jordan",
+        "lebanon"
+      ],
+      "business_language_in": [
+        "united_arab_emirates",
+        "saudi_arabia",
+        "qatar",
+        "egypt"
+      ],
       "total_speakers_millions": 420
     },
     "portuguese": {
       "canonical_name": "Portuguese",
       "iso_639_1": "pt",
       "iso_639_2": "por",
-      "synonyms": ["portuguese", "português", "portugues", "brazilian portuguese"],
-      "native_regions": ["brazil", "portugal"],
-      "business_language_in": ["brazil", "portugal"],
+      "synonyms": [
+        "portuguese",
+        "português",
+        "portugues",
+        "brazilian portuguese"
+      ],
+      "native_regions": [
+        "brazil",
+        "portugal"
+      ],
+      "business_language_in": [
+        "brazil",
+        "portugal"
+      ],
       "total_speakers_millions": 260
     },
     "french": {
       "canonical_name": "French",
       "iso_639_1": "fr",
       "iso_639_2": "fra",
-      "synonyms": ["french", "français", "francais"],
-      "native_regions": ["france", "canada", "belgium", "switzerland"],
-      "business_language_in": ["france", "belgium", "switzerland", "canada", "morocco", "senegal"],
+      "synonyms": [
+        "french",
+        "français",
+        "francais"
+      ],
+      "native_regions": [
+        "france",
+        "canada",
+        "belgium",
+        "switzerland"
+      ],
+      "business_language_in": [
+        "france",
+        "belgium",
+        "switzerland",
+        "canada",
+        "morocco",
+        "senegal"
+      ],
       "total_speakers_millions": 280
     },
     "german": {
       "canonical_name": "German",
       "iso_639_1": "de",
       "iso_639_2": "deu",
-      "synonyms": ["german", "deutsch", "de"],
-      "native_regions": ["germany", "austria", "switzerland"],
-      "business_language_in": ["germany", "austria", "switzerland"],
+      "synonyms": [
+        "german",
+        "deutsch",
+        "de"
+      ],
+      "native_regions": [
+        "germany",
+        "austria",
+        "switzerland"
+      ],
+      "business_language_in": [
+        "germany",
+        "austria",
+        "switzerland"
+      ],
       "english_friendly_market": true,
       "total_speakers_millions": 130
     },
@@ -119,45 +268,92 @@
       "canonical_name": "Japanese",
       "iso_639_1": "ja",
       "iso_639_2": "jpn",
-      "synonyms": ["japanese", "日本語", "nihongo"],
-      "native_regions": ["japan"],
-      "business_language_in": ["japan"],
+      "synonyms": [
+        "japanese",
+        "日本語",
+        "nihongo"
+      ],
+      "native_regions": [
+        "japan"
+      ],
+      "business_language_in": [
+        "japan"
+      ],
       "total_speakers_millions": 125
     },
     "korean": {
       "canonical_name": "Korean",
       "iso_639_1": "ko",
       "iso_639_2": "kor",
-      "synonyms": ["korean", "한국어", "hangugeo"],
-      "native_regions": ["south_korea"],
-      "business_language_in": ["south_korea"],
+      "synonyms": [
+        "korean",
+        "한국어",
+        "hangugeo"
+      ],
+      "native_regions": [
+        "south_korea"
+      ],
+      "business_language_in": [
+        "south_korea"
+      ],
       "total_speakers_millions": 80
     },
     "russian": {
       "canonical_name": "Russian",
       "iso_639_1": "ru",
       "iso_639_2": "rus",
-      "synonyms": ["russian", "русский", "russkiy"],
-      "native_regions": ["russia", "ukraine", "belarus", "kazakhstan"],
-      "business_language_in": ["russia"],
+      "synonyms": [
+        "russian",
+        "русский",
+        "russkiy"
+      ],
+      "native_regions": [
+        "russia",
+        "ukraine",
+        "belarus",
+        "kazakhstan"
+      ],
+      "business_language_in": [
+        "russia"
+      ],
       "total_speakers_millions": 250
     },
     "italian": {
       "canonical_name": "Italian",
       "iso_639_1": "it",
       "iso_639_2": "ita",
-      "synonyms": ["italian", "italiano"],
-      "native_regions": ["italy", "switzerland"],
-      "business_language_in": ["italy", "switzerland"],
+      "synonyms": [
+        "italian",
+        "italiano"
+      ],
+      "native_regions": [
+        "italy",
+        "switzerland"
+      ],
+      "business_language_in": [
+        "italy",
+        "switzerland"
+      ],
       "total_speakers_millions": 65
     },
     "dutch": {
       "canonical_name": "Dutch",
       "iso_639_1": "nl",
       "iso_639_2": "nld",
-      "synonyms": ["dutch", "nederlands", "flemish", "vlaams"],
-      "native_regions": ["netherlands", "belgium"],
-      "business_language_in": ["netherlands", "belgium"],
+      "synonyms": [
+        "dutch",
+        "nederlands",
+        "flemish",
+        "vlaams"
+      ],
+      "native_regions": [
+        "netherlands",
+        "belgium"
+      ],
+      "business_language_in": [
+        "netherlands",
+        "belgium"
+      ],
       "english_friendly_market": true,
       "total_speakers_millions": 25
     },
@@ -165,62 +361,118 @@
       "canonical_name": "Polish",
       "iso_639_1": "pl",
       "iso_639_2": "pol",
-      "synonyms": ["polish", "polski"],
-      "native_regions": ["poland"],
-      "business_language_in": ["poland"],
+      "synonyms": [
+        "polish",
+        "polski"
+      ],
+      "native_regions": [
+        "poland"
+      ],
+      "business_language_in": [
+        "poland"
+      ],
       "total_speakers_millions": 45
     },
     "turkish": {
       "canonical_name": "Turkish",
       "iso_639_1": "tr",
       "iso_639_2": "tur",
-      "synonyms": ["turkish", "türkçe", "turkce"],
-      "native_regions": ["turkey"],
-      "business_language_in": ["turkey"],
+      "synonyms": [
+        "turkish",
+        "türkçe",
+        "turkce"
+      ],
+      "native_regions": [
+        "turkey"
+      ],
+      "business_language_in": [
+        "turkey"
+      ],
       "total_speakers_millions": 80
     },
     "vietnamese": {
       "canonical_name": "Vietnamese",
       "iso_639_1": "vi",
       "iso_639_2": "vie",
-      "synonyms": ["vietnamese", "tiếng việt", "tieng viet"],
-      "native_regions": ["vietnam"],
-      "business_language_in": ["vietnam"],
+      "synonyms": [
+        "vietnamese",
+        "tiếng việt",
+        "tieng viet"
+      ],
+      "native_regions": [
+        "vietnam"
+      ],
+      "business_language_in": [
+        "vietnam"
+      ],
       "total_speakers_millions": 85
     },
     "thai": {
       "canonical_name": "Thai",
       "iso_639_1": "th",
       "iso_639_2": "tha",
-      "synonyms": ["thai", "ภาษาไทย"],
-      "native_regions": ["thailand"],
-      "business_language_in": ["thailand"],
+      "synonyms": [
+        "thai",
+        "ภาษาไทย"
+      ],
+      "native_regions": [
+        "thailand"
+      ],
+      "business_language_in": [
+        "thailand"
+      ],
       "total_speakers_millions": 60
     },
     "indonesian": {
       "canonical_name": "Indonesian",
       "iso_639_1": "id",
       "iso_639_2": "ind",
-      "synonyms": ["indonesian", "bahasa indonesia", "bahasa"],
-      "native_regions": ["indonesia"],
-      "business_language_in": ["indonesia"],
+      "synonyms": [
+        "indonesian",
+        "bahasa indonesia",
+        "bahasa"
+      ],
+      "native_regions": [
+        "indonesia"
+      ],
+      "business_language_in": [
+        "indonesia"
+      ],
       "total_speakers_millions": 200
     },
     "malay": {
       "canonical_name": "Malay",
       "iso_639_1": "ms",
       "iso_639_2": "msa",
-      "synonyms": ["malay", "bahasa melayu", "malaysian"],
-      "native_regions": ["malaysia", "singapore", "brunei"],
-      "business_language_in": ["malaysia"],
+      "synonyms": [
+        "malay",
+        "bahasa melayu",
+        "malaysian"
+      ],
+      "native_regions": [
+        "malaysia",
+        "singapore",
+        "brunei"
+      ],
+      "business_language_in": [
+        "malaysia"
+      ],
       "total_speakers_millions": 80
     },
     "tamil": {
       "canonical_name": "Tamil",
       "iso_639_1": "ta",
       "iso_639_2": "tam",
-      "synonyms": ["tamil", "தமிழ்"],
-      "native_regions": ["india", "sri_lanka", "singapore", "malaysia"],
+      "synonyms": [
+        "tamil",
+        "தமிழ்"
+      ],
+      "native_regions": [
+        "india",
+        "sri_lanka",
+        "singapore",
+        "malaysia"
+      ],
       "business_language_in": [],
       "total_speakers_millions": 80
     },
@@ -228,8 +480,13 @@
       "canonical_name": "Telugu",
       "iso_639_1": "te",
       "iso_639_2": "tel",
-      "synonyms": ["telugu", "తెలుగు"],
-      "native_regions": ["india"],
+      "synonyms": [
+        "telugu",
+        "తెలుగు"
+      ],
+      "native_regions": [
+        "india"
+      ],
       "business_language_in": [],
       "total_speakers_millions": 85
     },
@@ -237,36 +494,68 @@
       "canonical_name": "Bengali",
       "iso_639_1": "bn",
       "iso_639_2": "ben",
-      "synonyms": ["bengali", "bangla", "বাংলা"],
-      "native_regions": ["india", "bangladesh"],
-      "business_language_in": ["bangladesh"],
+      "synonyms": [
+        "bengali",
+        "bangla",
+        "বাংলা"
+      ],
+      "native_regions": [
+        "india",
+        "bangladesh"
+      ],
+      "business_language_in": [
+        "bangladesh"
+      ],
       "total_speakers_millions": 270
     },
     "urdu": {
       "canonical_name": "Urdu",
       "iso_639_1": "ur",
       "iso_639_2": "urd",
-      "synonyms": ["urdu", "اردو"],
-      "native_regions": ["pakistan", "india"],
-      "business_language_in": ["pakistan"],
+      "synonyms": [
+        "urdu",
+        "اردو"
+      ],
+      "native_regions": [
+        "pakistan",
+        "india"
+      ],
+      "business_language_in": [
+        "pakistan"
+      ],
       "total_speakers_millions": 230
     },
     "persian": {
       "canonical_name": "Persian",
       "iso_639_1": "fa",
       "iso_639_2": "fas",
-      "synonyms": ["persian", "farsi", "فارسی"],
-      "native_regions": ["iran"],
-      "business_language_in": ["iran"],
+      "synonyms": [
+        "persian",
+        "farsi",
+        "فارسی"
+      ],
+      "native_regions": [
+        "iran"
+      ],
+      "business_language_in": [
+        "iran"
+      ],
       "total_speakers_millions": 110
     },
     "swedish": {
       "canonical_name": "Swedish",
       "iso_639_1": "sv",
       "iso_639_2": "swe",
-      "synonyms": ["swedish", "svenska"],
-      "native_regions": ["sweden"],
-      "business_language_in": ["sweden"],
+      "synonyms": [
+        "swedish",
+        "svenska"
+      ],
+      "native_regions": [
+        "sweden"
+      ],
+      "business_language_in": [
+        "sweden"
+      ],
       "english_friendly_market": true,
       "total_speakers_millions": 13
     },
@@ -274,9 +563,16 @@
       "canonical_name": "Danish",
       "iso_639_1": "da",
       "iso_639_2": "dan",
-      "synonyms": ["danish", "dansk"],
-      "native_regions": ["denmark"],
-      "business_language_in": ["denmark"],
+      "synonyms": [
+        "danish",
+        "dansk"
+      ],
+      "native_regions": [
+        "denmark"
+      ],
+      "business_language_in": [
+        "denmark"
+      ],
       "english_friendly_market": true,
       "total_speakers_millions": 6
     },
@@ -284,9 +580,16 @@
       "canonical_name": "Norwegian",
       "iso_639_1": "no",
       "iso_639_2": "nor",
-      "synonyms": ["norwegian", "norsk"],
-      "native_regions": ["norway"],
-      "business_language_in": ["norway"],
+      "synonyms": [
+        "norwegian",
+        "norsk"
+      ],
+      "native_regions": [
+        "norway"
+      ],
+      "business_language_in": [
+        "norway"
+      ],
       "english_friendly_market": true,
       "total_speakers_millions": 5
     },
@@ -294,9 +597,16 @@
       "canonical_name": "Finnish",
       "iso_639_1": "fi",
       "iso_639_2": "fin",
-      "synonyms": ["finnish", "suomi"],
-      "native_regions": ["finland"],
-      "business_language_in": ["finland"],
+      "synonyms": [
+        "finnish",
+        "suomi"
+      ],
+      "native_regions": [
+        "finland"
+      ],
+      "business_language_in": [
+        "finland"
+      ],
       "english_friendly_market": true,
       "total_speakers_millions": 5
     },
@@ -304,9 +614,17 @@
       "canonical_name": "Hebrew",
       "iso_639_1": "he",
       "iso_639_2": "heb",
-      "synonyms": ["hebrew", "עברית", "ivrit"],
-      "native_regions": ["israel"],
-      "business_language_in": ["israel"],
+      "synonyms": [
+        "hebrew",
+        "עברית",
+        "ivrit"
+      ],
+      "native_regions": [
+        "israel"
+      ],
+      "business_language_in": [
+        "israel"
+      ],
       "english_friendly_market": true,
       "total_speakers_millions": 9
     },
@@ -314,91 +632,647 @@
       "canonical_name": "Czech",
       "iso_639_1": "cs",
       "iso_639_2": "ces",
-      "synonyms": ["czech", "čeština", "cestina"],
-      "native_regions": ["czech_republic"],
-      "business_language_in": ["czech_republic"],
+      "synonyms": [
+        "czech",
+        "čeština",
+        "cestina"
+      ],
+      "native_regions": [
+        "czech_republic"
+      ],
+      "business_language_in": [
+        "czech_republic"
+      ],
       "total_speakers_millions": 10
     },
     "romanian": {
       "canonical_name": "Romanian",
       "iso_639_1": "ro",
       "iso_639_2": "ron",
-      "synonyms": ["romanian", "română", "romana"],
-      "native_regions": ["romania"],
-      "business_language_in": ["romania"],
+      "synonyms": [
+        "romanian",
+        "română",
+        "romana"
+      ],
+      "native_regions": [
+        "romania"
+      ],
+      "business_language_in": [
+        "romania"
+      ],
       "total_speakers_millions": 25
     },
     "hungarian": {
       "canonical_name": "Hungarian",
       "iso_639_1": "hu",
       "iso_639_2": "hun",
-      "synonyms": ["hungarian", "magyar"],
-      "native_regions": ["hungary"],
-      "business_language_in": ["hungary"],
+      "synonyms": [
+        "hungarian",
+        "magyar"
+      ],
+      "native_regions": [
+        "hungary"
+      ],
+      "business_language_in": [
+        "hungary"
+      ],
       "total_speakers_millions": 13
     },
     "greek": {
       "canonical_name": "Greek",
       "iso_639_1": "el",
       "iso_639_2": "ell",
-      "synonyms": ["greek", "ελληνικά", "ellinika"],
-      "native_regions": ["greece"],
-      "business_language_in": ["greece"],
+      "synonyms": [
+        "greek",
+        "ελληνικά",
+        "ellinika"
+      ],
+      "native_regions": [
+        "greece"
+      ],
+      "business_language_in": [
+        "greece"
+      ],
       "total_speakers_millions": 13
     },
     "ukrainian": {
       "canonical_name": "Ukrainian",
       "iso_639_1": "uk",
       "iso_639_2": "ukr",
-      "synonyms": ["ukrainian", "українська", "ukrayinska"],
-      "native_regions": ["ukraine"],
-      "business_language_in": ["ukraine"],
+      "synonyms": [
+        "ukrainian",
+        "українська",
+        "ukrayinska"
+      ],
+      "native_regions": [
+        "ukraine"
+      ],
+      "business_language_in": [
+        "ukraine"
+      ],
       "total_speakers_millions": 40
     },
     "swahili": {
       "canonical_name": "Swahili",
       "iso_639_1": "sw",
       "iso_639_2": "swa",
-      "synonyms": ["swahili", "kiswahili"],
-      "native_regions": ["kenya", "tanzania"],
-      "business_language_in": ["kenya", "tanzania"],
+      "synonyms": [
+        "swahili",
+        "kiswahili"
+      ],
+      "native_regions": [
+        "kenya",
+        "tanzania"
+      ],
+      "business_language_in": [
+        "kenya",
+        "tanzania"
+      ],
       "total_speakers_millions": 100
     },
     "tagalog": {
       "canonical_name": "Tagalog",
       "iso_639_1": "tl",
       "iso_639_2": "tgl",
-      "synonyms": ["tagalog", "filipino", "pilipino"],
-      "native_regions": ["philippines"],
-      "business_language_in": ["philippines"],
+      "synonyms": [
+        "tagalog",
+        "filipino",
+        "pilipino"
+      ],
+      "native_regions": [
+        "philippines"
+      ],
+      "business_language_in": [
+        "philippines"
+      ],
       "total_speakers_millions": 80
     },
     "nepali": {
       "canonical_name": "Nepali",
       "iso_639_1": "ne",
       "iso_639_2": "nep",
-      "synonyms": ["nepali", "नेपाली"],
-      "native_regions": ["nepal"],
-      "business_language_in": ["nepal"],
+      "synonyms": [
+        "nepali",
+        "नेपाली"
+      ],
+      "native_regions": [
+        "nepal"
+      ],
+      "business_language_in": [
+        "nepal"
+      ],
       "total_speakers_millions": 25
     },
     "sinhala": {
       "canonical_name": "Sinhala",
       "iso_639_1": "si",
       "iso_639_2": "sin",
-      "synonyms": ["sinhala", "sinhalese", "සිංහල"],
-      "native_regions": ["sri_lanka"],
-      "business_language_in": ["sri_lanka"],
+      "synonyms": [
+        "sinhala",
+        "sinhalese",
+        "සිංහල"
+      ],
+      "native_regions": [
+        "sri_lanka"
+      ],
+      "business_language_in": [
+        "sri_lanka"
+      ],
       "total_speakers_millions": 17
     },
     "cantonese": {
       "canonical_name": "Cantonese",
       "iso_639_1": "zh",
       "iso_639_2": "yue",
-      "synonyms": ["cantonese", "广东话", "廣東話", "yue"],
-      "native_regions": ["hong_kong", "china"],
-      "business_language_in": ["hong_kong"],
+      "synonyms": [
+        "cantonese",
+        "广东话",
+        "廣東話",
+        "yue"
+      ],
+      "native_regions": [
+        "hong_kong",
+        "china"
+      ],
+      "business_language_in": [
+        "hong_kong"
+      ],
       "total_speakers_millions": 85
+    },
+    "marathi": {
+      "canonical_name": "Marathi",
+      "iso_639_1": "mr",
+      "iso_639_2": "mar",
+      "synonyms": [
+        "marathi",
+        "मराठी"
+      ],
+      "native_regions": [
+        "india"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 83
+    },
+    "gujarati": {
+      "canonical_name": "Gujarati",
+      "iso_639_1": "gu",
+      "iso_639_2": "guj",
+      "synonyms": [
+        "gujarati",
+        "ગુજરાતી"
+      ],
+      "native_regions": [
+        "india"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 57
+    },
+    "kannada": {
+      "canonical_name": "Kannada",
+      "iso_639_1": "kn",
+      "iso_639_2": "kan",
+      "synonyms": [
+        "kannada",
+        "ಕನ್ನಡ"
+      ],
+      "native_regions": [
+        "india"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 44
+    },
+    "malayalam": {
+      "canonical_name": "Malayalam",
+      "iso_639_1": "ml",
+      "iso_639_2": "mal",
+      "synonyms": [
+        "malayalam",
+        "മലയാളം"
+      ],
+      "native_regions": [
+        "india"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 38
+    },
+    "punjabi": {
+      "canonical_name": "Punjabi",
+      "iso_639_1": "pa",
+      "iso_639_2": "pan",
+      "synonyms": [
+        "punjabi",
+        "ਪੰਜਾਬੀ",
+        "پنجابی"
+      ],
+      "native_regions": [
+        "india",
+        "pakistan"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 125
+    },
+    "odia": {
+      "canonical_name": "Odia",
+      "iso_639_1": "or",
+      "iso_639_2": "ori",
+      "synonyms": [
+        "odia",
+        "oriya",
+        "ଓଡ଼ିଆ"
+      ],
+      "native_regions": [
+        "india"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 38
+    },
+    "amharic": {
+      "canonical_name": "Amharic",
+      "iso_639_1": "am",
+      "iso_639_2": "amh",
+      "synonyms": [
+        "amharic",
+        "አማርኛ",
+        "ethiopian"
+      ],
+      "native_regions": [
+        "ethiopia"
+      ],
+      "business_language_in": [
+        "ethiopia"
+      ],
+      "total_speakers_millions": 57
+    },
+    "hausa": {
+      "canonical_name": "Hausa",
+      "iso_639_1": "ha",
+      "iso_639_2": "hau",
+      "synonyms": [
+        "hausa",
+        "هَرْشَن هَوْسَ"
+      ],
+      "native_regions": [
+        "nigeria",
+        "niger"
+      ],
+      "business_language_in": [
+        "nigeria"
+      ],
+      "total_speakers_millions": 80
+    },
+    "yoruba": {
+      "canonical_name": "Yoruba",
+      "iso_639_1": "yo",
+      "iso_639_2": "yor",
+      "synonyms": [
+        "yoruba",
+        "èdè yorùbá"
+      ],
+      "native_regions": [
+        "nigeria",
+        "benin"
+      ],
+      "business_language_in": [
+        "nigeria"
+      ],
+      "total_speakers_millions": 47
+    },
+    "igbo": {
+      "canonical_name": "Igbo",
+      "iso_639_1": "ig",
+      "iso_639_2": "ibo",
+      "synonyms": [
+        "igbo",
+        "asụsụ igbo"
+      ],
+      "native_regions": [
+        "nigeria"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 45
+    },
+    "zulu": {
+      "canonical_name": "Zulu",
+      "iso_639_1": "zu",
+      "iso_639_2": "zul",
+      "synonyms": [
+        "zulu",
+        "isizulu"
+      ],
+      "native_regions": [
+        "south_africa"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 27
+    },
+    "afrikaans": {
+      "canonical_name": "Afrikaans",
+      "iso_639_1": "af",
+      "iso_639_2": "afr",
+      "synonyms": [
+        "afrikaans"
+      ],
+      "native_regions": [
+        "south_africa",
+        "namibia"
+      ],
+      "business_language_in": [
+        "south_africa"
+      ],
+      "total_speakers_millions": 17
+    },
+    "wolof": {
+      "canonical_name": "Wolof",
+      "iso_639_1": "wo",
+      "iso_639_2": "wol",
+      "synonyms": [
+        "wolof",
+        "senegalese"
+      ],
+      "native_regions": [
+        "senegal",
+        "gambia"
+      ],
+      "business_language_in": [
+        "senegal"
+      ],
+      "total_speakers_millions": 12
+    },
+    "burmese": {
+      "canonical_name": "Burmese",
+      "iso_639_1": "my",
+      "iso_639_2": "mya",
+      "synonyms": [
+        "burmese",
+        "myanmar",
+        "မြန်မာဘာသာ"
+      ],
+      "native_regions": [
+        "myanmar"
+      ],
+      "business_language_in": [
+        "myanmar"
+      ],
+      "total_speakers_millions": 43
+    },
+    "khmer": {
+      "canonical_name": "Khmer",
+      "iso_639_1": "km",
+      "iso_639_2": "khm",
+      "synonyms": [
+        "khmer",
+        "cambodian",
+        "ភាសាខ្មែរ"
+      ],
+      "native_regions": [
+        "cambodia"
+      ],
+      "business_language_in": [
+        "cambodia"
+      ],
+      "total_speakers_millions": 16
+    },
+    "lao": {
+      "canonical_name": "Lao",
+      "iso_639_1": "lo",
+      "iso_639_2": "lao",
+      "synonyms": [
+        "lao",
+        "laotian",
+        "ພາສາລາວ"
+      ],
+      "native_regions": [
+        "laos"
+      ],
+      "business_language_in": [
+        "laos"
+      ],
+      "total_speakers_millions": 30
+    },
+    "catalan": {
+      "canonical_name": "Catalan",
+      "iso_639_1": "ca",
+      "iso_639_2": "cat",
+      "synonyms": [
+        "catalan",
+        "català",
+        "valencian"
+      ],
+      "native_regions": [
+        "spain"
+      ],
+      "business_language_in": [
+        "spain"
+      ],
+      "total_speakers_millions": 10
+    },
+    "basque": {
+      "canonical_name": "Basque",
+      "iso_639_1": "eu",
+      "iso_639_2": "eus",
+      "synonyms": [
+        "basque",
+        "euskara"
+      ],
+      "native_regions": [
+        "spain",
+        "france"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 1
+    },
+    "welsh": {
+      "canonical_name": "Welsh",
+      "iso_639_1": "cy",
+      "iso_639_2": "cym",
+      "synonyms": [
+        "welsh",
+        "cymraeg"
+      ],
+      "native_regions": [
+        "united_kingdom"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 0.7
+    },
+    "lithuanian": {
+      "canonical_name": "Lithuanian",
+      "iso_639_1": "lt",
+      "iso_639_2": "lit",
+      "synonyms": [
+        "lithuanian",
+        "lietuvių"
+      ],
+      "native_regions": [
+        "lithuania"
+      ],
+      "business_language_in": [
+        "lithuania"
+      ],
+      "english_friendly_market": true,
+      "total_speakers_millions": 3
+    },
+    "latvian": {
+      "canonical_name": "Latvian",
+      "iso_639_1": "lv",
+      "iso_639_2": "lav",
+      "synonyms": [
+        "latvian",
+        "latviešu"
+      ],
+      "native_regions": [
+        "latvia"
+      ],
+      "business_language_in": [
+        "latvia"
+      ],
+      "total_speakers_millions": 1.7
+    },
+    "estonian": {
+      "canonical_name": "Estonian",
+      "iso_639_1": "et",
+      "iso_639_2": "est",
+      "synonyms": [
+        "estonian",
+        "eesti"
+      ],
+      "native_regions": [
+        "estonia"
+      ],
+      "business_language_in": [
+        "estonia"
+      ],
+      "english_friendly_market": true,
+      "total_speakers_millions": 1.1
+    },
+    "serbian": {
+      "canonical_name": "Serbian",
+      "iso_639_1": "sr",
+      "iso_639_2": "srp",
+      "synonyms": [
+        "serbian",
+        "српски",
+        "srpski"
+      ],
+      "native_regions": [
+        "serbia"
+      ],
+      "business_language_in": [
+        "serbia"
+      ],
+      "total_speakers_millions": 12
+    },
+    "croatian": {
+      "canonical_name": "Croatian",
+      "iso_639_1": "hr",
+      "iso_639_2": "hrv",
+      "synonyms": [
+        "croatian",
+        "hrvatski"
+      ],
+      "native_regions": [
+        "croatia"
+      ],
+      "business_language_in": [
+        "croatia"
+      ],
+      "total_speakers_millions": 5.5
+    },
+    "slovenian": {
+      "canonical_name": "Slovenian",
+      "iso_639_1": "sl",
+      "iso_639_2": "slv",
+      "synonyms": [
+        "slovenian",
+        "slovenščina"
+      ],
+      "native_regions": [
+        "slovenia"
+      ],
+      "business_language_in": [
+        "slovenia"
+      ],
+      "total_speakers_millions": 2.5
+    },
+    "slovak": {
+      "canonical_name": "Slovak",
+      "iso_639_1": "sk",
+      "iso_639_2": "slk",
+      "synonyms": [
+        "slovak",
+        "slovenčina"
+      ],
+      "native_regions": [
+        "slovakia"
+      ],
+      "business_language_in": [
+        "slovakia"
+      ],
+      "total_speakers_millions": 5
+    },
+    "bulgarian": {
+      "canonical_name": "Bulgarian",
+      "iso_639_1": "bg",
+      "iso_639_2": "bul",
+      "synonyms": [
+        "bulgarian",
+        "български"
+      ],
+      "native_regions": [
+        "bulgaria"
+      ],
+      "business_language_in": [
+        "bulgaria"
+      ],
+      "total_speakers_millions": 8
+    },
+    "kazakh": {
+      "canonical_name": "Kazakh",
+      "iso_639_1": "kk",
+      "iso_639_2": "kaz",
+      "synonyms": [
+        "kazakh",
+        "қазақ тілі"
+      ],
+      "native_regions": [
+        "kazakhstan"
+      ],
+      "business_language_in": [
+        "kazakhstan"
+      ],
+      "total_speakers_millions": 13
+    },
+    "uzbek": {
+      "canonical_name": "Uzbek",
+      "iso_639_1": "uz",
+      "iso_639_2": "uzb",
+      "synonyms": [
+        "uzbek",
+        "oʻzbek"
+      ],
+      "native_regions": [
+        "uzbekistan"
+      ],
+      "business_language_in": [
+        "uzbekistan"
+      ],
+      "total_speakers_millions": 35
+    },
+    "american_sign_language": {
+      "canonical_name": "American Sign Language",
+      "iso_639_1": null,
+      "iso_639_2": "ase",
+      "synonyms": [
+        "asl",
+        "american sign language",
+        "ameslan"
+      ],
+      "native_regions": [
+        "united_states",
+        "canada"
+      ],
+      "business_language_in": [],
+      "total_speakers_millions": 0.5
     }
   },
   "english_friendly_markets": {
@@ -538,34 +1412,98 @@
     "description": "Common language combinations requested in job postings",
     "common_combinations": [
       {
-        "combination": ["english", "german"],
-        "markets": ["germany", "austria", "switzerland"],
-        "job_types": ["customer success", "sales", "support", "consulting"]
+        "combination": [
+          "english",
+          "german"
+        ],
+        "markets": [
+          "germany",
+          "austria",
+          "switzerland"
+        ],
+        "job_types": [
+          "customer success",
+          "sales",
+          "support",
+          "consulting"
+        ]
       },
       {
-        "combination": ["english", "french"],
-        "markets": ["france", "belgium", "switzerland", "canada"],
-        "job_types": ["customer success", "sales", "support", "consulting"]
+        "combination": [
+          "english",
+          "french"
+        ],
+        "markets": [
+          "france",
+          "belgium",
+          "switzerland",
+          "canada"
+        ],
+        "job_types": [
+          "customer success",
+          "sales",
+          "support",
+          "consulting"
+        ]
       },
       {
-        "combination": ["english", "spanish"],
-        "markets": ["spain", "latam"],
-        "job_types": ["customer success", "sales", "support"]
+        "combination": [
+          "english",
+          "spanish"
+        ],
+        "markets": [
+          "spain",
+          "latam"
+        ],
+        "job_types": [
+          "customer success",
+          "sales",
+          "support"
+        ]
       },
       {
-        "combination": ["english", "dutch"],
-        "markets": ["netherlands", "belgium"],
-        "job_types": ["customer success", "sales"]
+        "combination": [
+          "english",
+          "dutch"
+        ],
+        "markets": [
+          "netherlands",
+          "belgium"
+        ],
+        "job_types": [
+          "customer success",
+          "sales"
+        ]
       },
       {
-        "combination": ["english", "mandarin"],
-        "markets": ["china", "singapore", "taiwan"],
-        "job_types": ["business development", "sales", "partnerships"]
+        "combination": [
+          "english",
+          "mandarin"
+        ],
+        "markets": [
+          "china",
+          "singapore",
+          "taiwan"
+        ],
+        "job_types": [
+          "business development",
+          "sales",
+          "partnerships"
+        ]
       },
       {
-        "combination": ["english", "japanese"],
-        "markets": ["japan"],
-        "job_types": ["business development", "sales", "localization"]
+        "combination": [
+          "english",
+          "japanese"
+        ],
+        "markets": [
+          "japan"
+        ],
+        "job_types": [
+          "business development",
+          "sales",
+          "localization"
+        ]
       }
     ]
   },
@@ -574,12 +1512,23 @@
     "engineering_roles": {
       "typical_requirement": "english",
       "notes": "Engineering documentation, code, and collaboration typically in English globally",
-      "exceptions": ["japan", "south_korea", "china", "france"]
+      "exceptions": [
+        "japan",
+        "south_korea",
+        "china",
+        "france"
+      ]
     },
     "customer_facing_roles": {
       "typical_requirement": "local_language",
       "notes": "Sales, support, customer success usually require local language",
-      "english_only_markets": ["singapore", "india", "philippines", "netherlands", "nordics"]
+      "english_only_markets": [
+        "singapore",
+        "india",
+        "philippines",
+        "netherlands",
+        "nordics"
+      ]
     },
     "product_management": {
       "typical_requirement": "varies",

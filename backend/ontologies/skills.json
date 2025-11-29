@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
     "version": "1.1.0",
-    "last_updated": "2025-01-27T00:00:00Z",
+    "last_updated": "2025-11-29T14:51:27.120773",
     "description": "Comprehensive skills taxonomy for career matching and skill gap analysis",
     "standards_basis": [
       "ESCO Skills Pillar (European Commission)",
@@ -2508,7 +2508,9 @@
                 "transformer architecture",
                 "attention mechanism",
                 "BERT",
-                "GPT architecture"
+                "GPT architecture",
+                "transformer models",
+                "huggingface transformers"
               ]
             },
             {
@@ -5382,6 +5384,35 @@
                 "Communication",
                 "Leadership"
               ]
+            },
+            {
+              "id": "SK468",
+              "name": "Management",
+              "synonyms": [
+                "management",
+                "people management",
+                "team management",
+                "managing teams"
+              ],
+              "related_skills": [
+                "Leadership",
+                "Communication"
+              ]
+            },
+            {
+              "id": "SK469",
+              "name": "Analytical Thinking",
+              "synonyms": [
+                "analytical",
+                "analytical skills",
+                "analysis",
+                "analytical thinking",
+                "critical analysis"
+              ],
+              "related_skills": [
+                "Problem Solving",
+                "Critical Thinking"
+              ]
             }
           ]
         },
@@ -5650,6 +5681,29 @@
                 "Time Management"
               ],
               "demand_trend": "high_growth"
+            }
+          ]
+        },
+        "interpersonal": {
+          "name": "Interpersonal Skills",
+          "skills": [
+            {
+              "id": "SK686",
+              "name": "Time Management",
+              "synonyms": [
+                "time management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK687",
+              "name": "Emotional Intelligence",
+              "synonyms": [
+                "emotional intelligence",
+                "eq",
+                "ei"
+              ],
+              "related_skills": []
             }
           ]
         }
@@ -6267,6 +6321,20 @@
               "issuing_body": "GARP"
             }
           ]
+        },
+        "accounting_certs": {
+          "name": "Accounting Certifications",
+          "skills": [
+            {
+              "id": "acca",
+              "name": "ACCA",
+              "synonyms": [
+                "association of chartered certified accountants",
+                "acca qualification"
+              ],
+              "related_skills": []
+            }
+          ]
         }
       }
     },
@@ -6436,6 +6504,19 @@
               ],
               "related_skills": [
                 "JavaScript"
+              ]
+            },
+            {
+              "id": "SK369",
+              "name": "Flask",
+              "synonyms": [
+                "flask",
+                "flask framework",
+                "flask python"
+              ],
+              "related_skills": [
+                "Python",
+                "Web Development"
               ]
             }
           ]
@@ -6714,6 +6795,44 @@
               ]
             }
           ]
+        },
+        "scripting": {
+          "name": "Scripting Languages",
+          "skills": [
+            {
+              "id": "SK605",
+              "name": "PowerShell",
+              "synonyms": [
+                "powershell",
+                "ps1",
+                "windows powershell"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "web_libraries": {
+          "name": "Web Libraries",
+          "skills": [
+            {
+              "id": "SK606",
+              "name": "jQuery",
+              "synonyms": [
+                "jquery",
+                "jquery library"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK607",
+              "name": "Firebase",
+              "synonyms": [
+                "firebase",
+                "google firebase"
+              ],
+              "related_skills": []
+            }
+          ]
         }
       }
     },
@@ -6823,6 +6942,20 @@
                 "SQL",
                 "BI"
               ]
+            },
+            {
+              "id": "SK395",
+              "name": "Databricks",
+              "synonyms": [
+                "databricks",
+                "databricks platform",
+                "databricks lakehouse"
+              ],
+              "related_skills": [
+                "Apache Spark",
+                "Data Engineering",
+                "Machine Learning"
+              ]
             }
           ]
         },
@@ -6843,6 +6976,303 @@
                 "LLM",
                 "NLP"
               ]
+            },
+            {
+              "id": "SK550",
+              "name": "Regression Analysis",
+              "synonyms": [
+                "regression",
+                "regression analysis",
+                "linear regression",
+                "logistic regression"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK551",
+              "name": "Classification",
+              "synonyms": [
+                "classification",
+                "classification models",
+                "classifiers"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK552",
+              "name": "Clustering",
+              "synonyms": [
+                "clustering",
+                "cluster analysis",
+                "k-means",
+                "hierarchical clustering"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK553",
+              "name": "Time Series Analysis",
+              "synonyms": [
+                "time-series",
+                "time series",
+                "time series forecasting",
+                "temporal analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK554",
+              "name": "Anomaly Detection",
+              "synonyms": [
+                "anomaly detection",
+                "outlier detection",
+                "fraud detection"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK555",
+              "name": "CNN",
+              "synonyms": [
+                "cnn",
+                "convolutional neural network",
+                "convolutional neural networks"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK556",
+              "name": "RNN",
+              "synonyms": [
+                "rnn",
+                "recurrent neural network",
+                "recurrent neural networks",
+                "lstm"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK557",
+              "name": "ML Pipelines",
+              "synonyms": [
+                "ml pipelines",
+                "machine learning pipelines",
+                "ml workflow"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK558",
+              "name": "Recommendation Systems",
+              "synonyms": [
+                "recommendation systems",
+                "recommender systems",
+                "collaborative filtering"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "bi_tools": {
+          "name": "BI & Analytics Tools",
+          "skills": [
+            {
+              "id": "SK608",
+              "name": "Qlik",
+              "synonyms": [
+                "qlik",
+                "qlikview",
+                "qlik sense"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK609",
+              "name": "SAS",
+              "synonyms": [
+                "sas",
+                "sas analytics"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK610",
+              "name": "SPSS",
+              "synonyms": [
+                "spss",
+                "ibm spss"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK611",
+              "name": "Alteryx",
+              "synonyms": [
+                "alteryx",
+                "alteryx designer"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK612",
+              "name": "BigQuery",
+              "synonyms": [
+                "bigquery",
+                "google bigquery",
+                "bq"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK613",
+              "name": "Presto",
+              "synonyms": [
+                "presto",
+                "prestodb",
+                "presto sql"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK614",
+              "name": "Flink",
+              "synonyms": [
+                "flink",
+                "apache flink"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "visualization": {
+          "name": "Data Visualization",
+          "skills": [
+            {
+              "id": "SK615",
+              "name": "Seaborn",
+              "synonyms": [
+                "seaborn"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK616",
+              "name": "Plotly",
+              "synonyms": [
+                "plotly",
+                "plotly.js"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK617",
+              "name": "Jupyter",
+              "synonyms": [
+                "jupyter",
+                "jupyter notebook",
+                "jupyterlab"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "ml_libraries": {
+          "name": "ML Libraries",
+          "skills": [
+            {
+              "id": "SK618",
+              "name": "XGBoost",
+              "synonyms": [
+                "xgboost",
+                "xgb"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK619",
+              "name": "LightGBM",
+              "synonyms": [
+                "lightgbm",
+                "lgbm"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK620",
+              "name": "OpenCV",
+              "synonyms": [
+                "opencv",
+                "cv2",
+                "computer vision library"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "business_analytics": {
+          "name": "Business Analytics",
+          "skills": [
+            {
+              "id": "dashboards",
+              "name": "Dashboards",
+              "synonyms": [
+                "dashboard design",
+                "dashboard development"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "business_metrics",
+              "name": "Business Metrics",
+              "synonyms": [
+                "kpis",
+                "business kpis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "requirements_gathering",
+              "name": "Requirements Gathering",
+              "synonyms": [
+                "business requirements",
+                "requirements analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "bpmn",
+              "name": "BPMN",
+              "synonyms": [
+                "business process modeling notation",
+                "process modeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "dashboarding",
+              "name": "Dashboarding",
+              "synonyms": [
+                "dashboard creation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "kpi_modeling",
+              "name": "KPI Modeling",
+              "synonyms": [
+                "metrics modeling",
+                "kpi design"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "insights_generation",
+              "name": "Insights Generation",
+              "synonyms": [
+                "business insights",
+                "analytics insights"
+              ],
+              "related_skills": []
             }
           ]
         }
@@ -6865,6 +7295,99 @@
                 "UI Design",
                 "UX Design"
               ]
+            }
+          ]
+        },
+        "design_software": {
+          "name": "Design Software",
+          "skills": [
+            {
+              "id": "SK645",
+              "name": "InVision",
+              "synonyms": [
+                "invision",
+                "invision studio"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK646",
+              "name": "After Effects",
+              "synonyms": [
+                "after effects",
+                "adobe after effects",
+                "ae"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK647",
+              "name": "Premiere Pro",
+              "synonyms": [
+                "premiere pro",
+                "adobe premiere",
+                "premiere"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "design_core": {
+          "name": "Design Core",
+          "skills": [
+            {
+              "id": "visual_identity",
+              "name": "Visual Identity",
+              "synonyms": [
+                "brand identity",
+                "vi design"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "ethnographic_research",
+              "name": "Ethnographic Research",
+              "synonyms": [
+                "ethnography",
+                "field research"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "persona_development",
+              "name": "Persona Development",
+              "synonyms": [
+                "user personas",
+                "persona creation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "campaign_ideation",
+              "name": "Campaign Ideation",
+              "synonyms": [
+                "creative ideation",
+                "concept development"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "design_leadership",
+              "name": "Design Leadership",
+              "synonyms": [
+                "creative leadership",
+                "design management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "storytelling",
+              "name": "Storytelling",
+              "synonyms": [
+                "brand storytelling",
+                "narrative design"
+              ],
+              "related_skills": []
             }
           ]
         }
@@ -6992,6 +7515,6433 @@
                 "Communication",
                 "Sales"
               ]
+            }
+          ]
+        },
+        "enterprise_tools": {
+          "name": "Enterprise Software",
+          "skills": [
+            {
+              "id": "SK634",
+              "name": "Zendesk",
+              "synonyms": [
+                "zendesk",
+                "zendesk support"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK635",
+              "name": "ServiceNow",
+              "synonyms": [
+                "servicenow",
+                "snow"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK636",
+              "name": "Oracle ERP",
+              "synonyms": [
+                "oracle erp",
+                "oracle e-business suite"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK637",
+              "name": "Workday",
+              "synonyms": [
+                "workday",
+                "workday hcm"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK638",
+              "name": "NetSuite",
+              "synonyms": [
+                "netsuite",
+                "oracle netsuite"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK639",
+              "name": "QuickBooks",
+              "synonyms": [
+                "quickbooks",
+                "qb",
+                "quickbooks online"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK640",
+              "name": "Zoho",
+              "synonyms": [
+                "zoho",
+                "zoho crm",
+                "zoho one"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK641",
+              "name": "Microsoft 365",
+              "synonyms": [
+                "microsoft 365",
+                "m365",
+                "office 365",
+                "o365"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK642",
+              "name": "Google Workspace",
+              "synonyms": [
+                "google workspace",
+                "gsuite",
+                "g suite"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK643",
+              "name": "Slack",
+              "synonyms": [
+                "slack"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK644",
+              "name": "Microsoft Teams",
+              "synonyms": [
+                "teams",
+                "ms teams",
+                "microsoft teams"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "cloud": {
+      "name": "Cloud Computing",
+      "subcategories": {
+        "aws_services": {
+          "name": "AWS Services",
+          "skills": [
+            {
+              "id": "SK500",
+              "name": "Amazon EC2",
+              "synonyms": [
+                "ec2",
+                "elastic compute cloud",
+                "aws ec2"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK501",
+              "name": "AWS Lambda",
+              "synonyms": [
+                "lambda",
+                "aws lambda",
+                "serverless lambda"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK502",
+              "name": "Amazon ECS",
+              "synonyms": [
+                "ecs",
+                "elastic container service",
+                "aws ecs"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK503",
+              "name": "Amazon RDS",
+              "synonyms": [
+                "rds",
+                "relational database service",
+                "aws rds"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK504",
+              "name": "AWS CDK",
+              "synonyms": [
+                "aws cdk",
+                "cloud development kit",
+                "cdk"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK505",
+              "name": "CloudFormation",
+              "synonyms": [
+                "cloudformation",
+                "aws cloudformation",
+                "cfn"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK506",
+              "name": "AWS SageMaker",
+              "synonyms": [
+                "sagemaker",
+                "aws sagemaker",
+                "amazon sagemaker"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "devops": {
+      "name": "DevOps & Infrastructure",
+      "subcategories": {
+        "observability": {
+          "name": "Observability & Monitoring",
+          "skills": [
+            {
+              "id": "SK510",
+              "name": "Prometheus",
+              "synonyms": [
+                "prometheus",
+                "prometheus monitoring"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK511",
+              "name": "Grafana",
+              "synonyms": [
+                "grafana",
+                "grafana dashboards"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK512",
+              "name": "OpenTelemetry",
+              "synonyms": [
+                "opentelemetry",
+                "otel",
+                "open telemetry"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK513",
+              "name": "Helm",
+              "synonyms": [
+                "helm",
+                "helm charts",
+                "kubernetes helm"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "monitoring_tools": {
+          "name": "Monitoring & Observability",
+          "skills": [
+            {
+              "id": "SK600",
+              "name": "Datadog",
+              "synonyms": [
+                "datadog",
+                "dd"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK601",
+              "name": "Splunk",
+              "synonyms": [
+                "splunk",
+                "splunk enterprise"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK602",
+              "name": "New Relic",
+              "synonyms": [
+                "new relic",
+                "newrelic"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK603",
+              "name": "CircleCI",
+              "synonyms": [
+                "circleci",
+                "circle ci"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK604",
+              "name": "Istio",
+              "synonyms": [
+                "istio",
+                "service mesh"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "finance": {
+      "name": "Finance & Accounting",
+      "subcategories": {
+        "financial_planning": {
+          "name": "Financial Planning & Analysis",
+          "skills": [
+            {
+              "id": "SK520",
+              "name": "DCF Analysis",
+              "synonyms": [
+                "dcf",
+                "discounted cash flow",
+                "dcf analysis",
+                "dcf modeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK521",
+              "name": "Cash Flow Forecasting",
+              "synonyms": [
+                "cash flow forecasting",
+                "cash flow analysis",
+                "cash management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK522",
+              "name": "Budgeting",
+              "synonyms": [
+                "budgeting",
+                "budget planning",
+                "budget management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK523",
+              "name": "Forecasting",
+              "synonyms": [
+                "forecasting",
+                "financial forecasting",
+                "revenue forecasting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK524",
+              "name": "Variance Analysis",
+              "synonyms": [
+                "variance analysis",
+                "budget variance",
+                "variance reporting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK525",
+              "name": "ROI Analysis",
+              "synonyms": [
+                "roi analysis",
+                "return on investment",
+                "roi calculation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK526",
+              "name": "Financial Risk",
+              "synonyms": [
+                "financial risk",
+                "risk analysis",
+                "financial risk management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK527",
+              "name": "SAP FICO",
+              "synonyms": [
+                "sap",
+                "sap fico",
+                "sap finance",
+                "sap fi"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "finance_skills": {
+          "name": "Finance Skills",
+          "skills": [
+            {
+              "id": "SK651",
+              "name": "LBO Modeling",
+              "synonyms": [
+                "lbo",
+                "leveraged buyout",
+                "lbo modeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK652",
+              "name": "SOX Compliance",
+              "synonyms": [
+                "sox compliance",
+                "sox",
+                "sarbanes-oxley"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK653",
+              "name": "Tax",
+              "synonyms": [
+                "tax",
+                "taxation",
+                "tax planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK654",
+              "name": "Treasury",
+              "synonyms": [
+                "treasury",
+                "treasury management",
+                "cash management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK655",
+              "name": "Accounts Payable",
+              "synonyms": [
+                "accounts payable",
+                "ap",
+                "a/p"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK656",
+              "name": "Accounts Receivable",
+              "synonyms": [
+                "accounts receivable",
+                "ar",
+                "a/r"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK657",
+              "name": "Bookkeeping",
+              "synonyms": [
+                "bookkeeping",
+                "books",
+                "general ledger"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK658",
+              "name": "Payroll",
+              "synonyms": [
+                "payroll",
+                "payroll processing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK659",
+              "name": "Xero",
+              "synonyms": [
+                "xero",
+                "xero accounting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK660",
+              "name": "Bloomberg Terminal",
+              "synonyms": [
+                "bloomberg terminal",
+                "bloomberg",
+                "bbt"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "investment_banking": {
+          "name": "Investment Banking",
+          "skills": [
+            {
+              "id": "SK809",
+              "name": "Comps Analysis",
+              "synonyms": [
+                "comps",
+                "comparable company analysis",
+                "trading comps"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK810",
+              "name": "SOTP Valuation",
+              "synonyms": [
+                "sotp",
+                "sum of the parts",
+                "sotp valuation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK811",
+              "name": "EVA",
+              "synonyms": [
+                "eva",
+                "economic value added"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK812",
+              "name": "Investment Thesis",
+              "synonyms": [
+                "investment thesis",
+                "investment case"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK813",
+              "name": "Earnings Preview",
+              "synonyms": [
+                "earnings preview",
+                "earnings estimate",
+                "earnings forecast"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK814",
+              "name": "Channel Checks",
+              "synonyms": [
+                "channel checks",
+                "channel research"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK815",
+              "name": "Capital IQ",
+              "synonyms": [
+                "capital iq",
+                "s&p capital iq",
+                "capiq"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK816",
+              "name": "Refinitiv",
+              "synonyms": [
+                "refinitiv",
+                "refinitiv eikon",
+                "eikon"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "taxation": {
+          "name": "Taxation",
+          "skills": [
+            {
+              "id": "SK817",
+              "name": "Corporate Tax",
+              "synonyms": [
+                "corporate tax",
+                "corporate taxation",
+                "income tax"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK818",
+              "name": "Transfer Pricing",
+              "synonyms": [
+                "transfer pricing",
+                "tp",
+                "intercompany pricing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK819",
+              "name": "GST",
+              "synonyms": [
+                "gst",
+                "goods and services tax"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK820",
+              "name": "VAT",
+              "synonyms": [
+                "vat",
+                "value added tax"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK821",
+              "name": "Tax Audit",
+              "synonyms": [
+                "tax audit",
+                "tax examination"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK822",
+              "name": "BEPS",
+              "synonyms": [
+                "beps",
+                "base erosion profit shifting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK823",
+              "name": "OECD Guidelines",
+              "synonyms": [
+                "oecd",
+                "oecd guidelines",
+                "oecd transfer pricing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK824",
+              "name": "Double Taxation",
+              "synonyms": [
+                "double taxation",
+                "dta",
+                "double tax treaty"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "investment_finance": {
+          "name": "Investment Finance",
+          "skills": [
+            {
+              "id": "cim",
+              "name": "CIM",
+              "synonyms": [
+                "confidential information memorandum",
+                "information memorandum"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "portfolio_monitoring",
+              "name": "Portfolio Monitoring",
+              "synonyms": [
+                "portfolio management",
+                "investment monitoring"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "investment_memos",
+              "name": "Investment Memos",
+              "synonyms": [
+                "investment memoranda",
+                "deal memos"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "deal_screening",
+              "name": "Deal Screening",
+              "synonyms": [
+                "deal sourcing",
+                "opportunity screening"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "value_creation",
+              "name": "Value Creation",
+              "synonyms": [
+                "value add",
+                "portfolio value creation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "management_reporting",
+              "name": "Management Reporting",
+              "synonyms": [
+                "mgmt reporting",
+                "executive reporting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "anaplan",
+              "name": "Anaplan",
+              "synonyms": [
+                "anaplan modeling"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "treasury": {
+          "name": "Treasury",
+          "skills": [
+            {
+              "id": "liquidity_planning",
+              "name": "Liquidity Planning",
+              "synonyms": [
+                "liquidity management",
+                "cash planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "hedging",
+              "name": "Hedging",
+              "synonyms": [
+                "financial hedging",
+                "risk hedging"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "fx_risk",
+              "name": "FX Risk",
+              "synonyms": [
+                "foreign exchange risk",
+                "currency risk",
+                "fx exposure"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "healthcare": {
+      "name": "Healthcare & Medical",
+      "subcategories": {
+        "clinical_skills": {
+          "name": "Clinical Skills",
+          "skills": [
+            {
+              "id": "SK530",
+              "name": "Patient Care",
+              "synonyms": [
+                "patient care",
+                "direct patient care",
+                "bedside care"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK531",
+              "name": "ICU Care",
+              "synonyms": [
+                "icu",
+                "intensive care",
+                "critical care",
+                "icu care"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK532",
+              "name": "Clinical Operations",
+              "synonyms": [
+                "clinical operations",
+                "clinical management",
+                "clinical admin"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK533",
+              "name": "Staffing",
+              "synonyms": [
+                "staffing",
+                "staff scheduling",
+                "workforce planning",
+                "staffing optimization"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK534",
+              "name": "Resource Allocation",
+              "synonyms": [
+                "resource allocation",
+                "resource management",
+                "resource planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK535",
+              "name": "Infection Control",
+              "synonyms": [
+                "infection control",
+                "infection prevention",
+                "ic"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK536",
+              "name": "Quality Improvement",
+              "synonyms": [
+                "quality",
+                "quality improvement",
+                "qi",
+                "quality assurance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK537",
+              "name": "Patient Safety",
+              "synonyms": [
+                "safety",
+                "patient safety",
+                "safety protocols"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK538",
+              "name": "Epic EHR",
+              "synonyms": [
+                "epic",
+                "epic ehr",
+                "epic systems"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK539",
+              "name": "Cerner",
+              "synonyms": [
+                "cerner",
+                "cerner ehr",
+                "cerner millennium"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK540",
+              "name": "EHR Systems",
+              "synonyms": [
+                "ehr",
+                "electronic health records",
+                "emr",
+                "electronic medical records"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK541",
+              "name": "Clinical Training",
+              "synonyms": [
+                "training",
+                "clinical training",
+                "staff training"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK542",
+              "name": "Healthcare Compliance",
+              "synonyms": [
+                "compliance",
+                "healthcare compliance",
+                "regulatory compliance",
+                "hipaa"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "hospital_operations": {
+          "name": "Hospital Operations",
+          "skills": [
+            {
+              "id": "SK861",
+              "name": "Patient Flow",
+              "synonyms": [
+                "patient flow",
+                "patient throughput"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK862",
+              "name": "Bed Occupancy",
+              "synonyms": [
+                "bed occupancy",
+                "bed management",
+                "census management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK863",
+              "name": "Healthcare Billing",
+              "synonyms": [
+                "billing",
+                "medical billing",
+                "healthcare billing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK864",
+              "name": "NABH",
+              "synonyms": [
+                "nabh",
+                "nabh accreditation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK865",
+              "name": "JCI Accreditation",
+              "synonyms": [
+                "jci",
+                "joint commission international"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK866",
+              "name": "Quality Metrics",
+              "synonyms": [
+                "quality metrics",
+                "healthcare quality metrics"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK867",
+              "name": "Length of Stay",
+              "synonyms": [
+                "los",
+                "length of stay"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK868",
+              "name": "Readmission Analysis",
+              "synonyms": [
+                "readmission",
+                "readmission rates",
+                "30-day readmission"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK869",
+              "name": "MediTech",
+              "synonyms": [
+                "meditech",
+                "meditech ehr"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK870",
+              "name": "HIS",
+              "synonyms": [
+                "his",
+                "hospital information system"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK871",
+              "name": "Revenue Cycle Management",
+              "synonyms": [
+                "revenue cycle management",
+                "rcm"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK872",
+              "name": "Insurance Claims",
+              "synonyms": [
+                "insurance claims",
+                "claims processing",
+                "medical claims"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "healthcare_ops": {
+          "name": "Healthcare Operations",
+          "skills": [
+            {
+              "id": "healthcare_operations",
+              "name": "Healthcare Operations",
+              "synonyms": [
+                "hospital operations",
+                "clinical operations"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "revenue_cycle",
+              "name": "Revenue Cycle",
+              "synonyms": [
+                "revenue cycle management",
+                "rcm",
+                "medical billing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "healthcare_analytics",
+              "name": "Healthcare Analytics",
+              "synonyms": [
+                "health analytics",
+                "clinical analytics"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "marketing": {
+      "name": "Marketing & Communications",
+      "subcategories": {
+        "digital_marketing": {
+          "name": "Digital Marketing",
+          "skills": [
+            {
+              "id": "SK560",
+              "name": "Google Ads",
+              "synonyms": [
+                "google ads",
+                "adwords",
+                "google adwords",
+                "ppc"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK561",
+              "name": "Paid Search",
+              "synonyms": [
+                "paid search",
+                "sem",
+                "search engine marketing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK562",
+              "name": "Paid Social",
+              "synonyms": [
+                "paid social",
+                "social media advertising",
+                "facebook ads",
+                "linkedin ads"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK563",
+              "name": "Programmatic Advertising",
+              "synonyms": [
+                "programmatic",
+                "programmatic advertising",
+                "dsp",
+                "rtb"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK564",
+              "name": "Keyword Research",
+              "synonyms": [
+                "keyword research",
+                "keyword analysis",
+                "keyword planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK565",
+              "name": "Google Analytics",
+              "synonyms": [
+                "google analytics",
+                "ga",
+                "ga4",
+                "google analytics 4"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK566",
+              "name": "Brand Development",
+              "synonyms": [
+                "brand development",
+                "brand building",
+                "brand strategy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK567",
+              "name": "CRM",
+              "synonyms": [
+                "crm",
+                "customer relationship management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK568",
+              "name": "Copywriting",
+              "synonyms": [
+                "copywriting",
+                "copy writing",
+                "ad copy",
+                "marketing copy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK569",
+              "name": "Marketing Automation",
+              "synonyms": [
+                "marketing automation",
+                "automation",
+                "marketing ops"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "marketing_tools": {
+          "name": "Marketing Tools",
+          "skills": [
+            {
+              "id": "SK648",
+              "name": "Mailchimp",
+              "synonyms": [
+                "mailchimp",
+                "mail chimp"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK649",
+              "name": "Marketo",
+              "synonyms": [
+                "marketo",
+                "adobe marketo"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK650",
+              "name": "Conversion Optimization",
+              "synonyms": [
+                "conversion optimization",
+                "cro",
+                "conversion rate optimization"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "brand_management": {
+          "name": "Brand Management",
+          "skills": [
+            {
+              "id": "SK839",
+              "name": "ATL Marketing",
+              "synonyms": [
+                "atl",
+                "above the line",
+                "atl marketing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK840",
+              "name": "BTL Marketing",
+              "synonyms": [
+                "btl",
+                "below the line",
+                "btl marketing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK841",
+              "name": "Consumer Segmentation",
+              "synonyms": [
+                "consumer segmentation",
+                "audience segmentation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK842",
+              "name": "P&L Management",
+              "synonyms": [
+                "p&l management",
+                "profit and loss",
+                "p&l ownership"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK843",
+              "name": "Category Development",
+              "synonyms": [
+                "category development",
+                "category growth"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK844",
+              "name": "Nielsen",
+              "synonyms": [
+                "nielsen",
+                "nielsen data",
+                "nielsen retail"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK845",
+              "name": "IRI",
+              "synonyms": [
+                "iri",
+                "iri data",
+                "information resources"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK846",
+              "name": "Digital Media Planning",
+              "synonyms": [
+                "digital media planning",
+                "media planning",
+                "media buying"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK847",
+              "name": "Agency Management",
+              "synonyms": [
+                "agency management",
+                "agency relationship"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "marketing_core": {
+          "name": "Marketing Core",
+          "skills": [
+            {
+              "id": "product_launches",
+              "name": "Product Launches",
+              "synonyms": [
+                "product launch",
+                "launch planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "partnerships_mktg",
+              "name": "Partnerships",
+              "synonyms": [
+                "strategic partnerships",
+                "business partnerships"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "market_expansion",
+              "name": "Market Expansion",
+              "synonyms": [
+                "market development",
+                "geographic expansion"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "lead_qualification",
+              "name": "Lead Qualification",
+              "synonyms": [
+                "lead scoring",
+                "lead management"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "security": {
+      "name": "Cybersecurity",
+      "subcategories": {
+        "security_tools": {
+          "name": "Security Tools & Frameworks",
+          "skills": [
+            {
+              "id": "SK621",
+              "name": "Vulnerability Assessment",
+              "synonyms": [
+                "vulnerability assessment",
+                "vuln assessment",
+                "va"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK622",
+              "name": "SIEM",
+              "synonyms": [
+                "siem",
+                "security information and event management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK623",
+              "name": "SOAR",
+              "synonyms": [
+                "soar",
+                "security orchestration"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK624",
+              "name": "CISM",
+              "synonyms": [
+                "cism",
+                "certified information security manager"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK625",
+              "name": "OWASP",
+              "synonyms": [
+                "owasp",
+                "owasp top 10"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "project_management": {
+      "name": "Project Management",
+      "subcategories": {
+        "pm_tools": {
+          "name": "Project Management Tools",
+          "skills": [
+            {
+              "id": "SK626",
+              "name": "Asana",
+              "synonyms": [
+                "asana"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK627",
+              "name": "Monday.com",
+              "synonyms": [
+                "monday.com",
+                "monday"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK628",
+              "name": "Trello",
+              "synonyms": [
+                "trello"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "methodologies": {
+          "name": "PM Methodologies",
+          "skills": [
+            {
+              "id": "SK629",
+              "name": "Waterfall",
+              "synonyms": [
+                "waterfall",
+                "waterfall methodology"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK630",
+              "name": "Lean",
+              "synonyms": [
+                "lean",
+                "lean methodology",
+                "lean management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK631",
+              "name": "Six Sigma",
+              "synonyms": [
+                "six sigma",
+                "6 sigma",
+                "lean six sigma"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK632",
+              "name": "OKR",
+              "synonyms": [
+                "okr",
+                "objectives and key results"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK633",
+              "name": "KPI",
+              "synonyms": [
+                "kpi",
+                "key performance indicators"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "pm_core": {
+          "name": "Project Management Core",
+          "skills": [
+            {
+              "id": "roadmap_planning",
+              "name": "Roadmap Planning",
+              "synonyms": [
+                "roadmapping",
+                "product roadmap"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "stakeholder_alignment",
+              "name": "Stakeholder Alignment",
+              "synonyms": [
+                "stakeholder management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "pmo_skills",
+              "name": "PMO",
+              "synonyms": [
+                "project management office",
+                "pmo governance"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "hr": {
+      "name": "Human Resources",
+      "subcategories": {
+        "hr_skills": {
+          "name": "HR Skills",
+          "skills": [
+            {
+              "id": "SK661",
+              "name": "Talent Acquisition",
+              "synonyms": [
+                "talent acquisition",
+                "ta",
+                "recruiting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK662",
+              "name": "Recruiting",
+              "synonyms": [
+                "recruiting",
+                "recruitment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK663",
+              "name": "Onboarding",
+              "synonyms": [
+                "onboarding",
+                "employee onboarding"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK664",
+              "name": "Performance Management",
+              "synonyms": [
+                "performance management",
+                "performance reviews"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK665",
+              "name": "Compensation",
+              "synonyms": [
+                "compensation",
+                "comp",
+                "total rewards"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK666",
+              "name": "Benefits Administration",
+              "synonyms": [
+                "benefits administration",
+                "benefits",
+                "employee benefits"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK667",
+              "name": "HRIS",
+              "synonyms": [
+                "hris",
+                "human resource information system"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK668",
+              "name": "BambooHR",
+              "synonyms": [
+                "bamboohr",
+                "bamboo hr"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK669",
+              "name": "Greenhouse",
+              "synonyms": [
+                "greenhouse",
+                "greenhouse ats"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK670",
+              "name": "Lever",
+              "synonyms": [
+                "lever",
+                "lever ats"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK671",
+              "name": "Employee Engagement",
+              "synonyms": [
+                "employee engagement",
+                "engagement"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK672",
+              "name": "Succession Planning",
+              "synonyms": [
+                "succession planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK673",
+              "name": "DEI",
+              "synonyms": [
+                "dei",
+                "diversity equity inclusion",
+                "d&i",
+                "diversity and inclusion"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK674",
+              "name": "Labor Relations",
+              "synonyms": [
+                "labor relations",
+                "employee relations",
+                "er"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "talent_management": {
+          "name": "Talent Management",
+          "skills": [
+            {
+              "id": "SK700",
+              "name": "9-Box Grid",
+              "synonyms": [
+                "9-box",
+                "9 box",
+                "9-box grid",
+                "nine box"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK701",
+              "name": "Talent Mapping",
+              "synonyms": [
+                "talent mapping",
+                "talent assessment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK702",
+              "name": "Competency Modeling",
+              "synonyms": [
+                "competency modeling",
+                "competency framework",
+                "competencies"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK703",
+              "name": "Leadership Development",
+              "synonyms": [
+                "leadership development",
+                "leadership training",
+                "leader development"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK704",
+              "name": "SAP SuccessFactors",
+              "synonyms": [
+                "sap successfactors",
+                "successfactors",
+                "success factors"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK705",
+              "name": "Cornerstone",
+              "synonyms": [
+                "cornerstone",
+                "cornerstone ondemand",
+                "csod"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK706",
+              "name": "Labor Law",
+              "synonyms": [
+                "labor law",
+                "employment law",
+                "labor relations law"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK707",
+              "name": "HR Governance",
+              "synonyms": [
+                "hr governance",
+                "hr policies",
+                "hr compliance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK708",
+              "name": "SHRM",
+              "synonyms": [
+                "shrm",
+                "shrm-cp",
+                "shrm-scp",
+                "society for human resource management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK709",
+              "name": "Hogan Assessments",
+              "synonyms": [
+                "hogan assessments",
+                "hogan",
+                "hogan personality"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "compensation_benefits": {
+          "name": "Compensation & Benefits",
+          "skills": [
+            {
+              "id": "SK825",
+              "name": "Salary Structures",
+              "synonyms": [
+                "salary structures",
+                "pay structures",
+                "compensation structure"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK826",
+              "name": "Mercer",
+              "synonyms": [
+                "mercer",
+                "mercer compensation",
+                "mercer ipr"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK827",
+              "name": "Willis Towers Watson",
+              "synonyms": [
+                "willis towers watson",
+                "wtw",
+                "towers watson"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK828",
+              "name": "Compensation Cycles",
+              "synonyms": [
+                "compensation cycles",
+                "comp cycles",
+                "annual comp review"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK829",
+              "name": "Merit Increases",
+              "synonyms": [
+                "merit",
+                "merit increase",
+                "merit pay"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK830",
+              "name": "Bonus Administration",
+              "synonyms": [
+                "bonus",
+                "bonus planning",
+                "incentive compensation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK831",
+              "name": "LTI",
+              "synonyms": [
+                "lti",
+                "long-term incentives",
+                "ltip",
+                "equity compensation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK832",
+              "name": "Job Grading",
+              "synonyms": [
+                "job grading",
+                "job evaluation",
+                "hay grading"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK833",
+              "name": "Leveling",
+              "synonyms": [
+                "leveling",
+                "job leveling",
+                "career leveling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK834",
+              "name": "Internal Equity",
+              "synonyms": [
+                "internal equity",
+                "pay equity",
+                "compensation equity"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK835",
+              "name": "Benchmarking",
+              "synonyms": [
+                "benchmarking",
+                "salary benchmarking",
+                "compensation benchmarking"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK836",
+              "name": "Pensions",
+              "synonyms": [
+                "pensions",
+                "pension administration",
+                "retirement benefits"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK837",
+              "name": "SAP HCM",
+              "synonyms": [
+                "sap hcm",
+                "sap hr",
+                "sap human capital"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK838",
+              "name": "GRP Certification",
+              "synonyms": [
+                "grp",
+                "global remuneration professional"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "hr_operations": {
+          "name": "HR Operations",
+          "skills": [
+            {
+              "id": "policy_design_hr",
+              "name": "Policy Design",
+              "synonyms": [
+                "hr policy",
+                "policy development"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "sourcing",
+              "name": "Sourcing",
+              "synonyms": [
+                "candidate sourcing",
+                "talent sourcing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "ats",
+              "name": "ATS",
+              "synonyms": [
+                "applicant tracking system",
+                "recruiting software"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "employer_branding",
+              "name": "Employer Branding",
+              "synonyms": [
+                "employment brand",
+                "evp"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "hiring_funnels",
+              "name": "Hiring Funnels",
+              "synonyms": [
+                "recruitment funnel",
+                "talent pipeline"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "bonus_cycles",
+              "name": "Bonus Cycles",
+              "synonyms": [
+                "incentive planning",
+                "bonus administration"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "equity_plans",
+              "name": "Equity Plans",
+              "synonyms": [
+                "stock options",
+                "esop",
+                "equity compensation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "competency_design",
+              "name": "Competency Design",
+              "synonyms": [
+                "competency frameworks",
+                "skill frameworks"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "training_programs",
+              "name": "Training Programs",
+              "synonyms": [
+                "training design",
+                "learning programs"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "sales": {
+      "name": "Sales",
+      "subcategories": {
+        "sales_skills": {
+          "name": "Sales Skills",
+          "skills": [
+            {
+              "id": "SK675",
+              "name": "Lead Generation",
+              "synonyms": [
+                "lead generation",
+                "lead gen",
+                "prospecting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK676",
+              "name": "Cold Calling",
+              "synonyms": [
+                "cold calling",
+                "cold outreach"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK677",
+              "name": "Closing",
+              "synonyms": [
+                "closing",
+                "closing deals",
+                "deal closing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK678",
+              "name": "Sales Forecasting",
+              "synonyms": [
+                "sales forecasting",
+                "revenue forecasting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK679",
+              "name": "Pipeline Management",
+              "synonyms": [
+                "pipeline management",
+                "sales pipeline"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK680",
+              "name": "Consultative Selling",
+              "synonyms": [
+                "consultative selling",
+                "consultative sales"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK681",
+              "name": "Solution Selling",
+              "synonyms": [
+                "solution selling",
+                "solutions sales"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK682",
+              "name": "HubSpot Sales",
+              "synonyms": [
+                "hubspot sales",
+                "hubspot crm"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK683",
+              "name": "Outreach",
+              "synonyms": [
+                "outreach",
+                "outreach.io"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK684",
+              "name": "SalesLoft",
+              "synonyms": [
+                "salesloft",
+                "sales loft"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK685",
+              "name": "Gong",
+              "synonyms": [
+                "gong",
+                "gong.io"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "strategy": {
+      "name": "Strategy & Consulting",
+      "subcategories": {
+        "strategy_skills": {
+          "name": "Strategy Skills",
+          "skills": [
+            {
+              "id": "SK710",
+              "name": "Strategic Assessment",
+              "synonyms": [
+                "strategic assessment",
+                "strategy assessment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK711",
+              "name": "Competitive Analysis",
+              "synonyms": [
+                "competitive analysis",
+                "competitor analysis",
+                "competitive intelligence"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK712",
+              "name": "Market Entry",
+              "synonyms": [
+                "market entry",
+                "market entry strategy",
+                "go-to-market"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK713",
+              "name": "Cost Optimization",
+              "synonyms": [
+                "cost optimization",
+                "cost reduction",
+                "cost savings"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK714",
+              "name": "Process Mapping",
+              "synonyms": [
+                "process mapping",
+                "process documentation",
+                "business process mapping"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK715",
+              "name": "Pricing Strategy",
+              "synonyms": [
+                "pricing strategy",
+                "pricing",
+                "price optimization"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK716",
+              "name": "Scenario Planning",
+              "synonyms": [
+                "scenario planning",
+                "scenario analysis",
+                "what-if analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK717",
+              "name": "C-Suite Presentation",
+              "synonyms": [
+                "c-suite presentation",
+                "executive presentation",
+                "board presentation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK718",
+              "name": "Project Governance",
+              "synonyms": [
+                "project governance",
+                "governance framework"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK719",
+              "name": "PMO",
+              "synonyms": [
+                "pmo",
+                "project management office"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK720",
+              "name": "Risk Framework",
+              "synonyms": [
+                "risk framework",
+                "risk management framework",
+                "enterprise risk"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK721",
+              "name": "Transformation",
+              "synonyms": [
+                "transformation",
+                "business transformation",
+                "digital transformation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "marketing_mix",
+              "name": "Marketing Mix",
+              "synonyms": [
+                "4ps",
+                "marketing strategy",
+                "product mix"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "corporate_strategy": {
+          "name": "Corporate Strategy",
+          "skills": [
+            {
+              "id": "SK800",
+              "name": "Portfolio Review",
+              "synonyms": [
+                "portfolio review",
+                "portfolio analysis",
+                "business portfolio"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK801",
+              "name": "Synergy Assessment",
+              "synonyms": [
+                "synergy assessment",
+                "synergy analysis",
+                "synergy identification"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK802",
+              "name": "M&A",
+              "synonyms": [
+                "m&a",
+                "mergers and acquisitions",
+                "mergers & acquisitions",
+                "merger"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK803",
+              "name": "Due Diligence",
+              "synonyms": [
+                "due diligence",
+                "dd",
+                "commercial due diligence",
+                "cdd"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK804",
+              "name": "Integration Planning",
+              "synonyms": [
+                "integration planning",
+                "post-merger integration",
+                "pmi"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK805",
+              "name": "Business Planning",
+              "synonyms": [
+                "business planning",
+                "annual planning",
+                "strategic planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK806",
+              "name": "Market Sizing",
+              "synonyms": [
+                "market sizing",
+                "tam sam som",
+                "market size analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK807",
+              "name": "Price Benchmarking",
+              "synonyms": [
+                "price benchmarking",
+                "pricing benchmarking",
+                "competitive pricing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK808",
+              "name": "Hypothesis-Driven Analysis",
+              "synonyms": [
+                "hypothesis-driven analysis",
+                "hypothesis testing",
+                "structured problem solving"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "strategy_core": {
+          "name": "Strategic Planning",
+          "skills": [
+            {
+              "id": "portfolio_strategy",
+              "name": "Portfolio Strategy",
+              "synonyms": [
+                "portfolio management strategy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "market_modeling",
+              "name": "Market Modeling",
+              "synonyms": [
+                "market models",
+                "market analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "competitor_benchmarking",
+              "name": "Competitor Benchmarking",
+              "synonyms": [
+                "competitive benchmarking",
+                "competitor analysis"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "legal": {
+      "name": "Legal",
+      "subcategories": {
+        "legal_skills": {
+          "name": "Legal Skills",
+          "skills": [
+            {
+              "id": "SK722",
+              "name": "Commercial Contracts",
+              "synonyms": [
+                "commercial contracts",
+                "contract drafting",
+                "contract negotiation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK723",
+              "name": "NDA",
+              "synonyms": [
+                "nda",
+                "non-disclosure agreement",
+                "confidentiality agreement"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK724",
+              "name": "Licensing",
+              "synonyms": [
+                "licensing",
+                "license agreements",
+                "licensing agreements"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK725",
+              "name": "Anti-Bribery",
+              "synonyms": [
+                "anti-bribery",
+                "anti-corruption",
+                "fcpa",
+                "uk bribery act"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK726",
+              "name": "Product Liability",
+              "synonyms": [
+                "product liability",
+                "product law"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK727",
+              "name": "Corporate Governance",
+              "synonyms": [
+                "corporate governance",
+                "governance",
+                "board governance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK728",
+              "name": "Board Resolutions",
+              "synonyms": [
+                "board resolutions",
+                "board minutes",
+                "corporate resolutions"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK729",
+              "name": "Company Secretary",
+              "synonyms": [
+                "company secretary",
+                "corporate secretary",
+                "secretarial"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK730",
+              "name": "Legal Risk Assessment",
+              "synonyms": [
+                "legal risk assessment",
+                "legal risk",
+                "legal review"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK731",
+              "name": "CIPP",
+              "synonyms": [
+                "cipp",
+                "cipp/e",
+                "certified information privacy professional"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "legal_core": {
+          "name": "Legal Skills",
+          "skills": [
+            {
+              "id": "arbitration",
+              "name": "Arbitration",
+              "synonyms": [
+                "dispute resolution",
+                "arbitration proceedings"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "labeling_legal",
+              "name": "Labeling",
+              "synonyms": [
+                "product labeling",
+                "regulatory labeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "corporate_filings",
+              "name": "Corporate Filings",
+              "synonyms": [
+                "statutory filings",
+                "company filings"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "shareholder_compliance",
+              "name": "Shareholder Compliance",
+              "synonyms": [
+                "shareholder relations",
+                "investor compliance"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "public_policy": {
+      "name": "Public Policy",
+      "subcategories": {
+        "policy_skills": {
+          "name": "Policy Skills",
+          "skills": [
+            {
+              "id": "SK732",
+              "name": "Policy Research",
+              "synonyms": [
+                "policy research",
+                "policy analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK733",
+              "name": "Impact Assessment",
+              "synonyms": [
+                "impact assessment",
+                "impact analysis",
+                "regulatory impact"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK734",
+              "name": "Regulatory Analysis",
+              "synonyms": [
+                "regulatory analysis",
+                "regulatory review"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK735",
+              "name": "Stakeholder Consultation",
+              "synonyms": [
+                "stakeholder consultation",
+                "stakeholder engagement",
+                "public consultation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK736",
+              "name": "Public Hearings",
+              "synonyms": [
+                "public hearings",
+                "public meetings"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK737",
+              "name": "Policy Brief",
+              "synonyms": [
+                "policy brief",
+                "policy briefing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK738",
+              "name": "White Paper",
+              "synonyms": [
+                "white paper",
+                "white papers",
+                "position paper"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK739",
+              "name": "Legislative Summary",
+              "synonyms": [
+                "legislative summary",
+                "legislative analysis",
+                "bill analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK740",
+              "name": "Cost-Benefit Analysis",
+              "synonyms": [
+                "cost-benefit analysis",
+                "cba",
+                "benefit-cost analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK741",
+              "name": "Evidence-Based Policy",
+              "synonyms": [
+                "evidence-based policy",
+                "evidence-based",
+                "data-driven policy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK742",
+              "name": "Grant Management",
+              "synonyms": [
+                "grant management",
+                "grants administration",
+                "grant writing"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "policy_research": {
+          "name": "Policy Research",
+          "skills": [
+            {
+              "id": "socio_economic_research",
+              "name": "Socio-Economic Research",
+              "synonyms": [
+                "social research",
+                "economic research"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "impact_evaluation",
+              "name": "Impact Evaluation",
+              "synonyms": [
+                "impact assessment",
+                "program evaluation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "stata",
+              "name": "Stata",
+              "synonyms": [
+                "stata analysis",
+                "statistical analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "stakeholder_lobbying",
+              "name": "Stakeholder Lobbying",
+              "synonyms": [
+                "government lobbying",
+                "advocacy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "regulatory_tracking",
+              "name": "Regulatory Tracking",
+              "synonyms": [
+                "policy tracking",
+                "regulation monitoring"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "program_monitoring",
+              "name": "Program Monitoring",
+              "synonyms": [
+                "project monitoring",
+                "m&e"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "impact_metrics",
+              "name": "Impact Metrics",
+              "synonyms": [
+                "outcome metrics",
+                "impact kpis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "sdgs",
+              "name": "SDGs",
+              "synonyms": [
+                "sustainable development goals",
+                "un sdgs"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "accounting": {
+      "name": "Accounting & Audit",
+      "subcategories": {
+        "accounting_skills": {
+          "name": "Accounting Skills",
+          "skills": [
+            {
+              "id": "SK743",
+              "name": "Financial Statements",
+              "synonyms": [
+                "financial statements",
+                "financial reporting",
+                "fs preparation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK744",
+              "name": "Account Reconciliation",
+              "synonyms": [
+                "account reconciliation",
+                "reconciliation",
+                "balance sheet reconciliation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK745",
+              "name": "COSO",
+              "synonyms": [
+                "coso",
+                "coso framework",
+                "internal control framework"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK746",
+              "name": "Internal Controls",
+              "synonyms": [
+                "internal controls",
+                "ic",
+                "control environment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK747",
+              "name": "Financial Consolidation",
+              "synonyms": [
+                "financial consolidation",
+                "consolidation",
+                "group consolidation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK748",
+              "name": "Intercompany",
+              "synonyms": [
+                "intercompany",
+                "intercompany transactions",
+                "ic transactions"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK749",
+              "name": "Group Reporting",
+              "synonyms": [
+                "group reporting",
+                "consolidated reporting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK750",
+              "name": "CaseWare",
+              "synonyms": [
+                "caseware",
+                "caseware working papers"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "tax": {
+          "name": "Tax",
+          "skills": [
+            {
+              "id": "tax_returns",
+              "name": "Tax Returns",
+              "synonyms": [
+                "tax filing",
+                "tax preparation",
+                "tax forms"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "tax_research",
+              "name": "Tax Research",
+              "synonyms": [
+                "tax law research",
+                "tax code research"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "international_tax",
+              "name": "International Tax",
+              "synonyms": [
+                "cross-border tax",
+                "global tax",
+                "foreign tax"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "market_research": {
+      "name": "Market Research",
+      "subcategories": {
+        "research_skills": {
+          "name": "Research Skills",
+          "skills": [
+            {
+              "id": "SK751",
+              "name": "Qualitative Research",
+              "synonyms": [
+                "qualitative research",
+                "qual research",
+                "qualitative methods"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK752",
+              "name": "Quantitative Research",
+              "synonyms": [
+                "quantitative research",
+                "quant research",
+                "quantitative methods"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK753",
+              "name": "Focus Groups",
+              "synonyms": [
+                "focus groups",
+                "focus group moderation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK754",
+              "name": "Survey Design",
+              "synonyms": [
+                "survey design",
+                "questionnaire design",
+                "survey methodology"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK755",
+              "name": "Segmentation",
+              "synonyms": [
+                "segmentation",
+                "market segmentation",
+                "customer segmentation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK756",
+              "name": "Brand Tracking",
+              "synonyms": [
+                "brand tracking",
+                "brand health tracking",
+                "brand measurement"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK757",
+              "name": "Qualtrics",
+              "synonyms": [
+                "qualtrics",
+                "qualtrics xm"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK758",
+              "name": "Consumer Personas",
+              "synonyms": [
+                "consumer personas",
+                "buyer personas",
+                "customer personas"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK759",
+              "name": "Journey Mapping",
+              "synonyms": [
+                "journey mapping",
+                "customer journey mapping",
+                "user journey"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK760",
+              "name": "Brand Positioning",
+              "synonyms": [
+                "brand positioning",
+                "positioning strategy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK761",
+              "name": "Product Launch",
+              "synonyms": [
+                "product launch",
+                "go-to-market",
+                "product introduction"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK762",
+              "name": "Pricing Research",
+              "synonyms": [
+                "pricing research",
+                "price research",
+                "willingness to pay"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK763",
+              "name": "Consumer Insights",
+              "synonyms": [
+                "consumer insights",
+                "customer insights",
+                "shopper insights"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "supply_chain": {
+      "name": "Supply Chain",
+      "subcategories": {
+        "procurement": {
+          "name": "Procurement & Sourcing",
+          "skills": [
+            {
+              "id": "SK848",
+              "name": "Strategic Sourcing",
+              "synonyms": [
+                "strategic sourcing",
+                "sourcing strategy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK849",
+              "name": "Supplier Evaluation",
+              "synonyms": [
+                "supplier evaluation",
+                "vendor evaluation",
+                "supplier assessment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK850",
+              "name": "Cost Breakdown Analysis",
+              "synonyms": [
+                "cost breakdown",
+                "should cost",
+                "cost breakdown analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK851",
+              "name": "Category Management",
+              "synonyms": [
+                "category management",
+                "spend category"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK852",
+              "name": "RFQ",
+              "synonyms": [
+                "rfq",
+                "request for quotation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK853",
+              "name": "RFP",
+              "synonyms": [
+                "rfp",
+                "request for proposal"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK854",
+              "name": "Commodity Forecasting",
+              "synonyms": [
+                "commodity forecasting",
+                "commodity pricing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK855",
+              "name": "Supplier Performance",
+              "synonyms": [
+                "supplier performance",
+                "vendor performance",
+                "supplier scorecard"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK856",
+              "name": "APQP",
+              "synonyms": [
+                "apqp",
+                "advanced product quality planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK857",
+              "name": "PPAP",
+              "synonyms": [
+                "ppap",
+                "production part approval process"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK858",
+              "name": "Supplier Audit",
+              "synonyms": [
+                "supplier audit",
+                "vendor audit"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK859",
+              "name": "SAP MM",
+              "synonyms": [
+                "sap mm",
+                "sap materials management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK860",
+              "name": "Ariba",
+              "synonyms": [
+                "ariba",
+                "sap ariba"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "procurement_mgmt",
+              "name": "Procurement",
+              "synonyms": [
+                "purchasing",
+                "buying",
+                "procurement management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "inventory_mgmt",
+              "name": "Inventory Management",
+              "synonyms": [
+                "stock management",
+                "inventory control"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "demand_planning",
+              "name": "Demand Planning",
+              "synonyms": [
+                "demand forecasting",
+                "demand analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "sop",
+              "name": "S&OP",
+              "synonyms": [
+                "sales and operations planning",
+                "siop",
+                "integrated business planning"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "life_sciences": {
+      "name": "Life Sciences",
+      "subcategories": {
+        "regulatory_affairs": {
+          "name": "Regulatory Affairs",
+          "skills": [
+            {
+              "id": "SK873",
+              "name": "Regulatory Dossier",
+              "synonyms": [
+                "regulatory dossier",
+                "registration dossier"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK874",
+              "name": "eCTD",
+              "synonyms": [
+                "ectd",
+                "electronic common technical document"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK875",
+              "name": "IMPD",
+              "synonyms": [
+                "impd",
+                "investigational medicinal product dossier"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK876",
+              "name": "ANDA",
+              "synonyms": [
+                "anda",
+                "abbreviated new drug application"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK877",
+              "name": "Labeling Compliance",
+              "synonyms": [
+                "labeling compliance",
+                "product labeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK878",
+              "name": "EMA Guidelines",
+              "synonyms": [
+                "ema",
+                "european medicines agency"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK879",
+              "name": "FDA Submissions",
+              "synonyms": [
+                "fda",
+                "fda submission",
+                "fda approval"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK880",
+              "name": "CDSCO",
+              "synonyms": [
+                "cdsco",
+                "central drugs standard control"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK881",
+              "name": "CMC",
+              "synonyms": [
+                "cmc",
+                "chemistry manufacturing controls"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK882",
+              "name": "GMP",
+              "synonyms": [
+                "gmp",
+                "good manufacturing practice"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK883",
+              "name": "Regulatory Affairs",
+              "synonyms": [
+                "regulatory affairs",
+                "ra"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "fda_regulations",
+              "name": "FDA Regulations",
+              "synonyms": [
+                "fda",
+                "fda compliance",
+                "fda guidelines"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "clinical_trials",
+              "name": "Clinical Trials",
+              "synonyms": [
+                "clinical research",
+                "clinical studies",
+                "phase trials"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "drug_approval",
+              "name": "Drug Approval",
+              "synonyms": [
+                "nda",
+                "bla",
+                "drug registration"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "pharmacovigilance",
+              "name": "Pharmacovigilance",
+              "synonyms": [
+                "drug safety",
+                "adverse events",
+                "pv"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "regulatory_submissions",
+              "name": "Regulatory Submissions",
+              "synonyms": [
+                "regulatory filings",
+                "submissions management"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "banking": {
+      "name": "Banking & Finance",
+      "subcategories": {
+        "risk_management": {
+          "name": "Risk Management",
+          "skills": [
+            {
+              "id": "SK884",
+              "name": "Credit Scoring",
+              "synonyms": [
+                "credit scoring",
+                "credit score modeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK885",
+              "name": "PD Modeling",
+              "synonyms": [
+                "pd",
+                "probability of default"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK886",
+              "name": "LGD Modeling",
+              "synonyms": [
+                "lgd",
+                "loss given default"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK887",
+              "name": "EAD Modeling",
+              "synonyms": [
+                "ead",
+                "exposure at default"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK888",
+              "name": "ECB Regulations",
+              "synonyms": [
+                "ecb",
+                "european central bank"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK889",
+              "name": "PRA Regulations",
+              "synonyms": [
+                "pra",
+                "prudential regulation authority"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK890",
+              "name": "RBI Regulations",
+              "synonyms": [
+                "rbi",
+                "reserve bank of india"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK891",
+              "name": "FDIC",
+              "synonyms": [
+                "fdic",
+                "federal deposit insurance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK892",
+              "name": "ICAAP",
+              "synonyms": [
+                "icaap",
+                "internal capital adequacy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK893",
+              "name": "ILAAP",
+              "synonyms": [
+                "ilaap",
+                "internal liquidity adequacy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK894",
+              "name": "Stress Testing",
+              "synonyms": [
+                "stress testing",
+                "stress test",
+                "scenario stress testing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK895",
+              "name": "Basel Framework",
+              "synonyms": [
+                "basel",
+                "basel iii",
+                "basel iv"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "market_risk",
+              "name": "Market Risk",
+              "synonyms": [
+                "market risk analysis",
+                "trading risk"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "risk_modeling",
+              "name": "Risk Modeling",
+              "synonyms": [
+                "risk models",
+                "quantitative risk"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "var_analysis",
+              "name": "VaR",
+              "synonyms": [
+                "value at risk",
+                "var calculation",
+                "var modeling"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "investment_banking": {
+          "name": "Investment Banking",
+          "skills": [
+            {
+              "id": "leveraged_finance",
+              "name": "Leveraged Finance",
+              "synonyms": [
+                "lbo",
+                "leveraged buyout",
+                "lev fin"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "pitch_decks",
+              "name": "Pitch Decks",
+              "synonyms": [
+                "pitch books",
+                "pitchbooks",
+                "investor presentations"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "deal_structuring",
+              "name": "Deal Structuring",
+              "synonyms": [
+                "transaction structuring",
+                "deal execution"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "insurance": {
+      "name": "Insurance",
+      "subcategories": {
+        "actuarial": {
+          "name": "Actuarial Science",
+          "skills": [
+            {
+              "id": "SK896",
+              "name": "Mortality Studies",
+              "synonyms": [
+                "mortality study",
+                "mortality analysis",
+                "life tables"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK897",
+              "name": "Morbidity Analysis",
+              "synonyms": [
+                "morbidity",
+                "morbidity study"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK898",
+              "name": "Lapse Analysis",
+              "synonyms": [
+                "lapse analysis",
+                "persistency analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK899",
+              "name": "Product Pricing",
+              "synonyms": [
+                "product pricing",
+                "insurance pricing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK900",
+              "name": "Reserving",
+              "synonyms": [
+                "reserving",
+                "reserve calculation",
+                "actuarial reserving"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK901",
+              "name": "IBNR",
+              "synonyms": [
+                "ibnr",
+                "incurred but not reported"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK902",
+              "name": "IFRS 17",
+              "synonyms": [
+                "ifrs 17",
+                "ifrs17"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK903",
+              "name": "Solvency II",
+              "synonyms": [
+                "solvency ii",
+                "solvency 2"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK904",
+              "name": "Prophet",
+              "synonyms": [
+                "prophet",
+                "fis prophet"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK905",
+              "name": "SOA Exams",
+              "synonyms": [
+                "soa",
+                "society of actuaries"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK906",
+              "name": "Predictive Modeling",
+              "synonyms": [
+                "predictive modeling",
+                "predictive analytics"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "actuarial_science",
+              "name": "Actuarial Science",
+              "synonyms": [
+                "actuarial analysis",
+                "actuarial methods"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "loss_ratio",
+              "name": "Loss Ratio",
+              "synonyms": [
+                "claims ratio",
+                "loss analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "life_insurance",
+              "name": "Life Insurance",
+              "synonyms": [
+                "life products",
+                "life actuarial"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "pc_insurance",
+              "name": "P&C Insurance",
+              "synonyms": [
+                "property casualty",
+                "general insurance",
+                "non-life insurance"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "underwriting": {
+          "name": "Underwriting",
+          "skills": [
+            {
+              "id": "lapse_studies",
+              "name": "Lapse Studies",
+              "synonyms": [
+                "lapse analysis",
+                "persistency studies"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "underwriting_models",
+              "name": "Underwriting Models",
+              "synonyms": [
+                "risk underwriting",
+                "underwriting analytics"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "claims_review",
+              "name": "Claims Review",
+              "synonyms": [
+                "claims analysis",
+                "claims assessment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "actuarial_coordination",
+              "name": "Actuarial Coordination",
+              "synonyms": [
+                "actuarial liaison"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "real_estate": {
+      "name": "Real Estate",
+      "subcategories": {
+        "real_estate_skills": {
+          "name": "Real Estate Skills",
+          "skills": [
+            {
+              "id": "SK907",
+              "name": "Asset Performance",
+              "synonyms": [
+                "asset performance",
+                "property performance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK908",
+              "name": "Leasing Strategy",
+              "synonyms": [
+                "leasing strategy",
+                "leasing management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK909",
+              "name": "Tenant Negotiation",
+              "synonyms": [
+                "tenant negotiation",
+                "lease negotiation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK910",
+              "name": "Acquisition Modeling",
+              "synonyms": [
+                "acquisition modeling",
+                "property acquisition"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK911",
+              "name": "Facility Management",
+              "synonyms": [
+                "facility management",
+                "facilities management",
+                "fm"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK912",
+              "name": "Occupancy Management",
+              "synonyms": [
+                "occupancy",
+                "occupancy rate",
+                "occupancy management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK913",
+              "name": "Rent Roll",
+              "synonyms": [
+                "rent roll",
+                "rent roll analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK914",
+              "name": "Yardi",
+              "synonyms": [
+                "yardi",
+                "yardi voyager"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK915",
+              "name": "MRI Software",
+              "synonyms": [
+                "mri software",
+                "mri real estate"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK916",
+              "name": "Argus Enterprise",
+              "synonyms": [
+                "argus",
+                "argus enterprise"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "re_finance",
+              "name": "Real Estate Finance",
+              "synonyms": [
+                "property finance",
+                "real estate capital"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "property_valuation",
+              "name": "Property Valuation",
+              "synonyms": [
+                "real estate valuation",
+                "appraisal"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "cap_rate",
+              "name": "Cap Rate",
+              "synonyms": [
+                "capitalization rate",
+                "cap rate analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "noi",
+              "name": "NOI",
+              "synonyms": [
+                "net operating income",
+                "noi analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "reit",
+              "name": "REIT",
+              "synonyms": [
+                "real estate investment trust",
+                "reit analysis"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "education": {
+      "name": "Education",
+      "subcategories": {
+        "higher_education": {
+          "name": "Higher Education",
+          "skills": [
+            {
+              "id": "SK917",
+              "name": "Curriculum Design",
+              "synonyms": [
+                "curriculum design",
+                "curriculum development"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK918",
+              "name": "EQUIS Accreditation",
+              "synonyms": [
+                "equis",
+                "equis accreditation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK919",
+              "name": "AMBA Accreditation",
+              "synonyms": [
+                "amba",
+                "amba accreditation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK920",
+              "name": "Student Engagement",
+              "synonyms": [
+                "student engagement",
+                "student experience"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK921",
+              "name": "Faculty Coordination",
+              "synonyms": [
+                "faculty coordination",
+                "faculty management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK922",
+              "name": "Admissions",
+              "synonyms": [
+                "admissions",
+                "enrollment management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK923",
+              "name": "Exchange Programs",
+              "synonyms": [
+                "exchange programs",
+                "student exchange"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK924",
+              "name": "Moodle",
+              "synonyms": [
+                "moodle",
+                "moodle lms"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK925",
+              "name": "Canvas LMS",
+              "synonyms": [
+                "canvas",
+                "canvas lms"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK926",
+              "name": "Blackboard",
+              "synonyms": [
+                "blackboard",
+                "blackboard lms"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK927",
+              "name": "LMS",
+              "synonyms": [
+                "lms",
+                "learning management system"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "higher_ed": {
+          "name": "Higher Education",
+          "skills": [
+            {
+              "id": "student_services",
+              "name": "Student Services",
+              "synonyms": [
+                "student affairs",
+                "student support"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "academic_admin",
+              "name": "Academic Administration",
+              "synonyms": [
+                "academic affairs",
+                "faculty administration"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "university_governance",
+              "name": "University Governance",
+              "synonyms": [
+                "academic governance",
+                "shared governance"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "education_admin": {
+          "name": "Education Administration",
+          "skills": [
+            {
+              "id": "student_supervision",
+              "name": "Student Supervision",
+              "synonyms": [
+                "student advising",
+                "thesis supervision"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "academic_scheduling",
+              "name": "Academic Scheduling",
+              "synonyms": [
+                "course scheduling",
+                "timetabling"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "operations": {
+      "name": "Operations Management",
+      "subcategories": {
+        "ops_core": {
+          "name": "Operations Core",
+          "skills": [
+            {
+              "id": "kpi_frameworks",
+              "name": "KPI Frameworks",
+              "synonyms": [
+                "kpi design",
+                "performance metrics"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "operational_dashboards",
+              "name": "Operational Dashboards",
+              "synonyms": [
+                "ops dashboards",
+                "performance dashboards"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "vendor_management",
+              "name": "Vendor Management",
+              "synonyms": [
+                "supplier management",
+                "vendor relations"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "facility_planning",
+              "name": "Facility Planning",
+              "synonyms": [
+                "facilities planning",
+                "space planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "expense_control",
+              "name": "Expense Control",
+              "synonyms": [
+                "cost control",
+                "expense management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "pnl_management",
+              "name": "P&L",
+              "synonyms": [
+                "p&l management",
+                "profit and loss",
+                "pnl"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "budget_ownership",
+              "name": "Budget Ownership",
+              "synonyms": [
+                "budget management",
+                "budget responsibility"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "sales_leadership",
+              "name": "Sales Leadership",
+              "synonyms": [
+                "sales management",
+                "sales team leadership"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "org_design",
+              "name": "Org Design",
+              "synonyms": [
+                "organizational design",
+                "org structure"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "communications": {
+      "name": "Communications",
+      "subcategories": {
+        "comms_core": {
+          "name": "Corporate Communications",
+          "skills": [
+            {
+              "id": "media_relations",
+              "name": "Media Relations",
+              "synonyms": [
+                "press relations",
+                "journalist relations"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "speechwriting",
+              "name": "Speechwriting",
+              "synonyms": [
+                "speech writing",
+                "executive speeches"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "crisis_communications",
+              "name": "Crisis Communications",
+              "synonyms": [
+                "crisis comms",
+                "crisis management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "editorial_planning",
+              "name": "Editorial Planning",
+              "synonyms": [
+                "content calendar",
+                "editorial calendar"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "copy_editing",
+              "name": "Copy Editing",
+              "synonyms": [
+                "copyediting",
+                "proofreading"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "science": {
+      "name": "Science & Research",
+      "subcategories": {
+        "lab_research": {
+          "name": "Laboratory Research",
+          "skills": [
+            {
+              "id": "wet_lab",
+              "name": "Wet Lab",
+              "synonyms": [
+                "wet lab techniques",
+                "laboratory techniques"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "assay_development",
+              "name": "Assay Development",
+              "synonyms": [
+                "assay design",
+                "bioassays"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "glp",
+              "name": "GLP",
+              "synonyms": [
+                "good laboratory practice"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "publications",
+              "name": "Publications",
+              "synonyms": [
+                "scientific publications",
+                "research papers"
+              ],
+              "related_skills": []
+            }
+          ]
+        },
+        "environmental": {
+          "name": "Environmental Science",
+          "skills": [
+            {
+              "id": "eia",
+              "name": "EIA",
+              "synonyms": [
+                "environmental impact assessment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "air_quality",
+              "name": "Air Quality",
+              "synonyms": [
+                "air quality assessment",
+                "air monitoring"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "water_quality",
+              "name": "Water Quality",
+              "synonyms": [
+                "water quality assessment",
+                "water monitoring"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "iso_14001",
+              "name": "ISO 14001",
+              "synonyms": [
+                "environmental management system",
+                "ems"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "gri",
+              "name": "GRI",
+              "synonyms": [
+                "global reporting initiative",
+                "gri standards"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "csrd",
+              "name": "CSRD",
+              "synonyms": [
+                "corporate sustainability reporting directive"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "sustainability_reporting",
+              "name": "Sustainability Reporting",
+              "synonyms": [
+                "esg reporting",
+                "csr reporting"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "economics": {
+      "name": "Economics",
+      "subcategories": {
+        "economics_core": {
+          "name": "Economics Core",
+          "skills": [
+            {
+              "id": "macroeconomic_modeling",
+              "name": "Macroeconomic Modeling",
+              "synonyms": [
+                "macro modeling",
+                "economic modeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "econometrics",
+              "name": "Econometrics",
+              "synonyms": [
+                "econometric analysis",
+                "regression analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "policy_forecasting",
+              "name": "Policy Forecasting",
+              "synonyms": [
+                "economic forecasting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "farm_economics",
+              "name": "Farm Economics",
+              "synonyms": [
+                "agricultural economics",
+                "agri-economics"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "policy_impact",
+              "name": "Policy Impact",
+              "synonyms": [
+                "policy analysis",
+                "impact analysis"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "clinical": {
+      "name": "Clinical Research",
+      "subcategories": {
+        "clinical_ops": {
+          "name": "Clinical Operations",
+          "skills": [
+            {
+              "id": "site_monitoring",
+              "name": "Site Monitoring",
+              "synonyms": [
+                "clinical monitoring",
+                "site visits"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "protocol_compliance",
+              "name": "Protocol Compliance",
+              "synonyms": [
+                "protocol adherence"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "trial_documentation",
+              "name": "Trial Documentation",
+              "synonyms": [
+                "clinical documentation",
+                "trial master file"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "case_processing",
+              "name": "Case Processing",
+              "synonyms": [
+                "safety case processing",
+                "adr processing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "safety_signal_detection",
+              "name": "Safety Signal Detection",
+              "synonyms": [
+                "signal detection",
+                "pharmacovigilance signals"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "meddra",
+              "name": "MedDRA",
+              "synonyms": [
+                "medical dictionary for regulatory activities"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "engineering": {
+      "name": "Engineering",
+      "subcategories": {
+        "engineering_core": {
+          "name": "Engineering Core",
+          "skills": [
+            {
+              "id": "circuit_design",
+              "name": "Circuit Design",
+              "synonyms": [
+                "electronic circuit design",
+                "pcb design"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "protection_systems",
+              "name": "Protection Systems",
+              "synonyms": [
+                "electrical protection",
+                "relay protection"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "autocad_electrical",
+              "name": "AutoCAD Electrical",
+              "synonyms": [
+                "electrical cad",
+                "ecad"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "structural_modeling",
+              "name": "Structural Modeling",
+              "synonyms": [
+                "structural analysis",
+                "fem analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "eurocodes",
+              "name": "Eurocodes",
+              "synonyms": [
+                "eurocode standards",
+                "structural codes"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "project_coordination",
+              "name": "Project Coordination",
+              "synonyms": [
+                "engineering coordination"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "layout_planning",
+              "name": "Layout Planning",
+              "synonyms": [
+                "facility layout",
+                "plant layout"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "work_studies",
+              "name": "Work Studies",
+              "synonyms": [
+                "time and motion",
+                "work measurement"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "iso_9001",
+              "name": "ISO 9001",
+              "synonyms": [
+                "quality management system"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "qms",
+              "name": "QMS",
+              "synonyms": [
+                "quality management",
+                "quality system"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "fmea",
+              "name": "FMEA",
+              "synonyms": [
+                "failure mode effects analysis"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "architecture": {
+      "name": "Architecture & Design",
+      "subcategories": {
+        "architecture_core": {
+          "name": "Architecture Core",
+          "skills": [
+            {
+              "id": "concept_design",
+              "name": "Concept Design",
+              "synonyms": [
+                "conceptual design",
+                "design concepts"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "bim",
+              "name": "BIM",
+              "synonyms": [
+                "building information modeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "autocad",
+              "name": "AutoCAD",
+              "synonyms": [
+                "autocad drafting",
+                "cad"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "revit",
+              "name": "Revit",
+              "synonyms": [
+                "autodesk revit",
+                "revit modeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "zoning",
+              "name": "Zoning",
+              "synonyms": [
+                "zoning regulations",
+                "land zoning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "land_use",
+              "name": "Land-Use",
+              "synonyms": [
+                "land use planning",
+                "land use policy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "mobility_planning",
+              "name": "Mobility Planning",
+              "synonyms": [
+                "transportation planning",
+                "urban mobility"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "psychology": {
+      "name": "Psychology",
+      "subcategories": {
+        "psychology_core": {
+          "name": "Psychology Core",
+          "skills": [
+            {
+              "id": "assessments_psych",
+              "name": "Assessments",
+              "synonyms": [
+                "psychological assessments",
+                "clinical assessments"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "cbt",
+              "name": "CBT",
+              "synonyms": [
+                "cognitive behavioral therapy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "psychometrics",
+              "name": "Psychometrics",
+              "synonyms": [
+                "psychometric testing",
+                "psychological testing"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "retail": {
+      "name": "Retail",
+      "subcategories": {
+        "merchandising": {
+          "name": "Merchandising",
+          "skills": [
+            {
+              "id": "assortment_planning",
+              "name": "Assortment Planning",
+              "synonyms": [
+                "product assortment",
+                "range planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "category_performance",
+              "name": "Category Performance",
+              "synonyms": [
+                "category analysis",
+                "category management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "pricing_analysis",
+              "name": "Pricing Analysis",
+              "synonyms": [
+                "price optimization",
+                "pricing strategy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "sap_ibp",
+              "name": "SAP IBP",
+              "synonyms": [
+                "integrated business planning",
+                "sap planning"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "travel": {
+      "name": "Travel & Hospitality",
+      "subcategories": {
+        "travel_core": {
+          "name": "Travel Core",
+          "skills": [
+            {
+              "id": "itinerary_design",
+              "name": "Itinerary Design",
+              "synonyms": [
+                "travel planning",
+                "trip planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "vendor_contracts",
+              "name": "Vendor Contracts",
+              "synonyms": [
+                "supplier contracts",
+                "vendor agreements"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "customer_experience",
+              "name": "Customer Experience",
+              "synonyms": [
+                "cx",
+                "guest experience"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "documentation": {
+      "name": "Documentation",
+      "subcategories": {
+        "tech_writing": {
+          "name": "Technical Writing",
+          "skills": [
+            {
+              "id": "sops",
+              "name": "SOPs",
+              "synonyms": [
+                "standard operating procedures"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "manuals",
+              "name": "Manuals",
+              "synonyms": [
+                "user manuals",
+                "technical manuals"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "manuscript_review",
+              "name": "Manuscript Review",
+              "synonyms": [
+                "document review",
+                "editorial review"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "trade": {
+      "name": "Trade & Customs",
+      "subcategories": {
+        "trade_core": {
+          "name": "Trade Compliance",
+          "skills": [
+            {
+              "id": "trade_compliance",
+              "name": "Trade Compliance",
+              "synonyms": [
+                "export compliance",
+                "import compliance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "incoterms",
+              "name": "Incoterms",
+              "synonyms": [
+                "international commercial terms"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "customs_documentation",
+              "name": "Customs Documentation",
+              "synonyms": [
+                "customs forms",
+                "customs paperwork"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "reach",
+              "name": "REACH",
+              "synonyms": [
+                "reach regulation",
+                "chemical compliance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "rohs",
+              "name": "RoHS",
+              "synonyms": [
+                "rohs compliance",
+                "hazardous substances"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "conflict_minerals",
+              "name": "Conflict Minerals",
+              "synonyms": [
+                "conflict-free minerals",
+                "dodd-frank"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "customs_governance",
+              "name": "Customs Governance",
+              "synonyms": [
+                "customs management"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "food_safety": {
+      "name": "Food Safety",
+      "subcategories": {
+        "food_quality": {
+          "name": "Food Quality",
+          "skills": [
+            {
+              "id": "haccp",
+              "name": "HACCP",
+              "synonyms": [
+                "hazard analysis critical control points"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "iso_22000",
+              "name": "ISO 22000",
+              "synonyms": [
+                "food safety management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "supplier_audits",
+              "name": "Supplier Audits",
+              "synonyms": [
+                "vendor audits",
+                "supplier quality audits"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "media": {
+      "name": "Media & Journalism",
+      "subcategories": {
+        "journalism": {
+          "name": "Journalism",
+          "skills": [
+            {
+              "id": "investigative_reporting",
+              "name": "Investigative Reporting",
+              "synonyms": [
+                "investigative journalism"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "interviews",
+              "name": "Interviews",
+              "synonyms": [
+                "interviewing",
+                "interview techniques"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "fact_checking",
+              "name": "Fact-Checking",
+              "synonyms": [
+                "fact verification"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "museum": {
+      "name": "Museum & Cultural",
+      "subcategories": {
+        "museum_core": {
+          "name": "Museum Core",
+          "skills": [
+            {
+              "id": "collection_management",
+              "name": "Collection Management",
+              "synonyms": [
+                "collections care"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "exhibitions",
+              "name": "Exhibitions",
+              "synonyms": [
+                "exhibition design",
+                "exhibition planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "archival",
+              "name": "Archival",
+              "synonyms": [
+                "archival management",
+                "archives"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "compliance": {
+      "name": "Compliance",
+      "subcategories": {
+        "compliance_core": {
+          "name": "Compliance Core",
+          "skills": [
+            {
+              "id": "regulatory_frameworks",
+              "name": "Regulatory Frameworks",
+              "synonyms": [
+                "compliance frameworks"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "audits",
+              "name": "Audits",
+              "synonyms": [
+                "compliance audits",
+                "regulatory audits"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "procurement": {
+      "name": "Procurement",
+      "subcategories": {
+        "procurement_core": {
+          "name": "Procurement Core",
+          "skills": [
+            {
+              "id": "tenders",
+              "name": "Tenders",
+              "synonyms": [
+                "tender management",
+                "rfp management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "contracting",
+              "name": "Contracting",
+              "synonyms": [
+                "contract negotiation",
+                "contract management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "supplier_negotiations",
+              "name": "Supplier Negotiations",
+              "synonyms": [
+                "vendor negotiations"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "facilities": {
+      "name": "Facilities Management",
+      "subcategories": {
+        "facilities_core": {
+          "name": "Facilities Core",
+          "skills": [
+            {
+              "id": "building_compliance",
+              "name": "Building Compliance",
+              "synonyms": [
+                "facilities compliance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "facility_budgeting",
+              "name": "Facility Budgeting",
+              "synonyms": [
+                "facilities budgeting"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "training": {
+      "name": "Training & Development",
+      "subcategories": {
+        "training_core": {
+          "name": "Training Core",
+          "skills": [
+            {
+              "id": "training_delivery",
+              "name": "Training Delivery",
+              "synonyms": [
+                "training facilitation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "instructional_design",
+              "name": "Instructional Design",
+              "synonyms": [
+                "curriculum design",
+                "learning design"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "facilitation",
+              "name": "Facilitation",
+              "synonyms": [
+                "workshop facilitation",
+                "meeting facilitation"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "energy": {
+      "name": "Energy",
+      "subcategories": {
+        "energy_skills": {
+          "name": "Energy Skills",
+          "skills": [
+            {
+              "id": "SK_PRODUCTION_FORE",
+              "name": "Production Forecasting",
+              "synonyms": [
+                "production forecast",
+                "reserves forecast",
+                "decline curves"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_RESERVES_ECONOM",
+              "name": "Reserves Economics",
+              "synonyms": [
+                "reserves valuation",
+                "resource economics",
+                "P10 P50 P90"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_PSC_CONTRACTS",
+              "name": "PSC Contracts",
+              "synonyms": [
+                "production sharing contract",
+                "PSC",
+                "concession agreements"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_JOA",
+              "name": "JOA",
+              "synonyms": [
+                "joint operating agreement",
+                "JOA",
+                "joint venture agreements"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FARM_OUT_AGREEM",
+              "name": "Farm-out Agreements",
+              "synonyms": [
+                "farm-out",
+                "farm-in",
+                "farmout"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ENERGY_TRADING",
+              "name": "Energy Trading",
+              "synonyms": [
+                "power trading",
+                "gas trading",
+                "electricity trading"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_PHYSICAL_TRADIN",
+              "name": "Physical Trading",
+              "synonyms": [
+                "physical commodities",
+                "spot trading",
+                "physical delivery"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_PAPER_TRADING",
+              "name": "Paper Trading",
+              "synonyms": [
+                "derivatives trading",
+                "financial trading",
+                "swaps"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SCHEDULING",
+              "name": "Scheduling",
+              "synonyms": [
+                "pipeline scheduling",
+                "nominations",
+                "gas scheduling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CAPACITY_BOOKIN",
+              "name": "Capacity Booking",
+              "synonyms": [
+                "capacity reservation",
+                "transportation capacity"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FERC",
+              "name": "FERC",
+              "synonyms": [
+                "federal energy regulatory",
+                "FERC compliance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_OFGEM",
+              "name": "Ofgem",
+              "synonyms": [
+                "UK energy regulation",
+                "Ofgem compliance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_GHG_ACCOUNTING",
+              "name": "GHG Accounting",
+              "synonyms": [
+                "greenhouse gas accounting",
+                "carbon accounting",
+                "emissions inventory"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CARBON_PRICING",
+              "name": "Carbon Pricing",
+              "synonyms": [
+                "carbon tax",
+                "ETS",
+                "emissions trading"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_NEBOSH",
+              "name": "NEBOSH",
+              "synonyms": [
+                "nebosh igc",
+                "health safety certification"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ISO_50001",
+              "name": "ISO 50001",
+              "synonyms": [
+                "energy management system",
+                "EnMS"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "mining": {
+      "name": "Mining",
+      "subcategories": {
+        "mining_skills": {
+          "name": "Mining Skills",
+          "skills": [
+            {
+              "id": "SK_LOM_MODELING",
+              "name": "LOM Modeling",
+              "synonyms": [
+                "life of mine",
+                "LOM planning",
+                "mine life"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_NPV_ANALYSIS",
+              "name": "NPV Analysis",
+              "synonyms": [
+                "net present value",
+                "discounted cash flow mining"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MINE_PLANNING",
+              "name": "Mine Planning",
+              "synonyms": [
+                "pit optimization",
+                "mine design",
+                "block model"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_RESOURCE_ESTIMA",
+              "name": "Resource Estimation",
+              "synonyms": [
+                "reserves estimation",
+                "geological modeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FEASIBILITY_STU",
+              "name": "Feasibility Studies",
+              "synonyms": [
+                "bankable feasibility",
+                "pre-feasibility",
+                "DFS"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_COMMODITY_MODEL",
+              "name": "Commodity Modeling",
+              "synonyms": [
+                "commodity prices",
+                "price forecasting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MINING_VALUATIO",
+              "name": "Mining Valuation",
+              "synonyms": [
+                "mine valuation",
+                "mineral asset valuation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SOCIAL_IMPACT_A",
+              "name": "Social Impact Assessment",
+              "synonyms": [
+                "SIA",
+                "social baseline",
+                "impact assessment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_STAKEHOLDER_MAP",
+              "name": "Stakeholder Mapping",
+              "synonyms": [
+                "stakeholder analysis",
+                "community mapping"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_LOCAL_CONTENT_P",
+              "name": "Local Content Policy",
+              "synonyms": [
+                "local content",
+                "indigenous employment"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "aviation": {
+      "name": "Aviation",
+      "subcategories": {
+        "aviation_skills": {
+          "name": "Aviation Skills",
+          "skills": [
+            {
+              "id": "SK_SLOT_MANAGEMENT",
+              "name": "Slot Management",
+              "synonyms": [
+                "airport slots",
+                "slot allocation",
+                "slot trading"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_TURNAROUND_COOR",
+              "name": "Turnaround Coordination",
+              "synonyms": [
+                "aircraft turnaround",
+                "ground time",
+                "OTP"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_HUB_OPTIMIZATIO",
+              "name": "Hub Optimization",
+              "synonyms": [
+                "hub operations",
+                "connecting traffic",
+                "wave planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_YIELD_MANAGEMEN",
+              "name": "Yield Management",
+              "synonyms": [
+                "airline pricing",
+                "revenue optimization",
+                "RMS"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FARE_CLASS_OPTI",
+              "name": "Fare Class Optimization",
+              "synonyms": [
+                "booking class",
+                "RBD",
+                "inventory control"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_OVERBOOKING",
+              "name": "Overbooking",
+              "synonyms": [
+                "overbooking strategy",
+                "denied boarding"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ROUTE_PROFITABI",
+              "name": "Route Profitability",
+              "synonyms": [
+                "route analysis",
+                "sector profitability"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FLEET_ASSIGNMEN",
+              "name": "Fleet Assignment",
+              "synonyms": [
+                "fleet planning",
+                "aircraft assignment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SMS",
+              "name": "SMS",
+              "synonyms": [
+                "safety management system",
+                "aviation SMS",
+                "safety risk management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ICAO_COMPLIANCE",
+              "name": "ICAO Compliance",
+              "synonyms": [
+                "ICAO standards",
+                "SARPS",
+                "annexes"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_IOSA",
+              "name": "IOSA",
+              "synonyms": [
+                "IATA operational safety audit",
+                "airline safety audit"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_DANGEROUS_GOODS",
+              "name": "Dangerous Goods",
+              "synonyms": [
+                "DGR",
+                "dangerous goods regulations",
+                "hazmat aviation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ULD_PLANNING",
+              "name": "ULD Planning",
+              "synonyms": [
+                "unit load device",
+                "cargo containers",
+                "ULD control"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_IROPS",
+              "name": "IROPS",
+              "synonyms": [
+                "irregular operations",
+                "disruption management",
+                "recovery planning"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "maritime": {
+      "name": "Maritime",
+      "subcategories": {
+        "maritime_skills": {
+          "name": "Maritime Skills",
+          "skills": [
+            {
+              "id": "SK_VOYAGE_ESTIMATI",
+              "name": "Voyage Estimation",
+              "synonyms": [
+                "voyage calculation",
+                "voyage P&L",
+                "bunker calculation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_TCE_CALCULATION",
+              "name": "TCE Calculations",
+              "synonyms": [
+                "time charter equivalent",
+                "TCE",
+                "daily earnings"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CHARTER_PARTY",
+              "name": "Charter Party",
+              "synonyms": [
+                "charterparty",
+                "voyage charter",
+                "time charter",
+                "bareboat"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FIXTURE_NEGOTIA",
+              "name": "Fixture Negotiations",
+              "synonyms": [
+                "fixing",
+                "fixture recap",
+                "chartering negotiation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_BERTH_PLANNING",
+              "name": "Berth Planning",
+              "synonyms": [
+                "berth allocation",
+                "vessel scheduling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_PORT_CALL_OPTIM",
+              "name": "Port Call Optimization",
+              "synonyms": [
+                "port efficiency",
+                "turnaround time"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_BUNKER_TRADING",
+              "name": "Bunker Trading",
+              "synonyms": [
+                "bunker procurement",
+                "marine fuel",
+                "VLSFO",
+                "HSFO"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_P&I_CLAIMS",
+              "name": "P&I Claims",
+              "synonyms": [
+                "protection indemnity",
+                "P&I club",
+                "liability claims"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_H&M_CLAIMS",
+              "name": "H&M Claims",
+              "synonyms": [
+                "hull and machinery",
+                "marine hull insurance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CARGO_CLAIMS",
+              "name": "Cargo Claims",
+              "synonyms": [
+                "cargo damage",
+                "shortage claims",
+                "survey"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MARITIME_LAW",
+              "name": "Maritime Law",
+              "synonyms": [
+                "Hague-Visby",
+                "SOLAS",
+                "MARPOL",
+                "admiralty law"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ICS_QUALIFICATI",
+              "name": "ICS Qualifications",
+              "synonyms": [
+                "institute of chartered shipbrokers",
+                "shipbroking diploma"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "sports": {
+      "name": "Sports",
+      "subcategories": {
+        "sports_skills": {
+          "name": "Sports Skills",
+          "skills": [
+            {
+              "id": "SK_SPONSORSHIP_ACQ",
+              "name": "Sponsorship Acquisition",
+              "synonyms": [
+                "sponsor recruitment",
+                "partnership development"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SPORTS_ACTIVATI",
+              "name": "Sports Activation",
+              "synonyms": [
+                "sponsorship activation",
+                "brand activation sports"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FAN_ENGAGEMENT",
+              "name": "Fan Engagement",
+              "synonyms": [
+                "fan experience",
+                "supporter engagement",
+                "fan loyalty"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_TICKETING_STRAT",
+              "name": "Ticketing Strategy",
+              "synonyms": [
+                "ticket sales",
+                "dynamic pricing tickets",
+                "STH"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MATCHDAY_OPERAT",
+              "name": "Matchday Operations",
+              "synonyms": [
+                "gameday ops",
+                "event day",
+                "stadium operations"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_TOURNAMENT_MANA",
+              "name": "Tournament Management",
+              "synonyms": [
+                "competition management",
+                "league operations"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ATHLETE_CONTRAC",
+              "name": "Athlete Contracts",
+              "synonyms": [
+                "player contracts",
+                "transfer agreements"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ENDORSEMENT_DEA",
+              "name": "Endorsement Deals",
+              "synonyms": [
+                "athlete endorsements",
+                "ambassador contracts"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MEDIA_RIGHTS_VA",
+              "name": "Media Rights Valuation",
+              "synonyms": [
+                "broadcast rights",
+                "TV rights valuation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SPORTS_GOVERNAN",
+              "name": "Sports Governance",
+              "synonyms": [
+                "federation management",
+                "sports regulation"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "entertainment": {
+      "name": "Entertainment",
+      "subcategories": {
+        "entertainment_skills": {
+          "name": "Entertainment Skills",
+          "skills": [
+            {
+              "id": "SK_PRODUCTION_MANA",
+              "name": "Production Management",
+              "synonyms": [
+                "film production",
+                "production coordination"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FILM_FINANCING",
+              "name": "Film Financing",
+              "synonyms": [
+                "film investment",
+                "production financing",
+                "gap financing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CO_PRODUCTION",
+              "name": "Co-production",
+              "synonyms": [
+                "co-production treaties",
+                "international co-production"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_PRODUCTION_BUDG",
+              "name": "Production Budget",
+              "synonyms": [
+                "above the line",
+                "below the line",
+                "production costs"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_PRODUCTION_SCHE",
+              "name": "Production Schedule",
+              "synonyms": [
+                "shooting schedule",
+                "call sheets",
+                "production calendar"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_UNION_RULES",
+              "name": "Union Rules",
+              "synonyms": [
+                "SAG-AFTRA",
+                "guild regulations",
+                "union compliance"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_LOCATION_PERMIT",
+              "name": "Location Permits",
+              "synonyms": [
+                "film permits",
+                "location scouting",
+                "location management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CONTENT_LICENSI",
+              "name": "Content Licensing",
+              "synonyms": [
+                "content rights",
+                "IP licensing",
+                "format rights"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_OTT_STRATEGY",
+              "name": "OTT Strategy",
+              "synonyms": [
+                "streaming strategy",
+                "SVOD",
+                "AVOD"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_RIGHTS_ACQUISIT",
+              "name": "Rights Acquisition",
+              "synonyms": [
+                "content acquisition",
+                "library deals"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_WINDOWING",
+              "name": "Windowing",
+              "synonyms": [
+                "release windows",
+                "holdback periods",
+                "theatrical window"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FESTIVAL_STRATE",
+              "name": "Festival Strategy",
+              "synonyms": [
+                "film festivals",
+                "festival premieres",
+                "awards campaign"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_PRE_SALES",
+              "name": "Pre-sales",
+              "synonyms": [
+                "pre-sales financing",
+                "territory sales",
+                "MG"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "fashion": {
+      "name": "Fashion",
+      "subcategories": {
+        "fashion_skills": {
+          "name": "Fashion Skills",
+          "skills": [
+            {
+              "id": "SK_LUXURY_BRAND_MA",
+              "name": "Luxury Brand Management",
+              "synonyms": [
+                "heritage brand",
+                "maison management",
+                "luxury positioning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_OTB_PLANNING",
+              "name": "OTB Planning",
+              "synonyms": [
+                "open to buy",
+                "buying budget",
+                "OTB management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ASSORTMENT_PLAN",
+              "name": "Assortment Planning",
+              "synonyms": [
+                "range planning",
+                "product mix",
+                "style/color planning"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_TREND_ANALYSIS",
+              "name": "Trend Analysis",
+              "synonyms": [
+                "fashion forecasting",
+                "trend research",
+                "style direction"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_VISUAL_MERCHAND",
+              "name": "Visual Merchandising",
+              "synonyms": [
+                "VM",
+                "store display",
+                "window displays"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MARKDOWN_MANAGE",
+              "name": "Markdown Management",
+              "synonyms": [
+                "promotional pricing",
+                "clearance strategy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SELL_THROUGH_AN",
+              "name": "Sell-through Analysis",
+              "synonyms": [
+                "sell-through rate",
+                "STR",
+                "sales velocity"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CLIENTELING",
+              "name": "Clienteling",
+              "synonyms": [
+                "personal shopping",
+                "VIP service",
+                "client book"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_LUXURY_CRM",
+              "name": "Luxury CRM",
+              "synonyms": [
+                "HNW CRM",
+                "luxury customer data"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CUSTOMER_LIFETI",
+              "name": "Customer Lifetime Value",
+              "synonyms": [
+                "CLV",
+                "CLTV",
+                "customer value"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_BRAND_LICENSING",
+              "name": "Brand Licensing",
+              "synonyms": [
+                "license agreements",
+                "licensed products"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CO_BRANDING",
+              "name": "Co-branding",
+              "synonyms": [
+                "brand collaborations",
+                "partnership collections"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "hospitality": {
+      "name": "Hospitality",
+      "subcategories": {
+        "hospitality_skills": {
+          "name": "Hospitality Skills",
+          "skills": [
+            {
+              "id": "SK_REVPAR_OPTIMIZA",
+              "name": "REVPAR Optimization",
+              "synonyms": [
+                "revenue per available room",
+                "REVPAR",
+                "room revenue"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_DYNAMIC_PRICING",
+              "name": "Dynamic Pricing",
+              "synonyms": [
+                "variable pricing",
+                "demand-based pricing hotels"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_GDS_MANAGEMENT",
+              "name": "GDS Management",
+              "synonyms": [
+                "Amadeus",
+                "Sabre",
+                "Travelport",
+                "global distribution"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_OTA_MANAGEMENT",
+              "name": "OTA Management",
+              "synonyms": [
+                "Booking.com",
+                "Expedia",
+                "online travel agency"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_PACKAGE_DESIGN",
+              "name": "Package Design",
+              "synonyms": [
+                "tour packages",
+                "holiday packages",
+                "travel products"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MICE_SALES",
+              "name": "MICE Sales",
+              "synonyms": [
+                "meetings incentives conferences",
+                "corporate events"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_GROUP_BOOKINGS",
+              "name": "Group Bookings",
+              "synonyms": [
+                "group sales",
+                "block bookings",
+                "allotments"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_DESTINATION_BRA",
+              "name": "Destination Branding",
+              "synonyms": [
+                "place branding",
+                "tourism destination"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_DMO_OPERATIONS",
+              "name": "DMO Operations",
+              "synonyms": [
+                "destination management organization",
+                "tourism board"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MYSTERY_AUDIT",
+              "name": "Mystery Audit",
+              "synonyms": [
+                "mystery shopping",
+                "service audit",
+                "quality audit"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CMP",
+              "name": "CMP",
+              "synonyms": [
+                "certified meeting professional",
+                "event certification"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "wealth": {
+      "name": "Wealth",
+      "subcategories": {
+        "wealth_skills": {
+          "name": "Wealth Skills",
+          "skills": [
+            {
+              "id": "SK_PORTFOLIO_MANAG",
+              "name": "Portfolio Management",
+              "synonyms": [
+                "investment portfolio",
+                "asset management"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ASSET_ALLOCATIO",
+              "name": "Asset Allocation",
+              "synonyms": [
+                "strategic allocation",
+                "tactical allocation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_INVESTMENT_ADVI",
+              "name": "Investment Advisory",
+              "synonyms": [
+                "investment advice",
+                "securities advisory"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SUITABILITY_ASS",
+              "name": "Suitability Assessment",
+              "synonyms": [
+                "suitability",
+                "appropriateness",
+                "KYC investment"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MIFID_II",
+              "name": "MiFID II",
+              "synonyms": [
+                "markets in financial instruments",
+                "EU investment regulation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SEBI_REGULATION",
+              "name": "SEBI Regulations",
+              "synonyms": [
+                "SEBI",
+                "Indian securities regulation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CROSS_SELLING",
+              "name": "Cross-selling",
+              "synonyms": [
+                "product cross-sell",
+                "relationship deepening"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CFP",
+              "name": "CFP",
+              "synonyms": [
+                "certified financial planner",
+                "financial planning certification"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_NISM",
+              "name": "NISM",
+              "synonyms": [
+                "national institute of securities markets",
+                "NISM certification"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FAMILY_OFFICE",
+              "name": "Family Office",
+              "synonyms": [
+                "multi-family office",
+                "single family office"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_WEALTH_PLANNING",
+              "name": "Wealth Planning",
+              "synonyms": [
+                "estate planning",
+                "wealth structuring"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "telecom": {
+      "name": "Telecom",
+      "subcategories": {
+        "telecom_skills": {
+          "name": "Telecom Skills",
+          "skills": [
+            {
+              "id": "SK_TARIFF_DESIGN",
+              "name": "Tariff Design",
+              "synonyms": [
+                "plan design",
+                "rate plan",
+                "tariff structure"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ARPU_OPTIMIZATI",
+              "name": "ARPU Optimization",
+              "synonyms": [
+                "average revenue per user",
+                "ARPU growth"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CHURN_ANALYTICS",
+              "name": "Churn Analytics",
+              "synonyms": [
+                "churn prediction",
+                "attrition analysis"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_INTERCONNECT_AG",
+              "name": "Interconnect Agreements",
+              "synonyms": [
+                "interconnect",
+                "ICA",
+                "carrier interconnect"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ROAMING_DEALS",
+              "name": "Roaming Deals",
+              "synonyms": [
+                "roaming agreements",
+                "international roaming"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_MVNO_PARTNERSHI",
+              "name": "MVNO Partnerships",
+              "synonyms": [
+                "mobile virtual network operator",
+                "MVNO"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_BUNDLING_STRATE",
+              "name": "Bundling Strategy",
+              "synonyms": [
+                "convergent offers",
+                "triple play",
+                "quad play"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SPECTRUM_PLANNI",
+              "name": "Spectrum Planning",
+              "synonyms": [
+                "frequency planning",
+                "spectrum allocation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_AUCTION_STRATEG",
+              "name": "Auction Strategy",
+              "synonyms": [
+                "spectrum auction",
+                "bidding strategy"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_NPS_TELECOM",
+              "name": "NPS Telecom",
+              "synonyms": [
+                "net promoter score",
+                "customer satisfaction telecom"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CES",
+              "name": "CES",
+              "synonyms": [
+                "customer effort score",
+                "service quality"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "agribusiness": {
+      "name": "Agribusiness",
+      "subcategories": {
+        "agribusiness_skills": {
+          "name": "Agribusiness Skills",
+          "skills": [
+            {
+              "id": "SK_COMMODITY_HEDGI",
+              "name": "Commodity Hedging",
+              "synonyms": [
+                "futures hedging",
+                "price risk management agri"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_GRAIN_TRADING",
+              "name": "Grain Trading",
+              "synonyms": [
+                "cereals trading",
+                "oilseeds trading"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_SOURCING_STRATE",
+              "name": "Sourcing Strategies",
+              "synonyms": [
+                "procurement agri",
+                "origin sourcing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FARM_ECONOMICS",
+              "name": "Farm Economics",
+              "synonyms": [
+                "agricultural economics",
+                "crop economics"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_DEALER_NETWORK",
+              "name": "Dealer Network",
+              "synonyms": [
+                "distributor management",
+                "channel development rural"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_RURAL_TRADE_MAR",
+              "name": "Rural Trade Marketing",
+              "synonyms": [
+                "rural distribution",
+                "village marketing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FOOD_LABELING",
+              "name": "Food Labeling",
+              "synonyms": [
+                "nutritional labeling",
+                "regulatory labeling"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FSSAI",
+              "name": "FSSAI",
+              "synonyms": [
+                "food safety standards authority",
+                "Indian food regulation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FDA_FOOD",
+              "name": "FDA Food",
+              "synonyms": [
+                "FDA food safety",
+                "US food regulation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_HACCP",
+              "name": "HACCP",
+              "synonyms": [
+                "hazard analysis critical control",
+                "food safety system"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_ISO_22000",
+              "name": "ISO 22000",
+              "synonyms": [
+                "food safety management system",
+                "FSMS"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_VALUE_CHAIN_ANA",
+              "name": "Value Chain Analysis",
+              "synonyms": [
+                "agricultural value chain",
+                "farm to fork"
+              ],
+              "related_skills": []
+            }
+          ]
+        }
+      }
+    },
+    "nonprofit": {
+      "name": "Nonprofit",
+      "subcategories": {
+        "nonprofit_skills": {
+          "name": "Nonprofit Skills",
+          "skills": [
+            {
+              "id": "SK_DONOR_MANAGEMEN",
+              "name": "Donor Management",
+              "synonyms": [
+                "donor relations",
+                "donor stewardship",
+                "major gifts"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FUNDRAISING_CAM",
+              "name": "Fundraising Campaigns",
+              "synonyms": [
+                "capital campaigns",
+                "annual fund"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_GRANT_WRITING",
+              "name": "Grant Writing",
+              "synonyms": [
+                "grant applications",
+                "proposal writing"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_VOLUNTEER_COORD",
+              "name": "Volunteer Coordination",
+              "synonyms": [
+                "volunteer management",
+                "volunteer programs"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_FINANCIAL_STEWA",
+              "name": "Financial Stewardship",
+              "synonyms": [
+                "nonprofit finance",
+                "fund accounting"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CHARITY_COMPLIA",
+              "name": "Charity Compliance",
+              "synonyms": [
+                "charity law",
+                "nonprofit regulation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_HERITAGE_INTERP",
+              "name": "Heritage Interpretation",
+              "synonyms": [
+                "cultural interpretation",
+                "visitor interpretation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CONSERVATION",
+              "name": "Conservation",
+              "synonyms": [
+                "preservation",
+                "heritage conservation"
+              ],
+              "related_skills": []
+            },
+            {
+              "id": "SK_CFRE",
+              "name": "CFRE",
+              "synonyms": [
+                "certified fund raising executive",
+                "fundraising certification"
+              ],
+              "related_skills": []
             }
           ]
         }

@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
-    "version": "1.0.0",
-    "last_updated": "2025-01-26T00:00:00Z",
+    "version": "2.0.0",
+    "last_updated": "2025-11-29T15:12:42.611137Z",
     "description": "Career level taxonomy with dual-ladder progression (Individual Contributor & Management tracks)",
     "standards_basis": [
       "Radford Global Job Leveling",
@@ -9,7 +9,10 @@
       "Industry dual-ladder career frameworks (Google, Meta, Microsoft)"
     ],
     "total_levels": 14,
-    "tracks": ["individual_contributor", "management"],
+    "tracks": [
+      "individual_contributor",
+      "management"
+    ],
     "coverage": "Global technology and professional services organizations"
   },
   "career_tracks": {
@@ -625,6 +628,118 @@
       "M4": "VP of Finance",
       "M5": "SVP of Finance",
       "M6": "CFO"
+    },
+    "human_resources": {
+      "IC1": "HR Coordinator",
+      "IC2": "HR Specialist",
+      "IC3": "Senior HR Specialist",
+      "IC4": "HR Business Partner",
+      "IC5": "Principal HR Business Partner",
+      "IC6": "Distinguished HR Strategist",
+      "M1": "HR Manager",
+      "M2": "Senior HR Manager",
+      "M3": "Director of HR",
+      "M4": "VP of HR",
+      "M5": "SVP of HR",
+      "M6": "CHRO"
+    },
+    "legal": {
+      "IC1": "Legal Assistant",
+      "IC2": "Legal Counsel",
+      "IC3": "Senior Legal Counsel",
+      "IC4": "Principal Legal Counsel",
+      "IC5": "Associate General Counsel",
+      "IC6": "Deputy General Counsel",
+      "M1": "Legal Manager",
+      "M2": "Senior Legal Manager",
+      "M3": "Director of Legal",
+      "M4": "VP of Legal",
+      "M5": "SVP of Legal",
+      "M6": "General Counsel / CLO"
+    },
+    "operations": {
+      "IC1": "Operations Coordinator",
+      "IC2": "Operations Specialist",
+      "IC3": "Senior Operations Specialist",
+      "IC4": "Operations Lead",
+      "IC5": "Principal Operations Manager",
+      "IC6": "Distinguished Operations Expert",
+      "M1": "Operations Manager",
+      "M2": "Senior Operations Manager",
+      "M3": "Director of Operations",
+      "M4": "VP of Operations",
+      "M5": "SVP of Operations",
+      "M6": "COO"
+    },
+    "customer_success": {
+      "IC1": "Customer Success Associate",
+      "IC2": "Customer Success Manager",
+      "IC3": "Senior Customer Success Manager",
+      "IC4": "Strategic Customer Success Manager",
+      "IC5": "Principal Customer Success Manager",
+      "IC6": "Distinguished Customer Success Expert",
+      "M1": "Customer Success Team Lead",
+      "M2": "Senior Customer Success Manager",
+      "M3": "Director of Customer Success",
+      "M4": "VP of Customer Success",
+      "M5": "SVP of Customer Success",
+      "M6": "Chief Customer Officer"
+    },
+    "consulting": {
+      "IC1": "Analyst",
+      "IC2": "Consultant",
+      "IC3": "Senior Consultant",
+      "IC4": "Manager / Engagement Manager",
+      "IC5": "Principal / Associate Partner",
+      "IC6": "Senior Partner",
+      "M1": "Consulting Manager",
+      "M2": "Senior Consulting Manager",
+      "M3": "Director",
+      "M4": "Vice President",
+      "M5": "Senior Vice President",
+      "M6": "Managing Partner"
+    },
+    "research": {
+      "IC1": "Research Assistant",
+      "IC2": "Researcher",
+      "IC3": "Senior Researcher",
+      "IC4": "Staff Researcher",
+      "IC5": "Principal Researcher",
+      "IC6": "Research Fellow",
+      "M1": "Research Manager",
+      "M2": "Senior Research Manager",
+      "M3": "Director of Research",
+      "M4": "VP of Research",
+      "M5": "SVP of Research",
+      "M6": "Chief Research Officer"
+    },
+    "communications": {
+      "IC1": "Communications Coordinator",
+      "IC2": "Communications Specialist",
+      "IC3": "Senior Communications Specialist",
+      "IC4": "Communications Lead",
+      "IC5": "Principal Communications Strategist",
+      "IC6": "Distinguished Communications Expert",
+      "M1": "Communications Manager",
+      "M2": "Senior Communications Manager",
+      "M3": "Director of Communications",
+      "M4": "VP of Communications",
+      "M5": "SVP of Communications",
+      "M6": "Chief Communications Officer"
+    },
+    "supply_chain": {
+      "IC1": "Supply Chain Coordinator",
+      "IC2": "Supply Chain Analyst",
+      "IC3": "Senior Supply Chain Analyst",
+      "IC4": "Supply Chain Lead",
+      "IC5": "Principal Supply Chain Manager",
+      "IC6": "Distinguished Supply Chain Expert",
+      "M1": "Supply Chain Manager",
+      "M2": "Senior Supply Chain Manager",
+      "M3": "Director of Supply Chain",
+      "M4": "VP of Supply Chain",
+      "M5": "SVP of Supply Chain",
+      "M6": "Chief Supply Chain Officer"
     }
   },
   "compensation_bands": {

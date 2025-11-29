@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
     "version": "4.0.0",
-    "last_updated": "2024-11-29T12:00:00Z",
+    "last_updated": "2025-11-29T14:51:27.115668",
     "total_industries": 847,
     "total_subcategories": 356,
     "description": "Unified industry classification combining NAICS/NACE hierarchy with modern terminology",
@@ -868,7 +868,11 @@
       "synonyms": [
         "wholesale",
         "distribution",
-        "wholesale trade"
+        "wholesale trade",
+        "consumer goods",
+        "fmcg",
+        "cpg",
+        "consumer products"
       ],
       "subcategories": {
         "merchant_wholesalers_durable": {
@@ -1112,7 +1116,9 @@
         "transportation",
         "logistics",
         "shipping",
-        "warehousing"
+        "warehousing",
+        "supply chain",
+        "freight"
       ],
       "subcategories": {
         "air_transportation": {
@@ -1308,7 +1314,17 @@
         "tech",
         "technology",
         "it",
-        "it industry"
+        "it industry",
+        "software",
+        "developer tools",
+        "devtools",
+        "dev tools",
+        "platform",
+        "api",
+        "apis",
+        "developer platforms",
+        "software companies",
+        "software industry"
       ],
       "subcategories": {
         "publishing": {
@@ -1522,7 +1538,15 @@
         "finance",
         "financial services",
         "banking",
-        "insurance"
+        "insurance",
+        "big four",
+        "big 4",
+        "big4",
+        "corporate finance",
+        "pwc",
+        "deloitte",
+        "ey",
+        "kpmg"
       ],
       "subcategories": {
         "monetary_authorities": {
@@ -1758,7 +1782,18 @@
       "synonyms": [
         "professional services",
         "consulting",
-        "technical services"
+        "technical services",
+        "big four",
+        "big 4",
+        "big4",
+        "corporate finance",
+        "pwc",
+        "deloitte",
+        "ey",
+        "kpmg",
+        "Management Consulting",
+        "Accounting",
+        "Human Resources"
       ],
       "subcategories": {
         "legal_services": {
@@ -2237,7 +2272,11 @@
         "education",
         "educational services",
         "schools",
-        "universities"
+        "universities",
+        "online learning",
+        "e-learning",
+        "mooc",
+        "distance learning"
       ],
       "subcategories": {
         "elementary_secondary": {
@@ -2389,7 +2428,13 @@
         "healthcare",
         "health services",
         "social services",
-        "medical"
+        "medical",
+        "hospital",
+        "hospitals",
+        "acute care",
+        "hospital systems",
+        "health systems",
+        "Pharmaceuticals"
       ],
       "subcategories": {
         "ambulatory_healthcare": {
@@ -2571,7 +2616,10 @@
         "hospitality",
         "hotels",
         "restaurants",
-        "food service"
+        "food service",
+        "travel",
+        "tourism",
+        "food and beverage"
       ],
       "subcategories": {
         "accommodation": {
@@ -3054,6 +3102,938 @@
         }
       },
       "confidence": 0.93
+    },
+    "energy_oil_gas": {
+      "canonical_name": "Energy, Oil & Gas",
+      "description": "Energy, Oil & Gas sector",
+      "naics_codes": [
+        "10"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "oil and gas",
+        "oil & gas",
+        "o&g",
+        "petroleum",
+        "upstream oil",
+        "downstream oil",
+        "midstream",
+        "energy sector",
+        "energy industry",
+        "oil industry",
+        "gas industry",
+        "fossil fuels",
+        "hydrocarbons",
+        "refining",
+        "E&P",
+        "exploration and production"
+      ],
+      "subcategories": {
+        "upstream_commercial": {
+          "canonical_name": "Upstream Commercial & Planning",
+          "description": "Upstream Commercial & Planning",
+          "naics_codes": [],
+          "synonyms": [
+            "upstream",
+            "exploration",
+            "E&P",
+            "reserves",
+            "production planning"
+          ],
+          "confidence": 0.9
+        },
+        "midstream_pipelines": {
+          "canonical_name": "Midstream & Pipelines",
+          "description": "Midstream & Pipelines",
+          "naics_codes": [],
+          "synonyms": [
+            "pipelines",
+            "midstream",
+            "gas transmission",
+            "capacity booking"
+          ],
+          "confidence": 0.9
+        },
+        "downstream_retail": {
+          "canonical_name": "Downstream Retail & Trading",
+          "description": "Downstream Retail & Trading",
+          "naics_codes": [],
+          "synonyms": [
+            "downstream",
+            "refining",
+            "petrochemicals",
+            "fuel retail"
+          ],
+          "confidence": 0.9
+        },
+        "energy_trading": {
+          "canonical_name": "Energy Trading & Risk Management",
+          "description": "Energy Trading & Risk Management",
+          "naics_codes": [],
+          "synonyms": [
+            "energy trading",
+            "ETRM",
+            "commodities trading",
+            "power trading"
+          ],
+          "confidence": 0.9
+        },
+        "power_utilities": {
+          "canonical_name": "Power & Utilities",
+          "description": "Power & Utilities",
+          "naics_codes": [],
+          "synonyms": [
+            "power generation",
+            "utilities",
+            "electricity",
+            "grid operations"
+          ],
+          "confidence": 0.9
+        },
+        "hse_management": {
+          "canonical_name": "HSE Management",
+          "description": "HSE Management",
+          "naics_codes": [],
+          "synonyms": [
+            "HSE",
+            "health safety environment",
+            "safety management",
+            "EHS"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "mining_metals": {
+      "canonical_name": "Mining & Metals",
+      "description": "Mining & Metals sector",
+      "naics_codes": [
+        "15"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "mining",
+        "metals",
+        "minerals",
+        "extractives",
+        "mining industry",
+        "mineral extraction",
+        "ore mining",
+        "mining operations",
+        "base metals",
+        "precious metals",
+        "coal mining"
+      ],
+      "subcategories": {
+        "mine_planning": {
+          "canonical_name": "Mine Planning & Optimization",
+          "description": "Mine Planning & Optimization",
+          "naics_codes": [],
+          "synonyms": [
+            "mine planning",
+            "LOM planning",
+            "resource planning"
+          ],
+          "confidence": 0.9
+        },
+        "mining_sustainability": {
+          "canonical_name": "Corporate Sustainability & ESG for Mining",
+          "description": "Corporate Sustainability & ESG for Mining",
+          "naics_codes": [],
+          "synonyms": [
+            "mining ESG",
+            "sustainability mining",
+            "environmental mining"
+          ],
+          "confidence": 0.9
+        },
+        "resource_economics": {
+          "canonical_name": "Resource Economics & Commodity Strategy",
+          "description": "Resource Economics & Commodity Strategy",
+          "naics_codes": [],
+          "synonyms": [
+            "commodity strategy",
+            "resource economics",
+            "mining investment"
+          ],
+          "confidence": 0.9
+        },
+        "mining_procurement": {
+          "canonical_name": "Mining Procurement & Contracts",
+          "description": "Mining Procurement & Contracts",
+          "naics_codes": [],
+          "synonyms": [
+            "mining contracts",
+            "mining procurement",
+            "mining services"
+          ],
+          "confidence": 0.9
+        },
+        "community_relations": {
+          "canonical_name": "Community Relations & Social Performance",
+          "description": "Community Relations & Social Performance",
+          "naics_codes": [],
+          "synonyms": [
+            "community relations",
+            "social performance",
+            "stakeholder mining"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "aviation_management": {
+      "canonical_name": "Aviation Management",
+      "description": "Aviation Management sector",
+      "naics_codes": [
+        "2030"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "aviation",
+        "airline",
+        "airlines",
+        "airport",
+        "airports",
+        "aviation management",
+        "airline operations",
+        "air transport",
+        "civil aviation",
+        "airline industry",
+        "aviation industry"
+      ],
+      "subcategories": {
+        "airline_operations": {
+          "canonical_name": "Airline Operations Management",
+          "description": "Airline Operations Management",
+          "naics_codes": [],
+          "synonyms": [
+            "airline ops",
+            "flight operations",
+            "OCC",
+            "operations control"
+          ],
+          "confidence": 0.9
+        },
+        "ground_operations": {
+          "canonical_name": "Ground Operations & Airport Management",
+          "description": "Ground Operations & Airport Management",
+          "naics_codes": [],
+          "synonyms": [
+            "ground handling",
+            "airport ops",
+            "ramp operations"
+          ],
+          "confidence": 0.9
+        },
+        "revenue_management": {
+          "canonical_name": "Revenue Management & Network Planning",
+          "description": "Revenue Management & Network Planning",
+          "naics_codes": [],
+          "synonyms": [
+            "airline revenue",
+            "yield management",
+            "network planning"
+          ],
+          "confidence": 0.9
+        },
+        "aviation_safety": {
+          "canonical_name": "Aviation Safety & Compliance",
+          "description": "Aviation Safety & Compliance",
+          "naics_codes": [],
+          "synonyms": [
+            "aviation safety",
+            "SMS",
+            "safety management system"
+          ],
+          "confidence": 0.9
+        },
+        "cargo_freight": {
+          "canonical_name": "Cargo & Freight Management",
+          "description": "Cargo & Freight Management",
+          "naics_codes": [],
+          "synonyms": [
+            "air cargo",
+            "air freight",
+            "cargo operations"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "maritime_shipping": {
+      "canonical_name": "Maritime, Ports & Shipping",
+      "description": "Maritime, Ports & Shipping sector",
+      "naics_codes": [
+        "2030"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "maritime",
+        "shipping",
+        "ports",
+        "shipping industry",
+        "maritime industry",
+        "ocean freight",
+        "sea transport",
+        "container shipping",
+        "bulk shipping",
+        "tanker shipping"
+      ],
+      "subcategories": {
+        "ship_management": {
+          "canonical_name": "Ship Management",
+          "description": "Ship Management",
+          "naics_codes": [],
+          "synonyms": [
+            "ship management",
+            "vessel management",
+            "fleet management"
+          ],
+          "confidence": 0.9
+        },
+        "chartering": {
+          "canonical_name": "Chartering & Shipbroking",
+          "description": "Chartering & Shipbroking",
+          "naics_codes": [],
+          "synonyms": [
+            "chartering",
+            "shipbroking",
+            "charter party"
+          ],
+          "confidence": 0.9
+        },
+        "port_operations": {
+          "canonical_name": "Port & Terminal Operations",
+          "description": "Port & Terminal Operations",
+          "naics_codes": [],
+          "synonyms": [
+            "port ops",
+            "terminal operations",
+            "berth planning"
+          ],
+          "confidence": 0.9
+        },
+        "liner_trade": {
+          "canonical_name": "Liner Trade & Container Shipping Strategy",
+          "description": "Liner Trade & Container Shipping Strategy",
+          "naics_codes": [],
+          "synonyms": [
+            "liner shipping",
+            "container strategy",
+            "trade lane"
+          ],
+          "confidence": 0.9
+        },
+        "maritime_compliance": {
+          "canonical_name": "Maritime Compliance & Insurance",
+          "description": "Maritime Compliance & Insurance",
+          "naics_codes": [],
+          "synonyms": [
+            "P&I",
+            "maritime law",
+            "H&M insurance",
+            "maritime compliance"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "sports_business": {
+      "canonical_name": "Sports Business & Management",
+      "description": "Sports Business & Management sector",
+      "naics_codes": [
+        "2540"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "sports business",
+        "sports management",
+        "sports industry",
+        "professional sports",
+        "sports marketing",
+        "sports administration"
+      ],
+      "subcategories": {
+        "club_management": {
+          "canonical_name": "Club / Franchise Management",
+          "description": "Club / Franchise Management",
+          "naics_codes": [],
+          "synonyms": [
+            "club management",
+            "franchise management",
+            "team management"
+          ],
+          "confidence": 0.9
+        },
+        "sports_marketing": {
+          "canonical_name": "Sports Marketing & Sponsorship",
+          "description": "Sports Marketing & Sponsorship",
+          "naics_codes": [],
+          "synonyms": [
+            "sports marketing",
+            "sponsorship",
+            "sports sponsorship"
+          ],
+          "confidence": 0.9
+        },
+        "event_management": {
+          "canonical_name": "Event & Tournament Management",
+          "description": "Event & Tournament Management",
+          "naics_codes": [],
+          "synonyms": [
+            "sports events",
+            "tournament management",
+            "matchday ops"
+          ],
+          "confidence": 0.9
+        },
+        "athlete_representation": {
+          "canonical_name": "Athlete Representation & Sports Agency",
+          "description": "Athlete Representation & Sports Agency",
+          "naics_codes": [],
+          "synonyms": [
+            "sports agency",
+            "athlete management",
+            "sports agent"
+          ],
+          "confidence": 0.9
+        },
+        "sports_governance": {
+          "canonical_name": "Sports Governance & Compliance",
+          "description": "Sports Governance & Compliance",
+          "naics_codes": [],
+          "synonyms": [
+            "sports governance",
+            "federation management",
+            "sports compliance"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "entertainment_media": {
+      "canonical_name": "Entertainment, Media Production & Film Business",
+      "description": "Entertainment, Media Production & Film Business sector",
+      "naics_codes": [
+        "2540"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "entertainment",
+        "media production",
+        "film industry",
+        "TV production",
+        "content production",
+        "studio",
+        "production house",
+        "film business",
+        "media industry",
+        "entertainment industry"
+      ],
+      "subcategories": {
+        "film_production": {
+          "canonical_name": "Film & TV Production Management",
+          "description": "Film & TV Production Management",
+          "naics_codes": [],
+          "synonyms": [
+            "film production",
+            "TV production",
+            "content production"
+          ],
+          "confidence": 0.9
+        },
+        "line_production": {
+          "canonical_name": "Line Production & Budgeting",
+          "description": "Line Production & Budgeting",
+          "naics_codes": [],
+          "synonyms": [
+            "line production",
+            "production budget",
+            "film budgeting"
+          ],
+          "confidence": 0.9
+        },
+        "talent_management": {
+          "canonical_name": "Talent & Artist Management",
+          "description": "Talent & Artist Management",
+          "naics_codes": [],
+          "synonyms": [
+            "talent management",
+            "artist management",
+            "celebrity management"
+          ],
+          "confidence": 0.9
+        },
+        "distribution_rights": {
+          "canonical_name": "Distribution & Rights Management",
+          "description": "Distribution & Rights Management",
+          "naics_codes": [],
+          "synonyms": [
+            "content distribution",
+            "rights management",
+            "licensing"
+          ],
+          "confidence": 0.9
+        },
+        "streaming_acquisition": {
+          "canonical_name": "Streaming & Content Acquisition",
+          "description": "Streaming & Content Acquisition",
+          "naics_codes": [],
+          "synonyms": [
+            "streaming",
+            "content acquisition",
+            "OTT",
+            "digital distribution"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "fashion_luxury": {
+      "canonical_name": "Fashion, Luxury & Lifestyle",
+      "description": "Fashion, Luxury & Lifestyle sector",
+      "naics_codes": [
+        "2550"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "fashion",
+        "luxury",
+        "luxury goods",
+        "fashion industry",
+        "apparel",
+        "high fashion",
+        "luxury brands",
+        "lifestyle brands",
+        "premium brands",
+        "designer brands"
+      ],
+      "subcategories": {
+        "luxury_brand": {
+          "canonical_name": "Luxury Brand Management",
+          "description": "Luxury Brand Management",
+          "naics_codes": [],
+          "synonyms": [
+            "luxury branding",
+            "premium brand",
+            "maison management"
+          ],
+          "confidence": 0.9
+        },
+        "buying_merchandising": {
+          "canonical_name": "Fashion Buying & Merchandising",
+          "description": "Fashion Buying & Merchandising",
+          "naics_codes": [],
+          "synonyms": [
+            "fashion buying",
+            "merchandising",
+            "assortment planning"
+          ],
+          "confidence": 0.9
+        },
+        "retail_operations": {
+          "canonical_name": "Retail & Boutique Operations",
+          "description": "Retail & Boutique Operations",
+          "naics_codes": [],
+          "synonyms": [
+            "boutique management",
+            "luxury retail",
+            "flagship stores"
+          ],
+          "confidence": 0.9
+        },
+        "licensing_partnerships": {
+          "canonical_name": "Licensing & Brand Partnerships",
+          "description": "Licensing & Brand Partnerships",
+          "naics_codes": [],
+          "synonyms": [
+            "brand licensing",
+            "collaborations",
+            "co-branding"
+          ],
+          "confidence": 0.9
+        },
+        "clienteling": {
+          "canonical_name": "CRM & Clienteling Strategy",
+          "description": "CRM & Clienteling Strategy",
+          "naics_codes": [],
+          "synonyms": [
+            "clienteling",
+            "luxury CRM",
+            "VIP management"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "hospitality_tourism": {
+      "canonical_name": "Hospitality & Tourism",
+      "description": "Hospitality & Tourism sector",
+      "naics_codes": [
+        "2530"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "hospitality",
+        "tourism",
+        "hotels",
+        "hotel industry",
+        "travel industry",
+        "tourism industry",
+        "accommodation",
+        "resorts",
+        "hospitality industry"
+      ],
+      "subcategories": {
+        "hotel_corporate": {
+          "canonical_name": "Hotel Chain Corporate Management",
+          "description": "Hotel Chain Corporate Management",
+          "naics_codes": [],
+          "synonyms": [
+            "hotel corporate",
+            "hotel chain",
+            "hospitality HQ"
+          ],
+          "confidence": 0.9
+        },
+        "hotel_revenue": {
+          "canonical_name": "Revenue Management (Hotels, Resorts, Cruises)",
+          "description": "Revenue Management (Hotels, Resorts, Cruises)",
+          "naics_codes": [],
+          "synonyms": [
+            "hotel revenue",
+            "REVPAR",
+            "yield management hotels"
+          ],
+          "confidence": 0.9
+        },
+        "travel_product": {
+          "canonical_name": "Travel Product Management",
+          "description": "Travel Product Management",
+          "naics_codes": [],
+          "synonyms": [
+            "tour operators",
+            "OTA",
+            "travel product",
+            "package design"
+          ],
+          "confidence": 0.9
+        },
+        "mice_events": {
+          "canonical_name": "MICE & Corporate Events",
+          "description": "MICE & Corporate Events",
+          "naics_codes": [],
+          "synonyms": [
+            "MICE",
+            "meetings",
+            "incentives",
+            "conferences",
+            "exhibitions"
+          ],
+          "confidence": 0.9
+        },
+        "destination_marketing": {
+          "canonical_name": "Destination Marketing & Tourism Boards",
+          "description": "Destination Marketing & Tourism Boards",
+          "naics_codes": [],
+          "synonyms": [
+            "destination marketing",
+            "tourism board",
+            "DMO"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "retail_banking_wealth": {
+      "canonical_name": "Retail Banking, Wealth Management & Private Banking",
+      "description": "Retail Banking, Wealth Management & Private Banking sector",
+      "naics_codes": [
+        "4010"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "retail banking",
+        "wealth management",
+        "private banking",
+        "consumer banking",
+        "personal banking",
+        "HNI banking",
+        "UHNI",
+        "affluent banking",
+        "priority banking"
+      ],
+      "subcategories": {
+        "retail_products": {
+          "canonical_name": "Retail Banking Products & Portfolio",
+          "description": "Retail Banking Products & Portfolio",
+          "naics_codes": [],
+          "synonyms": [
+            "retail products",
+            "savings accounts",
+            "consumer loans"
+          ],
+          "confidence": 0.9
+        },
+        "wealth_advisory": {
+          "canonical_name": "Wealth Management / Investment Advisory",
+          "description": "Wealth Management / Investment Advisory",
+          "naics_codes": [],
+          "synonyms": [
+            "wealth advisory",
+            "investment advisory",
+            "portfolio management"
+          ],
+          "confidence": 0.9
+        },
+        "private_banking": {
+          "canonical_name": "Private Banking (HNI / UHNI)",
+          "description": "Private Banking (HNI / UHNI)",
+          "naics_codes": [],
+          "synonyms": [
+            "private banking",
+            "HNI",
+            "UHNI",
+            "family office"
+          ],
+          "confidence": 0.9
+        },
+        "branch_network": {
+          "canonical_name": "Branch Network & Distribution Strategy",
+          "description": "Branch Network & Distribution Strategy",
+          "naics_codes": [],
+          "synonyms": [
+            "branch banking",
+            "distribution strategy",
+            "channel management"
+          ],
+          "confidence": 0.9
+        },
+        "consumer_lending": {
+          "canonical_name": "Consumer Lending & Cards",
+          "description": "Consumer Lending & Cards",
+          "naics_codes": [],
+          "synonyms": [
+            "consumer lending",
+            "credit cards",
+            "personal loans",
+            "mortgages"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "telecom_connectivity": {
+      "canonical_name": "Telecom, Connectivity & Network Operators",
+      "description": "Telecom, Connectivity & Network Operators sector",
+      "naics_codes": [
+        "5010"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "telecom",
+        "telecommunications",
+        "telco",
+        "mobile operators",
+        "network operators",
+        "connectivity",
+        "ISP",
+        "broadband",
+        "wireless carriers",
+        "telecom industry"
+      ],
+      "subcategories": {
+        "product_management_telecom": {
+          "canonical_name": "Telecom Product Management",
+          "description": "Telecom Product Management",
+          "naics_codes": [],
+          "synonyms": [
+            "mobile products",
+            "broadband products",
+            "B2B connectivity"
+          ],
+          "confidence": 0.9
+        },
+        "pricing_tariff": {
+          "canonical_name": "Pricing & Tariff Strategy",
+          "description": "Pricing & Tariff Strategy",
+          "naics_codes": [],
+          "synonyms": [
+            "tariff design",
+            "pricing strategy",
+            "plan design"
+          ],
+          "confidence": 0.9
+        },
+        "wholesale_interconnect": {
+          "canonical_name": "Wholesale & Interconnect",
+          "description": "Wholesale & Interconnect",
+          "naics_codes": [],
+          "synonyms": [
+            "wholesale",
+            "interconnect",
+            "roaming",
+            "carrier relations"
+          ],
+          "confidence": 0.9
+        },
+        "regulatory_spectrum": {
+          "canonical_name": "Regulatory & Spectrum Affairs",
+          "description": "Regulatory & Spectrum Affairs",
+          "naics_codes": [],
+          "synonyms": [
+            "spectrum",
+            "regulatory affairs telecom",
+            "telecom regulation"
+          ],
+          "confidence": 0.9
+        },
+        "customer_lifecycle": {
+          "canonical_name": "Customer Lifecycle & Churn Management",
+          "description": "Customer Lifecycle & Churn Management",
+          "naics_codes": [],
+          "synonyms": [
+            "churn management",
+            "CVM",
+            "retention",
+            "customer value"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "agribusiness_food": {
+      "canonical_name": "Agribusiness & Food Industry",
+      "description": "Agribusiness & Food Industry sector",
+      "naics_codes": [
+        "3010"
+      ],
+      "nace_codes": [],
+      "synonyms": [
+        "agribusiness",
+        "agriculture",
+        "food industry",
+        "farming",
+        "agri",
+        "food business",
+        "FMCG food",
+        "food processing",
+        "agricultural industry",
+        "farming industry"
+      ],
+      "subcategories": {
+        "commodity_trading": {
+          "canonical_name": "Agribusiness Strategy & Commodity Trading",
+          "description": "Agribusiness Strategy & Commodity Trading",
+          "naics_codes": [],
+          "synonyms": [
+            "commodity trading",
+            "grain trading",
+            "agri commodities"
+          ],
+          "confidence": 0.9
+        },
+        "food_corporate": {
+          "canonical_name": "Food & Beverage Corporate Development",
+          "description": "Food & Beverage Corporate Development",
+          "naics_codes": [],
+          "synonyms": [
+            "food corporate",
+            "F&B strategy",
+            "food M&A"
+          ],
+          "confidence": 0.9
+        },
+        "input_seed": {
+          "canonical_name": "Input & Seed Business Management",
+          "description": "Input & Seed Business Management",
+          "naics_codes": [],
+          "synonyms": [
+            "seed business",
+            "agri inputs",
+            "fertilizers",
+            "crop protection"
+          ],
+          "confidence": 0.9
+        },
+        "farmer_services": {
+          "canonical_name": "Farmer Services & Rural Marketing",
+          "description": "Farmer Services & Rural Marketing",
+          "naics_codes": [],
+          "synonyms": [
+            "farmer services",
+            "rural marketing",
+            "agri extension"
+          ],
+          "confidence": 0.9
+        },
+        "food_quality": {
+          "canonical_name": "Food Quality & Regulatory",
+          "description": "Food Quality & Regulatory",
+          "naics_codes": [],
+          "synonyms": [
+            "food safety",
+            "food quality",
+            "FSSAI",
+            "FDA food"
+          ],
+          "confidence": 0.9
+        }
+      }
+    },
+    "religious_cultural": {
+      "canonical_name": "Religious / Cultural Institutions Administration",
+      "description": "Religious / Cultural Institutions Administration sector",
+      "naics_codes": [],
+      "nace_codes": [],
+      "synonyms": [
+        "religious institutions",
+        "cultural institutions",
+        "faith-based",
+        "temple administration",
+        "church administration",
+        "mosque administration",
+        "heritage management",
+        "cultural centers",
+        "religious organizations"
+      ],
+      "subcategories": {
+        "religious_admin": {
+          "canonical_name": "Religious Institution Administration",
+          "description": "Religious Institution Administration",
+          "naics_codes": [],
+          "synonyms": [
+            "temple admin",
+            "church admin",
+            "mosque admin",
+            "gurdwara admin"
+          ],
+          "confidence": 0.9
+        },
+        "cultural_center": {
+          "canonical_name": "Cultural Center / Heritage Site Management",
+          "description": "Cultural Center / Heritage Site Management",
+          "naics_codes": [],
+          "synonyms": [
+            "heritage management",
+            "museum admin",
+            "cultural center"
+          ],
+          "confidence": 0.9
+        },
+        "faith_ngo": {
+          "canonical_name": "Faith-based NGO Operations & Fundraising",
+          "description": "Faith-based NGO Operations & Fundraising",
+          "naics_codes": [],
+          "synonyms": [
+            "faith NGO",
+            "religious charity",
+            "religious fundraising"
+          ],
+          "confidence": 0.9
+        }
+      }
     }
   },
   "cross_sector_themes": {
@@ -4169,7 +5149,10 @@
         "virtual reality",
         "augmented reality",
         "mixed reality",
-        "metaverse"
+        "metaverse",
+        "software",
+        "platform",
+        "api"
       ],
       "subcategories": {
         "virtual_reality": {
@@ -4567,7 +5550,10 @@
         "quantum tech",
         "quantum information",
         "qubits",
-        "quantum"
+        "quantum",
+        "software",
+        "platform",
+        "api"
       ],
       "growth_trend": "emerging",
       "subcategories": {
@@ -4814,7 +5800,10 @@
         "mental health tech",
         "digital mental health",
         "teletherapy",
-        "mental wellness"
+        "mental wellness",
+        "software",
+        "platform",
+        "api"
       ],
       "growth_trend": "high_growth",
       "subcategories": {
@@ -4979,7 +5968,10 @@
         "govtech",
         "smart cities",
         "civic tech",
-        "public sector technology"
+        "public sector technology",
+        "software",
+        "platform",
+        "api"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -5061,7 +6053,10 @@
         "defense tech",
         "military technology",
         "national security",
-        "dual-use technology"
+        "dual-use technology",
+        "software",
+        "platform",
+        "api"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -5141,7 +6136,10 @@
         "pet tech",
         "animal tech",
         "veterinary tech",
-        "pet care technology"
+        "pet care technology",
+        "software",
+        "platform",
+        "api"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -5219,7 +6217,10 @@
       "synonyms": [
         "sleep tech",
         "sleep wellness",
-        "rest technology"
+        "rest technology",
+        "software",
+        "platform",
+        "api"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -5294,7 +6295,10 @@
         "unicorn",
         "unicorns",
         "growth stage",
-        "early stage"
+        "early stage",
+        "software",
+        "platform",
+        "api"
       ],
       "keywords": [
         "startup",
@@ -5341,7 +6345,10 @@
         "greentech",
         "green tech",
         "climate tech",
-        "sustainability tech"
+        "sustainability tech",
+        "software",
+        "platform",
+        "api"
       ],
       "description": "Technologies focused on environmental sustainability"
     },
@@ -5353,7 +6360,11 @@
         "agriculture tech",
         "farming tech",
         "foodtech",
-        "food tech"
+        "food tech",
+        "software",
+        "platform",
+        "api",
+        "agriculture technology"
       ],
       "description": "Technology for agriculture and food production"
     },

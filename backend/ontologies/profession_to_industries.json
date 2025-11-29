@@ -1,9 +1,9 @@
 {
   "schema_metadata": {
     "version": "3.0.0",
-    "last_updated": "2025-01-28T00:00:00Z",
+    "last_updated": "2025-11-29T14:51:27.147072",
     "total_mappings": 569,
-    "total_professions": 82,
+    "total_professions": 153,
     "total_industry_connections": 234,
     "description": "Comprehensive mapping from professions to relevant industries",
     "standards_basis": [
@@ -3822,6 +3822,2756 @@
         ]
       },
       "notes": "Fashion merchandisers and buyers primarily work in retail stores, e-commerce, and fashion houses"
+    },
+    "corporate_strategy_manager": {
+      "canonical_name": "Corporate Strategy Manager",
+      "description": "Corporate Strategy Manager - Strategy Consulting professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "strategy_consulting",
+            "description": "Corporate Strategy Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "strategy_consulting",
+            "description": "Corporate Strategy Manager roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "strategy_consulting",
+            "description": "Corporate Strategy Manager roles in Information sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "management_consultant": {
+      "canonical_name": "Management Consultant",
+      "description": "Management Consultant - Strategy Consulting professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "strategy_consulting",
+            "description": "Management Consultant roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "strategy_consulting",
+            "description": "Management Consultant roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "business_development_manager": {
+      "canonical_name": "Business Development Manager",
+      "description": "Business Development Manager - Business Development professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "business_development",
+            "description": "Business Development Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "business_development",
+            "description": "Business Development Manager roles in Information sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "business_development",
+            "description": "Business Development Manager roles in Manufacturing sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "operations_manager": {
+      "canonical_name": "Operations Manager",
+      "description": "Operations Manager - Operations professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "operations",
+            "description": "Operations Manager roles in Manufacturing sector"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "operations",
+            "description": "Operations Manager roles in Retail Trade sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Transportation Warehousing",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "operations",
+            "description": "Operations Manager roles in Transportation Warehousing sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "project_manager": {
+      "canonical_name": "Project Manager",
+      "description": "Project Manager - Project Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "project_management",
+            "description": "Project Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "project_management",
+            "description": "Project Manager roles in Information sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Construction",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "project_management",
+            "description": "Project Manager roles in Construction sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "investment_banking_associate": {
+      "canonical_name": "Investment Banking Associate",
+      "description": "Investment Banking Associate - Investment Banking professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "investment_banking",
+            "description": "Investment Banking Associate roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "private_equity_associate": {
+      "canonical_name": "Private Equity Associate",
+      "description": "Private Equity Associate - Investment Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "investment_management",
+            "description": "Private Equity Associate roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "equity_research_analyst": {
+      "canonical_name": "Equity Research Analyst",
+      "description": "Equity Research Analyst - Investment Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "investment_management",
+            "description": "Equity Research Analyst roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "fpa_manager": {
+      "canonical_name": "FP&A Manager",
+      "description": "FP&A Manager - Corporate Finance professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "corporate_finance",
+            "description": "FP&A Manager roles in Finance Insurance sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "corporate_finance",
+            "description": "FP&A Manager roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "corporate_finance",
+            "description": "FP&A Manager roles in Manufacturing sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "treasury_manager": {
+      "canonical_name": "Treasury Manager",
+      "description": "Treasury Manager - Corporate Finance professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "corporate_finance",
+            "description": "Treasury Manager roles in Finance Insurance sector"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "corporate_finance",
+            "description": "Treasury Manager roles in Manufacturing sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "credit_risk_analyst": {
+      "canonical_name": "Credit Risk Analyst",
+      "description": "Credit Risk Analyst - Risk Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "risk_management",
+            "description": "Credit Risk Analyst roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "actuary": {
+      "canonical_name": "Actuary",
+      "description": "Actuary - Insurance professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "insurance",
+            "description": "Actuary roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "underwriter": {
+      "canonical_name": "Underwriter",
+      "description": "Underwriter - Insurance professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "insurance",
+            "description": "Underwriter roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "tax_manager": {
+      "canonical_name": "Tax Manager",
+      "description": "Tax Manager - Accounting professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "accounting",
+            "description": "Tax Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "accounting",
+            "description": "Tax Manager roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "auditor": {
+      "canonical_name": "Auditor",
+      "description": "Auditor - Accounting professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "accounting",
+            "description": "Auditor roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "accounting",
+            "description": "Auditor roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "hr_business_partner": {
+      "canonical_name": "HR Business Partner",
+      "description": "HR Business Partner - Human Resources professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "human_resources",
+            "description": "HR Business Partner roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "human_resources",
+            "description": "HR Business Partner roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "human_resources",
+            "description": "HR Business Partner roles in Manufacturing sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "talent_acquisition_specialist": {
+      "canonical_name": "Talent Acquisition Specialist",
+      "description": "Talent Acquisition Specialist - Human Resources professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "human_resources",
+            "description": "Talent Acquisition Specialist roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "human_resources",
+            "description": "Talent Acquisition Specialist roles in Information sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "compensation_benefits_manager": {
+      "canonical_name": "Compensation & Benefits Manager",
+      "description": "Compensation & Benefits Manager - Human Resources professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "human_resources",
+            "description": "Compensation & Benefits Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "human_resources",
+            "description": "Compensation & Benefits Manager roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "learning_development_specialist": {
+      "canonical_name": "L&D Specialist",
+      "description": "L&D Specialist - Learning Development professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "learning_development",
+            "description": "L&D Specialist roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "learning_development",
+            "description": "L&D Specialist roles in Educational Services sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "organizational_development_consultant": {
+      "canonical_name": "Organizational Development Consultant",
+      "description": "Organizational Development Consultant - Human Resources professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "human_resources",
+            "description": "Organizational Development Consultant roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "brand_manager": {
+      "canonical_name": "Brand Manager",
+      "description": "Brand Manager - Marketing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "marketing",
+            "description": "Brand Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "marketing",
+            "description": "Brand Manager roles in Retail Trade sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "marketing",
+            "description": "Brand Manager roles in Manufacturing sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "product_marketing_manager": {
+      "canonical_name": "Product Marketing Manager",
+      "description": "Product Marketing Manager - Marketing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "marketing",
+            "description": "Product Marketing Manager roles in Information sector"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "marketing",
+            "description": "Product Marketing Manager roles in Manufacturing sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "digital_marketing_manager": {
+      "canonical_name": "Digital Marketing Manager",
+      "description": "Digital Marketing Manager - Marketing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "marketing",
+            "description": "Digital Marketing Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "marketing",
+            "description": "Digital Marketing Manager roles in Information sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "marketing",
+            "description": "Digital Marketing Manager roles in Retail Trade sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "content_strategist": {
+      "canonical_name": "Content Strategist",
+      "description": "Content Strategist - Marketing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "marketing",
+            "description": "Content Strategist roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "marketing",
+            "description": "Content Strategist roles in Information sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "public_relations_manager": {
+      "canonical_name": "Public Relations Manager",
+      "description": "Public Relations Manager - Communications professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "communications",
+            "description": "Public Relations Manager roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "corporate_communications_manager": {
+      "canonical_name": "Corporate Communications Manager",
+      "description": "Corporate Communications Manager - Communications professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "communications",
+            "description": "Corporate Communications Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "communications",
+            "description": "Corporate Communications Manager roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "market_research_analyst": {
+      "canonical_name": "Market Research Analyst",
+      "description": "Market Research Analyst - Marketing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "marketing",
+            "description": "Market Research Analyst roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "social_media_manager": {
+      "canonical_name": "Social Media Manager",
+      "description": "Social Media Manager - Marketing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "marketing",
+            "description": "Social Media Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "marketing",
+            "description": "Social Media Manager roles in Information sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "corporate_lawyer": {
+      "canonical_name": "Corporate Lawyer",
+      "description": "Corporate Lawyer - Legal professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "legal",
+            "description": "Corporate Lawyer roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "legal",
+            "description": "Corporate Lawyer roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "compliance_manager": {
+      "canonical_name": "Compliance Manager",
+      "description": "Compliance Manager - Compliance professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "compliance",
+            "description": "Compliance Manager roles in Finance Insurance sector"
+          },
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "compliance",
+            "description": "Compliance Manager roles in Health Care Social sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "contracts_manager": {
+      "canonical_name": "Contracts Manager",
+      "description": "Contracts Manager - Legal professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "legal",
+            "description": "Contracts Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Construction",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "legal",
+            "description": "Contracts Manager roles in Construction sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "paralegal": {
+      "canonical_name": "Paralegal",
+      "description": "Paralegal - Legal professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "legal",
+            "description": "Paralegal roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "policy_analyst": {
+      "canonical_name": "Policy Analyst",
+      "description": "Policy Analyst - Policy professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "policy",
+            "description": "Policy Analyst roles in Public Administration sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "policy",
+            "description": "Policy Analyst roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "government_relations_manager": {
+      "canonical_name": "Government Relations Manager",
+      "description": "Government Relations Manager - Policy professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "policy",
+            "description": "Government Relations Manager roles in Public Administration sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "policy",
+            "description": "Government Relations Manager roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "esg_manager": {
+      "canonical_name": "ESG Manager",
+      "description": "ESG Manager - Sustainability professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "sustainability",
+            "description": "ESG Manager roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "sustainability",
+            "description": "ESG Manager roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "research_scientist": {
+      "canonical_name": "Research Scientist",
+      "description": "Research Scientist - Research professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "research",
+            "description": "Research Scientist roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "research",
+            "description": "Research Scientist roles in Health Care Social sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "research",
+            "description": "Research Scientist roles in Manufacturing sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "clinical_research_associate": {
+      "canonical_name": "Clinical Research Associate",
+      "description": "Clinical Research Associate - Clinical Research professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "clinical_research",
+            "description": "Clinical Research Associate roles in Health Care Social sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "clinical_research",
+            "description": "Clinical Research Associate roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "regulatory_affairs_specialist": {
+      "canonical_name": "Regulatory Affairs Specialist",
+      "description": "Regulatory Affairs Specialist - Regulatory professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "regulatory",
+            "description": "Regulatory Affairs Specialist roles in Health Care Social sector"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "regulatory",
+            "description": "Regulatory Affairs Specialist roles in Manufacturing sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "economist": {
+      "canonical_name": "Economist",
+      "description": "Economist - Economics professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "economics",
+            "description": "Economist roles in Public Administration sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "economics",
+            "description": "Economist roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "economics",
+            "description": "Economist roles in Professional Scientific sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "quantitative_analyst": {
+      "canonical_name": "Quantitative Analyst",
+      "description": "Quantitative Analyst - Quantitative Finance professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "quantitative_finance",
+            "description": "Quantitative Analyst roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "healthcare_administrator": {
+      "canonical_name": "Healthcare Administrator",
+      "description": "Healthcare Administrator - Healthcare Admin professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "healthcare_admin",
+            "description": "Healthcare Administrator roles in Health Care Social sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "medical_affairs_manager": {
+      "canonical_name": "Medical Affairs Manager",
+      "description": "Medical Affairs Manager - Healthcare Admin professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "healthcare_admin",
+            "description": "Medical Affairs Manager roles in Health Care Social sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "health_informatics_specialist": {
+      "canonical_name": "Health Informatics Specialist",
+      "description": "Health Informatics Specialist - Health It professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "health_it",
+            "description": "Health Informatics Specialist roles in Health Care Social sector"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "health_it",
+            "description": "Health Informatics Specialist roles in Information sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "pharmacovigilance_specialist": {
+      "canonical_name": "Pharmacovigilance Specialist",
+      "description": "Pharmacovigilance Specialist - Drug Safety professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "drug_safety",
+            "description": "Pharmacovigilance Specialist roles in Health Care Social sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "quality_assurance_manager": {
+      "canonical_name": "Quality Assurance Manager",
+      "description": "Quality Assurance Manager - Quality professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "quality",
+            "description": "Quality Assurance Manager roles in Health Care Social sector"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "quality",
+            "description": "Quality Assurance Manager roles in Manufacturing sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "industrial_engineer": {
+      "canonical_name": "Industrial Engineer",
+      "description": "Industrial Engineer - Engineering professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "engineering",
+            "description": "Industrial Engineer roles in Manufacturing sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "engineering",
+            "description": "Industrial Engineer roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "manufacturing_engineer": {
+      "canonical_name": "Manufacturing Engineer",
+      "description": "Manufacturing Engineer - Engineering professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "engineering",
+            "description": "Manufacturing Engineer roles in Manufacturing sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "supply_chain_manager": {
+      "canonical_name": "Supply Chain Manager",
+      "description": "Supply Chain Manager - Supply Chain professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "supply_chain",
+            "description": "Supply Chain Manager roles in Manufacturing sector"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "supply_chain",
+            "description": "Supply Chain Manager roles in Retail Trade sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Transportation Warehousing",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "supply_chain",
+            "description": "Supply Chain Manager roles in Transportation Warehousing sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "supply_chain_planner": {
+      "canonical_name": "Supply Chain Planner",
+      "description": "Supply Chain Planner - Supply Chain professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "supply_chain",
+            "description": "Supply Chain Planner roles in Manufacturing sector"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "supply_chain",
+            "description": "Supply Chain Planner roles in Retail Trade sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "procurement_manager": {
+      "canonical_name": "Procurement Manager",
+      "description": "Procurement Manager - Procurement professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "procurement",
+            "description": "Procurement Manager roles in Manufacturing sector"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "procurement",
+            "description": "Procurement Manager roles in Retail Trade sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "procurement",
+            "description": "Procurement Manager roles in Public Administration sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "architect": {
+      "canonical_name": "Architect",
+      "description": "Architect - Architecture professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "architecture",
+            "description": "Architect roles in Professional Scientific sector"
+          },
+          {
+            "industry": "Construction",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "architecture",
+            "description": "Architect roles in Construction sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "urban_planner": {
+      "canonical_name": "Urban Planner",
+      "description": "Urban Planner - Planning professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "planning",
+            "description": "Urban Planner roles in Public Administration sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "planning",
+            "description": "Urban Planner roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "interior_designer": {
+      "canonical_name": "Interior Designer",
+      "description": "Interior Designer - Design professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "design",
+            "description": "Interior Designer roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "ux_researcher": {
+      "canonical_name": "UX Researcher",
+      "description": "UX Researcher - Ux Design professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "ux_design",
+            "description": "UX Researcher roles in Information sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "ux_design",
+            "description": "UX Researcher roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "ux_designer": {
+      "canonical_name": "UX Designer",
+      "description": "UX Designer - Ux Design professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "ux_design",
+            "description": "UX Designer roles in Information sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "ux_design",
+            "description": "UX Designer roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "corporate_trainer": {
+      "canonical_name": "Corporate Trainer",
+      "description": "Corporate Trainer - Training professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "training",
+            "description": "Corporate Trainer roles in Educational Services sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "training",
+            "description": "Corporate Trainer roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "academic_advisor": {
+      "canonical_name": "Academic Advisor",
+      "description": "Academic Advisor - Education professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "education",
+            "description": "Academic Advisor roles in Educational Services sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "education_consultant": {
+      "canonical_name": "Education Consultant",
+      "description": "Education Consultant - Education professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "education",
+            "description": "Education Consultant roles in Educational Services sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "education",
+            "description": "Education Consultant roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "instructional_designer": {
+      "canonical_name": "Instructional Designer",
+      "description": "Instructional Designer - Learning Development professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "learning_development",
+            "description": "Instructional Designer roles in Educational Services sector"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "learning_development",
+            "description": "Instructional Designer roles in Information sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "edtech_specialist": {
+      "canonical_name": "EdTech Specialist",
+      "description": "EdTech Specialist - Learning Development professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "learning_development",
+            "description": "EdTech Specialist roles in Educational Services sector"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "learning_development",
+            "description": "EdTech Specialist roles in Information sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "io_psychologist": {
+      "canonical_name": "Industrial-Organizational Psychologist",
+      "description": "Industrial-Organizational Psychologist - Psychology professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "psychology",
+            "description": "Industrial-Organizational Psychologist roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "counseling_psychologist": {
+      "canonical_name": "Counseling Psychologist",
+      "description": "Counseling Psychologist - Psychology professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "psychology",
+            "description": "Counseling Psychologist roles in Health Care Social sector"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "psychology",
+            "description": "Counseling Psychologist roles in Educational Services sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "social_worker": {
+      "canonical_name": "Social Worker",
+      "description": "Social Worker - Social Services professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "social_services",
+            "description": "Social Worker roles in Health Care Social sector"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "social_services",
+            "description": "Social Worker roles in Public Administration sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "data_analyst": {
+      "canonical_name": "Data Analyst",
+      "description": "Data Analyst - Data Analytics professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "data_analytics",
+            "description": "Data Analyst roles in Information sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "data_analytics",
+            "description": "Data Analyst roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "data_analytics",
+            "description": "Data Analyst roles in Finance Insurance sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "data_scientist": {
+      "canonical_name": "Data Scientist",
+      "description": "Data Scientist - Data Science professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "data_science",
+            "description": "Data Scientist roles in Information sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "data_science",
+            "description": "Data Scientist roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "bi_analyst": {
+      "canonical_name": "Business Intelligence Analyst",
+      "description": "Business Intelligence Analyst - Data Analytics professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "data_analytics",
+            "description": "Business Intelligence Analyst roles in Information sector"
+          },
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "data_analytics",
+            "description": "Business Intelligence Analyst roles in Professional Scientific sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "data_analytics",
+            "description": "Business Intelligence Analyst roles in Finance Insurance sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "data_engineer": {
+      "canonical_name": "Data Engineer",
+      "description": "Data Engineer - Data Engineering professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "data_engineering",
+            "description": "Data Engineer roles in Information sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "ml_engineer": {
+      "canonical_name": "Machine Learning Engineer",
+      "description": "Machine Learning Engineer - Ai Ml professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "ai_ml",
+            "description": "Machine Learning Engineer roles in Information sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "energy_commercial_manager": {
+      "canonical_name": "Energy Commercial Manager",
+      "description": "Energy Commercial Manager - Energy Commercial professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Energy, Oil & Gas",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "energy_commercial",
+            "description": "Energy Commercial Manager roles in Energy, Oil & Gas sector"
+          },
+          {
+            "industry": "Mining & Metals",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "energy_commercial",
+            "description": "Energy Commercial Manager roles in Mining & Metals sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "energy_trader": {
+      "canonical_name": "Energy Trader",
+      "description": "Energy Trader - Trading professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Energy, Oil & Gas",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "trading",
+            "description": "Energy Trader roles in Energy, Oil & Gas sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "pipeline_scheduler": {
+      "canonical_name": "Pipeline Scheduler",
+      "description": "Pipeline Scheduler - Operations professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Energy, Oil & Gas",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "operations",
+            "description": "Pipeline Scheduler roles in Energy, Oil & Gas sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "hse_manager": {
+      "canonical_name": "HSE Manager",
+      "description": "HSE Manager - Safety professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Energy, Oil & Gas",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "safety",
+            "description": "HSE Manager roles in Energy, Oil & Gas sector"
+          },
+          {
+            "industry": "Mining & Metals",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "safety",
+            "description": "HSE Manager roles in Mining & Metals sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "safety",
+            "description": "HSE Manager roles in Manufacturing sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "energy_regulatory_affairs_manager": {
+      "canonical_name": "Energy Regulatory Affairs Manager",
+      "description": "Energy Regulatory Affairs Manager - Regulatory professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Energy, Oil & Gas",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "regulatory",
+            "description": "Energy Regulatory Affairs Manager roles in Energy, Oil & Gas sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "carbon_ghg_analyst": {
+      "canonical_name": "Carbon & GHG Analyst",
+      "description": "Carbon & GHG Analyst - Sustainability professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Energy, Oil & Gas",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "sustainability",
+            "description": "Carbon & GHG Analyst roles in Energy, Oil & Gas sector"
+          },
+          {
+            "industry": "Mining & Metals",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "sustainability",
+            "description": "Carbon & GHG Analyst roles in Mining & Metals sector"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Professional Scientific",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "sustainability",
+            "description": "Carbon & GHG Analyst roles in Professional Scientific sector"
+          }
+        ]
+      },
+      "confidence": 0.9
+    },
+    "mine_planner": {
+      "canonical_name": "Mine Planner",
+      "description": "Mine Planner - Mining Planning professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Mining & Metals",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "mining_planning",
+            "description": "Mine Planner roles in Mining & Metals sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "mining_investment_analyst": {
+      "canonical_name": "Mining Investment Analyst",
+      "description": "Mining Investment Analyst - Investment Analysis professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Mining & Metals",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "investment_analysis",
+            "description": "Mining Investment Analyst roles in Mining & Metals sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "investment_analysis",
+            "description": "Mining Investment Analyst roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "community_relations_manager": {
+      "canonical_name": "Community Relations Manager",
+      "description": "Community Relations Manager - Stakeholder Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Mining & Metals",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "stakeholder_management",
+            "description": "Community Relations Manager roles in Mining & Metals sector"
+          },
+          {
+            "industry": "Energy, Oil & Gas",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "stakeholder_management",
+            "description": "Community Relations Manager roles in Energy, Oil & Gas sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "airline_operations_manager": {
+      "canonical_name": "Airline Operations Manager",
+      "description": "Airline Operations Manager - Airline Operations professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Aviation Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "airline_operations",
+            "description": "Airline Operations Manager roles in Aviation Management sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "airline_revenue_manager": {
+      "canonical_name": "Airline Revenue Manager",
+      "description": "Airline Revenue Manager - Revenue Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Aviation Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "revenue_management",
+            "description": "Airline Revenue Manager roles in Aviation Management sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "airport_manager": {
+      "canonical_name": "Airport Manager",
+      "description": "Airport Manager - Airport Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Aviation Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "airport_management",
+            "description": "Airport Manager roles in Aviation Management sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "aviation_safety_manager": {
+      "canonical_name": "Aviation Safety Manager",
+      "description": "Aviation Safety Manager - Safety professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Aviation Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "safety",
+            "description": "Aviation Safety Manager roles in Aviation Management sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "air_cargo_manager": {
+      "canonical_name": "Air Cargo Manager",
+      "description": "Air Cargo Manager - Cargo professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Aviation Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "cargo",
+            "description": "Air Cargo Manager roles in Aviation Management sector"
+          },
+          {
+            "industry": "Transportation Warehousing",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "cargo",
+            "description": "Air Cargo Manager roles in Transportation Warehousing sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "ship_manager": {
+      "canonical_name": "Ship Manager",
+      "description": "Ship Manager - Ship Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Maritime, Ports & Shipping",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "ship_management",
+            "description": "Ship Manager roles in Maritime, Ports & Shipping sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "shipbroker": {
+      "canonical_name": "Shipbroker",
+      "description": "Shipbroker - Shipbroking professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Maritime, Ports & Shipping",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "shipbroking",
+            "description": "Shipbroker roles in Maritime, Ports & Shipping sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "port_manager": {
+      "canonical_name": "Port Manager",
+      "description": "Port Manager - Port Operations professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Maritime, Ports & Shipping",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "port_operations",
+            "description": "Port Manager roles in Maritime, Ports & Shipping sector"
+          },
+          {
+            "industry": "Transportation Warehousing",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "port_operations",
+            "description": "Port Manager roles in Transportation Warehousing sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "bunker_trader": {
+      "canonical_name": "Bunker Trader",
+      "description": "Bunker Trader - Trading professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Maritime, Ports & Shipping",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "trading",
+            "description": "Bunker Trader roles in Maritime, Ports & Shipping sector"
+          },
+          {
+            "industry": "Energy, Oil & Gas",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "trading",
+            "description": "Bunker Trader roles in Energy, Oil & Gas sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "maritime_claims_handler": {
+      "canonical_name": "Maritime Claims Handler",
+      "description": "Maritime Claims Handler - Maritime Legal professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Maritime, Ports & Shipping",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "maritime_legal",
+            "description": "Maritime Claims Handler roles in Maritime, Ports & Shipping sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "maritime_legal",
+            "description": "Maritime Claims Handler roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "sports_marketing_manager": {
+      "canonical_name": "Sports Marketing Manager",
+      "description": "Sports Marketing Manager - Sports Marketing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Sports Business & Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "sports_marketing",
+            "description": "Sports Marketing Manager roles in Sports Business & Management sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "sports_event_manager": {
+      "canonical_name": "Sports Event Manager",
+      "description": "Sports Event Manager - Event Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Sports Business & Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "event_management",
+            "description": "Sports Event Manager roles in Sports Business & Management sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "sports_agent": {
+      "canonical_name": "Sports Agent",
+      "description": "Sports Agent - Talent Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Sports Business & Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "talent_management",
+            "description": "Sports Agent roles in Sports Business & Management sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "club_general_manager": {
+      "canonical_name": "Club General Manager",
+      "description": "Club General Manager - Sports Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Sports Business & Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "sports_management",
+            "description": "Club General Manager roles in Sports Business & Management sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "media_rights_manager": {
+      "canonical_name": "Media Rights Manager",
+      "description": "Media Rights Manager - Media Rights professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Sports Business & Management",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "media_rights",
+            "description": "Media Rights Manager roles in Sports Business & Management sector"
+          },
+          {
+            "industry": "Entertainment, Media Production & Film Business",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "media_rights",
+            "description": "Media Rights Manager roles in Entertainment, Media Production & Film Business sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "film_producer": {
+      "canonical_name": "Film Producer",
+      "description": "Film Producer - Production professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Entertainment, Media Production & Film Business",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "production",
+            "description": "Film Producer roles in Entertainment, Media Production & Film Business sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "line_producer": {
+      "canonical_name": "Line Producer",
+      "description": "Line Producer - Production professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Entertainment, Media Production & Film Business",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "production",
+            "description": "Line Producer roles in Entertainment, Media Production & Film Business sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "talent_manager_entertainment": {
+      "canonical_name": "Talent Manager",
+      "description": "Talent Manager - Talent Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Entertainment, Media Production & Film Business",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "talent_management",
+            "description": "Talent Manager roles in Entertainment, Media Production & Film Business sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "content_acquisition_manager": {
+      "canonical_name": "Content Acquisition Manager",
+      "description": "Content Acquisition Manager - Content Strategy professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Entertainment, Media Production & Film Business",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "content_strategy",
+            "description": "Content Acquisition Manager roles in Entertainment, Media Production & Film Business sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "film_distribution_manager": {
+      "canonical_name": "Distribution Manager (Film)",
+      "description": "Distribution Manager (Film) - Distribution professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Entertainment, Media Production & Film Business",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "distribution",
+            "description": "Distribution Manager (Film) roles in Entertainment, Media Production & Film Business sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "luxury_brand_manager": {
+      "canonical_name": "Luxury Brand Manager",
+      "description": "Luxury Brand Manager - Brand Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Fashion, Luxury & Lifestyle",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "brand_management",
+            "description": "Luxury Brand Manager roles in Fashion, Luxury & Lifestyle sector"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "brand_management",
+            "description": "Luxury Brand Manager roles in Retail Trade sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "fashion_buyer": {
+      "canonical_name": "Fashion Buyer",
+      "description": "Fashion Buyer - Buying professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Fashion, Luxury & Lifestyle",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "buying",
+            "description": "Fashion Buyer roles in Fashion, Luxury & Lifestyle sector"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "buying",
+            "description": "Fashion Buyer roles in Retail Trade sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "merchandising_manager": {
+      "canonical_name": "Merchandising Manager",
+      "description": "Merchandising Manager - Merchandising professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Fashion, Luxury & Lifestyle",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "merchandising",
+            "description": "Merchandising Manager roles in Fashion, Luxury & Lifestyle sector"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "merchandising",
+            "description": "Merchandising Manager roles in Retail Trade sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "clienteling_manager": {
+      "canonical_name": "Clienteling Manager",
+      "description": "Clienteling Manager - Client Relations professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Fashion, Luxury & Lifestyle",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "client_relations",
+            "description": "Clienteling Manager roles in Fashion, Luxury & Lifestyle sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "licensing_manager": {
+      "canonical_name": "Licensing Manager",
+      "description": "Licensing Manager - Licensing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Fashion, Luxury & Lifestyle",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "licensing",
+            "description": "Licensing Manager roles in Fashion, Luxury & Lifestyle sector"
+          },
+          {
+            "industry": "Entertainment, Media Production & Film Business",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "licensing",
+            "description": "Licensing Manager roles in Entertainment, Media Production & Film Business sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "hotel_revenue_manager": {
+      "canonical_name": "Hotel Revenue Manager",
+      "description": "Hotel Revenue Manager - Revenue Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Hospitality & Tourism",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "revenue_management",
+            "description": "Hotel Revenue Manager roles in Hospitality & Tourism sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "hotel_general_manager": {
+      "canonical_name": "Hotel General Manager",
+      "description": "Hotel General Manager - Hotel Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Hospitality & Tourism",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "hotel_management",
+            "description": "Hotel General Manager roles in Hospitality & Tourism sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "mice_manager": {
+      "canonical_name": "MICE Manager",
+      "description": "MICE Manager - Events professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Hospitality & Tourism",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "events",
+            "description": "MICE Manager roles in Hospitality & Tourism sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "travel_product_manager": {
+      "canonical_name": "Travel Product Manager",
+      "description": "Travel Product Manager - Travel Products professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Hospitality & Tourism",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "travel_products",
+            "description": "Travel Product Manager roles in Hospitality & Tourism sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "destination_marketing_manager": {
+      "canonical_name": "Destination Marketing Manager",
+      "description": "Destination Marketing Manager - Tourism Marketing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Hospitality & Tourism",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "tourism_marketing",
+            "description": "Destination Marketing Manager roles in Hospitality & Tourism sector"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "tourism_marketing",
+            "description": "Destination Marketing Manager roles in Public Administration sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "wealth_manager": {
+      "canonical_name": "Wealth Manager",
+      "description": "Wealth Manager - Wealth Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Retail Banking, Wealth Management & Private Banking",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "wealth_management",
+            "description": "Wealth Manager roles in Retail Banking, Wealth Management & Private Banking sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "wealth_management",
+            "description": "Wealth Manager roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "private_banker": {
+      "canonical_name": "Private Banker",
+      "description": "Private Banker - Private Banking professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Retail Banking, Wealth Management & Private Banking",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "private_banking",
+            "description": "Private Banker roles in Retail Banking, Wealth Management & Private Banking sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "private_banking",
+            "description": "Private Banker roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "retail_banking_product_manager": {
+      "canonical_name": "Retail Banking Product Manager",
+      "description": "Retail Banking Product Manager - Product Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Retail Banking, Wealth Management & Private Banking",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "product_management",
+            "description": "Retail Banking Product Manager roles in Retail Banking, Wealth Management & Private Banking sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "product_management",
+            "description": "Retail Banking Product Manager roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "branch_manager": {
+      "canonical_name": "Branch Manager",
+      "description": "Branch Manager - Branch Banking professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Retail Banking, Wealth Management & Private Banking",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "branch_banking",
+            "description": "Branch Manager roles in Retail Banking, Wealth Management & Private Banking sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "branch_banking",
+            "description": "Branch Manager roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "financial_advisor": {
+      "canonical_name": "Financial Advisor",
+      "description": "Financial Advisor - Financial Advisory professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Retail Banking, Wealth Management & Private Banking",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "financial_advisory",
+            "description": "Financial Advisor roles in Retail Banking, Wealth Management & Private Banking sector"
+          },
+          {
+            "industry": "Finance Insurance",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "financial_advisory",
+            "description": "Financial Advisor roles in Finance Insurance sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "telecom_product_manager": {
+      "canonical_name": "Telecom Product Manager",
+      "description": "Telecom Product Manager - Telecom Product professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Telecom, Connectivity & Network Operators",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "telecom_product",
+            "description": "Telecom Product Manager roles in Telecom, Connectivity & Network Operators sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "telecom_pricing_manager": {
+      "canonical_name": "Pricing Manager (Telecom)",
+      "description": "Pricing Manager (Telecom) - Pricing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Telecom, Connectivity & Network Operators",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "pricing",
+            "description": "Pricing Manager (Telecom) roles in Telecom, Connectivity & Network Operators sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "telecom_wholesale_manager": {
+      "canonical_name": "Wholesale Manager (Telecom)",
+      "description": "Wholesale Manager (Telecom) - Wholesale professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Telecom, Connectivity & Network Operators",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "wholesale",
+            "description": "Wholesale Manager (Telecom) roles in Telecom, Connectivity & Network Operators sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "customer_value_manager": {
+      "canonical_name": "Customer Value Manager",
+      "description": "Customer Value Manager - Customer Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Telecom, Connectivity & Network Operators",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "customer_management",
+            "description": "Customer Value Manager roles in Telecom, Connectivity & Network Operators sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "spectrum_manager": {
+      "canonical_name": "Spectrum Manager",
+      "description": "Spectrum Manager - Regulatory professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Telecom, Connectivity & Network Operators",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "regulatory",
+            "description": "Spectrum Manager roles in Telecom, Connectivity & Network Operators sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "agri_commodity_trader": {
+      "canonical_name": "Commodity Trader (Agri)",
+      "description": "Commodity Trader (Agri) - Trading professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Agribusiness & Food Industry",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "trading",
+            "description": "Commodity Trader (Agri) roles in Agribusiness & Food Industry sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "agribusiness_strategy_manager": {
+      "canonical_name": "Agribusiness Strategy Manager",
+      "description": "Agribusiness Strategy Manager - Strategy professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Agribusiness & Food Industry",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "strategy",
+            "description": "Agribusiness Strategy Manager roles in Agribusiness & Food Industry sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "rural_marketing_manager": {
+      "canonical_name": "Rural Marketing Manager",
+      "description": "Rural Marketing Manager - Marketing professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Agribusiness & Food Industry",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "marketing",
+            "description": "Rural Marketing Manager roles in Agribusiness & Food Industry sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "food_safety_manager": {
+      "canonical_name": "Food Safety Manager",
+      "description": "Food Safety Manager - Quality professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Agribusiness & Food Industry",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "quality",
+            "description": "Food Safety Manager roles in Agribusiness & Food Industry sector"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "quality",
+            "description": "Food Safety Manager roles in Manufacturing sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "seed_business_manager": {
+      "canonical_name": "Seed Business Manager",
+      "description": "Seed Business Manager - Agri Inputs professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Agribusiness & Food Industry",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "agri_inputs",
+            "description": "Seed Business Manager roles in Agribusiness & Food Industry sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "religious_institution_administrator": {
+      "canonical_name": "Religious Institution Administrator",
+      "description": "Religious Institution Administrator - Nonprofit Admin professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Religious / Cultural Institutions Administration",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "nonprofit_admin",
+            "description": "Religious Institution Administrator roles in Religious / Cultural Institutions Administration sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "heritage_site_manager": {
+      "canonical_name": "Heritage Site Manager",
+      "description": "Heritage Site Manager - Cultural Management professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Religious / Cultural Institutions Administration",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "cultural_management",
+            "description": "Heritage Site Manager roles in Religious / Cultural Institutions Administration sector"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "cultural_management",
+            "description": "Heritage Site Manager roles in Public Administration sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
+    "fundraising_manager_nonprofit": {
+      "canonical_name": "Fundraising Manager (Nonprofit)",
+      "description": "Fundraising Manager (Nonprofit) - Fundraising professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Religious / Cultural Institutions Administration",
+            "employment_share": 0.3,
+            "confidence": 0.95,
+            "role_type": "fundraising",
+            "description": "Fundraising Manager (Nonprofit) roles in Religious / Cultural Institutions Administration sector"
+          },
+          {
+            "industry": "Health Care Social",
+            "employment_share": 0.2,
+            "confidence": 0.9,
+            "role_type": "fundraising",
+            "description": "Fundraising Manager (Nonprofit) roles in Health Care Social sector"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
     }
   },
   "industry_profession_clusters": {

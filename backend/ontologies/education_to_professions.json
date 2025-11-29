@@ -1,15 +1,27 @@
 {
   "schema_metadata": {
-    "version": "3.1.0",
-    "last_updated": "2025-10-04T15:30:00Z",
+    "version": "4.0.0",
+    "last_updated": "2025-11-29T14:59:59.490429Z",
     "total_mappings": 928,
     "total_education_fields": 130,
     "total_profession_paths": 380,
     "description": "Comprehensive mapping from educational fields to career professions",
-    "standards_basis": ["ISCED-F 2013", "ISCO-08", "Career Pathway Analysis"],
-    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
+    "standards_basis": [
+      "ISCED-F 2013",
+      "ISCO-08",
+      "Career Pathway Analysis"
+    ],
+    "geographic_coverage": [
+      "Global",
+      "Europe",
+      "Netherlands",
+      "North America"
+    ],
     "coverage": "Complete education-to-profession pathway mapping with confidence scores",
-    "source_files": ["education_career_paths.json", "domain_taxonomy.json"],
+    "source_files": [
+      "education_career_paths.json",
+      "domain_taxonomy.json"
+    ],
     "mapping_logic": "Education fields mapped to relevant professions with career progression paths"
   },
   "mappings": {
@@ -30,7 +42,7 @@
             },
             {
               "profession": "Customer Services Clerks",
-              "confidence": 0.80,
+              "confidence": 0.8,
               "pathway_type": "direct",
               "entry_level": "high_school",
               "experience_required": "0-1 years",
@@ -74,7 +86,7 @@
             },
             {
               "profession": "Training for Subject Teachers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "specialized",
               "entry_level": "master",
               "experience_required": "0-2 years",
@@ -123,7 +135,7 @@
             },
             {
               "profession": "Product Designers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
@@ -184,7 +196,7 @@
           "professions": [
             {
               "profession": "Creative Directors",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "progression",
               "entry_level": "bachelor",
               "experience_required": "7-12 years",
@@ -213,7 +225,7 @@
           "professions": [
             {
               "profession": "Content Creators & Social Media Specialists",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "emerging",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
@@ -242,7 +254,7 @@
             },
             {
               "profession": "Teaching Professionals",
-              "confidence": 0.80,
+              "confidence": 0.8,
               "pathway_type": "crossover",
               "entry_level": "master",
               "experience_required": "0-2 years",
@@ -262,7 +274,7 @@
           "professions": [
             {
               "profession": "Data Scientists & Analysts",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "modern",
               "entry_level": "master",
               "experience_required": "0-2 years",
@@ -328,7 +340,7 @@
             },
             {
               "profession": "Software & Systems Analysts",
-              "confidence": 0.80,
+              "confidence": 0.8,
               "pathway_type": "crossover",
               "entry_level": "master",
               "experience_required": "2-4 years",
@@ -356,7 +368,7 @@
             },
             {
               "profession": "Project Managers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "2-5 years",
@@ -393,7 +405,7 @@
             },
             {
               "profession": "Numerical & Material Recording Clerks",
-              "confidence": 0.80,
+              "confidence": 0.8,
               "pathway_type": "entry",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
@@ -500,7 +512,7 @@
             },
             {
               "profession": "AI Specialists",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "modern",
               "entry_level": "master",
               "experience_required": "1-3 years",
@@ -537,7 +549,7 @@
             },
             {
               "profession": "Quality Assurance & Control Specialists",
-              "confidence": 0.80,
+              "confidence": 0.8,
               "pathway_type": "alternative",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
@@ -550,7 +562,7 @@
           "professions": [
             {
               "profession": "Sustainability & ESG Specialists",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "emerging",
               "entry_level": "master",
               "experience_required": "1-3 years",
@@ -567,7 +579,7 @@
           ]
         }
       },
-      "confidence": 0.90
+      "confidence": 0.9
     },
     "information_technology": {
       "canonical_name": "Information & Communication Technologies",
@@ -594,7 +606,7 @@
             },
             {
               "profession": "Applications Programmers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-1 years",
@@ -615,7 +627,7 @@
             },
             {
               "profession": "Computer Network Professionals",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
@@ -673,7 +685,7 @@
             },
             {
               "profession": "Information & Communications Technicians",
-              "confidence": 0.80,
+              "confidence": 0.8,
               "pathway_type": "entry",
               "entry_level": "associate",
               "experience_required": "0-2 years",
@@ -702,7 +714,7 @@
             },
             {
               "profession": "Blockchain Specialists",
-              "confidence": 0.80,
+              "confidence": 0.8,
               "pathway_type": "emerging",
               "entry_level": "bachelor",
               "experience_required": "2-5 years",
@@ -738,7 +750,7 @@
             },
             {
               "profession": "Automotive Engineers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
@@ -762,7 +774,7 @@
             },
             {
               "profession": "Materials Engineers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
@@ -823,7 +835,7 @@
             },
             {
               "profession": "Electrical Engineers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
@@ -918,7 +930,7 @@
           "professions": [
             {
               "profession": "Building & Related Trades Workers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "direct",
               "entry_level": "technical",
               "experience_required": "0-2 years",
@@ -1028,7 +1040,7 @@
             },
             {
               "profession": "Sustainable Agriculture & Food Innovation Specialists",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "regional",
               "entry_level": "master",
               "experience_required": "0-2 years",
@@ -1091,7 +1103,7 @@
           "professions": [
             {
               "profession": "Forestry & Related Workers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
@@ -1148,7 +1160,7 @@
           "professions": [
             {
               "profession": "Legal, Social & Cultural Professionals",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "direct",
               "entry_level": "master",
               "experience_required": "0-2 years",
@@ -1221,7 +1233,7 @@
             },
             {
               "profession": "International Trade & Logistics Specialists",
-              "confidence": 0.80,
+              "confidence": 0.8,
               "pathway_type": "regional",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
@@ -1234,7 +1246,7 @@
           "professions": [
             {
               "profession": "Protective Services Workers",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "direct",
               "entry_level": "certificate",
               "experience_required": "0-2 years",
@@ -1263,7 +1275,7 @@
             },
             {
               "profession": "Sales Workers",
-              "confidence": 0.80,
+              "confidence": 0.8,
               "pathway_type": "alternative",
               "entry_level": "high_school",
               "experience_required": "0-2 years",
@@ -1273,6 +1285,186 @@
         }
       },
       "confidence": 0.86
+    },
+    "business_analytics": {
+      "canonical_name": "Business Analytics",
+      "description": "Business analytics education leading to data-driven business roles",
+      "pathways": {
+        "analytics_professions": {
+          "canonical_name": "Business Analytics Professions",
+          "professions": [
+            {
+              "profession": "Business Analyst",
+              "confidence": 0.95,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Data Analyst",
+              "confidence": 0.92,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Business Intelligence Analyst",
+              "confidence": 0.9,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Management Consultant",
+              "confidence": 0.85,
+              "pathway_type": "progression",
+              "entry_level": "master"
+            }
+          ]
+        }
+      },
+      "confidence": 0.92
+    },
+    "sports_management": {
+      "canonical_name": "Sports Management",
+      "description": "Sports management education leading to sports business careers",
+      "pathways": {
+        "sports_professions": {
+          "canonical_name": "Sports Business Professions",
+          "professions": [
+            {
+              "profession": "Sports Manager",
+              "confidence": 0.95,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Athletic Director",
+              "confidence": 0.88,
+              "pathway_type": "progression",
+              "entry_level": "master"
+            },
+            {
+              "profession": "Sports Marketing Manager",
+              "confidence": 0.85,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Event Manager",
+              "confidence": 0.82,
+              "pathway_type": "crossover",
+              "entry_level": "bachelor"
+            }
+          ]
+        }
+      },
+      "confidence": 0.9
+    },
+    "maritime_economics": {
+      "canonical_name": "Maritime Economics & Logistics",
+      "description": "Maritime business education for shipping and port management careers",
+      "pathways": {
+        "maritime_professions": {
+          "canonical_name": "Maritime Business Professions",
+          "professions": [
+            {
+              "profession": "Shipping Manager",
+              "confidence": 0.95,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Port Operations Manager",
+              "confidence": 0.92,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Maritime Logistics Specialist",
+              "confidence": 0.9,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Chartering Broker",
+              "confidence": 0.88,
+              "pathway_type": "specialized",
+              "entry_level": "bachelor"
+            }
+          ]
+        }
+      },
+      "confidence": 0.92
+    },
+    "international_relations": {
+      "canonical_name": "International Relations",
+      "description": "IR education leading to diplomacy and global affairs careers",
+      "pathways": {
+        "diplomatic_professions": {
+          "canonical_name": "Diplomatic & International Professions",
+          "professions": [
+            {
+              "profession": "Diplomat",
+              "confidence": 0.9,
+              "pathway_type": "direct",
+              "entry_level": "master"
+            },
+            {
+              "profession": "Policy Analyst",
+              "confidence": 0.88,
+              "pathway_type": "direct",
+              "entry_level": "master"
+            },
+            {
+              "profession": "International Affairs Specialist",
+              "confidence": 0.92,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "NGO Program Manager",
+              "confidence": 0.85,
+              "pathway_type": "crossover",
+              "entry_level": "bachelor"
+            }
+          ]
+        }
+      },
+      "confidence": 0.9
+    },
+    "game_design": {
+      "canonical_name": "Game Design",
+      "description": "Game design education for interactive entertainment careers",
+      "pathways": {
+        "game_professions": {
+          "canonical_name": "Game Industry Professions",
+          "professions": [
+            {
+              "profession": "Game Designer",
+              "confidence": 0.95,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Game Developer",
+              "confidence": 0.92,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Level Designer",
+              "confidence": 0.88,
+              "pathway_type": "direct",
+              "entry_level": "bachelor"
+            },
+            {
+              "profession": "Narrative Designer",
+              "confidence": 0.85,
+              "pathway_type": "specialized",
+              "entry_level": "bachelor"
+            }
+          ]
+        }
+      },
+      "confidence": 0.92
     }
   },
   "pathway_progression": {
@@ -1296,7 +1488,7 @@
           "from": "Sales Workers",
           "to": "Hospitality, Retail & Other Services Managers",
           "duration": "6-10 years",
-          "confidence": 0.80
+          "confidence": 0.8
         }
       ]
     },
@@ -1340,7 +1532,7 @@
       {
         "profession": "Business & Administration Professionals",
         "description": "Universal business skills",
-        "mobility_score": 0.90
+        "mobility_score": 0.9
       }
     ],
     "sector_specific_roles": [
@@ -1357,7 +1549,7 @@
       {
         "profession": "Legal, Social & Cultural Professionals",
         "description": "Legal/social sector specific",
-        "mobility_score": 0.50
+        "mobility_score": 0.5
       }
     ]
   },
@@ -1376,7 +1568,7 @@
         },
         "environmental_consultants": {
           "profession": "Environmental Scientists & Specialists",
-          "confidence": 0.90,
+          "confidence": 0.9,
           "pathway_type": "direct",
           "entry_level": "bachelor",
           "experience_required": "1-3 years",
@@ -1398,7 +1590,7 @@
         },
         "ai_specialists": {
           "profession": "Artificial Intelligence & Machine Learning Specialists",
-          "confidence": 0.90,
+          "confidence": 0.9,
           "pathway_type": "direct",
           "entry_level": "bachelor",
           "experience_required": "1-3 years",
@@ -1428,7 +1620,7 @@
         },
         "business_intelligence_analysts": {
           "profession": "Business Intelligence Analysts",
-          "confidence": 0.90,
+          "confidence": 0.9,
           "pathway_type": "direct",
           "entry_level": "bachelor",
           "experience_required": "1-3 years",
@@ -1442,7 +1634,7 @@
       "cross_sector_pathways": {
         "trade_specialists": {
           "profession": "International Trade & Logistics Specialists",
-          "confidence": 0.90,
+          "confidence": 0.9,
           "pathway_type": "direct",
           "entry_level": "bachelor",
           "experience_required": "1-3 years",
@@ -1482,7 +1674,7 @@
     }
   },
   "validation_rules": {
-    "minimum_confidence": 0.70,
+    "minimum_confidence": 0.7,
     "require_pathway_type": true,
     "allow_emerging_roles": true,
     "regional_preference_weight": 0.15,

@@ -170,7 +170,7 @@ class OntologyCache:
     High-performance ontology cache loaded once at startup.
     Eliminates file I/O overhead during request processing.
     """
-    
+
     def __init__(self):
         self.education_taxonomy: Dict[str, Any] = {}
         self.industry_taxonomy: Dict[str, Any] = {}
@@ -179,9 +179,13 @@ class OntologyCache:
         self.profession_to_industry: Dict[str, Any] = {}
         self.industry_to_profession: Dict[str, Any] = {}
         self.education_to_industry: Dict[str, Any] = {}
-        self.professional_domains: Dict[str, Any] = {}
-        self.industry_schema: Dict[str, Any] = {}
         self.locations: Dict[str, Any] = {}
+
+        # NEW: Additional ontology files (added 2024-11-29 architecture audit)
+        self.skills: Dict[str, Any] = {}  # skills.json - 207KB, 15 skill categories
+        self.languages: Dict[str, Any] = {}  # languages.json - 39 languages + proficiency levels
+        self.career_levels: Dict[str, Any] = {}  # career_levels.json - IC/Management tracks
+        self.skill_profession_mappings: Dict[str, Any] = {}  # skill_profession_mappings.json
 
         # Bidirectional synonym lookup map
         self._synonym_to_canonical: Dict[str, Any] = {}
@@ -266,24 +270,36 @@ class OntologyCache:
         """
         Load all ontology files into memory cache
         Called once during application startup
+
+        Architecture audit (2024-11-29): Now loads ALL ontology files including:
+        - Core taxonomies: industries, professions, education, locations
+        - Skills & languages: skills.json (207KB), languages.json (39 languages)
+        - Career levels: career_levels.json (IC/Management tracks)
+        - Cross-mappings: education_to_professions, profession_to_industries, etc.
         """
         start_time = time.time()
         base_path = Path(base_path)
-        
+
         logger.info(f"🚀 Loading ontology cache from {base_path}")
-        
+
         try:
-            # Load each ontology file
+            # Load core taxonomy files
             self._load_education_taxonomy(base_path)
             self._load_industry_taxonomy(base_path)
             self._load_profession_taxonomy(base_path)
+            self._load_locations(base_path)
+
+            # Load cross-mapping files
             self._load_education_to_profession(base_path)
             self._load_profession_to_industry(base_path)
             self._load_industry_to_profession(base_path)
             self._load_education_to_industry(base_path)
-            self._load_professional_domains(base_path)
-            self._load_industry_schema(base_path)
-            self._load_locations(base_path)
+
+            # NEW: Load additional ontology files (architecture audit 2024-11-29)
+            self._load_skills(base_path)
+            self._load_languages(base_path)
+            self._load_career_levels(base_path)
+            self._load_skill_profession_mappings(base_path)
 
             # Build bidirectional synonym lookup map
             self._build_synonym_lookup()
@@ -292,13 +308,13 @@ class OntologyCache:
             load_time = time.time() - start_time
             self._cache_stats = self._calculate_stats(load_time)
             self._loaded = True
-            
+
             logger.info(f"✅ Ontology cache loaded successfully in {load_time:.2f}s")
             logger.info(f"   📊 Cache size: {self._cache_stats.cache_size_mb:.1f}MB")
             logger.info(f"   📊 Total entries: {self._cache_stats.education_entries + self._cache_stats.industry_entries:,}")
-            
+
             return self._cache_stats
-            
+
         except Exception as e:
             logger.error(f"❌ Failed to load ontology cache: {e}")
             self._loaded = False
@@ -424,17 +440,98 @@ class OntologyCache:
             logger.warning(f"   ⚠️ Profession taxonomy not found: {file_path}")
             self.profession_taxonomy = {"professions": {}}
     
-    def _load_industry_schema(self, base_path: Path):
-        """Load extended industry schema with modern terminology"""
-        file_path = base_path / "industry_schema.json"
-        
+    def _load_skills(self, base_path: Path):
+        """Load skills taxonomy with ESCO/O*NET standards
+
+        Architecture audit (2024-11-29): skills.json contains:
+        - 12 skill categories with subcategories
+        - 292 total skills with synonyms, proficiency levels, related skills
+        - Type classification: technical, soft, domain, tool, certification
+        """
+        file_path = base_path / "skills.json"
+
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
-                self.industry_schema = json.load(f)
-            logger.info(f"   ✅ Extended industry schema: {len(self.industry_schema.get('industries', {})):,} industries")
+                self.skills = json.load(f)
+
+            # Count total skills across all categories
+            total_skills = 0
+            categories = self.skills.get('categories', {})
+            for cat_key, cat_data in categories.items():
+                subcats = cat_data.get('subcategories', {})
+                for subcat_key, subcat_data in subcats.items():
+                    skills_list = subcat_data.get('skills', [])
+                    total_skills += len(skills_list)
+
+            logger.info(f"   ✅ Skills taxonomy: {len(categories):,} categories, {total_skills:,} total skills")
         else:
-            logger.warning(f"   ⚠️ Extended industry schema not found: {file_path}")
-            self.industry_schema = {"industries": {}}
+            logger.warning(f"   ⚠️ Skills taxonomy not found: {file_path}")
+            self.skills = {"categories": {}}
+
+    def _load_languages(self, base_path: Path):
+        """Load languages ontology with ISO 639 and CEFR proficiency levels
+
+        Architecture audit (2024-11-29): languages.json contains:
+        - 40 languages with canonical names and synonyms
+        - CEFR proficiency levels (native, fluent, professional, conversational, basic)
+        - Native regions and business language mappings
+        - English-friendly market indicators
+        """
+        file_path = base_path / "languages.json"
+
+        if file_path.exists():
+            with open(file_path, 'r', encoding='utf-8') as f:
+                self.languages = json.load(f)
+            languages_count = len(self.languages.get('languages', {}))
+            logger.info(f"   ✅ Languages ontology: {languages_count:,} languages")
+        else:
+            logger.warning(f"   ⚠️ Languages ontology not found: {file_path}")
+            self.languages = {"languages": {}}
+
+    def _load_career_levels(self, base_path: Path):
+        """Load career levels with dual-ladder progression (IC & Management tracks)
+
+        Architecture audit (2024-11-29): career_levels.json contains:
+        - Individual Contributor track: IC1-IC6 levels
+        - Management track: M1-M6 levels
+        - Hybrid roles (Tech Lead, hands-on EM, Architect)
+        - Level mapping to functions (engineering, product, design, data science, etc.)
+        """
+        file_path = base_path / "career_levels.json"
+
+        if file_path.exists():
+            with open(file_path, 'r', encoding='utf-8') as f:
+                self.career_levels = json.load(f)
+
+            tracks = self.career_levels.get('career_tracks', {})
+            ic_levels = len(tracks.get('individual_contributor', {}).get('levels', {}))
+            mgmt_levels = len(tracks.get('management', {}).get('levels', {}))
+            logger.info(f"   ✅ Career levels: IC({ic_levels}) + Management({mgmt_levels}) = {ic_levels + mgmt_levels} levels")
+        else:
+            logger.warning(f"   ⚠️ Career levels not found: {file_path}")
+            self.career_levels = {"career_tracks": {}}
+
+    def _load_skill_profession_mappings(self, base_path: Path):
+        """Load skill to profession mappings
+
+        Architecture audit (2024-11-29): skill_profession_mappings.json contains:
+        - 15 profession→skill mappings
+        - Required skills, optional skills, emerging skills per profession
+        """
+        file_path = base_path / "skill_profession_mappings.json"
+
+        if file_path.exists():
+            try:
+                with open(file_path, 'r', encoding='utf-8') as f:
+                    self.skill_profession_mappings = json.load(f)
+                mappings_count = len(self.skill_profession_mappings.get('mappings', {}))
+                logger.info(f"   ✅ Skill→Profession mappings: {mappings_count:,} profession mappings")
+            except json.JSONDecodeError as e:
+                logger.warning(f"   ⚠️ JSON error in skill profession mappings: {e}")
+                self.skill_profession_mappings = {"mappings": {}}
+        else:
+            logger.warning(f"   ⚠️ Skill profession mappings not found: {file_path}")
+            self.skill_profession_mappings = {"mappings": {}}
     
     def _load_education_to_profession(self, base_path: Path):
         """Load education to profession mappings"""
@@ -500,17 +597,6 @@ class OntologyCache:
             logger.warning(f"   ⚠️ Education to industry mappings not found: {file_path}")
             self.education_to_industry = {"mappings": {}}
     
-    def _load_professional_domains(self, base_path: Path):
-        """Load professional domains for contextual understanding"""
-        file_path = base_path / "domain_taxonomy.json"
-        
-        if file_path.exists():
-            with open(file_path, 'r', encoding='utf-8') as f:
-                self.professional_domains = json.load(f)
-            logger.info(f"   ✅ Professional domains: {len(self.professional_domains.get('domains', {})):,} domains")
-        else:
-            logger.warning(f"   ⚠️ Professional domains not found: {file_path}")
-            self.professional_domains = {"domains": {}}
     
     def _load_locations(self, base_path: Path):
         """Load locations ontology for geographic normalization"""
@@ -525,31 +611,52 @@ class OntologyCache:
             self.locations = {"locations": {}}
     
     def _calculate_stats(self, load_time: float) -> CacheStats:
-        """Calculate cache statistics for monitoring"""
+        """Calculate cache statistics for monitoring
+
+        Architecture audit (2024-11-29): Updated to include new ontology files:
+        - skills, languages, career_levels, skill_profession_mappings
+        - Removed references to missing files: professional_domains, industry_schema
+        """
         import sys
-        
+
         # Calculate approximate memory usage
         education_size = sys.getsizeof(str(self.education_taxonomy)) / (1024 * 1024)
         industry_size = sys.getsizeof(str(self.industry_taxonomy)) / (1024 * 1024)
         profession_size = sys.getsizeof(str(self.profession_taxonomy)) / (1024 * 1024)
+        locations_size = sys.getsizeof(str(self.locations)) / (1024 * 1024)
+
+        # Cross-mapping files
         mappings_size = sys.getsizeof(str(self.education_to_profession)) / (1024 * 1024)
         mappings_size += sys.getsizeof(str(self.profession_to_industry)) / (1024 * 1024)
-        domains_size = sys.getsizeof(str(self.professional_domains)) / (1024 * 1024)
-        schema_size = sys.getsizeof(str(self.industry_schema)) / (1024 * 1024)
-        
-        total_size = education_size + industry_size + profession_size + mappings_size + domains_size + schema_size
-        
+        mappings_size += sys.getsizeof(str(self.industry_to_profession)) / (1024 * 1024)
+        mappings_size += sys.getsizeof(str(self.education_to_industry)) / (1024 * 1024)
+
+        # NEW: Additional ontology files (architecture audit 2024-11-29)
+        skills_size = sys.getsizeof(str(self.skills)) / (1024 * 1024)
+        languages_size = sys.getsizeof(str(self.languages)) / (1024 * 1024)
+        career_levels_size = sys.getsizeof(str(self.career_levels)) / (1024 * 1024)
+        skill_prof_size = sys.getsizeof(str(self.skill_profession_mappings)) / (1024 * 1024)
+
+        total_size = (education_size + industry_size + profession_size + locations_size +
+                      mappings_size + skills_size + languages_size + career_levels_size + skill_prof_size)
+
+        # Count skills across all categories
+        total_skills = 0
+        for cat_data in self.skills.get('categories', {}).values():
+            for subcat_data in cat_data.get('subcategories', {}).values():
+                total_skills += len(subcat_data.get('skills', []))
+
         return CacheStats(
             load_time=load_time,
-            total_files=10,  # Number of files loaded (now includes all mapping files)
+            total_files=12,  # Number of ontology files loaded
             cache_size_mb=total_size,
             education_entries=len(self.education_taxonomy.get('fields', {})),
             industry_entries=len(self.industry_taxonomy.get('industries', {})),
             profession_entries=len(self.profession_taxonomy.get('professions', {})),
-            profession_mappings=len(self.education_to_profession.get('mappings', {})),
+            profession_mappings=len(self.profession_to_industry.get('mappings', {})),
             education_to_profession_entries=len(self.education_to_profession.get('mappings', {})),
             profession_to_industry_entries=len(self.profession_to_industry.get('mappings', {})),
-            domains_count=len(self.professional_domains.get('domains', {}))
+            domains_count=total_skills  # Repurposed: now tracks total skills count
         )
     
     # High-performance accessor methods
@@ -571,11 +678,23 @@ class OntologyCache:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
         return self.profession_taxonomy
     
-    def get_industry_schema(self) -> Dict[str, Any]:
-        """Get cached industry schema (extended with modern terminology)"""
+    def get_skills(self) -> Dict[str, Any]:
+        """Get cached skills taxonomy (292 skills across 15 categories)"""
         if not self._loaded:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
-        return self.industry_schema
+        return self.skills
+
+    def get_languages(self) -> Dict[str, Any]:
+        """Get cached languages ontology (40 languages with ISO 639 and CEFR levels)"""
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self.languages
+
+    def get_career_levels(self) -> Dict[str, Any]:
+        """Get cached career levels (IC and Management dual-ladder tracks)"""
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self.career_levels
     
     def get_education_to_profession_mappings(self) -> Dict[str, Any]:
         """Get cached education to profession mappings"""
@@ -601,12 +720,12 @@ class OntologyCache:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
         return self.education_to_industry
     
-    def get_professional_domains(self) -> Dict[str, Any]:
-        """Get cached professional domains"""
+    def get_skill_profession_mappings(self) -> Dict[str, Any]:
+        """Get cached skill to profession mappings"""
         if not self._loaded:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
-        return self.professional_domains
-    
+        return self.skill_profession_mappings
+
     def get_locations(self) -> Dict[str, Any]:
         """Get cached locations ontology"""
         if not self._loaded:
@@ -641,16 +760,112 @@ class OntologyCache:
     # Provides single source of truth for term normalization
     # ============================================
 
+    def _build_location_synonyms_recursive(
+        self,
+        entries: Dict[str, Any],
+        parent_country: Optional[str] = None,
+        parent_region: Optional[str] = None
+    ):
+        """
+        Recursively build location synonym map from nested location data.
+
+        Handles the hierarchical structure:
+        - Countries (e.g., united_states)
+          - Regions (e.g., california)
+            - Cities (if present)
+
+        Each level gets indexed with its synonyms for O(1) lookup.
+        """
+        for key, data in entries.items():
+            if not isinstance(data, dict):
+                continue
+
+            canonical = data.get('canonical_name', key.replace('_', ' ').title())
+            synonyms = data.get('synonyms', [])
+
+            # Determine the location level and parent info
+            location_level = 'country'
+            parent_info = {}
+            if parent_region:
+                location_level = 'city'
+                parent_info = {'country': parent_country, 'region': parent_region}
+            elif parent_country:
+                location_level = 'region'
+                parent_info = {'country': parent_country}
+
+            entry = {
+                'canonical': canonical,
+                'key': key,
+                'type': 'location',
+                'location_level': location_level,
+                'synonyms': synonyms,
+                **parent_info
+            }
+
+            # Map canonical name and key
+            self._location_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            self._location_synonyms[key.lower()] = {**entry, 'method': 'key'}
+
+            # Map all synonyms
+            for syn in synonyms:
+                if syn.lower() not in self._location_synonyms:
+                    self._location_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+
+            # Recursively process nested regions
+            regions = data.get('regions', {})
+            if regions:
+                self._build_location_synonyms_recursive(
+                    entries=regions,
+                    parent_country=canonical if location_level == 'country' else parent_country,
+                    parent_region=canonical if location_level == 'region' else None
+                )
+
+            # Recursively process nested cities
+            cities = data.get('cities', {})
+            if cities:
+                # Handle both dict format (city_key: {canonical_name, synonyms})
+                # and list format (["CityName", "CityName2"])
+                if isinstance(cities, dict):
+                    self._build_location_synonyms_recursive(
+                        entries=cities,
+                        parent_country=parent_country,
+                        parent_region=canonical
+                    )
+                elif isinstance(cities, list):
+                    # Convert list to dict format for processing
+                    for city_name in cities:
+                        if isinstance(city_name, str):
+                            city_key = city_name.lower().replace(' ', '_')
+                            entry = {
+                                'canonical': city_name,
+                                'key': city_key,
+                                'type': 'location',
+                                'location_level': 'city',
+                                'synonyms': [],
+                                'country': parent_country,
+                                'region': canonical
+                            }
+                            self._location_synonyms[city_name.lower()] = {**entry, 'method': 'exact'}
+                            self._location_synonyms[city_key] = {**entry, 'method': 'key'}
+
     def _build_synonym_lookup(self):
         """Build bidirectional synonym lookup maps, one per ontology type
 
         Indexes canonical names, keys, synonyms, AND keywords for complete coverage.
         This ensures acronyms like 'bess', 'vr', 'web3' are findable.
+
+        Architecture audit (2024-11-29): Now indexes ALL ontology types:
+        - Industries, professions, education, locations (existing)
+        - Skills (NEW): 292 skills with synonyms from skills.json
+        - Languages (NEW): 40 languages with synonyms from languages.json
         """
         # Separate maps for each ontology type to avoid collisions
         self._industry_synonyms: Dict[str, Any] = {}
         self._education_synonyms: Dict[str, Any] = {}
         self._profession_synonyms: Dict[str, Any] = {}
+        self._location_synonyms: Dict[str, Any] = {}
+        self._skill_synonyms: Dict[str, Any] = {}  # NEW: Skills indexing
+        self._language_synonyms: Dict[str, Any] = {}  # NEW: Languages indexing
 
         # Build industry synonym map (includes both synonyms AND keywords)
         industries = self.industry_taxonomy.get('industries', {})
@@ -719,14 +934,157 @@ class OntologyCache:
                 if kw.lower() not in self._profession_synonyms:
                     self._profession_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
 
+        # Build location synonym map (includes countries, regions, and cities)
+        # Recursively index nested regions/cities for complete lookup
+        self._build_location_synonyms_recursive(
+            entries=self.locations.get('locations', {}),
+            parent_country=None
+        )
+
+        # NEW: Build skills synonym map (architecture audit 2024-11-29)
+        # Skills are nested: categories → subcategories → skills[]
+        categories = self.skills.get('categories', {})
+        for cat_key, cat_data in categories.items():
+            subcats = cat_data.get('subcategories', {})
+            for subcat_key, subcat_data in subcats.items():
+                skills_list = subcat_data.get('skills', [])
+                for skill in skills_list:
+                    if not isinstance(skill, dict):
+                        continue
+                    skill_name = skill.get('name', '')
+                    skill_id = skill.get('id', skill_name.lower().replace(' ', '_'))
+                    synonyms = skill.get('synonyms', [])
+                    related = skill.get('related_skills', [])
+
+                    entry = {
+                        'canonical': skill_name,
+                        'key': skill_id,
+                        'type': 'skill',
+                        'skill_type': skill.get('type', 'technical'),
+                        'category': cat_key,
+                        'subcategory': subcat_key,
+                        'synonyms': synonyms,
+                        'related_skills': related,
+                        'demand_trend': skill.get('demand_trend', 'unknown')
+                    }
+
+                    # Index the skill name and ID
+                    self._skill_synonyms[skill_name.lower()] = {**entry, 'method': 'exact'}
+                    self._skill_synonyms[skill_id.lower()] = {**entry, 'method': 'key'}
+
+                    # Index all synonyms
+                    for syn in synonyms:
+                        if syn.lower() not in self._skill_synonyms:
+                            self._skill_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+
+        # NEW: Build languages synonym map (architecture audit 2024-11-29)
+        languages_data = self.languages.get('languages', {})
+        for lang_key, lang_data in languages_data.items():
+            if not isinstance(lang_data, dict):
+                continue
+            canonical = lang_data.get('canonical_name', lang_key.replace('_', ' ').title())
+            synonyms = lang_data.get('synonyms', [])
+            iso_639_1 = lang_data.get('iso_639_1', '')
+            iso_639_2 = lang_data.get('iso_639_2', '')
+
+            entry = {
+                'canonical': canonical,
+                'key': lang_key,
+                'type': 'language',
+                'iso_639_1': iso_639_1,
+                'iso_639_2': iso_639_2,
+                'synonyms': synonyms,
+                'native_regions': lang_data.get('native_regions', []),
+                'business_language_in': lang_data.get('business_language_in', []),
+                'english_friendly_market': lang_data.get('english_friendly_market', False)
+            }
+
+            # Index canonical name and key
+            self._language_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            self._language_synonyms[lang_key.lower()] = {**entry, 'method': 'key'}
+
+            # Index ISO codes
+            if iso_639_1:
+                self._language_synonyms[iso_639_1.lower()] = {**entry, 'method': 'iso_code'}
+            if iso_639_2:
+                self._language_synonyms[iso_639_2.lower()] = {**entry, 'method': 'iso_code'}
+
+            # Index all synonyms
+            for syn in synonyms:
+                if syn.lower() not in self._language_synonyms:
+                    self._language_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+
+        # NEW: Index emerging_roles from professions.json (62 entries)
+        # These are modern job titles like "MLOps Engineer", "Platform Engineer", etc.
+        emerging_roles = self.profession_taxonomy.get('emerging_roles', {})
+        for role_key, role_data in emerging_roles.items():
+            if not isinstance(role_data, dict):
+                continue
+            canonical = role_data.get('canonical_name', role_key.replace('_', ' ').title())
+            synonyms = role_data.get('synonyms', [])
+            keywords = role_data.get('keywords', [])
+
+            entry = {
+                'canonical': canonical,
+                'key': role_key,
+                'type': 'profession',
+                'subtype': 'emerging_role',  # Mark as emerging role
+                'synonyms': synonyms + keywords,
+                'parent_profession': role_data.get('parent_profession'),
+                'growth_rate': role_data.get('growth_rate'),
+                'required_skills': role_data.get('required_skills', [])
+            }
+
+            # Index canonical name and key (add to profession synonyms)
+            if canonical.lower() not in self._profession_synonyms:
+                self._profession_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            if role_key.lower() not in self._profession_synonyms:
+                self._profession_synonyms[role_key.lower()] = {**entry, 'method': 'key'}
+
+            # Index all synonyms and keywords
+            for syn in synonyms + keywords:
+                if syn.lower() not in self._profession_synonyms:
+                    self._profession_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+
+        # NEW: Index cross_sector_themes from industry_to_professions.json
+        # These are themes like "sustainability", "digital_transformation", etc.
+        self._theme_synonyms: Dict[str, Any] = {}
+        cross_sector_themes = self.industry_to_profession.get('cross_sector_themes', {})
+        for theme_key, theme_data in cross_sector_themes.items():
+            if not isinstance(theme_data, dict):
+                continue
+            canonical = theme_data.get('canonical_name', theme_key.replace('_', ' ').title())
+
+            entry = {
+                'canonical': canonical,
+                'key': theme_key,
+                'type': 'cross_sector_theme',
+                'description': theme_data.get('description', ''),
+                'subcategory_opportunities': list(theme_data.get('subcategory_opportunities', {}).keys())
+            }
+
+            # Index theme name and key
+            self._theme_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            self._theme_synonyms[theme_key.lower()] = {**entry, 'method': 'key'}
+
         # Legacy combined map (industry takes priority for backwards compatibility)
         self._synonym_to_canonical = {}
-        self._synonym_to_canonical.update(self._profession_synonyms)
-        self._synonym_to_canonical.update(self._education_synonyms)
-        self._synonym_to_canonical.update(self._industry_synonyms)
+        self._synonym_to_canonical.update(self._theme_synonyms)  # Themes (lowest priority)
+        self._synonym_to_canonical.update(self._language_synonyms)  # Languages
+        self._synonym_to_canonical.update(self._skill_synonyms)  # Skills
+        self._synonym_to_canonical.update(self._location_synonyms)  # Locations
+        self._synonym_to_canonical.update(self._profession_synonyms)  # Professions (includes emerging_roles)
+        self._synonym_to_canonical.update(self._education_synonyms)  # Education
+        self._synonym_to_canonical.update(self._industry_synonyms)  # Industry last (highest priority)
 
-        total = len(self._industry_synonyms) + len(self._education_synonyms) + len(self._profession_synonyms)
-        logger.info(f"   ✅ Synonym lookup maps: {len(self._industry_synonyms):,} industry, {len(self._education_synonyms):,} education, {len(self._profession_synonyms):,} profession = {total:,} total entries")
+        total = (len(self._industry_synonyms) + len(self._education_synonyms) +
+                 len(self._profession_synonyms) + len(self._location_synonyms) +
+                 len(self._skill_synonyms) + len(self._language_synonyms) +
+                 len(self._theme_synonyms))
+        logger.info(f"   ✅ Synonym lookup: {len(self._industry_synonyms):,} industry, "
+                    f"{len(self._profession_synonyms):,} profession (incl. {len(emerging_roles)} emerging), "
+                    f"{len(self._skill_synonyms):,} skill, {len(self._location_synonyms):,} location, "
+                    f"{len(self._theme_synonyms):,} theme = {total:,} total")
 
     def lookup_term(self, term: str, ontology_type: Optional[str] = None) -> Optional[Dict[str, Any]]:
         """
@@ -737,7 +1095,7 @@ class OntologyCache:
 
         Args:
             term: The term to look up (case-insensitive)
-            ontology_type: Optional filter for 'industry', 'education', or 'profession'
+            ontology_type: Optional filter for 'industry', 'education', 'profession', or 'location'
 
         Returns:
             Dict with: canonical, key, type, synonyms, method, confidence
@@ -759,6 +1117,12 @@ class OntologyCache:
             result = self._education_synonyms.get(lookup_key)
         elif ontology_type == 'profession':
             result = self._profession_synonyms.get(lookup_key)
+        elif ontology_type == 'location':
+            result = self._location_synonyms.get(lookup_key)
+        elif ontology_type == 'skill':
+            result = self._skill_synonyms.get(lookup_key)
+        elif ontology_type == 'language':
+            result = self._language_synonyms.get(lookup_key)
         else:
             # No type specified - use combined map (industry takes priority)
             result = self._synonym_to_canonical.get(lookup_key)
@@ -1447,6 +1811,13 @@ class OntologyCache:
         - Industry → related professions
         - Profession → related industries
         - Education → related professions
+        - Education → related industries
+
+        Architecture audit (2024-11-29): Fixed to use correct paths in mapping files:
+        - profession_to_industries.json: mappings[key].industry_distribution.primary_industries
+        - industry_to_professions.json: mappings[key].profession_opportunities.{category}.professions
+        - education_to_professions.json: mappings[key].pathways.{category}.professions
+        - education_to_industries.json: mappings[key].industry_pathways.{category}.industries
 
         Args:
             term: The term to look up
@@ -1460,7 +1831,7 @@ class OntologyCache:
                     'target': 'Software Engineer',
                     'target_key': 'software_engineer',
                     'weight': 0.90,
-                    'source': 'industry_to_profession.json'
+                    'source': 'industry_to_professions.json'
                 }
             ]
         """
@@ -1473,70 +1844,98 @@ class OntologyCache:
         relationships = []
 
         # Industry → Profession relationships
-        if entry_type == 'industry' and key in self.industry_to_profession:
-            mapping = self.industry_to_profession[key]
-            roles = mapping.get('common_roles', [])
-            for role in roles:
-                if isinstance(role, dict):
-                    relationships.append({
-                        'type': 'COMMON_ROLE',
-                        'target': role.get('name', role.get('role', '')),
-                        'target_key': role.get('key', ''),
-                        'weight': role.get('weight', 0.8),
-                        'source': 'industry_to_profession.json'
-                    })
-                elif isinstance(role, str):
-                    relationships.append({
-                        'type': 'COMMON_ROLE',
-                        'target': role,
-                        'target_key': role.lower().replace(' ', '_'),
-                        'weight': 0.8,
-                        'source': 'industry_to_profession.json'
-                    })
+        # Path: industry_to_profession['mappings'][key]['profession_opportunities'][category]['professions']
+        if entry_type == 'industry':
+            mappings = self.industry_to_profession.get('mappings', {})
+            mapping = mappings.get(key)
+            if mapping:
+                profession_opportunities = mapping.get('profession_opportunities', {})
+                for category_key, category_data in profession_opportunities.items():
+                    if not isinstance(category_data, dict):
+                        continue
+                    professions = category_data.get('professions', [])
+                    for prof in professions:
+                        if isinstance(prof, dict):
+                            relationships.append({
+                                'type': 'COMMON_ROLE',
+                                'target': prof.get('profession', ''),
+                                'target_key': prof.get('profession', '').lower().replace(' ', '_'),
+                                'weight': prof.get('employment_share', 0.5),
+                                'demand_level': prof.get('demand_level', 'unknown'),
+                                'growth_trend': prof.get('growth_trend', 'unknown'),
+                                'category': category_data.get('category_name', category_key),
+                                'source': 'industry_to_professions.json'
+                            })
 
         # Profession → Industry relationships
-        if entry_type == 'profession' and key in self.profession_to_industry:
-            mapping = self.profession_to_industry[key]
-            industries = mapping.get('target_industries', [])
-            for ind in industries:
-                if isinstance(ind, dict):
-                    relationships.append({
-                        'type': 'WORKS_IN_INDUSTRY',
-                        'target': ind.get('name', ind.get('industry', '')),
-                        'target_key': ind.get('key', ''),
-                        'weight': ind.get('weight', 0.8),
-                        'source': 'profession_to_industry.json'
-                    })
-                elif isinstance(ind, str):
-                    relationships.append({
-                        'type': 'WORKS_IN_INDUSTRY',
-                        'target': ind,
-                        'target_key': ind.lower().replace(' ', '_'),
-                        'weight': 0.8,
-                        'source': 'profession_to_industry.json'
-                    })
+        # Path: profession_to_industry['mappings'][key]['industry_distribution']['primary_industries']
+        if entry_type == 'profession':
+            mappings = self.profession_to_industry.get('mappings', {})
+            mapping = mappings.get(key)
+            if mapping:
+                industry_distribution = mapping.get('industry_distribution', {})
+                # Include both primary and secondary industries
+                for industry_tier in ['primary_industries', 'secondary_industries']:
+                    industries = industry_distribution.get(industry_tier, [])
+                    for ind in industries:
+                        if isinstance(ind, dict):
+                            relationships.append({
+                                'type': 'WORKS_IN_INDUSTRY',
+                                'target': ind.get('industry', ''),
+                                'target_key': ind.get('industry', '').lower().replace(' ', '_'),
+                                'weight': ind.get('employment_share', 0.5),
+                                'confidence': ind.get('confidence', 0.8),
+                                'tier': industry_tier.replace('_industries', ''),
+                                'source': 'profession_to_industries.json'
+                            })
 
         # Education → Profession relationships
-        if entry_type == 'education' and key in self.education_to_profession:
-            mapping = self.education_to_profession[key]
-            professions = mapping.get('leads_to', mapping.get('professions', []))
-            for prof in professions:
-                if isinstance(prof, dict):
-                    relationships.append({
-                        'type': 'LEADS_TO_PROFESSION',
-                        'target': prof.get('name', prof.get('profession', '')),
-                        'target_key': prof.get('key', ''),
-                        'weight': prof.get('weight', 0.8),
-                        'source': 'education_to_profession.json'
-                    })
-                elif isinstance(prof, str):
-                    relationships.append({
-                        'type': 'LEADS_TO_PROFESSION',
-                        'target': prof,
-                        'target_key': prof.lower().replace(' ', '_'),
-                        'weight': 0.8,
-                        'source': 'education_to_profession.json'
-                    })
+        # Path: education_to_profession['mappings'][key]['pathways'][category]['professions']
+        if entry_type == 'education':
+            mappings = self.education_to_profession.get('mappings', {})
+            mapping = mappings.get(key)
+            if mapping:
+                pathways = mapping.get('pathways', {})
+                for pathway_key, pathway_data in pathways.items():
+                    if not isinstance(pathway_data, dict):
+                        continue
+                    professions = pathway_data.get('professions', [])
+                    for prof in professions:
+                        if isinstance(prof, dict):
+                            relationships.append({
+                                'type': 'LEADS_TO_PROFESSION',
+                                'target': prof.get('profession', ''),
+                                'target_key': prof.get('profession', '').lower().replace(' ', '_'),
+                                'weight': prof.get('confidence', 0.8),
+                                'pathway_type': prof.get('pathway_type', 'direct'),
+                                'entry_level': prof.get('entry_level', 'unknown'),
+                                'category': pathway_data.get('canonical_name', pathway_key),
+                                'source': 'education_to_professions.json'
+                            })
+
+        # Education → Industry relationships (NEW)
+        # Path: education_to_industry['mappings'][key]['industry_pathways'][category]['industries']
+        if entry_type == 'education':
+            mappings = self.education_to_industry.get('mappings', {})
+            mapping = mappings.get(key)
+            if mapping:
+                industry_pathways = mapping.get('industry_pathways', {})
+                for pathway_key, pathway_data in industry_pathways.items():
+                    if not isinstance(pathway_data, dict):
+                        continue
+                    industries = pathway_data.get('industries', [])
+                    for ind in industries:
+                        if isinstance(ind, dict):
+                            relationships.append({
+                                'type': 'LEADS_TO_INDUSTRY',
+                                'target': ind.get('industry', ''),
+                                'target_key': ind.get('industry', '').lower().replace(' ', '_'),
+                                'weight': ind.get('relevance', 0.7),
+                                'entry_level': ind.get('entry_level', 'unknown'),
+                                'typical_roles': ind.get('typical_roles', []),
+                                'category': pathway_data.get('category_name', pathway_key),
+                                'source': 'education_to_industries.json'
+                            })
 
         return relationships
 

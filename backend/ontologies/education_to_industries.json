@@ -1,13 +1,22 @@
 {
   "schema_metadata": {
-    "version": "3.1.0",
-    "last_updated": "2025-10-04T15:45:00Z",
+    "version": "4.0.0",
+    "last_updated": "2025-11-29T14:59:59.492067Z",
     "total_mappings": 465,
     "total_education_fields": 71,
     "total_industry_connections": 195,
     "description": "Direct mapping from educational fields to relevant industries for career guidance",
-    "standards_basis": ["ISCED-F 2013", "NAICS 2022", "NACE Rev.2.1"],
-    "geographic_coverage": ["Global", "Europe", "Netherlands", "North America"],
+    "standards_basis": [
+      "ISCED-F 2013",
+      "NAICS 2022",
+      "NACE Rev.2.1"
+    ],
+    "geographic_coverage": [
+      "Global",
+      "Europe",
+      "Netherlands",
+      "North America"
+    ],
     "coverage": "Complete education-to-industry pathway mapping showing direct employment opportunities",
     "mapping_logic": "Educational fields mapped to industries based on graduate employment patterns and skill relevance"
   },
@@ -23,21 +32,33 @@
               "industry": "Retail Trade",
               "relevance": 0.85,
               "entry_level": "high_school",
-              "typical_roles": ["Sales associate", "Customer service", "Cashier"],
+              "typical_roles": [
+                "Sales associate",
+                "Customer service",
+                "Cashier"
+              ],
               "description": "Entry-level retail and customer service positions"
             },
             {
               "industry": "Accommodation & Food Services",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "high_school",
-              "typical_roles": ["Server", "Host", "Food service worker"],
+              "typical_roles": [
+                "Server",
+                "Host",
+                "Food service worker"
+              ],
               "description": "Hospitality and food service positions"
             },
             {
               "industry": "Administrative & Support Services",
               "relevance": 0.75,
               "entry_level": "high_school",
-              "typical_roles": ["Administrative assistant", "Data entry", "Reception"],
+              "typical_roles": [
+                "Administrative assistant",
+                "Data entry",
+                "Reception"
+              ],
               "description": "General administrative and clerical support"
             }
           ]
@@ -56,21 +77,31 @@
               "industry": "Educational Services",
               "relevance": 0.95,
               "entry_level": "bachelor",
-              "typical_roles": ["Teacher", "Educational administrator", "Curriculum specialist"],
+              "typical_roles": [
+                "Teacher",
+                "Educational administrator",
+                "Curriculum specialist"
+              ],
               "description": "Primary career path for education graduates"
             },
             {
               "industry": "Public Administration",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Education policy analyst", "Government education specialist"],
+              "typical_roles": [
+                "Education policy analyst",
+                "Government education specialist"
+              ],
               "description": "Government education and policy roles"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "master",
-              "typical_roles": ["Educational consultant", "Training specialist"],
+              "typical_roles": [
+                "Educational consultant",
+                "Training specialist"
+              ],
               "description": "Educational consulting and corporate training"
             }
           ]
@@ -82,13 +113,17 @@
               "industry": "Information",
               "relevance": 0.65,
               "entry_level": "bachelor",
-              "typical_roles": ["EdTech specialist", "Content developer", "Learning designer"],
+              "typical_roles": [
+                "EdTech specialist",
+                "Content developer",
+                "Learning designer"
+              ],
               "description": "Educational technology and online learning platforms"
             }
           ]
         }
       },
-      "confidence": 0.90
+      "confidence": 0.9
     },
     "arts_humanities": {
       "canonical_name": "Arts & Humanities",
@@ -99,23 +134,35 @@
           "industries": [
             {
               "industry": "Information",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "bachelor",
-              "typical_roles": ["Content creator", "UX designer", "Digital marketer"],
+              "typical_roles": [
+                "Content creator",
+                "UX designer",
+                "Digital marketer"
+              ],
               "description": "Digital media, content creation, and user experience"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Graphic designer", "Marketing specialist", "Brand strategist"],
+              "typical_roles": [
+                "Graphic designer",
+                "Marketing specialist",
+                "Brand strategist"
+              ],
               "description": "Creative services, advertising, and marketing"
             },
             {
               "industry": "Arts, Entertainment & Recreation",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["Artist", "Performer", "Cultural coordinator"],
+              "typical_roles": [
+                "Artist",
+                "Performer",
+                "Cultural coordinator"
+              ],
               "description": "Entertainment, cultural institutions, and arts organizations"
             }
           ]
@@ -127,28 +174,44 @@
               "industry": "Manufacturing",
               "relevance": 0.88,
               "entry_level": "bachelor",
-              "typical_roles": ["Product designer", "Industrial designer", "Design engineer"],
+              "typical_roles": [
+                "Product designer",
+                "Industrial designer",
+                "Design engineer"
+              ],
               "description": "Product development and industrial design in manufacturing"
             },
             {
               "industry": "Information",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["Product designer", "UX designer", "Interaction designer"],
+              "typical_roles": [
+                "Product designer",
+                "UX designer",
+                "Interaction designer"
+              ],
               "description": "Digital product design and user experience"
             },
             {
               "industry": "Electric Vehicle Manufacturing",
               "relevance": 0.82,
               "entry_level": "bachelor",
-              "typical_roles": ["EV product designer", "Automotive designer", "Vehicle interface designer"],
+              "typical_roles": [
+                "EV product designer",
+                "Automotive designer",
+                "Vehicle interface designer"
+              ],
               "description": "Electric vehicle design and automotive innovation"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "bachelor",
-              "typical_roles": ["Design consultant", "Product strategist", "Innovation specialist"],
+              "typical_roles": [
+                "Design consultant",
+                "Product strategist",
+                "Innovation specialist"
+              ],
               "description": "Design consulting and product strategy services"
             }
           ]
@@ -158,16 +221,23 @@
           "industries": [
             {
               "industry": "Educational Services",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "master",
-              "typical_roles": ["Museum educator", "Arts teacher", "Cultural historian"],
+              "typical_roles": [
+                "Museum educator",
+                "Arts teacher",
+                "Cultural historian"
+              ],
               "description": "Museums, cultural education, and heritage preservation"
             },
             {
               "industry": "Public Administration",
-              "relevance": 0.60,
+              "relevance": 0.6,
               "entry_level": "bachelor",
-              "typical_roles": ["Cultural affairs coordinator", "Arts administrator"],
+              "typical_roles": [
+                "Cultural affairs coordinator",
+                "Arts administrator"
+              ],
               "description": "Government cultural programs and arts administration"
             }
           ]
@@ -186,21 +256,33 @@
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["Research analyst", "Policy researcher", "Social researcher"],
+              "typical_roles": [
+                "Research analyst",
+                "Policy researcher",
+                "Social researcher"
+              ],
               "description": "Research consulting, policy analysis, and social research"
             },
             {
               "industry": "Information",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "bachelor",
-              "typical_roles": ["Data analyst", "Market researcher", "Content strategist"],
+              "typical_roles": [
+                "Data analyst",
+                "Market researcher",
+                "Content strategist"
+              ],
               "description": "Data analysis, market research, and content strategy"
             },
             {
               "industry": "Public Administration",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Policy analyst", "Government researcher", "Program evaluator"],
+              "typical_roles": [
+                "Policy analyst",
+                "Government researcher",
+                "Program evaluator"
+              ],
               "description": "Government research, policy development, and program evaluation"
             }
           ]
@@ -212,14 +294,22 @@
               "industry": "Information",
               "relevance": 0.88,
               "entry_level": "bachelor",
-              "typical_roles": ["Journalist", "Content creator", "Social media manager"],
+              "typical_roles": [
+                "Journalist",
+                "Content creator",
+                "Social media manager"
+              ],
               "description": "Media companies, digital platforms, and content creation"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "bachelor",
-              "typical_roles": ["Communications specialist", "PR coordinator", "Marketing researcher"],
+              "typical_roles": [
+                "Communications specialist",
+                "PR coordinator",
+                "Marketing researcher"
+              ],
               "description": "Public relations, communications, and marketing research"
             }
           ]
@@ -231,14 +321,22 @@
               "industry": "Health Care & Social Assistance",
               "relevance": 0.78,
               "entry_level": "bachelor",
-              "typical_roles": ["Social worker", "Community coordinator", "Case manager"],
+              "typical_roles": [
+                "Social worker",
+                "Community coordinator",
+                "Case manager"
+              ],
               "description": "Social services, community programs, and healthcare support"
             },
             {
               "industry": "Non-Profit & Social Impact",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["Program coordinator", "Community organizer", "Advocacy specialist"],
+              "typical_roles": [
+                "Program coordinator",
+                "Community organizer",
+                "Advocacy specialist"
+              ],
               "description": "Non-profit organizations and social impact initiatives"
             }
           ]
@@ -255,16 +353,24 @@
           "industries": [
             {
               "industry": "Finance & Insurance",
-              "relevance": 0.90,
+              "relevance": 0.9,
               "entry_level": "bachelor",
-              "typical_roles": ["Financial analyst", "Investment advisor", "Insurance agent"],
+              "typical_roles": [
+                "Financial analyst",
+                "Investment advisor",
+                "Insurance agent"
+              ],
               "description": "Primary destination for business and finance graduates"
             },
             {
               "industry": "Real Estate & Rental/Leasing",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Real estate analyst", "Property manager", "Investment advisor"],
+              "typical_roles": [
+                "Real estate analyst",
+                "Property manager",
+                "Investment advisor"
+              ],
               "description": "Real estate finance and property management"
             }
           ]
@@ -276,21 +382,33 @@
               "industry": "Finance & Insurance",
               "relevance": 0.92,
               "entry_level": "bachelor",
-              "typical_roles": ["Fintech analyst", "Digital banking specialist", "Payment systems analyst"],
+              "typical_roles": [
+                "Fintech analyst",
+                "Digital banking specialist",
+                "Payment systems analyst"
+              ],
               "description": "Financial technology and digital banking innovation"
             },
             {
               "industry": "Information",
               "relevance": 0.88,
               "entry_level": "bachelor",
-              "typical_roles": ["Fintech developer", "Blockchain developer", "Payment platform engineer"],
+              "typical_roles": [
+                "Fintech developer",
+                "Blockchain developer",
+                "Payment platform engineer"
+              ],
               "description": "Financial technology platforms and cryptocurrency systems"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "bachelor",
-              "typical_roles": ["Fintech consultant", "Financial technology strategist", "Digital finance advisor"],
+              "typical_roles": [
+                "Fintech consultant",
+                "Financial technology strategist",
+                "Digital finance advisor"
+              ],
               "description": "Fintech consulting and financial innovation services"
             }
           ]
@@ -302,14 +420,22 @@
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.88,
               "entry_level": "bachelor",
-              "typical_roles": ["Business consultant", "Management analyst", "Operations specialist"],
+              "typical_roles": [
+                "Business consultant",
+                "Management analyst",
+                "Operations specialist"
+              ],
               "description": "Consulting, business services, and professional advisory"
             },
             {
               "industry": "Administrative & Support Services",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "bachelor",
-              "typical_roles": ["Operations manager", "Business coordinator", "Administrative manager"],
+              "typical_roles": [
+                "Operations manager",
+                "Business coordinator",
+                "Administrative manager"
+              ],
               "description": "Business operations and administrative management"
             }
           ]
@@ -321,21 +447,33 @@
               "industry": "Manufacturing",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Operations analyst", "Supply chain coordinator", "Business analyst"],
+              "typical_roles": [
+                "Operations analyst",
+                "Supply chain coordinator",
+                "Business analyst"
+              ],
               "description": "Business functions in manufacturing companies"
             },
             {
               "industry": "Information",
               "relevance": 0.72,
               "entry_level": "bachelor",
-              "typical_roles": ["Business analyst", "Product manager", "Operations coordinator"],
+              "typical_roles": [
+                "Business analyst",
+                "Product manager",
+                "Operations coordinator"
+              ],
               "description": "Business roles in technology companies"
             },
             {
               "industry": "Health Care & Social Assistance",
               "relevance": 0.68,
               "entry_level": "bachelor",
-              "typical_roles": ["Healthcare administrator", "Operations coordinator", "Business analyst"],
+              "typical_roles": [
+                "Healthcare administrator",
+                "Operations coordinator",
+                "Business analyst"
+              ],
               "description": "Healthcare administration and business operations"
             }
           ]
@@ -347,21 +485,33 @@
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.92,
               "entry_level": "master",
-              "typical_roles": ["Lawyer", "Legal advisor", "Paralegal"],
+              "typical_roles": [
+                "Lawyer",
+                "Legal advisor",
+                "Paralegal"
+              ],
               "description": "Law firms and legal service providers"
             },
             {
               "industry": "Public Administration",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "master",
-              "typical_roles": ["Government attorney", "Legal counsel", "Policy advisor"],
+              "typical_roles": [
+                "Government attorney",
+                "Legal counsel",
+                "Policy advisor"
+              ],
               "description": "Government legal services and policy development"
             },
             {
               "industry": "Finance & Insurance",
               "relevance": 0.65,
               "entry_level": "master",
-              "typical_roles": ["Corporate counsel", "Compliance officer", "Legal advisor"],
+              "typical_roles": [
+                "Corporate counsel",
+                "Compliance officer",
+                "Legal advisor"
+              ],
               "description": "Corporate legal and compliance roles"
             }
           ]
@@ -380,21 +530,33 @@
               "industry": "Information",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["Data scientist", "Research scientist", "AI specialist"],
+              "typical_roles": [
+                "Data scientist",
+                "Research scientist",
+                "AI specialist"
+              ],
               "description": "Technology companies, data platforms, and AI development"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.82,
               "entry_level": "master",
-              "typical_roles": ["Research consultant", "Data analyst", "Technical consultant"],
+              "typical_roles": [
+                "Research consultant",
+                "Data analyst",
+                "Technical consultant"
+              ],
               "description": "Scientific consulting, research services, and analytics"
             },
             {
               "industry": "Finance & Insurance",
               "relevance": 0.75,
               "entry_level": "master",
-              "typical_roles": ["Quantitative analyst", "Risk analyst", "Financial modeler"],
+              "typical_roles": [
+                "Quantitative analyst",
+                "Risk analyst",
+                "Financial modeler"
+              ],
               "description": "Quantitative finance, risk modeling, and algorithmic trading"
             }
           ]
@@ -406,21 +568,33 @@
               "industry": "Manufacturing",
               "relevance": 0.78,
               "entry_level": "master",
-              "typical_roles": ["R&D scientist", "Quality control analyst", "Process engineer"],
+              "typical_roles": [
+                "R&D scientist",
+                "Quality control analyst",
+                "Process engineer"
+              ],
               "description": "Product development, quality control, and manufacturing R&D"
             },
             {
               "industry": "Health Care & Social Assistance",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "master",
-              "typical_roles": ["Clinical researcher", "Biostatistician", "Research coordinator"],
+              "typical_roles": [
+                "Clinical researcher",
+                "Biostatistician",
+                "Research coordinator"
+              ],
               "description": "Medical research, clinical trials, and healthcare analytics"
             },
             {
               "industry": "Educational Services",
               "relevance": 0.65,
               "entry_level": "phd",
-              "typical_roles": ["Research professor", "Academic researcher", "Science educator"],
+              "typical_roles": [
+                "Research professor",
+                "Academic researcher",
+                "Science educator"
+              ],
               "description": "Academic research and scientific education"
             }
           ]
@@ -430,23 +604,35 @@
           "industries": [
             {
               "industry": "Professional, Scientific & Technical Services",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "bachelor",
-              "typical_roles": ["Environmental consultant", "Sustainability analyst", "Climate researcher"],
+              "typical_roles": [
+                "Environmental consultant",
+                "Sustainability analyst",
+                "Climate researcher"
+              ],
               "description": "Environmental consulting and sustainability services"
             },
             {
               "industry": "Public Administration",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "bachelor",
-              "typical_roles": ["Environmental scientist", "Policy analyst", "Research coordinator"],
+              "typical_roles": [
+                "Environmental scientist",
+                "Policy analyst",
+                "Research coordinator"
+              ],
               "description": "Government environmental agencies and research"
             },
             {
               "industry": "Energy & Utilities",
               "relevance": 0.68,
               "entry_level": "bachelor",
-              "typical_roles": ["Environmental analyst", "Sustainability coordinator", "Research scientist"],
+              "typical_roles": [
+                "Environmental analyst",
+                "Sustainability coordinator",
+                "Research scientist"
+              ],
               "description": "Energy sector environmental compliance and sustainability"
             }
           ]
@@ -465,14 +651,22 @@
               "industry": "Information",
               "relevance": 0.92,
               "entry_level": "bachelor",
-              "typical_roles": ["Software developer", "Systems engineer", "Data engineer"],
+              "typical_roles": [
+                "Software developer",
+                "Systems engineer",
+                "Data engineer"
+              ],
               "description": "Primary destination for IT graduates - software companies, tech platforms"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["IT consultant", "Systems architect", "Technical analyst"],
+              "typical_roles": [
+                "IT consultant",
+                "Systems architect",
+                "Technical analyst"
+              ],
               "description": "Technology consulting, system integration, and IT services"
             }
           ]
@@ -484,28 +678,44 @@
               "industry": "Finance & Insurance",
               "relevance": 0.78,
               "entry_level": "bachelor",
-              "typical_roles": ["Software engineer", "Cybersecurity analyst", "IT specialist"],
+              "typical_roles": [
+                "Software engineer",
+                "Cybersecurity analyst",
+                "IT specialist"
+              ],
               "description": "Fintech, digital banking, and financial technology"
             },
             {
               "industry": "Health Care & Social Assistance",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "bachelor",
-              "typical_roles": ["Health IT specialist", "Software developer", "Data analyst"],
+              "typical_roles": [
+                "Health IT specialist",
+                "Software developer",
+                "Data analyst"
+              ],
               "description": "Healthcare IT, electronic health records, digital health"
             },
             {
               "industry": "Manufacturing",
               "relevance": 0.68,
               "entry_level": "bachelor",
-              "typical_roles": ["Industrial IT specialist", "Automation engineer", "Systems analyst"],
+              "typical_roles": [
+                "Industrial IT specialist",
+                "Automation engineer",
+                "Systems analyst"
+              ],
               "description": "Industrial automation, smart manufacturing, IoT systems"
             },
             {
               "industry": "Retail Trade",
               "relevance": 0.65,
               "entry_level": "bachelor",
-              "typical_roles": ["E-commerce developer", "IT coordinator", "Systems analyst"],
+              "typical_roles": [
+                "E-commerce developer",
+                "IT coordinator",
+                "Systems analyst"
+              ],
               "description": "E-commerce platforms, retail technology, digital commerce"
             }
           ]
@@ -517,14 +727,22 @@
               "industry": "Public Administration",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Cybersecurity analyst", "IT systems administrator", "Security engineer"],
+              "typical_roles": [
+                "Cybersecurity analyst",
+                "IT systems administrator",
+                "Security engineer"
+              ],
               "description": "Government IT, cybersecurity, and digital infrastructure"
             },
             {
               "industry": "Educational Services",
-              "relevance": 0.60,
+              "relevance": 0.6,
               "entry_level": "bachelor",
-              "typical_roles": ["IT support specialist", "Systems administrator", "EdTech coordinator"],
+              "typical_roles": [
+                "IT support specialist",
+                "Systems administrator",
+                "EdTech coordinator"
+              ],
               "description": "Educational technology support and digital learning infrastructure"
             }
           ]
@@ -543,14 +761,22 @@
               "industry": "Manufacturing",
               "relevance": 0.88,
               "entry_level": "bachelor",
-              "typical_roles": ["Process engineer", "Quality engineer", "Production manager"],
+              "typical_roles": [
+                "Process engineer",
+                "Quality engineer",
+                "Production manager"
+              ],
               "description": "Primary destination for engineering graduates"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.82,
               "entry_level": "bachelor",
-              "typical_roles": ["Design engineer", "Consulting engineer", "Technical specialist"],
+              "typical_roles": [
+                "Design engineer",
+                "Consulting engineer",
+                "Technical specialist"
+              ],
               "description": "Engineering consulting and technical services"
             }
           ]
@@ -560,16 +786,24 @@
           "industries": [
             {
               "industry": "Construction",
-              "relevance": 0.90,
+              "relevance": 0.9,
               "entry_level": "bachelor",
-              "typical_roles": ["Civil engineer", "Project engineer", "Construction manager"],
+              "typical_roles": [
+                "Civil engineer",
+                "Project engineer",
+                "Construction manager"
+              ],
               "description": "Infrastructure, building construction, and civil engineering projects"
             },
             {
               "industry": "Public Administration",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "bachelor",
-              "typical_roles": ["Government engineer", "Infrastructure planner", "Public works engineer"],
+              "typical_roles": [
+                "Government engineer",
+                "Infrastructure planner",
+                "Public works engineer"
+              ],
               "description": "Government infrastructure projects and public works"
             }
           ]
@@ -581,14 +815,22 @@
               "industry": "Energy & Utilities",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["Power systems engineer", "Renewable energy engineer", "Utilities engineer"],
+              "typical_roles": [
+                "Power systems engineer",
+                "Renewable energy engineer",
+                "Utilities engineer"
+              ],
               "description": "Power generation, renewable energy, and utility infrastructure"
             },
             {
               "industry": "Mining, Quarrying & Oil/Gas Extraction",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Petroleum engineer", "Mining engineer", "Extraction specialist"],
+              "typical_roles": [
+                "Petroleum engineer",
+                "Mining engineer",
+                "Extraction specialist"
+              ],
               "description": "Oil & gas, mining, and natural resource extraction"
             }
           ]
@@ -600,28 +842,44 @@
               "industry": "Energy & Utilities",
               "relevance": 0.95,
               "entry_level": "bachelor",
-              "typical_roles": ["Renewable energy engineer", "Solar systems engineer", "Wind energy specialist"],
+              "typical_roles": [
+                "Renewable energy engineer",
+                "Solar systems engineer",
+                "Wind energy specialist"
+              ],
               "description": "Primary destination for renewable energy engineering graduates"
             },
             {
               "industry": "Battery Energy Storage",
               "relevance": 0.88,
               "entry_level": "bachelor",
-              "typical_roles": ["Energy storage engineer", "Battery systems engineer", "Grid integration specialist"],
+              "typical_roles": [
+                "Energy storage engineer",
+                "Battery systems engineer",
+                "Grid integration specialist"
+              ],
               "description": "Large-scale battery storage and grid energy systems"
             },
             {
               "industry": "Manufacturing",
               "relevance": 0.82,
               "entry_level": "bachelor",
-              "typical_roles": ["Renewable energy equipment engineer", "Solar panel engineer", "Wind turbine engineer"],
+              "typical_roles": [
+                "Renewable energy equipment engineer",
+                "Solar panel engineer",
+                "Wind turbine engineer"
+              ],
               "description": "Manufacturing of renewable energy equipment and systems"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.78,
               "entry_level": "bachelor",
-              "typical_roles": ["Energy consultant", "Sustainability engineer", "Renewable energy analyst"],
+              "typical_roles": [
+                "Energy consultant",
+                "Sustainability engineer",
+                "Renewable energy analyst"
+              ],
               "description": "Energy consulting and renewable systems design services"
             }
           ]
@@ -633,28 +891,44 @@
               "industry": "Electric Vehicle Manufacturing",
               "relevance": 0.95,
               "entry_level": "bachelor",
-              "typical_roles": ["EV systems engineer", "Electric drivetrain engineer", "Vehicle software engineer"],
+              "typical_roles": [
+                "EV systems engineer",
+                "Electric drivetrain engineer",
+                "Vehicle software engineer"
+              ],
               "description": "Primary destination for electric vehicle engineering graduates"
             },
             {
               "industry": "EV Charging Infrastructure",
               "relevance": 0.88,
               "entry_level": "bachelor",
-              "typical_roles": ["Charging systems engineer", "EV infrastructure engineer", "Grid integration specialist"],
+              "typical_roles": [
+                "Charging systems engineer",
+                "EV infrastructure engineer",
+                "Grid integration specialist"
+              ],
               "description": "Electric vehicle charging networks and infrastructure"
             },
             {
               "industry": "Battery Energy Storage",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["Battery systems engineer", "Energy storage specialist", "Battery management engineer"],
+              "typical_roles": [
+                "Battery systems engineer",
+                "Energy storage specialist",
+                "Battery management engineer"
+              ],
               "description": "EV battery technology and energy storage systems"
             },
             {
               "industry": "Manufacturing",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "bachelor",
-              "typical_roles": ["EV component engineer", "Electric motor engineer", "Production engineer"],
+              "typical_roles": [
+                "EV component engineer",
+                "Electric motor engineer",
+                "Production engineer"
+              ],
               "description": "Manufacturing of electric vehicle components and systems"
             }
           ]
@@ -666,28 +940,44 @@
               "industry": "Battery Energy Storage",
               "relevance": 0.95,
               "entry_level": "bachelor",
-              "typical_roles": ["Battery engineer", "Energy storage systems engineer", "Battery chemistry researcher"],
+              "typical_roles": [
+                "Battery engineer",
+                "Energy storage systems engineer",
+                "Battery chemistry researcher"
+              ],
               "description": "Primary destination for battery technology graduates"
             },
             {
               "industry": "Electric Vehicle Manufacturing",
-              "relevance": 0.90,
+              "relevance": 0.9,
               "entry_level": "bachelor",
-              "typical_roles": ["EV battery engineer", "Battery pack designer", "Battery management systems engineer"],
+              "typical_roles": [
+                "EV battery engineer",
+                "Battery pack designer",
+                "Battery management systems engineer"
+              ],
               "description": "Electric vehicle battery systems and technology"
             },
             {
               "industry": "Manufacturing",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["Battery manufacturing engineer", "Materials engineer", "Quality control specialist"],
+              "typical_roles": [
+                "Battery manufacturing engineer",
+                "Materials engineer",
+                "Quality control specialist"
+              ],
               "description": "Battery production and manufacturing processes"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.78,
               "entry_level": "master",
-              "typical_roles": ["Battery research scientist", "Energy storage consultant", "Battery technology analyst"],
+              "typical_roles": [
+                "Battery research scientist",
+                "Energy storage consultant",
+                "Battery technology analyst"
+              ],
               "description": "Battery technology research and consulting services"
             }
           ]
@@ -699,14 +989,22 @@
               "industry": "Information",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Software engineer", "Systems architect", "Technical lead"],
+              "typical_roles": [
+                "Software engineer",
+                "Systems architect",
+                "Technical lead"
+              ],
               "description": "Technology companies requiring engineering expertise"
             },
             {
               "industry": "Transportation & Warehousing",
               "relevance": 0.68,
               "entry_level": "bachelor",
-              "typical_roles": ["Transportation engineer", "Logistics engineer", "Systems engineer"],
+              "typical_roles": [
+                "Transportation engineer",
+                "Logistics engineer",
+                "Systems engineer"
+              ],
               "description": "Transportation systems, logistics optimization, and mobility"
             }
           ]
@@ -718,14 +1016,22 @@
               "industry": "Construction",
               "relevance": 0.92,
               "entry_level": "master",
-              "typical_roles": ["Water management engineer", "Hydraulic engineer", "Infrastructure engineer"],
+              "typical_roles": [
+                "Water management engineer",
+                "Hydraulic engineer",
+                "Infrastructure engineer"
+              ],
               "description": "Water management and flood control engineering (Netherlands specialty)"
             },
             {
               "industry": "Transportation & Warehousing",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "bachelor",
-              "typical_roles": ["Maritime engineer", "Port engineer", "Logistics engineer"],
+              "typical_roles": [
+                "Maritime engineer",
+                "Port engineer",
+                "Logistics engineer"
+              ],
               "description": "Maritime engineering and port infrastructure (Netherlands specialty)"
             }
           ]
@@ -742,16 +1048,24 @@
           "industries": [
             {
               "industry": "Agriculture, Forestry, Fishing & Hunting",
-              "relevance": 0.90,
+              "relevance": 0.9,
               "entry_level": "bachelor",
-              "typical_roles": ["Agricultural scientist", "Farm manager", "Crop specialist"],
+              "typical_roles": [
+                "Agricultural scientist",
+                "Farm manager",
+                "Crop specialist"
+              ],
               "description": "Primary agricultural production and farming operations"
             },
             {
               "industry": "Manufacturing",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Food technologist", "Quality control specialist", "Production manager"],
+              "typical_roles": [
+                "Food technologist",
+                "Quality control specialist",
+                "Production manager"
+              ],
               "description": "Food processing, agricultural equipment, and biotechnology manufacturing"
             }
           ]
@@ -763,14 +1077,22 @@
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.78,
               "entry_level": "master",
-              "typical_roles": ["Food scientist", "Agricultural consultant", "Research specialist"],
+              "typical_roles": [
+                "Food scientist",
+                "Agricultural consultant",
+                "Research specialist"
+              ],
               "description": "Agricultural consulting, food technology R&D"
             },
             {
               "industry": "Health Care & Social Assistance",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "doctoral",
-              "typical_roles": ["Veterinarian", "Animal health specialist", "Clinical researcher"],
+              "typical_roles": [
+                "Veterinarian",
+                "Animal health specialist",
+                "Clinical researcher"
+              ],
               "description": "Veterinary medicine and animal health services"
             }
           ]
@@ -782,14 +1104,22 @@
               "industry": "Public Administration",
               "relevance": 0.68,
               "entry_level": "bachelor",
-              "typical_roles": ["Environmental specialist", "Conservation officer", "Agricultural inspector"],
+              "typical_roles": [
+                "Environmental specialist",
+                "Conservation officer",
+                "Agricultural inspector"
+              ],
               "description": "Government environmental agencies and agricultural regulation"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.65,
               "entry_level": "bachelor",
-              "typical_roles": ["Environmental consultant", "Sustainability specialist", "Conservation biologist"],
+              "typical_roles": [
+                "Environmental consultant",
+                "Sustainability specialist",
+                "Conservation biologist"
+              ],
               "description": "Environmental consulting and conservation services"
             }
           ]
@@ -801,7 +1131,11 @@
               "industry": "Agriculture, Forestry, Fishing & Hunting",
               "relevance": 0.88,
               "entry_level": "bachelor",
-              "typical_roles": ["Sustainable agriculture specialist", "AgTech specialist", "Precision farming expert"],
+              "typical_roles": [
+                "Sustainable agriculture specialist",
+                "AgTech specialist",
+                "Precision farming expert"
+              ],
               "description": "Advanced agricultural technology and sustainable farming (Netherlands specialty)"
             }
           ]
@@ -820,14 +1154,22 @@
               "industry": "Health Care & Social Assistance",
               "relevance": 0.95,
               "entry_level": "bachelor",
-              "typical_roles": ["Nurse", "Healthcare specialist", "Medical technician"],
+              "typical_roles": [
+                "Nurse",
+                "Healthcare specialist",
+                "Medical technician"
+              ],
               "description": "Primary destination for health and welfare graduates"
             },
             {
               "industry": "Educational Services",
               "relevance": 0.68,
               "entry_level": "master",
-              "typical_roles": ["Health educator", "Medical instructor", "Nursing professor"],
+              "typical_roles": [
+                "Health educator",
+                "Medical instructor",
+                "Nursing professor"
+              ],
               "description": "Health education and medical training"
             }
           ]
@@ -839,14 +1181,22 @@
               "industry": "Non-Profit & Social Impact",
               "relevance": 0.85,
               "entry_level": "bachelor",
-              "typical_roles": ["Social worker", "Community health coordinator", "Program manager"],
+              "typical_roles": [
+                "Social worker",
+                "Community health coordinator",
+                "Program manager"
+              ],
               "description": "Non-profit health and social service organizations"
             },
             {
               "industry": "Public Administration",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Public health specialist", "Social service coordinator", "Health policy analyst"],
+              "typical_roles": [
+                "Public health specialist",
+                "Social service coordinator",
+                "Health policy analyst"
+              ],
               "description": "Government health services and social welfare programs"
             }
           ]
@@ -858,20 +1208,28 @@
               "industry": "Information",
               "relevance": 0.65,
               "entry_level": "bachelor",
-              "typical_roles": ["Health informatics specialist", "Medical software developer", "Digital health coordinator"],
+              "typical_roles": [
+                "Health informatics specialist",
+                "Medical software developer",
+                "Digital health coordinator"
+              ],
               "description": "Digital health platforms and medical technology"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
-              "relevance": 0.60,
+              "relevance": 0.6,
               "entry_level": "master",
-              "typical_roles": ["Healthcare consultant", "Medical research coordinator", "Health systems analyst"],
+              "typical_roles": [
+                "Healthcare consultant",
+                "Medical research coordinator",
+                "Health systems analyst"
+              ],
               "description": "Healthcare consulting and medical research services"
             }
           ]
         }
       },
-      "confidence": 0.90
+      "confidence": 0.9
     },
     "services": {
       "canonical_name": "Services",
@@ -884,21 +1242,32 @@
               "industry": "Accommodation & Food Services",
               "relevance": 0.88,
               "entry_level": "bachelor",
-              "typical_roles": ["Hotel manager", "Restaurant manager", "Tourism coordinator"],
+              "typical_roles": [
+                "Hotel manager",
+                "Restaurant manager",
+                "Tourism coordinator"
+              ],
               "description": "Primary destination for hospitality and tourism graduates"
             },
             {
               "industry": "Arts, Entertainment & Recreation",
               "relevance": 0.75,
               "entry_level": "bachelor",
-              "typical_roles": ["Event coordinator", "Recreation manager", "Tourism specialist"],
+              "typical_roles": [
+                "Event coordinator",
+                "Recreation manager",
+                "Tourism specialist"
+              ],
               "description": "Entertainment venues, recreational facilities, and tourism services"
             },
             {
               "industry": "Transportation & Warehousing",
               "relevance": 0.65,
               "entry_level": "bachelor",
-              "typical_roles": ["Travel coordinator", "Tourism logistics specialist"],
+              "typical_roles": [
+                "Travel coordinator",
+                "Tourism logistics specialist"
+              ],
               "description": "Travel and tourism logistics, transportation services"
             }
           ]
@@ -910,14 +1279,22 @@
               "industry": "Administrative & Support Services",
               "relevance": 0.82,
               "entry_level": "certificate",
-              "typical_roles": ["Security specialist", "Safety coordinator", "Protection services"],
+              "typical_roles": [
+                "Security specialist",
+                "Safety coordinator",
+                "Protection services"
+              ],
               "description": "Private security and protection services"
             },
             {
               "industry": "Public Administration",
               "relevance": 0.78,
               "entry_level": "bachelor",
-              "typical_roles": ["Public safety coordinator", "Emergency services", "Security analyst"],
+              "typical_roles": [
+                "Public safety coordinator",
+                "Emergency services",
+                "Security analyst"
+              ],
               "description": "Government security and public safety services"
             }
           ]
@@ -929,20 +1306,134 @@
               "industry": "Other Services (except Public Administration)",
               "relevance": 0.85,
               "entry_level": "certificate",
-              "typical_roles": ["Personal care specialist", "Consumer service coordinator"],
+              "typical_roles": [
+                "Personal care specialist",
+                "Consumer service coordinator"
+              ],
               "description": "Personal care, beauty, and consumer services"
             },
             {
               "industry": "Retail Trade",
-              "relevance": 0.70,
+              "relevance": 0.7,
               "entry_level": "high_school",
-              "typical_roles": ["Customer service specialist", "Personal shopping coordinator"],
+              "typical_roles": [
+                "Customer service specialist",
+                "Personal shopping coordinator"
+              ],
               "description": "Retail customer service and personal shopping"
             }
           ]
         }
       },
       "confidence": 0.81
+    },
+    "maritime_economics": {
+      "canonical_name": "Maritime Economics & Logistics",
+      "description": "Maritime business education for shipping and logistics industries",
+      "industry_pathways": {
+        "maritime_sector": {
+          "category_name": "Maritime & Shipping",
+          "industries": [
+            {
+              "industry": "Maritime, Ports & Shipping",
+              "relevance": 0.95,
+              "entry_level": "bachelor"
+            },
+            {
+              "industry": "Transportation & Warehousing",
+              "relevance": 0.88,
+              "entry_level": "bachelor"
+            },
+            {
+              "industry": "Wholesale Trade",
+              "relevance": 0.75,
+              "entry_level": "bachelor"
+            }
+          ]
+        }
+      },
+      "confidence": 0.92
+    },
+    "sports_management": {
+      "canonical_name": "Sports Management",
+      "description": "Sports business education for sports and entertainment industries",
+      "industry_pathways": {
+        "sports_sector": {
+          "category_name": "Sports & Entertainment",
+          "industries": [
+            {
+              "industry": "Sports Business & Management",
+              "relevance": 0.95,
+              "entry_level": "bachelor"
+            },
+            {
+              "industry": "Arts, Entertainment & Recreation",
+              "relevance": 0.9,
+              "entry_level": "bachelor"
+            },
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.75,
+              "entry_level": "bachelor"
+            }
+          ]
+        }
+      },
+      "confidence": 0.9
+    },
+    "fashion_design": {
+      "canonical_name": "Fashion Design",
+      "description": "Fashion education for luxury and retail industries",
+      "industry_pathways": {
+        "fashion_sector": {
+          "category_name": "Fashion & Luxury",
+          "industries": [
+            {
+              "industry": "Fashion, Luxury & Lifestyle",
+              "relevance": 0.95,
+              "entry_level": "bachelor"
+            },
+            {
+              "industry": "Retail Trade",
+              "relevance": 0.85,
+              "entry_level": "bachelor"
+            },
+            {
+              "industry": "Manufacturing",
+              "relevance": 0.75,
+              "entry_level": "bachelor"
+            }
+          ]
+        }
+      },
+      "confidence": 0.9
+    },
+    "hospitality_tourism": {
+      "canonical_name": "Hospitality & Tourism Management",
+      "description": "Hospitality education for tourism and service industries",
+      "industry_pathways": {
+        "hospitality_sector": {
+          "category_name": "Hospitality & Tourism",
+          "industries": [
+            {
+              "industry": "Hospitality & Tourism",
+              "relevance": 0.95,
+              "entry_level": "bachelor"
+            },
+            {
+              "industry": "Accommodation & Food Services",
+              "relevance": 0.92,
+              "entry_level": "bachelor"
+            },
+            {
+              "industry": "Arts, Entertainment & Recreation",
+              "relevance": 0.8,
+              "entry_level": "bachelor"
+            }
+          ]
+        }
+      },
+      "confidence": 0.92
     }
   },
   "cross_industry_education": {
@@ -976,7 +1467,7 @@
       {
         "education_field": "Education",
         "primary_industry": "Educational Services",
-        "transferability_score": 0.40,
+        "transferability_score": 0.4,
         "description": "Education-specific field with some transferability to training roles"
       }
     ]
@@ -988,14 +1479,22 @@
         {
           "from_education": "Arts & Humanities",
           "to_industry": "Information",
-          "emerging_roles": ["UX Designer", "Content Creator", "Digital Marketer"],
+          "emerging_roles": [
+            "UX Designer",
+            "Content Creator",
+            "Digital Marketer"
+          ],
           "pathway_strength": 0.75
         },
         {
           "from_education": "Social Sciences, Journalism & Information",
           "to_industry": "Information",
-          "emerging_roles": ["Data Analyst", "Social Media Manager", "Content Strategist"],
-          "pathway_strength": 0.80
+          "emerging_roles": [
+            "Data Analyst",
+            "Social Media Manager",
+            "Content Strategist"
+          ],
+          "pathway_strength": 0.8
         }
       ]
     },
@@ -1005,13 +1504,19 @@
         {
           "from_education": "Natural Sciences, Mathematics & Statistics",
           "to_industry": "Energy & Utilities",
-          "emerging_roles": ["Sustainability Analyst", "Environmental Data Scientist"],
-          "pathway_strength": 0.70
+          "emerging_roles": [
+            "Sustainability Analyst",
+            "Environmental Data Scientist"
+          ],
+          "pathway_strength": 0.7
         },
         {
           "from_education": "Engineering, Manufacturing & Construction",
           "to_industry": "Energy & Utilities",
-          "emerging_roles": ["Renewable Energy Engineer", "Sustainability Engineer"],
+          "emerging_roles": [
+            "Renewable Energy Engineer",
+            "Sustainability Engineer"
+          ],
           "pathway_strength": 0.85
         }
       ]
@@ -1026,7 +1531,7 @@
           "to_industry": "Construction",
           "specialization": "Water Management & Hydraulic Engineering",
           "global_relevance": 0.95,
-          "local_strength": 0.90
+          "local_strength": 0.9
         },
         "international_trade": {
           "from_education": "Business, Administration & Law",
@@ -1039,7 +1544,7 @@
           "from_education": "Agriculture, Forestry, Fisheries & Veterinary",
           "to_industry": "Agriculture, Forestry, Fishing & Hunting",
           "specialization": "Sustainable Agriculture & AgTech",
-          "global_relevance": 0.80,
+          "global_relevance": 0.8,
           "local_strength": 0.85
         }
       }
@@ -1054,21 +1559,33 @@
           "subcategory_name": "Environmental Consulting & Services",
           "relevance": 0.95,
           "entry_level": "bachelor",
-          "typical_roles": ["Environmental Consultant", "Sustainability Analyst", "Environmental Specialist"],
+          "typical_roles": [
+            "Environmental Consultant",
+            "Sustainability Analyst",
+            "Environmental Specialist"
+          ],
           "description": "Direct pathway to environmental consulting and sustainability services"
         },
         "renewable_energy_systems": {
           "subcategory_name": "Renewable Energy Systems & Technology",
           "relevance": 0.85,
           "entry_level": "bachelor",
-          "typical_roles": ["Environmental Engineer", "Renewable Energy Analyst", "Sustainability Coordinator"],
+          "typical_roles": [
+            "Environmental Engineer",
+            "Renewable Energy Analyst",
+            "Sustainability Coordinator"
+          ],
           "description": "Environmental science foundation for renewable energy careers"
         },
         "green_construction": {
           "subcategory_name": "Green Construction & Sustainable Building",
           "relevance": 0.75,
           "entry_level": "bachelor",
-          "typical_roles": ["Environmental Building Specialist", "LEED Coordinator", "Sustainability Consultant"],
+          "typical_roles": [
+            "Environmental Building Specialist",
+            "LEED Coordinator",
+            "Sustainability Consultant"
+          ],
           "description": "Environmental expertise for sustainable building projects"
         }
       }
@@ -1081,21 +1598,33 @@
           "subcategory_name": "Cloud Solutions & Infrastructure",
           "relevance": 0.95,
           "entry_level": "bachelor",
-          "typical_roles": ["Cloud Engineer", "Solutions Architect", "DevOps Engineer"],
+          "typical_roles": [
+            "Cloud Engineer",
+            "Solutions Architect",
+            "DevOps Engineer"
+          ],
           "description": "Core technical skills for cloud infrastructure roles"
         },
         "ai_automation": {
           "subcategory_name": "AI & Automation Solutions",
-          "relevance": 0.90,
+          "relevance": 0.9,
           "entry_level": "bachelor",
-          "typical_roles": ["AI Engineer", "Machine Learning Developer", "Automation Specialist"],
+          "typical_roles": [
+            "AI Engineer",
+            "Machine Learning Developer",
+            "Automation Specialist"
+          ],
           "description": "Computer science foundation for AI and automation careers"
         },
         "process_automation": {
           "subcategory_name": "Process Automation & RPA",
           "relevance": 0.85,
           "entry_level": "bachelor",
-          "typical_roles": ["RPA Developer", "Process Automation Engineer", "Workflow Specialist"],
+          "typical_roles": [
+            "RPA Developer",
+            "Process Automation Engineer",
+            "Workflow Specialist"
+          ],
           "description": "Programming skills applied to business process automation"
         }
       }
@@ -1108,21 +1637,33 @@
           "subcategory_name": "Business Intelligence & Reporting",
           "relevance": 0.95,
           "entry_level": "bachelor",
-          "typical_roles": ["BI Analyst", "Data Analyst", "Reporting Specialist"],
+          "typical_roles": [
+            "BI Analyst",
+            "Data Analyst",
+            "Reporting Specialist"
+          ],
           "description": "Data science skills directly applicable to business intelligence"
         },
         "predictive_analytics": {
           "subcategory_name": "Predictive Analytics & Machine Learning",
-          "relevance": 0.90,
+          "relevance": 0.9,
           "entry_level": "bachelor",
-          "typical_roles": ["Data Scientist", "Predictive Modeler", "Machine Learning Engineer"],
+          "typical_roles": [
+            "Data Scientist",
+            "Predictive Modeler",
+            "Machine Learning Engineer"
+          ],
           "description": "Core data science skills for predictive analytics roles"
         },
         "data_governance": {
           "subcategory_name": "Data Governance & Quality Management",
-          "relevance": 0.80,
+          "relevance": 0.8,
           "entry_level": "bachelor",
-          "typical_roles": ["Data Governance Specialist", "Data Quality Analyst", "Data Steward"],
+          "typical_roles": [
+            "Data Governance Specialist",
+            "Data Quality Analyst",
+            "Data Steward"
+          ],
           "description": "Data science foundation for data management and governance"
         }
       }
@@ -1133,23 +1674,35 @@
       "cross_sector_opportunities": {
         "global_logistics": {
           "subcategory_name": "Global Logistics & Supply Chain",
-          "relevance": 0.90,
+          "relevance": 0.9,
           "entry_level": "bachelor",
-          "typical_roles": ["International Trade Specialist", "Supply Chain Coordinator", "Logistics Manager"],
+          "typical_roles": [
+            "International Trade Specialist",
+            "Supply Chain Coordinator",
+            "Logistics Manager"
+          ],
           "description": "International business skills for global logistics roles"
         },
         "trade_finance": {
           "subcategory_name": "Trade Finance & International Banking",
           "relevance": 0.85,
           "entry_level": "bachelor",
-          "typical_roles": ["Trade Finance Specialist", "International Banking Officer", "Export Finance Analyst"],
+          "typical_roles": [
+            "Trade Finance Specialist",
+            "International Banking Officer",
+            "Export Finance Analyst"
+          ],
           "description": "International business foundation for trade finance careers"
         },
         "export_management": {
           "subcategory_name": "Export Management & Compliance",
-          "relevance": 0.80,
+          "relevance": 0.8,
           "entry_level": "bachelor",
-          "typical_roles": ["Export Manager", "Trade Compliance Specialist", "International Business Developer"],
+          "typical_roles": [
+            "Export Manager",
+            "Trade Compliance Specialist",
+            "International Business Developer"
+          ],
           "description": "International business expertise for export management roles"
         }
       }
@@ -1162,21 +1715,29 @@
           "subcategory_name": "Green Construction & Sustainable Building",
           "relevance": 0.95,
           "entry_level": "bachelor",
-          "typical_roles": ["Sustainable Design Architect", "Green Building Specialist", "LEED Architect"],
+          "typical_roles": [
+            "Sustainable Design Architect",
+            "Green Building Specialist",
+            "LEED Architect"
+          ],
           "description": "Architecture skills specialized for sustainable building design"
         },
         "environmental_consulting": {
           "subcategory_name": "Environmental Consulting & Services",
           "relevance": 0.75,
           "entry_level": "bachelor",
-          "typical_roles": ["Environmental Design Consultant", "Sustainable Architecture Consultant", "Building Performance Specialist"],
+          "typical_roles": [
+            "Environmental Design Consultant",
+            "Sustainable Architecture Consultant",
+            "Building Performance Specialist"
+          ],
           "description": "Architecture expertise applied to environmental consulting"
         }
       }
     }
   },
   "validation_rules": {
-    "minimum_relevance": 0.60,
+    "minimum_relevance": 0.6,
     "require_industry_mapping": true,
     "allow_emerging_pathways": true,
     "entry_level_validation": {
