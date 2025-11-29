@@ -138,8 +138,8 @@ These items were identified during the 2024-11-29 LangGraph best practices audit
 |------|----------|--------|
 | Fix normalization_metadata structure mismatch | P0 | ⏳ PENDING |
 | Add message summarization | P0 | ⏳ PENDING |
-| Implement LangGraph Store for long-term memory | P1 | ⏳ PENDING |
-| Separate memory types (semantic/episodic/procedural) | P2 | ⏳ PENDING |
+| Implement LangGraph Store for long-term memory | P1 | ✅ DONE (2025-11-29) |
+| Separate memory types (semantic/episodic/procedural) | P2 | ✅ DONE (2025-11-29) |
 
 **See:** `MASTER_PLAN.md` for full details on these items.
 

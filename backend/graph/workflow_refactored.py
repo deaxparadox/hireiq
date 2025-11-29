@@ -943,7 +943,8 @@ def create_enhanced_career_advisor_workflow():
 async def get_enhanced_workflow():
     """Get the compiled enhanced workflow with force compilation and comprehensive validation"""
     from graph.memory import create_async_checkpointer
-    
+    from graph.store import create_store
+
     try:
         logger.info(f"\n{'🔄' * 80}")
         logger.info(f"🔄 FORCING FRESH WORKFLOW COMPILATION")
@@ -951,10 +952,18 @@ async def get_enhanced_workflow():
         logger.info(f"🔄 Profile Management: REMOVED (simplified workflow)")
         logger.info(f"{'🔄' * 80}")
 
-        # Create checkpointer
+        # Create checkpointer (short-term, thread-scoped memory)
         logger.info(f"🔄 Creating async checkpointer...")
         checkpointer = await create_async_checkpointer()
         logger.info(f"✅ Checkpointer created successfully")
+
+        # Create store (long-term, cross-thread memory)
+        logger.info(f"🔄 Creating long-term memory store...")
+        store = await create_store()
+        if store:
+            logger.info(f"✅ Long-term memory store created successfully")
+        else:
+            logger.info(f"⚠️ Long-term memory store unavailable - using checkpointer only")
         
         # Create and compile workflow
         logger.info(f"🔄 Creating workflow graph...")
@@ -990,14 +999,19 @@ async def get_enhanced_workflow():
         
         logger.info(f"{'🔍' * 80}")
 
-        # Compile the workflow
-        logger.info(f"🔄 Compiling workflow with checkpointer...")
-        compiled = graph.compile(checkpointer=checkpointer)
-        logger.info(f"✅ Enhanced Career Advisor workflow compiled successfully")
+        # Compile the workflow with checkpointer and optional store
+        logger.info(f"🔄 Compiling workflow with checkpointer and store...")
+        if store:
+            compiled = graph.compile(checkpointer=checkpointer, store=store)
+            logger.info(f"✅ Enhanced Career Advisor workflow compiled with long-term memory store")
+        else:
+            compiled = graph.compile(checkpointer=checkpointer)
+            logger.info(f"✅ Enhanced Career Advisor workflow compiled (checkpointer only)")
 
         logger.info(f"\n{'✅' * 80}")
         logger.info(f"✅ WORKFLOW COMPILATION COMPLETE")
-        logger.info(f"✅ Profile Management: REMOVED (simplified workflow)")
+        logger.info(f"✅ Checkpointer: ACTIVE (thread-scoped memory)")
+        logger.info(f"✅ Store: {'ACTIVE (cross-thread memory)' if store else 'UNAVAILABLE'}")
         logger.info(f"✅ Ready for conversation processing")
         logger.info(f"{'✅' * 80}\n")
         
