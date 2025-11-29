@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
     "version": "4.0.0",
-    "last_updated": "2025-01-27T21:30:00Z",
+    "last_updated": "2024-11-29T12:00:00Z",
     "total_industries": 847,
     "total_subcategories": 356,
     "description": "Unified industry classification combining NAICS/NACE hierarchy with modern terminology",
@@ -20,7 +20,8 @@
     "source_files": [
       "industry_taxonomy.json",
       "industry_schema.json"
-    ]
+    ],
+    "total_abbreviations": 19
   },
   "industries": {
     "agriculture_forestry_fishing": {
@@ -5425,5 +5426,276 @@
     "require_naics_mapping": true,
     "allow_multi_sector": true,
     "regional_preference_weight": 0.15
+  },
+  "common_abbreviations": {
+    "evs": {
+      "canonical_name": "Electric Vehicles",
+      "description": "Electric vehicle manufacturing and technology",
+      "synonyms": [
+        "evs",
+        "electric vehicles",
+        "ev",
+        "electric cars"
+      ],
+      "keywords": [
+        "evs",
+        "ev"
+      ],
+      "maps_to": "electric_vehicle_manufacturing",
+      "confidence": 0.95
+    },
+    "dl": {
+      "canonical_name": "Deep Learning",
+      "description": "Deep learning, neural networks, and AI research",
+      "synonyms": [
+        "dl",
+        "deep learning",
+        "neural networks"
+      ],
+      "keywords": [
+        "dl",
+        "deep learning"
+      ],
+      "maps_to": "artificial_intelligence",
+      "confidence": 0.95
+    },
+    "iiot": {
+      "canonical_name": "Industrial Internet of Things",
+      "description": "Industrial IoT, smart manufacturing, and connected industrial systems",
+      "synonyms": [
+        "iiot",
+        "industrial iot",
+        "industrial internet of things"
+      ],
+      "keywords": [
+        "iiot",
+        "industrial iot"
+      ],
+      "maps_to": "iot_smart_systems",
+      "confidence": 0.95
+    },
+    "logtech": {
+      "canonical_name": "Logistics Technology",
+      "description": "Technology solutions for logistics, supply chain, and delivery",
+      "synonyms": [
+        "logtech",
+        "logistics technology",
+        "logistics tech"
+      ],
+      "keywords": [
+        "logtech"
+      ],
+      "maps_to": "last_mile_delivery",
+      "confidence": 0.9
+    },
+    "energytech": {
+      "canonical_name": "Energy Technology",
+      "description": "Technology solutions for energy sector",
+      "synonyms": [
+        "energytech",
+        "energy technology",
+        "energy tech"
+      ],
+      "keywords": [
+        "energytech"
+      ],
+      "maps_to": "renewable_energy_systems",
+      "confidence": 0.9
+    },
+    "mobilitytech": {
+      "canonical_name": "Mobility Technology",
+      "description": "Technology for transportation and mobility services",
+      "synonyms": [
+        "mobilitytech",
+        "mobility technology",
+        "mobility tech"
+      ],
+      "keywords": [
+        "mobilitytech"
+      ],
+      "maps_to": "mobility_services",
+      "confidence": 0.9
+    },
+    "autotech": {
+      "canonical_name": "Automotive Technology",
+      "description": "Technology solutions for automotive industry",
+      "synonyms": [
+        "autotech",
+        "automotive technology",
+        "auto tech"
+      ],
+      "keywords": [
+        "autotech"
+      ],
+      "maps_to": "automotive",
+      "confidence": 0.9
+    },
+    "cpg": {
+      "canonical_name": "Consumer Packaged Goods",
+      "description": "Fast-moving consumer goods and packaged products industry",
+      "synonyms": [
+        "cpg",
+        "consumer packaged goods",
+        "consumer goods"
+      ],
+      "keywords": [
+        "cpg"
+      ],
+      "confidence": 0.95
+    },
+    "fmcg": {
+      "canonical_name": "Fast-Moving Consumer Goods",
+      "description": "Fast-moving consumer goods, retail, and consumer products",
+      "synonyms": [
+        "fmcg",
+        "fast-moving consumer goods",
+        "fast moving consumer goods"
+      ],
+      "keywords": [
+        "fmcg"
+      ],
+      "confidence": 0.95
+    },
+    "scm": {
+      "canonical_name": "Supply Chain Management",
+      "description": "Supply chain management and logistics optimization",
+      "synonyms": [
+        "scm",
+        "supply chain management",
+        "supply chain"
+      ],
+      "keywords": [
+        "scm"
+      ],
+      "maps_to": "supply_chain_analytics",
+      "confidence": 0.9
+    },
+    "cybersec": {
+      "canonical_name": "Cybersecurity",
+      "description": "Information security and cybersecurity services",
+      "synonyms": [
+        "cybersec",
+        "cyber security",
+        "infosec"
+      ],
+      "keywords": [
+        "cybersec"
+      ],
+      "maps_to": "cybersecurity",
+      "confidence": 0.95
+    },
+    "ot": {
+      "canonical_name": "Operational Technology",
+      "description": "Industrial control systems and operational technology",
+      "synonyms": [
+        "ot",
+        "operational technology",
+        "industrial control systems"
+      ],
+      "keywords": [
+        "ot"
+      ],
+      "confidence": 0.9
+    },
+    "csr": {
+      "canonical_name": "Corporate Social Responsibility",
+      "description": "Corporate social responsibility and sustainability initiatives",
+      "synonyms": [
+        "csr",
+        "corporate social responsibility"
+      ],
+      "keywords": [
+        "csr"
+      ],
+      "maps_to": "esg_consulting",
+      "confidence": 0.9
+    },
+    "dei": {
+      "canonical_name": "Diversity, Equity & Inclusion",
+      "description": "Diversity, equity, and inclusion initiatives and consulting",
+      "synonyms": [
+        "dei",
+        "diversity equity inclusion",
+        "diversity and inclusion"
+      ],
+      "keywords": [
+        "dei"
+      ],
+      "confidence": 0.9
+    },
+    "vc": {
+      "canonical_name": "Venture Capital",
+      "description": "Venture capital investment and startup funding",
+      "synonyms": [
+        "vc",
+        "venture capital",
+        "venture funding"
+      ],
+      "keywords": [
+        "vc"
+      ],
+      "maps_to": "investment_management",
+      "confidence": 0.95
+    },
+    "pe": {
+      "canonical_name": "Private Equity",
+      "description": "Private equity investment and buyout firms",
+      "synonyms": [
+        "pe",
+        "private equity",
+        "private investment"
+      ],
+      "keywords": [
+        "pe"
+      ],
+      "maps_to": "investment_management",
+      "confidence": 0.95
+    },
+    "hft": {
+      "canonical_name": "High-Frequency Trading",
+      "description": "High-frequency trading and algorithmic trading",
+      "synonyms": [
+        "hft",
+        "high-frequency trading",
+        "algorithmic trading"
+      ],
+      "keywords": [
+        "hft"
+      ],
+      "maps_to": "investment_banking",
+      "confidence": 0.9
+    },
+    "fx": {
+      "canonical_name": "Foreign Exchange",
+      "description": "Foreign exchange trading and currency markets",
+      "synonyms": [
+        "fx",
+        "foreign exchange",
+        "forex",
+        "currency trading"
+      ],
+      "keywords": [
+        "fx",
+        "forex"
+      ],
+      "maps_to": "investment_banking",
+      "confidence": 0.9
+    },
+    "rnd": {
+      "canonical_name": "Research & Development",
+      "description": "Research and development activities",
+      "synonyms": [
+        "rnd",
+        "r&d",
+        "research and development",
+        "research & development"
+      ],
+      "keywords": [
+        "rnd",
+        "r&d"
+      ],
+      "maps_to": "scientific_rd",
+      "confidence": 0.95
+    }
   }
 }

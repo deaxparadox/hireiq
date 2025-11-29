@@ -36,6 +36,9 @@ from graph.nodes.state_lifecycle import clear_turn_state
 from core.metrics import metrics_collector
 from middleware.error_handler import global_error_handler
 
+# Import state validator for detecting undeclared fields
+from graph.state_validator import validate_state, check_serializable
+
 # Import workflow monitor for SSE progress broadcasting
 from utils.workflow_monitor import track_node
 
@@ -83,17 +86,27 @@ class NodeTracker:
         # Broadcast to SSE subscribers for real-time frontend progress
         track_node(thread_id, node_name, "started")
     
-    def track_node_end(self, node_name: str, success: bool, thread_id: str):
-        """Track when a node ends"""
+    def track_node_end(self, node_name: str, success: bool, thread_id: str, state: Dict[str, Any] = None):
+        """Track when a node ends and validate state if provided"""
         end_time = datetime.now()
         if node_name in self.execution_times:
             self.execution_times[node_name]['end'] = end_time
             duration = end_time - self.execution_times[node_name]['start']
-            
+
             status = "SUCCESS" if success else "FAILED"
             logger.info(f"⚡ NODE COMPLETE: {node_name.upper()} - {status}")
             logger.info(f"⚡ Duration: {duration.total_seconds():.3f}s")
             logger.info(f"⚡ Thread ID: {thread_id}")
+
+            # Validate state if provided (catches undeclared fields before checkpointing)
+            if state is not None and success:
+                validation = validate_state(state, node_name, thread_id)
+                if not validation["valid"]:
+                    logger.warning(f"⚡ STATE VALIDATION: {len(validation['undeclared_fields'])} undeclared field(s)")
+                serialization = check_serializable(state, node_name, thread_id)
+                if not serialization["serializable"]:
+                    logger.warning(f"⚡ SERIALIZATION: {len(serialization['issues'])} issue(s)")
+
             logger.info(f"{'⚡' * 60}\n")
     
     def get_execution_summary(self, thread_id: str):
@@ -146,8 +159,8 @@ async def check_user_node(state: ConversationState) -> ConversationState:
         logger.info(f"✅ CHECK_USER: Analysis complete")
         logger.info(f"   - User greeting set: {bool(result.get('user_greeting'))}")
         logger.info(f"   - Next route: {'response_generation' if result.get('user_greeting') else 'extraction'}")
-        
-        node_tracker.track_node_end("check_user", True, thread_id)
+
+        node_tracker.track_node_end("check_user", True, thread_id, result)
         return result
         
     except Exception as e:
@@ -182,8 +195,8 @@ async def extraction_node(state: ConversationState) -> ConversationState:
         logger.info(f"   - Intent detected: {metadata.get('intent', 'unknown')}")
         logger.info(f"   - Confidence: {metadata.get('confidence', 0.0):.2f}")
         logger.info(f"   - Success: {metadata.get('success', False)}")
-        
-        node_tracker.track_node_end("extraction", True, thread_id)
+
+        node_tracker.track_node_end("extraction", True, thread_id, result)
         return result
         
     except Exception as e:
@@ -219,8 +232,8 @@ async def normalization_node(state: ConversationState) -> ConversationState:
         logger.info(f"✅ NORMALIZATION: Processing complete")
         logger.info(f"   - Normalized fields count: {len(normalized_fields)}")
         logger.info(f"   - Changes made: {len(normalized_fields) != len(extracted_fields)}")
-        
-        node_tracker.track_node_end("normalization", True, thread_id)
+
+        node_tracker.track_node_end("normalization", True, thread_id, result)
         return result
         
     except Exception as e:
@@ -255,8 +268,8 @@ async def context_memory_node(state: ConversationState) -> ConversationState:
         logger.info(f"   - New turn count: {new_turn_count}")
         logger.info(f"   - Context updated: {len(updated_context)} keys")
         logger.info(f"   - Phase: {updated_context.get('conversation_phase', 'unknown')}")
-        
-        node_tracker.track_node_end("context_memory", True, thread_id)
+
+        node_tracker.track_node_end("context_memory", True, thread_id, result)
         return result
         
     except Exception as e:
@@ -478,8 +491,8 @@ async def search_node(state: ConversationState) -> ConversationState:
         logger.info(f"   - Companies found: {len(companies)}")
         logger.info(f"   - Search successful: {success}")
         logger.info(f"   - Next step: {'enrichment' if companies else 'response_generation'}")
-        
-        node_tracker.track_node_end("search", True, thread_id)
+
+        node_tracker.track_node_end("search", True, thread_id, result)
         return result
         
     except Exception as e:
@@ -634,8 +647,8 @@ async def response_generation_node(state: ConversationState) -> ConversationStat
         logger.info(f"   - Final response type: {final_response_type}")
         logger.info(f"   - Response length: {len(response)} chars")
         logger.info(f"   - Response preview: '{response[:100]}...'")
-        
-        node_tracker.track_node_end("response_generation", True, thread_id)
+
+        node_tracker.track_node_end("response_generation", True, thread_id, result)
         return result
         
     except Exception as e:

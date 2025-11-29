@@ -29,34 +29,97 @@ class ActionType(Enum):
 # Circular buffer for efficient trajectory tracking
 class CircularBuffer:
     """Efficient circular buffer for conversation trajectory tracking"""
-    
+
     def __init__(self, maxsize: int):
         self.maxsize = maxsize
         self.data = deque(maxlen=maxsize)
-    
+
     def append(self, item: Any):
         """Add item to buffer"""
         self.data.append(item)
-    
+
     def get_recent(self, n: int = None) -> List[Any]:
         """Get recent n items (or all if n is None)"""
         if n is None:
             return list(self.data)
         return list(self.data)[-n:] if n <= len(self.data) else list(self.data)
-    
+
     def get_all(self) -> List[Any]:
         """Get all items in buffer"""
         return list(self.data)
-    
+
     def clear(self):
         """Clear all items"""
         self.data.clear()
-    
+
     def __len__(self):
         return len(self.data)
-    
+
     def __bool__(self):
         return bool(self.data)
+
+
+class BoundedList:
+    """
+    JSON-serializable bounded list for history tracking.
+
+    Unlike CircularBuffer (which uses deque), this class:
+    - Stores data as a plain list (JSON-serializable)
+    - Enforces maxsize by slicing on append
+    - Can be directly serialized/deserialized for checkpointing
+
+    Added as part of architecture audit (2024-11-29)
+    """
+
+    def __init__(self, maxsize: int = 10, initial_data: List[Any] = None):
+        self.maxsize = maxsize
+        self._data = list(initial_data) if initial_data else []
+        # Ensure initial data respects maxsize
+        if len(self._data) > maxsize:
+            self._data = self._data[-maxsize:]
+
+    def append(self, item: Any):
+        """Add item, maintaining maxsize"""
+        self._data.append(item)
+        if len(self._data) > self.maxsize:
+            self._data = self._data[-self.maxsize:]
+
+    def extend(self, items: List[Any]):
+        """Add multiple items, maintaining maxsize"""
+        self._data.extend(items)
+        if len(self._data) > self.maxsize:
+            self._data = self._data[-self.maxsize:]
+
+    def get_recent(self, n: int = None) -> List[Any]:
+        """Get recent n items (or all if n is None)"""
+        if n is None:
+            return self._data.copy()
+        return self._data[-n:] if n <= len(self._data) else self._data.copy()
+
+    def to_list(self) -> List[Any]:
+        """Get data as plain list for serialization"""
+        return self._data.copy()
+
+    @classmethod
+    def from_list(cls, data: List[Any], maxsize: int = 10) -> "BoundedList":
+        """Create from serialized list"""
+        return cls(maxsize=maxsize, initial_data=data)
+
+    def clear(self):
+        """Clear all items"""
+        self._data = []
+
+    def __len__(self):
+        return len(self._data)
+
+    def __bool__(self):
+        return bool(self._data)
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __getitem__(self, index):
+        return self._data[index]
 
 class ActiveTask(TypedDict, total=False):
     """
@@ -111,10 +174,30 @@ class ConversationState(TypedDict):
     # NEW: Pending clarifications for multi-turn slot filling
     pending_clarifications: List[Dict[str, Any]]
 
-    # Extraction results - flexible Dict to allow all extraction fields
+    # ============================================
+    # EXTRACTION & NORMALIZATION FIELDS
+    # Architecture (2024-11-29): Clean separation of concerns
+    # - Extraction outputs RAW terms (raw_extractions)
+    # - Normalization converts to canonical forms (normalized_fields)
+    # ============================================
+
+    # NEW: Raw extractions from extraction node - NOT normalized
+    # Contains: List of {term, type_hint, field_hint, position, detection_method, confidence}
+    # These are the exact terms user wrote, NOT canonical forms
+    raw_extractions: List[Dict[str, Any]]
+
+    # LEGACY (for backwards compatibility during migration)
+    # Will be deprecated once all code uses raw_extractions + normalized_fields
     extracted_fields: Dict[str, Any]  # Includes: company, target_industry, etc.
+
+    # Canonical forms produced by normalization node
     normalized_fields: Dict[str, Any]  # Includes: normalized versions of extracted fields
+
+    # Metadata for extraction process (intent, confidence, etc.)
     extraction_metadata: Dict[str, Any]  # Includes: intent, confidence, dimensions, etc.
+
+    # Metadata for normalization process (mapping details, synonyms for search)
+    normalization_metadata: Dict[str, Any]  # Includes: field_results with synonyms for query expansion
     
     # NEW: Dimension mapping results (persistent across turns)
     dimensions: Dict[str, Any]
@@ -177,6 +260,28 @@ class ConversationState(TypedDict):
     # Authentication context
     user_id: Optional[str]
     authenticated: bool
+
+    # ============================================
+    # WORKFLOW LIFECYCLE FIELDS
+    # These fields were previously used but not declared,
+    # causing silent data loss during LangGraph checkpointing.
+    # Added as part of architecture audit (2024-11-29)
+    # ============================================
+
+    # Workflow step tracking - used by search, enrichment, post_search_context nodes
+    workflow_step: Optional[str]  # e.g., "search_complete", "enrichment_complete", etc.
+
+    # Search completion flag - used by search node and routing decisions
+    search_completed: bool
+
+    # Post-search context completion - used by post_search_context and enrichment nodes
+    post_search_context_completed: bool
+
+    # Enrichment completion flag - used by enrichment and feedback nodes
+    enrichment_completed: bool
+
+    # Action inference results - used by action_inference node and routing
+    action_inference_result: Optional[Dict[str, Any]]
 
 # Helper functions for working with enhanced state structure
 

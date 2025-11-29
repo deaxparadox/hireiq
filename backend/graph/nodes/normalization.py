@@ -182,20 +182,25 @@ def _fast_industry_lookup(field_value_lower: str, original_value: Any, industrie
     # Direct exact match
     for industry_key, industry_data in industries.items():
         canonical_name = industry_data.get('canonical_name', '')
+        synonyms = industry_data.get('synonyms', [])
+
         if canonical_name.lower() == field_value_lower:
+            # Safely get first element of naics_codes/nace_codes, handling empty lists
+            naics_codes = industry_data.get('naics_codes', [])
+            nace_codes = industry_data.get('nace_codes', [])
             return {
                 "success": True,
                 "normalized_value": canonical_name,
                 "confidence": 0.95,
                 "metadata": {
                     "method": "fast_industry_exact",
-                    "naics_code": industry_data.get('naics_codes', [None])[0],
-                    "nace_code": industry_data.get('nace_codes', [None])[0]
+                    "naics_code": naics_codes[0] if naics_codes else None,
+                    "nace_code": nace_codes[0] if nace_codes else None,
+                    "synonyms": synonyms  # Include synonyms for query-time expansion
                 }
             }
-        
+
         # Check synonyms
-        synonyms = industry_data.get('synonyms', [])
         for synonym in synonyms:
             if synonym.lower() == field_value_lower:
                 return {
@@ -204,7 +209,8 @@ def _fast_industry_lookup(field_value_lower: str, original_value: Any, industrie
                     "confidence": 0.90,
                     "metadata": {
                         "method": "fast_industry_synonym",
-                        "matched_synonym": synonym
+                        "matched_synonym": synonym,
+                        "synonyms": synonyms  # Include synonyms for query-time expansion
                     }
                 }
     
@@ -306,11 +312,169 @@ def _get_schema_manager():
         except ImportError:
             return None
 
+async def _normalize_raw_extractions(
+    raw_extractions: List[Dict[str, Any]],
+    ontology_cache,
+    thread_id: str
+) -> Tuple[Dict[str, str], Dict[str, Any]]:
+    """
+    Convert raw extractions from extraction node to canonical forms.
+
+    CLEAN SEPARATION ARCHITECTURE (2024-11-29):
+    - Extraction node outputs raw terms in raw_extractions
+    - This function converts them to canonical forms
+    - This is the ONLY place where raw→canonical conversion should happen
+
+    Args:
+        raw_extractions: List of {term, type_hint, field_hint, position, detection_method, confidence}
+        ontology_cache: OntologyCache instance for lookups
+        thread_id: For logging
+
+    Returns:
+        (normalized_fields, normalization_metadata)
+        - normalized_fields: {field_name: canonical_value}
+        - normalization_metadata: {field_name: {raw_input, canonical, method, confidence, synonyms}}
+    """
+    normalized_fields = {}
+    normalization_metadata = {}
+
+    if not raw_extractions:
+        logger.debug(f"[{thread_id}] No raw extractions to normalize")
+        return normalized_fields, normalization_metadata
+
+    logger.info(f"[{thread_id}] 🔄 CLEAN SEPARATION: Normalizing {len(raw_extractions)} raw extractions")
+
+    for raw in raw_extractions:
+        term = raw.get('term', '')
+        type_hint = raw.get('type_hint', '')
+        field_hint = raw.get('field_hint', 'target')
+        detection_method = raw.get('detection_method', 'unknown')
+        confidence = raw.get('confidence', 0.5)
+
+        if not term:
+            continue
+
+        # Determine the target state field based on type_hint and field_hint
+        if type_hint == 'specialized':
+            # Specialized terms (company types, work arrangements) have explicit field
+            field_name = field_hint
+            # Use the stored value for specialized terms
+            canonical = raw.get('_specialized_value', term.title())
+        else:
+            # Industry/profession/education terms
+            field_name = _determine_field_name(type_hint, field_hint)
+
+            # Look up canonical form in ontology
+            if ontology_cache and ontology_cache.is_loaded():
+                lookup_result = ontology_cache.lookup_term(term, type_hint)
+                if lookup_result:
+                    canonical = lookup_result['canonical']
+                    # Get synonyms for query expansion
+                    synonyms = lookup_result.get('synonyms', [])
+                else:
+                    # No match in ontology - use term as-is with title case
+                    canonical = term.title()
+                    synonyms = []
+            else:
+                canonical = term.title()
+                synonyms = []
+
+        # Only set if not already set (first match wins for each field)
+        if field_name not in normalized_fields:
+            normalized_fields[field_name] = canonical
+
+            # ============================================
+            # KNOWLEDGE GRAPH READINESS: Add standard codes, relationships, provenance
+            # This data enables export to Neo4j/RDF and external system integration
+            # Added as part of architecture audit (2024-11-29)
+            # ============================================
+
+            # Get standard codes (NAICS, NACE, ISCO) for interoperability
+            standard_codes = {}
+            relationships = []
+            provenance = {}
+            ontology_key = None
+
+            if ontology_cache and ontology_cache.is_loaded() and type_hint not in ['specialized', '']:
+                # Get standard classification codes
+                standard_codes = ontology_cache.get_standard_codes(term, type_hint)
+
+                # Get relationships for knowledge graph edges
+                relationships = ontology_cache.get_relationships(term, type_hint)
+
+                # Get provenance for audit trail
+                provenance = ontology_cache.get_provenance(type_hint)
+
+                # Get the ontology key for the term
+                full_entry = ontology_cache.get_full_entry(term, type_hint)
+                if full_entry:
+                    ontology_key = full_entry.get('ontology_key')
+
+            # Store detailed metadata for this normalization
+            normalization_metadata[field_name] = {
+                'raw_input': term,
+                'canonical': canonical,
+                'ontology_key': ontology_key,
+                'type_hint': type_hint,
+                'field_hint': field_hint,
+                'detection_method': detection_method,
+                'confidence': confidence,
+                'synonyms_for_search': synonyms if 'synonyms' in dir() else [],
+                'normalized_by': 'raw_extraction_pipeline',
+                # Knowledge graph readiness fields
+                'standard_codes': standard_codes,
+                'relationships': relationships,
+                'provenance': provenance
+            }
+
+            logger.info(
+                f"[{thread_id}] 🔄 RAW→CANONICAL: '{term}' → '{canonical}' "
+                f"(type: {type_hint}, field: {field_name}, codes: {bool(standard_codes)})"
+            )
+
+    return normalized_fields, normalization_metadata
+
+
+def _determine_field_name(type_hint: str, field_hint: str) -> str:
+    """
+    Determine the state field name based on type and context hints.
+
+    Args:
+        type_hint: 'industry', 'profession', 'education', 'location'
+        field_hint: 'current', 'target', 'general'
+
+    Returns:
+        State field name like 'target_industry', 'current_role', etc.
+    """
+    if type_hint == 'industry':
+        if field_hint == 'current':
+            return 'current_industry'
+        else:
+            return 'target_industry'
+    elif type_hint == 'profession':
+        if field_hint == 'current':
+            return 'current_role'
+        else:
+            return 'target_role'
+    elif type_hint == 'education':
+        return 'education'
+    elif type_hint == 'location':
+        return 'location'
+    else:
+        # Default to target_industry for unknown types
+        return 'target_industry'
+
+
 @track_node_execution("normalization")
 async def normalize_fields(state: ConversationState) -> ConversationState:
     """
     Enhanced field normalization with comprehensive schema management
-    
+
+    CLEAN SEPARATION ARCHITECTURE (2024-11-29):
+    - Reads raw_extractions (raw terms from extraction node)
+    - Converts to canonical forms in normalized_fields
+    - This is the ONLY node that should convert raw→canonical
+
     Features:
     - Multi-strategy normalization with fallbacks
     - Schema-based authoritative mapping
@@ -320,6 +484,22 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
     - Comprehensive audit trail
     """
     thread_id = state.get("thread_id", "unknown")
+
+    # ============================================
+    # PHASE 0: Process raw_extractions (NEW - Clean Separation)
+    # This converts raw terms from extraction to canonical forms
+    # ============================================
+    raw_extractions = state.get("raw_extractions", [])
+    ontology_cache = _get_cached_ontologies()
+
+    raw_normalized, raw_metadata = await _normalize_raw_extractions(
+        raw_extractions, ontology_cache, thread_id
+    )
+
+    if raw_normalized:
+        logger.info(f"[{thread_id}] Phase 0: Normalized {len(raw_normalized)} fields from raw_extractions")
+
+    # LEGACY: Also process extracted_fields for backwards compatibility
     extracted = state.get("extracted_fields", {})
     
     logger.info(f"\n{'='*80}")
@@ -355,12 +535,14 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         normalization_context["ontology_cache"] = ontology_cache
         
         # OPTIMIZED: Batch process fields by strategy for better performance
-        normalization_results = {}
+        # Start with raw_normalized results (from Phase 0 - clean separation)
+        normalization_results = dict(raw_normalized)  # Copy from Phase 0
+
         normalization_metadata = {
             "success": True,
-            "fields_processed": 0,
-            "field_results": {},
-            "strategies_used": set(),
+            "fields_processed": len(raw_normalized),  # Count Phase 0 fields
+            "field_results": dict(raw_metadata),  # Start with Phase 0 metadata
+            "strategies_used": set(['raw_extraction_pipeline'] if raw_normalized else []),
             "validation_errors": [],
             "enhancements_applied": [],
             "processing_time": 0.0,
@@ -518,7 +700,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # Get active_context from state
         active_context = state.get("active_context", {})
         if not active_context:
-            from backend.graph.state import initialize_active_context
+            from graph.state import initialize_active_context
             active_context = initialize_active_context()
             state["active_context"] = active_context
 

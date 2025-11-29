@@ -9,11 +9,10 @@ from core.llm import llm
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import track_node, log_workflow_summary
-from graph.nodes.search import search_recruiters
+# NOTE: search_recruiters import removed - recruiters now come from parallel search in search node
 from typing import Dict, Any, List, Optional
 import json
 import logging
-import asyncio
 from datetime import datetime
 
 # Configure detailed logging
@@ -390,71 +389,20 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
             logger.info(f"  - First company in panel: {first_company}")
 
         # =================================================================
-        # RECRUITER SEARCH: Find relevant recruiters for user's industries
+        # RECRUITERS: Get recruiters from parallel search (already in state)
         # =================================================================
-        try:
-            # Get target industries from various sources
-            extracted_fields = state.get("extracted_fields", {})
-            profile = state.get("profile", {})
+        # NOTE: Recruiters are now searched in parallel with companies in the search node
+        # and stored in query_results.recruiters - no need to search again here
+        recruiters = query_results.get("recruiters", [])
 
-            # Try to get industries from extracted fields, profile, or company search results
-            target_industries = (
-                extracted_fields.get("industries", []) or
-                profile.get("target_industries", []) or
-                profile.get("industries", []) or
-                []
-            )
-
-            # If no industries found, try to infer from company results
-            if not target_industries and companies_to_display:
-                # Extract unique industries from found companies
-                company_industries = set()
-                for company in companies_to_display[:5]:
-                    industry = company.get("industry", "")
-                    if industry:
-                        company_industries.add(industry)
-                target_industries = list(company_industries)
-
-            logger.info(f"[{thread_id}] 🔍 Searching recruiters for industries: {target_industries}")
-
-            # Search for matching recruiters using sync wrapper
-            # Note: search_recruiters is async, so we need to handle it properly
-            try:
-                loop = asyncio.get_running_loop()
-                # If we're already in an async context, create a task
-                import concurrent.futures
-                with concurrent.futures.ThreadPoolExecutor() as executor:
-                    future = executor.submit(
-                        asyncio.run,
-                        search_recruiters(
-                            industries=target_industries,
-                            countries=["Netherlands"],
-                            limit=5
-                        )
-                    )
-                    recruiters = future.result(timeout=10)
-            except RuntimeError:
-                # No running loop, safe to use asyncio.run
-                recruiters = asyncio.run(
-                    search_recruiters(
-                        industries=target_industries,
-                        countries=["Netherlands"],
-                        limit=5
-                    )
-                )
-
+        if recruiters:
+            panel_data["recruiters"] = recruiters
+            state["panel_data"] = panel_data
+            logger.info(f"[{thread_id}] ✅ Using {len(recruiters)} recruiters from parallel search")
             if recruiters:
-                panel_data["recruiters"] = recruiters
-                state["panel_data"] = panel_data
-                logger.info(f"[{thread_id}] ✅ Added {len(recruiters)} recruiters to panel_data")
-                if recruiters:
-                    logger.info(f"  - First recruiter: {recruiters[0].get('name', 'Unknown')}")
-            else:
-                logger.info(f"[{thread_id}] No recruiters found for industries: {target_industries}")
-
-        except Exception as e:
-            logger.warning(f"[{thread_id}] Failed to fetch recruiters: {e}")
-            # Don't fail the whole response if recruiter search fails
+                logger.info(f"  - First recruiter: {recruiters[0].get('name', 'Unknown')}")
+        else:
+            logger.info(f"[{thread_id}] No recruiters found in search results")
     else:
         logger.info(f"[{thread_id}] No companies found for panel display")
 
@@ -480,16 +428,21 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     # Check multiple sources for companies
     companies_from_query = query_results.get("companies", [])
     companies_to_use = enriched_results or companies_from_query
-    
+
+    # Get recruiters from query_results (populated by parallel search in search node)
+    recruiters = query_results.get("recruiters", [])
+
     # Determine intent and continuation status
     intent = metadata.get("intent", "unclear")
     is_continuation = intent in ["get_more_results", "refine_search"]
-    
+
     return {
         # Results information
         "has_companies": bool(companies_to_use),
         "company_count": len(companies_to_use),
         "companies": companies_to_use,
+        "recruiter_count": len(recruiters),  # NEW: Actual recruiter count from parallel search
+        "recruiters": recruiters,  # NEW: Include recruiters for reference
         "search_success": query_results.get("success", False),
         "search_source": query_results.get("source", "unknown"),
         "search_performance": query_results.get("performance_metrics", {}),
@@ -668,61 +621,81 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
 
 def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
     """Build prompt for companies found response - ENHANCED for better continuations"""
-    
+
     companies = context.get("companies", [])
     intent = context["intent"]
     user_message = context["current_message"]
     profile = context["user_profile"]
     is_continuation = context.get("is_continuation", False)
     shown_companies_total = context.get("shown_companies_total", 0)
-    company_count = len(companies)
-    
+    total_company_count = len(companies)
+
+    # Calculate the actual inline display count (what user will see)
+    # This matches the logic in _determine_inline_display_count
+    inline_display_count = min(total_company_count, 3)  # Default max is 3
+    if total_company_count == 1:
+        inline_display_count = 1
+    elif total_company_count == 2:
+        inline_display_count = 2
+
+    # Recruiter count from actual search results (parallel search in search node)
+    total_recruiter_count = context.get("recruiter_count", 0)
+    recruiter_display_count = min(total_recruiter_count, 3)  # We show max 3 recruiters inline
+
     # If no companies, shouldn't be using this prompt
-    if company_count == 0:
+    if total_company_count == 0:
         return _build_no_results_prompt(context)
-    
+
+    # Build recruiter mention based on actual count
+    recruiter_mention = ""
+    if recruiter_display_count > 0:
+        recruiter_mention = f" and {recruiter_display_count} recruiter{'s' if recruiter_display_count > 1 else ''}"
+
     if is_continuation and shown_companies_total > 0:
         # CONTINUATION PROMPT - for "show me more"
+        display_info = f"{inline_display_count} companies{recruiter_mention}" if recruiter_display_count > 0 else f"{inline_display_count} companies"
+
         prompt = f"""You are a Career Discovery Assistant helping professionals find companies that match their skills and goals. The user asked for more companies after you already showed them {shown_companies_total} companies. Generate a continuation response.
 
 CRITICAL: You are ALWAYS in career discovery mode - helping users find companies and opportunities. Never provide general information unrelated to career discovery.
 
 USER'S MESSAGE: "{user_message}"
 PREVIOUSLY SHOWN: {shown_companies_total} companies
-NEW COMPANIES FOUND: {company_count} additional companies
+DISPLAYING NOW: {display_info}
 
 USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
 
 CONTINUATION RESPONSE GUIDELINES:
 1. Acknowledge they want more companies
-2. Mention you found {company_count} additional companies matching their criteria
-3. DO NOT list the companies (they will appear in a side panel)
+2. Say exactly: "Here are {inline_display_count} more companies{recruiter_mention}" (use the exact numbers)
+3. DO NOT list the companies or recruiters (they will appear as cards below)
 4. Suggest they can ask for even more or refine their search
-5. Keep it concise and conversational
-6. ALWAYS focus on career discovery - finding companies/opportunities
+5. Keep it concise and conversational (2-3 sentences max)
 
-Write a helpful continuation response (keep it under 100 words):"""
+Write a helpful continuation response:"""
 
     else:
         # NEW SEARCH PROMPT
+        display_info = f"{inline_display_count} companies{recruiter_mention}" if recruiter_display_count > 0 else f"{inline_display_count} companies"
+
         prompt = f"""You are a Career Discovery Assistant helping professionals find companies that match their skills, interests, and career goals. Generate a natural response.
 
 CRITICAL: You are ALWAYS in career discovery mode - helping users find companies and opportunities. Never provide general information unrelated to career discovery.
 
 USER'S MESSAGE: "{user_message}"
-COMPANIES FOUND: {company_count} companies matching their interests
+DISPLAYING: {display_info}
+TOTAL AVAILABLE: {total_company_count} companies (user can ask for more)
 
 USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
 
 RESPONSE GUIDELINES:
-1. Brief, engaging introduction about finding {company_count} companies
-2. DO NOT list the companies (they will appear in a side panel)
-3. Mention the companies match their interests/profile
-4. Suggest what they can do next (ask for more, refine search, explore specific companies)
-5. Keep tone friendly and professional
-6. ALWAYS focus on career discovery - finding companies/opportunities
+1. Start with exactly: "I found {display_info}" (use the exact numbers)
+2. DO NOT list the companies or recruiters (they will appear as cards below)
+3. Briefly mention they match their interests
+4. End with a suggestion (ask for more, refine search, or explore a specific company)
+5. Keep it concise (2-3 sentences max)
 
-Write a response (keep it under 150 words):"""
+Write a response:"""
 
     return prompt
 
@@ -930,7 +903,7 @@ def _generate_template_response(strategy: Dict[str, Any], context: Dict[str, Any
         
         "no_results": "I didn't find specific matches for that search, but let's try a different approach! You could search by industry, location, or company type. What interests you most?",
         
-        "companies_found": f"I found {context.get('company_count', 'several')} companies that match your interests! They're displayed in the panel on the right. Would you like to see more companies or refine your search?",
+        "companies_found": f"I found {min(context.get('company_count', 3), 3)} companies that match your interests, along with recruiters in your industry. Would you like to see more companies or refine your search?",
         
         "error_fallback": "I'm having a bit of trouble right now, but I'm here to help! Try asking me about companies in a specific industry or location.",
         

@@ -240,7 +240,7 @@ def _ensure_context_migration(context: Dict[str, Any], thread_id: str) -> Dict[s
         "search_history": [],
         "current_search": None,
         "shown_companies": [],
-        "shown_company_names": set(),
+        "shown_company_names": [],  # Changed from set() to list for JSON serialization
         "search_context_age": 0,
         "conversation_phase": ConversationPhase.GREETING,
         "phase_history": [],
@@ -250,7 +250,7 @@ def _ensure_context_migration(context: Dict[str, Any], thread_id: str) -> Dict[s
         "last_cleanup": datetime.now().isoformat(),
         "context_warnings": []
     }
-    
+
     for key, default_value in required_keys.items():
         if key not in context:
             context[key] = default_value
@@ -274,9 +274,9 @@ def _initialize_conversation_context() -> Dict[str, Any]:
         "search_history": [],
         "current_search": None,
         "shown_companies": [],
-        "shown_company_names": set(),
+        "shown_company_names": [],  # Changed from set() to list for JSON serialization
         "search_context_age": 0,
-        
+
         # Conversation flow
         "conversation_phase": ConversationPhase.GREETING,
         "phase_history": [],
@@ -457,9 +457,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         
         context["current_search"] = None
         context["shown_companies"] = []
-        context["shown_company_names"] = set()
+        context["shown_company_names"] = []  # Changed from set() to list for JSON serialization
         context["search_context_age"] = 0
-        
+
         search_history = context.get("search_history", [])
         search_history.append({
             "search_context": {"cleared": True, "reason": "new_search_requested"},
@@ -519,9 +519,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
 
             # Reset shown companies for refined search
             context["shown_companies"] = []
-            context["shown_company_names"] = set()
+            context["shown_company_names"] = []  # Changed from set() to list for JSON serialization
             context["search_context_age"] = 0
-            
+
         else:
             # NEW SEARCH - Check if this is a context change
             logger.error(f"❌ [{thread_id}] NOT MERGING - Creating new context")
@@ -560,8 +560,8 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             if context_changed:
                 logger.info(f"[{thread_id}] Context change detected - Resetting shown companies")
                 context["shown_companies"] = []
-                context["shown_company_names"] = set()
-            
+                context["shown_company_names"] = []  # Changed from set() to list for JSON serialization
+
             context["search_context_age"] = 0
         
     elif intent == "get_more_results":
@@ -585,9 +585,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
                 current_search, normalized, extracted, current_message, thread_id, continuation_metadata
             )
             context["current_search"] = merged_search
-            
+
             context["shown_companies"] = []
-            context["shown_company_names"] = set()
+            context["shown_company_names"] = []  # Changed from set() to list for JSON serialization
             context["search_context_age"] = 0
         else:
             # STEP 1.2: Pass sticky_context for multi-turn preservation
@@ -634,8 +634,8 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             
             if context_changed:
                 context["shown_companies"] = []
-                context["shown_company_names"] = set()
-            
+                context["shown_company_names"] = []  # Changed from set() to list for JSON serialization
+
             context["search_context_age"] = 0
     
     # Update shown companies if we have new results
@@ -959,13 +959,12 @@ def _safe_lower(value):
 
 def _update_shown_companies(context: Dict[str, Any], new_companies: List[Dict], thread_id: str):
     """Update the list of shown companies with deduplication"""
-    
+
     shown_companies = context.get("shown_companies", [])
-    shown_names = context.get("shown_company_names", set())
-    
-    if isinstance(shown_names, list):
-        shown_names = set(shown_names)
-    
+    # Load as list (JSON-serializable), convert to set for deduplication
+    shown_names_list = context.get("shown_company_names", [])
+    shown_names = set(shown_names_list) if isinstance(shown_names_list, list) else set()
+
     new_count = 0
     for company in new_companies:
         name = _safe_lower(company.get("name", ""))
@@ -973,9 +972,10 @@ def _update_shown_companies(context: Dict[str, Any], new_companies: List[Dict], 
             shown_companies.append(company)
             shown_names.add(name)
             new_count += 1
-    
+
     context["shown_companies"] = shown_companies
-    context["shown_company_names"] = shown_names
+    # Store as list for JSON serialization (set() is not JSON-serializable)
+    context["shown_company_names"] = list(shown_names)
     
     logger.debug(f"[{thread_id}] Updated shown companies: +{new_count} new, {len(shown_companies)} total")
 

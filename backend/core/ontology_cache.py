@@ -2,16 +2,154 @@
 """
 Centralized Ontology Cache Manager
 Loads all ontology files once at startup for high-performance access
+
+This module provides:
+1. High-performance ontology lookups (loaded once at startup)
+2. Bidirectional synonym lookup (term → canonical, canonical → synonyms)
+3. Field mapping system (ontology type → state field)
+4. Context-aware field inference (e.g., "I work as" → current_role)
+
+Architecture Note (2024-11-29):
+The field mapping system replaces hardcoded KNOWN_PHRASES/KNOWN_ACRONYMS dicts
+in extraction.py with a configurable, extensible approach.
 """
 
 import json
 import logging
+import re
 from pathlib import Path
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass
+from typing import Dict, Any, List, Optional, Tuple
+from dataclasses import dataclass, field
+from enum import Enum
 import time
 
 logger = logging.getLogger(__name__)
+
+
+# ============================================
+# FIELD MAPPING CONFIGURATION
+# Maps ontology types to state fields with context-aware inference
+# ============================================
+
+class OntologyType(Enum):
+    """Ontology type categories"""
+    INDUSTRY = "industry"
+    PROFESSION = "profession"
+    EDUCATION = "education"
+    LOCATION = "location"
+
+
+class StateField(Enum):
+    """State fields that can be populated from ontology matches"""
+    TARGET_INDUSTRY = "target_industry"
+    CURRENT_INDUSTRY = "current_industry"
+    TARGET_ROLE = "target_role"
+    CURRENT_ROLE = "current_role"
+    EDUCATION = "education"
+    LOCATION = "location"
+    SKILLS = "skills"
+
+
+@dataclass
+class FieldMappingRule:
+    """
+    Rule for mapping an ontology type to a state field.
+
+    Supports context-based inference via patterns:
+    - If no patterns match, uses default_field
+    - If a pattern matches, uses the corresponding field
+    """
+    ontology_type: OntologyType
+    default_field: StateField
+    # Dict of regex pattern → StateField for context-based inference
+    context_patterns: Dict[str, StateField] = field(default_factory=dict)
+
+
+# Default field mapping configuration
+# This can be extended/overridden without modifying code
+DEFAULT_FIELD_MAPPINGS: List[FieldMappingRule] = [
+    # Industry type → target_industry by default
+    # But "I work in fintech" → current_industry
+    FieldMappingRule(
+        ontology_type=OntologyType.INDUSTRY,
+        default_field=StateField.TARGET_INDUSTRY,
+        context_patterns={
+            r'\b(i\s+work\s+in|i\s+am\s+in|currently\s+in|my\s+industry\s+is)\b': StateField.CURRENT_INDUSTRY,
+            r'\b(i\s+worked\s+in|previously\s+in|used\s+to\s+work\s+in)\b': StateField.CURRENT_INDUSTRY,
+        }
+    ),
+    # Profession type → current_role by default (sharing info about yourself)
+    # But "I want to become" or "looking for" → target_role
+    FieldMappingRule(
+        ontology_type=OntologyType.PROFESSION,
+        default_field=StateField.CURRENT_ROLE,
+        context_patterns={
+            r'\b(i\s+want\s+to\s+be|want\s+to\s+become|looking\s+for|interested\s+in\s+becoming)\b': StateField.TARGET_ROLE,
+            r'\b(transition\s+to|move\s+into|switch\s+to|pivot\s+to)\b': StateField.TARGET_ROLE,
+            r'\b(hiring|recruiting|looking\s+for\s+a|need\s+a)\b': StateField.TARGET_ROLE,
+            r'\b(show\s+me|find|search)\b': StateField.TARGET_ROLE,
+        }
+    ),
+    # Education type → education field (no context variation needed)
+    FieldMappingRule(
+        ontology_type=OntologyType.EDUCATION,
+        default_field=StateField.EDUCATION,
+        context_patterns={}
+    ),
+    # Location type → location field
+    FieldMappingRule(
+        ontology_type=OntologyType.LOCATION,
+        default_field=StateField.LOCATION,
+        context_patterns={}
+    ),
+]
+
+
+@dataclass
+class RawExtraction:
+    """
+    Raw term detected from user input - NOT normalized.
+
+    This is the output of EXTRACTION phase. Contains only:
+    - The exact term as user wrote it
+    - Hints about what type it might be
+    - Position and confidence
+
+    DOES NOT contain canonical forms - that's NORMALIZATION's job.
+
+    Architecture Note (2024-11-29):
+    This enforces separation of concerns:
+    - Extraction: Detect raw terms
+    - Normalization: Convert to canonical forms
+    """
+    term: str                    # Exactly as user wrote it (e.g., "fintech")
+    type_hint: str               # "industry", "profession", "education", "location"
+    field_hint: str              # "current", "target", "general" - context-based
+    position: Tuple[int, int]    # Start and end position in original text
+    detection_method: str        # "ontology_match", "pattern", "llm"
+    confidence: float            # How confident we are this is a valid term (0.0-1.0)
+    # NOTE: No canonical field - that comes from normalization
+
+
+@dataclass
+class DetectedTerm:
+    """
+    LEGACY: Result of detecting AND mapping a term from user input.
+
+    DEPRECATED: This class includes canonical forms which violates separation
+    of concerns. Use RawExtraction for extraction, then normalize separately.
+
+    Kept for backwards compatibility during migration.
+    TODO: Remove once migration to RawExtraction is complete.
+    """
+    term: str  # Original term found in input
+    canonical: str  # Normalized canonical form
+    ontology_type: OntologyType  # Type from ontology
+    state_field: StateField  # Target state field
+    confidence: float  # Match confidence (0.0 - 1.0)
+    match_method: str  # How it was matched: exact, synonym, keyword, phrase
+    context_matched: bool  # Whether context patterns influenced field selection
+    position: Tuple[int, int]  # Start and end position in original text
 
 @dataclass
 class CacheStats:
@@ -44,10 +182,86 @@ class OntologyCache:
         self.professional_domains: Dict[str, Any] = {}
         self.industry_schema: Dict[str, Any] = {}
         self.locations: Dict[str, Any] = {}
-        
+
+        # Bidirectional synonym lookup map
+        self._synonym_to_canonical: Dict[str, Any] = {}
+
         self._cache_stats: Optional[CacheStats] = None
         self._loaded = False
-        
+
+    # ============================================
+    # RECURSIVE FLATTENING HELPER
+    # Handles any depth of nested subcategories
+    # Added as part of architecture audit (2024-11-29)
+    # ============================================
+
+    def _flatten_hierarchy_recursive(
+        self,
+        entries: Dict[str, Any],
+        parent_key: Optional[str] = None,
+        parent_field_name: str = "parent",
+        depth: int = 0,
+        max_depth: int = 10
+    ) -> Dict[str, Any]:
+        """
+        Recursively flatten a nested hierarchy of entries.
+
+        This handles any depth of nesting (subcategories within subcategories).
+        Each entry is extracted and added to a flat dictionary with parent references.
+
+        Args:
+            entries: Dictionary of entries, each may contain 'subcategories'
+            parent_key: Key of the parent entry (None for top-level)
+            parent_field_name: Name for the parent reference field (e.g., 'parent_industry')
+            depth: Current recursion depth (for safety)
+            max_depth: Maximum recursion depth to prevent infinite loops
+
+        Returns:
+            Flattened dictionary with all entries at the same level
+        """
+        if depth > max_depth:
+            logger.warning(f"Max recursion depth {max_depth} reached during flattening")
+            return {}
+
+        flattened = {}
+
+        for entry_key, entry_data in entries.items():
+            # Skip non-dict entries (like metadata)
+            if not isinstance(entry_data, dict):
+                continue
+
+            # Extract subcategories before processing (we'll recurse into these)
+            subcategories = entry_data.get("subcategories", {})
+
+            # Create flattened entry (exclude subcategories from the stored entry)
+            flattened_entry = {
+                k: v for k, v in entry_data.items()
+                if k != "subcategories"
+            }
+
+            # Add parent reference if this is not a top-level entry
+            if parent_key is not None:
+                flattened_entry[parent_field_name] = parent_key
+
+            # Add depth info for hierarchy traversal
+            flattened_entry["_depth"] = depth
+
+            # Store this entry
+            flattened[entry_key] = flattened_entry
+
+            # Recursively process subcategories
+            if subcategories and isinstance(subcategories, dict):
+                nested = self._flatten_hierarchy_recursive(
+                    entries=subcategories,
+                    parent_key=entry_key,
+                    parent_field_name=parent_field_name,
+                    depth=depth + 1,
+                    max_depth=max_depth
+                )
+                flattened.update(nested)
+
+        return flattened
+
     def load_all_ontologies(self, base_path: str = "ontologies") -> CacheStats:
         """
         Load all ontology files into memory cache
@@ -70,7 +284,10 @@ class OntologyCache:
             self._load_professional_domains(base_path)
             self._load_industry_schema(base_path)
             self._load_locations(base_path)
-            
+
+            # Build bidirectional synonym lookup map
+            self._build_synonym_lookup()
+
             # Calculate cache statistics
             load_time = time.time() - start_time
             self._cache_stats = self._calculate_stats(load_time)
@@ -88,132 +305,121 @@ class OntologyCache:
             raise
     
     def _load_education_taxonomy(self, base_path: Path):
-        """Load education taxonomy with ISCED-F 2013 standards and flatten subcategories"""
+        """Load education taxonomy with ISCED-F 2013 standards and recursively flatten all levels"""
         file_path = base_path / "education.json"
-        
+
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
                 raw_data = json.load(f)
-            
+
             # Extract the fields data
             raw_fields = raw_data.get('fields', {})
-            flattened_fields = {}
-            
-            # Flatten the education field hierarchy
-            for field_key, field_data in raw_fields.items():
-                # Add the top-level field
-                flattened_fields[field_key] = {
-                    "canonical_name": field_data.get("canonical_name", ""),
-                    "description": field_data.get("description", ""),
-                    "isced_broad_code": field_data.get("isced_broad_code", ""),
-                    "synonyms": field_data.get("synonyms", []),
-                    "keywords": field_data.get("keywords", []),
-                    "confidence": field_data.get("confidence", 0.9)
-                }
-                
-                # Add subcategories as separate entries
-                subcategories = field_data.get("subcategories", {})
-                for subcat_key, subcat_data in subcategories.items():
-                    flattened_fields[subcat_key] = {
-                        "canonical_name": subcat_data.get("canonical_name", ""),
-                        "description": subcat_data.get("description", ""),
-                        "isced_narrow_code": subcat_data.get("isced_narrow_code", ""),
-                        "synonyms": subcat_data.get("synonyms", []),
-                        "keywords": subcat_data.get("keywords", []),
-                        "confidence": subcat_data.get("confidence", 0.9),
-                        "parent_field": field_key
-                    }
-            
+
+            # Recursively flatten all levels of the hierarchy
+            flattened_fields = self._flatten_hierarchy_recursive(
+                entries=raw_fields,
+                parent_key=None,
+                parent_field_name="parent_field"
+            )
+
             self.education_taxonomy = {"fields": flattened_fields}
-            logger.info(f"   ✅ Education taxonomy: {len(raw_fields):,} top-level + {len(flattened_fields) - len(raw_fields):,} subcategories = {len(flattened_fields):,} total")
+            top_level = len(raw_fields)
+            nested = len(flattened_fields) - top_level
+            logger.info(f"   ✅ Education taxonomy: {top_level:,} top-level + {nested:,} nested = {len(flattened_fields):,} total")
         else:
             logger.warning(f"   ⚠️ Education taxonomy not found: {file_path}")
             self.education_taxonomy = {"fields": {}}
     
     def _load_industry_taxonomy(self, base_path: Path):
-        """Load industry taxonomy with NAICS 2022 & NACE Rev.2.1 and flatten subcategories"""
+        """Load industry taxonomy with NAICS 2022 & NACE Rev.2.1 and recursively flatten all levels.
+
+        The industries.json file contains multiple sections that should all be indexed:
+        - industries: Traditional NAICS/NACE industry classifications
+        - cross_sector_themes: Modern tech themes (VR, AI, blockchain, sustainability, etc.)
+        - regional_specializations: Regional industry focuses
+
+        All sections are merged into a unified industry taxonomy for comprehensive lookup.
+        """
         file_path = base_path / "industries.json"
-        
+
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
                 raw_data = json.load(f)
-            
-            # Extract the industries data
+
+            # Extract all industry-related sections
             raw_industries = raw_data.get('industries', {})
-            flattened_industries = {}
-            
-            # Flatten the industry hierarchy
-            for industry_key, industry_data in raw_industries.items():
-                # Add the top-level industry
-                flattened_industries[industry_key] = {
-                    "canonical_name": industry_data.get("canonical_name", ""),
-                    "description": industry_data.get("description", ""),
-                    "naics_codes": industry_data.get("naics_codes", []),
-                    "nace_codes": industry_data.get("nace_codes", []),
-                    "synonyms": industry_data.get("synonyms", []),
-                    "keywords": industry_data.get("keywords", []),
-                    "confidence": industry_data.get("confidence", 0.9)
-                }
-                
-                # Add subcategories as separate entries
-                subcategories = industry_data.get("subcategories", {})
-                for subcat_key, subcat_data in subcategories.items():
-                    flattened_industries[subcat_key] = {
-                        "canonical_name": subcat_data.get("canonical_name", ""),
-                        "description": subcat_data.get("description", ""),
-                        "naics_codes": subcat_data.get("naics_codes", []),
-                        "nace_codes": subcat_data.get("nace_codes", []),
-                        "synonyms": subcat_data.get("synonyms", []),
-                        "keywords": subcat_data.get("keywords", []),
-                        "confidence": subcat_data.get("confidence", 0.9),
-                        "parent_industry": industry_key
-                    }
-            
-            self.industry_taxonomy = {"industries": flattened_industries}
-            logger.info(f"   ✅ Industry taxonomy: {len(raw_industries):,} top-level + {len(flattened_industries) - len(raw_industries):,} subcategories = {len(flattened_industries):,} total")
+            cross_sector_themes = raw_data.get('cross_sector_themes', {})
+            regional_specializations = raw_data.get('regional_specializations', {})
+            common_abbreviations = raw_data.get('common_abbreviations', {})
+
+            # Recursively flatten each section
+            flattened_industries = self._flatten_hierarchy_recursive(
+                entries=raw_industries,
+                parent_key=None,
+                parent_field_name="parent_industry"
+            )
+
+            flattened_themes = self._flatten_hierarchy_recursive(
+                entries=cross_sector_themes,
+                parent_key=None,
+                parent_field_name="parent_theme"
+            )
+
+            flattened_regions = self._flatten_hierarchy_recursive(
+                entries=regional_specializations,
+                parent_key=None,
+                parent_field_name="parent_region"
+            )
+
+            # Common abbreviations are already flat (no subcategories)
+            flattened_abbreviations = self._flatten_hierarchy_recursive(
+                entries=common_abbreviations,
+                parent_key=None,
+                parent_field_name="parent_abbreviation"
+            )
+
+            # Merge all sections (abbreviations take highest priority for lookup)
+            # Order matters: later updates override earlier ones
+            all_industries = {}
+            all_industries.update(flattened_regions)  # Regional specializations
+            all_industries.update(flattened_industries)  # Traditional industries
+            all_industries.update(flattened_themes)  # Modern themes
+            all_industries.update(flattened_abbreviations)  # Common abbreviations (highest priority)
+
+            self.industry_taxonomy = {"industries": all_industries}
+
+            logger.info(f"   ✅ Industry taxonomy loaded from {file_path.name}:")
+            logger.info(f"      - Industries: {len(raw_industries):,} top-level → {len(flattened_industries):,} flattened")
+            logger.info(f"      - Cross-sector themes: {len(cross_sector_themes):,} top-level → {len(flattened_themes):,} flattened")
+            logger.info(f"      - Regional: {len(regional_specializations):,} top-level → {len(flattened_regions):,} flattened")
+            logger.info(f"      - Abbreviations: {len(common_abbreviations):,}")
+            logger.info(f"      - Total: {len(all_industries):,} entries")
         else:
             logger.warning(f"   ⚠️ Industry taxonomy not found: {file_path}")
             self.industry_taxonomy = {"industries": {}}
     
     def _load_profession_taxonomy(self, base_path: Path):
-        """Load profession taxonomy with ISCO-08 standards and flatten subcategories"""
+        """Load profession taxonomy with ISCO-08 standards and recursively flatten all levels"""
         file_path = base_path / "professions.json"
-        
+
         if file_path.exists():
             with open(file_path, 'r', encoding='utf-8') as f:
                 raw_data = json.load(f)
-            
+
             # Extract the professions data
             raw_professions = raw_data.get('professions', {})
-            flattened_professions = {}
-            
-            # Flatten the profession hierarchy
-            for profession_key, profession_data in raw_professions.items():
-                # Add the top-level profession
-                flattened_professions[profession_key] = {
-                    "canonical_name": profession_data.get("canonical_name", ""),
-                    "description": profession_data.get("description", ""),
-                    "isco_major_group": profession_data.get("isco_major_group", ""),
-                    "synonyms": profession_data.get("synonyms", []),
-                    "keywords": profession_data.get("keywords", []),
-                    "confidence": profession_data.get("confidence", 0.9)
-                }
-                
-                # Add subcategories as separate entries
-                subcategories = profession_data.get("subcategories", {})
-                for subcat_key, subcat_data in subcategories.items():
-                    flattened_professions[subcat_key] = {
-                        "canonical_name": subcat_data.get("canonical_name", ""),
-                        "description": subcat_data.get("description", ""),
-                        "isco_minor_group": subcat_data.get("isco_minor_group", ""),
-                        "synonyms": subcat_data.get("synonyms", []),
-                        "keywords": subcat_data.get("keywords", []),
-                        "confidence": subcat_data.get("confidence", 0.9),
-                        "parent_profession": profession_key
-                    }
-            
+
+            # Recursively flatten all levels of the hierarchy
+            flattened_professions = self._flatten_hierarchy_recursive(
+                entries=raw_professions,
+                parent_key=None,
+                parent_field_name="parent_profession"
+            )
+
             self.profession_taxonomy = {"professions": flattened_professions}
-            logger.info(f"   ✅ Profession taxonomy: {len(raw_professions):,} top-level + {len(flattened_professions) - len(raw_professions):,} subcategories = {len(flattened_professions):,} total")
+            top_level = len(raw_professions)
+            nested = len(flattened_professions) - top_level
+            logger.info(f"   ✅ Profession taxonomy: {top_level:,} top-level + {nested:,} nested = {len(flattened_professions):,} total")
         else:
             logger.warning(f"   ⚠️ Profession taxonomy not found: {file_path}")
             self.profession_taxonomy = {"professions": {}}
@@ -425,8 +631,977 @@ class OntologyCache:
         self.profession_to_industries = {}
         self.education_to_industries = {}
         self.industry_to_professions = {}
+        self._synonym_to_canonical = {}
         self._cache_stats = None
         self._loaded = False
+
+    # ============================================
+    # BIDIRECTIONAL SYNONYM LOOKUP
+    # Added as part of architecture audit (2024-11-29)
+    # Provides single source of truth for term normalization
+    # ============================================
+
+    def _build_synonym_lookup(self):
+        """Build bidirectional synonym lookup maps, one per ontology type
+
+        Indexes canonical names, keys, synonyms, AND keywords for complete coverage.
+        This ensures acronyms like 'bess', 'vr', 'web3' are findable.
+        """
+        # Separate maps for each ontology type to avoid collisions
+        self._industry_synonyms: Dict[str, Any] = {}
+        self._education_synonyms: Dict[str, Any] = {}
+        self._profession_synonyms: Dict[str, Any] = {}
+
+        # Build industry synonym map (includes both synonyms AND keywords)
+        industries = self.industry_taxonomy.get('industries', {})
+        for key, data in industries.items():
+            canonical = data.get('canonical_name', key)
+            synonyms = data.get('synonyms', [])
+            keywords = data.get('keywords', [])  # Also index keywords (often contains acronyms)
+            entry = {
+                'canonical': canonical,
+                'key': key,
+                'type': 'industry',
+                'synonyms': synonyms + keywords  # Combine for query expansion
+            }
+
+            # Map canonical, key, synonyms, and keywords
+            self._industry_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            self._industry_synonyms[key.lower()] = {**entry, 'method': 'key'}
+            for syn in synonyms:
+                if syn.lower() not in self._industry_synonyms:
+                    self._industry_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+            for kw in keywords:
+                if kw.lower() not in self._industry_synonyms:
+                    self._industry_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
+
+        # Build education synonym map (includes both synonyms AND keywords)
+        fields = self.education_taxonomy.get('fields', {})
+        for key, data in fields.items():
+            canonical = data.get('canonical_name', key)
+            synonyms = data.get('synonyms', [])
+            keywords = data.get('keywords', [])
+            entry = {
+                'canonical': canonical,
+                'key': key,
+                'type': 'education',
+                'synonyms': synonyms + keywords
+            }
+
+            self._education_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            self._education_synonyms[key.lower()] = {**entry, 'method': 'key'}
+            for syn in synonyms:
+                if syn.lower() not in self._education_synonyms:
+                    self._education_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+            for kw in keywords:
+                if kw.lower() not in self._education_synonyms:
+                    self._education_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
+
+        # Build profession synonym map (includes both synonyms AND keywords)
+        professions = self.profession_taxonomy.get('professions', {})
+        for key, data in professions.items():
+            canonical = data.get('canonical_name', key)
+            synonyms = data.get('synonyms', [])
+            keywords = data.get('keywords', [])
+            entry = {
+                'canonical': canonical,
+                'key': key,
+                'type': 'profession',
+                'synonyms': synonyms + keywords
+            }
+
+            self._profession_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            self._profession_synonyms[key.lower()] = {**entry, 'method': 'key'}
+            for syn in synonyms:
+                if syn.lower() not in self._profession_synonyms:
+                    self._profession_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+            for kw in keywords:
+                if kw.lower() not in self._profession_synonyms:
+                    self._profession_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
+
+        # Legacy combined map (industry takes priority for backwards compatibility)
+        self._synonym_to_canonical = {}
+        self._synonym_to_canonical.update(self._profession_synonyms)
+        self._synonym_to_canonical.update(self._education_synonyms)
+        self._synonym_to_canonical.update(self._industry_synonyms)
+
+        total = len(self._industry_synonyms) + len(self._education_synonyms) + len(self._profession_synonyms)
+        logger.info(f"   ✅ Synonym lookup maps: {len(self._industry_synonyms):,} industry, {len(self._education_synonyms):,} education, {len(self._profession_synonyms):,} profession = {total:,} total entries")
+
+    def lookup_term(self, term: str, ontology_type: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        """
+        Look up a term and return its canonical form with metadata.
+
+        This is the SINGLE SOURCE OF TRUTH for term normalization.
+        Use this instead of hardcoded KNOWN_PHRASES/KNOWN_ACRONYMS.
+
+        Args:
+            term: The term to look up (case-insensitive)
+            ontology_type: Optional filter for 'industry', 'education', or 'profession'
+
+        Returns:
+            Dict with: canonical, key, type, synonyms, method, confidence
+            None if not found
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+
+        if not term:
+            return None
+
+        lookup_key = term.lower().strip()
+
+        # Use type-specific map if ontology_type is specified
+        result = None
+        if ontology_type == 'industry':
+            result = self._industry_synonyms.get(lookup_key)
+        elif ontology_type == 'education':
+            result = self._education_synonyms.get(lookup_key)
+        elif ontology_type == 'profession':
+            result = self._profession_synonyms.get(lookup_key)
+        else:
+            # No type specified - use combined map (industry takes priority)
+            result = self._synonym_to_canonical.get(lookup_key)
+
+        if result:
+            # Add confidence based on match method
+            confidence = {
+                'exact': 1.0,
+                'key': 0.95,
+                'synonym': 0.90,
+                'keyword': 0.88  # Keywords (often acronyms) slightly lower than synonyms
+            }.get(result.get('method', 'synonym'), 0.85)
+            result = dict(result)  # Copy to avoid modifying cached data
+            result['confidence'] = confidence
+
+        return result
+
+    def get_synonyms_for_term(self, term: str, ontology_type: Optional[str] = None) -> List[str]:
+        """
+        Get all synonyms for a term (for query expansion).
+
+        Returns list including the canonical name and all synonyms.
+        Use this in search to expand queries with related terms.
+        """
+        result = self.lookup_term(term, ontology_type)
+        if not result:
+            return [term]  # Return original term if not found
+
+        all_terms = [result['canonical']]
+        all_terms.extend(result.get('synonyms', []))
+        return list(set(all_terms))
+
+    def normalize_term(self, term: str, ontology_type: Optional[str] = None) -> Tuple[str, Dict[str, Any]]:
+        """
+        Normalize a term to its canonical form.
+
+        Returns:
+            Tuple of (normalized_term, metadata)
+            If not found, returns (original_term, {'method': 'passthrough', 'confidence': 0.5})
+        """
+        result = self.lookup_term(term, ontology_type)
+
+        if result:
+            return result['canonical'], {
+                'method': result['method'],
+                'confidence': result['confidence'],
+                'key': result['key'],
+                'type': result['type'],
+                'synonyms': result.get('synonyms', [])
+            }
+        else:
+            return term, {
+                'method': 'passthrough',
+                'confidence': 0.5,
+                'key': None,
+                'type': ontology_type,
+                'synonyms': []
+            }
+
+    # ============================================
+    # FIELD MAPPING METHODS
+    # Replaces KNOWN_PHRASES/KNOWN_ACRONYMS with configurable system
+    # Added as part of architecture audit (2024-11-29)
+    # ============================================
+
+    def _get_field_mapping_rule(self, ontology_type: OntologyType) -> Optional[FieldMappingRule]:
+        """Get the field mapping rule for an ontology type"""
+        for rule in DEFAULT_FIELD_MAPPINGS:
+            if rule.ontology_type == ontology_type:
+                return rule
+        return None
+
+    def _infer_field_from_context(
+        self,
+        ontology_type: OntologyType,
+        message: str
+    ) -> Tuple[StateField, bool]:
+        """
+        Infer the appropriate state field based on message context.
+
+        Args:
+            ontology_type: The type of ontology match (industry, profession, etc.)
+            message: The full user message for context analysis
+
+        Returns:
+            Tuple of (StateField, context_matched: bool)
+            - If context patterns match, returns the context-specific field
+            - Otherwise returns the default field for this ontology type
+        """
+        rule = self._get_field_mapping_rule(ontology_type)
+        if not rule:
+            # Fallback for unknown types
+            return StateField.TARGET_INDUSTRY, False
+
+        message_lower = message.lower()
+
+        # Check context patterns in order (first match wins)
+        for pattern, target_field in rule.context_patterns.items():
+            if re.search(pattern, message_lower):
+                logger.debug(f"Context pattern '{pattern}' matched → {target_field.value}")
+                return target_field, True
+
+        # No context matched, use default
+        return rule.default_field, False
+
+    def _string_to_ontology_type(self, type_str: str) -> Optional[OntologyType]:
+        """Convert string type to OntologyType enum"""
+        type_map = {
+            'industry': OntologyType.INDUSTRY,
+            'profession': OntologyType.PROFESSION,
+            'education': OntologyType.EDUCATION,
+            'location': OntologyType.LOCATION,
+        }
+        return type_map.get(type_str.lower())
+
+    def detect_terms_in_message(
+        self,
+        message: str,
+        detect_types: Optional[List[str]] = None
+    ) -> List[DetectedTerm]:
+        """
+        Detect and map all ontology terms in a message.
+
+        This is the main entry point for extraction.py to use instead of
+        iterating over KNOWN_PHRASES and KNOWN_ACRONYMS.
+
+        Args:
+            message: User message to analyze
+            detect_types: Optional list of types to detect. Default: all types.
+                          Example: ['industry', 'profession']
+
+        Returns:
+            List of DetectedTerm objects with full mapping information.
+            Sorted by position (first matches first), then by confidence.
+
+        Usage in extraction.py:
+            ```
+            from core.ontology_cache import get_ontology_cache
+
+            cache = get_ontology_cache()
+            detected = cache.detect_terms_in_message(message, ['industry', 'profession'])
+
+            for term in detected:
+                extracted_fields[term.state_field.value] = term.canonical
+            ```
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+
+        detected: List[DetectedTerm] = []
+        message_lower = message.lower()
+
+        # Determine which ontology types to check
+        if detect_types is None:
+            detect_types = ['industry', 'profession', 'education']
+
+        # Build a combined lookup of all terms to check
+        # Format: {term_lower: (canonical, ontology_type, synonyms, method)}
+        terms_to_check: Dict[str, Tuple[str, str, List[str], str]] = {}
+
+        if 'industry' in detect_types:
+            for term, data in self._industry_synonyms.items():
+                terms_to_check[term] = (
+                    data['canonical'],
+                    'industry',
+                    data.get('synonyms', []),
+                    data.get('method', 'synonym')
+                )
+
+        if 'profession' in detect_types:
+            for term, data in self._profession_synonyms.items():
+                # Don't overwrite industry matches (industry takes priority)
+                if term not in terms_to_check:
+                    terms_to_check[term] = (
+                        data['canonical'],
+                        'profession',
+                        data.get('synonyms', []),
+                        data.get('method', 'synonym')
+                    )
+
+        if 'education' in detect_types:
+            for term, data in self._education_synonyms.items():
+                if term not in terms_to_check:
+                    terms_to_check[term] = (
+                        data['canonical'],
+                        'education',
+                        data.get('synonyms', []),
+                        data.get('method', 'synonym')
+                    )
+
+        # Sort by term length (longest first) for greedy matching
+        sorted_terms = sorted(terms_to_check.keys(), key=len, reverse=True)
+
+        # Track positions already matched to avoid overlapping matches
+        matched_positions: List[Tuple[int, int]] = []
+
+        def overlaps_with_existing(start: int, end: int) -> bool:
+            """Check if position range overlaps with any existing match"""
+            for m_start, m_end in matched_positions:
+                if not (end <= m_start or start >= m_end):
+                    return True
+            return False
+
+        # Find all term matches in the message
+        for term in sorted_terms:
+            # Use word boundary matching for single words, substring for multi-word
+            if ' ' in term:
+                # Multi-word phrase: match as substring
+                pattern = re.escape(term)
+            else:
+                # Single word: match with word boundaries
+                pattern = r'\b' + re.escape(term) + r'\b'
+
+            for match in re.finditer(pattern, message_lower):
+                start, end = match.start(), match.end()
+
+                # Skip if overlaps with existing match
+                if overlaps_with_existing(start, end):
+                    continue
+
+                canonical, type_str, synonyms, method = terms_to_check[term]
+                ontology_type = self._string_to_ontology_type(type_str)
+
+                if not ontology_type:
+                    continue
+
+                # Infer the state field based on context
+                state_field, context_matched = self._infer_field_from_context(
+                    ontology_type, message
+                )
+
+                # Calculate confidence based on match method
+                confidence = {
+                    'exact': 1.0,
+                    'key': 0.95,
+                    'synonym': 0.90,
+                    'keyword': 0.88,
+                }.get(method, 0.85)
+
+                detected.append(DetectedTerm(
+                    term=match.group(),
+                    canonical=canonical,
+                    ontology_type=ontology_type,
+                    state_field=state_field,
+                    confidence=confidence,
+                    match_method=method,
+                    context_matched=context_matched,
+                    position=(start, end)
+                ))
+
+                matched_positions.append((start, end))
+
+        # Sort by position, then by confidence
+        detected.sort(key=lambda d: (d.position[0], -d.confidence))
+
+        logger.debug(f"Detected {len(detected)} terms in message: {[d.term for d in detected]}")
+        return detected
+
+    def detect_raw_terms_in_message(
+        self,
+        message: str,
+        detect_types: Optional[List[str]] = None
+    ) -> List[RawExtraction]:
+        """
+        Detect raw ontology terms in a message WITHOUT normalizing them.
+
+        CLEAN SEPARATION ARCHITECTURE:
+        - EXTRACTION phase calls this method
+        - Returns RAW terms exactly as user wrote them
+        - Does NOT return canonical forms - that's NORMALIZATION's job
+
+        This enforces the principle: extraction.py should NEVER do normalization.
+
+        Args:
+            message: User message to analyze
+            detect_types: Optional list of types to detect. Default: all types.
+                          Example: ['industry', 'profession']
+
+        Returns:
+            List of RawExtraction objects with:
+            - term: Exactly as user wrote it (e.g., "fintech", not "Financial Technology")
+            - type_hint: What type we think it is (industry/profession/education/location)
+            - field_hint: Context-inferred target (current/target/general)
+            - position: Where in the message
+            - detection_method: How we found it (ontology_match, pattern)
+            - confidence: How sure we are
+
+        Usage in extraction.py:
+            ```
+            from core.ontology_cache import get_ontology_cache
+
+            cache = get_ontology_cache()
+            raw_terms = cache.detect_raw_terms_in_message(message)
+
+            # Pass to normalization node - DO NOT normalize here!
+            state["raw_extractions"] = raw_terms
+            ```
+
+        Normalization node will later convert:
+            raw_terms[0].term = "fintech"  →  normalized_fields["target_industry"] = "Financial Technology"
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+
+        raw_extractions: List[RawExtraction] = []
+        message_lower = message.lower()
+
+        # Determine which ontology types to check
+        if detect_types is None:
+            detect_types = ['industry', 'profession', 'education']
+
+        # Build a combined lookup of all terms to check
+        # Format: {term_lower: (ontology_type, method)}
+        # NOTE: We do NOT include canonical forms here - that's the key difference!
+        terms_to_check: Dict[str, Tuple[str, str]] = {}
+
+        if 'industry' in detect_types:
+            for term, data in self._industry_synonyms.items():
+                terms_to_check[term] = ('industry', data.get('method', 'synonym'))
+
+        if 'profession' in detect_types:
+            for term, data in self._profession_synonyms.items():
+                # Don't overwrite industry matches (industry takes priority)
+                if term not in terms_to_check:
+                    terms_to_check[term] = ('profession', data.get('method', 'synonym'))
+
+        if 'education' in detect_types:
+            for term, data in self._education_synonyms.items():
+                if term not in terms_to_check:
+                    terms_to_check[term] = ('education', data.get('method', 'synonym'))
+
+        # Sort by term length (longest first) for greedy matching
+        sorted_terms = sorted(terms_to_check.keys(), key=len, reverse=True)
+
+        # Track positions already matched to avoid overlapping matches
+        matched_positions: List[Tuple[int, int]] = []
+
+        def overlaps_with_existing(start: int, end: int) -> bool:
+            """Check if position range overlaps with any existing match"""
+            for m_start, m_end in matched_positions:
+                if not (end <= m_start or start >= m_end):
+                    return True
+            return False
+
+        # Find all term matches in the message
+        for term in sorted_terms:
+            # Use word boundary matching for single words, substring for multi-word
+            if ' ' in term:
+                # Multi-word phrase: match as substring
+                pattern = re.escape(term)
+            else:
+                # Single word: match with word boundaries
+                pattern = r'\b' + re.escape(term) + r'\b'
+
+            for match in re.finditer(pattern, message_lower):
+                start, end = match.start(), match.end()
+
+                # Skip if overlaps with existing match
+                if overlaps_with_existing(start, end):
+                    continue
+
+                type_str, method = terms_to_check[term]
+                ontology_type = self._string_to_ontology_type(type_str)
+
+                if not ontology_type:
+                    continue
+
+                # Infer the FIELD HINT (current/target/general) based on context
+                # This is allowed in extraction - we're inferring WHERE the value goes,
+                # not WHAT the canonical value is
+                state_field, _ = self._infer_field_from_context(ontology_type, message)
+
+                # Determine field_hint from state_field
+                field_hint = 'target'  # default
+                if state_field:
+                    if 'current' in state_field.value.lower():
+                        field_hint = 'current'
+                    elif 'target' in state_field.value.lower():
+                        field_hint = 'target'
+                    else:
+                        field_hint = 'general'
+
+                # Calculate confidence based on match method
+                confidence = {
+                    'exact': 1.0,
+                    'key': 0.95,
+                    'synonym': 0.90,
+                    'keyword': 0.88,
+                }.get(method, 0.85)
+
+                # Create RawExtraction - note: NO canonical field!
+                raw_extractions.append(RawExtraction(
+                    term=match.group(),  # Exactly as user wrote it
+                    type_hint=type_str,  # "industry", "profession", "education"
+                    field_hint=field_hint,  # "current", "target", "general"
+                    position=(start, end),
+                    detection_method='ontology_match',
+                    confidence=confidence
+                ))
+
+                matched_positions.append((start, end))
+
+        # Sort by position, then by confidence
+        raw_extractions.sort(key=lambda r: (r.position[0], -r.confidence))
+
+        logger.debug(
+            f"Detected {len(raw_extractions)} RAW terms (no normalization): "
+            f"{[(r.term, r.type_hint) for r in raw_extractions]}"
+        )
+        return raw_extractions
+
+    def detect_and_map_single_term(
+        self,
+        term: str,
+        message_context: Optional[str] = None
+    ) -> Optional[DetectedTerm]:
+        """
+        Look up a single term and map it to a state field.
+
+        Args:
+            term: The term to look up
+            message_context: Optional full message for context-aware field inference
+
+        Returns:
+            DetectedTerm if found, None otherwise
+        """
+        # Try each ontology type in priority order
+        for type_str in ['industry', 'profession', 'education']:
+            result = self.lookup_term(term, type_str)
+            if result:
+                ontology_type = self._string_to_ontology_type(type_str)
+                if not ontology_type:
+                    continue
+
+                # Use message context if provided, otherwise use default field
+                if message_context:
+                    state_field, context_matched = self._infer_field_from_context(
+                        ontology_type, message_context
+                    )
+                else:
+                    rule = self._get_field_mapping_rule(ontology_type)
+                    state_field = rule.default_field if rule else StateField.TARGET_INDUSTRY
+                    context_matched = False
+
+                return DetectedTerm(
+                    term=term,
+                    canonical=result['canonical'],
+                    ontology_type=ontology_type,
+                    state_field=state_field,
+                    confidence=result.get('confidence', 0.85),
+                    match_method=result.get('method', 'lookup'),
+                    context_matched=context_matched,
+                    position=(0, len(term))
+                )
+
+        return None
+
+    def detect_raw_single_term(
+        self,
+        term: str,
+        message_context: Optional[str] = None
+    ) -> Optional[RawExtraction]:
+        """
+        Check if a single term exists in ontology WITHOUT normalizing it.
+
+        CLEAN SEPARATION: Returns raw term info only, no canonical form.
+        Use this in extraction.py when you need to check individual terms.
+
+        Args:
+            term: The term to check
+            message_context: Optional full message for context-aware field inference
+
+        Returns:
+            RawExtraction if term found, None otherwise.
+            NOTE: Does NOT include canonical - normalization does that later.
+        """
+        # Try each ontology type in priority order
+        for type_str in ['industry', 'profession', 'education']:
+            result = self.lookup_term(term, type_str)
+            if result:
+                ontology_type = self._string_to_ontology_type(type_str)
+                if not ontology_type:
+                    continue
+
+                # Infer field hint from context
+                field_hint = 'target'  # default
+                if message_context:
+                    state_field, _ = self._infer_field_from_context(
+                        ontology_type, message_context
+                    )
+                    if state_field:
+                        if 'current' in state_field.value.lower():
+                            field_hint = 'current'
+                        elif 'target' in state_field.value.lower():
+                            field_hint = 'target'
+                        else:
+                            field_hint = 'general'
+
+                return RawExtraction(
+                    term=term,  # Exactly as provided - NOT canonical
+                    type_hint=type_str,
+                    field_hint=field_hint,
+                    position=(0, len(term)),
+                    detection_method='ontology_lookup',
+                    confidence=result.get('confidence', 0.85)
+                )
+
+        return None
+
+    def term_exists(self, term: str, ontology_type: Optional[str] = None) -> bool:
+        """
+        Check if a term exists in the ontology WITHOUT returning any mapping.
+
+        This is the purest form of "detection only" - just returns True/False.
+        Use this when you only need to know if a term is recognized.
+
+        Args:
+            term: The term to check
+            ontology_type: Optional type to check ('industry', 'profession', 'education').
+                          If None, checks all types.
+
+        Returns:
+            True if term exists in ontology, False otherwise.
+        """
+        types_to_check = [ontology_type] if ontology_type else ['industry', 'profession', 'education']
+
+        for type_str in types_to_check:
+            result = self.lookup_term(term, type_str)
+            if result:
+                return True
+
+        return False
+
+    def get_field_for_type(
+        self,
+        ontology_type: str,
+        message_context: Optional[str] = None
+    ) -> str:
+        """
+        Get the state field name for an ontology type.
+
+        Convenience method for simple cases where you have the type
+        and want the default or context-inferred field.
+
+        Args:
+            ontology_type: 'industry', 'profession', 'education', or 'location'
+            message_context: Optional message for context-aware inference
+
+        Returns:
+            State field name as string (e.g., 'target_industry', 'current_role')
+        """
+        otype = self._string_to_ontology_type(ontology_type)
+        if not otype:
+            return 'target_industry'  # Safe default
+
+        if message_context:
+            field, _ = self._infer_field_from_context(otype, message_context)
+            return field.value
+        else:
+            rule = self._get_field_mapping_rule(otype)
+            return rule.default_field.value if rule else 'target_industry'
+
+    # ============================================
+    # KNOWLEDGE GRAPH READINESS METHODS
+    # Get full entry data including standard codes for Neo4j/RDF export
+    # Added as part of architecture audit (2024-11-29)
+    # ============================================
+
+    def get_full_entry(
+        self,
+        term: str,
+        ontology_type: Optional[str] = None
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Get the full ontology entry for a term, including standard codes.
+
+        This provides all data needed for knowledge graph export:
+        - NAICS/NACE codes for industries
+        - ISCO codes for professions
+        - Parent/child relationships
+        - Full synonym list
+
+        Args:
+            term: The term to look up (can be raw or canonical)
+            ontology_type: 'industry' or 'profession' (optional, will try both)
+
+        Returns:
+            Full entry dict including naics_codes, nace_codes, isco_codes, etc.
+            Returns None if not found.
+        """
+        # First lookup to get the canonical form and key
+        lookup_result = self.lookup_term(term, ontology_type)
+        if not lookup_result:
+            return None
+
+        key = lookup_result.get('key')
+        entry_type = lookup_result.get('type', ontology_type)
+
+        if not key:
+            return None
+
+        # Get the full entry from the appropriate taxonomy
+        # Note: Taxonomies may have entries nested under a category key (e.g., 'industries')
+        full_entry = None
+        if entry_type == 'industry':
+            # Try direct lookup first
+            full_entry = self.industry_taxonomy.get(key)
+            # If not found, try nested under 'industries'
+            if not full_entry and 'industries' in self.industry_taxonomy:
+                full_entry = self.industry_taxonomy['industries'].get(key)
+        elif entry_type == 'profession':
+            full_entry = self.profession_taxonomy.get(key)
+            if not full_entry and 'professions' in self.profession_taxonomy:
+                full_entry = self.profession_taxonomy['professions'].get(key)
+        elif entry_type == 'education':
+            full_entry = self.education_taxonomy.get(key)
+            if not full_entry and 'education' in self.education_taxonomy:
+                full_entry = self.education_taxonomy['education'].get(key)
+
+        if full_entry and isinstance(full_entry, dict):
+            # Return a copy with the key added
+            result = dict(full_entry)
+            result['ontology_key'] = key
+            result['ontology_type'] = entry_type
+            return result
+
+        return None
+
+    def get_standard_codes(
+        self,
+        term: str,
+        ontology_type: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Get standard classification codes for a term.
+
+        Returns codes for industry standards (NAICS, NACE) or
+        profession standards (ISCO) depending on type.
+
+        Used for:
+        - Knowledge graph interoperability
+        - External system integration
+        - Data export to standard formats
+
+        Args:
+            term: The term to look up
+            ontology_type: 'industry' or 'profession' (optional)
+
+        Returns:
+            Dict with standard codes, e.g.:
+            {
+                'NAICS': ['5239'],
+                'NACE': ['64.19'],
+                'ISCO': None,  # Only for professions
+            }
+        """
+        entry = self.get_full_entry(term, ontology_type)
+        if not entry:
+            return {}
+
+        codes = {}
+
+        # Industry standard codes
+        if 'naics_codes' in entry:
+            codes['NAICS'] = entry['naics_codes']
+        if 'nace_codes' in entry:
+            codes['NACE'] = entry['nace_codes']
+
+        # Profession standard codes
+        if 'isco_codes' in entry:
+            codes['ISCO'] = entry['isco_codes']
+        if 'isco_code' in entry:  # Some entries use singular
+            codes['ISCO'] = [entry['isco_code']]
+
+        return codes
+
+    def get_relationships(
+        self,
+        term: str,
+        ontology_type: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        """
+        Get relationships for a term (for knowledge graph edges).
+
+        Returns relationships like:
+        - Industry → related professions
+        - Profession → related industries
+        - Education → related professions
+
+        Args:
+            term: The term to look up
+            ontology_type: 'industry', 'profession', or 'education'
+
+        Returns:
+            List of relationship dicts:
+            [
+                {
+                    'type': 'COMMON_ROLE',
+                    'target': 'Software Engineer',
+                    'target_key': 'software_engineer',
+                    'weight': 0.90,
+                    'source': 'industry_to_profession.json'
+                }
+            ]
+        """
+        lookup_result = self.lookup_term(term, ontology_type)
+        if not lookup_result:
+            return []
+
+        key = lookup_result.get('key')
+        entry_type = lookup_result.get('type', ontology_type)
+        relationships = []
+
+        # Industry → Profession relationships
+        if entry_type == 'industry' and key in self.industry_to_profession:
+            mapping = self.industry_to_profession[key]
+            roles = mapping.get('common_roles', [])
+            for role in roles:
+                if isinstance(role, dict):
+                    relationships.append({
+                        'type': 'COMMON_ROLE',
+                        'target': role.get('name', role.get('role', '')),
+                        'target_key': role.get('key', ''),
+                        'weight': role.get('weight', 0.8),
+                        'source': 'industry_to_profession.json'
+                    })
+                elif isinstance(role, str):
+                    relationships.append({
+                        'type': 'COMMON_ROLE',
+                        'target': role,
+                        'target_key': role.lower().replace(' ', '_'),
+                        'weight': 0.8,
+                        'source': 'industry_to_profession.json'
+                    })
+
+        # Profession → Industry relationships
+        if entry_type == 'profession' and key in self.profession_to_industry:
+            mapping = self.profession_to_industry[key]
+            industries = mapping.get('target_industries', [])
+            for ind in industries:
+                if isinstance(ind, dict):
+                    relationships.append({
+                        'type': 'WORKS_IN_INDUSTRY',
+                        'target': ind.get('name', ind.get('industry', '')),
+                        'target_key': ind.get('key', ''),
+                        'weight': ind.get('weight', 0.8),
+                        'source': 'profession_to_industry.json'
+                    })
+                elif isinstance(ind, str):
+                    relationships.append({
+                        'type': 'WORKS_IN_INDUSTRY',
+                        'target': ind,
+                        'target_key': ind.lower().replace(' ', '_'),
+                        'weight': 0.8,
+                        'source': 'profession_to_industry.json'
+                    })
+
+        # Education → Profession relationships
+        if entry_type == 'education' and key in self.education_to_profession:
+            mapping = self.education_to_profession[key]
+            professions = mapping.get('leads_to', mapping.get('professions', []))
+            for prof in professions:
+                if isinstance(prof, dict):
+                    relationships.append({
+                        'type': 'LEADS_TO_PROFESSION',
+                        'target': prof.get('name', prof.get('profession', '')),
+                        'target_key': prof.get('key', ''),
+                        'weight': prof.get('weight', 0.8),
+                        'source': 'education_to_profession.json'
+                    })
+                elif isinstance(prof, str):
+                    relationships.append({
+                        'type': 'LEADS_TO_PROFESSION',
+                        'target': prof,
+                        'target_key': prof.lower().replace(' ', '_'),
+                        'weight': 0.8,
+                        'source': 'education_to_profession.json'
+                    })
+
+        return relationships
+
+    def get_provenance(self, ontology_type: str) -> Dict[str, Any]:
+        """
+        Get provenance metadata for an ontology type.
+
+        Returns version info, last update, and source file info.
+        Used for audit trails and knowledge graph versioning.
+
+        Args:
+            ontology_type: 'industry', 'profession', or 'education'
+
+        Returns:
+            Provenance dict with version, last_updated, source, etc.
+        """
+        # Get schema metadata from the appropriate taxonomy
+        metadata = {}
+
+        if ontology_type == 'industry' and self.industry_taxonomy:
+            # Look for schema_metadata at the root level
+            if 'schema_metadata' in self.industry_taxonomy:
+                meta = self.industry_taxonomy['schema_metadata']
+                metadata = {
+                    'ontology_version': meta.get('version', 'unknown'),
+                    'last_updated': meta.get('last_updated', 'unknown'),
+                    'mapping_source': 'industries.json',
+                    'standards_basis': meta.get('standards_basis', [])
+                }
+            else:
+                metadata = {
+                    'ontology_version': '4.0.0',
+                    'mapping_source': 'industries.json',
+                    'last_validated': '2024-11-29'
+                }
+        elif ontology_type == 'profession' and self.profession_taxonomy:
+            if 'schema_metadata' in self.profession_taxonomy:
+                meta = self.profession_taxonomy['schema_metadata']
+                metadata = {
+                    'ontology_version': meta.get('version', 'unknown'),
+                    'last_updated': meta.get('last_updated', 'unknown'),
+                    'mapping_source': 'professions.json',
+                    'standards_basis': meta.get('standards_basis', [])
+                }
+            else:
+                metadata = {
+                    'ontology_version': '3.0.0',
+                    'mapping_source': 'professions.json',
+                    'last_validated': '2024-11-29'
+                }
+        elif ontology_type == 'education' and self.education_taxonomy:
+            metadata = {
+                'ontology_version': '1.0.0',
+                'mapping_source': 'education.json',
+                'last_validated': '2024-11-29'
+            }
+        else:
+            metadata = {
+                'ontology_version': 'unknown',
+                'mapping_source': f'{ontology_type}.json',
+                'last_validated': 'unknown'
+            }
+
+        return metadata
+
 
 # Global instance - will be initialized at startup
 ontology_cache: Optional[OntologyCache] = None

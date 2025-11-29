@@ -228,6 +228,273 @@ CONFIDENCE_FACTORS = {
     "conversation_flow": 0.03
 }
 
+# ============================================
+# ONTOLOGY-BASED TERM DETECTION
+# Primary detection mechanism using OntologyService (core/ontology_cache.py)
+#
+# Migration status (2024-11-29):
+# - OntologyService now covers all 58 industry terms
+# - OntologyService provides field mapping with context-aware inference
+# - KNOWN_PHRASES/KNOWN_ACRONYMS kept as FALLBACK for:
+#   * target_company_type (ngo, sme, etc.)
+#   * work_arrangement (remote, hybrid, etc.)
+# - These specialized terms will be migrated to ontology files in a future update
+# ============================================
+
+# Import OntologyService for primary detection
+try:
+    from core.ontology_cache import get_ontology_cache, DetectedTerm
+    ONTOLOGY_SERVICE_AVAILABLE = True
+except ImportError:
+    logger.warning("OntologyService not available, falling back to KNOWN_ACRONYMS")
+    ONTOLOGY_SERVICE_AVAILABLE = False
+
+
+# ============================================
+# SPECIALIZED_TERMS: Company types and work arrangements
+# Not in main ontologies, kept as module-level constant
+# ============================================
+SPECIALIZED_TERMS: Dict[str, Dict[str, str]] = {
+    # Company types
+    'ngo': {'field': 'target_company_type', 'value': 'Non-Governmental Organization'},
+    'ngos': {'field': 'target_company_type', 'value': 'Non-Governmental Organization'},
+    'npo': {'field': 'target_company_type', 'value': 'Not-for-Profit Organization'},
+    'npos': {'field': 'target_company_type', 'value': 'Not-for-Profit Organization'},
+    'sme': {'field': 'target_company_type', 'value': 'Small and Medium-sized Enterprise'},
+    'smb': {'field': 'target_company_type', 'value': 'Small and Medium Business'},
+    'startup': {'field': 'target_company_type', 'value': 'Startup'},
+    'startups': {'field': 'target_company_type', 'value': 'Startup'},
+    'mnc': {'field': 'target_company_type', 'value': 'Multinational Corporation'},
+    'fortune 500': {'field': 'target_company_type', 'value': 'Fortune 500'},
+
+    # Work arrangements
+    'wfh': {'field': 'work_arrangement', 'value': 'remote'},
+    'wfo': {'field': 'work_arrangement', 'value': 'onsite'},
+    'remote': {'field': 'work_arrangement', 'value': 'remote'},
+    'onsite': {'field': 'work_arrangement', 'value': 'onsite'},
+    'on-site': {'field': 'work_arrangement', 'value': 'onsite'},
+    'hybrid': {'field': 'work_arrangement', 'value': 'hybrid'},
+    'flexible': {'field': 'work_arrangement', 'value': 'flexible'},
+    'in office': {'field': 'work_arrangement', 'value': 'onsite'},
+    'in-office': {'field': 'work_arrangement', 'value': 'onsite'},
+    'work from home': {'field': 'work_arrangement', 'value': 'remote'},
+}
+
+
+def detect_terms_with_ontology(message: str) -> Dict[str, str]:
+    """
+    Detect industry/profession/education terms using OntologyService.
+
+    This function replaces the iteration over KNOWN_PHRASES/KNOWN_ACRONYMS
+    for main ontology types. It provides:
+    - Context-aware field mapping (e.g., "I work in fintech" → current_industry)
+    - Full ontology coverage (industries, cross_sector_themes, abbreviations)
+    - Negative context filtering to prevent false positives
+
+    Returns dict of {field_name: canonical_value} for detected terms.
+    """
+    if not ONTOLOGY_SERVICE_AVAILABLE:
+        logger.debug("OntologyService not available, returning empty dict")
+        return {}
+
+    try:
+        cache = get_ontology_cache()
+    except RuntimeError:
+        logger.debug("OntologyService not initialized yet")
+        return {}
+
+    extracted: Dict[str, str] = {}
+    message_lower = message.lower()
+
+    # Negative context patterns (same as detect_known_acronyms)
+    negative_patterns = [
+        r'\bnot\s+(\w+)',
+        r'(\w+)\s+not\b',
+        r'\bno\s+(\w+)',
+        r"isn't\s+(\w+)",
+        r'\bnot\s+interested\s+in\s+(\w+)',
+        r'\bno\s+experience\s+with\s+(\w+)',
+        r'\bnot\s+related\s+to\s+(\w+)',
+        r'\ban?\s+(\w+)\s+at\s+heart',
+        r'\bwannabe\s+(\w+)',
+        r'\bneed\s+to\s+see\s+an?\s+(\w+)',
+        r'\bmy\s+(\w+)\s+said',
+    ]
+
+    def is_in_negative_context(term: str, start_pos: int, end_pos: int) -> bool:
+        """Check if detected term is in a negative context"""
+        # Check a window around the term for negative patterns
+        window_start = max(0, start_pos - 30)
+        window_end = min(len(message_lower), end_pos + 10)
+        context_window = message_lower[window_start:window_end]
+
+        for pattern in negative_patterns:
+            matches = re.finditer(pattern, context_window)
+            for match in matches:
+                captured = match.group(1).lower() if match.lastindex else ""
+                if term.lower() in captured or captured in term.lower():
+                    return True
+        return False
+
+    # Detect terms using OntologyService
+    detected_terms = cache.detect_terms_in_message(
+        message,
+        detect_types=['industry', 'profession', 'education']
+    )
+
+    for detected in detected_terms:
+        # Skip if in negative context
+        if is_in_negative_context(detected.term, detected.position[0], detected.position[1]):
+            logger.debug(f"Skipping '{detected.term}' - negative context detected")
+            continue
+
+        # Map to state field (OntologyService already did context-aware inference)
+        field_name = detected.state_field.value
+
+        # Only set if not already set (first match wins for each field)
+        if field_name not in extracted:
+            extracted[field_name] = detected.canonical
+            logger.info(
+                f"✅ Ontology detected: '{detected.term}' → {field_name}: '{detected.canonical}' "
+                f"(confidence: {detected.confidence:.2f}, method: {detected.match_method})"
+            )
+
+    return extracted
+
+
+def detect_raw_extractions(message: str) -> List[Dict[str, Any]]:
+    """
+    Detect raw ontology terms WITHOUT normalizing them.
+
+    CLEAN SEPARATION ARCHITECTURE:
+    This function is for the new clean extraction architecture where:
+    - EXTRACTION outputs RAW terms (this function)
+    - NORMALIZATION converts to canonical forms (normalize_fields node)
+
+    Returns:
+        List of raw extraction dicts with:
+        - term: Exactly as user wrote it (NOT canonical)
+        - type_hint: "industry", "profession", "education"
+        - field_hint: "current", "target", "general"
+        - position: (start, end) tuple
+        - detection_method: "ontology_match"
+        - confidence: float 0.0-1.0
+
+    Usage in extraction node:
+        raw = detect_raw_extractions(message)
+        state["raw_extractions"] = raw  # Pass to normalization node
+    """
+    if not ONTOLOGY_SERVICE_AVAILABLE:
+        logger.debug("OntologyService not available for raw extraction")
+        return []
+
+    try:
+        cache = get_ontology_cache()
+    except RuntimeError:
+        logger.debug("OntologyService not initialized for raw extraction")
+        return []
+
+    message_lower = message.lower()
+
+    # Negative context patterns (same as detect_terms_with_ontology)
+    negative_patterns = [
+        r'\bnot\s+(\w+)',
+        r'(\w+)\s+not\b',
+        r'\bno\s+(\w+)',
+        r"isn't\s+(\w+)",
+        r'\bnot\s+interested\s+in\s+(\w+)',
+        r'\bno\s+experience\s+with\s+(\w+)',
+        r'\bnot\s+related\s+to\s+(\w+)',
+        r'\ban?\s+(\w+)\s+at\s+heart',
+        r'\bwannabe\s+(\w+)',
+        r'\bneed\s+to\s+see\s+an?\s+(\w+)',
+        r'\bmy\s+(\w+)\s+said',
+    ]
+
+    def is_in_negative_context(term: str, start_pos: int, end_pos: int) -> bool:
+        """Check if detected term is in a negative context"""
+        window_start = max(0, start_pos - 30)
+        window_end = min(len(message_lower), end_pos + 10)
+        context_window = message_lower[window_start:window_end]
+
+        for pattern in negative_patterns:
+            matches = re.finditer(pattern, context_window)
+            for match in matches:
+                captured = match.group(1).lower() if match.lastindex else ""
+                if term.lower() in captured or captured in term.lower():
+                    return True
+        return False
+
+    # Use the NEW detect_raw_terms_in_message method - returns RawExtraction objects
+    raw_terms = cache.detect_raw_terms_in_message(
+        message,
+        detect_types=['industry', 'profession', 'education']
+    )
+
+    # Filter out terms in negative context and convert to dicts
+    raw_extractions: List[Dict[str, Any]] = []
+    for raw in raw_terms:
+        if is_in_negative_context(raw.term, raw.position[0], raw.position[1]):
+            logger.debug(f"Skipping raw term '{raw.term}' - negative context detected")
+            continue
+
+        # Convert RawExtraction dataclass to dict for state storage
+        raw_extractions.append({
+            'term': raw.term,
+            'type_hint': raw.type_hint,
+            'field_hint': raw.field_hint,
+            'position': raw.position,
+            'detection_method': raw.detection_method,
+            'confidence': raw.confidence
+        })
+
+        logger.info(
+            f"📝 RAW extraction: '{raw.term}' (type: {raw.type_hint}, "
+            f"field: {raw.field_hint}, confidence: {raw.confidence:.2f})"
+        )
+
+    # Also check SPECIALIZED_TERMS for raw extraction
+    for term, mapping in sorted(SPECIALIZED_TERMS.items(), key=lambda x: -len(x[0])):
+        if ' ' in term:
+            pattern = re.escape(term)
+        else:
+            pattern = rf'\b{re.escape(term)}\b'
+
+        match = re.search(pattern, message_lower)
+        if match:
+            start, end = match.start(), match.end()
+            if is_in_negative_context(term, start, end):
+                continue
+
+            # Add as raw extraction (field is known, not inferred)
+            raw_extractions.append({
+                'term': match.group(),
+                'type_hint': 'specialized',  # Mark as specialized term
+                'field_hint': mapping['field'],  # Use exact field (e.g., 'target_company_type')
+                'position': (start, end),
+                'detection_method': 'specialized_terms',
+                'confidence': 0.95,
+                '_specialized_value': mapping['value']  # Store value for normalization
+            })
+
+            logger.info(
+                f"📝 RAW specialized term: '{match.group()}' → {mapping['field']}"
+            )
+
+    logger.debug(
+        f"Raw extraction complete: {len(raw_extractions)} terms found "
+        f"(no normalization - that's next node's job)"
+    )
+    return raw_extractions
+
+
+# ============================================
+# LEGACY: KNOWN_PHRASES and KNOWN_ACRONYMS
+# These dicts are deprecated and kept only for backwards compatibility.
+# New code should use detect_terms_with_ontology() instead.
+# TODO: Remove these once all terms are verified to be in ontology
+# ============================================
+
 # Known acronyms for deterministic pre-detection
 # Multi-word technical phrases (check these first - longer matches win)
 KNOWN_PHRASES = {
@@ -728,11 +995,55 @@ KNOWN_ACRONYMS = {
 def detect_known_acronyms(message: str) -> Dict[str, str]:
     """
     Detect known acronyms AND multi-word phrases.
-    Multi-word phrases checked first (longer matches win).
+
+    ARCHITECTURE (2024-11-29):
+    This function now uses a layered detection approach:
+    1. PRIMARY: OntologyService detection (industry/profession/education)
+       - Uses context-aware field mapping
+       - Full ontology coverage with synonyms
+    2. FALLBACK: SPECIALIZED_TERMS (company types, work arrangements)
+       - For terms not in main ontologies
+    3. LEGACY: KNOWN_PHRASES/KNOWN_ACRONYMS (for backwards compatibility only)
+       - Will be removed once migration is complete
+
     Enhanced with negative context detection to prevent false positives.
     """
     message_lower = message.lower()
     extracted = {}
+
+    # ========================================
+    # STEP 1: Use OntologyService for primary detection
+    # This provides context-aware field mapping for industry/profession/education
+    # ========================================
+    ontology_extracted = detect_terms_with_ontology(message)
+    extracted.update(ontology_extracted)
+
+    logger.debug(f"Ontology detection found {len(ontology_extracted)} terms: {list(ontology_extracted.keys())}")
+
+    # ========================================
+    # STEP 2: Check SPECIALIZED_TERMS (company types, work arrangements)
+    # These are not in the main ontologies yet
+    # ========================================
+    for term, mapping in sorted(SPECIALIZED_TERMS.items(), key=lambda x: -len(x[0])):
+        # Use word boundary for single words, substring for multi-word
+        if ' ' in term:
+            pattern = re.escape(term)
+        else:
+            pattern = rf'\b{re.escape(term)}\b'
+
+        if re.search(pattern, message_lower):
+            field = mapping['field']
+            value = mapping['value']
+
+            if field not in extracted:
+                extracted[field] = value
+                logger.info(f"✅ Specialized term detected: '{term}' → {field}: '{value}'")
+
+    # ========================================
+    # STEP 3: LEGACY - KNOWN_PHRASES/KNOWN_ACRONYMS fallback
+    # Only used for terms not found by OntologyService or SPECIALIZED_TERMS
+    # This will be removed once migration is complete
+    # ========================================
 
     # Negative context patterns that should block detection
     negative_patterns = [
@@ -783,7 +1094,7 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
                     return True
         return False
 
-    # Step 1: Check multi-word phrases first (longer matches)
+    # LEGACY Step 3a: Check multi-word phrases (only if not already found)
     for phrase, mapping in sorted(KNOWN_PHRASES.items(), key=lambda x: -len(x[0])):
         if phrase in message_lower:
             # Skip if phrase appears in negative context
@@ -793,11 +1104,13 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
             field = mapping['field']
             value = mapping['value']
 
+            # Only set if not already set by ontology or specialized terms
             if field not in extracted:
                 extracted[field] = value
-                logger.info(f"✅ Pre-detected phrase: '{phrase}' → {field}: '{value}'")
+                logger.info(f"✅ Legacy phrase detected: '{phrase}' → {field}: '{value}'")
 
-    # Step 2: Check single-word acronyms with transition detection
+    # LEGACY Step 3b: Check single-word acronyms with transition detection
+    # Note: This is only used as fallback for terms not found by OntologyService
     transition_patterns = [
         r'looking for', r'seeking', r'interested in', r'transitioning to', r'moving to',
         r'opportunities in', r'switching to', r'pivot to', r'career change to'
@@ -827,10 +1140,10 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
             field = mapping['field']
             value = mapping['value']
 
-            # Enhanced detection logic for transition scenarios
+            # Only set if not already set by ontology or specialized terms (legacy fallback)
             if field not in extracted:
                 extracted[field] = value
-                logger.info(f"✅ Pre-detected acronym: '{acronym}' → {field}: '{value}'")
+                logger.info(f"✅ Legacy acronym detected: '{acronym}' → {field}: '{value}'")
             elif has_transition_language and field == 'target_industry':
                 # Special handling for transition scenarios - check position in message
                 acronym_position = message_lower.find(acronym)
@@ -1755,6 +2068,15 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             )
             state["dimensions"] = dimensions
             logger.info(f"[{thread_id}] Mapped to {len(dimensions)} dimensions")
+
+        # ============================================
+        # CLEAN SEPARATION: Populate raw_extractions
+        # These are RAW terms (not normalized) for the normalization node to process
+        # Architecture (2024-11-29): extraction outputs raw, normalization converts to canonical
+        # ============================================
+        raw_extractions = detect_raw_extractions(message)
+        state["raw_extractions"] = raw_extractions
+        logger.info(f"[{thread_id}] Raw extractions: {len(raw_extractions)} terms detected (no normalization yet)")
         
         # Log final results (ENHANCED)
         processing_time = (datetime.now() - start_time).total_seconds()
@@ -1776,6 +2098,7 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
         
         # Set minimal state for graceful degradation
         state["extracted_fields"] = {}
+        state["raw_extractions"] = []  # Initialize raw_extractions even on error
         state["extraction_metadata"] = {
             "success": False,
             "intent": "error",
@@ -1783,7 +2106,7 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             "error_id": error_id,
             "error_type": "catastrophic_failure"
         }
-        
+
         return state
 
 async def _perform_primary_extraction_with_context_fix(message: str, context: str, thread_id: str, continuation_metadata: Dict[str, Any] = None) -> Dict[str, Any]:

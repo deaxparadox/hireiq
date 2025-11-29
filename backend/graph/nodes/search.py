@@ -3003,27 +3003,32 @@ def _update_state_with_search_results(
     params: Dict,
     thread_id: str
 ):
-    """Update state with search results"""
-    
+    """Update state with search results including companies and recruiters"""
+
     companies = results.get("companies", [])
-    
+    recruiters = results.get("recruiters", [])
+
     state["query_results"] = {
         "companies": companies,
+        "recruiters": recruiters,  # NEW: Include recruiters from parallel search
         "search_params": params,
         "total_count": len(companies),
+        "recruiter_count": len(recruiters),  # NEW: Track recruiter count
         "source": results.get("source", "unknown"),
         "success": results.get("success", False),
         "performance_metrics": results.get("performance_metrics", {}),
         "processing_info": results.get("processing_info", {}),
         "query_override_info": params.get("query_override_info", {})
     }
-    
-    logger.info(f"[{thread_id}] 🔧 DEBUG: State updated with {len(companies)} companies")
+
+    logger.info(f"[{thread_id}] 🔧 DEBUG: State updated with {len(companies)} companies, {len(recruiters)} recruiters")
     logger.info(f"[{thread_id}] 🔧 DEBUG: Source: {results.get('source')}")
     logger.info(f"[{thread_id}] 🔧 DEBUG: results dict companies count: {len(results.get('companies', []))}")
     logger.info(f"[{thread_id}] 🔧 DEBUG: search success: {results.get('success', False)}")
     if len(companies) == 0:
         logger.error(f"[{thread_id}] 🚨 CRITICAL: Search results contain 0 companies!")
+    if len(recruiters) > 0:
+        logger.info(f"[{thread_id}] ✅ Recruiters included in state: {[r.get('name', 'Unknown') for r in recruiters[:3]]}")
 
 async def _test_database_connection(thread_id: str) -> Dict[str, Any]:
     """Test database connection and RLS policies"""
@@ -3086,6 +3091,89 @@ def _log_search_completion(results: Dict, search_time: float, thread_id: str):
     logger.info(f"{'='*60}\n")
 
 # ============================================
+# RECRUITER SEARCH HELPER FUNCTIONS
+# ============================================
+
+def _extract_industries_for_recruiter_search(
+    search_context: Dict[str, Any],
+    state: ConversationState,
+    thread_id: str
+) -> List[str]:
+    """
+    Extract industries from search context for recruiter matching.
+
+    Uses normalized terms PLUS their synonyms from ontology to maximize recruiter matches.
+    Example: "Financial Technology" has synonyms ["fintech", "finance"] in ontology
+    Recruiters table has "Fintech" so including synonyms ensures matches.
+
+    Args:
+        search_context: The gathered search context
+        state: Full conversation state
+        thread_id: Thread ID for logging
+
+    Returns:
+        List of industries to use for recruiter search (normalized + synonyms)
+    """
+    industries = []
+    industries_lower = set()  # Track lowercase versions to avoid duplicates
+
+    def add_industry(term: str, source: str):
+        """Add industry term if not already present (case-insensitive dedup)"""
+        if term and term.lower() not in industries_lower:
+            industries.append(term)
+            industries_lower.add(term.lower())
+            logger.info(f"[{thread_id}] 📌 Recruiter search - {source}: {term}")
+
+    # Get normalized fields and normalization metadata from state
+    normalized = state.get("normalized_fields", {})
+    normalization_metadata = state.get("normalization_metadata", {})
+
+    # 1. Normalized industry (ontology term, e.g., "Financial Technology")
+    normalized_industry = normalized.get("target_industry")
+    if normalized_industry:
+        add_industry(normalized_industry, "normalized")
+
+    # 2. Get synonyms from normalization metadata (ontology provides these)
+    # This is the KEY: ontology stores synonyms like ["fintech", "finance"] for "Financial Technology"
+    field_results = normalization_metadata.get("field_results", {})
+    industry_result = field_results.get("target_industry", {})
+    industry_metadata = industry_result.get("metadata", {})
+    synonyms = industry_metadata.get("synonyms", [])
+
+    # DEBUG: Log what we're seeing
+    logger.info(f"[{thread_id}] 🔍 SYNONYMS DEBUG: field_results keys={list(field_results.keys())}")
+    logger.info(f"[{thread_id}] 🔍 SYNONYMS DEBUG: industry_result={industry_result}")
+    logger.info(f"[{thread_id}] 🔍 SYNONYMS DEBUG: synonyms={synonyms}")
+
+    for synonym in synonyms:
+        if synonym:
+            # Capitalize for better matching (recruiters table has "Fintech" not "fintech")
+            capitalized = synonym.title() if " " in synonym else synonym.capitalize()
+            add_industry(capitalized, "ontology_synonym")
+
+    # 3. Search context target_industry (may be merged/final value)
+    target_industry = search_context.get("target_industry")
+    if target_industry:
+        add_industry(target_industry, "search_context")
+
+    # 4. Cross-industry enrichments (from profession-to-industry mapping)
+    cross_industry = search_context.get("cross_industry_enrichments", {})
+    enriched_industries = cross_industry.get("enriched_industries", [])
+    for ind in enriched_industries:
+        if ind:
+            add_industry(ind, "cross_industry")
+
+    # 5. Profile industries as fallback
+    profile = state.get("profile", {})
+    profile_target = profile.get("target_industry") or profile.get("current_industry")
+    if profile_target:
+        add_industry(profile_target, "profile")
+
+    logger.info(f"[{thread_id}] 🎯 Final industries for recruiter search: {industries}")
+    return industries
+
+
+# ============================================
 # MAIN NODE FUNCTION
 # ============================================
 
@@ -3137,13 +3225,49 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         
         database_status = await _test_database_connection(thread_id)
         
-        search_results = await _execute_multi_strategy_search_simplified(
+        # =====================================================================
+        # PARALLEL SEARCH: Execute company and recruiter searches concurrently
+        # This improves performance by running both searches simultaneously
+        # =====================================================================
+
+        # Extract industries for recruiter search from search context
+        recruiter_industries = _extract_industries_for_recruiter_search(search_context, state, thread_id)
+
+        # Run company search and recruiter search in parallel using asyncio.gather
+        company_search_task = _execute_multi_strategy_search_simplified(
             search_params, search_context, thread_id, database_status, state
         )
+
+        recruiter_search_task = search_recruiters(
+            industries=recruiter_industries,
+            countries=["Netherlands"],  # Default to Netherlands, can be extended
+            limit=5
+        )
+
+        # Execute both searches in parallel
+        search_results, recruiters = await asyncio.gather(
+            company_search_task,
+            recruiter_search_task,
+            return_exceptions=True  # Don't fail if one search fails
+        )
+
+        # Handle potential exceptions from parallel execution
+        if isinstance(search_results, Exception):
+            logger.error(f"[{thread_id}] Company search failed: {search_results}")
+            search_results = {"companies": [], "success": False}
+
+        if isinstance(recruiters, Exception):
+            logger.error(f"[{thread_id}] Recruiter search failed: {recruiters}")
+            recruiters = []
+
+        logger.info(f"[{thread_id}] 🔄 Parallel search complete: {len(search_results.get('companies', []))} companies, {len(recruiters)} recruiters")
 
         processed_results = await _post_process_search_results(
             search_results, search_params, search_context, thread_id
         )
+
+        # Add recruiters to processed results for state update
+        processed_results["recruiters"] = recruiters if recruiters else []
         
         _update_state_with_search_results(
             state, processed_results, search_params, thread_id
