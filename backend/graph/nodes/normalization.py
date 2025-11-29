@@ -1121,8 +1121,9 @@ async def _cached_industry_normalization(field_value_lower: str, original_value:
                 "confidence": 0.95,
                 "metadata": {
                     "method": "cached_industry_exact",
-                    "naics_code": industry_data.get('naics_codes', [None])[0],
-                    "nace_code": industry_data.get('nace_codes', [None])[0]
+                    # Safe array access: check if list has elements before indexing
+                    "naics_code": industry_data.get('naics_codes', [])[0] if industry_data.get('naics_codes') else None,
+                    "nace_code": industry_data.get('nace_codes', [])[0] if industry_data.get('nace_codes') else None
                 }
             }
         

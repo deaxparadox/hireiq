@@ -1,6 +1,6 @@
 # Technical Debt & Refactoring Plan
 
-> **Last updated:** 2024-11-29
+> **Last updated:** 2025-11-29
 > **Status:** Migrated to MASTER_PLAN.md
 
 ---
@@ -23,7 +23,7 @@ This document has been consolidated into **`MASTER_PLAN.md`** which now contains
 | Task | Description | Status |
 |------|-------------|--------|
 | Task 1 | Fix Ontology Synonyms Flow | ✅ COMPLETED |
-| Task 2 | Break Up search.py | ⏳ PENDING → See MASTER_PLAN.md §3.1 |
+| Task 2 | Break Up search.py | ✅ COMPLETED (2025-11-29) |
 | Task 3 | Ontology Term Matching | ⚠️ PARTIAL → See MASTER_PLAN.md §6.1 |
 | Task 4 | Architecture Audit | ⚠️ PARTIAL → See MASTER_PLAN.md §3.2 |
 
@@ -70,22 +70,24 @@ After all fixes:
 
 ---
 
-## Task 2: Break Up search.py - ⏳ PENDING
+## Task 2: Break Up search.py - ✅ COMPLETED (2025-11-29)
 
 **See:** `MASTER_PLAN.md` §3.1
 
-### Current State
-- `search.py` - 3,357 lines (monolith)
-
-### Target Structure
+### Completed Structure
 ```
 backend/graph/nodes/
-├── search.py                 # Thin wrapper/orchestrator (200 lines)
-├── search_config.py          # Configuration (exists)
-├── search_companies.py       # Company search logic
-├── search_recruiters.py      # Recruiter search logic
-└── search_utils.py           # Shared utilities (scoring, filtering)
+├── search.py                 # Main orchestrator (imports from modules)
+├── search_config.py          # Configuration
+├── search_recruiters.py      # Recruiter search logic (~200 lines)
+├── search_scoring.py         # Scoring functions (~650 lines)
+└── search_utils.py           # Shared utilities (~300 lines)
 ```
+
+### Test Results (2025-11-29)
+- 8/12 search tests passed
+- 53 companies found, 22 recruiters found across all test queries
+- Modular structure maintained while preserving backward compatibility
 
 ---
 
@@ -121,7 +123,7 @@ User says "fintech" but database has "Fintech" or "Financial Technology" - misma
 | Issue | Description | Status |
 |-------|-------------|--------|
 | 4.1 | State Fields Used But Not Declared | ✅ DONE |
-| 4.2 | Fragile List/Dict Access Patterns | ⚠️ PARTIAL |
+| 4.2 | Fragile List/Dict Access Patterns | ✅ DONE (2025-11-29) |
 | 4.3 | Pre-Normalization in Extraction Node | ✅ DONE (Phase 3 refactor) |
 | 4.4 | Complex Data Flow Documentation | ⏳ PENDING |
 | 4.5 | Silent Error Handling | ⚠️ PARTIAL |

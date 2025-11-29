@@ -296,8 +296,8 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         
         logger.info(f"[{thread_id}] 🔄 FORCE FRESH SEARCH - Using fresh query results: {len(companies_from_query)} companies")
         
-        # Log first company for debugging
-        if companies_from_query:
+        # Log first company for debugging (safe access with bounds check)
+        if companies_from_query and companies_to_display:
             first_company = companies_to_display[0].get('name', 'Unknown')
             has_match_reasons = 'match_reasons' in companies_to_display[0]
             actual_match_reasons = companies_to_display[0].get('match_reasons', [])
@@ -306,12 +306,13 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         # Normal flow: Use enriched_results first, fall back to query_results
         companies_to_display = enriched_results or companies_from_query
         
-        if enriched_results:
+        # Safe access: check list has elements before indexing
+        if enriched_results and len(enriched_results) > 0:
             first_company = enriched_results[0].get('name', 'Unknown')
             has_match_reasons = 'match_reasons' in enriched_results[0]
             logger.info(f"[{thread_id}] ✅ Using enriched results: {len(enriched_results)} companies")
             logger.info(f"[{thread_id}] ✅ First enriched company: {first_company} (has match_reasons: {has_match_reasons})")
-        elif companies_from_query:
+        elif companies_from_query and len(companies_from_query) > 0:
             first_company = companies_from_query[0].get('name', 'Unknown')
             has_match_reasons = 'match_reasons' in companies_from_query[0]
             logger.info(f"[{thread_id}] ✅ Using query results: {len(companies_from_query)} companies")
