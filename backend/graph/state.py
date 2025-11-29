@@ -179,24 +179,38 @@ class ConversationState(TypedDict):
     # Architecture (2024-11-29): Clean separation of concerns
     # - Extraction outputs RAW terms (raw_extractions)
     # - Normalization converts to canonical forms (normalized_fields)
+    #
+    # FIELD OWNERSHIP (which node WRITES each field):
+    # ┌─────────────────────────┬─────────────────────────────────────────┐
+    # │ Field                   │ Written By                              │
+    # ├─────────────────────────┼─────────────────────────────────────────┤
+    # │ raw_extractions         │ extraction node (raw terms only)        │
+    # │ extracted_fields        │ extraction node (LEGACY - do not use)   │
+    # │ extraction_metadata     │ extraction node (intent, confidence)    │
+    # │ normalized_fields       │ normalization node (canonical forms)    │
+    # │ normalization_metadata  │ normalization node (synonyms, codes)    │
+    # └─────────────────────────┴─────────────────────────────────────────┘
     # ============================================
 
-    # NEW: Raw extractions from extraction node - NOT normalized
+    # --- EXTRACTION NODE WRITES THESE ---
+    # Raw extractions: exact terms as user wrote them (NOT canonical)
     # Contains: List of {term, type_hint, field_hint, position, detection_method, confidence}
-    # These are the exact terms user wrote, NOT canonical forms
     raw_extractions: List[Dict[str, Any]]
 
     # LEGACY (for backwards compatibility during migration)
     # Will be deprecated once all code uses raw_extractions + normalized_fields
     extracted_fields: Dict[str, Any]  # Includes: company, target_industry, etc.
 
-    # Canonical forms produced by normalization node
-    normalized_fields: Dict[str, Any]  # Includes: normalized versions of extracted fields
-
     # Metadata for extraction process (intent, confidence, etc.)
     extraction_metadata: Dict[str, Any]  # Includes: intent, confidence, dimensions, etc.
 
-    # Metadata for normalization process (mapping details, synonyms for search)
+    # --- NORMALIZATION NODE WRITES THESE ---
+    # Canonical forms produced by normalization (e.g., "fintech" → "Financial Technology")
+    normalized_fields: Dict[str, Any]  # Includes: normalized versions of extracted fields
+
+    # Normalization metadata with knowledge graph readiness data
+    # Includes: raw_input, canonical, match_method, confidence, synonyms_for_search,
+    #           standard_codes (NAICS, NACE, ISCO), relationships, provenance
     normalization_metadata: Dict[str, Any]  # Includes: field_results with synonyms for query expansion
     
     # NEW: Dimension mapping results (persistent across turns)

@@ -2781,28 +2781,17 @@ Education-based search:
         
         logger.info(f"[{thread_id}] Extraction successful - Intent: {result['intent']}, Fields: {list(mapped_fields.keys())}")
         
-        # Merge pre-detected acronyms (they override LLM if present)
-        # BUT respect continuation context preserve_context
-        if pre_detected:
-            preserve_fields = set()
-            if continuation_metadata and continuation_metadata.get('is_continuation'):
-                preserve_fields = set(continuation_metadata.get('preserve_context', []))
+        # PHASE A REFACTOR (2024-11-29):
+        # REMOVED pre_detected merge into extracted_fields
+        # Canonical forms are now created ONLY in normalization node
+        # raw_extractions (set in extract_with_gemini) contains raw terms
+        # normalization node will convert raw → canonical
+        #
+        # The LLM prompt hint is still used for better extraction accuracy
+        # but we no longer pollute extracted_fields with pre-normalized values
+        logger.debug(f"[{thread_id}] Phase A: Skipping pre_detected merge - normalization handles canonical forms")
 
-            # Only merge pre-detected fields that are not being preserved
-            filtered_pre_detected = {}
-            for field, value in pre_detected.items():
-                if field not in preserve_fields:
-                    filtered_pre_detected[field] = value
-                else:
-                    logger.info(f"🔒 [{thread_id}] Skipping pre-detected '{field}': '{value}' due to continuation preserve_context")
-
-            if filtered_pre_detected:
-                mapped_fields.update(filtered_pre_detected)
-                logger.info(f"[{thread_id}] Merged pre-detected acronym into extraction result (filtered)")
-            else:
-                logger.info(f"[{thread_id}] No pre-detected fields merged due to continuation context")
-
-        # Update extraction result with merged fields
+        # Update extraction result with LLM-extracted fields only (no pre-detected canonical forms)
         extraction_result["extracted_fields"] = mapped_fields
 
         # Detect and flag ambiguities
