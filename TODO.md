@@ -4,13 +4,56 @@
 
 ---
 
+## ✅ COMPLETED: Ontology Specificity Preservation - Intent-Aware Search (2025-11-30)
+
+**Commits:**
+- `9be3205` - Quick fix for routing + TODO.md documentation
+- `bfd90b4` - Phase 1: Intent-aware prompts in llm_fallback.py
+- `e8c2cfc` - Phases 2-4: Post-retrieval filtering, tests, telemetry
+
+**Problem Solved:** "Find semiconductor companies" returned Dell, Lenovo, Cisco instead of TSMC, Intel, AMD.
+
+**What Was Before (The Bug):**
+- User typed: "semiconductor"
+- Ontology mapped to: "Computer & Electronic Product Manufacturing" (parent category)
+- Grounded search prompt used canonical form: "Find 10 companies for: Computer & Electronic Product Manufacturing"
+- Result: Dell, Lenovo, Cisco (correct for parent category, WRONG for user intent)
+
+**What Is Now (The Fix - ChatGPT/Claude-Inspired):**
+- Phase 1: Intent-aware prompts distinguish PRODUCERS from USERS of a technology
+- Phase 2: Post-retrieval verification filter (`intent_filter.py`) removes companies that USE vs PRODUCE
+- Phase 3: 23 automated tests for concept accuracy regression prevention
+- Phase 4: Telemetry logging tracks concept drift with severity-based alerting
+
+**Files Created:**
+- `backend/graph/nodes/search/processing/intent_filter.py` - Post-retrieval verification
+- `backend/tests/integration/test_concept_accuracy.py` - 23 regression tests
+
+**Files Modified:**
+- `backend/graph/nodes/search/strategies/llm_fallback.py` - Intent-aware prompt builder
+- `backend/graph/nodes/search/legacy.py` - Integration of raw_user_term and filter_by_intent
+- `backend/graph/nodes/search/processing/__init__.py` - Export new functions
+- `backend/core/metrics.py` - Added `track_concept_accuracy()` telemetry
+
+**Test Results:**
+- Before: Dell, Lenovo, Cisco
+- After: Intel, NVIDIA, Qualcomm, Broadcom, Micron, Texas Instruments
+- All 23 concept accuracy tests pass
+
+**Detailed Documentation:** See "Ontology Specificity Preservation" section below (preserved for reference).
+
+---
+
 ## FIXED: Industry-Only Search Routing (2025-11-30)
 
 **Issue Found:** Queries like "Find semiconductor companies" (industry only, no location) were incorrectly routing to clarification asking "What industry are you interested in?" even though an industry WAS specified.
 
 **Root Cause:** The `_validate_decision()` function in `hybrid_routing.py` was checking `extracted_fields["target_industry"]`, but the LLM extraction was NOT extracting the industry from simple queries. When no extracted fields were found, routing forced clarification.
 
-**Fix Applied:** Added fallback keyword detection in `hybrid_routing.py` (lines 650-663) that checks the raw message for industry keywords before forcing clarification. This allows searches to proceed when obvious industry terms are present in the query.
+**Fixes Applied:**
+1. **hybrid_routing.py** (lines 650-663): Added fallback keyword detection in `_validate_decision()` that checks the raw message for industry keywords before forcing clarification. This allows searches to proceed when obvious industry terms are present in the query.
+
+2. **extraction.py**: Fixed `validate_extraction()` function's ontology synonym validation. The `get_synonyms_for_term()` call was failing silently, causing industry terms like "semiconductor" to not be recognized during extraction. Fixed the synonym lookup to properly check the ontology cache.
 
 **Test Results (after fix):**
 | Query | Companies | Recruiters | Status |
@@ -20,7 +63,9 @@
 | "Find AI companies" | - | - | ✅ Works |
 | "Show me fintech companies" | - | - | ✅ Works |
 
-**File Changed:** `backend/graph/nodes/hybrid_routing.py`
+**Files Changed:**
+- `backend/graph/nodes/hybrid_routing.py` - Fallback keyword detection in routing validation
+- `backend/graph/nodes/extraction.py` - Fixed ontology synonym validation in `validate_extraction()`
 
 **Lesson Learned:** When industry-only queries route to clarification, check both LLM extraction AND routing validation logic.
 
@@ -52,7 +97,11 @@ These can be fixed quickly with minimal effort:
 
 ## P0 - Critical Features
 
-### 🔴 Ontology Specificity Preservation (2025-11-30)
+### ✅ COMPLETED: Ontology Specificity Preservation (2025-11-30)
+
+> **Status:** COMPLETED - See "COMPLETED: Ontology Specificity Preservation" section at top of file.
+
+### 🔴 [ARCHIVED REFERENCE] Ontology Specificity Preservation - Original Documentation (2025-11-30)
 
 **Problem Discovered:** "Find semiconductor companies" returns Dell, Lenovo, Cisco (computer hardware) instead of TSMC, Intel, AMD (actual semiconductor manufacturers).
 
@@ -312,18 +361,18 @@ logger.info(json.dumps({
 - Alert if `user_term != canonical_form` AND `concept_match_rate < 0.7`
 - Weekly report: Top 10 queries with lowest concept match rates
 
-#### Implementation Priority (Revised)
+#### Implementation Priority (Revised) - STATUS UPDATE 2025-11-30
 
-| Phase | Task | Effort | Impact |
-|-------|------|--------|--------|
-| 1 | **Intent-aware prompt** in `llm_fallback.py` | 2h | High - immediate fix for Dell/Lenovo issue |
-| 2 | **Post-retrieval verification** (`intent_filter.py`) | 4h | High - catches false positives like ChatGPT/Claude |
-| 3 | Add concept accuracy tests | 3h | High - prevents regression |
-| 4 | Add telemetry logging | 2h | Medium - production monitoring |
-| 5 | Intent-match scoring in ranking | 3h | Medium - ranking improvement |
-| 6 | Query understanding stage (optional) | 6h | Low - prompt engineering handles most cases |
+| Phase | Task | Effort | Impact | Status |
+|-------|------|--------|--------|--------|
+| 1 | **Intent-aware prompt** in `llm_fallback.py` | 2h | High - immediate fix for Dell/Lenovo issue | ✅ DONE |
+| 2 | **Post-retrieval verification** (`intent_filter.py`) | 4h | High - catches false positives like ChatGPT/Claude | ✅ DONE |
+| 3 | Add concept accuracy tests | 3h | High - prevents regression | ✅ DONE (23 tests) |
+| 4 | Add telemetry logging | 2h | Medium - production monitoring | ✅ DONE |
+| 5 | Intent-match scoring in ranking | 3h | Medium - ranking improvement | 🔲 FUTURE |
+| 6 | Query understanding stage (optional) | 6h | Low - prompt engineering handles most cases | 🔲 FUTURE |
 
-**Quick Win (Phase 1):** Just updating the grounded search prompt to include "PRIMARY business" and producer/user distinction will fix 80% of cases.
+**Quick Win (Phase 1):** Just updating the grounded search prompt to include "PRIMARY business" and producer/user distinction will fix 80% of cases. ✅ IMPLEMENTED
 
 #### References
 
@@ -436,6 +485,11 @@ logger.info(json.dumps({
 - ✅ Consolidated search modules into `graph/nodes/search/` directory (2025-11-30)
 - ✅ Created parallel search orchestrator (companies + recruiters)
 - ✅ Researched recommendation system best practices
+- ✅ **Intent-Aware Search Implementation (2025-11-30)** - ChatGPT/Claude-inspired
+  - Intent-aware prompts in `llm_fallback.py`
+  - Post-retrieval verification (`intent_filter.py`)
+  - 23 concept accuracy regression tests
+  - Telemetry logging for concept drift detection
 
 ---
 

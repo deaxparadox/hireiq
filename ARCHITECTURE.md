@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.0 (with LangGraph Store)
-**Last Updated:** 2025-11-29
+**Version:** 2.1 (with Intent-Aware Search)
+**Last Updated:** 2025-11-30
 **Status:** Production-Ready
 
 ---
@@ -437,19 +437,124 @@ backend/graph/nodes/search/
 │   ├── fuzzy.py             # supabase_fuzzy_match()
 │   ├── semantic.py          # supabase_semantic_search()
 │   ├── broad.py             # supabase_broad_search()
-│   ├── llm_fallback.py      # llm_generate_companies()
+│   ├── llm_fallback.py      # llm_generate_companies() + intent-aware prompts
 │   ├── filters.py           # apply_location_filter(), apply_enriched_filters()
 │   └── helpers.py           # get_industry_variations(), generate_semantic_keywords()
 │
 ├── processing/              # Post-processing modules
 │   ├── __init__.py
-│   └── dedup.py             # deduplicate_companies(), normalize_company_name()
+│   ├── dedup.py             # deduplicate_companies(), normalize_company_name()
+│   └── intent_filter.py     # ✨ NEW: filter_by_intent(), verify_company_intent()
 │
 └── ranking/                 # Ranking interface
     └── __init__.py          # Re-exports from scoring.py
 ```
 
-**Known Issue (2025-11-30):** Some query types (semiconductor, AI, recruiter-only) are routed to clarification instead of search due to routing logic in `hybrid_routing.py`. This is a pre-existing issue, not caused by the search refactor.
+### 4.4 Intent-Aware Search Pipeline (NEW - 2025-11-30)
+
+The search system now includes ChatGPT/Claude-inspired intent verification to distinguish between companies that **PRODUCE** vs **USE** a technology.
+
+**The Problem (Before):**
+```
+User: "Find semiconductor companies"
+  │
+  ▼ Ontology maps "semiconductor" → "Computer & Electronic Product Manufacturing"
+  │
+  ▼ LLM prompt: "Find companies for: Computer & Electronic Product Manufacturing"
+  │
+  ▼ Result: Dell, Lenovo, Cisco (WRONG - these USE chips, don't make them)
+```
+
+**The Solution (After - Intent-Aware Search):**
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                 INTENT-AWARE SEARCH PIPELINE (2025-11-30)                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   User: "Find semiconductor companies"                                       │
+│        │                                                                     │
+│        ▼                                                                     │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  STAGE 1: Intent-Aware Prompt (llm_fallback.py)                      │  │
+│   │                                                                       │  │
+│   │  OLD PROMPT (WRONG):                                                  │  │
+│   │  "Find 10 companies for: Computer & Electronic Product Manufacturing" │  │
+│   │                                                                       │  │
+│   │  NEW PROMPT (CORRECT):                                                │  │
+│   │  "Find companies whose PRIMARY BUSINESS is semiconductor.             │  │
+│   │   ✅ INCLUDE: Companies that PRODUCE/CREATE/DESIGN semiconductors     │  │
+│   │   ❌ EXCLUDE: Companies that merely USE/CONSUME semiconductors        │  │
+│   │   Example: Include Intel, NVIDIA. Exclude Dell, Lenovo."              │  │
+│   └───────────────────────────────┬──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  STAGE 2: Post-Retrieval Verification (intent_filter.py)             │  │
+│   │                                                                       │  │
+│   │  For each company returned by search:                                 │  │
+│   │  ┌────────────────────────────────────────────────────────────────┐  │  │
+│   │  │ filter_by_intent(companies, raw_term="semiconductor")          │  │  │
+│   │  │                                                                 │  │  │
+│   │  │ 1. Quick check: Is company in KNOWN_PRODUCERS or KNOWN_USERS?  │  │  │
+│   │  │    - "intel" → producer ✅                                      │  │  │
+│   │  │    - "dell" → user ❌ (filtered out)                            │  │  │
+│   │  │                                                                 │  │  │
+│   │  │ 2. Description analysis: Count producer vs user signals        │  │  │
+│   │  │    - "manufactures chips" → producer signal                    │  │  │
+│   │  │    - "uses latest processors" → user signal                    │  │  │
+│   │  │                                                                 │  │  │
+│   │  │ 3. Optional: LLM verification for unclear cases                │  │  │
+│   │  └────────────────────────────────────────────────────────────────┘  │  │
+│   └───────────────────────────────┬──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  STAGE 3: Telemetry & Alerting (metrics.py)                          │  │
+│   │                                                                       │  │
+│   │  track_concept_accuracy(                                              │  │
+│   │      raw_term="semiconductor",                                        │  │
+│   │      canonical_term="Computer & Electronic Product Manufacturing",   │  │
+│   │      match_rate=0.85,  # 85% of results are actual chip makers       │  │
+│   │      filtered_out=["Dell", "Lenovo"]                                  │  │
+│   │  )                                                                    │  │
+│   │                                                                       │  │
+│   │  Alerting rules:                                                      │  │
+│   │  - match_rate < 30%: 🚨 SEVERE CONCEPT DRIFT (error log)             │  │
+│   │  - match_rate < 50%: ⚠️ CONCEPT DRIFT DETECTED (warning log)         │  │
+│   │  - match_rate >= 50%: ✅ Concept accuracy OK (info log)              │  │
+│   └───────────────────────────────┬──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   FINAL RESULT: Intel, NVIDIA, Qualcomm, Broadcom, Micron (CORRECT!)        │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Key Files:**
+| File | Purpose |
+|------|---------|
+| `strategies/llm_fallback.py` | Intent-aware prompt builder (`_build_intent_aware_prompt()`) |
+| `processing/intent_filter.py` | Post-retrieval verification (`filter_by_intent()`, `verify_company_intent()`) |
+| `core/metrics.py` | Concept drift telemetry (`track_concept_accuracy()`) |
+| `tests/integration/test_concept_accuracy.py` | 23 regression tests |
+
+**Known Producers Lists (in intent_filter.py):**
+```python
+KNOWN_PRODUCERS = {
+    "semiconductor": {
+        "producers": ["tsmc", "intel", "nvidia", "amd", "qualcomm", "broadcom", ...],
+        "users": ["dell", "lenovo", "hp", "cisco", "apple", ...]
+    },
+    "ai": {
+        "producers": ["openai", "anthropic", "deepmind", "hugging face", ...],
+        "users": ["salesforce", "adobe", "sap", "oracle", ...]
+    },
+    "fintech": {
+        "producers": ["stripe", "adyen", "plaid", "revolut", ...],
+        "users": ["chase", "jpmorgan", "wells fargo", ...]
+    }
+}
+```
 
 ---
 
@@ -918,5 +1023,5 @@ LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 
 ---
 
-**Last Updated:** 2025-11-29
-**Version:** 2.0 (with LangGraph Store for long-term memory)
+**Last Updated:** 2025-11-30
+**Version:** 2.1 (with Intent-Aware Search + LangGraph Store for long-term memory)
