@@ -4353,14 +4353,21 @@ def _update_state_with_results(
 
     # PHASE 2: Add turn classification for ChatGPT-style multi-turn handling
     # This helps downstream nodes understand how to handle context
+    # REFACTORED: Now uses centralized turn_utils.classify_turn_structural
+    # which uses STATE DIFF as primary signal (not just string patterns)
     if message and conversation_context is not None:
+        from graph.nodes.turn_utils import classify_turn_structural
+
         pending_clarifications = state.get("pending_clarifications", [])
-        turn_classification = _classify_conversation_turn(
+        shown_companies = conversation_context.get("shown_companies", [])
+
+        turn_classification = classify_turn_structural(
             message=message,
             intent=results["intent"],
             extracted_fields=results["extracted_fields"],
             conversation_context=conversation_context,
             pending_clarifications=pending_clarifications,
+            shown_companies=shown_companies,
             thread_id=thread_id
         )
         state["extraction_metadata"]["turn_classification"] = turn_classification
@@ -4591,6 +4598,21 @@ def _classify_conversation_turn(
             is_location_change = has_location and current_location and \
                 extracted_fields.get("location", "").lower() != current_location.lower()
 
+            # CRITICAL FIX: Reference-based refinement patterns
+            # These indicate user wants to filter/narrow PREVIOUS results
+            # Examples: "which ones are in Amsterdam?", "any of those in fintech?"
+            reference_refinement_patterns = [
+                "which ones", "which one",           # "which ones are in Amsterdam?"
+                "any of them", "any of those", "any of these",  # "any of them hiring?"
+                "those in", "these in",              # "those in Berlin"
+                "the ones", "ones in", "ones that", "ones with",  # "the ones in Europe"
+                "from those", "from these",          # "from those, show me..."
+                "of those", "of these",              # "of those, which..."
+                "among them", "among those",         # "among them, any in..."
+                "only the", "just the",              # "only the remote ones"
+            ]
+            has_reference_refinement = any(p in message_lower for p in reference_refinement_patterns)
+
             # Refinement indicators: only adding filters, not changing core criteria
             refinement_only_patterns = [
                 "only", "just", "filter", "narrow", "limit",
@@ -4601,11 +4623,32 @@ def _classify_conversation_turn(
             # If only company_type extracted (e.g., "startup only please"), it's refinement
             is_pure_refinement = has_company_type and not has_industry and not has_location
 
+            # CRITICAL FIX: Reference-based refinement should ALWAYS preserve context
+            # "which ones are in Amsterdam?" should add location to existing industry
+            if has_reference_refinement:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                result["reasoning"] = f"Reference-based refinement detected: filtering previous results"
+                logger.info(f"🔄 TURN [{thread_id}]: refinement - {result['reasoning']}")
+                return result
+
             if is_pure_refinement or (has_refinement_language and not is_industry_change and not is_location_change):
                 result["turn_type"] = "refinement"
                 result["preserve_context"] = True
                 result["preserve_shown"] = True  # Exclude already shown companies
                 result["reasoning"] = f"Adding filter to existing search (company_type: {has_company_type}, refinement_language: {has_refinement_language})"
+                logger.info(f"🔄 TURN [{thread_id}]: refinement - {result['reasoning']}")
+                return result
+
+            # CRITICAL FIX: If ADDING location (not changing) with existing industry, it's refinement
+            # "which ones are in Amsterdam?" after "show me fintech" = fintech + Amsterdam
+            is_adding_location = has_location and not current_location
+            if is_adding_location and current_industry and not has_industry:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                result["reasoning"] = f"Adding location filter to existing industry search"
                 logger.info(f"🔄 TURN [{thread_id}]: refinement - {result['reasoning']}")
                 return result
 

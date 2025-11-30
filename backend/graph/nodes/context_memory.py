@@ -476,23 +476,34 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         logger.error(f"🔍 [{thread_id}] PREVIOUS_SEARCH at start: {previous_search}")
         logger.error(f"🔍 [{thread_id}] FULL CONTEXT KEYS: {list(context.keys())}")
         logger.error(f"🔍 [{thread_id}] CURRENT_MESSAGE: '{inputs.get('current_message', 'NONE')}')")
-        
-        # CRITICAL FIX: Detect refinement vs new search
-        is_search_refinement = _is_context_refinement(
-            current_message, previous_search, extracted, normalized, intent, thread_id
-        )
 
-        # ALSO CHECK: Trust extraction's continuation detection
+        # REFACTORED: Read turn_classification from extraction_metadata
+        # This is the SINGLE SOURCE OF TRUTH - no duplicate pattern matching here
+        from graph.nodes.turn_utils import is_refinement_turn, is_continuation_turn
+
+        extraction_metadata = state.get("extraction_metadata", {}) if state else {}
+        turn_classification = extraction_metadata.get("turn_classification", {})
+        turn_type = turn_classification.get("turn_type", "other")
+        preserve_context = turn_classification.get("preserve_context", False)
+
+        # Use turn_classification as primary decision source
+        is_search_refinement = is_refinement_turn(turn_classification)
+        is_continuation = is_continuation_turn(turn_classification)
+
+        # Fallback: Also check continuation_metadata for backward compatibility
         continuation_metadata = inputs.get("continuation_metadata", {})
-        is_continuation = continuation_metadata.get("is_continuation", False)
+        is_continuation_legacy = continuation_metadata.get("is_continuation", False)
 
         # Use either detection method (more permissive)
-        should_merge = is_search_refinement or is_continuation
+        should_merge = is_search_refinement or is_continuation or is_continuation_legacy
 
         # Log the decision for debugging
-        logger.error(f"🔧 [{thread_id}] REFINEMENT DECISIONS:")
-        logger.error(f"   _is_context_refinement: {is_search_refinement}")
-        logger.error(f"   continuation_metadata: {is_continuation}")
+        logger.error(f"🔧 [{thread_id}] REFINEMENT DECISIONS (REFACTORED):")
+        logger.error(f"   turn_type from extraction: {turn_type}")
+        logger.error(f"   preserve_context: {preserve_context}")
+        logger.error(f"   is_refinement_turn: {is_search_refinement}")
+        logger.error(f"   is_continuation_turn: {is_continuation}")
+        logger.error(f"   continuation_metadata (legacy): {is_continuation_legacy}")
         logger.error(f"   final decision: {should_merge}")
 
         if should_merge:
@@ -650,33 +661,74 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
     return context
 
 # ============================================
-# CONTEXT REFINEMENT DETECTION - FIXED
+# CONTEXT REFINEMENT DETECTION - DEPRECATED
 # ============================================
 
-def _is_context_refinement(message: str, previous_search: Dict, extracted: Dict, 
+def _is_context_refinement(message: str, previous_search: Dict, extracted: Dict,
                           normalized: Dict, intent: str, thread_id: str) -> bool:
     """
-    FIXED: Intelligent refinement detection
-    
-    Returns True if user is refining existing search (e.g., "what about BESS companies")
-    Returns False if completely new search
+    DEPRECATED: This function is no longer used as primary decision source.
+
+    As of the architectural refactor, turn classification is now done in
+    extraction.py using turn_utils.classify_turn_structural(), which provides
+    a SINGLE SOURCE OF TRUTH.
+
+    context_memory now reads from state["extraction_metadata"]["turn_classification"]
+    instead of duplicating pattern matching logic here.
+
+    This function is kept for backward compatibility but should not be called.
+
+    See: graph/nodes/turn_utils.py for the new implementation.
     """
-    
+    logger.warning(f"[{thread_id}] DEPRECATED: _is_context_refinement called - use turn_utils.classify_turn_structural instead")
+
     if not previous_search:
         return False
-    
+
     if intent == "refine_search":
         return True
-    
+
     message_lower = message.lower()
-    
-    # Refinement phrases that indicate adding/changing ONE aspect
+
+    # CRITICAL FIX: Reference-based refinement patterns
+    # These indicate the user wants to filter/narrow PREVIOUS results
+    # Examples: "which ones are in Amsterdam?", "any of those in fintech?"
+    reference_refinement_patterns = [
+        "which ones",       # "which ones are in Amsterdam?"
+        "which one",        # "which one is in Berlin?"
+        "any of them",      # "any of them in fintech?"
+        "any of those",     # "any of those hiring?"
+        "any of these",     # "any of these remote?"
+        "those in",         # "those in Amsterdam"
+        "these in",         # "these in Berlin"
+        "the ones",         # "the ones in Europe"
+        "ones in",          # "ones in Germany"
+        "ones that",        # "ones that are remote"
+        "ones with",        # "ones with Python"
+        "from those",       # "from those, show me..."
+        "from these",       # "from these results..."
+        "of those",         # "of those, which..."
+        "of these",         # "of these companies..."
+        "among them",       # "among them, any in..."
+        "among those",      # "among those..."
+        "filter to",        # "filter to only startups"
+        "narrow to",        # "narrow to Berlin"
+        "narrow down",      # "narrow down to remote"
+        "only the",         # "only the remote ones"
+        "just the",         # "just the startups"
+    ]
+
+    if any(pattern in message_lower for pattern in reference_refinement_patterns):
+        logger.info(f"[{thread_id}] Reference-based refinement detected: {message[:50]}")
+        return True
+
+    # Direct refinement phrases that indicate adding/changing ONE aspect
     refinement_phrases = [
         "only in", "in ", "only ", "just ", "specifically ",
         "with ", "that have", "which have", "that are",
         "mid-sized", "startup", "large", "small", "enterprise"
     ]
-    
+
     if any(phrase in message_lower for phrase in refinement_phrases):
         logger.info(f"[{thread_id}] Refinement detected by phrase: {message[:50]}")
         return True

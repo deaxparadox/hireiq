@@ -346,6 +346,91 @@ When you send a message, it flows through 12 specialized processing steps:
 | 11 | response | `response.py` | Generate response | 500ms |
 | 12 | feedback | `feedback.py` | Log analytics | 50ms |
 
+### 4.2.1 Turn Classification System (NEW - 2025-11-30)
+
+**File:** `backend/graph/nodes/turn_utils.py`
+
+The turn classification system provides a **SINGLE SOURCE OF TRUTH** for multi-turn conversation handling. It follows Dialog State Tracking (DST) principles.
+
+**Architecture:**
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    TURN CLASSIFICATION FLOW                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   User Message: "Out of these, which are remote?"                           │
+│        │                                                                     │
+│        ▼                                                                     │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  EXTRACTION NODE (extraction.py)                                     │  │
+│   │  - Calls classify_turn_structural() from turn_utils.py               │  │
+│   │  - Writes turn_classification to extraction_metadata                 │  │
+│   └───────────────────────────────┬──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  CONTEXT_MEMORY NODE (context_memory.py)                             │  │
+│   │  - READS turn_classification (does NOT duplicate logic)              │  │
+│   │  - Merges or replaces context based on turn_type                     │  │
+│   └───────────────────────────────┬──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   turn_type = "refinement" → preserve_context=True, preserve_shown=True     │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Turn Types:**
+| Type | Description | preserve_context | preserve_shown |
+|------|-------------|-----------------|----------------|
+| `new_search` | Fresh search with new criteria | False | False |
+| `refinement` | Adding/removing constraints | True | True |
+| `continuation` | More of same results | True | True |
+| `clarification_answer` | Answering bot's question | True | True |
+| `profile_share` | Sharing personal info | True | True |
+| `greeting` | Social interaction | True | True |
+
+**Pattern Groups (Single Source of Truth):**
+```python
+# Reference patterns → refinement
+REFERENCE_FILTER_PATTERNS = ["which ones", "those in", "only the", " too", " also", ...]
+SUBSET_FROM_PREVIOUS_PATTERNS = ["out of these", "from the list", ...]
+EXCLUSION_PATTERNS = ["but not", "except for", "without", ...]
+PREFERENCE_PATTERNS = ["sort by", "prioritize", "show the best", ...]
+
+# Continuation patterns
+CONTINUATION_PATTERNS = ["show me more", "tell me about", "the second one", ...]
+POSITIONAL_REFERENCE_PATTERNS = ["number 1", "#2", "the last one", ...]
+```
+
+**Signal Priority in classify_turn_structural():**
+0. **Positional resolution** (NON-HEURISTIC) - "the second one" → resolves to `target_company_id`
+1. Clarification answer (open/recently answered + short message)
+2. Greeting (greeting pattern + ≤5 words)
+3. Continuation (explicit patterns like "show me more")
+4. Search refinement (subset > exclusion > preference > filter > additive)
+5. Core field replacement → new_search
+6. Profile sharing
+7. Default: other
+
+**Positional Reference Resolution (Deterministic):**
+```python
+# resolve_positional_reference() maps ordinals directly to indices:
+"the first one"  → index 0 → shown_companies[0]
+"the second one" → index 1 → shown_companies[1]
+"number 3"       → index 2 → shown_companies[2]
+"#2"             → index 1 → shown_companies[1]
+"the last one"   → index -1 → shown_companies[-1]
+
+# Returns:
+{
+    "target_company_id": "company-uuid",
+    "target_company_name": "Adyen",
+    "positional_resolved": True
+}
+```
+This is NOT heuristic - it's a direct ordinal → index mapping with regex extraction.
+
 ### 4.3 Search Architecture (Milestone 1 - 2025-11-30)
 
 The search system has been modularized into clean, testable modules:

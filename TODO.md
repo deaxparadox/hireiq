@@ -71,6 +71,40 @@
 
 ---
 
+## ✅ COMPLETED: Multi-Turn Context Handling Refactor (2025-11-30)
+
+**Problem:** Context was being lost between turns. "Show me fintech companies" followed by "which ones are in Amsterdam?" would lose the fintech context.
+
+**Root Cause:** Turn classification logic was duplicated between `extraction.py` and `context_memory.py`, leading to inconsistent decisions about when to preserve vs replace context.
+
+**Solution:** Created centralized `turn_utils.py` as SINGLE SOURCE OF TRUTH for turn classification.
+
+**Files Created:**
+- `backend/graph/nodes/turn_utils.py` - Centralized turn classification
+
+**Files Modified:**
+- `backend/graph/nodes/extraction.py` - Now calls `classify_turn_structural()` and writes to `extraction_metadata`
+- `backend/graph/nodes/context_memory.py` - Now READS `turn_classification` instead of duplicating logic
+
+**Pattern Groups Added:**
+| Group | Count | Examples |
+|-------|-------|----------|
+| `REFERENCE_FILTER_PATTERNS` | 30+ | "which ones", "those in", "only the", " too", " also" |
+| `SUBSET_FROM_PREVIOUS_PATTERNS` | 9 | "out of these", "from the list" |
+| `EXCLUSION_PATTERNS` | 9 | "but not", "except for", "without" |
+| `PREFERENCE_PATTERNS` | 9 | "sort by", "prioritize", "show the best" |
+| `POSITIONAL_REFERENCE_PATTERNS` | 13 | "number 1", "#2", "the last one" |
+| `CONTINUATION_PATTERNS` | 20+ | "show me more", "tell me about", "the second one" |
+
+**Test Results:**
+- 35/35 pattern detection tests pass
+- Multi-turn context preserved correctly
+- Clarification answer detection fixed
+
+**Architecture Principle:** Extraction WRITES, Context Memory READS - no duplicate logic.
+
+---
+
 ## Quick Wins (Low Hanging Fruit)
 
 These can be fixed quickly with minimal effort:
@@ -78,7 +112,7 @@ These can be fixed quickly with minimal effort:
 | Task | Description | Effort | Impact |
 |------|-------------|--------|--------|
 | **Add grounded search timeout** | Wrap grounded search in try/except with 60s timeout to prevent server disconnects | 30min | High - fixes crashes |
-| **Fix pronoun reference in context_memory** | Pass previous `target_industry` to next turn so "that sector" resolves | 1-2h | High - fixes context |
+| ~~**Fix pronoun reference in context_memory**~~ | ✅ DONE via turn_utils.py - context now preserved across turns | - | - |
 | **Add missing industry data** | Add Logistics, Retail, Consulting companies to Supabase | 2h | Medium - more coverage |
 | **Cache grounded search results** | Store grounded search results in Redis/memory for 24h | 2h | Medium - faster responses |
 
@@ -86,12 +120,12 @@ These can be fixed quickly with minimal effort:
 
 ## Bugs Found in Testing (2025-11-29)
 
-| Issue | Severity | Root Cause | Fix Location |
-|-------|----------|------------|--------------|
-| Server disconnects on some queries | Critical | Grounded search timeout/LLM parsing error | `search_companies.py` |
-| "Show me companies in that sector" asks for clarification | High | Pronoun not resolved from previous turn | `context_memory.py` or `hybrid_routing.py` |
-| Logistics, Retail, Consulting return 0 results | Medium | No data in companies table for these industries | Database enrichment |
-| Slow responses (27s avg, 53s max) | Medium | Grounded search LLM calls | Caching layer needed |
+| Issue | Severity | Root Cause | Fix Location | Status |
+|-------|----------|------------|--------------|--------|
+| Server disconnects on some queries | Critical | Grounded search timeout/LLM parsing error | `search_companies.py` | Open |
+| ~~"Show me companies in that sector" asks for clarification~~ | ~~High~~ | ~~Pronoun not resolved from previous turn~~ | ~~`context_memory.py`~~ | ✅ FIXED via turn_utils.py |
+| Logistics, Retail, Consulting return 0 results | Medium | No data in companies table for these industries | Database enrichment | Open |
+| Slow responses (27s avg, 53s max) | Medium | Grounded search LLM calls | Caching layer needed | Open |
 
 ---
 

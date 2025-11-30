@@ -1,0 +1,884 @@
+# backend/graph/nodes/turn_utils.py
+"""
+Turn Classification Utilities - SINGLE SOURCE OF TRUTH
+
+This module provides centralized, structural turn classification for multi-turn
+conversation handling. It follows Dialog State Tracking (DST) principles:
+
+1. PRIMARY SIGNAL: State diff (compare old vs new search fields)
+2. SECONDARY SIGNAL: Reference patterns (which ones, those, etc.)
+3. FALLBACK: Explicit phrase hints (only when ambiguous)
+
+Design Principles:
+- State-based detection over string matching
+- Structural signals (field presence/absence) over heuristics
+- Single source of truth - all nodes read from turn_classification
+- Language-agnostic where possible (use field diff, not phrase lists)
+
+Node Ownership:
+- extraction node: Writes turn_classification to extraction_metadata
+- context_memory node: READS turn_classification, does NOT duplicate logic
+- action_inference: May enhance with trajectory signals
+- hybrid_routing: Uses turn_type for routing decisions
+
+Turn Types:
+- new_search: Fresh search with new/different core criteria
+- refinement: Adding constraints to existing search
+- continuation: Requesting more of the same results
+- clarification_answer: Responding to bot's question
+- profile_share: Sharing personal info without search intent
+- greeting: Social interaction
+- other: Unclassified
+"""
+
+import logging
+from typing import Dict, Any, List, Optional, Set, Tuple
+
+logger = logging.getLogger(__name__)
+
+# ============================================
+# REFERENCE PATTERNS - SINGLE SOURCE
+# ============================================
+
+# Patterns indicating user references previous results
+# These strongly suggest REFINEMENT (filtering existing results)
+REFERENCE_FILTER_PATTERNS: List[str] = [
+    "which ones",
+    "which one",
+    "any of them",
+    "any of those",
+    "any of these",
+    "those in",
+    "these in",
+    "the ones",
+    "ones in",
+    "ones that",
+    "ones with",
+    "from those",
+    "from these",
+    "of those",
+    "of these",
+    "among them",
+    "among those",
+    "filter to",
+    "narrow to",
+    "narrow down",
+    "only the",
+    "just the",
+    # Location expansion patterns (add location, don't replace)
+    " too",        # "in Berlin too"
+    " also",       # "also in Berlin"
+    "as well",     # "Berlin as well"
+    "include ",    # "include Belgium"
+    "add ",        # "add Berlin"
+    "expand to",   # "expand to Europe"
+    "similar in",  # "similar companies in Berlin"
+    # Additive refinement patterns
+    "also in",          # "also in berlin"
+    "and in",           # "and in london"
+    "and only",         # "and only remote"
+    "on top of that",   # "on top of that, remote"
+    "in addition",      # "in addition, startups"
+    "plus those",       # "plus those in berlin"
+    "including those",  # "including those in germany"
+    "as well as",       # "as well as berlin"
+]
+
+# Subset from previous results (strongly implies preserve_shown=True)
+SUBSET_FROM_PREVIOUS_PATTERNS: List[str] = [
+    "out of these",      # "out of these, which are remote?"
+    "out of those",
+    "from the list",
+    "from that list",
+    "from your list",
+    "from what you showed",
+    "from what you just showed",
+    "among these companies",
+    "among those companies",
+]
+
+# Exclusion/removal patterns (refinement that tightens, not new search)
+EXCLUSION_PATTERNS: List[str] = [
+    "but not",           # "fintech but not banks"
+    "except for",        # "except for big banks"
+    "other than",        # "other than germany"
+    "without",           # "without crypto"
+    "remove the",        # "remove the banks"
+    "remove ones",       # "remove ones in london"
+    "hide the",          # "hide the banks"
+    "exclude",           # "exclude banks"
+    "not including",     # "not including crypto"
+]
+
+# Preference/ranking patterns (same results, re-order)
+PREFERENCE_PATTERNS: List[str] = [
+    "sort by",           # "sort by salary"
+    "order by",
+    "show the best",     # "show the best matches"
+    "show the top",      # "show the top 5"
+    "prioritize",        # "prioritize remote ones"
+    "put first",         # "put startups first"
+    "rank by",
+    "best matches",
+    "top matches",
+]
+
+# Positional reference patterns (for reference_resolver)
+POSITIONAL_REFERENCE_PATTERNS: List[str] = [
+    "the first company",
+    "the second company",
+    "the third company",
+    "number 1", "number one",
+    "number 2", "number two",
+    "number 3", "number three",
+    "#1", "#2", "#3",
+    "the last one",
+    "the last company",
+]
+
+# ============================================
+# POSITIONAL INDEX MAPPING (NON-HEURISTIC)
+# ============================================
+# Direct mapping from ordinal words/numbers to indices
+# This is deterministic - no pattern matching needed
+
+ORDINAL_TO_INDEX: Dict[str, int] = {
+    # Word ordinals
+    "first": 0,
+    "second": 1,
+    "third": 2,
+    "fourth": 3,
+    "fifth": 4,
+    "sixth": 5,
+    "seventh": 6,
+    "eighth": 7,
+    "ninth": 8,
+    "tenth": 9,
+    "last": -1,  # Special: resolves to len(results) - 1
+    # Number words
+    "one": 0,
+    "two": 1,
+    "three": 2,
+    "four": 3,
+    "five": 4,
+    "six": 5,
+    "seven": 6,
+    "eight": 7,
+    "nine": 8,
+    "ten": 9,
+}
+
+# Regex pattern to extract positional references
+import re
+POSITIONAL_REGEX = re.compile(
+    r"(?:the\s+)?"  # Optional "the "
+    r"(?:"
+    r"(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last)"  # Ordinals
+    r"|"
+    r"(?:number|#|no\.?)\s*(\d+)"  # "number 3", "#3", "no. 3"
+    r"|"
+    r"(\d+)(?:st|nd|rd|th)"  # "1st", "2nd", "3rd", "4th"
+    r")"
+    r"(?:\s+(?:one|company|result|option))?",  # Optional noun
+    re.IGNORECASE
+)
+
+# Patterns indicating continuation (more of same)
+CONTINUATION_PATTERNS: List[str] = [
+    "show me more",
+    "more companies",
+    "more options",
+    "more results",
+    "next",
+    "continue",
+    "keep going",
+    "what else",
+    "any more",
+    "additional",
+    "other options",
+    "different companies",
+    # Positional reference patterns (for "tell me more about the second one")
+    "tell me more",
+    "more about",
+    "tell me about",
+    "the first one",
+    "the second one",
+    "the third one",
+    "the fourth one",
+    "the fifth one",
+    # Return to previous context
+    "go back to",
+    "back to the",
+    "return to",
+]
+
+# Patterns indicating greeting/social (preserve context but no action)
+GREETING_PATTERNS: List[str] = [
+    "hello",
+    "hi ",
+    "hi!",
+    "hey",
+    "thanks",
+    "thank you",
+    "bye",
+    "goodbye",
+]
+
+# Refinement qualifiers (used as secondary signal)
+REFINEMENT_QUALIFIERS: List[str] = [
+    "only",
+    "just",
+    "filter",
+    "narrow",
+    "limit",
+    "specifically",
+    "startup",
+    "enterprise",
+    "remote",
+    "small",
+    "large",
+]
+
+# ============================================
+# STATE DIFF DETECTION (PRIMARY LOGIC)
+# ============================================
+
+
+def compute_search_field_diff(
+    previous_search: Dict[str, Any],
+    extracted_fields: Dict[str, Any],
+    thread_id: str = "",
+) -> Dict[str, Any]:
+    """
+    Compute the difference between previous search and new extraction.
+
+    This is the PRIMARY signal for turn classification.
+
+    Returns:
+        Dict with:
+        - has_previous: bool - whether there was a previous search
+        - preserved_fields: Set[str] - fields that remain unchanged
+        - added_fields: Set[str] - new fields not in previous
+        - changed_fields: Set[str] - fields with different values
+        - removed_fields: Set[str] - fields that were cleared
+        - is_additive: bool - True if only adding, not changing/removing
+        - is_replacement: bool - True if core field changed
+    """
+
+    # Core search fields (industry/location are "core" - changing them = new search)
+    CORE_FIELDS = {"industry", "target_industry", "location"}
+    # Additive fields (adding these = refinement)
+    ADDITIVE_FIELDS = {"target_company_type", "company_size", "remote", "skills"}
+
+    # Normalize keys for comparison
+    def normalize_key(key: str) -> str:
+        # Map extracted field names to search context names
+        mapping = {
+            "target_industry": "industry",
+        }
+        return mapping.get(key, key)
+
+    # Get previous search fields
+    prev_fields: Dict[str, Any] = {}
+    if previous_search:
+        for key, value in previous_search.items():
+            if value:  # Only count non-empty values
+                prev_fields[key] = value
+
+    # Get new extracted fields (only search-relevant)
+    new_fields: Dict[str, Any] = {}
+    search_relevant_keys = {
+        "target_industry", "location", "target_company_type",
+        "company_size", "skills", "remote", "work_preferences"
+    }
+    for key, value in extracted_fields.items():
+        if key in search_relevant_keys and value:
+            new_fields[normalize_key(key)] = value
+
+    # Compute sets
+    prev_keys = set(prev_fields.keys())
+    new_keys = set(new_fields.keys())
+
+    preserved: Set[str] = set()
+    added: Set[str] = set()
+    changed: Set[str] = set()
+    removed: Set[str] = set()
+
+    # Check each new field
+    for key in new_keys:
+        if key in prev_keys:
+            # Field exists in both - check if value changed
+            prev_val = str(prev_fields[key]).lower().strip()
+            new_val = str(new_fields[key]).lower().strip()
+            if prev_val == new_val:
+                preserved.add(key)
+            else:
+                changed.add(key)
+        else:
+            # New field not in previous
+            added.add(key)
+
+    # Check for removed fields (in previous but not in new)
+    # Note: Usually we preserve previous fields, so this is rare
+    # Only count as removed if explicitly cleared
+    for key in prev_keys:
+        if key not in new_keys:
+            # Field was in previous but not extracted - could mean preserved or removed
+            # We assume preserved unless explicitly noted otherwise
+            pass
+
+    # Determine classification signals
+    has_previous = bool(prev_fields)
+    is_additive = bool(added) and not bool(changed)
+    is_replacement = bool(changed & CORE_FIELDS)  # Core field changed
+
+    result = {
+        "has_previous": has_previous,
+        "previous_fields": prev_fields,
+        "new_fields": new_fields,
+        "preserved_fields": preserved,
+        "added_fields": added,
+        "changed_fields": changed,
+        "removed_fields": removed,
+        "is_additive": is_additive,
+        "is_replacement": is_replacement,
+        "core_changed": changed & CORE_FIELDS,
+        "additive_added": added & ADDITIVE_FIELDS,
+    }
+
+    if thread_id:
+        logger.debug(
+            f"[{thread_id}] STATE DIFF: prev={prev_keys}, new={new_keys}, "
+            f"added={added}, changed={changed}, is_additive={is_additive}"
+        )
+
+    return result
+
+
+# ============================================
+# REFERENCE DETECTION (SECONDARY SIGNAL)
+# ============================================
+
+
+def detect_reference_patterns(message: str, thread_id: str = "") -> Dict[str, Any]:
+    """
+    Detect reference patterns in the message.
+
+    This is a SECONDARY signal - used when state diff is ambiguous.
+
+    Returns:
+        Dict with:
+        - has_filter_reference: bool
+        - has_continuation_reference: bool
+        - has_subset_reference: bool (strongly implies preserve_shown)
+        - has_exclusion: bool (refinement that removes)
+        - has_preference: bool (re-ranking request)
+        - has_positional: bool (specific company reference)
+        - matched_patterns: List[str]
+        - confidence: float
+    """
+
+    message_lower = message.lower().strip()
+
+    # Check filter patterns
+    filter_matches = [p for p in REFERENCE_FILTER_PATTERNS if p in message_lower]
+    has_filter = bool(filter_matches)
+
+    # Check continuation patterns
+    continuation_matches = [p for p in CONTINUATION_PATTERNS if p in message_lower]
+    has_continuation = bool(continuation_matches)
+
+    # Check refinement qualifiers
+    qualifier_matches = [p for p in REFINEMENT_QUALIFIERS if p in message_lower]
+
+    # Check subset patterns (strongly implies preserve_shown=True)
+    subset_matches = [p for p in SUBSET_FROM_PREVIOUS_PATTERNS if p in message_lower]
+    has_subset = bool(subset_matches)
+
+    # Check exclusion patterns (refinement that tightens)
+    exclusion_matches = [p for p in EXCLUSION_PATTERNS if p in message_lower]
+    has_exclusion = bool(exclusion_matches)
+
+    # Check preference/ranking patterns
+    preference_matches = [p for p in PREFERENCE_PATTERNS if p in message_lower]
+    has_preference = bool(preference_matches)
+
+    # Check positional reference patterns
+    positional_matches = [p for p in POSITIONAL_REFERENCE_PATTERNS if p in message_lower]
+    has_positional = bool(positional_matches)
+
+    # Calculate confidence - more pattern types = higher confidence
+    confidence = 0.0
+    if filter_matches:
+        confidence += 0.4 * min(len(filter_matches), 3)
+    if qualifier_matches:
+        confidence += 0.2 * min(len(qualifier_matches), 2)
+    if subset_matches:
+        confidence += 0.5  # Strong signal
+    if exclusion_matches:
+        confidence += 0.4
+    if preference_matches:
+        confidence += 0.3
+    if positional_matches:
+        confidence += 0.5  # Strong signal for specific reference
+    confidence = min(1.0, confidence)
+
+    result = {
+        "has_filter_reference": has_filter or has_subset or has_exclusion,
+        "has_continuation_reference": has_continuation or has_positional,
+        "has_subset_reference": has_subset,
+        "has_exclusion": has_exclusion,
+        "has_preference": has_preference,
+        "has_positional": has_positional,
+        "filter_matches": filter_matches,
+        "continuation_matches": continuation_matches,
+        "qualifier_matches": qualifier_matches,
+        "subset_matches": subset_matches,
+        "exclusion_matches": exclusion_matches,
+        "preference_matches": preference_matches,
+        "positional_matches": positional_matches,
+        "confidence": confidence,
+    }
+
+    if thread_id and (has_filter or has_continuation):
+        logger.debug(
+            f"[{thread_id}] REFERENCE PATTERNS: filter={filter_matches}, "
+            f"continuation={continuation_matches}"
+        )
+
+    return result
+
+
+# ============================================
+# POSITIONAL INDEX RESOLVER (NON-HEURISTIC)
+# ============================================
+
+
+def resolve_positional_reference(
+    message: str,
+    shown_companies: List[Dict],
+    thread_id: str = "",
+) -> Optional[Dict[str, Any]]:
+    """
+    Resolve positional references like "the second one" to actual company indices.
+
+    This is DETERMINISTIC - no heuristics or pattern matching beyond regex.
+    Maps ordinals directly to indices in shown_companies.
+
+    Args:
+        message: User message like "tell me about the second one"
+        shown_companies: List of companies from last results
+        thread_id: For logging
+
+    Returns:
+        Dict with:
+        - resolved: bool - whether a positional reference was found
+        - index: int - the resolved index (0-based)
+        - target_company: Dict - the resolved company object
+        - target_company_id: str - the company ID
+        - original_reference: str - what the user said ("second", "3", etc.)
+
+        OR None if no positional reference found
+    """
+    if not shown_companies:
+        return None
+
+    message_lower = message.lower()
+
+    # Try regex match first
+    match = POSITIONAL_REGEX.search(message_lower)
+    if not match:
+        return None
+
+    # Extract the matched group
+    ordinal_word = match.group(1)  # "first", "second", etc.
+    number_ref = match.group(2)    # "3" from "number 3" or "#3"
+    ordinal_num = match.group(3)   # "2" from "2nd"
+
+    index = None
+    original_reference = None
+
+    if ordinal_word:
+        # Word ordinal: "first", "second", "last"
+        original_reference = ordinal_word
+        index = ORDINAL_TO_INDEX.get(ordinal_word.lower())
+
+    elif number_ref:
+        # Number reference: "number 3", "#3"
+        original_reference = f"#{number_ref}"
+        try:
+            index = int(number_ref) - 1  # Convert 1-based to 0-based
+        except ValueError:
+            return None
+
+    elif ordinal_num:
+        # Ordinal number: "1st", "2nd", "3rd"
+        original_reference = f"{ordinal_num}th"
+        try:
+            index = int(ordinal_num) - 1  # Convert 1-based to 0-based
+        except ValueError:
+            return None
+
+    if index is None:
+        return None
+
+    # Handle "last" (-1)
+    if index == -1:
+        index = len(shown_companies) - 1
+
+    # Validate index is in range
+    if index < 0 or index >= len(shown_companies):
+        logger.warning(
+            f"[{thread_id}] Positional reference '{original_reference}' "
+            f"out of range (index={index}, have {len(shown_companies)} companies)"
+        )
+        return None
+
+    # Resolve to actual company
+    target_company = shown_companies[index]
+
+    result = {
+        "resolved": True,
+        "index": index,
+        "target_company": target_company,
+        "target_company_id": target_company.get("id") or target_company.get("company_id"),
+        "target_company_name": target_company.get("name") or target_company.get("company_name"),
+        "original_reference": original_reference,
+    }
+
+    logger.info(
+        f"[{thread_id}] POSITIONAL RESOLVED: '{original_reference}' → "
+        f"index {index} → {result['target_company_name']}"
+    )
+
+    return result
+
+
+# ============================================
+# STRUCTURAL TURN CLASSIFICATION
+# ============================================
+
+
+def classify_turn_structural(
+    message: str,
+    intent: str,
+    extracted_fields: Dict[str, Any],
+    conversation_context: Dict[str, Any],
+    pending_clarifications: List[Dict],
+    shown_companies: List[Dict],
+    thread_id: str = "",
+) -> Dict[str, Any]:
+    """
+    Classify the conversation turn using STRUCTURAL signals.
+
+    This is the SINGLE SOURCE OF TRUTH for turn classification.
+
+    Signal Priority:
+    1. CLARIFICATION_ANSWER: Open clarification + short message
+    2. GREETING: Greeting pattern + short message
+    3. STATE DIFF: Compare previous vs new search fields
+       - is_additive (only adding) → refinement
+       - is_replacement (core changed) → new_search
+    4. REFERENCE PATTERNS: "which ones", "those in", etc.
+       - filter reference + has_previous → refinement
+       - continuation reference → continuation
+    5. INTENT: Use extraction's intent as tiebreaker
+
+    Returns:
+        Dict with:
+        - turn_type: str
+        - preserve_context: bool
+        - preserve_shown: bool
+        - reasoning: str
+        - signals: Dict[str, Any] - debugging info
+    """
+
+    message_lower = message.lower().strip()
+    word_count = len(message_lower.split())
+
+    # Get previous search context
+    current_search = conversation_context.get("current_search", {})
+    has_search_context = bool(current_search) or bool(shown_companies)
+
+    # Check for open OR recently answered clarifications
+    # NOTE: _check_pending_clarifications marks as "answered" BEFORE this runs,
+    # so we need to check both "open" and "answered" with an answer field
+    open_clarifications = [
+        c for c in pending_clarifications if c.get("status") == "open"
+    ]
+    recently_answered = [
+        c for c in pending_clarifications
+        if c.get("status") == "answered" and c.get("answer")
+    ]
+
+    # Initialize result
+    result = {
+        "turn_type": "other",
+        "preserve_context": False,
+        "preserve_shown": False,
+        "reasoning": "",
+        "signals": {},
+        "target_company_id": None,      # Set when positional reference resolved
+        "target_company_name": None,    # Set when positional reference resolved
+        "positional_resolved": False,   # True if "the second one" → specific company
+    }
+
+    # ========================================
+    # PRIORITY 0: Positional Reference Resolution (NON-HEURISTIC)
+    # ========================================
+    # "Tell me about the second one" → resolve to actual company ID
+    if shown_companies:
+        positional = resolve_positional_reference(message, shown_companies, thread_id)
+        if positional:
+            result["positional_resolved"] = True
+            result["target_company_id"] = positional["target_company_id"]
+            result["target_company_name"] = positional["target_company_name"]
+            result["signals"]["positional_resolution"] = positional
+            # Continue to classify turn type, but we now have a specific target
+
+    # ========================================
+    # PRIORITY 1: Clarification Answer
+    # ========================================
+    # Check for open clarifications OR recently answered ones
+    # (extraction marks as "answered" before we run, so check both)
+    has_clarification_context = open_clarifications or recently_answered
+    if has_clarification_context and word_count <= 10:
+        result["turn_type"] = "clarification_answer"
+        result["preserve_context"] = True
+        result["preserve_shown"] = True
+        if recently_answered:
+            result["reasoning"] = f"Short response ({word_count} words) answering clarification"
+        else:
+            result["reasoning"] = f"Short response ({word_count} words) with open clarification"
+        logger.info(f"[{thread_id}] TURN: clarification_answer - {result['reasoning']}")
+        return result
+
+    # ========================================
+    # PRIORITY 2: Greeting
+    # ========================================
+    is_greeting = any(
+        message_lower.startswith(p) or message_lower == p.strip()
+        for p in GREETING_PATTERNS
+    )
+    if is_greeting and word_count <= 5:
+        result["turn_type"] = "greeting"
+        result["preserve_context"] = True
+        result["preserve_shown"] = True
+        result["reasoning"] = "Social/greeting message"
+        logger.info(f"[{thread_id}] TURN: greeting - {result['reasoning']}")
+        return result
+
+    # ========================================
+    # PRIORITY 3: Continuation (explicit patterns)
+    # ========================================
+    reference_analysis = detect_reference_patterns(message, thread_id)
+    if reference_analysis["has_continuation_reference"] and has_search_context:
+        result["turn_type"] = "continuation"
+        result["preserve_context"] = True
+        result["preserve_shown"] = True
+        result["reasoning"] = f"Continuation pattern: {reference_analysis['continuation_matches'][:2]}"
+        result["signals"]["reference_analysis"] = reference_analysis
+        logger.info(f"[{thread_id}] TURN: continuation - {result['reasoning']}")
+        return result
+
+    # ========================================
+    # PRIORITY 4: Search Intent Classification
+    # ========================================
+    if intent in ["search_companies", "refine_search"]:
+
+        # Compute state diff (PRIMARY SIGNAL)
+        state_diff = compute_search_field_diff(
+            current_search, extracted_fields, thread_id
+        )
+        result["signals"]["state_diff"] = state_diff
+        result["signals"]["reference_analysis"] = reference_analysis
+
+        if has_search_context:
+
+            # SIGNAL A0: Subset from previous (strongest signal - preserve shown)
+            # "out of these, which are remote?" → filter shown results
+            if reference_analysis["has_subset_reference"]:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True  # Critical: filter from shown
+                result["reasoning"] = (
+                    f"Subset from shown: {reference_analysis['subset_matches'][:2]}"
+                )
+                logger.info(f"[{thread_id}] TURN: refinement (subset) - {result['reasoning']}")
+                return result
+
+            # SIGNAL A1: Exclusion pattern (refinement that tightens)
+            # "fintech but not banks" → filter out matches
+            if reference_analysis["has_exclusion"]:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                result["reasoning"] = (
+                    f"Exclusion filter: {reference_analysis['exclusion_matches'][:2]}"
+                )
+                logger.info(f"[{thread_id}] TURN: refinement (exclusion) - {result['reasoning']}")
+                return result
+
+            # SIGNAL A2: Preference/ranking (same results, re-order)
+            # "sort by salary" → re-rank existing
+            if reference_analysis["has_preference"]:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                result["reasoning"] = (
+                    f"Preference/ranking: {reference_analysis['preference_matches'][:2]}"
+                )
+                logger.info(f"[{thread_id}] TURN: refinement (preference) - {result['reasoning']}")
+                return result
+
+            # SIGNAL A3: Reference-based filtering
+            # "which ones are in Amsterdam?" → filter previous results
+            if reference_analysis["has_filter_reference"]:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                result["reasoning"] = (
+                    f"Reference-based filter: {reference_analysis['filter_matches'][:2]}"
+                )
+                logger.info(f"[{thread_id}] TURN: refinement (reference) - {result['reasoning']}")
+                return result
+
+            # SIGNAL B: Additive state diff
+            # Only adding new fields (like location) without changing existing
+            if state_diff["is_additive"] and state_diff["added_fields"]:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                result["reasoning"] = (
+                    f"Additive refinement: +{state_diff['added_fields']}"
+                )
+                logger.info(f"[{thread_id}] TURN: refinement (additive) - {result['reasoning']}")
+                return result
+
+            # SIGNAL C: Core field replacement
+            # Industry or location changed → new search
+            if state_diff["is_replacement"]:
+                result["turn_type"] = "new_search"
+                result["preserve_context"] = False
+                result["preserve_shown"] = False
+                result["reasoning"] = (
+                    f"Core field changed: {state_diff['core_changed']}"
+                )
+                logger.info(f"[{thread_id}] TURN: new_search (replacement) - {result['reasoning']}")
+                return result
+
+            # SIGNAL D: Refinement qualifiers present
+            if reference_analysis["qualifier_matches"]:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                result["reasoning"] = (
+                    f"Refinement qualifier: {reference_analysis['qualifier_matches'][:2]}"
+                )
+                logger.info(f"[{thread_id}] TURN: refinement (qualifier) - {result['reasoning']}")
+                return result
+
+            # SIGNAL E: Location-only addition to existing industry search
+            # "Amsterdam" after "show me fintech" = fintech + Amsterdam
+            added = state_diff["added_fields"]
+            if "location" in added and current_search.get("industry"):
+                new_industry = extracted_fields.get("target_industry")
+                if not new_industry:  # Only location extracted, not industry
+                    result["turn_type"] = "refinement"
+                    result["preserve_context"] = True
+                    result["preserve_shown"] = True
+                    result["reasoning"] = "Adding location filter to existing industry search"
+                    logger.info(f"[{thread_id}] TURN: refinement (location add) - {result['reasoning']}")
+                    return result
+
+        # No prior context → new search
+        result["turn_type"] = "new_search"
+        result["preserve_context"] = False
+        result["preserve_shown"] = False
+        result["reasoning"] = "Search intent without prior context or refinement signals"
+        logger.info(f"[{thread_id}] TURN: new_search - {result['reasoning']}")
+        return result
+
+    # ========================================
+    # PRIORITY 5: Profile Sharing
+    # ========================================
+    profile_fields = {"current_role", "target_role", "years_experience", "experience_level"}
+    search_fields = {"target_industry", "location", "target_company_type"}
+
+    extracted_profile = sum(1 for k in extracted_fields if k in profile_fields and extracted_fields[k])
+    extracted_search = sum(1 for k in extracted_fields if k in search_fields and extracted_fields[k])
+
+    if intent == "share_info" or (extracted_profile > 0 and extracted_search == 0):
+        result["turn_type"] = "profile_share"
+        result["preserve_context"] = True
+        result["preserve_shown"] = True
+        result["reasoning"] = f"Profile sharing (profile={extracted_profile}, search={extracted_search})"
+        logger.info(f"[{thread_id}] TURN: profile_share - {result['reasoning']}")
+        return result
+
+    # ========================================
+    # PRIORITY 6: get_more_results intent
+    # ========================================
+    if intent == "get_more_results":
+        result["turn_type"] = "continuation"
+        result["preserve_context"] = True
+        result["preserve_shown"] = True
+        result["reasoning"] = "Explicit get_more_results intent"
+        logger.info(f"[{thread_id}] TURN: continuation - {result['reasoning']}")
+        return result
+
+    # Default: other
+    result["reasoning"] = "No specific classification signals detected"
+    logger.info(f"[{thread_id}] TURN: other - {result['reasoning']}")
+    return result
+
+
+# ============================================
+# HELPER FOR CONTEXT_MEMORY - READ ONLY
+# ============================================
+
+
+def should_preserve_context(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Helper for context_memory to check if context should be preserved.
+
+    This is a READ-ONLY function - it simply reads the turn_type
+    set by extraction. It does NOT duplicate classification logic.
+    """
+    return turn_classification.get("preserve_context", False)
+
+
+def should_preserve_shown_companies(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Helper for context_memory to check if shown companies should be preserved.
+
+    This is a READ-ONLY function.
+    """
+    return turn_classification.get("preserve_shown", False)
+
+
+def is_refinement_turn(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Helper to check if this is a refinement turn.
+
+    This is a READ-ONLY function.
+    """
+    return turn_classification.get("turn_type") == "refinement"
+
+
+def is_continuation_turn(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Helper to check if this is a continuation turn.
+
+    This is a READ-ONLY function.
+    """
+    return turn_classification.get("turn_type") == "continuation"
+
+
+def is_new_search_turn(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Helper to check if this is a new search turn.
+
+    This is a READ-ONLY function.
+    """
+    return turn_classification.get("turn_type") == "new_search"
