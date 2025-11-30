@@ -124,7 +124,62 @@ async def search_recruiters(
         return []
 
 
+async def search_recruiters_by_criteria(
+    state: ConversationState,
+    search_context: Dict[str, Any],
+    thread_id: str,
+    limit: int = 5
+) -> List[Dict[str, Any]]:
+    """
+    High-level function to search recruiters based on conversation state and context.
+
+    This function:
+    1. Extracts relevant industries from state/context
+    2. Determines countries from user profile or defaults
+    3. Calls the search_recruiters function
+
+    Args:
+        state: Conversation state
+        search_context: Current search context
+        thread_id: Thread ID for logging
+        limit: Maximum recruiters to return
+
+    Returns:
+        List of matching recruiters
+    """
+    # Extract industries for recruiter search
+    industries = extract_industries_for_recruiter_search(search_context, state, thread_id)
+
+    # Get countries from profile or default
+    profile = state.get("profile", {})
+    user_location = profile.get("location", "")
+
+    # Default countries - can be expanded based on user location
+    countries = ["Netherlands"]  # Default
+
+    # Try to infer countries from user location
+    if user_location:
+        location_lower = user_location.lower()
+        if any(term in location_lower for term in ["us", "usa", "united states", "america"]):
+            countries = ["United States", "USA"]
+        elif any(term in location_lower for term in ["uk", "united kingdom", "england", "london"]):
+            countries = ["United Kingdom", "UK"]
+        elif any(term in location_lower for term in ["germany", "berlin", "munich"]):
+            countries = ["Germany"]
+        elif any(term in location_lower for term in ["netherlands", "amsterdam", "dutch"]):
+            countries = ["Netherlands"]
+
+    logger.info(f"[{thread_id}] Searching recruiters with industries={industries}, countries={countries}")
+
+    return await search_recruiters(
+        industries=industries,
+        countries=countries,
+        limit=limit
+    )
+
+
 __all__ = [
     "search_recruiters",
+    "search_recruiters_by_criteria",
     "extract_industries_for_recruiter_search",
 ]

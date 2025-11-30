@@ -115,7 +115,7 @@ from graph.nodes.search.scoring import (
 )
 
 # Import recruiter search functions
-from graph.nodes.search.recruiters_legacy import (
+from graph.nodes.search.recruiters import (
     extract_industries_for_recruiter_search,
     search_recruiters,
     search_recruiters_by_criteria

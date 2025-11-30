@@ -1,0 +1,142 @@
+# backend/graph/nodes/search/strategies/exact.py
+"""
+Exact Match Search Strategy
+
+Enhanced exact match search with multi-field coverage and dual term search.
+Searches across: name, description, industries array.
+
+EXTRACTED FROM: legacy.py (function: _supabase_exact_match)
+"""
+
+import logging
+from typing import Dict, List, Any
+
+from supabase import Client
+
+from graph.nodes.search.strategies.filters import (
+    apply_location_filter,
+    apply_enriched_filters,
+)
+
+logger = logging.getLogger(__name__)
+
+
+async def supabase_exact_match(
+    client: Client,
+    filters: Dict,
+    limit: int,
+    offset: int,
+    thread_id: str
+) -> List[Dict]:
+    """
+    Enhanced exact match search with multi-field coverage and dual term search.
+
+    Searches across multiple fields:
+    - name: Company name (ilike)
+    - description: Company description (ilike)
+    - industries: Industry array (containment search)
+
+    Supports both single industry and multiple industries for cross-industry search.
+
+    Args:
+        client: Supabase client instance
+        filters: Search filters including industry, location, company_type
+        limit: Maximum results to return
+        offset: Pagination offset
+        thread_id: Thread ID for logging
+
+    Returns:
+        List of company dictionaries matching the criteria
+    """
+    logger.info(f"[{thread_id}] Enhanced exact match search with offset={offset}, limit={limit}")
+    logger.info(f"[{thread_id}] Filters: {filters}")
+
+    try:
+        query = client.table("companies").select("*")
+
+        # Support both single industry and multiple industries (cross-industry search)
+        industry_terms = []
+        if filters.get("industries"):
+            # Multiple industries from cross-industry enrichment
+            industry_terms = filters["industries"]
+            logger.info(f"[{thread_id}] Cross-industry search: {len(industry_terms)} industries")
+        elif filters.get("industry"):
+            # Single industry (backward compatibility)
+            industry_terms = [filters["industry"]]
+            logger.info(f"[{thread_id}] Single industry search: {filters['industry']}")
+
+        if industry_terms:
+            all_industry_conditions = []
+
+            # Process each industry term (supports multiple industries for cross-industry search)
+            for industry_term in industry_terms:
+                original_term = filters.get("original_industry", industry_term)
+
+                industry_conditions = []
+
+                # Search in primary fields
+                primary_fields = ["name", "description"]
+                for field in primary_fields:
+                    industry_conditions.append(f"{field}.ilike.%{industry_term}%")
+                    if original_term != industry_term:
+                        industry_conditions.append(f"{field}.ilike.%{original_term}%")
+
+                # Add flexible industry array search
+                def add_flexible_industry_search(term: str):
+                    industry_conditions.append(f"industries.cs.{{{term}}}")
+
+                    keywords = []
+                    if "&" in term:
+                        parts = [p.strip() for p in term.split("&")]
+                        keywords.extend(parts)
+
+                    if "artificial intelligence" in term.lower():
+                        keywords.extend(["Artificial Intelligence", "AI"])
+                    if "machine learning" in term.lower():
+                        keywords.extend(["Machine Learning", "ML"])
+                    if "technology" in term.lower():
+                        keywords.append("Technology")
+
+                    for keyword in keywords:
+                        if keyword.strip():
+                            industry_conditions.append(f"industries.cs.{{{keyword.strip()}}}")
+
+                add_flexible_industry_search(industry_term)
+                if original_term != industry_term:
+                    add_flexible_industry_search(original_term)
+
+                # Add this industry's conditions to the overall list
+                all_industry_conditions.extend(industry_conditions)
+
+            # Combine all industry conditions with OR logic
+            combined_industry_query = ",".join(all_industry_conditions)
+            logger.info(f"[{thread_id}] Multi-industry query ({len(industry_terms)} industries): {combined_industry_query[:200]}...")
+
+            query = query.or_(combined_industry_query)
+
+        if filters.get("location"):
+            query = apply_location_filter(query, filters["location"], thread_id)
+
+        if filters.get("company_type"):
+            query = query.eq("company_type", filters["company_type"])
+
+        if filters.get("company_name"):
+            query = query.ilike("name", f"%{filters['company_name']}%")
+
+        # Apply enriched field filters (new Supabase schema)
+        query = apply_enriched_filters(query, filters, thread_id)
+
+        query = query.range(offset, offset + limit - 1)
+
+        result = query.execute()
+        companies = result.data or []
+
+        logger.info(f"[{thread_id}] Enhanced exact match returned {len(companies)} companies")
+        return companies
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Enhanced exact match failed: {e}")
+        return []
+
+
+__all__ = ["supabase_exact_match"]
