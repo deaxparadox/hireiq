@@ -17,7 +17,7 @@ from graph.nodes.extraction import extract_with_gemini
 from graph.nodes.normalization import normalize_fields
 from graph.nodes.context_memory import update_context_memory
 from graph.nodes.search import search_companies_supabase
-from graph.nodes.post_search_context import update_search_context_after_search
+from graph.nodes.search.post_context import update_search_context_after_search
 from graph.nodes.clarification import generate_clarification
 from graph.nodes.enrichment import enrich_results
 from graph.nodes.response import generate_contextual_response

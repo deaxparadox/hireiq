@@ -16,7 +16,7 @@ from graph.nodes.search import (
     _llm_generate_companies,
     _calculate_dimension_alignment
 )
-from graph.nodes.search_config import (
+from graph.nodes.search.config import (
     DIMENSION_SCORING_WEIGHTS,
     DIMENSION_SCORING_CONFIG,
     SEARCH_STRATEGIES

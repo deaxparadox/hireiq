@@ -70,7 +70,7 @@ import asyncio
 # ============================================================================
 
 # Import centralized configuration
-from graph.nodes.search_config import (
+from graph.nodes.search.config import (
     MAX_COMPANIES_PER_SEARCH,
     DIMENSION_SCORING_WEIGHTS,
     DIMENSION_SCORING_CONFIG,
@@ -89,7 +89,7 @@ from graph.nodes.search_config import (
 # The functions below re-export from these modules for backward compatibility.
 
 # Import utility functions
-from graph.nodes.search_utils import (
+from graph.nodes.search.utils import (
     safe_lower,
     safe_str,
     normalize_company_name,
@@ -103,7 +103,7 @@ from graph.nodes.search_utils import (
 )
 
 # Import scoring functions
-from graph.nodes.search_scoring import (
+from graph.nodes.search.scoring import (
     adjust_weights_by_priorities,
     calculate_enriched_score,
     calculate_dimension_alignment,
@@ -115,7 +115,7 @@ from graph.nodes.search_scoring import (
 )
 
 # Import recruiter search functions
-from graph.nodes.search_recruiters import (
+from graph.nodes.search.recruiters_legacy import (
     extract_industries_for_recruiter_search,
     search_recruiters,
     search_recruiters_by_criteria

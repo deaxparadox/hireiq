@@ -14,7 +14,7 @@ from typing import Dict, Any, List
 import logging
 
 from graph.state import ConversationState
-from graph.nodes.search_utils import get_supabase_client
+from graph.nodes.search.utils import get_supabase_client
 
 logger = logging.getLogger(__name__)
 

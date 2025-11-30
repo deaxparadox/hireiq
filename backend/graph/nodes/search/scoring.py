@@ -16,13 +16,13 @@ from typing import Dict, Any, List, Optional
 from datetime import datetime
 import logging
 
-from graph.nodes.search_config import (
+from graph.nodes.search.config import (
     DIMENSION_SCORING_WEIGHTS,
     DIMENSION_SCORING_CONFIG,
     SCORING_CONFIG,
     MATCHING_THRESHOLDS
 )
-from graph.nodes.search_utils import safe_lower
+from graph.nodes.search.utils import safe_lower
 
 logger = logging.getLogger(__name__)
 

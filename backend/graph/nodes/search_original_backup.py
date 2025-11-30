@@ -1,5 +1,26 @@
-# backend/graph/nodes/search.py
+# backend/graph/nodes/search_original_backup.py
 """
+=============================================================================
+BACKUP FILE - DO NOT USE IN PRODUCTION
+=============================================================================
+
+This file was the original search.py before the search module refactor.
+It is kept for reference in case we need to recover any logic.
+
+REFACTOR DATE: 2024-11-30
+REFACTOR REASON: Separated search into modular components:
+  - graph/nodes/search/__init__.py (parallel orchestrator)
+  - graph/nodes/search/companies.py (company search)
+  - graph/nodes/search/recruiters.py (recruiter search)
+  - graph/nodes/search/events.py (events search with Grounded Search)
+
+The active search logic is now in:
+  - graph/nodes/search_legacy.py (renamed from search.py)
+  - graph/nodes/search/ directory (new modular structure)
+
+=============================================================================
+
+ORIGINAL DOCSTRING:
 ENHANCED: Multi-dimensional search with intelligent company scoring
 Integrates 14-dimension system for contextual company ranking and personalized matching
 RESTORED: 8 Application Experience Scores with GPT-5 recommended UI support
