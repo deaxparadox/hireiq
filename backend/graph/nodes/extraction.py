@@ -1703,7 +1703,7 @@ def validate_extraction(extracted_fields: Dict, message: str, thread_id: str, co
         if full_name.lower() == industry_lower and acronym in message_lower:
             return {"valid": True, "confidence": 1.0, "reason": "matched_acronym", "acronym": acronym}
 
-    # Strategy 3: Check common synonyms
+    # Strategy 3: Check common synonyms (hardcoded)
     industry_synonyms = {
         'technology': ['tech', 'software', 'digital'],
         'artificial intelligence': ['ai', 'machine learning', 'ml'],
@@ -1714,6 +1714,24 @@ def validate_extraction(extracted_fields: Dict, message: str, thread_id: str, co
     for synonym in synonyms:
         if synonym in message_lower:
             return {"valid": True, "confidence": 0.8, "reason": "synonym_match", "synonym": synonym}
+
+    # Strategy 4: Check ontology cache synonyms (dynamic - handles semiconductor, etc.)
+    # FIX (2025-11-30): The LLM returns canonical forms like "Computer & Electronic Product Manufacturing"
+    # but the user typed "semiconductor". We need to check if any synonym for this canonical form
+    # appears in the message.
+    try:
+        from core.ontology_cache import get_ontology_cache
+        ontology = get_ontology_cache()
+
+        # Get all synonyms for this canonical industry from the ontology
+        ontology_synonyms = ontology.get_synonyms_for_term(industry, 'industry')
+
+        for synonym in ontology_synonyms:
+            if synonym.lower() in message_lower:
+                logger.info(f"[{thread_id}] ✅ Ontology synonym match: '{synonym}' found in message for industry '{industry}'")
+                return {"valid": True, "confidence": 0.9, "reason": "ontology_synonym_match", "synonym": synonym}
+    except Exception as e:
+        logger.warning(f"[{thread_id}] Could not check ontology synonyms: {e}")
 
     # Validation failed
     logger.warning(f"[{thread_id}] ⚠️ Validation FAILED: industry '{industry}' not found in message '{message}'")

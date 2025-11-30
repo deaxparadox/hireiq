@@ -868,14 +868,18 @@ class OntologyCache:
         self._language_synonyms: Dict[str, Any] = {}  # NEW: Languages indexing
 
         # Build industry synonym map (includes both synonyms AND keywords)
+        # FIX (2025-11-30): Also index nested subcategories (e.g., semiconductor under manufacturing)
         industries = self.industry_taxonomy.get('industries', {})
-        for key, data in industries.items():
+
+        def index_industry_entry(key: str, data: dict, parent_key: str = None):
+            """Index an industry entry and its synonyms into _industry_synonyms"""
             canonical = data.get('canonical_name', key)
             synonyms = data.get('synonyms', [])
             keywords = data.get('keywords', [])  # Also index keywords (often contains acronyms)
             entry = {
                 'canonical': canonical,
                 'key': key,
+                'parent_key': parent_key,  # Track parent for hierarchy
                 'type': 'industry',
                 'synonyms': synonyms + keywords  # Combine for query expansion
             }
@@ -889,6 +893,15 @@ class OntologyCache:
             for kw in keywords:
                 if kw.lower() not in self._industry_synonyms:
                     self._industry_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
+
+            # Recursively index subcategories (if any)
+            subcategories = data.get('subcategories', {})
+            for sub_key, sub_data in subcategories.items():
+                index_industry_entry(sub_key, sub_data, parent_key=key)
+
+        # Index all top-level industries (which recurses into subcategories)
+        for key, data in industries.items():
+            index_industry_entry(key, data)
 
         # Build education synonym map (includes both synonyms AND keywords)
         fields = self.education_taxonomy.get('fields', {})

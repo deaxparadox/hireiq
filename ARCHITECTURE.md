@@ -341,10 +341,115 @@ When you send a message, it flows through 12 specialized processing steps:
 | 6 | action_inference | `action_inference.py` | Predict user intent | 20ms |
 | 7 | reference_resolver | `reference_resolver.py` | Resolve references | 10ms |
 | 8 | hybrid_routing | `hybrid_routing.py` | Route decision | 30ms |
-| 9 | search | `search.py` | Database queries | 200ms |
+| 9 | search | `search/` | Database queries | 200ms |
 | 10 | clarification | `clarification.py` | Ask for more info | 100ms |
 | 11 | response | `response.py` | Generate response | 500ms |
 | 12 | feedback | `feedback.py` | Log analytics | 50ms |
+
+### 4.3 Search Architecture (Milestone 1 - 2025-11-30)
+
+The search system has been modularized into clean, testable modules:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      SEARCH ARCHITECTURE                                     │
+│                    "Multi-Strategy Search System"                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   USER QUERY: "Show me fintech companies in Amsterdam"                       │
+│        │                                                                     │
+│        ▼                                                                     │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  PARALLEL SEARCH ORCHESTRATOR (search/__init__.py)                   │  │
+│   │                                                                       │  │
+│   │  Determines what to search based on intent and executes in parallel: │  │
+│   │                                                                       │  │
+│   │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐      │  │
+│   │  │    COMPANIES    │  │   RECRUITERS    │  │     EVENTS      │      │  │
+│   │  │   (parallel)    │  │   (parallel)    │  │   (parallel)    │      │  │
+│   │  └────────┬────────┘  └────────┬────────┘  └────────┬────────┘      │  │
+│   │           │                    │                    │                │  │
+│   │           └────────────────────┴────────────────────┘                │  │
+│   │                               │                                       │  │
+│   │                     asyncio.gather()                                  │  │
+│   └───────────────────────────────┼──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  SEARCH STRATEGIES (strategies/)                                      │  │
+│   │                                                                       │  │
+│   │  Multi-strategy cascade (tries each until results found):            │  │
+│   │                                                                       │  │
+│   │  ┌─────────┐   ┌─────────┐   ┌─────────┐   ┌─────────┐   ┌────────┐ │  │
+│   │  │ EXACT   │ → │ FUZZY   │ → │SEMANTIC │ → │  BROAD  │ → │  LLM   │ │  │
+│   │  │ MATCH   │   │ MATCH   │   │ SEARCH  │   │ SEARCH  │   │FALLBACK│ │  │
+│   │  └─────────┘   └─────────┘   └─────────┘   └─────────┘   └────────┘ │  │
+│   │                                                                       │  │
+│   │  exact.py      fuzzy.py     semantic.py    broad.py    llm_fallback.py│  │
+│   │                                                                       │  │
+│   │  + filters.py (location, enriched filters)                           │  │
+│   │  + helpers.py (industry variations, semantic keywords)               │  │
+│   └───────────────────────────────┼──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  PROCESSING (processing/)                                             │  │
+│   │                                                                       │  │
+│   │  ┌─────────────────────────────────────────────────────────────────┐ │  │
+│   │  │  dedup.py                                                        │ │  │
+│   │  │  - deduplicate_companies()    Remove duplicates by name          │ │  │
+│   │  │  - normalize_company_name()   Standardize names for matching     │ │  │
+│   │  │  - apply_exclusions()         Filter out unwanted results        │ │  │
+│   │  └─────────────────────────────────────────────────────────────────┘ │  │
+│   └───────────────────────────────┼──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  RANKING (ranking/)                                                   │  │
+│   │                                                                       │  │
+│   │  Re-exports from scoring.py:                                          │  │
+│   │  - calculate_multi_dimensional_score()   14-dimension scoring        │  │
+│   │  - calculate_enriched_score()            Factor in enrichment data   │  │
+│   │  - adjust_weights_by_priorities()        User priority weighting     │  │
+│   │  - generate_score_explanation()          Human-readable match reason │  │
+│   │  - determine_match_quality()             High/Medium/Low quality     │  │
+│   └───────────────────────────────┼──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   FINAL OUTPUT: Ranked companies + recruiters with match scores             │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Search Module Structure:**
+```
+backend/graph/nodes/search/
+├── __init__.py              # Parallel orchestrator (companies + recruiters + events)
+├── companies.py             # Company search API
+├── recruiters.py            # Recruiter search with ontology synonym expansion
+├── events.py                # Events search (Grounded Search)
+├── legacy.py                # Backward compatibility wrapper
+├── scoring.py               # All ranking/scoring functions
+│
+├── strategies/              # Search strategy modules
+│   ├── __init__.py          # Re-exports all strategies
+│   ├── exact.py             # supabase_exact_match()
+│   ├── fuzzy.py             # supabase_fuzzy_match()
+│   ├── semantic.py          # supabase_semantic_search()
+│   ├── broad.py             # supabase_broad_search()
+│   ├── llm_fallback.py      # llm_generate_companies()
+│   ├── filters.py           # apply_location_filter(), apply_enriched_filters()
+│   └── helpers.py           # get_industry_variations(), generate_semantic_keywords()
+│
+├── processing/              # Post-processing modules
+│   ├── __init__.py
+│   └── dedup.py             # deduplicate_companies(), normalize_company_name()
+│
+└── ranking/                 # Ranking interface
+    └── __init__.py          # Re-exports from scoring.py
+```
+
+**Known Issue (2025-11-30):** Some query types (semiconductor, AI, recruiter-only) are routed to clarification instead of search due to routing logic in `hybrid_routing.py`. This is a pre-existing issue, not caused by the search refactor.
 
 ---
 

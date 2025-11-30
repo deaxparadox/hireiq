@@ -633,13 +633,15 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], thread_
     # CRITICAL: Check for vague search intent with no criteria
     # If intent is search_companies but NO criteria provided (no industry, location, role, company_type),
     # force route to clarification to ask for missing information
+    # NOTE (2025-11-30): Ontology cache now indexes subcategories, so extraction should find industry terms
+    # like "semiconductor" properly. Band-aid keyword fallback removed.
     if route == "search":
         intent_data = inputs.get("intent_data", {})
         message_data = inputs.get("message_data", {})
         extracted_fields = message_data.get("extracted_fields", {})
         normalized_fields = message_data.get("normalized_fields", {})
 
-        # Check if we have ANY search criteria
+        # Check if we have ANY search criteria from extraction or normalization
         has_industry = bool(extracted_fields.get("target_industry") or normalized_fields.get("target_industry"))
         has_location = bool(extracted_fields.get("location") or normalized_fields.get("location"))
         has_role = bool(extracted_fields.get("current_role") or extracted_fields.get("career_goal"))
