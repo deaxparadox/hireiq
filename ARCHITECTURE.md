@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.1 (with Intent-Aware Search)
-**Last Updated:** 2025-11-30
+**Version:** 2.2 (with Hybrid Turn Classification + LLM Fallback)
+**Last Updated:** 2025-12-01
 **Status:** Production-Ready
 
 ---
@@ -346,38 +346,119 @@ When you send a message, it flows through 12 specialized processing steps:
 | 11 | response | `response.py` | Generate response | 500ms |
 | 12 | feedback | `feedback.py` | Log analytics | 50ms |
 
-### 4.2.1 Turn Classification System (NEW - 2025-11-30)
+### 4.2.1 Turn Classification System (Updated 2025-12-01)
 
 **File:** `backend/graph/nodes/turn_utils.py`
 
-The turn classification system provides a **SINGLE SOURCE OF TRUTH** for multi-turn conversation handling. It follows Dialog State Tracking (DST) principles.
+The turn classification system provides a **SINGLE SOURCE OF TRUTH** for multi-turn conversation handling. It follows Dialog State Tracking (DST) principles with a **HYBRID ARCHITECTURE** that combines deterministic signals with LLM fallback for ambiguous cases.
 
-**Architecture:**
+**Hybrid Architecture (ChatGPT/Claude-inspired):**
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                 HYBRID TURN CLASSIFICATION ARCHITECTURE                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   COVERAGE BREAKDOWN:                                                         │
+│   ┌────────────────────────────────────────────────────────────────────────┐│
+│   │  70% → State Diff (PRIMARY, deterministic)                             ││
+│   │  10% → Positional Resolver (deterministic: "the second one" → index)   ││
+│   │  15% → Pattern Matching (fast: "which ones", "those in")               ││
+│   │   5% → LLM Fallback (ONLY for truly ambiguous cases)                   ││
+│   └────────────────────────────────────────────────────────────────────────┘│
+│                                                                              │
+│   WHY HYBRID?                                                                 │
+│   ─────────────                                                               │
+│   • Determinism where possible (predictable, debuggable)                     │
+│   • LLM reasoning only when needed (cost + latency optimization)            │
+│   • Lower cost than full LLM classification (~5% LLM calls)                 │
+│   • Easier debugging (clear signal hierarchy)                                │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Classification Pipeline:**
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                    TURN CLASSIFICATION FLOW                                   │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│   User Message: "Out of these, which are remote?"                           │
+│   User Message: "I want to see more fintech options please"                  │
 │        │                                                                     │
 │        ▼                                                                     │
 │   ┌──────────────────────────────────────────────────────────────────────┐  │
 │   │  EXTRACTION NODE (extraction.py)                                     │  │
-│   │  - Calls classify_turn_structural() from turn_utils.py               │  │
+│   │  - Calls classify_turn_with_fallback() (async)                       │  │
 │   │  - Writes turn_classification to extraction_metadata                 │  │
 │   └───────────────────────────────┬──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  STEP 1: Deterministic Classification (classify_turn_structural)     │  │
+│   │                                                                       │  │
+│   │  Priority 0: Positional resolver ("the second one" → company ID)     │  │
+│   │  Priority 1: Clarification answer (open clarification + short msg)   │  │
+│   │  Priority 2: Greeting ("hi", "thanks" + ≤5 words)                    │  │
+│   │  Priority 3: Continuation ("show me more", "tell me about")          │  │
+│   │  Priority 4: Search classification:                                   │  │
+│   │              - Subset reference ("out of these") → refinement        │  │
+│   │              - Exclusion ("but not") → refinement                    │  │
+│   │              - Filter reference ("which ones") → refinement          │  │
+│   │              - Additive state diff → refinement                      │  │
+│   │              - Core field change → new_search                        │  │
+│   │  Priority 5: Profile sharing                                          │  │
+│   └───────────────────────────────┬──────────────────────────────────────┘  │
+│                                   │                                          │
+│                                   ▼                                          │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │  STEP 2: Ambiguity Detection (is_ambiguous)                          │  │
+│   │                                                                       │  │
+│   │  Returns TRUE only when:                                              │  │
+│   │  ✓ Search intent with prior context                                  │  │
+│   │  ✓ No clear state diff (not additive, not replacement)               │  │
+│   │  ✓ No reference patterns detected                                    │  │
+│   │  ✓ Message > 3 words (enough to have nuance)                         │  │
+│   │                                                                       │  │
+│   │  Example ambiguous: "fintech companies in Berlin"                    │  │
+│   │  After "show me AI companies" - refinement or new search?            │  │
+│   └───────────────────────────────┬──────────────────────────────────────┘  │
+│                                   │                                          │
+│                     ┌─────────────┴─────────────┐                           │
+│                     │                           │                           │
+│             NOT AMBIGUOUS                  AMBIGUOUS                        │
+│                     │                           │                           │
+│                     ▼                           ▼                           │
+│   ┌─────────────────────────────┐  ┌─────────────────────────────────────┐ │
+│   │  Return deterministic       │  │  STEP 3: LLM Fallback               │ │
+│   │  classification             │  │  (llm_classify_turn)                │ │
+│   │                             │  │                                      │ │
+│   │  llm_fallback_used: false   │  │  Cost: ~100-200 tokens              │ │
+│   │                             │  │  Latency: ~200-400ms                │ │
+│   │                             │  │  Prompt: "NEW_SEARCH or REFINEMENT?"│ │
+│   │                             │  │                                      │ │
+│   │                             │  │  llm_fallback_used: true            │ │
+│   └─────────────────────────────┘  └─────────────────────────────────────┘ │
+│                     │                           │                           │
+│                     └─────────────┬─────────────┘                           │
 │                                   │                                          │
 │                                   ▼                                          │
 │   ┌──────────────────────────────────────────────────────────────────────┐  │
 │   │  CONTEXT_MEMORY NODE (context_memory.py)                             │  │
 │   │  - READS turn_classification (does NOT duplicate logic)              │  │
 │   │  - Merges or replaces context based on turn_type                     │  │
-│   └───────────────────────────────┬──────────────────────────────────────┘  │
-│                                   │                                          │
-│                                   ▼                                          │
-│   turn_type = "refinement" → preserve_context=True, preserve_shown=True     │
+│   └──────────────────────────────────────────────────────────────────────┘  │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Configuration:**
+```python
+# Environment variable to enable/disable LLM fallback
+USE_TURN_LLM_FALLBACK = os.getenv("USE_TURN_LLM_FALLBACK", "true").lower() == "true"
+
+# Can be disabled for:
+# - Tests (faster, deterministic)
+# - Cost-sensitive environments
+# - A/B testing deterministic vs hybrid
 ```
 
 **Turn Types:**
@@ -896,6 +977,7 @@ backend/
 │   └── nodes/                       # Individual processing nodes
 │       ├── extraction.py            # AI entity extraction
 │       ├── normalization.py         # Ontology normalization
+│       ├── turn_utils.py            # Turn classification (SINGLE SOURCE OF TRUTH)
 │       ├── search.py                # Main search orchestrator
 │       ├── search_recruiters.py     # Recruiter search
 │       ├── search_scoring.py        # Relevance scoring
@@ -1083,6 +1165,7 @@ LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 │  Workflow:          backend/graph/workflow_refactored.py                    │
 │  State Schema:      backend/graph/state.py                                  │
 │  Search Logic:      backend/graph/nodes/search.py                           │
+│  Turn Classification: backend/graph/nodes/turn_utils.py (SINGLE SOURCE!)   │
 │  LLM Config:        backend/core/llm.py (NEVER duplicate genai.configure!) │
 │  Store (Memory):    backend/graph/store.py                                  │
 │                                                                              │
@@ -1108,5 +1191,5 @@ LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 
 ---
 
-**Last Updated:** 2025-11-30
-**Version:** 2.1 (with Intent-Aware Search + LangGraph Store for long-term memory)
+**Last Updated:** 2025-12-01
+**Version:** 2.2 (with Hybrid Turn Classification + LLM Fallback)

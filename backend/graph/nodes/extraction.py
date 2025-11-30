@@ -2068,7 +2068,8 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
         )
 
         # Update state with comprehensive results (ENHANCED with turn classification)
-        _update_state_with_results(
+        # NOTE: await needed because _update_state_with_results now uses async LLM fallback
+        await _update_state_with_results(
             state,
             extraction_results,
             thread_id,
@@ -4319,14 +4320,17 @@ def _categorize_industry(industry: str) -> str:
     
     return "other"
 
-def _update_state_with_results(
+async def _update_state_with_results(
     state: ConversationState,
     results: Dict,
     thread_id: str,
     message: str = "",
     conversation_context: Dict = None
 ):
-    """Update state with comprehensive extraction results (ENHANCED with turn classification)"""
+    """Update state with comprehensive extraction results (ENHANCED with turn classification)
+
+    NOTE: Made async to support LLM fallback in turn classification for ambiguous cases.
+    """
 
     state["extracted_fields"] = results["extracted_fields"]
     state["extraction_metadata"] = {
@@ -4353,15 +4357,18 @@ def _update_state_with_results(
 
     # PHASE 2: Add turn classification for ChatGPT-style multi-turn handling
     # This helps downstream nodes understand how to handle context
-    # REFACTORED: Now uses centralized turn_utils.classify_turn_structural
-    # which uses STATE DIFF as primary signal (not just string patterns)
+    # REFACTORED: Now uses centralized turn_utils with HYBRID architecture:
+    #   1. State diff (primary, deterministic)
+    #   2. Pattern matching (secondary, fast)
+    #   3. LLM fallback (tertiary, only for ambiguous cases ~5%)
     if message and conversation_context is not None:
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.nodes.turn_utils import classify_turn_with_fallback
 
         pending_clarifications = state.get("pending_clarifications", [])
         shown_companies = conversation_context.get("shown_companies", [])
 
-        turn_classification = classify_turn_structural(
+        # Use async version with LLM fallback for ambiguous cases
+        turn_classification = await classify_turn_with_fallback(
             message=message,
             intent=results["intent"],
             extracted_fields=results["extracted_fields"],
@@ -4371,7 +4378,14 @@ def _update_state_with_results(
             thread_id=thread_id
         )
         state["extraction_metadata"]["turn_classification"] = turn_classification
-        logger.info(f"📊 TURN CLASSIFICATION [{thread_id}]: {turn_classification['turn_type']} - preserve_context={turn_classification['preserve_context']}")
+
+        # Enhanced logging with LLM fallback status
+        llm_used = turn_classification.get("llm_fallback_used", False)
+        llm_status = " [LLM FALLBACK]" if llm_used else ""
+        logger.info(
+            f"📊 TURN CLASSIFICATION [{thread_id}]: {turn_classification['turn_type']} "
+            f"- preserve_context={turn_classification['preserve_context']}{llm_status}"
+        )
 
 def _handle_empty_message(state: ConversationState, results: Dict):
     """Handle empty or invalid message input (PRESERVED)"""

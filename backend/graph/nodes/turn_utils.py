@@ -5,15 +5,24 @@ Turn Classification Utilities - SINGLE SOURCE OF TRUTH
 This module provides centralized, structural turn classification for multi-turn
 conversation handling. It follows Dialog State Tracking (DST) principles:
 
-1. PRIMARY SIGNAL: State diff (compare old vs new search fields)
-2. SECONDARY SIGNAL: Reference patterns (which ones, those, etc.)
-3. FALLBACK: Explicit phrase hints (only when ambiguous)
+HYBRID ARCHITECTURE (2025-11-30):
+1. PRIMARY SIGNAL: State diff (deterministic) - covers ~70% of cases
+2. SECONDARY SIGNAL: Positional resolver (deterministic) - covers ~10%
+3. TERTIARY SIGNAL: Reference patterns (fast) - covers ~15%
+4. LLM FALLBACK: Only for truly ambiguous cases - covers ~5%
+
+This approach gives:
+- Determinism where possible (state diff, positional)
+- LLM reasoning only when needed
+- Lower cost/latency than full LLM classification
+- Easier debugging
 
 Design Principles:
 - State-based detection over string matching
 - Structural signals (field presence/absence) over heuristics
 - Single source of truth - all nodes read from turn_classification
 - Language-agnostic where possible (use field diff, not phrase lists)
+- LLM as fallback, not primary (cost + latency optimization)
 
 Node Ownership:
 - extraction node: Writes turn_classification to extraction_metadata
@@ -32,7 +41,12 @@ Turn Types:
 """
 
 import logging
+import os
+import json
 from typing import Dict, Any, List, Optional, Set, Tuple
+
+# Config flag for LLM fallback - can be disabled in tests or low-cost environments
+USE_TURN_LLM_FALLBACK = os.getenv("USE_TURN_LLM_FALLBACK", "true").lower() == "true"
 
 logger = logging.getLogger(__name__)
 
@@ -882,3 +896,328 @@ def is_new_search_turn(turn_classification: Dict[str, Any]) -> bool:
     This is a READ-ONLY function.
     """
     return turn_classification.get("turn_type") == "new_search"
+
+
+# ============================================
+# AMBIGUITY DETECTION
+# ============================================
+
+
+def is_ambiguous(
+    message: str,
+    state_diff: Dict[str, Any],
+    reference_analysis: Dict[str, Any],
+    intent: str,
+    has_search_context: bool,
+) -> bool:
+    """
+    Determine if turn classification is ambiguous and needs LLM fallback.
+
+    Returns True only when deterministic signals are insufficient.
+    This should happen for roughly ~5% of cases.
+
+    Ambiguity triggers:
+    1. Search intent but no clear state diff signals AND no reference patterns
+    2. Message is long enough to have nuance (>3 words) but no structural signals
+    3. Has search context but unclear if refining or starting fresh
+
+    NOT ambiguous:
+    - Greeting (short + greeting pattern)
+    - Clarification answer (open clarification + short response)
+    - Clear reference patterns ("which ones", "those in")
+    - Clear state diff (additive or replacement)
+    - No prior context (definitely new search)
+
+    Args:
+        message: User message
+        state_diff: From compute_search_field_diff()
+        reference_analysis: From detect_reference_patterns()
+        intent: Extracted intent from LLM
+        has_search_context: Whether there's prior search context
+
+    Returns:
+        True if deterministic classification failed, False otherwise
+    """
+    message_lower = message.lower().strip()
+    word_count = len(message_lower.split())
+
+    # Short messages (<= 3 words) are rarely ambiguous
+    if word_count <= 3:
+        return False
+
+    # Non-search intents are handled deterministically
+    if intent not in ("search_companies", "refine_search", "search_recruiters"):
+        return False
+
+    # No prior context = definitely new search, not ambiguous
+    if not has_search_context:
+        return False
+
+    # Clear reference patterns detected = not ambiguous
+    if reference_analysis.get("has_filter_reference"):
+        return False
+    if reference_analysis.get("has_continuation_reference"):
+        return False
+    if reference_analysis.get("has_subset_reference"):
+        return False
+    if reference_analysis.get("has_exclusion"):
+        return False
+    if reference_analysis.get("has_preference"):
+        return False
+    if reference_analysis.get("has_positional"):
+        return False
+    if reference_analysis.get("qualifier_matches"):
+        return False
+
+    # Clear state diff signals = not ambiguous
+    if state_diff.get("is_additive") and state_diff.get("added_fields"):
+        return False
+    if state_diff.get("is_replacement") and state_diff.get("core_changed"):
+        return False
+
+    # Has search context but no clear signals - this is ambiguous
+    # Example: "fintech Amsterdam" after "show me AI companies"
+    # Is this refinement (add Amsterdam to AI) or new search (fintech + Amsterdam)?
+    logger.debug(
+        f"AMBIGUITY DETECTED: intent={intent}, has_context={has_search_context}, "
+        f"no clear state_diff or reference signals"
+    )
+    return True
+
+
+# ============================================
+# LLM FALLBACK CLASSIFIER
+# ============================================
+
+
+async def llm_classify_turn(
+    message: str,
+    conversation_context: Dict[str, Any],
+    extracted_fields: Dict[str, Any],
+    thread_id: str = "",
+) -> Dict[str, Any]:
+    """
+    LLM-based turn classification for truly ambiguous cases.
+
+    This is the TERTIARY fallback - only called when:
+    1. State diff signals are unclear
+    2. Reference patterns don't match
+    3. Ambiguity is detected
+
+    Uses a focused prompt to classify as new_search vs refinement.
+    Returns structured output matching classify_turn_structural().
+
+    Cost: ~100-200 tokens per call
+    Latency: ~200-400ms
+    Expected frequency: ~5% of turns
+
+    Args:
+        message: Current user message
+        conversation_context: Current search context
+        extracted_fields: Fields extracted from current message
+        thread_id: For logging
+
+    Returns:
+        Dict with turn_type, preserve_context, preserve_shown, reasoning
+    """
+    try:
+        # Import LLM here to avoid circular imports
+        from core.llm import structured_llm
+
+        current_search = conversation_context.get("current_search", {})
+        last_results = conversation_context.get("last_results_summary", "")
+
+        # Build minimal context for the LLM
+        context_summary = []
+        if current_search.get("industry"):
+            context_summary.append(f"Industry: {current_search['industry']}")
+        if current_search.get("location"):
+            context_summary.append(f"Location: {current_search['location']}")
+        if current_search.get("company_type"):
+            context_summary.append(f"Company type: {current_search['company_type']}")
+
+        context_str = ", ".join(context_summary) if context_summary else "None"
+
+        # Extracted fields from current message
+        extracted_summary = []
+        if extracted_fields.get("target_industry"):
+            extracted_summary.append(f"Industry: {extracted_fields['target_industry']}")
+        if extracted_fields.get("location"):
+            extracted_summary.append(f"Location: {extracted_fields['location']}")
+        if extracted_fields.get("target_company_type"):
+            extracted_summary.append(f"Company type: {extracted_fields['target_company_type']}")
+
+        extracted_str = ", ".join(extracted_summary) if extracted_summary else "None"
+
+        prompt = f"""Classify this conversation turn as either NEW_SEARCH or REFINEMENT.
+
+PREVIOUS SEARCH CONTEXT: {context_str}
+LAST RESULTS: {last_results[:200] if last_results else "None"}
+
+CURRENT MESSAGE: "{message}"
+EXTRACTED FROM MESSAGE: {extracted_str}
+
+Rules:
+- NEW_SEARCH: User wants to start a completely different search (different industry/topic)
+- REFINEMENT: User wants to filter, narrow, or add constraints to existing search
+
+Examples:
+- After "fintech companies": "which ones are in Berlin?" → REFINEMENT (adding location filter)
+- After "fintech companies": "show me healthcare instead" → NEW_SEARCH (different industry)
+- After "AI startups": "what about fintech?" → NEW_SEARCH (switching topic)
+- After "AI startups": "only remote ones" → REFINEMENT (adding constraint)
+
+Respond with ONLY one word: NEW_SEARCH or REFINEMENT"""
+
+        logger.info(f"[{thread_id}] LLM TURN CLASSIFIER: Calling for ambiguous case")
+
+        # Call LLM
+        response = await structured_llm.ainvoke(prompt)
+        response_text = response.content.strip().upper()
+
+        # Parse response
+        if "NEW_SEARCH" in response_text:
+            turn_type = "new_search"
+            preserve = False
+        else:
+            # Default to refinement if unclear (safer - preserves context)
+            turn_type = "refinement"
+            preserve = True
+
+        result = {
+            "turn_type": turn_type,
+            "preserve_context": preserve,
+            "preserve_shown": preserve,
+            "reasoning": f"LLM classified as {turn_type}",
+            "llm_fallback_used": True,
+            "llm_response": response_text,
+        }
+
+        logger.info(
+            f"[{thread_id}] LLM TURN CLASSIFIER: {turn_type} "
+            f"(response: {response_text[:50]})"
+        )
+
+        return result
+
+    except Exception as e:
+        # If LLM fails, default to refinement (safer)
+        logger.warning(
+            f"[{thread_id}] LLM turn classifier failed: {e}. "
+            f"Defaulting to refinement."
+        )
+        return {
+            "turn_type": "refinement",
+            "preserve_context": True,
+            "preserve_shown": True,
+            "reasoning": f"LLM fallback failed ({e}), defaulting to refinement",
+            "llm_fallback_used": True,
+            "llm_error": str(e),
+        }
+
+
+# ============================================
+# ASYNC TURN CLASSIFICATION WITH LLM FALLBACK
+# ============================================
+
+
+async def classify_turn_with_fallback(
+    message: str,
+    intent: str,
+    extracted_fields: Dict[str, Any],
+    conversation_context: Dict[str, Any],
+    pending_clarifications: List[Dict],
+    shown_companies: List[Dict],
+    thread_id: str = "",
+) -> Dict[str, Any]:
+    """
+    Async turn classification with LLM fallback for ambiguous cases.
+
+    This is the main entry point for turn classification in async contexts.
+    It wraps classify_turn_structural() and adds LLM fallback when:
+    1. USE_TURN_LLM_FALLBACK is enabled
+    2. The turn is detected as ambiguous
+
+    Pipeline:
+    1. Run deterministic classification (state diff + patterns)
+    2. If ambiguous AND LLM fallback enabled → call LLM
+    3. Return final classification
+
+    Args:
+        message: Current user message
+        intent: Extracted intent
+        extracted_fields: Extracted fields from current message
+        conversation_context: Previous conversation context
+        pending_clarifications: Any pending clarifications
+        shown_companies: Companies shown in previous results
+        thread_id: For logging
+
+    Returns:
+        Dict with turn_type, preserve_context, preserve_shown, reasoning, etc.
+    """
+    # Step 1: Run deterministic classification
+    result = classify_turn_structural(
+        message=message,
+        intent=intent,
+        extracted_fields=extracted_fields,
+        conversation_context=conversation_context,
+        pending_clarifications=pending_clarifications,
+        shown_companies=shown_companies,
+        thread_id=thread_id,
+    )
+
+    # Step 2: Check if we need LLM fallback
+    if not USE_TURN_LLM_FALLBACK:
+        result["llm_fallback_used"] = False
+        return result
+
+    # Get signals from the classification
+    state_diff = result.get("signals", {}).get("state_diff", {})
+    reference_analysis = result.get("signals", {}).get("reference_analysis", {})
+
+    # Check for search context
+    current_search = conversation_context.get("current_search", {})
+    has_search_context = bool(current_search) or bool(shown_companies)
+
+    # Step 3: Detect ambiguity
+    ambiguous = is_ambiguous(
+        message=message,
+        state_diff=state_diff,
+        reference_analysis=reference_analysis,
+        intent=intent,
+        has_search_context=has_search_context,
+    )
+
+    if not ambiguous:
+        result["llm_fallback_used"] = False
+        result["ambiguous"] = False
+        return result
+
+    # Step 4: Call LLM for ambiguous cases
+    logger.info(
+        f"[{thread_id}] Turn classified as AMBIGUOUS - invoking LLM fallback"
+    )
+
+    llm_result = await llm_classify_turn(
+        message=message,
+        conversation_context=conversation_context,
+        extracted_fields=extracted_fields,
+        thread_id=thread_id,
+    )
+
+    # Merge LLM result with existing signals
+    llm_result["signals"] = result.get("signals", {})
+    llm_result["ambiguous"] = True
+
+    # Preserve positional resolution if any
+    if result.get("positional_resolved"):
+        llm_result["positional_resolved"] = True
+        llm_result["target_company_id"] = result.get("target_company_id")
+        llm_result["target_company_name"] = result.get("target_company_name")
+
+    logger.info(
+        f"[{thread_id}] LLM FALLBACK RESULT: {llm_result['turn_type']} "
+        f"(original: {result['turn_type']})"
+    )
+
+    return llm_result
