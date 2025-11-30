@@ -121,6 +121,12 @@ from graph.nodes.search.recruiters import (
     search_recruiters_by_criteria
 )
 
+# Import intent filtering (ChatGPT/Claude-inspired post-retrieval verification)
+from graph.nodes.search.processing.intent_filter import (
+    filter_by_intent,
+    calculate_concept_match_rate,
+)
+
 # Configure detailed logging
 logger = logging.getLogger(__name__)
 
@@ -2747,9 +2753,41 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                 logger.info(f"🔄 REFINEMENT FIX [{thread_id}]: Added {len(shown_names)} exclusions from shown_companies for refinement")
 
     params["filters"] = {k: v for k, v in params["filters"].items() if v}
-    
-    logger.info(f"[{thread_id}] Parameters built: filters={params['filters']}, offset={params['offset']}")
-    
+
+    # ═══════════════════════════════════════════════════════════════
+    # INTENT-AWARE SEARCH: Extract raw_user_term for post-retrieval filtering
+    # The raw term (e.g., "semiconductor") is needed to verify that results
+    # match the user's actual intent, not just the canonical form (e.g., "Computer & Electronic Product Manufacturing")
+    # ═══════════════════════════════════════════════════════════════
+    raw_user_term = None
+
+    # Method 1: Get from raw_extractions list
+    raw_extractions = state.get("raw_extractions", [])
+    if raw_extractions and isinstance(raw_extractions, list):
+        for raw in raw_extractions:
+            if isinstance(raw, dict):
+                field_hint = raw.get("field_hint", "")
+                type_hint = raw.get("type_hint", "")
+                if "industry" in field_hint.lower() or type_hint == "industry":
+                    raw_user_term = raw.get("term")
+                    if raw_user_term:
+                        logger.info(f"[{thread_id}] 🎯 Found raw_user_term from raw_extractions: '{raw_user_term}'")
+                    break
+
+    # Method 2: Fallback to normalization_metadata
+    if not raw_user_term:
+        normalization_metadata = state.get("normalization_metadata", {})
+        field_results = normalization_metadata.get("field_results", {})
+        industry_result = field_results.get("target_industry", {})
+        if isinstance(industry_result, dict):
+            raw_user_term = industry_result.get("raw_input")
+            if raw_user_term:
+                logger.info(f"[{thread_id}] 🎯 Found raw_user_term from normalization_metadata: '{raw_user_term}'")
+
+    params["raw_user_term"] = raw_user_term
+
+    logger.info(f"[{thread_id}] Parameters built: filters={params['filters']}, offset={params['offset']}, raw_user_term='{raw_user_term}'")
+
     return params
 
 # ============================================
@@ -3035,7 +3073,57 @@ async def _post_process_search_results(
             logger.warning(f"⚠️ [{thread_id}] Website validation is DISABLED - fake/dead companies may pass through")
 
     logger.info(f"[{thread_id}] After validation: {len(companies)} companies")
-    
+
+    # STEP 2: Intent filtering (ChatGPT/Claude-inspired post-retrieval verification)
+    # This filters out companies that USE a technology vs PRODUCE it
+    # Example: For "semiconductor", filter out Dell (uses chips) but keep Intel (makes chips)
+    raw_user_term = params.get("raw_user_term")
+    canonical_term = params.get("filters", {}).get("industry", "Unknown")
+    if raw_user_term and companies:
+        logger.info(f"🎯 [{thread_id}] Starting intent filter for raw_term='{raw_user_term}'")
+        pre_filter_count = len(companies)
+        pre_filter_names = [c.get("name", "Unknown") for c in companies]
+
+        try:
+            companies = await filter_by_intent(
+                companies=companies,
+                raw_term=raw_user_term,
+                llm_client=None,  # Use heuristics only (fast), no LLM calls
+                thread_id=thread_id,
+                use_llm_verification=False,  # Disable LLM verification for speed
+                max_llm_verifications=0
+            )
+
+            post_filter_names = {c.get("name", "Unknown") for c in companies}
+            filtered_out_names = [n for n in pre_filter_names if n not in post_filter_names]
+
+            filtered_count = pre_filter_count - len(companies)
+            if filtered_count > 0:
+                logger.info(f"🚫 [{thread_id}] Intent filter removed {filtered_count}/{pre_filter_count} companies that don't match '{raw_user_term}' intent")
+
+            # Calculate concept match rate for telemetry
+            match_rate = calculate_concept_match_rate(companies, raw_user_term)
+            logger.info(f"📊 [{thread_id}] Intent filter: {len(companies)} companies passed, concept_match_rate={match_rate:.2%}")
+
+            # Track concept accuracy telemetry (for alerting and dashboards)
+            metrics_collector.track_concept_accuracy(
+                thread_id=thread_id,
+                raw_term=raw_user_term,
+                canonical_term=canonical_term,
+                total_companies=pre_filter_count,
+                filtered_companies=len(companies),
+                match_rate=match_rate,
+                filtered_out_names=filtered_out_names
+            )
+
+        except Exception as e:
+            logger.error(f"❌ [{thread_id}] Intent filter failed: {e}, proceeding without filtering")
+    else:
+        if not raw_user_term:
+            logger.debug(f"[{thread_id}] Skipping intent filter - no raw_user_term available")
+
+    logger.info(f"[{thread_id}] After intent filter: {len(companies)} companies")
+
     is_continuation = context.get("is_continuation", False)
     shown_companies_count = len(context.get("shown_companies", []))
     is_exhausted = False

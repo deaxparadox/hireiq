@@ -222,8 +222,70 @@ class MetricsCollector:
         """Track system-level metrics"""
         with self.lock:
             self.system_metrics[metric_name] = value
-        
+
         logger.debug(f"[METRICS] System metric: {metric_name} = {value}")
+
+    def track_concept_accuracy(
+        self,
+        thread_id: str,
+        raw_term: str,
+        canonical_term: str,
+        total_companies: int,
+        filtered_companies: int,
+        match_rate: float,
+        filtered_out_names: List[str] = None
+    ):
+        """
+        Track concept accuracy metrics for intent-aware search.
+
+        This tracks the "concept drift" problem where ontology over-generalization
+        causes searches to return irrelevant results (e.g., Dell for "semiconductor").
+
+        Args:
+            thread_id: Conversation thread ID
+            raw_term: User's raw search term (e.g., "semiconductor")
+            canonical_term: Ontology canonical form (e.g., "Computer & Electronic Product Manufacturing")
+            total_companies: Total companies before intent filtering
+            filtered_companies: Companies that passed intent filter
+            match_rate: Percentage of companies that were "producers" (0.0 to 1.0)
+            filtered_out_names: Names of companies that were filtered out
+        """
+        removed_count = total_companies - filtered_companies
+        filtered_out_names = filtered_out_names or []
+
+        # Track as system metric
+        with self.lock:
+            # Track running average of concept match rates by term
+            metric_key = f"concept_match_rate_{raw_term.lower().replace(' ', '_')}"
+            current_avg = self.system_metrics.get(metric_key, match_rate)
+            new_avg = (current_avg + match_rate) / 2
+            self.system_metrics[metric_key] = new_avg
+
+            # Track total concept drift incidents
+            if match_rate < 0.5:
+                drift_key = "concept_drift_incidents"
+                self.system_metrics[drift_key] = self.system_metrics.get(drift_key, 0) + 1
+
+        # Log with appropriate level based on severity
+        if match_rate < 0.3:
+            logger.error(
+                f"[METRICS] 🚨 SEVERE CONCEPT DRIFT: {thread_id} | "
+                f"term='{raw_term}' | canonical='{canonical_term}' | "
+                f"match_rate={match_rate:.1%} | removed={removed_count}/{total_companies} | "
+                f"filtered_out={filtered_out_names[:5]}"
+            )
+        elif match_rate < 0.5:
+            logger.warning(
+                f"[METRICS] ⚠️ CONCEPT DRIFT DETECTED: {thread_id} | "
+                f"term='{raw_term}' | canonical='{canonical_term}' | "
+                f"match_rate={match_rate:.1%} | removed={removed_count}/{total_companies}"
+            )
+        else:
+            logger.info(
+                f"[METRICS] ✅ Concept accuracy: {thread_id} | "
+                f"term='{raw_term}' | match_rate={match_rate:.1%} | "
+                f"kept={filtered_companies}/{total_companies}"
+            )
     
     def get_node_metrics(self, node_name: str) -> Optional[NodeMetrics]:
         """Get metrics for a specific node"""
