@@ -6,6 +6,10 @@ Generate companies via LLM when database search returns no results.
 Uses Google Gemini grounded search for real-time web data.
 
 EXTRACTED FROM: legacy.py (functions: _llm_generate_companies, _validate_llm_company_data_types)
+
+UPDATED 2025-11-30: Added intent-aware prompts (ChatGPT/Claude-inspired)
+- Distinguishes between companies that PRODUCE vs USE a technology
+- Prevents returning Dell/Lenovo for "semiconductor" queries
 """
 
 import json
@@ -18,6 +22,79 @@ from typing import Dict, List, Any, Optional
 logger = logging.getLogger(__name__)
 
 
+def _build_intent_aware_prompt(
+    raw_term: str,
+    canonical_term: str,
+    location: Optional[str],
+    limit: int,
+    user_profile: Dict[str, Any] = None
+) -> str:
+    """
+    Build an intent-aware prompt that distinguishes PRODUCERS from USERS of a technology.
+
+    This is the ChatGPT/Claude-inspired approach:
+    - Don't just search for the term
+    - Explicitly tell the LLM to find companies whose PRIMARY business is the term
+    - Exclude companies that merely USE the technology
+
+    Args:
+        raw_term: What the user actually typed (e.g., "semiconductor")
+        canonical_term: The ontology's canonical form (e.g., "Computer & Electronic Product Manufacturing")
+        location: Target location or None
+        limit: Number of companies to find
+        user_profile: Optional user profile for balanced generation
+
+    Returns:
+        Intent-aware prompt string
+    """
+    location_text = f" in {location}" if location and location.lower() not in ["remote", "any", "anywhere"] else ""
+
+    # Balance instruction for user profile
+    balance_instruction = ""
+    if user_profile and user_profile.get("current_role"):
+        current_role = user_profile["current_role"]
+        balance_instruction = f"""
+BALANCE: Generate a mix of:
+- 40% companies specializing in {raw_term} (agencies, consultancies, pure-plays)
+- 60% companies that hire {current_role} professionals in the {raw_term} space
+"""
+
+    # Intent-aware prompt - the key innovation
+    prompt = f"""Find {limit} real companies whose PRIMARY BUSINESS is {raw_term}{location_text}.
+
+CRITICAL DISTINCTION - This is the most important part:
+✅ INCLUDE: Companies that PRODUCE/CREATE/DESIGN/MANUFACTURE {raw_term} as their CORE business
+❌ EXCLUDE: Companies that merely USE/CONSUME/BUY {raw_term} in their products or operations
+
+EXAMPLES to clarify intent:
+- If searching "semiconductor":
+  ✅ INCLUDE: TSMC, Intel, AMD, NVIDIA, Samsung Semiconductor, Infineon (they DESIGN/MAKE chips)
+  ❌ EXCLUDE: Dell, Lenovo, HP, Cisco, Apple (they USE chips but make computers/phones)
+
+- If searching "AI":
+  ✅ INCLUDE: OpenAI, Anthropic, DeepMind, Hugging Face (AI is their PRIMARY business)
+  ❌ EXCLUDE: Salesforce, Adobe, Microsoft Office (they added AI features but aren't AI companies)
+
+- If searching "fintech":
+  ✅ INCLUDE: Stripe, Adyen, Revolut, Plaid (financial technology IS their business)
+  ❌ EXCLUDE: Chase, Wells Fargo, ING (traditional banks with apps)
+
+The user said "{raw_term}" - they want companies where {raw_term} is their IDENTITY, not just a feature.
+{balance_instruction}
+
+Return JSON array with:
+- name (company name)
+- website (company website URL)
+- location (must match {location if location else 'any location'})
+- industry (should be "{raw_term}" or closely related)
+- description (1-2 sentences about what they do - should clearly show {raw_term} is their PRIMARY business)
+- business_type (one of: "producer", "platform", "service_provider" - NOT "user" or "consumer")
+
+CRITICAL: Only return companies where {raw_term} is their PRIMARY business identity."""
+
+    return prompt
+
+
 async def llm_generate_companies(
     industry: str,
     location: Optional[str] = None,
@@ -27,17 +104,22 @@ async def llm_generate_companies(
     user_profile: Dict[str, Any] = None,
     context_change_info: Dict[str, Any] = None,
     ontology_cities: Optional[List[str]] = None,
-    thread_id: str = "unknown"
+    thread_id: str = "unknown",
+    raw_user_term: Optional[str] = None  # NEW: Raw term user typed (e.g., "semiconductor")
 ) -> List[Dict]:
     """
     Generate companies via LLM when database has no results.
-    Uses grounded search with simple prompt and balanced generation.
+    Uses grounded search with INTENT-AWARE prompts (ChatGPT/Claude-inspired).
 
     This is the fallback when all database search strategies
     (exact, fuzzy, semantic, broad) fail to return results.
 
+    UPDATED 2025-11-30: Now uses intent-aware prompts that distinguish between
+    companies that PRODUCE a technology vs companies that merely USE it.
+    This prevents returning Dell/Lenovo for "semiconductor" queries.
+
     Args:
-        industry: Target industry to search for
+        industry: Target industry (canonical form from ontology)
         location: Target location (city, country, or None for remote)
         company_type: Type of company (startup, enterprise, etc.)
         limit: Maximum number of companies to generate
@@ -46,6 +128,8 @@ async def llm_generate_companies(
         context_change_info: Context change information
         ontology_cities: List of cities from ontology
         thread_id: Thread ID for logging
+        raw_user_term: What user actually typed (e.g., "semiconductor"). If not provided,
+                       falls back to industry parameter. This is CRITICAL for intent-aware search.
 
     Returns:
         List of company dictionaries generated by LLM with grounding
@@ -54,7 +138,19 @@ async def llm_generate_companies(
     from core.llm import grounded_search_client, grounded_search_config
     from config.settings import settings
 
-    logger.info(f"[{thread_id}] LLM generating {limit} companies for {industry}, location={location}, company_type={company_type}")
+    # ═══════════════════════════════════════════════════════════════
+    # INTENT-AWARE SEARCH: Use raw user term, not canonical form
+    # This is the ChatGPT/Claude-inspired fix for the Dell-for-semiconductor bug
+    # ═══════════════════════════════════════════════════════════════
+
+    # Use raw term if provided, otherwise fall back to canonical industry
+    search_term = raw_user_term if raw_user_term else industry
+
+    logger.info(f"[{thread_id}] 🎯 INTENT-AWARE SEARCH:")
+    logger.info(f"[{thread_id}]   - Raw user term: {raw_user_term}")
+    logger.info(f"[{thread_id}]   - Canonical industry: {industry}")
+    logger.info(f"[{thread_id}]   - Using for search: {search_term}")
+    logger.info(f"[{thread_id}]   - Location: {location}, Company type: {company_type}")
 
     # ═══════════════════════════════════════════════════════════════
     # MODEL VALIDATION: Validate model supports grounding
@@ -74,38 +170,27 @@ async def llm_generate_companies(
     else:
         logger.info(f"[{thread_id}] Using grounding-compatible model: {settings.llm_model}")
 
-    # Build SIMPLE prompt (CRITICAL FIX for location accuracy)
-    location_text = f" in {location}" if location and location.lower() not in ["remote", "any", "anywhere"] else ""
+    # ═══════════════════════════════════════════════════════════════
+    # BUILD INTENT-AWARE PROMPT (ChatGPT/Claude-inspired)
+    # Key innovation: Distinguish PRODUCERS from USERS of a technology
+    # ═══════════════════════════════════════════════════════════════
 
-    # Keep balanced generation (the ONE sophistication that works)
-    balance_instruction = ""
-    if user_profile and user_profile.get("current_role"):
-        current_role = user_profile["current_role"]
-        balance_instruction = f"""
-IMPORTANT: Generate a balanced mix:
-- 40% companies specializing in {industry} (agencies, consultancies)
-- 60% companies that hire {current_role} professionals (product companies)
-"""
+    prompt = _build_intent_aware_prompt(
+        raw_term=search_term,
+        canonical_term=industry,
+        location=location,
+        limit=limit,
+        user_profile=user_profile
+    )
 
-    # SIMPLE prompt - this fixes the location bug
-    prompt = f"""Find {limit} real companies for: {industry}{location_text}
-
-{balance_instruction}
-
-Return JSON array with:
-- name
-- website
-- location (must match {location} if specified)
-- industry
-- description (1-2 sentences)
-
-CRITICAL: If location is specified, ALL companies must be in that location."""
+    logger.info(f"[{thread_id}] 📝 Built intent-aware prompt ({len(prompt)} chars)")
+    logger.debug(f"[{thread_id}] Prompt preview: {prompt[:200]}...")
 
     try:
         # Use grounded search client (leverages existing infrastructure)
         grounded_start = time.time()
-        logger.info(f"[{thread_id}] Starting grounded search with simple prompt...")
-        logger.info(f"[{thread_id}] Prompt length: {len(prompt)} chars, requesting {limit} companies")
+        logger.info(f"[{thread_id}] Starting grounded search with INTENT-AWARE prompt...")
+        logger.info(f"[{thread_id}] Prompt length: {len(prompt)} chars, requesting {limit} companies for '{search_term}'")
 
         response = grounded_search_client.models.generate_content(
             model=settings.llm_model,

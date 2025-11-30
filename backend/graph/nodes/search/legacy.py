@@ -1649,11 +1649,16 @@ async def _llm_generate_companies(
     user_profile: Dict[str, Any] = None,
     context_change_info: Dict[str, Any] = None,
     ontology_cities: Optional[List[str]] = None,
-    thread_id: str = "unknown"
+    thread_id: str = "unknown",
+    raw_user_term: Optional[str] = None  # NEW: Raw term user typed (e.g., "semiconductor")
 ) -> List[Dict]:
     """
-    Generate companies via LLM when database has no results
-    Uses grounded search with simple prompt and balanced generation
+    Generate companies via LLM when database has no results.
+    Uses grounded search with INTENT-AWARE prompts (ChatGPT/Claude-inspired).
+
+    UPDATED 2025-11-30: Now uses intent-aware prompts that distinguish between
+    companies that PRODUCE a technology vs companies that merely USE it.
+    This prevents returning Dell/Lenovo for "semiconductor" queries.
     """
 
     # Import at function start to avoid scope issues
@@ -1663,7 +1668,18 @@ async def _llm_generate_companies(
     import json
     from datetime import datetime
 
-    logger.info(f"[{thread_id}] 🤖 LLM generating {limit} companies for {industry}, location={location}, company_type={company_type}")
+    # ═══════════════════════════════════════════════════════════════
+    # INTENT-AWARE SEARCH: Use raw user term, not canonical form
+    # This is the ChatGPT/Claude-inspired fix for the Dell-for-semiconductor bug
+    # ═══════════════════════════════════════════════════════════════
+
+    search_term = raw_user_term if raw_user_term else industry
+
+    logger.info(f"[{thread_id}] 🎯 INTENT-AWARE SEARCH:")
+    logger.info(f"[{thread_id}]   - Raw user term: {raw_user_term}")
+    logger.info(f"[{thread_id}]   - Canonical industry: {industry}")
+    logger.info(f"[{thread_id}]   - Using for search: {search_term}")
+    logger.info(f"[{thread_id}]   - Location: {location}, Company type: {company_type}")
 
     # ═══════════════════════════════════════════════════════════════
     # MODEL VALIDATION: Validate model supports grounding
@@ -1679,43 +1695,64 @@ async def _llm_generate_companies(
         logger.error(f"❌ [{thread_id}] Model '{settings.llm_model}' does NOT support grounding")
         logger.error(f"❌ [{thread_id}] Supported models: {supported_models}")
         logger.error(f"❌ [{thread_id}] Falling back to ungrounded generation")
-        # Could consider fallback or raise error here
         return []
     else:
         logger.info(f"✅ [{thread_id}] Using grounding-compatible model: {settings.llm_model}")
 
-    # Build SIMPLE prompt (CRITICAL FIX for location accuracy)
+    # ═══════════════════════════════════════════════════════════════
+    # BUILD INTENT-AWARE PROMPT (ChatGPT/Claude-inspired)
+    # Key innovation: Distinguish PRODUCERS from USERS of a technology
+    # ═══════════════════════════════════════════════════════════════
+
     location_text = f" in {location}" if location and location.lower() not in ["remote", "any", "anywhere"] else ""
 
-    # Keep balanced generation (the ONE sophistication that works)
+    # Balance instruction for user profile
     balance_instruction = ""
     if user_profile and user_profile.get("current_role"):
         current_role = user_profile["current_role"]
         balance_instruction = f"""
-IMPORTANT: Generate a balanced mix:
-- 40% companies specializing in {industry} (agencies, consultancies)
-- 60% companies that hire {current_role} professionals (product companies)
+BALANCE: Generate a mix of:
+- 40% companies specializing in {search_term} (agencies, consultancies, pure-plays)
+- 60% companies that hire {current_role} professionals in the {search_term} space
 """
 
-    # SIMPLE prompt - this fixes the location bug
-    prompt = f"""Find {limit} real companies for: {industry}{location_text}
+    # Intent-aware prompt - the key innovation
+    prompt = f"""Find {limit} real companies whose PRIMARY BUSINESS is {search_term}{location_text}.
 
+CRITICAL DISTINCTION - This is the most important part:
+✅ INCLUDE: Companies that PRODUCE/CREATE/DESIGN/MANUFACTURE {search_term} as their CORE business
+❌ EXCLUDE: Companies that merely USE/CONSUME/BUY {search_term} in their products or operations
+
+EXAMPLES to clarify intent:
+- If searching "semiconductor":
+  ✅ INCLUDE: TSMC, Intel, AMD, NVIDIA, Samsung Semiconductor, Infineon (they DESIGN/MAKE chips)
+  ❌ EXCLUDE: Dell, Lenovo, HP, Cisco, Apple (they USE chips but make computers/phones)
+
+- If searching "AI":
+  ✅ INCLUDE: OpenAI, Anthropic, DeepMind, Hugging Face (AI is their PRIMARY business)
+  ❌ EXCLUDE: Salesforce, Adobe, Microsoft Office (they added AI features but aren't AI companies)
+
+- If searching "fintech":
+  ✅ INCLUDE: Stripe, Adyen, Revolut, Plaid (financial technology IS their business)
+  ❌ EXCLUDE: Chase, Wells Fargo, ING (traditional banks with apps)
+
+The user said "{search_term}" - they want companies where {search_term} is their IDENTITY, not just a feature.
 {balance_instruction}
 
 Return JSON array with:
-- name
-- website
-- location (must match {location} if specified)
-- industry
-- description (1-2 sentences)
+- name (company name)
+- website (company website URL)
+- location (must match {location if location else 'any location'})
+- industry (should be "{search_term}" or closely related)
+- description (1-2 sentences about what they do - should clearly show {search_term} is their PRIMARY business)
 
-CRITICAL: If location is specified, ALL companies must be in that location."""
+CRITICAL: Only return companies where {search_term} is their PRIMARY business identity."""
 
     try:
         # Use grounded search client (leverages existing infrastructure)
         grounded_start = time.time()
-        logger.info(f"🔧 [{thread_id}] Starting grounded search with simple prompt...")
-        logger.info(f"🔧 [{thread_id}] Prompt length: {len(prompt)} chars, requesting {limit} companies")
+        logger.info(f"🔧 [{thread_id}] Starting grounded search with INTENT-AWARE prompt...")
+        logger.info(f"🔧 [{thread_id}] Prompt length: {len(prompt)} chars, requesting {limit} companies for '{search_term}'")
 
         response = grounded_search_client.models.generate_content(
             model=settings.llm_model,
@@ -2870,6 +2907,39 @@ async def _execute_multi_strategy_search_simplified(
                 "previous_industry": context.get("previous_industry")
             }
             
+            # Extract raw user term for intent-aware search (ChatGPT/Claude-inspired fix)
+            # This prevents returning Dell/Lenovo for "semiconductor" queries
+            raw_user_term = None
+
+            # raw_extractions is a LIST of dicts, each with 'term', 'type_hint', 'field_hint', etc.
+            raw_extractions = state.get("raw_extractions", [])
+            if raw_extractions and isinstance(raw_extractions, list):
+                # Find the first industry-related extraction
+                for raw in raw_extractions:
+                    if isinstance(raw, dict):
+                        field_hint = raw.get("field_hint", "")
+                        type_hint = raw.get("type_hint", "")
+                        # Look for industry-related extractions
+                        if "industry" in field_hint.lower() or type_hint == "industry":
+                            raw_user_term = raw.get("term")
+                            logger.info(f"[{thread_id}] Found raw industry term from raw_extractions: '{raw_user_term}'")
+                            break
+
+            # Also check normalization_metadata for raw_input (fallback)
+            if not raw_user_term:
+                normalization_metadata = state.get("normalization_metadata", {})
+                field_results = normalization_metadata.get("field_results", {})
+                industry_result = field_results.get("target_industry", {})
+                if isinstance(industry_result, dict):
+                    raw_user_term = industry_result.get("raw_input")
+                    if raw_user_term:
+                        logger.info(f"[{thread_id}] Found raw industry term from normalization_metadata: '{raw_user_term}'")
+
+            if raw_user_term:
+                logger.info(f"[{thread_id}] 🎯 Intent-aware search: raw_user_term='{raw_user_term}', canonical='{industry}'")
+            else:
+                logger.warning(f"[{thread_id}] ⚠️ No raw_user_term found, using canonical industry: '{industry}'")
+
             llm_companies = await _llm_generate_companies(
                 industry=industry,
                 location=location_for_llm,
@@ -2879,7 +2949,8 @@ async def _execute_multi_strategy_search_simplified(
                 user_profile=user_profile,
                 context_change_info=context_change_info,
                 ontology_cities=ontology_cities,
-                thread_id=thread_id
+                thread_id=thread_id,
+                raw_user_term=raw_user_term  # NEW: Pass raw term for intent-aware search
             )
             
             if llm_companies:
