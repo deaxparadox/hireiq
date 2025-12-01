@@ -92,7 +92,7 @@ async def create_async_checkpointer():
 async def cleanup_checkpointer():
     """Cleanup checkpointer resources"""
     global _sqlite_connection
-    
+
     if _sqlite_connection:
         try:
             await _sqlite_connection.close()
@@ -100,6 +100,55 @@ async def cleanup_checkpointer():
             logger.info("Closed SQLite connection")
         except Exception as e:
             logger.error(f"Error closing SQLite connection: {e}")
+
+
+async def reset_checkpointer():
+    """Reset global checkpointer state. Used by tests to ensure fresh state."""
+    global _checkpointer, _sqlite_connection
+    await cleanup_checkpointer()
+    _checkpointer = None
+    logger.info("Reset checkpointer state")
+
+
+async def create_fresh_checkpointer(db_path: str = ":memory:"):
+    """
+    Create a fresh checkpointer instance (NOT the global singleton).
+
+    This is used by tests to ensure each test gets its own checkpointer
+    bound to the current event loop, avoiding 'bound to different event loop' errors.
+
+    Args:
+        db_path: Path to SQLite database. Use ":memory:" for in-memory DB (default)
+                 or a file path for persistent storage.
+
+    Returns:
+        A fresh AsyncSqliteSaver or MemorySaver instance
+    """
+    if SQLITE_AVAILABLE:
+        try:
+            conn = await aiosqlite.connect(
+                db_path,
+                check_same_thread=False
+            )
+            # Enable WAL mode for better concurrency
+            await conn.execute("PRAGMA journal_mode=WAL")
+            await conn.execute("PRAGMA synchronous=NORMAL")
+
+            checkpointer = AsyncSqliteSaver(conn)
+            logger.debug(f"Created fresh AsyncSqliteSaver (db: {db_path})")
+            return checkpointer
+
+        except Exception as e:
+            logger.error(f"Failed to create fresh AsyncSqliteSaver: {e}")
+            if MEMORY_AVAILABLE:
+                return MemorySaver()
+
+    if MEMORY_AVAILABLE:
+        logger.debug("Created fresh MemorySaver")
+        return MemorySaver()
+
+    raise ImportError("No checkpointer available!")
+
 
 # For backward compatibility
 checkpointer = None  # Will be created async when needed

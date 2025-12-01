@@ -1026,6 +1026,44 @@ async def get_enhanced_workflow():
         traceback.print_exc()
         raise
 
+async def create_test_workflow(db_path: str = ":memory:"):
+    """
+    Create a fresh workflow with its own checkpointer for testing.
+
+    This ensures each test gets its own checkpointer bound to the current event loop,
+    avoiding 'bound to different event loop' errors when running multiple async tests.
+
+    Args:
+        db_path: Path to SQLite database. Defaults to ":memory:" for in-memory.
+
+    Returns:
+        A compiled workflow with a fresh checkpointer
+    """
+    from graph.memory import create_fresh_checkpointer
+    from graph.store import create_store
+
+    # Create fresh checkpointer for this test
+    checkpointer = await create_fresh_checkpointer(db_path)
+
+    # Create store (optional - can be None for tests)
+    try:
+        store = await create_store()
+    except Exception:
+        store = None
+
+    # Create and compile workflow
+    graph = create_enhanced_career_advisor_workflow()
+
+    # Compile with fresh checkpointer
+    if store:
+        compiled = graph.compile(checkpointer=checkpointer, store=store)
+    else:
+        compiled = graph.compile(checkpointer=checkpointer)
+
+    logger.debug("Created test workflow with fresh checkpointer")
+    return compiled
+
+
 async def workflow_health_check():
     """Perform comprehensive workflow health check"""
     try:

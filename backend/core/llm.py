@@ -5,22 +5,88 @@ import google.generativeai as genai
 # Configure Google Generative AI
 genai.configure(api_key=settings.google_api_key)
 
-# LangChain Google Gemini client
-llm = ChatGoogleGenerativeAI(
-    model=settings.llm_model,
-    temperature=settings.temperature,
-    google_api_key=settings.google_api_key,
-)
+# Lazy-initialized LLM instances
+# This prevents "Event loop is closed" errors in pytest-asyncio tests
+# where each test gets a new event loop (function-scoped).
+_llm_instance = None
+_structured_llm_instance = None
 
-# Structured output LLM with lower temperature for extraction
-structured_llm = ChatGoogleGenerativeAI(
-    model=settings.llm_model,
-    temperature=0.1,  # Lower temperature for extraction
-    google_api_key=settings.google_api_key,
-    max_output_tokens=1024,
-    top_p=0.8,
-    top_k=10,
-)
+
+def get_llm():
+    """Get or create the LLM instance (lazy initialization)."""
+    global _llm_instance
+    if _llm_instance is None:
+        _llm_instance = ChatGoogleGenerativeAI(
+            model=settings.llm_model,
+            temperature=settings.temperature,
+            google_api_key=settings.google_api_key,
+        )
+    return _llm_instance
+
+
+def get_structured_llm():
+    """Get or create the structured LLM instance (lazy initialization)."""
+    global _structured_llm_instance
+    if _structured_llm_instance is None:
+        _structured_llm_instance = ChatGoogleGenerativeAI(
+            model=settings.llm_model,
+            temperature=0.1,  # Lower temperature for extraction
+            google_api_key=settings.google_api_key,
+            max_output_tokens=1024,
+            top_p=0.8,
+            top_k=10,
+        )
+    return _structured_llm_instance
+
+
+def reset_llm_instances():
+    """Reset LLM instances - useful for tests with different event loops."""
+    global _llm_instance, _structured_llm_instance
+    _llm_instance = None
+    _structured_llm_instance = None
+
+
+# Create a lazy proxy class that creates fresh instances on demand
+class _LLMProxy:
+    """Proxy that creates a fresh LLM instance on each use in tests."""
+
+    def __init__(self, is_structured=False):
+        self._is_structured = is_structured
+
+    def _get_instance(self):
+        # Always create a fresh instance - safer for different event loops
+        if self._is_structured:
+            return ChatGoogleGenerativeAI(
+                model=settings.llm_model,
+                temperature=0.1,
+                google_api_key=settings.google_api_key,
+                max_output_tokens=1024,
+                top_p=0.8,
+                top_k=10,
+            )
+        else:
+            return ChatGoogleGenerativeAI(
+                model=settings.llm_model,
+                temperature=settings.temperature,
+                google_api_key=settings.google_api_key,
+            )
+
+    async def ainvoke(self, *args, **kwargs):
+        instance = self._get_instance()
+        return await instance.ainvoke(*args, **kwargs)
+
+    def invoke(self, *args, **kwargs):
+        instance = self._get_instance()
+        return instance.invoke(*args, **kwargs)
+
+    def __getattr__(self, name):
+        instance = self._get_instance()
+        return getattr(instance, name)
+
+
+# Use proxy instances for thread-safety and event loop compatibility
+llm = _LLMProxy(is_structured=False)
+structured_llm = _LLMProxy(is_structured=True)
 
 # ✅ GROUNDED SEARCH: Exact implementation from official Google documentation
 # Reference: https://ai.google.dev/gemini-api/docs/google-search
