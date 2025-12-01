@@ -55,6 +55,30 @@ class Settings(BaseSettings):
     validation_max_retries: int = int(os.getenv("VALIDATION_MAX_RETRIES", "2"))
     validation_cache_hours: int = int(os.getenv("VALIDATION_CACHE_HOURS", "24"))
 
+    # Performance Mode Settings for Tests
+    # NOTE: These use @property to read env vars at access time, allowing tests to override them
+    # after module import. This is intentional - do not change back to class attributes.
+
+    @property
+    def skip_llm_search_fallback(self) -> bool:
+        """Skip LLM company generation when DB has < 10 results (saves ~13s)"""
+        return os.getenv("SKIP_LLM_SEARCH_FALLBACK", "False").lower() == "true"
+
+    @property
+    def skip_llm_enrichment(self) -> bool:
+        """Skip LLM-based match reason generation in enrichment (saves ~14s)"""
+        return os.getenv("SKIP_LLM_ENRICHMENT", "False").lower() == "true"
+
+    @property
+    def skip_semantic_search(self) -> bool:
+        """Skip embedding-based semantic search (saves ~8s)"""
+        return os.getenv("SKIP_SEMANTIC_SEARCH", "False").lower() == "true"
+
+    @property
+    def min_companies_for_context_tests(self) -> int:
+        """Accept fewer companies for context/turn classification tests"""
+        return int(os.getenv("MIN_COMPANIES_FOR_CONTEXT_TESTS", "3"))
+
     @property
     def backend_database_key(self) -> str:
         """

@@ -10,6 +10,7 @@ from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import track_node
 from utils.db_auth import get_user_profile
 from services.positioning_advice_service import generate_positioning_advice_for_company
+from config.settings import settings
 from typing import Dict, List, Optional
 import logging
 
@@ -81,6 +82,35 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             "semantic_analysis": state.get("semantic_analysis", {}),
             "trajectory": state.get("trajectory", {})
         }
+
+        # FAST PATH: Skip LLM enrichment when configured (saves ~14s for tests)
+        if settings.skip_llm_enrichment:
+            logger.info(f"[{thread_id}] ⏭️ Skipping LLM enrichment (SKIP_LLM_ENRICHMENT=true)")
+            # Apply lightweight enrichment only (no LLM calls)
+            enriched = []
+            for company in companies:
+                enriched_company = company.copy()
+                # Ensure industry field for UI
+                if not enriched_company.get("industry") and enriched_company.get("industries"):
+                    industries_array = enriched_company.get("industries", [])
+                    if industries_array:
+                        enriched_company["industry"] = industries_array[0]
+                # Add placeholder match reasons
+                enriched_company["match_reasons"] = ["Good match based on your search criteria"]
+                enriched_company["positioning_advice"] = []
+                # Calculate relevance score (fast, synchronous)
+                relevance_score = _calculate_relevance_score(company, search_params, profile)
+                enriched_company["relevance_score"] = relevance_score
+                # Add insights (fast, synchronous)
+                insights = _generate_company_insights(company, profile)
+                enriched_company["insights"] = insights
+                enriched.append(enriched_company)
+
+            state["enriched_results"] = enriched
+            state["enrichment_completed"] = True
+            state["workflow_step"] = "enrichment_complete_fast"
+            logger.info(f"[{thread_id}] ✅ FAST enrichment complete for {len(enriched)} companies")
+            return state
 
         logger.info(f"[{thread_id}] 🚀 Starting PARALLEL enrichment for {len(companies)} companies")
 

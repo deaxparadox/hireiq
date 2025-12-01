@@ -2873,6 +2873,14 @@ async def _execute_multi_strategy_search_simplified(
     current_count = len(db_companies)
     needed_count = MAX_COMPANIES_PER_SEARCH - current_count
     
+    # Check if LLM search fallback is disabled (for faster tests)
+    if settings.skip_llm_search_fallback and current_count >= settings.min_companies_for_context_tests:
+        logger.info(f"[{thread_id}] ⏭️ Skipping LLM fallback (SKIP_LLM_SEARCH_FALLBACK=true, have {current_count} companies >= min {settings.min_companies_for_context_tests})")
+        search_results["source"] = "supabase_only"
+        search_time = time.time() - search_start
+        logger.info(f"🏁 [{thread_id}] Total search time (no LLM): {search_time:.2f}s")
+        return search_results
+
     if needed_count > 0:
         if current_count == 0:
             logger.info(f"[{thread_id}] 🤖 Using LLM fallback (no database results)")
