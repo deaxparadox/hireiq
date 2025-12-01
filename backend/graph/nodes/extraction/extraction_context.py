@@ -1,0 +1,216 @@
+# backend/graph/nodes/extraction_utils/extraction_context.py
+"""
+Context management module for extraction pipeline.
+
+Handles:
+- Continuation context detection (show me more, refinements)
+- Extraction context building for LLM prompts
+- Conversation context parsing
+
+These functions manage context-aware extraction by:
+1. Detecting if current message continues/refines previous search
+2. Building rich context strings for LLM extraction
+3. Parsing conversation state for pattern detection
+"""
+
+import re
+import json
+import logging
+from typing import Dict, Any, List
+
+logger = logging.getLogger(__name__)
+
+
+def detect_continuation_context(message: str, conversation_context: Dict = None) -> Dict[str, Any]:
+    """
+    Detect if this message is a continuation/refinement of previous search context.
+    Returns continuation metadata to guide context merging.
+    """
+    logger.info(f"🔍 CONTINUATION CHECK - Message: '{message}' | Context: {conversation_context}")
+
+    message_lower = message.lower().strip()
+    continuation_metadata = {
+        'is_continuation': False,
+        'continuation_type': None,
+        'preserve_context': [],
+        'merge_strategy': 'replace'
+    }
+
+    # Role addition patterns - "what about ones hiring X", "show me companies that need Y"
+    role_addition_patterns = [
+        r'(?:what about|show me|find)\s+(?:ones?|companies?)\s+(?:hiring|looking for|need|want|seeking)\s+([a-z\s]+)',
+        r'(?:companies?|ones?)\s+(?:that\s+)?(?:hire|need|want|are looking for)\s+([a-z\s]+)',
+        r'(?:with|for)\s+([a-z\s]+)\s+(?:roles?|positions?|jobs?)',
+        r'(?:hiring|recruiting)\s+([a-z\s]+)'
+    ]
+
+    # Location refinement patterns - "just in X", "only in Y", "specifically for Z"
+    location_refinement_patterns = [
+        r'(?:just|only|specifically)\s+(?:in|at|for)\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)',
+        r'(?:based|located)\s+(?:in|at)\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)',
+        r'(?:in|at)\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\s+(?:area|region|market)'
+    ]
+
+    # Size/type refinement patterns - "larger ones", "startups only", "established companies"
+    size_refinement_patterns = [
+        r'(?:larger|bigger|smaller)\s+(?:ones?|companies?)',
+        r'(?:startups?|enterprises?|established|mature)\s+(?:only|companies?)',
+        r'(?:public|private)\s+companies?',
+        r'(?:fortune\s+\d+|big\s+tech|faang)'
+    ]
+
+    # Industry switch patterns - "what about fintech", "how about healthcare"
+    industry_switch_patterns = [
+        r'(?:what about|how about|show me)\s+([a-z\s]+)\s+(?:companies?|industry|sector)',
+        r'(?:in|for)\s+([a-z\s]+)\s+(?:instead|space|field)'
+    ]
+
+    # Check for role addition
+    logger.info(f"🔍 Testing {len(role_addition_patterns)} role addition patterns against: '{message_lower}'")
+    for pattern in role_addition_patterns:
+        match = re.search(pattern, message_lower)
+        if match:
+            role_term = match.group(1).strip()
+            continuation_metadata.update({
+                'is_continuation': True,
+                'continuation_type': 'role_addition',
+                'preserve_context': ['target_industry', 'location', 'company_size'],
+                'merge_strategy': 'additive',
+                'extracted_role': role_term
+            })
+            logger.info(f"🔄 Detected role addition continuation: '{role_term}'")
+            return continuation_metadata
+
+    # Check for location refinement
+    for pattern in location_refinement_patterns:
+        match = re.search(pattern, message_lower)
+        if match:
+            location_term = match.group(1).strip()
+            continuation_metadata.update({
+                'is_continuation': True,
+                'continuation_type': 'location_refinement',
+                'preserve_context': ['target_industry', 'target_role', 'company_size'],
+                'merge_strategy': 'override_location',
+                'extracted_location': location_term
+            })
+            logger.info(f"🔄 Detected location refinement continuation: '{location_term}'")
+            return continuation_metadata
+
+    # Check for size/type refinement
+    for pattern in size_refinement_patterns:
+        if re.search(pattern, message_lower):
+            continuation_metadata.update({
+                'is_continuation': True,
+                'continuation_type': 'size_refinement',
+                'preserve_context': ['target_industry', 'target_role', 'location'],
+                'merge_strategy': 'additive'
+            })
+            logger.info(f"🔄 Detected size/type refinement continuation")
+            return continuation_metadata
+
+    # Check for industry switch (preserve only minimal context)
+    for pattern in industry_switch_patterns:
+        match = re.search(pattern, message_lower)
+        if match:
+            industry_term = match.group(1).strip()
+            continuation_metadata.update({
+                'is_continuation': True,
+                'continuation_type': 'industry_switch',
+                'preserve_context': ['target_role'],  # Only preserve role in industry switches
+                'merge_strategy': 'industry_override',
+                'extracted_industry': industry_term
+            })
+            logger.info(f"🔄 Detected industry switch continuation: '{industry_term}'")
+            return continuation_metadata
+
+    return continuation_metadata
+
+
+def parse_conversation_context(context: Dict) -> Dict[str, Any]:
+    """
+    Parse conversation context to extract relevant information for pattern detection.
+
+    CRITICAL: Must include 'current_search' for turn classification to work correctly.
+    Without it, classify_turn_structural() cannot compute state_diff and will always
+    see has_previous=False, causing all turns to be classified as new_search.
+    """
+    conversation_context = {
+        "shown_companies": [],
+        "previous_searches": [],
+        "turn_count": 0,
+        "conversation_phase": "unknown",
+        "current_search": {}  # CRITICAL: Required for turn classification state_diff
+    }
+
+    try:
+        # Extract shown companies count or presence
+        if isinstance(context, dict):
+            if "shown_companies" in context:
+                shown_companies = context.get("shown_companies", [])
+                if isinstance(shown_companies, list):
+                    conversation_context["shown_companies"] = shown_companies
+                elif isinstance(shown_companies, int):
+                    conversation_context["shown_companies"] = [f"company_{i}" for i in range(shown_companies)]
+
+            # Extract turn count
+            conversation_context["turn_count"] = context.get("turn_count", 0)
+
+            # Extract conversation phase
+            conversation_context["conversation_phase"] = context.get("conversation_phase", "unknown")
+
+            # Extract search history
+            if "last_search" in context:
+                conversation_context["previous_searches"] = [context["last_search"]]
+
+            # CRITICAL FIX: Extract current_search for turn classification
+            # This is the key field that classify_turn_structural() uses to compute
+            # state_diff and determine if this is a refinement vs new_search
+            if "current_search" in context:
+                current_search = context.get("current_search", {})
+                if isinstance(current_search, dict):
+                    conversation_context["current_search"] = current_search
+                    logger.debug(f"🟣 parse_conversation_context: FOUND current_search with keys: {list(current_search.keys())}")
+            else:
+                logger.debug(f"🟣 parse_conversation_context: NO current_search in context. Context keys: {list(context.keys())}")
+
+    except Exception as e:
+        logger.warning(f"Error parsing conversation context: {e}")
+
+    return conversation_context
+
+
+def build_extraction_context(messages: List, profile: Dict, context: Dict) -> str:
+    """Build comprehensive context for extraction"""
+
+    context_parts = []
+
+    # Recent conversation history
+    if messages:
+        context_parts.append("RECENT CONVERSATION:")
+        recent_messages = messages[-6:]  # Last 3 exchanges
+        for i, msg in enumerate(recent_messages):
+            role = "User" if hasattr(msg, '__class__') and 'Human' in msg.__class__.__name__ else "Assistant"
+            content = getattr(msg, 'content', str(msg))[:150]
+            context_parts.append(f"{role}: {content}")
+
+    # User profile
+    if profile:
+        context_parts.append(f"\nUSER PROFILE: {json.dumps(profile, indent=2)}")
+
+    # Previous search context
+    current_search = context.get("current_search")
+    if current_search:
+        context_parts.append(f"\nCURRENT SEARCH: {json.dumps(current_search, indent=2)}")
+
+    # Conversation phase
+    phase = context.get("conversation_phase", "unknown")
+    context_parts.append(f"\nCONVERSATION PHASE: {phase}")
+
+    return "\n".join(context_parts)
+
+
+__all__ = [
+    'detect_continuation_context',
+    'parse_conversation_context',
+    'build_extraction_context',
+]

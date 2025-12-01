@@ -1,0 +1,530 @@
+# backend/graph/nodes/extraction_utils/extraction_postprocess.py
+"""
+Post-processing module for extraction pipeline.
+
+Handles:
+- Cleaning verbose LLM responses (clean_llm_response_value)
+- Field mapping to standard names (map_entities_to_standard_fields)
+- Post-processing of extraction results (post_process_extraction)
+- State updates with turn classification (update_state_with_results)
+- Empty message handling (handle_empty_message)
+- Logging and metrics (log_extraction_results)
+- Pending clarification checking (check_pending_clarifications)
+- Industry categorization helper (_categorize_industry)
+
+These functions ensure extraction quality by:
+1. Cleaning verbose LLM responses before downstream processing
+2. Mapping entity names to database-compatible field names
+3. Validating and enhancing extraction results
+4. Updating state with proper metadata
+"""
+
+import re
+import json
+import logging
+from typing import Dict, Any, List
+
+logger = logging.getLogger(__name__)
+
+# Import ConversationState type for type hints
+from graph.state import ConversationState
+# Import centralized sanitization
+from graph.nodes.extraction.sanitize import sanitize_extraction
+
+# Confidence thresholds for classification
+CONFIDENCE_THRESHOLDS = {
+    "high": 0.85,
+    "medium": 0.65,
+    "low": 0.45
+}
+
+
+def clean_llm_response_value(value: Any, field_name: str) -> Any:
+    """
+    ENHANCED: More aggressive cleaning of verbose LLM responses
+    This ensures only clean data is passed to profile management
+    """
+
+    # If it's already a clean list, clean each item
+    if isinstance(value, list):
+        clean_items = []
+        for item in value:
+            if item:
+                clean_item = str(item).strip()
+                # Remove verbose patterns
+                if '**Normalized Value:**' in clean_item or '**' in clean_item:
+                    # Try to extract value between quotes
+                    quotes_match = re.search(r'"([^"]+)"', clean_item)
+                    if quotes_match:
+                        clean_item = quotes_match.group(1)
+                    else:
+                        # Remove all markdown and verbose text
+                        clean_item = re.sub(r'\*\*[^*]+\*\*', '', clean_item)
+                        clean_item = re.sub(r'Normalized Value:', '', clean_item)
+                        clean_item = clean_item.replace('**', '').replace('*', '').strip()
+
+                # Additional cleaning
+                clean_item = clean_item.strip('"\'').strip()
+
+                # Skip items that are just verbose markers
+                if clean_item and clean_item.lower() not in ['normalized value', 'parse the input', 'to normalize']:
+                    clean_items.append(clean_item)
+
+        return clean_items if clean_items else []
+
+    # If it's a string, check if it needs cleaning
+    if isinstance(value, str):
+        # Debug log to see what we're cleaning
+        logger.debug(f"Cleaning {field_name}: {value[:100]}...")
+
+        # First handle verbose patterns
+        if '**Normalized Value:**' in value:
+            # Try to extract value between quotes
+            quotes_match = re.search(r'"([^"]+)"', value)
+            if quotes_match:
+                return quotes_match.group(1).strip()
+
+            # Otherwise extract after the marker
+            parts = value.split('**Normalized Value:**')
+            if len(parts) > 1:
+                clean_value = parts[1].strip()
+                # Remove quotes and markdown
+                clean_value = clean_value.strip('"\'').replace('**', '').strip()
+                if clean_value:
+                    return clean_value
+
+        # Check for other verbose indicators
+        verbose_indicators = [
+            'To normalize', 'Parse the input', 'we\'ll follow',
+            '**Parse', '1.', '2.', '3.', 'Normalized Value',
+            'Convert the string', 'Clean individual', 'Sort the',
+            'Format the output', 'Arrange them', 'Ensure consistent'
+        ]
+
+        has_verbose = any(indicator in value for indicator in verbose_indicators)
+
+        if has_verbose:
+            logger.info(f"Detected verbose response for {field_name}, extracting clean value")
+
+            # For skills/languages/certifications - extract the actual values
+            if field_name in ['skills', 'languages', 'certifications', 'portfolio_links']:
+                # First, try to extract JSON array if present
+                json_matches = re.findall(r'\[[\s\S]*?\]', value)
+                for match in json_matches:
+                    try:
+                        parsed = json.loads(match)
+                        if isinstance(parsed, list) and len(parsed) > 0:
+                            # Clean each item
+                            clean_items = []
+                            for item in parsed:
+                                clean_item = str(item).replace('**', '').strip()
+                                if clean_item:
+                                    clean_items.append(clean_item)
+                            if clean_items:
+                                logger.info(f"Extracted JSON array for {field_name}: {clean_items}")
+                                return clean_items
+                    except:
+                        continue
+
+                # If no JSON found, extract comma-separated values before verbose text
+                clean_match = re.match(r'^([^*\n]+?)(?:\s*\*\*|\s*To\s+|\s*Parse\s+|\s*1\.|\s*we\'ll|\n|$)', value)
+                if clean_match:
+                    values_str = clean_match.group(1).strip()
+                    # Remove trailing punctuation
+                    values_str = re.sub(r'[,.\s]+$', '', values_str)
+
+                    # Split by comma and clean each item
+                    values = [v.strip().strip('"\'') for v in values_str.split(',') if v.strip()]
+                    if values:
+                        logger.info(f"Extracted comma-separated values for {field_name}: {values}")
+                        return values
+
+            # For non-array fields, extract the clean value before verbose text
+            else:
+                # Try to get text before any verbose marker
+                for indicator in verbose_indicators:
+                    idx = value.find(indicator)
+                    if idx > 0:
+                        clean_value = value[:idx].strip()
+                        # Remove trailing punctuation and markdown
+                        clean_value = re.sub(r'[,.\s*]+$', '', clean_value)
+                        if clean_value:
+                            logger.info(f"Extracted clean value for {field_name}: {clean_value}")
+                            return clean_value
+
+        # Final cleanup for any remaining markdown
+        value = value.replace('**', '').replace('*', '').strip()
+
+        # If no verbose text detected or cleaning failed, return trimmed value
+        return value.strip()
+
+    # For other types, return as-is
+    return value
+
+
+def map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
+    """
+    HYBRID SOLUTION: Smart mappings - keep only necessary ones, remove pointless 1:1 mappings
+
+    Why mappings exist:
+    1. Natural language shortcuts: "industry" → "target_industry"
+    2. Context disambiguation: "role" → current_role vs career_goal based on intent
+    3. Company field clarification: "company" → target_company (most common case)
+
+    REMOVED: Pointless 1:1 mappings like "current_role": "current_role"
+    FIXED: Renamed "specific_company" field to "company"
+    """
+
+    mapped = {}
+
+    # HYBRID: Only necessary mappings - removed pointless 1:1 mappings
+    field_mappings = {
+        # Natural language shortcuts → Database fields
+        "industry": "target_industry",                    # "tech industry" → target_industry
+        "company_type": "target_company_type",           # "startup" → target_company_type
+        "experience": "years_experience",                # "5 years experience" → years_experience
+        "work_preference": "work_preferences",           # "remote work" → work_preferences
+        "remote_preference": "work_preferences",         # "remote preference" → work_preferences
+
+        # Company field disambiguation - context dependent
+        "company_name": "company",                        # "I want to work at Google" → company (target)
+        "target_company_name": "company",                 # "Tell me about X" → company (exploration context)
+        "target_company": "company",                       # Normalize target_company to company field
+
+        # Context-dependent mappings
+        "role": "current_role" if intent == "share_info" else "career_goal",
+        "job_title": "current_role" if intent == "share_info" else "career_goal",
+
+        # Target role clarification
+        "target_role": "career_goal",                    # "target_role" → career_goal (DB field name)
+    }
+
+    # REMOVED: All pointless 1:1 mappings like "current_role": "current_role"
+    # String fields set is now imported from extraction.sanitize module (STRING_FIELDS)
+
+    for entity_key, entity_value in entities.items():
+        # Use mapping if available, otherwise keep original key (for exact DB matches)
+        mapped_key = field_mappings.get(entity_key, entity_key)
+        # The value is already cleaned by clean_llm_response_value
+        mapped[mapped_key] = entity_value
+
+    # Use centralized sanitization for list-to-string conversion
+    # This handles LLM returning lists where strings are expected (e.g., career_goal: ['Engineer', 'Manager'])
+    return sanitize_extraction(mapped)
+
+
+def _categorize_industry(industry: str) -> str:
+    """Simple industry categorization for enhanced context (PRESERVED)"""
+    industry_lower = industry.lower()
+
+    tech_keywords = ["tech", "software", "ai", "ml", "data", "cyber", "digital"]
+    if any(keyword in industry_lower for keyword in tech_keywords):
+        return "technology"
+
+    healthcare_keywords = ["health", "medical", "biotech", "pharma"]
+    if any(keyword in industry_lower for keyword in healthcare_keywords):
+        return "healthcare"
+
+    finance_keywords = ["finance", "fintech", "banking", "investment"]
+    if any(keyword in industry_lower for keyword in finance_keywords):
+        return "finance"
+
+    return "other"
+
+
+def post_process_extraction(results: Dict, message: str, context: Dict, thread_id: str) -> Dict:
+    """Post-process extraction results for validation and enhancement (PRESERVED + ENHANCED)"""
+
+    logger.debug(f"[{thread_id}] Post-processing extraction results")
+
+    # Validate confidence levels (PRESERVED)
+    confidence = results["confidence"]
+    intent = results["intent"]
+    entities = results.get("extracted_fields", {})
+
+    # STRUCTURAL FIX: Intent correction based on extracted entities
+    # If LLM extracted search criteria (industry AND/OR location) but classified as share_info,
+    # correct the intent to search_companies
+    if intent == "share_info":
+        has_industry = bool(entities.get("target_industry"))
+        has_location = bool(entities.get("location"))
+        has_company_type = bool(entities.get("target_company_type"))
+
+        # Check if message pattern suggests search (e.g., "[industry] in [location]")
+        message_lower = message.lower()
+        has_location_pattern = " in " in message_lower or " at " in message_lower
+
+        # If we have both industry and location, or industry with "in [place]" pattern, it's a search
+        if has_industry and (has_location or has_location_pattern):
+            logger.info(f"[{thread_id}] 🔄 INTENT CORRECTION: share_info → search_companies (has industry + location criteria)")
+            results["intent"] = "search_companies"
+            results["confidence"] = max(confidence, 0.85)  # Boost confidence for corrected intent
+            results["intent_corrected"] = True
+            results["correction_reason"] = "extracted_search_criteria_with_location"
+            intent = "search_companies"  # Update local variable for downstream logic
+
+        # If we have industry and company_type, likely a search
+        elif has_industry and has_company_type:
+            logger.info(f"[{thread_id}] 🔄 INTENT CORRECTION: share_info → search_companies (has industry + company_type criteria)")
+            results["intent"] = "search_companies"
+            results["confidence"] = max(confidence, 0.80)
+            results["intent_corrected"] = True
+            results["correction_reason"] = "extracted_search_criteria_with_company_type"
+            intent = "search_companies"
+
+    # Adjust confidence based on context (PRESERVED)
+    if intent == "get_more_results" and not (context.get("current_search") or context.get("search_history")):
+        logger.warning(f"[{thread_id}] Intent 'get_more_results' but no previous search context")
+        results["confidence"] *= 0.7  # Reduce confidence
+        results["validation_errors"].append("No previous search context for continuation")
+
+    # Validate entity consistency (ENHANCED)
+    entities = results["extracted_fields"]
+
+    # Check for conflicting information (PRESERVED)
+    if "current_role" in entities and "career_goal" in entities:
+        if entities["current_role"] == entities["career_goal"]:
+            logger.info(f"[{thread_id}] Same role for current and target - likely sharing current role")
+
+    # NEW: Additional validation for expanded fields
+    if "years_experience" in entities:
+        try:
+            years = int(entities["years_experience"])
+            if years < 0 or years > 50:
+                logger.warning(f"[{thread_id}] Unusual years of experience: {years}")
+                results["validation_errors"].append(f"Unusual years of experience: {years}")
+        except (ValueError, TypeError):
+            logger.warning(f"[{thread_id}] Invalid years_experience format: {entities['years_experience']}")
+            results["validation_errors"].append("Invalid years_experience format")
+
+    # Enhance with derived information (ENHANCED)
+    if "target_industry" in entities:
+        industry = entities["target_industry"]
+        results["derived_info"] = {"industry_category": _categorize_industry(industry)}
+
+    # Classification based on confidence (PRESERVED)
+    if confidence >= CONFIDENCE_THRESHOLDS["high"]:
+        results["confidence_level"] = "high"
+    elif confidence >= CONFIDENCE_THRESHOLDS["medium"]:
+        results["confidence_level"] = "medium"
+    elif confidence >= CONFIDENCE_THRESHOLDS["low"]:
+        results["confidence_level"] = "low"
+    else:
+        results["confidence_level"] = "very_low"
+
+    logger.info(f"[{thread_id}] Post-processing complete - Confidence level: {results['confidence_level']}, Extracted fields: {len(entities)}")
+
+    return results
+
+
+async def update_state_with_results(
+    state: ConversationState,
+    results: Dict,
+    thread_id: str,
+    message: str = "",
+    conversation_context: Dict = None
+):
+    """Update state with comprehensive extraction results (ENHANCED with turn classification)
+
+    NOTE: Made async to support LLM fallback in turn classification for ambiguous cases.
+    """
+
+    state["extracted_fields"] = results["extracted_fields"]
+    state["extraction_metadata"] = {
+        "success": results["success"],
+        "intent": results["intent"],
+        "confidence": results["confidence"],
+        "confidence_level": results.get("confidence_level", "unknown"),
+        "reasoning": results.get("reasoning", ""),
+        "gemini_calls": results["gemini_calls"],
+        "processing_time": results.get("processing_time", 0.0),
+        "fallback_used": results.get("fallback_used", False),
+        "validation_errors": results["validation_errors"],
+        "context_used": results.get("context_used", []),
+        "ambiguities": results.get("ambiguities", [])
+    }
+
+    # Add derived information if available (PRESERVED)
+    if "derived_info" in results:
+        state["extraction_metadata"]["derived_info"] = results["derived_info"]
+
+    # Track any errors (PRESERVED)
+    if results.get("primary_error_id"):
+        state["extraction_metadata"]["primary_error_id"] = results["primary_error_id"]
+
+    # PHASE 2: Add turn classification for ChatGPT-style multi-turn handling
+    # This helps downstream nodes understand how to handle context
+    # REFACTORED: Now uses centralized turn_utils with HYBRID architecture:
+    #   1. State diff (primary, deterministic)
+    #   2. Pattern matching (secondary, fast)
+    #   3. LLM fallback (tertiary, only for ambiguous cases ~5%)
+    if message and conversation_context is not None:
+        from graph.nodes.turn_utils import classify_turn_with_fallback
+
+        pending_clarifications = state.get("pending_clarifications", [])
+        shown_companies = conversation_context.get("shown_companies", [])
+
+        # Use async version with LLM fallback for ambiguous cases
+        turn_classification = await classify_turn_with_fallback(
+            message=message,
+            intent=results["intent"],
+            extracted_fields=results["extracted_fields"],
+            conversation_context=conversation_context,
+            pending_clarifications=pending_clarifications,
+            shown_companies=shown_companies,
+            thread_id=thread_id
+        )
+        state["extraction_metadata"]["turn_classification"] = turn_classification
+
+        # Enhanced logging with LLM fallback status
+        llm_used = turn_classification.get("llm_fallback_used", False)
+        llm_status = " [LLM FALLBACK]" if llm_used else ""
+        logger.info(
+            f"📊 TURN CLASSIFICATION [{thread_id}]: {turn_classification['turn_type']} "
+            f"- preserve_context={turn_classification['preserve_context']}{llm_status}"
+        )
+
+
+def handle_empty_message(state: ConversationState, results: Dict):
+    """Handle empty or invalid message input (PRESERVED)"""
+    results.update({
+        "success": False,
+        "intent": "empty_message",
+        "confidence": 0.0,
+        "extracted_fields": {},
+        "validation_errors": ["Empty or too short message"]
+    })
+
+    state["extracted_fields"] = {}
+    state["extraction_metadata"] = {
+        "success": False,
+        "intent": "empty_message",
+        "confidence": 0.0,
+        "error": "Empty message",
+        "validation_errors": results["validation_errors"]
+    }
+
+
+def log_extraction_results(results: Dict, thread_id: str):
+    """Comprehensive logging of extraction results (ENHANCED)"""
+
+    logger.info(f"\n{'='*60}")
+    logger.info(f"EXTRACTION RESULTS SUMMARY - 27-FIELD CAPABILITY")
+    logger.info(f"Thread ID: {thread_id}")
+    logger.info(f"Success: {results['success']}")
+    logger.info(f"Intent: {results['intent']}")
+    logger.info(f"Confidence: {results['confidence']:.3f} ({results.get('confidence_level', 'unknown')})")
+    logger.info(f"Processing Time: {results.get('processing_time', 0.0):.3f}s")
+    logger.info(f"Gemini Calls: {results['gemini_calls']}")
+    logger.info(f"Fallback Used: {results.get('fallback_used', False)}")
+
+    if results["extracted_fields"]:
+        logger.info(f"Extracted Fields ({len(results['extracted_fields'])} total):")
+        for field, value in results['extracted_fields'].items():
+            if isinstance(value, list):
+                logger.info(f"  - {field}: {value} ({len(value)} items)")
+            else:
+                value_preview = str(value)[:50] + "..." if len(str(value)) > 50 else str(value)
+                logger.info(f"  - {field}: {value_preview}")
+
+    if results["validation_errors"]:
+        logger.warning(f"Validation Errors: {results['validation_errors']}")
+
+    if results.get("ambiguities"):
+        logger.warning(f"Ambiguities: {results['ambiguities']}")
+
+    logger.info(f"{'='*60}\n")
+
+
+def check_pending_clarifications(state: ConversationState):
+    """
+    Check if current message answers pending clarifications (ENHANCED for Phase 3)
+
+    Enables ChatGPT-style clarification answer detection:
+    - Checks for open clarification questions
+    - ENHANCED: Binds short answers directly to asked_field in extracted_fields
+    - Marks as answered if message seems to answer the question
+    - Auto-abandons old questions after 3 turns
+
+    Reference: IMPLEMENTATION_PLAN.md Target 3
+    """
+    pending = state.get("pending_clarifications", [])
+    if not pending:
+        return
+
+    current_msg = state.get("current_message", "").strip()
+    current_msg_lower = current_msg.lower()
+    turn = state.get("turn_count", 0)
+    thread_id = state.get("thread_id", "unknown")
+    word_count = len(current_msg.split())
+
+    # Get extracted_fields to potentially bind answers to
+    extracted_fields = state.get("extracted_fields", {})
+
+    for clarif in pending:
+        if clarif["status"] == "open":
+            asked_field = clarif["asked_field"]
+            asked_turn = clarif["asked_at_turn"]
+
+            # PHASE 3 ENHANCEMENT: More flexible short-answer detection
+            # Accept answers within 2 turns (not just immediate) and up to 10 words
+            is_recent_response = (turn <= asked_turn + 2)
+            is_short_message = word_count <= 10
+
+            if is_recent_response and is_short_message:
+                clarif["status"] = "answered"
+                clarif["answer"] = current_msg  # Store the answer
+
+                # PHASE 3: Directly bind the answer to extracted_fields
+                # This ensures the clarification answer is used even if LLM doesn't extract it
+                if asked_field and asked_field not in extracted_fields:
+                    extracted_fields[asked_field] = current_msg
+                    logger.info(
+                        f"🔗 CLARIFICATION BINDING [{thread_id}]: Bound '{current_msg}' to field '{asked_field}'"
+                    )
+
+                logger.info(
+                    f"[{thread_id}] Clarification {clarif['question_id']} answered "
+                    f"with: '{current_msg}' (bound to {asked_field})"
+                )
+
+            # Abandon old questions (user moved on)
+            elif turn - asked_turn > 3:
+                clarif["status"] = "abandoned"
+                logger.info(
+                    f"[{thread_id}] Abandoned clarification {clarif['question_id']} "
+                    f"(asked at turn {asked_turn}, now turn {turn})"
+                )
+
+    # Update state with potentially modified extracted_fields
+    state["extracted_fields"] = extracted_fields
+    state["pending_clarifications"] = pending
+
+
+# Aliases for backward compatibility with underscore-prefixed names
+_map_entities_to_standard_fields = map_entities_to_standard_fields
+_post_process_extraction = post_process_extraction
+_update_state_with_results = update_state_with_results
+_handle_empty_message = handle_empty_message
+_log_extraction_results = log_extraction_results
+_check_pending_clarifications = check_pending_clarifications
+
+
+__all__ = [
+    # Public API (new names without underscore prefix)
+    'clean_llm_response_value',
+    'map_entities_to_standard_fields',
+    'post_process_extraction',
+    'update_state_with_results',
+    'handle_empty_message',
+    'log_extraction_results',
+    'check_pending_clarifications',
+    'CONFIDENCE_THRESHOLDS',
+    # Private API (backward compatibility with underscore prefix)
+    '_map_entities_to_standard_fields',
+    '_post_process_extraction',
+    '_update_state_with_results',
+    '_handle_empty_message',
+    '_log_extraction_results',
+    '_check_pending_clarifications',
+]
