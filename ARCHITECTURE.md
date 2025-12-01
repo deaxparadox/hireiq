@@ -1,6 +1,6 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.2 (with Hybrid Turn Classification + LLM Fallback)
+**Version:** 2.3 (with Turn Classification Guardrails)
 **Last Updated:** 2025-12-01
 **Status:** Production-Ready
 
@@ -450,16 +450,95 @@ The turn classification system provides a **SINGLE SOURCE OF TRUTH** for multi-t
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Configuration:**
+**Configuration & Guardrails (NEW - 2025-12-01):**
 ```python
 # Environment variable to enable/disable LLM fallback
 USE_TURN_LLM_FALLBACK = os.getenv("USE_TURN_LLM_FALLBACK", "true").lower() == "true"
+
+# Per-turn LLM budget guard (prevents runaway costs)
+MAX_LLM_CALLS_PER_TURN = int(os.getenv("MAX_LLM_CALLS_PER_TURN", "3"))
 
 # Can be disabled for:
 # - Tests (faster, deterministic)
 # - Cost-sensitive environments
 # - A/B testing deterministic vs hybrid
 ```
+
+**Telemetry (for observability):**
+```python
+from graph.nodes.turn_utils import get_turn_telemetry, reset_turn_telemetry
+
+telemetry = get_turn_telemetry()
+# Returns:
+# {
+#     "turn_classifications_total": 150,
+#     "turn_llm_fallback_invocations": 8,      # Target: < 5% of total
+#     "turn_llm_fallback_latency_ms_sum": 2450.0,
+#     "turn_ambiguous_detections": 10,
+# }
+
+# Calculate LLM fallback rate (should be < 5%):
+fallback_rate = telemetry["turn_llm_fallback_invocations"] / telemetry["turn_classifications_total"]
+```
+
+**Architectural Guardrails:**
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    TURN CLASSIFICATION GUARDRAILS                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  RULE 1: SINGLE SOURCE OF TRUTH                                              │
+│  ─────────────────────────────────                                           │
+│  turn_utils.py is the ONLY place where turn logic lives.                    │
+│  Other nodes MUST use helper functions:                                      │
+│                                                                              │
+│  ✅ CORRECT:                                                                 │
+│     from graph.nodes.turn_utils import is_refinement, should_preserve_context│
+│     if is_refinement(turn_classification):                                  │
+│         ...                                                                  │
+│                                                                              │
+│  ❌ BANNED:                                                                  │
+│     if "which ones" in message.lower():  # NEVER do this in other nodes    │
+│     from graph.nodes.turn_utils import REFERENCE_FILTER_PATTERNS  # BANNED  │
+│                                                                              │
+│  RULE 2: CONTRACT TESTS ENFORCE BOUNDARIES                                   │
+│  ─────────────────────────────────────────────                               │
+│  test_turn_utils_contract.py verifies:                                       │
+│  • No pattern imports in context_memory.py, hybrid_routing.py               │
+│  • No direct string matching for turn patterns in other nodes               │
+│  • All helper functions are exported and callable                           │
+│                                                                              │
+│  RULE 3: TELEMETRY FOR OBSERVABILITY                                         │
+│  ────────────────────────────────────                                        │
+│  Monitor these metrics:                                                      │
+│  • turn_llm_fallback_invocations / turn_classifications_total < 5%          │
+│  • turn_llm_fallback_latency_ms_sum / invocations < 400ms avg              │
+│                                                                              │
+│  RULE 4: PER-TURN LLM BUDGET                                                 │
+│  ───────────────────────────                                                 │
+│  MAX_LLM_CALLS_PER_TURN prevents runaway LLM costs.                         │
+│  If exceeded, classification skips LLM and uses deterministic result.       │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Helper Functions API (for other nodes):**
+| Function | Returns | Description |
+|----------|---------|-------------|
+| `is_refinement(tc)` | `bool` | True if turn_type == "refinement" |
+| `is_continuation(tc)` | `bool` | True if turn_type == "continuation" |
+| `is_new_search(tc)` | `bool` | True if turn_type == "new_search" |
+| `is_clarification_answer(tc)` | `bool` | True if answering bot's question |
+| `is_greeting(tc)` | `bool` | True if social/greeting |
+| `is_profile_share(tc)` | `bool` | True if sharing personal info |
+| `should_preserve_context(tc)` | `bool` | True if context should merge |
+| `should_preserve_shown_companies(tc)` | `bool` | True if shown companies kept |
+| `get_turn_type(tc)` | `str` | The turn type string |
+| `get_target_company_id(tc)` | `str\|None` | Company ID if positional resolved |
+| `was_llm_fallback_used(tc)` | `bool` | True if LLM was invoked |
+| `was_ambiguous(tc)` | `bool` | True if turn was ambiguous |
+
+**Documentation:** See `backend/graph/nodes/TURN_CLASSIFICATION.md` for full details.
 
 **Turn Types:**
 | Type | Description | preserve_context | preserve_shown |
@@ -1192,4 +1271,4 @@ LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 ---
 
 **Last Updated:** 2025-12-01
-**Version:** 2.2 (with Hybrid Turn Classification + LLM Fallback)
+**Version:** 2.3 (with Turn Classification Guardrails)

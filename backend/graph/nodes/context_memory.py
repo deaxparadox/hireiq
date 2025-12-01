@@ -661,110 +661,17 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
     return context
 
 # ============================================
-# CONTEXT REFINEMENT DETECTION - DEPRECATED
+# CONTEXT REFINEMENT DETECTION - REMOVED
 # ============================================
-
-def _is_context_refinement(message: str, previous_search: Dict, extracted: Dict,
-                          normalized: Dict, intent: str, thread_id: str) -> bool:
-    """
-    DEPRECATED: This function is no longer used as primary decision source.
-
-    As of the architectural refactor, turn classification is now done in
-    extraction.py using turn_utils.classify_turn_structural(), which provides
-    a SINGLE SOURCE OF TRUTH.
-
-    context_memory now reads from state["extraction_metadata"]["turn_classification"]
-    instead of duplicating pattern matching logic here.
-
-    This function is kept for backward compatibility but should not be called.
-
-    See: graph/nodes/turn_utils.py for the new implementation.
-    """
-    logger.warning(f"[{thread_id}] DEPRECATED: _is_context_refinement called - use turn_utils.classify_turn_structural instead")
-
-    if not previous_search:
-        return False
-
-    if intent == "refine_search":
-        return True
-
-    message_lower = message.lower()
-
-    # CRITICAL FIX: Reference-based refinement patterns
-    # These indicate the user wants to filter/narrow PREVIOUS results
-    # Examples: "which ones are in Amsterdam?", "any of those in fintech?"
-    reference_refinement_patterns = [
-        "which ones",       # "which ones are in Amsterdam?"
-        "which one",        # "which one is in Berlin?"
-        "any of them",      # "any of them in fintech?"
-        "any of those",     # "any of those hiring?"
-        "any of these",     # "any of these remote?"
-        "those in",         # "those in Amsterdam"
-        "these in",         # "these in Berlin"
-        "the ones",         # "the ones in Europe"
-        "ones in",          # "ones in Germany"
-        "ones that",        # "ones that are remote"
-        "ones with",        # "ones with Python"
-        "from those",       # "from those, show me..."
-        "from these",       # "from these results..."
-        "of those",         # "of those, which..."
-        "of these",         # "of these companies..."
-        "among them",       # "among them, any in..."
-        "among those",      # "among those..."
-        "filter to",        # "filter to only startups"
-        "narrow to",        # "narrow to Berlin"
-        "narrow down",      # "narrow down to remote"
-        "only the",         # "only the remote ones"
-        "just the",         # "just the startups"
-    ]
-
-    if any(pattern in message_lower for pattern in reference_refinement_patterns):
-        logger.info(f"[{thread_id}] Reference-based refinement detected: {message[:50]}")
-        return True
-
-    # Direct refinement phrases that indicate adding/changing ONE aspect
-    refinement_phrases = [
-        "only in", "in ", "only ", "just ", "specifically ",
-        "with ", "that have", "which have", "that are",
-        "mid-sized", "startup", "large", "small", "enterprise"
-    ]
-
-    if any(phrase in message_lower for phrase in refinement_phrases):
-        logger.info(f"[{thread_id}] Refinement detected by phrase: {message[:50]}")
-        return True
-    
-    # CRITICAL FIX: Industry switch phrases - these should PRESERVE location/size
-    industry_switch_phrases = [
-        "what about", "how about", "show me", "what if",
-        "instead of", "rather than", "now show", "try ",
-        "switch to", "change to", "look at", "explore"
-    ]
-    
-    has_industry_switch_phrase = any(phrase in message_lower for phrase in industry_switch_phrases)
-    
-    # SIMPLIFIED FIX: If user uses switch phrase AND we have location/size context, preserve it
-    if has_industry_switch_phrase:
-        has_location_context = bool(previous_search.get("location"))
-        has_size_context = bool(previous_search.get("company_type") or previous_search.get("size_filter"))
-        
-        if has_location_context or has_size_context:
-            logger.info(f"[{thread_id}] Industry switch with context - PRESERVING location/size")
-            logger.info(f"[{thread_id}]   - Previous location: {previous_search.get('location')}")
-            logger.info(f"[{thread_id}]   - Previous size: {previous_search.get('company_type')}")
-            return True
-    
-    # Single field additions (location, size) without industry change
-    extracted_fields = set(extracted.keys())
-    has_only_additive_fields = extracted_fields.issubset({
-        'location', 'target_company_type', 'company_size', 
-        'work_preferences', 'skills'
-    })
-    
-    if has_only_additive_fields and len(extracted) <= 2:
-        logger.info(f"[{thread_id}] Additive refinement detected: {extracted_fields}")
-        return True
-    
-    return False
+# NOTE: _is_context_refinement() was removed as part of architectural refactor.
+# Turn classification is now done in extraction.py using turn_utils.classify_turn_structural()
+# which provides a SINGLE SOURCE OF TRUTH.
+#
+# context_memory.py now reads from state["extraction_metadata"]["turn_classification"]
+# and uses helper functions like is_refinement_turn(), is_continuation_turn(), etc.
+#
+# See: graph/nodes/turn_utils.py for turn classification logic.
+# ============================================
 
 # ============================================
 # CONTEXT PRESERVATION DURING MERGES - NEW

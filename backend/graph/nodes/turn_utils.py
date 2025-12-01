@@ -5,7 +5,7 @@ Turn Classification Utilities - SINGLE SOURCE OF TRUTH
 This module provides centralized, structural turn classification for multi-turn
 conversation handling. It follows Dialog State Tracking (DST) principles:
 
-HYBRID ARCHITECTURE (2025-11-30):
+HYBRID ARCHITECTURE (2025-12-01):
 1. PRIMARY SIGNAL: State diff (deterministic) - covers ~70% of cases
 2. SECONDARY SIGNAL: Positional resolver (deterministic) - covers ~10%
 3. TERTIARY SIGNAL: Reference patterns (fast) - covers ~15%
@@ -38,24 +38,90 @@ Turn Types:
 - profile_share: Sharing personal info without search intent
 - greeting: Social interaction
 - other: Unclassified
+
+================================================================================
+IMPORTANT: OTHER NODES MUST NOT DUPLICATE TURN LOGIC
+================================================================================
+All turn-related decisions must use the helper functions exported from this module:
+- is_refinement(turn_classification)
+- is_new_search(turn_classification)
+- is_continuation(turn_classification)
+- is_clarification_answer(turn_classification)
+- should_preserve_context(turn_classification)
+- should_preserve_shown_companies(turn_classification)
+- get_target_company_id(turn_classification)
+
+DO NOT do this in other nodes:
+    if "more" in message.lower():  # ❌ BANNED - use turn_utils helpers instead
+    if "which ones" in message:    # ❌ BANNED - use turn_utils helpers instead
+
+Pattern constants (REFERENCE_FILTER_PATTERNS, etc.) should NOT be imported
+by other modules. They are internal implementation details.
+================================================================================
 """
 
 import logging
 import os
+import time
 import json
 from typing import Dict, Any, List, Optional, Set, Tuple
 
+# ============================================
+# CONFIGURATION
+# ============================================
+
 # Config flag for LLM fallback - can be disabled in tests or low-cost environments
+# Set USE_TURN_LLM_FALLBACK=false in .env to disable LLM fallback entirely
 USE_TURN_LLM_FALLBACK = os.getenv("USE_TURN_LLM_FALLBACK", "true").lower() == "true"
+
+# Maximum LLM calls per turn to prevent runaway costs (soft guard)
+MAX_LLM_CALLS_PER_TURN = int(os.getenv("MAX_LLM_CALLS_PER_TURN", "3"))
 
 logger = logging.getLogger(__name__)
 
 # ============================================
-# REFERENCE PATTERNS - SINGLE SOURCE
+# TELEMETRY COUNTERS (for observability)
 # ============================================
+# These are module-level counters for basic observability
+# For production, integrate with your metrics system (Prometheus, etc.)
 
-# Patterns indicating user references previous results
-# These strongly suggest REFINEMENT (filtering existing results)
+_telemetry = {
+    "turn_classifications_total": 0,
+    "turn_llm_fallback_invocations": 0,
+    "turn_llm_fallback_latency_ms_sum": 0.0,
+    "turn_ambiguous_detections": 0,
+}
+
+
+def get_turn_telemetry() -> Dict[str, Any]:
+    """Get current telemetry counters for turn classification."""
+    return _telemetry.copy()
+
+
+def reset_turn_telemetry():
+    """Reset telemetry counters (useful for testing)."""
+    global _telemetry
+    _telemetry = {
+        "turn_classifications_total": 0,
+        "turn_llm_fallback_invocations": 0,
+        "turn_llm_fallback_latency_ms_sum": 0.0,
+        "turn_ambiguous_detections": 0,
+    }
+
+
+# ================================================================================
+# PATTERN DEFINITIONS - SINGLE SOURCE OF TRUTH
+# ================================================================================
+# All pattern constants are defined here. Other modules should NOT import these.
+# They are internal implementation details used only by detect_reference_patterns().
+#
+# If you need to check if a turn is refinement/continuation/etc., use the
+# helper functions (is_refinement, is_continuation, etc.) instead.
+# ================================================================================
+
+# ---- REFINEMENT PATTERNS ----
+# Used to detect refinement turns (filtering existing results)
+# Triggers: turn_type="refinement", preserve_context=True, preserve_shown=True
 REFERENCE_FILTER_PATTERNS: List[str] = [
     "which ones",
     "which one",
@@ -98,7 +164,9 @@ REFERENCE_FILTER_PATTERNS: List[str] = [
     "as well as",       # "as well as berlin"
 ]
 
-# Subset from previous results (strongly implies preserve_shown=True)
+# ---- SUBSET PATTERNS ----
+# User explicitly refers to subset of shown results
+# Triggers: turn_type="refinement", preserve_shown=True (CRITICAL - filter from shown)
 SUBSET_FROM_PREVIOUS_PATTERNS: List[str] = [
     "out of these",      # "out of these, which are remote?"
     "out of those",
@@ -111,7 +179,9 @@ SUBSET_FROM_PREVIOUS_PATTERNS: List[str] = [
     "among those companies",
 ]
 
-# Exclusion/removal patterns (refinement that tightens, not new search)
+# ---- EXCLUSION PATTERNS ----
+# User wants to remove/exclude items from results (tightening refinement)
+# Triggers: turn_type="refinement", preserve_context=True
 EXCLUSION_PATTERNS: List[str] = [
     "but not",           # "fintech but not banks"
     "except for",        # "except for big banks"
@@ -124,7 +194,9 @@ EXCLUSION_PATTERNS: List[str] = [
     "not including",     # "not including crypto"
 ]
 
-# Preference/ranking patterns (same results, re-order)
+# ---- PREFERENCE PATTERNS ----
+# User wants to re-order/prioritize results (same results, different order)
+# Triggers: turn_type="refinement", preserve_shown=True
 PREFERENCE_PATTERNS: List[str] = [
     "sort by",           # "sort by salary"
     "order by",
@@ -137,7 +209,9 @@ PREFERENCE_PATTERNS: List[str] = [
     "top matches",
 ]
 
-# Positional reference patterns (for reference_resolver)
+# ---- POSITIONAL PATTERNS ----
+# User refers to specific position in shown results
+# Triggers: positional_resolved=True, target_company_id set
 POSITIONAL_REFERENCE_PATTERNS: List[str] = [
     "the first company",
     "the second company",
@@ -197,7 +271,9 @@ POSITIONAL_REGEX = re.compile(
     re.IGNORECASE
 )
 
-# Patterns indicating continuation (more of same)
+# ---- CONTINUATION PATTERNS ----
+# User wants more of the same results
+# Triggers: turn_type="continuation", preserve_context=True, preserve_shown=True
 CONTINUATION_PATTERNS: List[str] = [
     "show me more",
     "more companies",
@@ -226,7 +302,9 @@ CONTINUATION_PATTERNS: List[str] = [
     "return to",
 ]
 
-# Patterns indicating greeting/social (preserve context but no action)
+# ---- GREETING PATTERNS ----
+# Social/greeting messages (preserve context but no search action)
+# Triggers: turn_type="greeting", preserve_context=True
 GREETING_PATTERNS: List[str] = [
     "hello",
     "hi ",
@@ -238,7 +316,9 @@ GREETING_PATTERNS: List[str] = [
     "goodbye",
 ]
 
-# Refinement qualifiers (used as secondary signal)
+# ---- REFINEMENT QUALIFIERS ----
+# Secondary signal words that suggest refinement intent
+# Used as tiebreaker when primary signals are unclear
 REFINEMENT_QUALIFIERS: List[str] = [
     "only",
     "just",
@@ -847,55 +927,186 @@ def classify_turn_structural(
     return result
 
 
-# ============================================
-# HELPER FOR CONTEXT_MEMORY - READ ONLY
-# ============================================
+# ================================================================================
+# PUBLIC HELPER FUNCTIONS - USE THESE IN OTHER NODES
+# ================================================================================
+# These are the ONLY functions other nodes should use to query turn classification.
+# They read from the turn_classification dict and return simple boolean/value answers.
+#
+# DO NOT inspect message strings or re-implement pattern logic in other nodes!
+# ================================================================================
 
 
 def should_preserve_context(turn_classification: Dict[str, Any]) -> bool:
     """
-    Helper for context_memory to check if context should be preserved.
+    Check if conversation context should be preserved.
 
-    This is a READ-ONLY function - it simply reads the turn_type
-    set by extraction. It does NOT duplicate classification logic.
+    Use this in context_memory to decide whether to merge or replace context.
+
+    Returns:
+        True if context should be preserved (refinement, continuation, etc.)
+        False if context should be cleared (new_search)
     """
     return turn_classification.get("preserve_context", False)
 
 
 def should_preserve_shown_companies(turn_classification: Dict[str, Any]) -> bool:
     """
-    Helper for context_memory to check if shown companies should be preserved.
+    Check if shown companies should be preserved.
 
-    This is a READ-ONLY function.
+    Use this in search/context_filter to decide whether to filter from
+    existing shown_companies or fetch new results.
+
+    Returns:
+        True if shown companies should be preserved
+        False if new search results should replace them
     """
     return turn_classification.get("preserve_shown", False)
 
 
-def is_refinement_turn(turn_classification: Dict[str, Any]) -> bool:
+def is_refinement(turn_classification: Dict[str, Any]) -> bool:
     """
-    Helper to check if this is a refinement turn.
+    Check if this is a refinement turn (filtering/narrowing existing search).
 
-    This is a READ-ONLY function.
+    Examples: "which ones are in Amsterdam?", "only remote ones"
+
+    Returns:
+        True if turn_type is "refinement"
     """
     return turn_classification.get("turn_type") == "refinement"
 
 
-def is_continuation_turn(turn_classification: Dict[str, Any]) -> bool:
-    """
-    Helper to check if this is a continuation turn.
+# Alias for backwards compatibility
+is_refinement_turn = is_refinement
 
-    This is a READ-ONLY function.
+
+def is_continuation(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Check if this is a continuation turn (more of the same results).
+
+    Examples: "show me more", "what else?", "continue"
+
+    Returns:
+        True if turn_type is "continuation"
     """
     return turn_classification.get("turn_type") == "continuation"
 
 
-def is_new_search_turn(turn_classification: Dict[str, Any]) -> bool:
-    """
-    Helper to check if this is a new search turn.
+# Alias for backwards compatibility
+is_continuation_turn = is_continuation
 
-    This is a READ-ONLY function.
+
+def is_new_search(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Check if this is a new search turn (fresh search with new criteria).
+
+    Examples: "show me healthcare companies instead", "what about Berlin?"
+
+    Returns:
+        True if turn_type is "new_search"
     """
     return turn_classification.get("turn_type") == "new_search"
+
+
+# Alias for backwards compatibility
+is_new_search_turn = is_new_search
+
+
+def is_clarification_answer(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Check if this is a clarification answer turn (responding to bot's question).
+
+    Examples: "fintech" (after bot asked "which industry?")
+
+    Returns:
+        True if turn_type is "clarification_answer"
+    """
+    return turn_classification.get("turn_type") == "clarification_answer"
+
+
+def is_greeting(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Check if this is a greeting turn (social/pleasantry).
+
+    Examples: "hi", "thanks", "bye"
+
+    Returns:
+        True if turn_type is "greeting"
+    """
+    return turn_classification.get("turn_type") == "greeting"
+
+
+def is_profile_share(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Check if this is a profile sharing turn (user sharing personal info).
+
+    Examples: "I have 5 years of Python experience"
+
+    Returns:
+        True if turn_type is "profile_share"
+    """
+    return turn_classification.get("turn_type") == "profile_share"
+
+
+def get_turn_type(turn_classification: Dict[str, Any]) -> str:
+    """
+    Get the turn type string.
+
+    Returns:
+        One of: "new_search", "refinement", "continuation",
+        "clarification_answer", "profile_share", "greeting", "other"
+    """
+    return turn_classification.get("turn_type", "other")
+
+
+def get_target_company_id(turn_classification: Dict[str, Any]) -> Optional[str]:
+    """
+    Get the target company ID if positional reference was resolved.
+
+    Use this when user says "the second one", "number 3", etc.
+
+    Returns:
+        Company ID string if positional was resolved, None otherwise
+    """
+    if turn_classification.get("positional_resolved"):
+        return turn_classification.get("target_company_id")
+    return None
+
+
+def get_target_company_name(turn_classification: Dict[str, Any]) -> Optional[str]:
+    """
+    Get the target company name if positional reference was resolved.
+
+    Returns:
+        Company name string if positional was resolved, None otherwise
+    """
+    if turn_classification.get("positional_resolved"):
+        return turn_classification.get("target_company_name")
+    return None
+
+
+def was_llm_fallback_used(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Check if LLM fallback was used for this classification.
+
+    Useful for telemetry and debugging.
+
+    Returns:
+        True if LLM was invoked for this turn
+    """
+    return turn_classification.get("llm_fallback_used", False)
+
+
+def was_ambiguous(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Check if this turn was detected as ambiguous.
+
+    Useful for telemetry and debugging.
+
+    Returns:
+        True if turn was ambiguous (LLM fallback may or may not have been used)
+    """
+    return turn_classification.get("ambiguous", False)
 
 
 # ============================================
@@ -1020,6 +1231,9 @@ async def llm_classify_turn(
     Returns:
         Dict with turn_type, preserve_context, preserve_shown, reasoning
     """
+    global _telemetry
+    start_time = time.time()
+
     try:
         # Import LLM here to avoid circular imports
         from core.llm import structured_llm
@@ -1084,6 +1298,13 @@ Respond with ONLY one word: NEW_SEARCH or REFINEMENT"""
             turn_type = "refinement"
             preserve = True
 
+        # Calculate latency
+        latency_ms = (time.time() - start_time) * 1000
+
+        # Update telemetry
+        _telemetry["turn_llm_fallback_invocations"] += 1
+        _telemetry["turn_llm_fallback_latency_ms_sum"] += latency_ms
+
         result = {
             "turn_type": turn_type,
             "preserve_context": preserve,
@@ -1091,19 +1312,23 @@ Respond with ONLY one word: NEW_SEARCH or REFINEMENT"""
             "reasoning": f"LLM classified as {turn_type}",
             "llm_fallback_used": True,
             "llm_response": response_text,
+            "llm_latency_ms": latency_ms,
         }
 
         logger.info(
             f"[{thread_id}] LLM TURN CLASSIFIER: {turn_type} "
-            f"(response: {response_text[:50]})"
+            f"(response: {response_text[:50]}, latency: {latency_ms:.0f}ms)"
         )
 
         return result
 
     except Exception as e:
+        # Calculate latency even on error
+        latency_ms = (time.time() - start_time) * 1000
+
         # If LLM fails, default to refinement (safer)
         logger.warning(
-            f"[{thread_id}] LLM turn classifier failed: {e}. "
+            f"[{thread_id}] LLM turn classifier failed after {latency_ms:.0f}ms: {e}. "
             f"Defaulting to refinement."
         )
         return {
@@ -1113,6 +1338,7 @@ Respond with ONLY one word: NEW_SEARCH or REFINEMENT"""
             "reasoning": f"LLM fallback failed ({e}), defaulting to refinement",
             "llm_fallback_used": True,
             "llm_error": str(e),
+            "llm_latency_ms": latency_ms,
         }
 
 
@@ -1155,6 +1381,11 @@ async def classify_turn_with_fallback(
     Returns:
         Dict with turn_type, preserve_context, preserve_shown, reasoning, etc.
     """
+    global _telemetry
+
+    # Update telemetry counter
+    _telemetry["turn_classifications_total"] += 1
+
     # Step 1: Run deterministic classification
     result = classify_turn_structural(
         message=message,
@@ -1169,6 +1400,17 @@ async def classify_turn_with_fallback(
     # Step 2: Check if we need LLM fallback
     if not USE_TURN_LLM_FALLBACK:
         result["llm_fallback_used"] = False
+        return result
+
+    # Step 2b: Check per-turn LLM budget (soft guard against runaway costs)
+    llm_calls_this_turn = conversation_context.get("llm_calls_this_turn", 0)
+    if llm_calls_this_turn >= MAX_LLM_CALLS_PER_TURN:
+        logger.warning(
+            f"[{thread_id}] LLM budget exceeded ({llm_calls_this_turn}/{MAX_LLM_CALLS_PER_TURN}). "
+            f"Skipping turn classification fallback."
+        )
+        result["llm_fallback_used"] = False
+        result["llm_budget_exceeded"] = True
         return result
 
     # Get signals from the classification
@@ -1193,9 +1435,13 @@ async def classify_turn_with_fallback(
         result["ambiguous"] = False
         return result
 
+    # Update ambiguous detection counter
+    _telemetry["turn_ambiguous_detections"] += 1
+
     # Step 4: Call LLM for ambiguous cases
     logger.info(
-        f"[{thread_id}] Turn classified as AMBIGUOUS - invoking LLM fallback"
+        f"[{thread_id}] Turn classified as AMBIGUOUS - invoking LLM fallback "
+        f"(llm_calls_this_turn={llm_calls_this_turn})"
     )
 
     llm_result = await llm_classify_turn(
