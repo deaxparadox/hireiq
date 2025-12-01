@@ -1888,6 +1888,11 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
 
     # DEBUG: Track extraction entry point
     logger.info(f"🔍 [{thread_id}] EXTRACT_WITH_GEMINI ENTRY - Message: '{message}'")
+
+    # CRITICAL DEBUG: Log current_search from state for turn classification debugging
+    current_search_from_state = context.get("current_search", {})
+    logger.error(f"🔴 [{thread_id}] EXTRACTION ENTRY - current_search from state: {current_search_from_state}")
+    logger.error(f"🔴 [{thread_id}] EXTRACTION ENTRY - conversation_context keys: {list(context.keys())}")
     profile = state.get("profile", {})
     messages = state.get("messages", [])
 
@@ -2182,14 +2187,19 @@ async def _perform_primary_extraction_with_context_fix(message: str, context: st
 def _parse_conversation_context(context: Dict) -> Dict[str, Any]:
     """
     Parse conversation context to extract relevant information for pattern detection.
+
+    CRITICAL: Must include 'current_search' for turn classification to work correctly.
+    Without it, classify_turn_structural() cannot compute state_diff and will always
+    see has_previous=False, causing all turns to be classified as new_search.
     """
     conversation_context = {
         "shown_companies": [],
         "previous_searches": [],
         "turn_count": 0,
-        "conversation_phase": "unknown"
+        "conversation_phase": "unknown",
+        "current_search": {}  # CRITICAL: Required for turn classification state_diff
     }
-    
+
     try:
         # Extract shown companies count or presence
         if isinstance(context, dict):
@@ -2199,20 +2209,31 @@ def _parse_conversation_context(context: Dict) -> Dict[str, Any]:
                     conversation_context["shown_companies"] = shown_companies
                 elif isinstance(shown_companies, int):
                     conversation_context["shown_companies"] = [f"company_{i}" for i in range(shown_companies)]
-            
+
             # Extract turn count
             conversation_context["turn_count"] = context.get("turn_count", 0)
-            
+
             # Extract conversation phase
             conversation_context["conversation_phase"] = context.get("conversation_phase", "unknown")
-            
+
             # Extract search history
             if "last_search" in context:
                 conversation_context["previous_searches"] = [context["last_search"]]
-    
+
+            # CRITICAL FIX: Extract current_search for turn classification
+            # This is the key field that classify_turn_structural() uses to compute
+            # state_diff and determine if this is a refinement vs new_search
+            if "current_search" in context:
+                current_search = context.get("current_search", {})
+                if isinstance(current_search, dict):
+                    conversation_context["current_search"] = current_search
+                    logger.error(f"🟣 _parse_conversation_context: FOUND current_search with keys: {list(current_search.keys())}")
+            else:
+                logger.error(f"🟣 _parse_conversation_context: NO current_search in context. Context keys: {list(context.keys())}")
+
     except Exception as e:
         logger.warning(f"Error parsing conversation context: {e}")
-    
+
     return conversation_context
 
 async def _perform_llm_extraction(message: str, context: str, thread_id: str, continuation_metadata: Dict[str, Any] = None) -> Dict[str, Any]:

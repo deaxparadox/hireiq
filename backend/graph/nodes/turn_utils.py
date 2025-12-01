@@ -272,7 +272,7 @@ POSITIONAL_REGEX = re.compile(
 )
 
 # ---- CONTINUATION PATTERNS ----
-# User wants more of the same results
+# User wants more of the same results OR acts on current results
 # Triggers: turn_type="continuation", preserve_context=True, preserve_shown=True
 CONTINUATION_PATTERNS: List[str] = [
     "show me more",
@@ -300,6 +300,29 @@ CONTINUATION_PATTERNS: List[str] = [
     "go back to",
     "back to the",
     "return to",
+    # Action patterns that operate on current results (preserve shown)
+    "save the",
+    "save these",
+    "save those",
+    "add to shortlist",
+    "add to my list",
+    "shortlist",
+    "target companies",
+    "target company",
+    "my targets",
+    "top 5",
+    "top 3",
+    "top five",
+    "top three",
+    "best ones",
+    "favorite",
+    "favourites",
+    "these companies",
+    "those companies",
+    "from those",
+    "from these",
+    "among these",
+    "among those",
 ]
 
 # ---- GREETING PATTERNS ----
