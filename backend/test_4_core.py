@@ -19,6 +19,15 @@ os.environ["SKIP_LLM_SEARCH_FALLBACK"] = "true"
 os.environ["SKIP_LLM_ENRICHMENT"] = "true"
 os.environ["MIN_COMPANIES_FOR_CONTEXT_TESTS"] = "1"  # Accept even 1 company for context tests
 
+# Initialize ontology cache at startup (structural fix - eliminates runtime warnings)
+# This must happen BEFORE importing workflow modules that depend on the cache
+from core.ontology_cache import init_ontology_cache
+try:
+    stats = init_ontology_cache()
+    print(f"Ontology cache initialized: {stats.cache_size_mb:.1f}MB")
+except Exception as e:
+    print(f"Warning: Could not initialize ontology cache: {e}")
+
 # Canonical form mappings - these are the acceptable normalized forms for raw terms
 # The system normalizes raw inputs to canonical forms, so tests should accept both
 CANONICAL_FORMS = {

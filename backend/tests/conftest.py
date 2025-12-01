@@ -65,12 +65,11 @@ def pytest_collection_modifyitems(config, items):
 # Environment Fixtures
 # ============================================================================
 
-@pytest.fixture(scope="session")
-def event_loop():
-    """Create an event loop for the test session."""
-    loop = asyncio.new_event_loop()
-    yield loop
-    loop.close()
+# NOTE: Removed session-scoped event_loop fixture.
+# pytest-asyncio is configured with asyncio_default_fixture_loop_scope = function
+# in pytest.ini, so each test gets its own event loop. This prevents the
+# "Event loop is closed" error that occurred when the LLM's aiohttp client
+# was bound to a session-scoped loop that got closed between tests.
 
 
 @pytest.fixture(autouse=True)
