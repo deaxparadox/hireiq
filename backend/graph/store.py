@@ -11,12 +11,17 @@ This is separate from the checkpointer (short-term, thread-scoped memory)
 and enables learning across conversation sessions.
 """
 
+import asyncio
 import os
 import logging
 from typing import Optional, Dict, Any, List
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
+
+# Thread-safe initialization lock to prevent race conditions
+# when multiple concurrent requests try to initialize the store
+_init_lock = asyncio.Lock()
 
 # Try to import LangGraph Store components
 try:
@@ -94,6 +99,9 @@ async def create_store() -> Optional[Any]:
     """
     Create or return existing LangGraph Store.
 
+    Thread-safe: Uses asyncio.Lock to prevent race conditions when
+    multiple concurrent requests try to initialize the store.
+
     Production: Uses AsyncPostgresStore connected to Supabase
     Development: Falls back to InMemoryStore
 
@@ -102,30 +110,37 @@ async def create_store() -> Optional[Any]:
     """
     global _store
 
+    # Fast path: return existing if already created (no lock needed)
     if _store is not None:
         return _store
 
-    # Try Postgres first (production)
-    if POSTGRES_STORE_AVAILABLE and settings.supabase_url:
-        try:
-            connection_string = _get_postgres_connection_string()
+    # Slow path: acquire lock and initialize (only one caller can do this)
+    async with _init_lock:
+        # Double-check after acquiring lock (another caller might have initialized)
+        if _store is not None:
+            return _store
 
-            if connection_string:
-                _store = AsyncPostgresStore(connection_string)
-                logger.info("Using AsyncPostgresStore for long-term memory")
-                return _store
+        # Try Postgres first (production)
+        if POSTGRES_STORE_AVAILABLE and settings.supabase_url:
+            try:
+                connection_string = _get_postgres_connection_string()
 
-        except Exception as e:
-            logger.warning(f"Failed to create PostgresStore: {e}")
+                if connection_string:
+                    _store = AsyncPostgresStore(connection_string)
+                    logger.info("Using AsyncPostgresStore for long-term memory")
+                    return _store
 
-    # Fallback to in-memory (development)
-    if MEMORY_STORE_AVAILABLE:
-        _store = InMemoryStore()
-        logger.info("Using InMemoryStore - long-term memory won't persist across restarts")
-        return _store
+            except Exception as e:
+                logger.warning(f"Failed to create PostgresStore: {e}")
 
-    logger.warning("No store available - long-term memory disabled")
-    return None
+        # Fallback to in-memory (development)
+        if MEMORY_STORE_AVAILABLE:
+            _store = InMemoryStore()
+            logger.info("Using InMemoryStore - long-term memory won't persist across restarts")
+            return _store
+
+        logger.warning("No store available - long-term memory disabled")
+        return None
 
 
 def _get_postgres_connection_string() -> Optional[str]:

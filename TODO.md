@@ -1,6 +1,52 @@
 # Engineering TODO
 
-> **Last Updated:** 2025-11-30
+> **Last Updated:** 2025-12-01
+
+---
+
+## ✅ COMPLETED: Backend Architecture Refactor P0+P1 (2025-12-01)
+
+**Goal:** Make the architecture so tight that it never needs fundamental changes.
+
+### P0 - Critical (Foundation) ✅ ALL COMPLETE
+
+| Task | Description | Status | Files Changed |
+|------|-------------|--------|---------------|
+| **P0-1** | Thread-safe singleton initialization | ✅ Done | `memory.py`, `store.py` |
+| **P0-2** | Turn classification as single source of truth | ✅ Done | `turn_utils.py`, `context_memory.py` |
+| **P0-3** | Field mappings for search context | ✅ Done | `turn_utils.py` |
+
+### P1 - High Value ✅ ALL COMPLETE
+
+| Task | Description | Status | Files Changed |
+|------|-------------|--------|---------------|
+| **P1-1** | Strict state validation in workflow | ✅ Done | `workflow_refactored.py` |
+| **P1-2** | Remove CircularBuffer (non-serializable) | ✅ Done | `state.py` |
+| **P1-3** | Batch fuzzy queries (N+1 → 1) | ✅ Done | `strategies/fuzzy.py` |
+| **P1-4** | Pass raw_user_term to LLM search | ✅ Done | `legacy.py` (already implemented) |
+
+### Test Results
+
+- **Unit Tests**: 74/74 passed ✅
+- **Core E2E Tests**: 4/4 functional behavior validated ✅
+  - Refinement context merging: Working
+  - Reference filtering: Working
+  - Positional reference: Working
+  - Clarification handling: Working
+
+### Architectural Improvements Achieved
+
+1. **Clean separation**: Extraction → raw terms, Normalization → canonical forms
+2. **Single source of truth**: `turn_type` from extraction drives all context decisions
+3. **Thread safety**: Proper double-check locking pattern for async singletons
+4. **Performance**: N+1 queries eliminated in fuzzy search
+5. **State integrity**: Strict validation catches undeclared fields before data loss
+
+### Known Issues (Pre-existing, Not Blocking)
+
+1. **Location as list bug**: When location expands (e.g., "Europe" → multiple cities), downstream code expects string but gets list. Causes `'list' object has no attribute 'lower'` error.
+
+2. **Serialization warnings**: 6-8 fields have serialization issues in `extraction_metadata.turn_classification.signals.state_diff`. These are structural state tracking fields.
 
 ---
 
@@ -491,6 +537,8 @@ logger.info(json.dumps({
 
 | Task | Description | Effort |
 |------|-------------|--------|
+| **Location list bug** | Fix `location` being stored as list when expanded (e.g., "Europe" → cities). Causes `.lower()` errors. | 2h |
+| **Serialization warnings** | Fix state_diff fields not being JSON-serializable. Mark as transient or restructure. | 3h |
 | Selective context filtering | Only include relevant dialogue turns | 6h |
 | State reducers | Replace direct state overwrites with reducers | 2-3h |
 | Scale recruiter data | Scrape 10k+ recruiters from headhunter directories | 8h |

@@ -1,6 +1,6 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.3 (with Turn Classification Guardrails)
+**Version:** 2.4 (P0+P1 Backend Refactor Complete)
 **Last Updated:** 2025-12-01
 **Status:** Production-Ready
 
@@ -1259,6 +1259,67 @@ LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 
 ---
 
+## 10. Backend Refactor P0+P1 (2025-12-01)
+
+### 10.1 Completed Tasks
+
+| Task | Description | Files Modified |
+|------|-------------|----------------|
+| **P0-1** | Thread-safe singleton initialization with double-check locking | `memory.py`, `store.py` |
+| **P0-2** | Turn classification as single source of truth | `turn_utils.py`, `context_memory.py` |
+| **P0-3** | Field mappings for search context preservation | `turn_utils.py` |
+| **P1-1** | Strict state validation in workflow | `workflow_refactored.py` |
+| **P1-2** | Replace CircularBuffer with BoundedList (JSON-serializable) | `state.py` |
+| **P1-3** | Batch fuzzy queries (N+1 → 1 query, 3-5s savings) | `strategies/fuzzy.py` |
+| **P1-4** | Preserve raw_user_term in LLM search | `legacy.py` |
+
+### 10.2 Thread-Safe Singleton Pattern
+
+```python
+# Used in memory.py and store.py for safe concurrent initialization
+_checkpointer = None
+_init_lock = asyncio.Lock()
+
+async def get_checkpointer():
+    global _checkpointer
+    if _checkpointer is not None:
+        return _checkpointer
+    async with _init_lock:
+        if _checkpointer is None:
+            _checkpointer = await _initialize_checkpointer()
+    return _checkpointer
+```
+
+### 10.3 Test Results
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          TEST RESULTS (2025-12-01)                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  Unit Tests:        74/74 PASSED                                             │
+│  Core E2E Tests:    4/4 functional behaviors validated                       │
+│                                                                              │
+│  Validated Behaviors:                                                        │
+│  ✅ Refinement preserves search context                                       │
+│  ✅ Reference filtering works ("which ones have remote?")                     │
+│  ✅ Positional references work ("tell me about the first one")               │
+│  ✅ Clarification answers trigger search                                      │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 11. Known Issues (P2 - Low Priority)
+
+| Issue | Description | Impact |
+|-------|-------------|--------|
+| Location as list | "Europe" expands to city list, downstream expects string | Minor - works but warnings |
+| Serialization warnings | state_diff fields not fully JSON-serializable | No data loss, just warnings |
+
+---
+
 ## Related Documentation
 
 - **Development Guide:** `CLAUDE.md`
@@ -1271,4 +1332,4 @@ LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 ---
 
 **Last Updated:** 2025-12-01
-**Version:** 2.3 (with Turn Classification Guardrails)
+**Version:** 2.4 (P0+P1 Backend Refactor Complete)

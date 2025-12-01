@@ -99,8 +99,13 @@ class NodeTracker:
             logger.info(f"⚡ Thread ID: {thread_id}")
 
             # Validate state if provided (catches undeclared fields before checkpointing)
+            # P1-1 REFACTOR: In debug mode, use strict=True to fail loudly when
+            # undeclared fields are detected. This prevents silent data loss during
+            # checkpointing that only manifests as subtle bugs later.
             if state is not None and success:
-                validation = validate_state(state, node_name, thread_id)
+                from config.settings import settings
+                use_strict = settings.debug  # Fail loudly in dev, warn in prod
+                validation = validate_state(state, node_name, thread_id, strict=use_strict)
                 if not validation["valid"]:
                     logger.warning(f"⚡ STATE VALIDATION: {len(validation['undeclared_fields'])} undeclared field(s)")
                 serialization = check_serializable(state, node_name, thread_id)

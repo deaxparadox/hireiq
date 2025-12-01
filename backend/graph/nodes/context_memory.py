@@ -320,14 +320,10 @@ def _gather_memory_inputs(state: ConversationState) -> Dict[str, Any]:
         "extracted_fields": extracted,
         "normalized_fields": normalized,
 
-        # Continuation metadata (NEW - for sequential context handling)
-        "continuation_metadata": metadata.get("continuation_metadata") or {
-            'is_continuation': False,
-            'continuation_type': None,
-            'preserve_context': [],
-            'merge_strategy': 'replace'
-        },
-        
+        # P0-2 REFACTOR: Removed continuation_metadata - turn_classification is now
+        # the SINGLE SOURCE OF TRUTH for context preservation decisions.
+        # See: state["extraction_metadata"]["turn_classification"]
+
         # Dimension information
         "new_dimensions": state.get("dimensions") or {},
         
@@ -486,24 +482,21 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         turn_type = turn_classification.get("turn_type", "other")
         preserve_context = turn_classification.get("preserve_context", False)
 
-        # Use turn_classification as primary decision source
+        # Use turn_classification as SINGLE SOURCE OF TRUTH
+        # P0-2 REFACTOR: Removed legacy continuation_metadata fallback to prevent
+        # disagreement between two systems causing incorrect context preservation.
         is_search_refinement = is_refinement_turn(turn_classification)
         is_continuation = is_continuation_turn(turn_classification)
 
-        # Fallback: Also check continuation_metadata for backward compatibility
-        continuation_metadata = inputs.get("continuation_metadata", {})
-        is_continuation_legacy = continuation_metadata.get("is_continuation", False)
-
-        # Use either detection method (more permissive)
-        should_merge = is_search_refinement or is_continuation or is_continuation_legacy
+        # Decision based ONLY on turn_classification (no legacy fallback)
+        should_merge = is_search_refinement or is_continuation
 
         # Log the decision for debugging
-        logger.error(f"🔧 [{thread_id}] REFINEMENT DECISIONS (REFACTORED):")
+        logger.error(f"🔧 [{thread_id}] REFINEMENT DECISIONS (turn_classification ONLY):")
         logger.error(f"   turn_type from extraction: {turn_type}")
         logger.error(f"   preserve_context: {preserve_context}")
         logger.error(f"   is_refinement_turn: {is_search_refinement}")
         logger.error(f"   is_continuation_turn: {is_continuation}")
-        logger.error(f"   continuation_metadata (legacy): {is_continuation_legacy}")
         logger.error(f"   final decision: {should_merge}")
 
         if should_merge:

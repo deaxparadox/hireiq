@@ -393,8 +393,14 @@ def compute_search_field_diff(
     # Normalize keys for comparison
     def normalize_key(key: str) -> str:
         # Map extracted field names to search context names
+        # P0-3 REFACTOR: Added all field mappings to prevent false "new search" classifications
+        # When extraction outputs "target_company_type" but context stores "company_type",
+        # missing mappings cause state_diff to incorrectly detect changes
         mapping = {
             "target_industry": "industry",
+            "target_company_type": "company_type",
+            "target_role": "role",
+            "target_location": "location",
         }
         return mapping.get(key, key)
 

@@ -4,7 +4,7 @@ from langgraph.graph import add_messages
 from langchain_core.messages import BaseMessage
 from datetime import datetime
 from enum import Enum
-from collections import deque
+# P1-2 REFACTOR: Removed 'from collections import deque' - CircularBuffer was removed
 
 class ConversationPhase(Enum):
     """Conversation phases for better context understanding"""
@@ -26,38 +26,10 @@ class ActionType(Enum):
     EXPLORE = "explore"
     NEW_SEARCH = "new_search"
 
-# Circular buffer for efficient trajectory tracking
-class CircularBuffer:
-    """Efficient circular buffer for conversation trajectory tracking"""
-
-    def __init__(self, maxsize: int):
-        self.maxsize = maxsize
-        self.data = deque(maxlen=maxsize)
-
-    def append(self, item: Any):
-        """Add item to buffer"""
-        self.data.append(item)
-
-    def get_recent(self, n: int = None) -> List[Any]:
-        """Get recent n items (or all if n is None)"""
-        if n is None:
-            return list(self.data)
-        return list(self.data)[-n:] if n <= len(self.data) else list(self.data)
-
-    def get_all(self) -> List[Any]:
-        """Get all items in buffer"""
-        return list(self.data)
-
-    def clear(self):
-        """Clear all items"""
-        self.data.clear()
-
-    def __len__(self):
-        return len(self.data)
-
-    def __bool__(self):
-        return bool(self.data)
-
+# P1-2 REFACTOR: Removed CircularBuffer class (2024-11-29)
+# CircularBuffer used Python's deque which is NOT JSON-serializable.
+# LangGraph checkpointing requires all state to be JSON-serializable.
+# Use BoundedList instead - it's a JSON-safe bounded list implementation.
 
 class BoundedList:
     """
@@ -302,11 +274,11 @@ class ConversationState(TypedDict):
 def initialize_trajectory(maxsize: int = 10) -> Dict[str, Any]:
     """Initialize trajectory tracking structure"""
     return {
-        "actions": [],  # Will be converted to CircularBuffer in memory
-        "intents": [],  # Will be converted to CircularBuffer in memory
-        "entities": [],  # Will be converted to CircularBuffer in memory
-        "confidence_scores": [],  # Will be converted to CircularBuffer in memory
-        "timestamps": [],  # Will be converted to CircularBuffer in memory
+        "actions": [],  # Bounded list, maxsize enforced in update_trajectory()
+        "intents": [],  # Bounded list, maxsize enforced in update_trajectory()
+        "entities": [],  # Bounded list, maxsize enforced in update_trajectory()
+        "confidence_scores": [],  # Bounded list, maxsize enforced in update_trajectory()
+        "timestamps": [],  # Bounded list, maxsize enforced in update_trajectory()
         "maxsize": maxsize,
         "initialized_at": datetime.now().isoformat()
     }
@@ -337,9 +309,9 @@ def update_trajectory(trajectory: Dict[str, Any], action: str, intent: str,
     
     maxsize = trajectory.get("maxsize", 10)
     
-    # Convert to circular buffers if needed (for in-memory operations)
+    # Handle legacy data formats (trajectory data is always stored as lists)
     if not isinstance(trajectory.get("actions"), list):
-        # Already converted to CircularBuffer, work with it directly
+        # Non-list type detected - convert to list (shouldn't happen normally)
         trajectory["actions"].append(action)
         trajectory["intents"].append(intent)
         trajectory["entities"].append(entities)

@@ -1,10 +1,15 @@
 # backend/graph/memory.py
+import asyncio
 import os
 from config.settings import settings
 from typing import Optional
 import logging
 
 logger = logging.getLogger(__name__)
+
+# Thread-safe initialization lock to prevent race conditions
+# when multiple concurrent requests try to initialize the checkpointer
+_init_lock = asyncio.Lock()
 
 # Import checkpointers
 try:
@@ -27,67 +32,77 @@ _checkpointer = None
 _sqlite_connection = None
 
 async def create_async_checkpointer():
-    """Create or return existing async checkpointer"""
+    """Create or return existing async checkpointer.
+
+    Thread-safe: Uses asyncio.Lock to prevent race conditions when
+    multiple concurrent requests try to initialize the checkpointer.
+    """
     global _checkpointer, _sqlite_connection
-    
-    # Return existing if already created
+
+    # Fast path: return existing if already created (no lock needed)
     if _checkpointer is not None:
         return _checkpointer
-    
-    if settings.debug:
-        # Development mode
-        if SQLITE_AVAILABLE:
-            try:
-                # Create connection if needed
-                if _sqlite_connection is None:
-                    _sqlite_connection = await aiosqlite.connect(
-                        "career_advisor.db",
-                        check_same_thread=False
-                    )
-                    # Enable WAL mode for better concurrency
-                    await _sqlite_connection.execute("PRAGMA journal_mode=WAL")
-                    await _sqlite_connection.execute("PRAGMA synchronous=NORMAL")
-                
-                _checkpointer = AsyncSqliteSaver(_sqlite_connection)
-                logger.info("Using AsyncSqliteSaver for development")
-                return _checkpointer
-                
-            except Exception as e:
-                logger.error(f"Failed to create AsyncSqliteSaver: {e}")
-                if MEMORY_AVAILABLE:
-                    _checkpointer = MemorySaver()
-                    logger.info("Fallback to MemorySaver")
+
+    # Slow path: acquire lock and initialize (only one caller can do this)
+    async with _init_lock:
+        # Double-check after acquiring lock (another caller might have initialized)
+        if _checkpointer is not None:
+            return _checkpointer
+
+        if settings.debug:
+            # Development mode
+            if SQLITE_AVAILABLE:
+                try:
+                    # Create connection if needed
+                    if _sqlite_connection is None:
+                        _sqlite_connection = await aiosqlite.connect(
+                            "career_advisor.db",
+                            check_same_thread=False
+                        )
+                        # Enable WAL mode for better concurrency
+                        await _sqlite_connection.execute("PRAGMA journal_mode=WAL")
+                        await _sqlite_connection.execute("PRAGMA synchronous=NORMAL")
+
+                    _checkpointer = AsyncSqliteSaver(_sqlite_connection)
+                    logger.info("Using AsyncSqliteSaver for development")
                     return _checkpointer
-        
-        elif MEMORY_AVAILABLE:
-            _checkpointer = MemorySaver()
-            logger.info("Using MemorySaver for development")
-            return _checkpointer
-    
-    else:
-        # Production mode
-        if SQLITE_AVAILABLE:
-            try:
-                if _sqlite_connection is None:
-                    _sqlite_connection = await aiosqlite.connect(
-                        settings.database_url or "career_advisor.db",
-                        check_same_thread=False
-                    )
-                    await _sqlite_connection.execute("PRAGMA journal_mode=WAL")
-                
-                _checkpointer = AsyncSqliteSaver(_sqlite_connection)
-                logger.info("Using AsyncSqliteSaver for production")
+
+                except Exception as e:
+                    logger.error(f"Failed to create AsyncSqliteSaver: {e}")
+                    if MEMORY_AVAILABLE:
+                        _checkpointer = MemorySaver()
+                        logger.info("Fallback to MemorySaver")
+                        return _checkpointer
+
+            elif MEMORY_AVAILABLE:
+                _checkpointer = MemorySaver()
+                logger.info("Using MemorySaver for development")
                 return _checkpointer
-                
-            except Exception as e:
-                logger.error(f"Failed to create production checkpointer: {e}")
-        
-        if MEMORY_AVAILABLE:
-            _checkpointer = MemorySaver()
-            logger.warning("Using MemorySaver in production - data won't persist!")
-            return _checkpointer
-    
-    raise ImportError("No checkpointer available!")
+
+        else:
+            # Production mode
+            if SQLITE_AVAILABLE:
+                try:
+                    if _sqlite_connection is None:
+                        _sqlite_connection = await aiosqlite.connect(
+                            settings.database_url or "career_advisor.db",
+                            check_same_thread=False
+                        )
+                        await _sqlite_connection.execute("PRAGMA journal_mode=WAL")
+
+                    _checkpointer = AsyncSqliteSaver(_sqlite_connection)
+                    logger.info("Using AsyncSqliteSaver for production")
+                    return _checkpointer
+
+                except Exception as e:
+                    logger.error(f"Failed to create production checkpointer: {e}")
+
+            if MEMORY_AVAILABLE:
+                _checkpointer = MemorySaver()
+                logger.warning("Using MemorySaver in production - data won't persist!")
+                return _checkpointer
+
+        raise ImportError("No checkpointer available!")
 
 async def cleanup_checkpointer():
     """Cleanup checkpointer resources"""
