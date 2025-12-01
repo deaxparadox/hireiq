@@ -1681,13 +1681,19 @@ def validate_extraction(extracted_fields: Dict, message: str, thread_id: str, co
     if not industry:
         return {"valid": True, "reason": "no_industry_extracted"}
 
+    # Handle list values - convert to comma-separated string
+    if isinstance(industry, list):
+        industry = ', '.join(str(i) for i in industry if i)
+        if not industry:
+            return {"valid": True, "reason": "no_industry_extracted"}
+
     # CRITICAL: Skip validation if this field is preserved from context
     if 'target_industry' in preserved_fields:
         logger.info(f"[{thread_id}] ✅ Skipping validation for preserved field: target_industry='{industry}'")
         return {"valid": True, "confidence": 1.0, "reason": "preserved_from_context"}
 
     message_lower = message.lower()
-    industry_lower = industry.lower()
+    industry_lower = str(industry).lower()
 
     # Strategy 1: Check if any word from industry appears in message
     industry_words = [w for w in industry_lower.split() if len(w) > 2]  # Skip short words like "as"
@@ -3203,14 +3209,21 @@ def _map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
     }
     
     # REMOVED: All pointless 1:1 mappings like "current_role": "current_role"
+    # Fields that should be strings (not lists)
+    string_fields = {'target_industry', 'current_role', 'career_goal', 'location',
+                     'education', 'target_company_type', 'company'}
+
     for entity_key, entity_value in entities.items():
         # Use mapping if available, otherwise keep original key (for exact DB matches)
         mapped_key = field_mappings.get(entity_key, entity_key)
-        
+
         # The value is already cleaned by clean_llm_response_value
-        # Just assign it directly
+        # FIX (2024-12-01): Handle list values for string fields - convert to comma-separated
+        if mapped_key in string_fields and isinstance(entity_value, list):
+            entity_value = ', '.join(str(v) for v in entity_value if v)
+
         mapped[mapped_key] = entity_value
-    
+
     return mapped
 
 def map_to_10_dimensions(extracted_fields: Dict[str, Any], message: str, intent: str) -> Dict[str, Any]:
