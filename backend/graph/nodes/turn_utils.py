@@ -386,6 +386,9 @@ def compute_search_field_diff(
     CORE_FIELDS = {"industry", "target_industry", "location"}
     # Additive fields (adding these = refinement)
     ADDITIVE_FIELDS = {"target_company_type", "company_size", "remote", "skills"}
+    # Work arrangement values that should NOT be treated as location changes
+    # When the LLM extracts "remote" as location, treat it as adding a filter not changing location
+    WORK_ARRANGEMENT_VALUES = {"remote", "hybrid", "on-site", "onsite", "wfh", "work from home"}
 
     # Normalize keys for comparison
     def normalize_key(key: str) -> str:
@@ -421,6 +424,9 @@ def compute_search_field_diff(
     changed: Set[str] = set()
     removed: Set[str] = set()
 
+    # Track if location "change" is actually a work-arrangement filter
+    location_is_work_arrangement = False
+
     # Check each new field
     for key in new_keys:
         if key in prev_keys:
@@ -430,10 +436,22 @@ def compute_search_field_diff(
             if prev_val == new_val:
                 preserved.add(key)
             else:
-                changed.add(key)
+                # SPECIAL CASE: If "location" is being set to a work-arrangement value,
+                # treat it as adding a filter, not changing the location
+                if key == "location" and new_val in WORK_ARRANGEMENT_VALUES:
+                    # Don't count this as a location change - it's a work-arrangement filter
+                    location_is_work_arrangement = True
+                    added.add("work_arrangement")  # Conceptually add work_arrangement
+                else:
+                    changed.add(key)
         else:
             # New field not in previous
-            added.add(key)
+            # SPECIAL CASE: If new location is a work-arrangement value and prev had location
+            if key == "location" and new_fields[key].lower().strip() in WORK_ARRANGEMENT_VALUES:
+                location_is_work_arrangement = True
+                added.add("work_arrangement")  # Conceptually add work_arrangement
+            else:
+                added.add(key)
 
     # Check for removed fields (in previous but not in new)
     # Note: Usually we preserve previous fields, so this is rare
@@ -461,12 +479,14 @@ def compute_search_field_diff(
         "is_replacement": is_replacement,
         "core_changed": changed & CORE_FIELDS,
         "additive_added": added & ADDITIVE_FIELDS,
+        "location_is_work_arrangement": location_is_work_arrangement,  # Track work-arrangement filter
     }
 
     if thread_id:
         logger.debug(
             f"[{thread_id}] STATE DIFF: prev={prev_keys}, new={new_keys}, "
-            f"added={added}, changed={changed}, is_additive={is_additive}"
+            f"added={added}, changed={changed}, is_additive={is_additive}, "
+            f"work_arrangement={location_is_work_arrangement}"
         )
 
     return result
@@ -874,7 +894,17 @@ def classify_turn_structural(
 
             # SIGNAL C: Core field replacement
             # Industry or location changed → new search
+            # EXCEPTION: If location "change" is actually a work-arrangement filter, treat as refinement
             if state_diff["is_replacement"]:
+                # Check if the "replacement" is actually adding a work-arrangement filter
+                if state_diff.get("location_is_work_arrangement"):
+                    result["turn_type"] = "refinement"
+                    result["preserve_context"] = True
+                    result["preserve_shown"] = True
+                    result["reasoning"] = "Work-arrangement filter (e.g., 'remote') - preserving context"
+                    logger.info(f"[{thread_id}] TURN: refinement (work-arrangement) - {result['reasoning']}")
+                    return result
+
                 result["turn_type"] = "new_search"
                 result["preserve_context"] = False
                 result["preserve_shown"] = False
