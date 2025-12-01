@@ -71,6 +71,32 @@
 
 ---
 
+## ✅ COMPLETED: Work-Arrangement Filter Fix (2025-12-01)
+
+**Problem:** "Show me fintech companies" → "only remote ones" would lose fintech context.
+
+**Root Cause:** LLM extracts "remote" as `{location: 'remote'}` instead of `{remote: True}`. Since `location` is a CORE_FIELD, this incorrectly triggered `new_search` instead of `refinement`.
+
+**Solution:** Added work-arrangement detection in `turn_utils.py`:
+1. Added `WORK_ARRANGEMENT_VALUES` set: `{"remote", "hybrid", "on-site", "onsite", "wfh", "work from home"}`
+2. Modified `compute_search_field_diff()` to detect when location is set to a work-arrangement value
+3. Added `location_is_work_arrangement` flag to state_diff output
+4. Modified Signal C in `classify_turn_structural()` to return `refinement` for work-arrangement cases
+
+**Files Changed:**
+- `backend/graph/nodes/turn_utils.py` - Core fix
+- `backend/tests/conftest.py` - Test infrastructure
+- `backend/tests/helpers/conversation_runner.py` - Test harness
+- `backend/pytest.ini` - Test configuration
+
+**Test Results:**
+- Turn 1: `new_search` ✓
+- Turn 2: `refinement (additive) - +{'work_arrangement'}` ✓
+- `preserve_context: True` ✓
+- Industry preserved: `Financial Technology` ✓
+
+---
+
 ## ✅ COMPLETED: Multi-Turn Context Handling Refactor (2025-11-30)
 
 **Problem:** Context was being lost between turns. "Show me fintech companies" followed by "which ones are in Amsterdam?" would lose the fintech context.

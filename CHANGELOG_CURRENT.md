@@ -5,6 +5,33 @@ All current development changes (September 2025) for the Career Advisor Bot proj
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - December 2025
+
+### Fixed
+
+#### Work-Arrangement Filter Losing Context (2025-12-01) 🐛 MULTI-TURN CONTEXT
+- **Bug**: "Show me fintech companies" → "only remote ones" would lose fintech context
+  - **Symptom**: Turn 2 classified as `new_search` instead of `refinement`
+  - **Root Cause**: LLM extracts "remote" as `{location: 'remote'}` instead of `{remote: True}`
+  - **Impact**: Since `location` is a CORE_FIELD, this triggered `is_replacement=True` → context cleared
+- **Investigation**: Traced through `compute_search_field_diff()` and `classify_turn_structural()`
+  - Confirmed `location` was in `changed` set, triggering Signal C (new_search)
+  - Root cause is LLM extraction behavior, not turn classification logic
+- **Fix**: Modified `turn_utils.py` to detect work-arrangement values in location field
+  - Added `WORK_ARRANGEMENT_VALUES` set: `{"remote", "hybrid", "on-site", "onsite", "wfh", "work from home"}`
+  - Modified `compute_search_field_diff()` to track `location_is_work_arrangement` flag
+  - Modified Signal C in `classify_turn_structural()` to return `refinement` for work-arrangement cases
+- **Test Infrastructure Added**:
+  - `backend/pytest.ini` - Async test configuration
+  - `backend/tests/conftest.py` - Shared fixtures and marker registration
+  - `backend/tests/helpers/conversation_runner.py` - Multi-turn conversation test harness
+- **Result**:
+  - Turn 2 now correctly classified as `refinement (additive) - +{'work_arrangement'}`
+  - `preserve_context: True` ✓
+  - Industry preserved: `Financial Technology` ✓
+
+---
+
 ## [Unreleased] - January 2025
 
 ### Fixed
