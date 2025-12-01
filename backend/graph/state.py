@@ -199,8 +199,22 @@ class ConversationState(TypedDict):
     enriched_results: List[Dict[str, Any]]
 
     # NEW: Panel data for UI display
-    panel_data: Optional[Dict[str, Any]]  # <-- ADD THIS LINE!
-    
+    panel_data: Optional[Dict[str, Any]]
+
+    # ============================================
+    # SEARCH NODE WRITES THESE (2024-12-01 FIX)
+    # shown_companies was being written to state root level
+    # but not declared, causing StateValidationError in debug mode
+    # ============================================
+    shown_companies: Optional[List[Dict[str, Any]]]  # Quick access list of {name, id} for reference resolution
+
+    # ============================================
+    # RESPONSE NODE WRITES THESE (2024-12-01 FIX)
+    # response_metadata was being written to state root level
+    # but not declared, causing StateValidationError in debug mode
+    # ============================================
+    response_metadata: Optional[Dict[str, Any]]  # Response quality metrics, timing, etc.
+
     # Response generation
     response: str
     response_type: str
