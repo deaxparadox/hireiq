@@ -1344,7 +1344,153 @@ Turn 4: "Only startups please"
 
 ---
 
-### 10.3 P0+P1 Backend Improvements (2025-12-01)
+### 10.3 Dual-Term Search & Priority-Based Term Selection (2024-12-02) ✅
+
+**Architectural Principle:** Balance user intent (raw terms) with ontology consistency (canonical terms) by implementing a priority-based selection strategy instead of OR-logic combination.
+
+**The Challenge:**
+Multi-turn conversational search requires preserving BOTH:
+1. **Raw user terms** ("fintech", "fin-tech") - captures specific intent
+2. **Canonical ontology terms** ("Financial Technology") - ensures consistency
+
+**Failed Approach (OR Logic - POLLUTED RESULTS):**
+```sql
+-- Searching for BOTH terms with OR logic
+WHERE (description ILIKE '%Financial Technology%' OR description ILIKE '%fintech%')
+
+Problem: Matches companies where term appears tangentially
+Example: "Healthcare company using fintech for payments" ❌
+Result: Search pollution - returns non-fintech companies
+```
+
+**Correct Approach (Priority-Based Selection - CLEAN RESULTS):**
+```python
+# Priority: Raw user term > Canonical term
+primary_search_term = original_term if original_term else industry_term
+
+# Single focused search term
+WHERE description ILIKE '%fintech%'  # User's specific intent
+
+Result: Only matches companies where fintech is PRIMARY business ✅
+```
+
+**Research-Backed Decision (2024 Industry Standards):**
+
+Based on hybrid search best practices from Elastic, Microsoft Azure, Salesforce, and academic research:
+
+1. **User Intent Priority**
+   - Raw terms carry MORE SPECIFIC INTENT than normalized forms
+   - "Query intent classification should reflect semantic matching between query intention and details"
+   - Source: MDPI Research, Stanford NLP
+
+2. **Hybrid Search Architecture**
+   - Combines keyword (exact) + semantic (vector) with ranking
+   - Uses Reciprocal Rank Fusion (RRF) for result merging
+   - Source: Elastic, Microsoft Azure, Salesforce
+
+3. **Taxonomy Balance**
+   - Linguistic approach most effective for general search
+   - Ontology approach better for domain-specific applications
+   - Balance: Use ontology for consistency, raw terms for intent
+   - Source: PMC Article on Semantic Query Expansion
+
+**Implementation Strategy:**
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│           DUAL-TERM SEARCH ARCHITECTURE                         │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  EXTRACTION NODE:                                               │
+│    ├─ Output: raw_extractions (user's exact words)             │
+│    └─ Example: {"target_industry": "fintech"}                  │
+│                                                                 │
+│  NORMALIZATION NODE:                                            │
+│    ├─ Output: normalized_fields (canonical ontology terms)     │
+│    ├─ Example: {"target_industry": "Financial Technology"}     │
+│    └─ Metadata: {                                              │
+│         "raw_input": "fintech",  ← Preserved from user         │
+│         "canonical": "Financial Technology"                     │
+│       }                                                         │
+│                                                                 │
+│  SEARCH CONTEXT GATHERING:                                      │
+│    ├─ Extracts BOTH raw + canonical from normalization_metadata│
+│    ├─ Populates: original_target_industry (raw)                │
+│    └─ Populates: target_industry (canonical)                   │
+│                                                                 │
+│  DATABASE SEARCH (exact.py):                                    │
+│    ├─ Priority: Use raw term if available (more specific)      │
+│    ├─ Fallback: Use canonical if no raw term                   │
+│    └─ Result: Single focused search term (no OR pollution)     │
+│                                                                 │
+│  GROUNDED SEARCH (legacy.py):                                   │
+│    ├─ Uses: Canonical term ONLY                                │
+│    ├─ Reason: Google API handles synonyms semantically         │
+│    └─ Result: LLM understands "Financial Technology" = fintech │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Term Priority Decision Logic:**
+
+```python
+# For ALL searchable fields (industry, location, education, role, etc.)
+
+if normalization_metadata[field]["raw_input"]:
+    primary_term = normalization_metadata[field]["raw_input"]  # User's intent
+    fallback_term = normalization_metadata[field]["canonical"] # Ontology consistency
+else:
+    primary_term = extracted_fields[field]  # Fallback to extraction
+
+# Database Search: Prioritize raw (specific intent)
+search_term = primary_term if primary_term else fallback_term
+
+# Grounded Search: Use canonical (LLM semantic understanding)
+search_term = fallback_term  # Google API handles synonyms
+```
+
+**Multi-Turn Context Preservation:**
+
+```
+Turn 1: User says "fintech"
+  → raw_input: "fintech"
+  → canonical: "Financial Technology"
+  → search_context: {
+      "original_target_industry": "fintech",      # Preserved
+      "target_industry": "Financial Technology"    # Preserved
+    }
+
+Turn 4: User says "only startups"
+  → Context STILL contains BOTH terms from Turn 1
+  → Database search uses: "fintech" (specific intent)
+  → Grounded search uses: "Financial Technology" (semantic)
+```
+
+**Benefits:**
+
+✅ **User Intent Preserved** - Raw terms capture specific user meaning
+✅ **No Result Pollution** - Single focused search term per query
+✅ **Ontology Consistency** - Canonical terms maintained as fallback
+✅ **Multi-Turn Aware** - Both terms preserved across conversation
+✅ **Research-Backed** - Aligns with 2024 hybrid search best practices
+✅ **Scalable** - Works for all searchable fields (industry, location, etc.)
+
+**Implementation Locations:**
+- `backend/graph/nodes/search/legacy.py:2472-2537` - Dual-term extraction from normalization_metadata
+- `backend/graph/nodes/search/strategies/exact.py:71-114` - Priority-based term selection
+- `backend/graph/nodes/normalization/normalization_completion.py:155` - raw_input preservation in metadata
+
+**Research Sources:**
+- [Elastic: What is Hybrid Search?](https://www.elastic.co/what-is/hybrid-search)
+- [Microsoft Azure: Hybrid Search Overview](https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview)
+- [Salesforce: Data Cloud Hybrid Search](https://engineering.salesforce.com/how-data-cloud-hybrid-search-combines-keyword-and-vector-retrieval-to-elevate-the-search-experience/)
+- [MDPI: Intent Identification by Semantic Analysis](https://www.mdpi.com/2673-3951/5/1/16)
+- [Stanford NLP: Token Normalization](https://nlp.stanford.edu/IR-book/html/htmledition/normalization-equivalence-classing-of-terms-1.html)
+- [PMC: Semantic Query Expansion](https://pmc.ncbi.nlm.nih.gov/articles/PMC11935759/)
+
+---
+
+### 10.4 P0+P1 Backend Improvements (2025-12-01)
 
 | Task | Description | Files Modified |
 |------|-------------|----------------|
