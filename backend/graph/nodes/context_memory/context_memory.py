@@ -476,7 +476,7 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
 
         # REFACTORED: Read turn_classification from extraction_metadata
         # This is the SINGLE SOURCE OF TRUTH - no duplicate pattern matching here
-        from graph.nodes.turn_utils import is_refinement_turn, is_continuation_turn
+        from graph.nodes.turn_utils import is_refinement, is_continuation
 
         extraction_metadata = state.get("extraction_metadata", {}) if state else {}
         turn_classification = extraction_metadata.get("turn_classification", {})
@@ -486,18 +486,18 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         # Use turn_classification as SINGLE SOURCE OF TRUTH
         # P0-2 REFACTOR: Removed legacy continuation_metadata fallback to prevent
         # disagreement between two systems causing incorrect context preservation.
-        is_search_refinement = is_refinement_turn(turn_classification)
-        is_continuation = is_continuation_turn(turn_classification)
+        is_search_refinement = is_refinement(turn_classification)
+        is_continuation_result = is_continuation(turn_classification)
 
         # Decision based ONLY on turn_classification (no legacy fallback)
-        should_merge = is_search_refinement or is_continuation
+        should_merge = is_search_refinement or is_continuation_result
 
         # Log the decision for debugging
         logger.error(f"🔧 [{thread_id}] REFINEMENT DECISIONS (turn_classification ONLY):")
         logger.error(f"   turn_type from extraction: {turn_type}")
         logger.error(f"   preserve_context: {preserve_context}")
-        logger.error(f"   is_refinement_turn: {is_search_refinement}")
-        logger.error(f"   is_continuation_turn: {is_continuation}")
+        logger.error(f"   is_refinement: {is_search_refinement}")
+        logger.error(f"   is_continuation: {is_continuation_result}")
         logger.error(f"   final decision: {should_merge}")
 
         if should_merge:

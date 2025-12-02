@@ -190,7 +190,7 @@ async def hybrid_intelligent_routing(state: ConversationState) -> ConversationSt
         final_decision = _make_calibrated_decision(routing_analysis, routing_inputs, thread_id)
         
         # Validate and apply decision
-        validated_decision = _validate_decision(final_decision, routing_inputs, thread_id)
+        validated_decision = _validate_decision(final_decision, routing_inputs, state, thread_id)
         
         # Update state with routing results
         _apply_hybrid_decision(state, validated_decision, routing_analysis, thread_id)
@@ -602,7 +602,7 @@ def _make_final_decision(analysis: Dict[str, Any], inputs: Dict[str, Any], threa
         "all_scores": route_scores
     }
 
-def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: ConversationState, thread_id: str) -> Dict[str, Any]:
     """Validate routing decision and apply safety checks"""
     
     route = decision.get("route")
@@ -650,6 +650,10 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], thread_
         has_company_name = bool(search_ctx.company_name)
 
         has_any_criteria = has_industry or has_location or has_role or has_company_type or has_company_name
+
+        # DEBUG: Always log SearchContext for vague search detection
+        logger.info(f"[{thread_id}] VAGUE SEARCH CHECK - SearchContext: {search_ctx}")
+        logger.info(f"[{thread_id}] VAGUE SEARCH CHECK - has_industry={has_industry}, has_location={has_location}, has_any_criteria={has_any_criteria}")
 
         if not has_any_criteria and intent_data.get("intent") == "search_companies":
             decision["route"] = "clarification"
