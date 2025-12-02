@@ -18,6 +18,7 @@ from graph.state import ConversationState, ConversationPhase
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.state_validation import validate_state, StateCorruptionError
+from core.search_context import SearchContext, set_search_context
 from typing import Dict, Any, List, Optional, Set
 import logging
 import json
@@ -541,24 +542,39 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             else:
                 context["force_fresh_search"] = False
             
-            # STEP 1.2: Pass sticky_context for multi-turn preservation
-            search_context = _create_search_context(normalized, extracted, previous_search, sticky_context)
+            # REFACTORED: Use SearchContext single source of truth
+            search_ctx = SearchContext(
+                industry=normalized.get("target_industry") or extracted.get("target_industry") or sticky_context.get("industry"),
+                location=normalized.get("location") or extracted.get("location") or sticky_context.get("location"),
+                role=normalized.get("current_role") or extracted.get("current_role"),
+                company_type=normalized.get("target_company_type") or extracted.get("target_company_type"),
+                company_name=normalized.get("company") or extracted.get("company"),
+                remote_friendly=normalized.get("remote_friendly") or extracted.get("remote_friendly"),
+                skills=normalized.get("target_skills", []) or extracted.get("target_skills", []),
+                turn_number=context["turn_count"],
+                source=intent
+            )
 
-            # Add to search history
+            # Save SearchContext to state (dual-writes to legacy locations)
+            set_search_context(state, search_ctx)
+
+            # Add to search history (keep legacy format for history)
             search_history = context.get("search_history", [])
             search_history.append({
-                "search_context": search_context.copy(),
+                "search_context": search_ctx.to_dict(),
                 "timestamp": inputs["timestamp"],
                 "turn": context["turn_count"],
                 "results_count": len(search_results) if search_performed else 0,
                 "context_change": context_changed
             })
-            
+
             context["search_history"] = search_history[-CONTEXT_RETENTION_POLICIES["search_context"]["max_history_size"]:]
-            context["current_search"] = search_context
+
+            # Legacy: current_search is already set by set_search_context()
+            # context["current_search"] = search_context  # REMOVED - handled by set_search_context()
 
             # Update active task for multi-turn tracking
-            _update_active_task(state, search_context, intent, context["turn_count"])
+            _update_active_task(state, search_ctx.to_dict(), intent, context["turn_count"])
 
             # Reset shown companies if context changed
             if context_changed:
@@ -594,8 +610,19 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             context["shown_company_names"] = []  # Changed from set() to list for JSON serialization
             context["search_context_age"] = 0
         else:
-            # STEP 1.2: Pass sticky_context for multi-turn preservation
-            context["current_search"] = _create_search_context(normalized, extracted, None, sticky_context)
+            # REFACTORED: Use SearchContext for refinement fallback
+            search_ctx = SearchContext(
+                industry=normalized.get("target_industry") or extracted.get("target_industry") or sticky_context.get("industry"),
+                location=normalized.get("location") or extracted.get("location") or sticky_context.get("location"),
+                role=normalized.get("current_role") or extracted.get("current_role"),
+                company_type=normalized.get("target_company_type") or extracted.get("target_company_type"),
+                company_name=normalized.get("company") or extracted.get("company"),
+                remote_friendly=normalized.get("remote_friendly") or extracted.get("remote_friendly"),
+                skills=normalized.get("target_skills", []) or extracted.get("target_skills", []),
+                turn_number=context["turn_count"],
+                source=intent
+            )
+            set_search_context(state, search_ctx)
 
     elif intent == "share_info":
         # Handle share_info containing company search criteria
@@ -620,21 +647,35 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             else:
                 context["force_fresh_search"] = False
             
-            # STEP 1.2: Pass sticky_context for multi-turn preservation
-            search_context = _create_search_context(normalized, extracted, previous_search, sticky_context)
+            # REFACTORED: Use SearchContext for share_info with search criteria
+            search_ctx = SearchContext(
+                industry=normalized.get("target_industry") or extracted.get("target_industry") or sticky_context.get("industry"),
+                location=normalized.get("location") or extracted.get("location") or sticky_context.get("location"),
+                role=normalized.get("current_role") or extracted.get("current_role"),
+                company_type=normalized.get("target_company_type") or extracted.get("target_company_type"),
+                company_name=normalized.get("company") or extracted.get("company"),
+                remote_friendly=normalized.get("remote_friendly") or extracted.get("remote_friendly"),
+                skills=normalized.get("target_skills", []) or extracted.get("target_skills", []),
+                turn_number=context["turn_count"],
+                source=intent
+            )
 
+            # Save SearchContext
+            set_search_context(state, search_ctx)
+
+            # Add to search history (keep legacy format)
             search_history = context.get("search_history", [])
             search_history.append({
-                "search_context": search_context.copy(),
+                "search_context": search_ctx.to_dict(),
                 "timestamp": inputs["timestamp"],
                 "turn": context["turn_count"],
                 "results_count": 0,
                 "context_change": context_changed,
                 "intent": "share_info_with_search"
             })
-            
+
             context["search_history"] = search_history[-CONTEXT_RETENTION_POLICIES["search_context"]["max_history_size"]:]
-            context["current_search"] = search_context
+            # context["current_search"] = search_context  # REMOVED - handled by set_search_context()
             
             if context_changed:
                 context["shown_companies"] = []
