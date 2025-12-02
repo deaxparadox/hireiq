@@ -339,7 +339,7 @@ async def debug_get_context(thread_id: str):
         from langgraph.checkpoint.sqlite import SqliteSaver
         
         # Get conversation state from checkpointer
-        workflow = get_enhanced_workflow()
+        workflow = await get_enhanced_workflow()
         checkpointer = workflow.checkpointer
         
         if checkpointer:
