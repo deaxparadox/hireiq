@@ -2468,7 +2468,36 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             
             final_target_industry = normalized.get("target_industry") or extracted.get("target_industry")
             logger.error(f"🔍 TARGET INDUSTRY SELECTION [{thread_id}]: final='{final_target_industry}' (normalized='{normalized.get('target_industry')}', extracted='{extracted.get('target_industry')}')")
-            
+
+            # ═══════════════════════════════════════════════════════════════
+            # DUAL-TERM SEARCH FIX: Extract raw_input from normalization_metadata
+            # This ensures ALL search strategies (database + grounded) get BOTH:
+            # 1. Canonical terms (from ontology normalization)
+            # 2. Raw user terms (what they actually typed)
+            # ═══════════════════════════════════════════════════════════════
+
+            normalization_metadata = state.get("normalization_metadata", {})
+
+            # Helper function to extract raw_input safely
+            def get_raw_input(field_name):
+                if normalization_metadata.get(field_name):
+                    return normalization_metadata[field_name].get("raw_input")
+                return None
+
+            # Extract raw terms for ALL key fields
+            raw_target_industry = get_raw_input("target_industry")
+            raw_location = get_raw_input("location")
+            raw_education = get_raw_input("education")
+            raw_current_role = get_raw_input("current_role")
+            raw_company_type = get_raw_input("company_type")
+            raw_company = get_raw_input("company")
+            raw_skills = get_raw_input("skills")
+
+            logger.info(f"[{thread_id}] 🔍 DUAL-TERM SEARCH CONTEXT:")
+            logger.info(f"[{thread_id}]   Industry: canonical='{final_target_industry}', raw='{raw_target_industry}'")
+            logger.info(f"[{thread_id}]   Location: canonical='{normalized.get('location')}', raw='{raw_location}'")
+            logger.info(f"[{thread_id}]   Role: canonical='{normalized.get('current_role')}', raw='{raw_current_role}'")
+
             search_context = {
                 "intent": intent,
                 "confidence": metadata.get("confidence", 0.5),
@@ -2479,9 +2508,14 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "skills": normalized.get("skills") or extracted.get("skills"),
                 "education": normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role"),
-                "original_target_industry": extracted.get("target_industry"),
-                "original_location": extracted.get("location"),
-                "original_education": extracted.get("education"),
+                # RAW TERMS: Fallback to extracted if normalization_metadata doesn't have it
+                "original_target_industry": raw_target_industry or extracted.get("target_industry"),
+                "original_location": raw_location or extracted.get("location"),
+                "original_education": raw_education or extracted.get("education"),
+                "original_current_role": raw_current_role or extracted.get("current_role"),
+                "original_company_type": raw_company_type or extracted.get("company_type"),
+                "original_company": raw_company or extracted.get("company"),
+                "original_skills": raw_skills or extracted.get("skills"),
                 "current_search": current_search or current_exploration,
                 "shown_companies": shown_companies,
                 "shown_company_names": shown_company_names,
