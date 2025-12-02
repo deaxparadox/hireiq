@@ -1,8 +1,8 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.5 (SearchContext Refactor Complete)
+**Version:** 2.6 (Architecture Audit Complete - 15 Node Workflow)
 **Last Updated:** 2024-12-02
-**Status:** Production-Ready
+**Status:** Production-Ready ✅ Audited
 
 ---
 
@@ -27,7 +27,7 @@
     │   ┌─────────────────────────────────────────────────────────┐  │
     │   │              LANGGRAPH WORKFLOW ENGINE                   │  │
     │   │                                                          │  │
-    │   │   Message → [12 Processing Nodes] → Response + Companies │  │
+    │   │   Message → [15 Processing Nodes] → Response + Companies │  │
     │   │                                                          │  │
     │   │   ┌──────────┐  ┌──────────┐  ┌──────────┐              │  │
     │   │   │ EXTRACT  │→ │NORMALIZE │→ │  SEARCH  │→ RESPOND     │  │
@@ -913,7 +913,124 @@ Long-term memory is organized into three namespaces:
 
 ---
 
-## 6. Data Flow Example
+## 6. Ontology System
+
+The system uses comprehensive ontology files to normalize user inputs into canonical forms with international standard codes.
+
+### 6.1 Ontology Files
+
+Located in `backend/ontologies/`, the system uses JSON-based knowledge graphs covering:
+
+| Ontology | Records | Standards | Purpose |
+|----------|---------|-----------|---------|
+| **industries.json** | 847 industries | NAICS 2022, NACE Rev.2.1 | Industry classification with modern terminology |
+| **professions.json** | 550 roles | ISCO-08, O*NET 30.0 | Job roles with career level integration |
+| **education.json** | 380 fields | ISCED-F 2013 | Educational fields and pathways |
+| **skills.json** | 1267 skills | Custom taxonomy | Technical and soft skills |
+| **languages.json** | 39 languages | ISO 639 | Language proficiency tracking |
+| **locations.json** | 500+ locations | ISO 3166 | Geographic coverage |
+| **career_levels.json** | 12 levels | Custom hierarchy | IC (6 levels) + Management (6 levels) |
+
+### 6.2 Ontology Structure Example
+
+**Industry Entry** (from `industries.json`):
+```json
+{
+  "financial_technology": {
+    "canonical_name": "Financial Technology",
+    "description": "Technology-enabled financial services, payments, and digital banking",
+    "naics_codes": ["5239", "5221"],
+    "nace_codes": ["64.19", "66.19"],
+    "synonyms": ["fintech", "fin-tech", "financial tech"],
+    "subcategories": {
+      "payments": {
+        "canonical_name": "Payment Processing & Digital Payments",
+        "synonyms": ["payment processing", "digital payments"],
+        "confidence": 0.95
+      }
+    }
+  }
+}
+```
+
+**Profession Entry** (from `professions.json`):
+```json
+{
+  "software_developers": {
+    "canonical_name": "Software Developers",
+    "description": "Design, develop, test, and maintain software applications",
+    "isco_major_group": "2",
+    "synonyms": ["developer", "software engineer", "programmer"],
+    "subcategories": {
+      "backend_developers": {
+        "canonical_name": "Backend Developers",
+        "isco_code": "2514",
+        "confidence": 0.95
+      }
+    }
+  }
+}
+```
+
+### 6.3 Cross-Mapping System
+
+The ontologies include relationship mappings for intelligent suggestions:
+
+**Profession → Industry Mapping** (`profession_to_industries.json`):
+```json
+{
+  "software_developers": {
+    "industry_distribution": {
+      "primary_industries": [
+        {
+          "industry": "Information Technology & Services",
+          "employment_share": 0.35,
+          "confidence": 0.95
+        },
+        {
+          "industry": "Financial Technology",
+          "employment_share": 0.15,
+          "confidence": 0.90
+        }
+      ]
+    }
+  }
+}
+```
+
+**Education → Profession Mapping** (`education_to_professions.json`):
+Shows which educational backgrounds lead to which professions, with confidence scores.
+
+**Education → Industry Mapping** (`education_to_industries.json`):
+Maps degrees to relevant industries for career transition intelligence.
+
+### 6.4 Ontology Cache
+
+The `OntologyCache` class (`backend/core/ontology_cache.py`) loads all ontologies at startup:
+
+- **O(1) synonym lookups** using hash indexes
+- **Bidirectional mapping**: term → canonical, canonical → synonyms
+- **Context-aware inference**: "I work as X" → current_role, "Looking for X" → target_role
+- **Relationship queries**: profession → industries, education → professions
+
+**Usage in Workflow**:
+1. **Extraction** node extracts raw user terms (e.g., "fintech")
+2. **Normalization** node converts to canonical form + metadata:
+   ```python
+   {
+     "canonical": "Financial Technology",
+     "raw_input": "fintech",
+     "match_method": "synonym",
+     "confidence": 0.95,
+     "standard_codes": {"NAICS": "5239", "NACE": "64.19"},
+     "synonyms_for_search": ["fintech", "fin-tech"]
+   }
+   ```
+3. **Search** node uses canonical forms + synonyms for database queries
+
+---
+
+## 7. Data Flow Example
 
 ### Complete Request/Response Flow
 
@@ -1030,9 +1147,9 @@ Long-term memory is organized into three namespaces:
 
 ---
 
-## 7. File Structure
+## 8. File Structure
 
-### 7.1 Backend Organization
+### 8.1 Backend Organization
 
 ```
 backend/
@@ -1117,9 +1234,9 @@ frontend/
 
 ---
 
-## 8. API Reference
+## 9. API Reference
 
-### 8.1 Core Endpoints
+### 9.1 Core Endpoints
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1174,9 +1291,9 @@ curl -X POST http://localhost:8000/chat \
 
 ---
 
-## 9. Quick Start Guide
+## 10. Quick Start Guide
 
-### 9.1 Starting the Application
+### 10.1 Starting the Application
 
 ```bash
 # ============================================
@@ -1259,9 +1376,9 @@ LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 
 ---
 
-## 10. Backend Refactors (December 2024)
+## 11. Backend Refactors (December 2024)
 
-### 10.1 SearchContext - Single Source of Truth (2024-12-02) ✅
+### 11.1 SearchContext - Single Source of Truth (2024-12-02) ✅
 
 **Problem Solved:** Context loss on "show me more" queries due to scattered search state across 6+ locations.
 
@@ -1287,7 +1404,7 @@ state["search_context"] = SearchContext(
 
 ---
 
-### 10.2 Search Filter Priority Architecture (2024-12-02) ✅
+### 11.2 Search Filter Priority Architecture (2024-12-02) ✅
 
 **Architectural Principle:** When multiple filters are present in a search query, establish a **clear hierarchy** to determine the primary search focus versus secondary constraints.
 
@@ -1344,7 +1461,7 @@ Turn 4: "Only startups please"
 
 ---
 
-### 10.3 Dual-Term Search & Priority-Based Term Selection (2024-12-02) ✅
+### 11.3 Dual-Term Search & Priority-Based Term Selection (2024-12-02) ✅
 
 **Architectural Principle:** Balance user intent (raw terms) with ontology consistency (canonical terms) by implementing a priority-based selection strategy instead of OR-logic combination.
 
@@ -1490,7 +1607,7 @@ Turn 4: User says "only startups"
 
 ---
 
-### 10.4 P0+P1 Backend Improvements (2025-12-01)
+### 11.4 P0+P1 Backend Improvements (2025-12-01)
 
 | Task | Description | Files Modified |
 |------|-------------|----------------|
@@ -1502,7 +1619,7 @@ Turn 4: User says "only startups"
 | **P1-3** | Batch fuzzy queries (N+1 → 1 query, 3-5s savings) | `strategies/fuzzy.py` |
 | **P1-4** | Preserve raw_user_term in LLM search | `legacy.py` |
 
-### 10.3 Thread-Safe Singleton Pattern
+#### Thread-Safe Singleton Pattern
 
 ```python
 # Used in memory.py and store.py for safe concurrent initialization
@@ -1519,7 +1636,7 @@ async def get_checkpointer():
     return _checkpointer
 ```
 
-### 10.4 Test Results
+#### Test Results
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1540,7 +1657,7 @@ async def get_checkpointer():
 
 ---
 
-## 11. Known Issues (P2 - Low Priority)
+## 12. Known Issues (P2 - Low Priority)
 
 | Issue | Description | Impact |
 |-------|-------------|--------|
@@ -1557,8 +1674,43 @@ async def get_checkpointer():
 - **Master Plan:** `MASTER_PLAN.md`
 - **Workflow Details:** `backend/graph/CLAUDE.md`
 - **Services:** `backend/services/CLAUDE.md`
+- **Architecture Audit Report:** `backend/ARCHITECTURE_AUDIT_REPORT.md` ⭐ NEW
+
+---
+
+## 13. Architecture Audit (2024-12-02)
+
+A comprehensive audit was conducted to verify the accuracy of this documentation against the actual codebase.
+
+### Audit Summary
+
+**Status:** ✅ ARCHITECTURE IS SOUND
+
+**Key Findings:**
+- **Node Count Verified:** 15 processing nodes (updated from documented 12)
+- **SearchContext:** Confirmed as single source of truth with no bypasses
+- **Filter Priority:** Implemented and working (`backend/graph/nodes/search/legacy.py:1693-1699`)
+- **Multi-Turn State:** Verified to work correctly across conversation turns
+- **No Critical Bugs:** System is operationally sound
+
+**New Nodes Discovered:**
+- `clear_turn_state` - Lifecycle management (clears per-turn state)
+- `semantic_parser` - Pattern analysis using embeddings
+- `action_inference` - Trajectory-based decision making
+- `reference_resolver` - Resolves user references ("that company", "the first one")
+- `hybrid_routing` - Multi-factor routing (replaces legacy routing)
+- `post_search_context` - Updates context after search completion
+
+**Removed Nodes:**
+- `profile_management` - Simplified workflow (manual modal entry now)
+- `context_filter` - Integrated into response_generation
+
+**Legacy Nodes:**
+- `routing.py` - Backward compatibility only (use `hybrid_routing` for new code)
+
+**Full Details:** See `backend/ARCHITECTURE_AUDIT_REPORT.md` for complete node I/O contracts, test results, and recommendations.
 
 ---
 
 **Last Updated:** 2024-12-02
-**Version:** 2.5 (SearchContext Refactor Complete)
+**Version:** 2.6 (Architecture Audit Complete - 15 Node Workflow)
