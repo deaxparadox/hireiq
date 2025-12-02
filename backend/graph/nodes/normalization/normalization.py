@@ -1,0 +1,432 @@
+# backend/graph/nodes/normalization/normalization.py
+"""
+Main orchestrator for normalization module.
+
+Entry point: normalize_fields(state) - maintains same signature as original.
+"""
+
+from graph.state import ConversationState
+from core.metrics import track_node_execution
+from middleware.error_handler import get_error_handler
+from typing import Dict, Any
+import logging
+from datetime import datetime
+
+from graph.nodes.normalization.normalization_types import (
+    NORMALIZATION_STRATEGIES,
+    FIELD_NORMALIZATION_RULES,
+)
+from graph.nodes.normalization.normalization_cached import (
+    _get_cached_ontologies,
+)
+from graph.nodes.normalization.normalization_strategies import (
+    _get_schema_manager,
+    group_fields_by_strategy,
+    process_strategy_batch,
+    normalize_single_field,
+)
+from graph.nodes.normalization.normalization_enrichment import (
+    apply_cross_industry_enrichments,
+)
+from graph.nodes.normalization.normalization_completion import (
+    normalize_raw_extractions,
+    fill_missing_industry_from_profession,
+    fill_missing_industry_from_education,
+    fill_missing_profession_from_education,
+    validate_normalized_fields_phase2,
+)
+
+logger = logging.getLogger(__name__)
+error_handler = get_error_handler("normalization")
+
+
+def _prepare_normalization_context(state: ConversationState) -> Dict[str, Any]:
+    """Prepare context for normalization"""
+
+    return {
+        "conversation_context": state.get("conversation_context", {}),
+        "user_profile": state.get("profile", {}),
+        "extraction_metadata": state.get("extraction_metadata", {}),
+        "thread_id": state.get("thread_id"),
+        "previous_normalizations": state.get("normalization_metadata", {})
+    }
+
+
+def _log_normalization_completion(results: Dict, metadata: Dict, thread_id: str):
+    """Log normalization completion with comprehensive details including field sources"""
+
+    logger.info(f"\n{'='*60}")
+    logger.info(f"NORMALIZATION COMPLETION SUMMARY")
+    logger.info(f"Thread ID: {thread_id}")
+    logger.info(f"Fields Processed: {metadata['fields_processed']}")
+    logger.info(f"Processing Time: {metadata['processing_time']:.3f}s")
+    logger.info(f"Strategies Used: {metadata['strategies_used']}")
+
+    # Show Phase 2 completion stats if available
+    if metadata.get("phase2_filled_fields"):
+        logger.info(f"Phase 2 Fields Filled: {len(metadata['phase2_filled_fields'])}")
+
+    if results:
+        logger.info(f"\nNormalized Fields (with sources):")
+        field_sources = metadata.get("field_sources", {})
+        for field_name, normalized_value in results.items():
+            source = field_sources.get(field_name, "unknown")
+
+            # Use emoji indicators for sources
+            if source == "explicit_user_input":
+                source_indicator = "user"  # User explicitly provided
+            elif source == "derived_from_profession":
+                source_indicator = "profession"  # Derived from profession
+            elif source == "derived_from_education":
+                source_indicator = "education"  # Derived from education
+            else:
+                source_indicator = "other"  # Other source
+
+            logger.info(f"  [{source_indicator}] {field_name}: '{normalized_value}' (source: {source})")
+
+    if metadata["validation_errors"]:
+        logger.warning(f"\nValidation Errors: {len(metadata['validation_errors'])}")
+        for error in metadata["validation_errors"][:3]:  # Show first 3
+            logger.warning(f"  - {error}")
+
+    if metadata["enhancements_applied"]:
+        logger.info(f"\nEnhancements Applied: {len(metadata['enhancements_applied'])}")
+
+    logger.info(f"{'='*60}\n")
+
+
+@track_node_execution("normalization")
+async def normalize_fields(state: ConversationState) -> ConversationState:
+    """
+    Enhanced field normalization with comprehensive schema management
+
+    CLEAN SEPARATION ARCHITECTURE (2024-11-29):
+    - Reads raw_extractions (raw terms from extraction node)
+    - Converts to canonical forms in normalized_fields
+    - This is the ONLY node that should convert raw->canonical
+
+    Features:
+    - Multi-strategy normalization with fallbacks
+    - Schema-based authoritative mapping
+    - Context-aware normalization
+    - Validation and quality scoring
+    - Enhancement with related data
+    - Comprehensive audit trail
+    """
+    thread_id = state.get("thread_id", "unknown")
+
+    # ============================================
+    # PHASE 0: Process raw_extractions (NEW - Clean Separation)
+    # This converts raw terms from extraction to canonical forms
+    # ============================================
+    raw_extractions = state.get("raw_extractions", [])
+    ontology_cache = _get_cached_ontologies()
+
+    raw_normalized, raw_metadata = await normalize_raw_extractions(
+        raw_extractions, ontology_cache, thread_id
+    )
+
+    if raw_normalized:
+        logger.info(f"[{thread_id}] Phase 0: Normalized {len(raw_normalized)} fields from raw_extractions")
+
+    # LEGACY: Also process extracted_fields for backwards compatibility
+    extracted = state.get("extracted_fields", {})
+
+    logger.info(f"\n{'='*80}")
+    logger.info(f"NORMALIZATION NODE - AUTHORITATIVE FIELD NORMALIZATION")
+    logger.info(f"Thread ID: {thread_id}")
+    logger.info(f"Input Fields: {list(extracted.keys())}")
+    logger.info(f"{'='*80}")
+
+    normalization_start_time = datetime.now()
+
+    try:
+        # CRITICAL FIX: Don't return early if we have Phase 0 results from raw_extractions
+        if not extracted and not raw_normalized:
+            logger.info(f"[{thread_id}] No fields to normalize")
+            state["normalized_fields"] = {}
+            state["normalization_metadata"] = {
+                "success": True,
+                "fields_processed": 0,
+                "strategies_used": [],
+                "processing_time": 0.0
+            }
+            return state
+
+        # Get cached ontologies for high-performance access
+        ontology_cache = _get_cached_ontologies()
+
+        # Initialize schema manager (fallback if cache unavailable)
+        schema_manager = _get_schema_manager()
+
+        # Prepare normalization context
+        normalization_context = _prepare_normalization_context(state)
+
+        # Add cache to context for use in normalization strategies
+        normalization_context["ontology_cache"] = ontology_cache
+
+        # OPTIMIZED: Batch process fields by strategy for better performance
+        # Start with raw_normalized results (from Phase 0 - clean separation)
+        normalization_results = dict(raw_normalized)  # Copy from Phase 0
+
+        normalization_metadata = {
+            "success": True,
+            "fields_processed": len(raw_normalized),  # Count Phase 0 fields
+            "field_results": dict(raw_metadata),  # Start with Phase 0 metadata
+            "strategies_used": set(['raw_extraction_pipeline'] if raw_normalized else []),
+            "validation_errors": [],
+            "enhancements_applied": [],
+            "processing_time": 0.0,
+            "batch_processed": True
+        }
+
+        # Group fields by their primary normalization strategy for batch processing
+        strategy_batches = await group_fields_by_strategy(extracted)
+        logger.info(f"[{thread_id}] Batch processing: {len(strategy_batches)} strategy groups")
+
+        # Process each strategy batch
+        for strategy_name, field_batch in strategy_batches.items():
+            batch_results = await process_strategy_batch(
+                strategy_name, field_batch, normalization_context, schema_manager, thread_id
+            )
+
+            # Merge batch results
+            for field_name, result in batch_results.items():
+                # Handle missing normalized_value key gracefully
+                normalized_value = result.get("normalized_value", extracted[field_name])
+                normalization_results[field_name] = normalized_value
+                normalization_metadata["field_results"][field_name] = result
+                normalization_metadata["strategies_used"].add(result.get("metadata", {}).get("method", strategy_name))
+
+        # CRITICAL FIX: Apply cross-industry enrichments to all processed fields
+        # (This was missing for batch-processed fields, causing cross-industry discovery to fail)
+        enrichment_results = {}
+        for field_name, normalized_value in normalization_results.items():
+            if normalized_value:  # Only enrich non-empty values
+                enrichment_result = await apply_cross_industry_enrichments(
+                    field_name, normalized_value, normalization_context, thread_id
+                )
+                if enrichment_result:
+                    enrichment_results[field_name] = enrichment_result
+
+        # Store enrichment results in context for search node
+        if enrichment_results:
+            normalization_metadata["cross_industry_enrichments"] = enrichment_results
+            logger.info(f"[{thread_id}] Applied cross-industry enrichments to {len(enrichment_results)} batch-processed fields")
+
+        # Process remaining individual fields that couldn't be batched
+        for field_name, field_value in extracted.items():
+            if field_name in normalization_results:
+                continue  # Already processed in batch
+            if not field_value:  # Skip empty values
+                continue
+
+            logger.info(f"[{thread_id}] Normalizing field: {field_name} = '{field_value}'")
+
+            # Normalize individual field
+            field_result = await normalize_single_field(
+                field_name, field_value, normalization_context, schema_manager, thread_id
+            )
+
+            # Store results
+            if field_result["success"]:
+                normalization_results[field_name] = field_result["normalized_value"]
+                normalization_metadata["fields_processed"] += 1
+
+            # Track metadata
+            normalization_metadata["field_results"][field_name] = field_result
+            normalization_metadata["strategies_used"].update(field_result["strategies_used"])
+
+            if field_result.get("validation_errors"):
+                normalization_metadata["validation_errors"].extend(field_result["validation_errors"])
+
+            if field_result.get("enhancements"):
+                normalization_metadata["enhancements_applied"].extend(field_result["enhancements"])
+
+        # Convert sets to lists for JSON serialization
+        normalization_metadata["strategies_used"] = list(normalization_metadata["strategies_used"])
+
+        # Calculate processing time
+        processing_time = (datetime.now() - normalization_start_time).total_seconds()
+        normalization_metadata["processing_time"] = processing_time
+
+        # Update state
+        state["normalized_fields"] = normalization_results
+        state["normalization_metadata"] = normalization_metadata
+
+        # ============================================================================
+        # PHASE 2: FIELD COMPLETION - Fill missing fields using mapping files
+        # ============================================================================
+        logger.info(f"\n{'='*80}")
+        logger.info(f"PHASE 2: FIELD COMPLETION")
+        logger.info(f"{'='*80}")
+
+        # Track which fields were filled and their sources
+        field_sources = {}
+        phase2_filled_fields = []
+
+        # PRIORITY 1: Fill target_industry from current_role (profession mapping)
+        if not normalization_results.get("target_industry") and normalization_results.get("current_role"):
+            logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from current_role...")
+            industry = fill_missing_industry_from_profession(normalization_results, thread_id)
+            if industry:
+                normalization_results["target_industry"] = industry
+                field_sources["target_industry"] = "derived_from_profession"
+                phase2_filled_fields.append(f"target_industry (from profession)")
+                logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry}' from profession")
+
+        # PRIORITY 2: Fill target_industry from education (if still missing)
+        if not normalization_results.get("target_industry") and normalization_results.get("education"):
+            logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from education...")
+            industry = fill_missing_industry_from_education(normalization_results, thread_id)
+            if industry:
+                normalization_results["target_industry"] = industry
+                field_sources["target_industry"] = "derived_from_education"
+                phase2_filled_fields.append(f"target_industry (from education)")
+                logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry}' from education")
+
+        # PRIORITY 3: Fill current_role from education (if missing)
+        if not normalization_results.get("current_role") and normalization_results.get("education"):
+            logger.info(f"[{thread_id}] Phase 2: Attempting to fill current_role from education...")
+            profession = fill_missing_profession_from_education(normalization_results, thread_id)
+            if profession:
+                normalization_results["current_role"] = profession
+                field_sources["current_role"] = "derived_from_education"
+                phase2_filled_fields.append(f"current_role (from education)")
+                logger.info(f"[{thread_id}] Phase 2: Filled current_role='{profession}' from education")
+
+        # Mark explicitly provided fields (to distinguish from derived ones)
+        for field_name in normalization_results.keys():
+            if field_name not in field_sources:
+                field_sources[field_name] = "explicit_user_input"
+
+        # Validate Phase 2 filled fields
+        if phase2_filled_fields:
+            logger.info(f"[{thread_id}] Phase 2: Validating {len(phase2_filled_fields)} filled fields...")
+            validation_passed = validate_normalized_fields_phase2(normalization_results, thread_id)
+            if validation_passed:
+                logger.info(f"[{thread_id}] Phase 2: Validation passed")
+            else:
+                logger.warning(f"[{thread_id}] Phase 2: Validation warnings (see above)")
+
+        # Store field sources in metadata for transparency
+        normalization_metadata["field_sources"] = field_sources
+        normalization_metadata["phase2_filled_fields"] = phase2_filled_fields
+
+        # Update state with Phase 2 results
+        state["normalized_fields"] = normalization_results
+        state["normalization_metadata"] = normalization_metadata
+
+        logger.info(f"[{thread_id}] Phase 2: Completed - Filled {len(phase2_filled_fields)} fields")
+        logger.info(f"{'='*80}\n")
+
+        # ============================================================================
+        # PHASE 3: STICKY CONTEXT INHERITANCE - Preserve location/industry across searches
+        # ============================================================================
+        logger.info(f"\n{'='*80}")
+        logger.info(f"PHASE 3: STICKY CONTEXT INHERITANCE")
+        logger.info(f"{'='*80}")
+
+        # Get active_context from state
+        active_context = state.get("active_context", {})
+        if not active_context:
+            from graph.state import initialize_active_context
+            active_context = initialize_active_context()
+            state["active_context"] = active_context
+
+        sticky_context = active_context.get("sticky_context", {
+            "location": None,
+            "industry": None,
+            "last_updated_turn": None
+        })
+
+        turn_count = state.get("turn_count", 0)
+        intent = state.get("extraction_metadata", {}).get("intent", "")
+        phase3_inherited_fields = []
+
+        # Update sticky context with NEW explicitly provided values
+        if normalization_results.get("location") and field_sources.get("location") == "explicit_user_input":
+            sticky_context["location"] = normalization_results["location"]
+            sticky_context["last_updated_turn"] = turn_count
+            logger.info(f"[{thread_id}] Phase 3: Updated sticky location='{sticky_context['location']}'")
+
+        if normalization_results.get("target_industry") and field_sources.get("target_industry") == "explicit_user_input":
+            sticky_context["industry"] = normalization_results["target_industry"]
+            sticky_context["last_updated_turn"] = turn_count
+            logger.info(f"[{thread_id}] Phase 3: Updated sticky industry='{sticky_context['industry']}'")
+
+        # STEP 1.3 FIX: INHERIT sticky context for ALL search-related intents
+        # Previously only worked for "search_companies" - now includes refinements, continuations, and share_info
+        search_related_intents = ["search_companies", "get_more_results", "refine_search", "share_info", "new_search"]
+        should_inherit = intent in search_related_intents
+
+        # Also inherit if there's company_type but no industry (refinement scenario)
+        # e.g., "startup only please" has company_type but no industry
+        has_refinement_without_industry = (
+            normalization_results.get("target_company_type") and
+            not normalization_results.get("target_industry")
+        )
+        if has_refinement_without_industry:
+            should_inherit = True
+            logger.info(f"[{thread_id}] Phase 3: Detected refinement pattern (company_type without industry)")
+
+        logger.info(f"[{thread_id}] Phase 3: intent='{intent}', should_inherit={should_inherit}")
+
+        if should_inherit:
+            # Inherit location if missing
+            if not normalization_results.get("location") and sticky_context.get("location"):
+                normalization_results["location"] = sticky_context["location"]
+                field_sources["location"] = f"inherited_from_turn_{sticky_context.get('last_updated_turn', '?')}"
+                phase3_inherited_fields.append(f"location (from previous search)")
+                logger.info(f"[{thread_id}] Phase 3: Inherited location='{sticky_context['location']}' from previous search")
+
+            # Inherit industry if missing
+            if not normalization_results.get("target_industry") and sticky_context.get("industry"):
+                normalization_results["target_industry"] = sticky_context["industry"]
+                field_sources["target_industry"] = f"inherited_from_turn_{sticky_context.get('last_updated_turn', '?')}"
+                phase3_inherited_fields.append(f"target_industry (from previous search)")
+                logger.info(f"[{thread_id}] Phase 3: Inherited industry='{sticky_context['industry']}' from previous search")
+
+        # Save updated sticky context back to state
+        active_context["sticky_context"] = sticky_context
+        state["active_context"] = active_context
+
+        # Store Phase 3 results in metadata
+        normalization_metadata["phase3_inherited_fields"] = phase3_inherited_fields
+        normalization_metadata["sticky_context_used"] = bool(phase3_inherited_fields)
+
+        if phase3_inherited_fields:
+            logger.info(f"[{thread_id}] Phase 3: Inherited {len(phase3_inherited_fields)} fields from previous searches")
+        else:
+            logger.info(f"[{thread_id}] Phase 3: No context inheritance needed")
+
+        logger.info(f"{'='*80}\n")
+
+        # Update state with all phases complete
+        state["normalized_fields"] = normalization_results
+        state["normalization_metadata"] = normalization_metadata
+
+        # Log completion
+        _log_normalization_completion(normalization_results, normalization_metadata, thread_id)
+
+        return state
+
+    except Exception as e:
+        error_id = error_handler.capture_error(
+            e,
+            thread_id=thread_id,
+            context={"stage": "normalization_node", "extracted_fields": list(extracted.keys())}
+        )
+
+        logger.error(f"[{thread_id}] Normalization node error: {error_id}")
+
+        # Graceful fallback - return original extracted fields
+        state["normalized_fields"] = extracted
+        state["normalization_metadata"] = {
+            "success": False,
+            "error_id": error_id,
+            "fallback_used": True,
+            "fields_processed": len(extracted)
+        }
+
+        return state

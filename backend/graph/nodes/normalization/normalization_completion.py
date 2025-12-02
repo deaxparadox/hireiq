@@ -1,0 +1,447 @@
+# backend/graph/nodes/normalization/normalization_completion.py
+"""
+Phase 2 field completion and raw extraction processing.
+
+Handles:
+- Raw extraction to canonical form conversion
+- Missing field inference from profession/education
+- Field validation
+"""
+
+import json
+import logging
+import os
+from typing import Dict, Any, List, Tuple, Optional
+
+logger = logging.getLogger(__name__)
+
+
+def determine_field_name(type_hint: str, field_hint: str) -> str:
+    """
+    Determine the state field name based on type and context hints.
+
+    Args:
+        type_hint: 'industry', 'profession', 'education', 'location'
+        field_hint: 'current', 'target', 'general'
+
+    Returns:
+        State field name like 'target_industry', 'current_role', etc.
+    """
+    if type_hint == 'industry':
+        if field_hint == 'current':
+            return 'current_industry'
+        else:
+            return 'target_industry'
+    elif type_hint == 'profession':
+        if field_hint == 'current':
+            return 'current_role'
+        else:
+            return 'target_role'
+    elif type_hint == 'education':
+        return 'education'
+    elif type_hint == 'location':
+        return 'location'
+    else:
+        # Default to target_industry for unknown types
+        return 'target_industry'
+
+
+async def normalize_raw_extractions(
+    raw_extractions: List[Dict[str, Any]],
+    ontology_cache,
+    thread_id: str
+) -> Tuple[Dict[str, str], Dict[str, Any]]:
+    """
+    Convert raw extractions from extraction node to canonical forms.
+
+    CLEAN SEPARATION ARCHITECTURE (2024-11-29):
+    - Extraction node outputs raw terms in raw_extractions
+    - This function converts them to canonical forms
+    - This is the ONLY place where raw->canonical conversion should happen
+
+    Args:
+        raw_extractions: List of {term, type_hint, field_hint, position, detection_method, confidence}
+        ontology_cache: OntologyCache instance for lookups
+        thread_id: For logging
+
+    Returns:
+        (normalized_fields, normalization_metadata)
+        - normalized_fields: {field_name: canonical_value}
+        - normalization_metadata: {field_name: {raw_input, canonical, method, confidence, synonyms}}
+    """
+    normalized_fields = {}
+    normalization_metadata = {}
+
+    if not raw_extractions:
+        logger.debug(f"[{thread_id}] No raw extractions to normalize")
+        return normalized_fields, normalization_metadata
+
+    logger.info(f"[{thread_id}] CLEAN SEPARATION: Normalizing {len(raw_extractions)} raw extractions")
+
+    for raw in raw_extractions:
+        term = raw.get('term', '')
+        type_hint = raw.get('type_hint', '')
+        field_hint = raw.get('field_hint', 'target')
+        detection_method = raw.get('detection_method', 'unknown')
+        confidence = raw.get('confidence', 0.5)
+
+        if not term:
+            continue
+
+        # Determine the target state field based on type_hint and field_hint
+        if type_hint == 'specialized':
+            # Specialized terms (company types, work arrangements) have explicit field
+            field_name = field_hint
+            # Use the stored value for specialized terms
+            canonical = raw.get('_specialized_value', term.title())
+            synonyms = []
+        else:
+            # Industry/profession/education terms
+            field_name = determine_field_name(type_hint, field_hint)
+
+            # Look up canonical form in ontology
+            if ontology_cache and ontology_cache.is_loaded():
+                lookup_result = ontology_cache.lookup_term(term, type_hint)
+                if lookup_result:
+                    canonical = lookup_result['canonical']
+                    # Get synonyms for query expansion
+                    synonyms = lookup_result.get('synonyms', [])
+                else:
+                    # No match in ontology - use term as-is with title case
+                    canonical = term.title()
+                    synonyms = []
+            else:
+                canonical = term.title()
+                synonyms = []
+
+        # Only set if not already set (first match wins for each field)
+        if field_name not in normalized_fields:
+            normalized_fields[field_name] = canonical
+
+            # ============================================
+            # KNOWLEDGE GRAPH READINESS: Add standard codes, relationships, provenance
+            # This data enables export to Neo4j/RDF and external system integration
+            # Added as part of architecture audit (2024-11-29)
+            # ============================================
+
+            # Get standard codes (NAICS, NACE, ISCO) for interoperability
+            standard_codes = {}
+            relationships = []
+            provenance = {}
+            ontology_key = None
+
+            if ontology_cache and ontology_cache.is_loaded() and type_hint not in ['specialized', '']:
+                # Get standard classification codes
+                standard_codes = ontology_cache.get_standard_codes(term, type_hint)
+
+                # Get relationships for knowledge graph edges
+                relationships = ontology_cache.get_relationships(term, type_hint)
+
+                # Get provenance for audit trail
+                provenance = ontology_cache.get_provenance(type_hint)
+
+                # Get the ontology key for the term
+                full_entry = ontology_cache.get_full_entry(term, type_hint)
+                if full_entry:
+                    ontology_key = full_entry.get('ontology_key')
+
+            # Store detailed metadata for this normalization
+            # STRUCTURE FIX (2024-11-29): Match the format expected by search.py
+            # Search expects: field_results[field_name].metadata.synonyms
+            # So we wrap synonyms in a 'metadata' sub-dict for compatibility
+            normalization_metadata[field_name] = {
+                'success': True,
+                'normalized_value': canonical,
+                'raw_input': term,
+                'canonical': canonical,
+                'ontology_key': ontology_key,
+                'type_hint': type_hint,
+                'field_hint': field_hint,
+                'detection_method': detection_method,
+                'confidence': confidence,
+                'normalized_by': 'raw_extraction_pipeline',
+                # CRITICAL: 'metadata' sub-dict for search.py compatibility
+                # search.py reads: field_results[field].metadata.synonyms
+                'metadata': {
+                    'method': 'raw_extraction_pipeline',
+                    'synonyms': synonyms,
+                    'standard_codes': standard_codes,
+                    'relationships': relationships,
+                    'provenance': provenance
+                },
+                # Also keep flat synonyms_for_search for backward compatibility
+                'synonyms_for_search': synonyms
+            }
+
+            logger.info(
+                f"[{thread_id}] RAW->CANONICAL: '{term}' -> '{canonical}' "
+                f"(type: {type_hint}, field: {field_name}, codes: {bool(standard_codes)})"
+            )
+
+    return normalized_fields, normalization_metadata
+
+
+def fill_missing_industry_from_profession(normalized_fields: Dict[str, Any], thread_id: str) -> Optional[str]:
+    """
+    Fill target_industry using profession_to_industries.json
+
+    Priority: Uses industry with highest employment_share from primary_industries
+    """
+    current_role = normalized_fields.get("current_role")
+    if not current_role:
+        logger.debug(f"[{thread_id}] Phase 2: No current_role to derive industry from")
+        return None
+
+    try:
+        # Load profession_to_industries.json
+        ontology_path = os.path.join(os.path.dirname(__file__), "../../ontologies/profession_to_industries.json")
+        with open(ontology_path, 'r') as f:
+            data = json.load(f)
+
+        # Handle both nested and flat structures gracefully
+        mappings = data.get("mappings", data) if "mappings" in data else data
+
+        # Try multiple key variations (plural/singular, with/without underscores)
+        role_key = current_role.lower().replace(" ", "_")
+        role_key_variations = [
+            role_key,
+            role_key + "s",  # plural
+            role_key.rstrip("s"),  # singular
+            current_role.lower(),  # original with spaces
+        ]
+
+        profession_data = None
+        matched_key = None
+        for variation in role_key_variations:
+            if variation in mappings:
+                profession_data = mappings[variation]
+                matched_key = variation
+                break
+
+        if not profession_data:
+            logger.debug(f"[{thread_id}] Phase 2: No mapping found for profession '{current_role}' (tried: {role_key_variations})")
+            return None
+
+        # Extract primary industries
+        industry_dist = profession_data.get("industry_distribution", {})
+        primary_industries = industry_dist.get("primary_industries", [])
+
+        if not primary_industries:
+            logger.debug(f"[{thread_id}] Phase 2: No primary industries for profession '{current_role}'")
+            return None
+
+        # Find industry with highest employment_share
+        best_industry = max(primary_industries, key=lambda x: x.get("employment_share", 0))
+        industry_name = best_industry.get("industry")
+        employment_share = best_industry.get("employment_share", 0)
+
+        if industry_name:
+            logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry_name}' from profession '{current_role}' (employment_share: {employment_share:.2%})")
+            return industry_name
+
+        return None
+
+    except FileNotFoundError:
+        logger.warning(f"[{thread_id}] Phase 2: profession_to_industries.json not found")
+        return None
+    except Exception as e:
+        logger.error(f"[{thread_id}] Phase 2: Error filling industry from profession: {e}")
+        return None
+
+
+def fill_missing_industry_from_education(normalized_fields: Dict[str, Any], thread_id: str) -> Optional[str]:
+    """
+    Fill target_industry using education_to_industries.json
+
+    Priority: Uses industry with highest employment_share
+    """
+    education = normalized_fields.get("education")
+    if not education:
+        logger.debug(f"[{thread_id}] Phase 2: No education to derive industry from")
+        return None
+
+    try:
+        # Load education_to_industries.json
+        ontology_path = os.path.join(os.path.dirname(__file__), "../../ontologies/education_to_industries.json")
+        with open(ontology_path, 'r') as f:
+            data = json.load(f)
+
+        # Handle both nested and flat structures gracefully
+        mappings = data.get("mappings", data) if "mappings" in data else data
+
+        # Try multiple key variations
+        edu_key = education.lower().replace(" ", "_")
+        edu_key_variations = [
+            edu_key,
+            education.lower(),
+            edu_key.replace("_engineering", ""),  # Handle "mechanical_engineering" -> "mechanical"
+        ]
+
+        education_data = None
+        matched_key = None
+        for variation in edu_key_variations:
+            if variation in mappings:
+                education_data = mappings[variation]
+                matched_key = variation
+                break
+
+        if not education_data:
+            logger.debug(f"[{thread_id}] Phase 2: No mapping found for education '{education}' (tried: {edu_key_variations})")
+            return None
+
+        # Extract industries
+        industries = education_data.get("industries", [])
+
+        if not industries:
+            logger.debug(f"[{thread_id}] Phase 2: No industries for education '{education}'")
+            return None
+
+        # Find industry with highest employment_share
+        best_industry = max(industries, key=lambda x: x.get("employment_share", 0))
+        industry_name = best_industry.get("industry")
+        employment_share = best_industry.get("employment_share", 0)
+
+        if industry_name:
+            logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry_name}' from education '{education}' (employment_share: {employment_share:.2%})")
+            return industry_name
+
+        return None
+
+    except FileNotFoundError:
+        logger.warning(f"[{thread_id}] Phase 2: education_to_industries.json not found")
+        return None
+    except Exception as e:
+        logger.error(f"[{thread_id}] Phase 2: Error filling industry from education: {e}")
+        return None
+
+
+def fill_missing_profession_from_education(normalized_fields: Dict[str, Any], thread_id: str) -> Optional[str]:
+    """
+    Fill current_role using education_to_professions.json
+
+    Priority: Uses profession with highest employment_share
+    """
+    education = normalized_fields.get("education")
+    if not education:
+        logger.debug(f"[{thread_id}] Phase 2: No education to derive profession from")
+        return None
+
+    try:
+        # Load education_to_professions.json
+        ontology_path = os.path.join(os.path.dirname(__file__), "../../ontologies/education_to_professions.json")
+        with open(ontology_path, 'r') as f:
+            data = json.load(f)
+
+        # Handle both nested and flat structures gracefully
+        mappings = data.get("mappings", data) if "mappings" in data else data
+
+        # Try multiple key variations
+        edu_key = education.lower().replace(" ", "_")
+        edu_key_variations = [
+            edu_key,
+            education.lower(),
+        ]
+
+        education_data = None
+        matched_key = None
+        for variation in edu_key_variations:
+            if variation in mappings:
+                education_data = mappings[variation]
+                matched_key = variation
+                break
+
+        if not education_data:
+            logger.debug(f"[{thread_id}] Phase 2: No mapping found for education '{education}' (tried: {edu_key_variations})")
+            return None
+
+        # Extract professions
+        professions = education_data.get("professions", [])
+
+        if not professions:
+            logger.debug(f"[{thread_id}] Phase 2: No professions for education '{education}'")
+            return None
+
+        # Find profession with highest employment_share
+        best_profession = max(professions, key=lambda x: x.get("employment_share", 0))
+        profession_name = best_profession.get("profession")
+        employment_share = best_profession.get("employment_share", 0)
+
+        if profession_name:
+            logger.info(f"[{thread_id}] Phase 2: Filled current_role='{profession_name}' from education '{education}' (employment_share: {employment_share:.2%})")
+            return profession_name
+
+        return None
+
+    except FileNotFoundError:
+        logger.warning(f"[{thread_id}] Phase 2: education_to_professions.json not found")
+        return None
+    except Exception as e:
+        logger.error(f"[{thread_id}] Phase 2: Error filling profession from education: {e}")
+        return None
+
+
+def validate_normalized_fields_phase2(normalized_fields: Dict[str, Any], thread_id: str) -> bool:
+    """
+    Validate that Phase 2 filled fields make sense
+
+    Checks:
+    1. Filled fields exist in taxonomies
+    2. No over-generalization (e.g., "lawyer" shouldn't become "Technology")
+    3. Fields are logically consistent
+    """
+    try:
+        # Get ontology cache for validation
+        from graph.nodes.normalization.normalization_cached import _get_cached_ontologies
+        ontology_cache = _get_cached_ontologies()
+        if not ontology_cache or not ontology_cache.is_loaded():
+            logger.debug(f"[{thread_id}] Phase 2 validation: Ontology cache not available, skipping validation")
+            return True
+
+        # Validate target_industry if filled
+        if normalized_fields.get("target_industry"):
+            industry = normalized_fields["target_industry"]
+            industry_taxonomy = ontology_cache.get_industry_taxonomy()
+            industries = industry_taxonomy.get('industries', {})
+
+            # Check if industry exists in taxonomy
+            industry_exists = any(
+                data.get('canonical_name', '').lower() == industry.lower()
+                for data in industries.values()
+            )
+
+            if not industry_exists:
+                logger.warning(f"[{thread_id}] Phase 2 validation: Filled industry '{industry}' not found in taxonomy")
+                return False
+
+        # Validate current_role if filled
+        if normalized_fields.get("current_role"):
+            role = normalized_fields["current_role"]
+            profession_taxonomy = ontology_cache.get_profession_taxonomy()
+            professions = profession_taxonomy.get('professions', {})
+
+            # Check if profession exists in taxonomy
+            profession_exists = any(
+                data.get('canonical_name', '').lower() == role.lower()
+                for data in professions.values()
+            )
+
+            if not profession_exists:
+                logger.warning(f"[{thread_id}] Phase 2 validation: Filled profession '{role}' not found in taxonomy")
+                return False
+
+        logger.debug(f"[{thread_id}] Phase 2 validation: All filled fields are valid")
+        return True
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Phase 2 validation error: {e}")
+        return True  # Don't fail normalization on validation error
+
+
+__all__ = [
+    'determine_field_name',
+    'normalize_raw_extractions',
+    'fill_missing_industry_from_profession',
+    'fill_missing_industry_from_education',
+    'fill_missing_profession_from_education',
+    'validate_normalized_fields_phase2',
+]
