@@ -220,16 +220,6 @@ def set_search_context(state: Dict[str, Any], ctx: SearchContext) -> None:
         state: ConversationState dict to update
         ctx: SearchContext to save
     """
-    import logging
-    logger = logging.getLogger(__name__)
-
-    logger.error(f"🔍 SET_SEARCH_CONTEXT CALLED:")
-    logger.error(f"   ctx = {ctx}")
-    logger.error(f"   ctx.industry = {ctx.industry}")
-    logger.error(f"   ctx.location = {ctx.location}")
-    logger.error(f"   ctx.is_empty() = {ctx.is_empty()}")
-    logger.error(f"   ctx.to_dict() = {ctx.to_dict()}")
-
     # Write to canonical location
     state["search_context"] = ctx
 
@@ -248,9 +238,6 @@ def set_search_context(state: Dict[str, Any], ctx: SearchContext) -> None:
         "remote_friendly": ctx.remote_friendly,
         "skills": ctx.skills,
     }
-
-    logger.error(f"   ✅ WROTE to state['conversation_context']['current_search']:")
-    logger.error(f"      Value = {state['conversation_context']['current_search']}")
 
     # Also mirror to sticky_context if this is a new search or continuation
     # Sticky context persists across turns

@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.4 (P0+P1 Backend Refactor Complete)
-**Last Updated:** 2025-12-01
+**Version:** 2.5 (SearchContext Refactor Complete)
+**Last Updated:** 2024-12-02
 **Status:** Production-Ready
 
 ---
@@ -828,7 +828,7 @@ The bot has two memory systems, like human short-term and long-term memory:
 │   │  • Current chat messages      │    │  • User preferences           │   │
 │   │  • Companies shown this       │    │  • Past searches              │   │
 │   │    session                    │    │  • Learned behaviors          │   │
-│   │  • Search filters applied     │    │  • Profile data               │   │
+│   │  • Search context (canonical) │    │  • Profile data               │   │
 │   │  • Current extracted info     │    │                               │   │
 │   │                               │    │                               │   │
 │   │  ANALOGY:                     │    │  ANALOGY:                     │   │
@@ -1259,9 +1259,35 @@ LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 
 ---
 
-## 10. Backend Refactor P0+P1 (2025-12-01)
+## 10. Backend Refactors (December 2024)
 
-### 10.1 Completed Tasks
+### 10.1 SearchContext - Single Source of Truth (2024-12-02) ✅
+
+**Problem Solved:** Context loss on "show me more" queries due to scattered search state across 6+ locations.
+
+**Architectural Change:**
+Introduced `backend/core/search_context.py` with canonical `SearchContext` dataclass to replace scattered state management:
+
+```python
+state["search_context"] = SearchContext(
+    industry="Financial Technology",  # Canonical field names
+    location="Amsterdam",
+    role="Software Developer",
+    turn_number=5,
+    source="search_companies"
+)
+```
+
+**Impact:**
+- Eliminated 3-4 level fallback chains in search node
+- Unified key names (no more `target_industry` vs `industry` chaos)
+- Context loss bug FIXED (3 integration tests passing)
+
+**See:** `backend/SEARCHCONTEXT_REFACTOR_COMPLETE.md` for full details.
+
+---
+
+### 10.2 P0+P1 Backend Improvements (2025-12-01)
 
 | Task | Description | Files Modified |
 |------|-------------|----------------|
@@ -1273,7 +1299,7 @@ LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 | **P1-3** | Batch fuzzy queries (N+1 → 1 query, 3-5s savings) | `strategies/fuzzy.py` |
 | **P1-4** | Preserve raw_user_term in LLM search | `legacy.py` |
 
-### 10.2 Thread-Safe Singleton Pattern
+### 10.3 Thread-Safe Singleton Pattern
 
 ```python
 # Used in memory.py and store.py for safe concurrent initialization
@@ -1290,7 +1316,7 @@ async def get_checkpointer():
     return _checkpointer
 ```
 
-### 10.3 Test Results
+### 10.4 Test Results
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1331,5 +1357,5 @@ async def get_checkpointer():
 
 ---
 
-**Last Updated:** 2025-12-01
-**Version:** 2.4 (P0+P1 Backend Refactor Complete)
+**Last Updated:** 2024-12-02
+**Version:** 2.5 (SearchContext Refactor Complete)
