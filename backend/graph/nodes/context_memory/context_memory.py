@@ -587,11 +587,25 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
     elif intent == "get_more_results":
         # CONTINUATION - Keep existing search context
         logger.info(f"[{thread_id}] CONTINUATION - Preserving search context")
-        
-        if not context.get("current_search"):
+
+        # REFACTORED: Read existing SearchContext and write it back to ensure consistency
+        search_ctx = get_search_context(state)
+
+        if search_ctx.is_empty():
             logger.warning(f"[{thread_id}] No current search for continuation - creating fallback")
-            context["current_search"] = _create_fallback_search_context()
-        
+            # Create fallback SearchContext from whatever we can find
+            search_ctx = SearchContext(
+                industry=normalized.get("target_industry") or extracted.get("target_industry") or sticky_context.get("industry"),
+                location=normalized.get("location") or extracted.get("location") or sticky_context.get("location"),
+                role=normalized.get("current_role") or extracted.get("current_role"),
+                company_type=normalized.get("target_company_type") or extracted.get("target_company_type"),
+                turn_number=context["turn_count"],
+                source="get_more_results"
+            )
+
+        # Write SearchContext (dual-writes to current_search)
+        set_search_context(state, search_ctx)
+
         context["search_context_age"] = context.get("search_context_age", 0) + 1
         
     elif intent == "refine_search":
@@ -605,6 +619,20 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
                 current_search, normalized, extracted, current_message, thread_id, continuation_metadata
             )
             context["current_search"] = merged_search
+
+            # REFACTORED: Also update SearchContext after merging
+            search_ctx = SearchContext(
+                industry=merged_search.get("industry"),
+                location=merged_search.get("location"),
+                role=merged_search.get("role"),
+                company_type=merged_search.get("company_type"),
+                company_name=merged_search.get("company_name"),
+                remote_friendly=merged_search.get("remote_friendly"),
+                skills=merged_search.get("skills", []),
+                turn_number=context["turn_count"],
+                source=intent
+            )
+            set_search_context(state, search_ctx)
 
             context["shown_companies"] = []
             context["shown_company_names"] = []  # Changed from set() to list for JSON serialization
