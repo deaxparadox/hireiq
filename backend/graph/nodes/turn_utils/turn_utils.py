@@ -886,6 +886,21 @@ def classify_turn_structural(
                 logger.info(f"[{thread_id}] TURN: refinement (reference) - {result['reasoning']}")
                 return result
 
+            # SIGNAL A4: REFINEMENT QUALIFIERS (MOVED UP FOR PRIORITY)
+            # "only startups", "just remote ones" → refinement
+            # This was previously SIGNAL D but moved up to catch common refinement patterns earlier
+            # CRITICAL: Check this BEFORE state diff checks to handle cases where LLM
+            # extracts new field without context (e.g., "only startups" → company_type without industry)
+            if reference_analysis["qualifier_matches"]:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                result["reasoning"] = (
+                    f"Refinement qualifier: {reference_analysis['qualifier_matches'][:2]}"
+                )
+                logger.info(f"[{thread_id}] TURN: refinement (qualifier) - {result['reasoning']}")
+                return result
+
             # SIGNAL B: Additive state diff
             # Only adding new fields (like location) without changing existing
             if state_diff["is_additive"] and state_diff["added_fields"]:
@@ -918,17 +933,6 @@ def classify_turn_structural(
                     f"Core field changed: {state_diff['core_changed']}"
                 )
                 logger.info(f"[{thread_id}] TURN: new_search (replacement) - {result['reasoning']}")
-                return result
-
-            # SIGNAL D: Refinement qualifiers present
-            if reference_analysis["qualifier_matches"]:
-                result["turn_type"] = "refinement"
-                result["preserve_context"] = True
-                result["preserve_shown"] = True
-                result["reasoning"] = (
-                    f"Refinement qualifier: {reference_analysis['qualifier_matches'][:2]}"
-                )
-                logger.info(f"[{thread_id}] TURN: refinement (qualifier) - {result['reasoning']}")
                 return result
 
             # SIGNAL E: Location-only addition to existing industry search

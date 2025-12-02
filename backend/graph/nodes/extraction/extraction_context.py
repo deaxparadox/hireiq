@@ -51,10 +51,11 @@ def detect_continuation_context(message: str, conversation_context: Dict = None)
         r'(?:in|at)\s+([a-zA-Z]+(?:\s+[a-zA-Z]+)*)\s+(?:area|region|market)'
     ]
 
-    # Size/type refinement patterns - "larger ones", "startups only", "established companies"
+    # Size/type refinement patterns - "larger ones", "startups only", "established companies", "only startups"
     size_refinement_patterns = [
         r'(?:larger|bigger|smaller)\s+(?:ones?|companies?)',
         r'(?:startups?|enterprises?|established|mature)\s+(?:only|companies?)',
+        r'(?:only|just)\s+(?:startups?|enterprises?|established|mature|the\s+\w+\s+ones?)',  # NEW: "only startups", "just startups"
         r'(?:public|private)\s+companies?',
         r'(?:fortune\s+\d+|big\s+tech|faang)'
     ]
