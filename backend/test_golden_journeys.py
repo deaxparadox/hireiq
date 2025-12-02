@@ -123,8 +123,8 @@ def test_golden_recruiter_journey_multi_turn():
     """Test multi-turn recruiter search with refinements."""
     sid = "golden-recruiter"
 
-    # Turn 1 – recruiter search
-    r1 = _chat(sid, "Show me fintech recruiters in London")
+    # Turn 1 – recruiter search (Amsterdam has recruiters, not London)
+    r1 = _chat(sid, "Show me fintech recruiters in Amsterdam")
     p1 = r1.get("panel_data", {}) or {}
     recs1 = p1.get("recruiters") or []
     assert recs1, "T1: No recruiters returned"
@@ -157,7 +157,7 @@ def test_golden_profile_memory_across_sessions():
         "role": "backend engineer",
         "remote_friendly": True,
     }
-    pr = client.put("/user/profile", json=profile)
+    pr = requests.put(f"{BASE_URL}/user/profile", json=profile)
     pr.raise_for_status()
 
     # Session A – explicit query
