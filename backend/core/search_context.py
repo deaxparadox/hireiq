@@ -1,0 +1,262 @@
+"""
+Search Context - Single Source of Truth for Active Search Parameters
+
+This module provides a lightweight dataclass and helper functions to manage
+search context, eliminating the scattered state problem (C2 from architecture audit).
+
+Key Problems This Solves:
+- C1: Key naming chaos (target_industry vs industry)
+- C2: Context stored in 6+ different places
+- C4: Hidden key transformations
+
+Before SearchContext:
+    - current_search.get("industry") or current_search.get("target_industry") or
+      sticky_context.get("industry") or normalized_fields.get("target_industry")
+
+After SearchContext:
+    - search_ctx = get_search_context(state)
+    - search_ctx.industry  # Always works, always consistent
+
+Usage:
+    from core.search_context import SearchContext, get_search_context, set_search_context
+
+    # Reading
+    search_ctx = get_search_context(state)
+    if search_ctx.industry:
+        filters["industry"] = search_ctx.industry
+
+    # Writing
+    new_ctx = SearchContext(
+        industry="Financial Technology",
+        location="Amsterdam",
+        turn_number=state["turn_count"],
+        source="search_companies"
+    )
+    set_search_context(state, new_ctx)
+"""
+
+from dataclasses import dataclass, field, asdict
+from typing import Optional, List, Dict, Any
+
+
+@dataclass
+class SearchContext:
+    """
+    Active search parameters - single source of truth.
+
+    This replaces the scattered context across:
+    - conversation_context["current_search"]
+    - active_context["sticky_context"]
+    - normalized_fields
+    - extracted_fields
+
+    All field names use CANONICAL forms (no more target_industry vs industry chaos).
+    """
+
+    # Core filters (canonical names - these are the standard)
+    industry: Optional[str] = None
+    location: Optional[str | List[str]] = None  # Can be string or list
+    role: Optional[str] = None
+    company_type: Optional[str] = None
+    company_name: Optional[str] = None
+    remote_friendly: Optional[bool] = None
+    skills: List[str] = field(default_factory=list)
+
+    # Metadata for debugging
+    turn_number: int = 0
+    source: str = "unknown"  # "new_search" | "continuation" | "refinement"
+
+    def is_empty(self) -> bool:
+        """Check if context has any actual search parameters."""
+        return not any([
+            self.industry,
+            self.location,
+            self.role,
+            self.company_type,
+            self.company_name,
+            self.skills,
+        ])
+
+    def to_dict(self) -> Dict[str, Any]:
+        """
+        Convert to dict for backwards compatibility with legacy code.
+
+        Returns dict with only the search parameters (no metadata).
+        """
+        return {
+            "industry": self.industry,
+            "location": self.location,
+            "role": self.role,
+            "company_type": self.company_type,
+            "company_name": self.company_name,
+            "remote_friendly": self.remote_friendly,
+            "skills": self.skills,
+        }
+
+    def __repr__(self) -> str:
+        """Compact representation for logging."""
+        parts = []
+        if self.industry:
+            parts.append(f"industry={self.industry}")
+        if self.location:
+            parts.append(f"location={self.location}")
+        if self.role:
+            parts.append(f"role={self.role}")
+        if self.company_type:
+            parts.append(f"type={self.company_type}")
+        if self.company_name:
+            parts.append(f"company={self.company_name}")
+        if self.remote_friendly:
+            parts.append(f"remote={self.remote_friendly}")
+        if self.skills:
+            parts.append(f"skills={len(self.skills)}")
+
+        params_str = ", ".join(parts) if parts else "empty"
+        return f"SearchContext({params_str} | turn={self.turn_number}, source={self.source})"
+
+
+def get_search_context(state: Dict[str, Any]) -> SearchContext:
+    """
+    Read search context from state - THE ONLY way to read search parameters.
+
+    Migration logic (gradually moving from messy to clean):
+    1. Check if state["search_context"] exists (new way)
+    2. Fall back to reading from scattered locations (old way)
+    3. Build SearchContext from whatever we find
+
+    This function eliminates all the fallback chains in legacy.py.
+
+    Args:
+        state: ConversationState dict
+
+    Returns:
+        SearchContext with search parameters (may be empty if no search active)
+    """
+    # Priority 1: Read from canonical location (after Phase 2 migration)
+    if "search_context" in state:
+        ctx = state["search_context"]
+        if isinstance(ctx, SearchContext):
+            return ctx
+        # If it's a dict (from checkpointer), reconstruct
+        if isinstance(ctx, dict):
+            return SearchContext(**ctx)
+
+    # Priority 2: Build from scattered legacy locations
+    # This is the "messy" code we're replacing, but we need it during migration
+
+    current_search = state.get("conversation_context", {}).get("current_search", {})
+    sticky = state.get("active_context", {}).get("sticky_context", {})
+    normalized = state.get("normalized_fields", {})
+    extracted = state.get("extracted_fields", {})
+
+    # Reconstruct SearchContext from scattered state
+    # Use fallback chains one last time, then this goes away after migration
+    return SearchContext(
+        # Industry: check all possible names
+        industry=(
+            current_search.get("industry") or
+            sticky.get("industry") or
+            normalized.get("target_industry") or
+            extracted.get("target_industry")
+        ),
+
+        # Location: check all possible names
+        location=(
+            current_search.get("location") or
+            sticky.get("location") or
+            normalized.get("location") or
+            extracted.get("location")
+        ),
+
+        # Role: usually current_role in normalized
+        role=(
+            current_search.get("role") or
+            normalized.get("current_role") or
+            extracted.get("current_role")
+        ),
+
+        # Company type
+        company_type=(
+            current_search.get("company_type") or
+            normalized.get("target_company_type") or
+            extracted.get("target_company_type")
+        ),
+
+        # Company name
+        company_name=(
+            current_search.get("company_name") or
+            current_search.get("company") or  # Legacy key
+            normalized.get("company") or
+            extracted.get("company")
+        ),
+
+        # Remote friendly
+        remote_friendly=current_search.get("remote_friendly"),
+
+        # Skills
+        skills=(
+            current_search.get("skills", []) or
+            normalized.get("target_skills", []) or
+            extracted.get("target_skills", [])
+        ),
+
+        # Metadata
+        turn_number=state.get("turn_count", 0),
+        source=state.get("intent", "unknown"),
+    )
+
+
+def set_search_context(state: Dict[str, Any], ctx: SearchContext) -> None:
+    """
+    Write search context to state - THE ONLY way to write search parameters.
+
+    During migration (Phase 2), we dual-write:
+    1. To state["search_context"] (new canonical location)
+    2. To conversation_context["current_search"] (legacy compatibility)
+
+    After migration complete, we'll remove the legacy write.
+
+    Args:
+        state: ConversationState dict to update
+        ctx: SearchContext to save
+    """
+    # Write to canonical location
+    state["search_context"] = ctx
+
+    # TEMPORARY: Mirror to legacy location for backwards compatibility
+    # TODO: Remove this after all nodes are migrated to use get_search_context()
+
+    if "conversation_context" not in state:
+        state["conversation_context"] = {}
+
+    state["conversation_context"]["current_search"] = {
+        "industry": ctx.industry,
+        "location": ctx.location,
+        "role": ctx.role,
+        "company_type": ctx.company_type,
+        "company_name": ctx.company_name,
+        "remote_friendly": ctx.remote_friendly,
+        "skills": ctx.skills,
+    }
+
+    # Also mirror to sticky_context if this is a new search or continuation
+    # Sticky context persists across turns
+    if ctx.source in ["search_companies", "new_search", "continuation"]:
+        if "active_context" not in state:
+            state["active_context"] = {}
+        if "sticky_context" not in state["active_context"]:
+            state["active_context"]["sticky_context"] = {}
+
+        sticky = state["active_context"]["sticky_context"]
+
+        # Update sticky with non-None values
+        if ctx.industry:
+            sticky["industry"] = ctx.industry
+        if ctx.location:
+            sticky["location"] = ctx.location
+        if ctx.role:
+            sticky["role"] = ctx.role
+        if ctx.company_type:
+            sticky["company_type"] = ctx.company_type
+
+        sticky["last_updated_turn"] = ctx.turn_number
