@@ -7,6 +7,7 @@ This replaces the traditional intent-only routing with contextual decision makin
 from graph.state import ConversationState, ActionType, ConversationPhase
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
+from core.search_context import get_search_context
 from typing import Dict, Any, List, Tuple, Optional, Union
 import logging
 import json
@@ -637,24 +638,25 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], thread_
     # like "semiconductor" properly. Band-aid keyword fallback removed.
     if route == "search":
         intent_data = inputs.get("intent_data", {})
-        message_data = inputs.get("message_data", {})
-        extracted_fields = message_data.get("extracted_fields", {})
-        normalized_fields = message_data.get("normalized_fields", {})
 
-        # Check if we have ANY search criteria from extraction or normalization
-        has_industry = bool(extracted_fields.get("target_industry") or normalized_fields.get("target_industry"))
-        has_location = bool(extracted_fields.get("location") or normalized_fields.get("location"))
-        has_role = bool(extracted_fields.get("current_role") or extracted_fields.get("career_goal"))
-        has_company_type = bool(extracted_fields.get("target_company_type"))
+        # REFACTORED: Use SearchContext single source of truth
+        search_ctx = get_search_context(state)
 
-        has_any_criteria = has_industry or has_location or has_role or has_company_type
+        # Check if SearchContext has any actual search criteria
+        has_industry = bool(search_ctx.industry)
+        has_location = bool(search_ctx.location)
+        has_role = bool(search_ctx.role)
+        has_company_type = bool(search_ctx.company_type)
+        has_company_name = bool(search_ctx.company_name)
+
+        has_any_criteria = has_industry or has_location or has_role or has_company_type or has_company_name
 
         if not has_any_criteria and intent_data.get("intent") == "search_companies":
             decision["route"] = "clarification"
             decision["confidence"] = 0.8
             decision["method"] = decision.get("method", "") + "_missing_search_criteria"
             adjustments.append("search_to_clarification_no_criteria")
-            logger.info(f"[{thread_id}] Vague search detected - forcing clarification (no industry, location, role, or company type)")
+            logger.info(f"[{thread_id}] Vague search detected - forcing clarification (SearchContext empty: {search_ctx})")
 
     # Record adjustments
     if adjustments:

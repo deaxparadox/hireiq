@@ -37,6 +37,7 @@ from core.llm import llm
 from core.embeddings import get_embedding_generator
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
+from core.search_context import get_search_context
 from services.explainability_service import get_explainability_engine
 from utils.state_validation import validate_state, StateCorruptionError
 from services.company_validation_service import validation_service
@@ -2553,27 +2554,25 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
 
             logger.info(f"[{thread_id}] Continuation with {len(params['exclusions'])} exclusions")
         else:
-            # STEP 1.1 FIX: Use sticky_context for "show me more" when no current_search
-            # FIX: Also check context.target_industry before falling back to Technology
-            fallback_industry = (
-                sticky_context.get("industry") or
-                context.get("target_industry") or
-                context.get("industry")
-            )
-            fallback_location = sticky_context.get("location") or context.get("location")
+            # REFACTORED: Use SearchContext single source of truth (eliminates 3-level fallback chain)
+            search_ctx = get_search_context(state)
 
-            if fallback_industry or fallback_location:
+            if not search_ctx.is_empty():
                 params["filters"] = {}
-                if fallback_industry:
-                    params["filters"]["industry"] = fallback_industry
-                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: get_more_results using fallback industry: '{fallback_industry}'")
-                if fallback_location:
-                    params["filters"]["location"] = fallback_location
-                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: get_more_results using fallback location: '{fallback_location}'")
+                if search_ctx.industry:
+                    params["filters"]["industry"] = search_ctx.industry
+                    logger.info(f"✅ SEARCHCONTEXT [{thread_id}]: get_more_results using industry: '{search_ctx.industry}'")
+                if search_ctx.location:
+                    params["filters"]["location"] = search_ctx.location
+                    logger.info(f"✅ SEARCHCONTEXT [{thread_id}]: get_more_results using location: '{search_ctx.location}'")
+                if search_ctx.role:
+                    params["filters"]["role"] = search_ctx.role
+                if search_ctx.company_type:
+                    params["filters"]["company_type"] = search_ctx.company_type
             else:
-                # Last resort: no industry context available anywhere
+                # Last resort: SearchContext is empty
                 params["filters"] = {"industry": "Technology"}
-                logger.warning(f"⚠️ [{thread_id}] get_more_results: No context found anywhere, using Technology default")
+                logger.warning(f"⚠️ [{thread_id}] get_more_results: SearchContext empty ({search_ctx}), using Technology default")
 
     elif intent in ["search_companies", "new_search"]:
         if current_search and not force_fresh_search:
