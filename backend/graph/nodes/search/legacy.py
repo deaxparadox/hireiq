@@ -1676,17 +1676,37 @@ async def _llm_generate_companies(
     from datetime import datetime
 
     # ═══════════════════════════════════════════════════════════════
-    # INTENT-AWARE SEARCH: Use raw user term, not canonical form
-    # This is the ChatGPT/Claude-inspired fix for the Dell-for-semiconductor bug
+    # FILTER PRIORITY HIERARCHY: Industry > Role > Company Type
+    # Ensures primary business focus is correct when multiple filters present
     # ═══════════════════════════════════════════════════════════════
 
-    search_term = raw_user_term if raw_user_term else industry
+    # STRUCTURAL FIX: When industry filter exists, ALWAYS use it as primary search term
+    # The "intent-aware search" (raw_user_term) only makes sense for initial searches,
+    # NOT for refinements where context is already established.
+    #
+    # Why this is correct:
+    # - Turn 1: "fintech companies" → industry="Financial Technology" is set ✅
+    # - Turn 4: "Only startups please" → industry="Financial Technology" is preserved ✅
+    # - The word "startups" is a CONSTRAINT (company_type), not a new industry ✅
+    #
+    # Priority: Industry (what they DO) > Role (who they HIRE) > Company Type (their STRUCTURE)
+    if industry:
+        search_term = industry  # Always use canonical industry as primary search term
+        primary_filter_type = "industry"
+    elif company_type:
+        search_term = company_type
+        primary_filter_type = "company_type"
+    else:
+        search_term = "companies"
+        primary_filter_type = "fallback"
 
-    logger.info(f"[{thread_id}] 🎯 INTENT-AWARE SEARCH:")
-    logger.info(f"[{thread_id}]   - Raw user term: {raw_user_term}")
-    logger.info(f"[{thread_id}]   - Canonical industry: {industry}")
-    logger.info(f"[{thread_id}]   - Using for search: {search_term}")
-    logger.info(f"[{thread_id}]   - Location: {location}, Company type: {company_type}")
+    logger.info(f"[{thread_id}] 🎯 FILTER PRIORITY SEARCH:")
+    logger.info(f"[{thread_id}]   - Industry filter: {industry}")
+    logger.info(f"[{thread_id}]   - Company type filter: {company_type}")
+    logger.info(f"[{thread_id}]   - Raw user term: {raw_user_term} (ignored when industry filter present)")
+    logger.info(f"[{thread_id}]   - Primary filter type: {primary_filter_type}")
+    logger.info(f"[{thread_id}]   - Using search term: {search_term}")
+    logger.info(f"[{thread_id}]   - Location: {location}")
 
     # ═══════════════════════════════════════════════════════════════
     # MODEL VALIDATION: Validate model supports grounding
@@ -1754,6 +1774,16 @@ Return JSON array with:
 - description (1-2 sentences about what they do - should clearly show {search_term} is their PRIMARY business)
 
 CRITICAL: Only return companies where {search_term} is their PRIMARY business identity."""
+
+    # If company_type is a secondary filter, add it as a constraint
+    if company_type and company_type != search_term:
+        prompt += f"""
+
+ADDITIONAL CONSTRAINT:
+- Company type: {company_type}
+
+The companies MUST be in the {search_term} industry AND be of type {company_type}."""
+        logger.info(f"[{thread_id}] Added company_type constraint to prompt: {company_type}")
 
     try:
         # Use grounded search client (leverages existing infrastructure)

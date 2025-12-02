@@ -1287,7 +1287,64 @@ state["search_context"] = SearchContext(
 
 ---
 
-### 10.2 P0+P1 Backend Improvements (2025-12-01)
+### 10.2 Search Filter Priority Architecture (2024-12-02) ✅
+
+**Architectural Principle:** When multiple filters are present in a search query, establish a **clear hierarchy** to determine the primary search focus versus secondary constraints.
+
+**Filter Priority Hierarchy:**
+```
+Priority: Industry > Role > Company Type > Fallback
+          (what they DO) > (who they HIRE) > (their STRUCTURE)
+```
+
+**Why This Matters:**
+In multi-turn conversations, users refine searches by adding constraints (e.g., "only startups"). The system must distinguish between:
+- **Primary search focus** (the core business domain - e.g., "fintech")
+- **Secondary constraints** (refinement filters - e.g., "startup stage")
+
+**Architectural Decision:**
+When both `industry` and `company_type` filters are present, `industry` is ALWAYS the primary search term. The `company_type` becomes a constraint applied to the industry-focused results.
+
+**Example:**
+```
+Turn 1: "Show me fintech companies"
+  → Primary: industry="Financial Technology"
+
+Turn 4: "Only startups please"
+  → Primary: industry="Financial Technology" (preserved)
+  → Constraint: company_type="startup"
+  → Result: Search for "fintech startups" (not "startup studios")
+```
+
+**Hybrid Search Strategy:**
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    HYBRID SEARCH ARCHITECTURE                            │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  Stage 1: Database Search (Supabase) - PRIMARY                          │
+│           Uses normalized synonyms                                       │
+│           Filter priority handled via query logic                        │
+│                                                                          │
+│  Stage 2: Grounded Search (Google API) - FALLBACK                       │
+│           Uses LLM with semantic understanding                           │
+│           Filter priority determines search term + constraints           │
+│                                                                          │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+**Implementation Location:**
+- `backend/graph/nodes/search/legacy.py` - Filter priority logic for grounded search
+- `backend/graph/nodes/search/companies.py` - Database search query construction
+
+**Impact:**
+- ✅ Context preservation across multi-turn refinements
+- ✅ Clear separation of primary focus vs. constraints
+- ✅ Scalable to all filter combinations
+
+---
+
+### 10.3 P0+P1 Backend Improvements (2025-12-01)
 
 | Task | Description | Files Modified |
 |------|-------------|----------------|
