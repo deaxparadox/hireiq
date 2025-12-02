@@ -439,7 +439,52 @@ def compute_search_field_diff(
             # Field exists in both - check if value changed
             prev_val = str(prev_fields[key]).lower().strip()
             new_val = str(new_fields[key]).lower().strip()
-            if prev_val == new_val:
+
+            # 🔍 DEBUG: Industry change detection (2024-12-02)
+            if key == "industry" and thread_id:
+                logger.info(f"🔍 [{thread_id}] INDUSTRY COMPARISON:")
+                logger.info(f"🔍 [{thread_id}]   - Previous: '{prev_val}'")
+                logger.info(f"🔍 [{thread_id}]   - New extracted: '{new_val}'")
+
+            # CRITICAL FIX (2024-12-02): Fuzzy industry matching
+            # Problem: "fintech" != "financial technology" but they're the same industry
+            # Solution: Check for synonyms and substring matches for industry field
+            is_same_value = prev_val == new_val
+
+            if key == "industry" and not is_same_value:
+                # Fuzzy industry matching: check if they're synonyms
+                # Common patterns:
+                # - "fintech" vs "financial technology"
+                # - "healthtech" vs "healthcare technology"
+                # - "AI" vs "artificial intelligence"
+
+                # Normalize both to check for common synonyms
+                industry_synonyms = {
+                    "fintech": ["financial technology", "finance", "banking"],
+                    "healthtech": ["healthcare technology", "health", "medical"],
+                    "edtech": ["education technology", "education"],
+                    "ai": ["artificial intelligence", "machine learning"],
+                }
+
+                # Check if new_val is a known abbreviation of prev_val
+                for abbrev, expansions in industry_synonyms.items():
+                    if new_val == abbrev and any(exp in prev_val for exp in expansions):
+                        is_same_value = True
+                        if thread_id:
+                            logger.info(f"🔍 [{thread_id}]   - Matched synonym: {abbrev} ↔ {prev_val}")
+                        break
+                    # Also check reverse: prev is abbreviation, new is expansion
+                    if prev_val == abbrev and any(exp in new_val for exp in expansions):
+                        is_same_value = True
+                        if thread_id:
+                            logger.info(f"🔍 [{thread_id}]   - Matched synonym (reverse): {prev_val} ↔ {abbrev}")
+                        break
+
+                # If still not matched, this is a real industry change
+                if not is_same_value and thread_id:
+                    logger.info(f"🔍 [{thread_id}]   - INDUSTRY CHANGED: {prev_val} → {new_val}")
+
+            if is_same_value:
                 preserved.add(key)
             else:
                 # SPECIAL CASE: If "location" is being set to a work-arrangement value,
@@ -886,35 +931,11 @@ def classify_turn_structural(
                 logger.info(f"[{thread_id}] TURN: refinement (reference) - {result['reasoning']}")
                 return result
 
-            # SIGNAL A4: REFINEMENT QUALIFIERS (MOVED UP FOR PRIORITY)
-            # "only startups", "just remote ones" → refinement
-            # This was previously SIGNAL D but moved up to catch common refinement patterns earlier
-            # CRITICAL: Check this BEFORE state diff checks to handle cases where LLM
-            # extracts new field without context (e.g., "only startups" → company_type without industry)
-            if reference_analysis["qualifier_matches"]:
-                result["turn_type"] = "refinement"
-                result["preserve_context"] = True
-                result["preserve_shown"] = True
-                result["reasoning"] = (
-                    f"Refinement qualifier: {reference_analysis['qualifier_matches'][:2]}"
-                )
-                logger.info(f"[{thread_id}] TURN: refinement (qualifier) - {result['reasoning']}")
-                return result
-
-            # SIGNAL B: Additive state diff
-            # Only adding new fields (like location) without changing existing
-            if state_diff["is_additive"] and state_diff["added_fields"]:
-                result["turn_type"] = "refinement"
-                result["preserve_context"] = True
-                result["preserve_shown"] = True
-                result["reasoning"] = (
-                    f"Additive refinement: +{state_diff['added_fields']}"
-                )
-                logger.info(f"[{thread_id}] TURN: refinement (additive) - {result['reasoning']}")
-                return result
-
-            # SIGNAL C: Core field replacement
+            # 🔥 CRITICAL FIX (2024-12-02): Check CORE_FIELD replacement FIRST!
+            # SIGNAL B: Core field replacement (MOVED UP - HIGHEST PRIORITY)
             # Industry or location changed → new search
+            # This MUST be checked BEFORE qualifier matches to handle cases like:
+            # - "fintech startups" after "healthtech" → industry CHANGED (new_search), even though "startups" is a qualifier
             # EXCEPTION: If location "change" is actually a work-arrangement filter, treat as refinement
             if state_diff["is_replacement"]:
                 # Check if the "replacement" is actually adding a work-arrangement filter
@@ -933,6 +954,19 @@ def classify_turn_structural(
                     f"Core field changed: {state_diff['core_changed']}"
                 )
                 logger.info(f"[{thread_id}] TURN: new_search (replacement) - {result['reasoning']}")
+                return result
+
+            # SIGNAL C: REFINEMENT QUALIFIERS (NOW AFTER core field check)
+            # "only startups", "just remote ones" → refinement
+            # NOW SAFE: Core field changes have been handled above, so qualifier matches won't override industry changes
+            if reference_analysis["qualifier_matches"]:
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                result["reasoning"] = (
+                    f"Refinement qualifier: {reference_analysis['qualifier_matches'][:2]}"
+                )
+                logger.info(f"[{thread_id}] TURN: refinement (qualifier) - {result['reasoning']}")
                 return result
 
             # SIGNAL E: Location-only addition to existing industry search

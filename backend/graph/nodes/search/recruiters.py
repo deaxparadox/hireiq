@@ -79,6 +79,41 @@ def extract_industries_for_recruiter_search(
     return industries
 
 
+def _is_company_recruiter(recruiter: Dict[str, Any]) -> bool:
+    """
+    Check if a recruiter is a company-affiliated recruiter (not an external recruiter).
+
+    Company recruiters (internal HR) should be filtered out because:
+    - They're already represented in the company cards
+    - Job seekers need EXTERNAL recruiters who can help them get INTO companies
+    - "Philips Recruitment", "Amazon HR", etc. are not helpful as separate recruiter listings
+
+    Args:
+        recruiter: Recruiter dictionary
+
+    Returns:
+        True if this is a company recruiter (should be filtered out), False if external
+    """
+    name = (recruiter.get("name") or "").lower()
+
+    # Filter out obvious company recruiters
+    company_keywords = [
+        "recruitment",  # "Philips Recruitment"
+        " hr",          # "Amazon HR", "Google HR"
+        "talent acquisition",  # "Meta Talent Acquisition"
+        "hiring",       # "Apple Hiring Team"
+        "careers",      # "Microsoft Careers"
+        "people team",  # "Spotify People Team"
+    ]
+
+    for keyword in company_keywords:
+        if keyword in name:
+            logger.debug(f"[recruiters] Filtering out company recruiter: {recruiter.get('name')}")
+            return True
+
+    return False
+
+
 async def search_recruiters(
     industries: List[str] = None,
     countries: List[str] = None,
@@ -87,13 +122,18 @@ async def search_recruiters(
     """
     Search recruiters matching user's target industries and location.
 
+    IMPORTANT: Only returns EXTERNAL recruiters (filters out company-affiliated recruiters).
+    Company recruiters like "Philips Recruitment" are excluded because:
+    - They're already represented in the company cards
+    - Job seekers need external third-party recruiters who can help them get hired
+
     Args:
         industries: List of industries to match (uses array overlap)
         countries: List of countries to filter by (default: Netherlands)
         limit: Maximum number of recruiters to return
 
     Returns:
-        List of recruiter dictionaries
+        List of EXTERNAL recruiter dictionaries (company recruiters filtered out)
     """
     logger.info(f"[recruiters] Searching - industries: {industries}, countries: {countries}")
 
@@ -104,6 +144,9 @@ async def search_recruiters(
         return []
 
     try:
+        # Fetch extra results to account for filtering
+        fetch_limit = limit * 3  # Fetch 3x to ensure we get enough after filtering
+
         query = supabase_client.table('recruiters').select('*')
 
         if industries and len(industries) > 0:
@@ -112,12 +155,36 @@ async def search_recruiters(
         if countries and len(countries) > 0:
             query = query.overlaps('countries', countries)
 
-        result = query.limit(limit).execute()
+        result = query.limit(fetch_limit).execute()
 
-        recruiters = result.data if result.data else []
-        logger.info(f"[recruiters] Found {len(recruiters)} recruiters matching criteria")
+        all_recruiters = result.data if result.data else []
 
-        return recruiters
+        # Filter out company recruiters (internal HR)
+        external_recruiters = [
+            r for r in all_recruiters
+            if not _is_company_recruiter(r)
+        ]
+
+        # Deduplicate by name (case-insensitive)
+        seen_names = set()
+        unique_recruiters = []
+        for recruiter in external_recruiters:
+            name_lower = (recruiter.get("name") or "").lower()
+            if name_lower and name_lower not in seen_names:
+                seen_names.add(name_lower)
+                unique_recruiters.append(recruiter)
+
+        # Limit to requested amount
+        final_recruiters = unique_recruiters[:limit]
+
+        logger.info(
+            f"[recruiters] Found {len(all_recruiters)} total, "
+            f"{len(external_recruiters)} external (after filtering company recruiters), "
+            f"{len(unique_recruiters)} unique, "
+            f"returning {len(final_recruiters)}"
+        )
+
+        return final_recruiters
 
     except Exception as e:
         logger.error(f"[recruiters] Error searching recruiters: {e}")

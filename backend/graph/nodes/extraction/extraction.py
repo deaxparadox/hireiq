@@ -307,6 +307,26 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             else:
                 logger.info(f"🆕 [{thread_id}] New search - no context preservation")
 
+            # 🔍 DEBUG LOGGING: Critical Industry Change Detection (2024-12-02)
+            # Log extraction results BEFORE any downstream processing to diagnose industry change bug
+            logger.info(f"🔍 [{thread_id}] ========== EXTRACTION RESULTS DEBUG ==========")
+            logger.info(f"🔍 [{thread_id}] User Message: '{message}'")
+            logger.info(f"🔍 [{thread_id}] Detected Intent: {calibrated_result['intent']} (confidence: {calibrated_result['confidence']:.2f})")
+            logger.info(f"🔍 [{thread_id}] EXTRACTED FIELDS:")
+            logger.info(f"🔍 [{thread_id}]   - target_industry: {enhanced_entities.get('target_industry', 'NONE')}")
+            logger.info(f"🔍 [{thread_id}]   - target_company_type: {enhanced_entities.get('target_company_type', 'NONE')}")
+            logger.info(f"🔍 [{thread_id}]   - location: {enhanced_entities.get('location', 'NONE')}")
+            logger.info(f"🔍 [{thread_id}]   - current_role: {enhanced_entities.get('current_role', 'NONE')}")
+            logger.info(f"🔍 [{thread_id}]   - target_role: {enhanced_entities.get('target_role', 'NONE')}")
+            logger.info(f"🔍 [{thread_id}] TURN CLASSIFICATION:")
+            logger.info(f"🔍 [{thread_id}]   - Turn type: {turn_classification['turn_type']}")
+            logger.info(f"🔍 [{thread_id}]   - Preserve context: {turn_classification.get('preserve_context', False)}")
+            logger.info(f"🔍 [{thread_id}]   - Reasoning: {turn_classification.get('reasoning', 'N/A')}")
+            if turn_classification.get('preserve_context', False):
+                preserve_fields = get_preserve_fields(turn_classification)
+                logger.info(f"🔍 [{thread_id}]   - Fields to preserve: {preserve_fields}")
+            logger.info(f"🔍 [{thread_id}] ============================================")
+
             # Compile final results (include all required fields for update_state_with_results)
             extraction_results = {
                 "success": True,
@@ -590,6 +610,26 @@ EDUCATIONAL BACKGROUND QUERIES:
 - "companies for physics" → target_industry: "physics"
 - If someone mentions studying a field, capture it as education
 - If they want companies in that field, also set as target_industry
+
+🚨🚨🚨 CRITICAL: INDUSTRY CHANGE DETECTION - HIGHEST PRIORITY 🚨🚨🚨
+When user mentions ANY industry keyword, you MUST extract it as target_industry:
+• "fintech" → target_industry: "fintech" or "Financial Technology"
+• "healthtech" → target_industry: "healthtech" or "Healthcare Technology"
+• "AI companies" → target_industry: "AI"
+• "automotive startups" → target_industry: "automotive"
+• "biotech firms" → target_industry: "biotech"
+
+INDUSTRY KEYWORDS (ALWAYS EXTRACT):
+- Tech sectors: fintech, healthtech, edtech, proptech, insurtech, regtech, legaltech, martech, adtech
+- Core industries: AI, machine learning, robotics, automotive, aerospace, biotech, pharma, healthcare
+- Other: manufacturing, logistics, retail, consulting, finance, banking, insurance
+
+⚠️ CRITICAL RULE: If user says "X startups" or "X companies", X is ALWAYS the target_industry!
+- "fintech startups" → target_industry: "fintech", target_company_type: "startup"
+- "AI companies" → target_industry: "AI"
+- "automotive firms" → target_industry: "automotive"
+
+NEVER skip extracting industry when it's mentioned explicitly in the message!
 
 CONVERSATION FLOW DETECTION (PRIORITY RULE):
 - Messages that START with greetings should be classified as "conversation_flow"
