@@ -68,20 +68,30 @@ async def supabase_exact_match(
         if industry_terms:
             all_industry_conditions = []
 
+            # ═══════════════════════════════════════════════════════════════
+            # PRIORITY-BASED SEARCH (Research-backed 2024 best practices)
+            # Based on: Hybrid Search (Elastic, Microsoft Azure, Salesforce)
+            # Key insight: User's raw term carries MORE SPECIFIC INTENT than canonical
+            # Strategy: Prioritize raw user term if available, fallback to canonical
+            # ═══════════════════════════════════════════════════════════════
+
             # Process each industry term (supports multiple industries for cross-industry search)
             for industry_term in industry_terms:
                 original_term = filters.get("original_industry", industry_term)
 
                 industry_conditions = []
 
-                # Search in primary fields
+                # PRIORITY 1: Use raw user term if available (more specific intent)
+                # PRIORITY 2: Use canonical term as fallback (broader coverage)
+                # Avoid OR logic pollution - use single primary term with expansions
+                primary_search_term = original_term if (original_term and original_term != industry_term) else industry_term
+
+                # Search in primary fields using primary term
                 primary_fields = ["name", "description"]
                 for field in primary_fields:
-                    industry_conditions.append(f"{field}.ilike.%{industry_term}%")
-                    if original_term != industry_term:
-                        industry_conditions.append(f"{field}.ilike.%{original_term}%")
+                    industry_conditions.append(f"{field}.ilike.%{primary_search_term}%")
 
-                # Add flexible industry array search
+                # Add flexible industry array search for primary term
                 def add_flexible_industry_search(term: str):
                     industry_conditions.append(f"industries.cs.{{{term}}}")
 
@@ -101,9 +111,7 @@ async def supabase_exact_match(
                         if keyword.strip():
                             industry_conditions.append(f"industries.cs.{{{keyword.strip()}}}")
 
-                add_flexible_industry_search(industry_term)
-                if original_term != industry_term:
-                    add_flexible_industry_search(original_term)
+                add_flexible_industry_search(primary_search_term)
 
                 # Add this industry's conditions to the overall list
                 all_industry_conditions.extend(industry_conditions)
