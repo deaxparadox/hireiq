@@ -18,7 +18,12 @@ Test Scenarios:
 2. Location Change Mid-Conversation (Amsterdam → London)
 3. Company Type Addition (preserve industry, add "startup" filter)
 4. Complete Context Reset (healthtech Amsterdam → AI London startups)
-5. Role Change (preserve industry, change target role)
+5. Multiple Sequential Industry Changes (healthtech → fintech → AI → edtech)
+6. Industry Change with Qualifier (exact original bug scenario)
+7. Continuation Patterns (show me more, different companies)
+8. Multi-Stage Refinement (fintech → Amsterdam → startups → remote friendly)
+9. Filter Conflict Detection (fintech in healthcare - ambiguous)
+10. Consistency Over Long Conversations (industry persists through 5+ turns)
 """
 
 import pytest
@@ -287,3 +292,185 @@ def test_industry_change_with_qualifier():
 
     assert not any(w in industry4 for w in ["health", "medical"]), \
         f"T4 ORIGINAL BUG: Still showing healthtech! Got: {c4[0].get('industry')}"
+
+
+# =======================================================================================
+# TEST 7: Continuation Patterns
+# =======================================================================================
+def test_continuation_show_more():
+    """
+    Verify "show me more" returns additional results without changing filters.
+    """
+    sid = f"ctx-continuation-{int(time.time())}"
+
+    # Turn 1: Initial search
+    r1 = _chat(sid, "fintech companies in Amsterdam")
+    c1 = (r1.get("panel_data", {}) or {}).get("companies") or []
+    assert c1, "T1: No companies"
+
+    first_company_name = c1[0].get("name")
+    industry1 = (c1[0].get("industry") or "").lower()
+
+    # Turn 2: Show more (continuation)
+    r2 = _chat(sid, "show me more")
+    c2 = (r2.get("panel_data", {}) or {}).get("companies") or []
+
+    if c2:  # Only test if more results exist
+        # Should preserve industry
+        industry2 = (c2[0].get("industry") or "").lower()
+        assert any(w in industry2 for w in ["fintech", "financial", "finance"]), \
+            f"T2: Continuation should preserve fintech, got {c2[0].get('industry')}"
+
+        # Should not show the same first company (different page)
+        second_company_name = c2[0].get("name")
+        assert second_company_name != first_company_name, \
+            "T2: 'Show more' should return different companies, not repeat the same ones"
+
+
+# =======================================================================================
+# TEST 8: Multi-Stage Refinement
+# =======================================================================================
+def test_multi_stage_refinement():
+    """
+    Verify progressive filter addition without losing previous filters.
+
+    fintech → Amsterdam → startups → remote-friendly
+    Each step should ACCUMULATE filters, not replace them.
+    """
+    sid = f"ctx-multistage-{int(time.time())}"
+
+    # Turn 1: Industry only
+    r1 = _chat(sid, "fintech companies")
+    c1 = (r1.get("panel_data", {}) or {}).get("companies") or []
+    assert c1, "T1: No fintech companies"
+
+    # Turn 2: Add location
+    r2 = _chat(sid, "in Amsterdam")
+    c2 = (r2.get("panel_data", {}) or {}).get("companies") or []
+    assert c2, "T2: No companies in Amsterdam"
+
+    industry2 = (c2[0].get("industry") or "").lower()
+    location2 = (c2[0].get("location") or "").lower()
+    assert any(w in industry2 for w in ["fintech", "financial"]), \
+        f"T2: Should preserve fintech, got {c2[0].get('industry')}"
+    assert "amsterdam" in location2, \
+        f"T2: Should add Amsterdam, got {c2[0].get('location')}"
+
+    # Turn 3: Add company type
+    r3 = _chat(sid, "only startups")
+    c3 = (r3.get("panel_data", {}) or {}).get("companies") or []
+    assert c3, "T3: No startups"
+
+    industry3 = (c3[0].get("industry") or "").lower()
+    assert any(w in industry3 for w in ["fintech", "financial"]), \
+        f"T3: Should still be fintech, got {c3[0].get('industry')}"
+
+    # Turn 4: Add remote-friendly filter
+    r4 = _chat(sid, "that are remote-friendly")
+    c4 = (r4.get("panel_data", {}) or {}).get("companies") or []
+
+    if c4:  # Only test if remote-friendly results exist
+        industry4 = (c4[0].get("industry") or "").lower()
+        assert any(w in industry4 for w in ["fintech", "financial"]), \
+            f"T4: Should STILL be fintech after 4 refinements, got {c4[0].get('industry')}"
+
+
+# =======================================================================================
+# TEST 9: Filter Conflict Detection
+# =======================================================================================
+def test_filter_conflict_detection():
+    """
+    Verify system handles conflicting/ambiguous queries gracefully.
+
+    "fintech companies in healthcare" - conflicting industries
+    System should either:
+    1. Clarify which industry the user wants
+    2. Default to the most recent/explicit industry mentioned
+    """
+    sid = f"ctx-conflict-{int(time.time())}"
+
+    # Ambiguous query with two industries
+    r1 = _chat(sid, "fintech companies in healthcare sector")
+
+    # Check response - should handle gracefully (not crash)
+    assert r1.get("response"), "T1: System should respond to ambiguous query"
+
+    panel = r1.get("panel_data", {}) or {}
+    companies = panel.get("companies") or []
+
+    if companies:
+        # If it returns results, they should be one consistent industry
+        # (not mixed fintech AND healthcare)
+        industry = (companies[0].get("industry") or "").lower()
+
+        # All returned companies should match the chosen industry
+        for c in companies:
+            c_industry = (c.get("industry") or "").lower()
+            # Check if it's consistently fintech OR consistently healthcare
+            is_fintech = any(w in c_industry for w in ["fintech", "financial"])
+            is_healthcare = any(w in c_industry for w in ["health", "medical"])
+
+            assert is_fintech == any(w in industry for w in ["fintech", "financial"]), \
+                f"T1: Mixed industries! Expected consistent results, got {c.get('industry')}"
+
+
+# =======================================================================================
+# TEST 10: Consistency Over Long Conversations
+# =======================================================================================
+def test_long_conversation_consistency():
+    """
+    Verify industry context persists correctly over 5+ turns without explicit re-mention.
+
+    This tests that the system doesn't "forget" the core context over long conversations.
+    """
+    sid = f"ctx-longconv-{int(time.time())}"
+
+    # Turn 1: Set initial context (fintech + Amsterdam)
+    r1 = _chat(sid, "fintech companies in Amsterdam")
+    c1 = (r1.get("panel_data", {}) or {}).get("companies") or []
+    assert c1, "T1: No companies"
+
+    # Turn 2: Refine location only (should preserve fintech)
+    r2 = _chat(sid, "show me ones in Berlin instead")
+    c2 = (r2.get("panel_data", {}) or {}).get("companies") or []
+    assert c2, "T2: No companies"
+
+    industry2 = (c2[0].get("industry") or "").lower()
+    assert any(w in industry2 for w in ["fintech", "financial"]), \
+        f"T2: Should preserve fintech, got {c2[0].get('industry')}"
+
+    # Turn 3: Add qualifier (should preserve fintech)
+    r3 = _chat(sid, "only startups please")
+    c3 = (r3.get("panel_data", {}) or {}).get("companies") or []
+    assert c3, "T3: No companies"
+
+    industry3 = (c3[0].get("industry") or "").lower()
+    assert any(w in industry3 for w in ["fintech", "financial"]), \
+        f"T3: Should still preserve fintech, got {c3[0].get('industry')}"
+
+    # Turn 4: Ask for more info (should preserve fintech)
+    r4 = _chat(sid, "show me more options")
+    c4 = (r4.get("panel_data", {}) or {}).get("companies") or []
+
+    if c4:
+        industry4 = (c4[0].get("industry") or "").lower()
+        assert any(w in industry4 for w in ["fintech", "financial"]), \
+            f"T4: Should STILL preserve fintech, got {c4[0].get('industry')}"
+
+    # Turn 5: Another refinement (should preserve fintech)
+    r5 = _chat(sid, "with good work-life balance")
+    c5 = (r5.get("panel_data", {}) or {}).get("companies") or []
+
+    if c5:
+        industry5 = (c5[0].get("industry") or "").lower()
+        assert any(w in industry5 for w in ["fintech", "financial"]), \
+            f"T5: Industry should PERSIST through 5 turns, got {c5[0].get('industry')}"
+
+    # Turn 6: Final check (should STILL preserve fintech after 6 turns!)
+    r6 = _chat(sid, "any other suggestions?")
+    c6 = (r6.get("panel_data", {}) or {}).get("companies") or []
+
+    if c6:
+        industry6 = (c6[0].get("industry") or "").lower()
+        assert any(w in industry6 for w in ["fintech", "financial"]), \
+            f"T6 CRITICAL: Industry should PERSIST through 6 turns! Got {c6[0].get('industry')} instead of fintech"
