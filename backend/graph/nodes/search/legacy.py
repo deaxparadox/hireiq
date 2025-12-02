@@ -2302,14 +2302,16 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
 
     if is_continuation and current_search:
         logger.info(f"🔧 CONTINUATION FIX [{thread_id}]: Using current_search as base: {current_search}")
-        
+
+        # FIX: current_search stores industry under "industry" key, not "target_industry"
+        # This was causing context loss on "show me more" queries
         search_context = {
             "intent": intent,
             "confidence": metadata.get("confidence", 0.5),
-            "target_industry": current_search.get("target_industry"),
+            "target_industry": current_search.get("industry") or current_search.get("target_industry"),
             "location": current_search.get("location"),
             "company_type": current_search.get("company_type"),
-            "company": current_search.get("company"),
+            "company": current_search.get("company_name") or current_search.get("company"),
             "skills": current_search.get("skills"),
             "education": current_search.get("education"),
             "current_role": normalized.get("current_role") or extracted.get("current_role"),
@@ -2552,17 +2554,26 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             logger.info(f"[{thread_id}] Continuation with {len(params['exclusions'])} exclusions")
         else:
             # STEP 1.1 FIX: Use sticky_context for "show me more" when no current_search
-            if sticky_context.get("industry") or sticky_context.get("location"):
+            # FIX: Also check context.target_industry before falling back to Technology
+            fallback_industry = (
+                sticky_context.get("industry") or
+                context.get("target_industry") or
+                context.get("industry")
+            )
+            fallback_location = sticky_context.get("location") or context.get("location")
+
+            if fallback_industry or fallback_location:
                 params["filters"] = {}
-                if sticky_context.get("industry"):
-                    params["filters"]["industry"] = sticky_context["industry"]
-                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: get_more_results using sticky industry: '{sticky_context['industry']}'")
-                if sticky_context.get("location"):
-                    params["filters"]["location"] = sticky_context["location"]
-                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: get_more_results using sticky location: '{sticky_context['location']}'")
+                if fallback_industry:
+                    params["filters"]["industry"] = fallback_industry
+                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: get_more_results using fallback industry: '{fallback_industry}'")
+                if fallback_location:
+                    params["filters"]["location"] = fallback_location
+                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: get_more_results using fallback location: '{fallback_location}'")
             else:
+                # Last resort: no industry context available anywhere
                 params["filters"] = {"industry": "Technology"}
-                logger.info(f"🔧 [{thread_id}] get_more_results: No context found, using Technology default")
+                logger.warning(f"⚠️ [{thread_id}] get_more_results: No context found anywhere, using Technology default")
 
     elif intent in ["search_companies", "new_search"]:
         if current_search and not force_fresh_search:

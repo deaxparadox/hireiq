@@ -345,15 +345,20 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         phase3_inherited_fields = []
 
         # Update sticky context with NEW explicitly provided values
-        if normalization_results.get("location") and field_sources.get("location") == "explicit_user_input":
+        # FIX: Accept multiple valid sources, not just "explicit_user_input"
+        # Profile data comes as "profile_inference", LLM extraction as "llm_extraction"
+        # Without this fix, sticky_context never gets populated when user provides profile info
+        valid_sources_for_sticky = ["explicit_user_input", "profile_inference", "llm_extraction", "ontology_match"]
+
+        if normalization_results.get("location") and field_sources.get("location") in valid_sources_for_sticky:
             sticky_context["location"] = normalization_results["location"]
             sticky_context["last_updated_turn"] = turn_count
-            logger.info(f"[{thread_id}] Phase 3: Updated sticky location='{sticky_context['location']}'")
+            logger.info(f"[{thread_id}] Phase 3: Updated sticky location='{sticky_context['location']}' (source: {field_sources.get('location')})")
 
-        if normalization_results.get("target_industry") and field_sources.get("target_industry") == "explicit_user_input":
+        if normalization_results.get("target_industry") and field_sources.get("target_industry") in valid_sources_for_sticky:
             sticky_context["industry"] = normalization_results["target_industry"]
             sticky_context["last_updated_turn"] = turn_count
-            logger.info(f"[{thread_id}] Phase 3: Updated sticky industry='{sticky_context['industry']}'")
+            logger.info(f"[{thread_id}] Phase 3: Updated sticky industry='{sticky_context['industry']}' (source: {field_sources.get('target_industry')})")
 
         # STEP 1.3 FIX: INHERIT sticky context for ALL search-related intents
         # Previously only worked for "search_companies" - now includes refinements, continuations, and share_info
