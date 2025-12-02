@@ -193,14 +193,18 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
         extraction_context = build_extraction_context(messages, profile, context)
         logger.info(f"[{thread_id}] Built extraction context: {len(extraction_context)} chars")
 
-        # Detect continuation context (NEW - Sonnet 4.5's sequential context solution)
+        # DEPRECATED: Old pattern-based continuation detection (kept for backwards compatibility)
+        # This is now neutered and returns neutral metadata
         continuation_metadata = detect_continuation_context(message, context)
-        logger.info(f"[{thread_id}] Continuation check - has current_search: {bool(context.get('current_search'))}")
-        logger.info(f"[{thread_id}] Continuation metadata: {continuation_metadata}")
-        if continuation_metadata['is_continuation']:
-            logger.info(f"🔄 [{thread_id}] Continuation detected: {continuation_metadata['continuation_type']}")
-            logger.info(f"🔄 [{thread_id}] Preserve context: {continuation_metadata['preserve_context']}")
-            logger.info(f"🔄 [{thread_id}] Merge strategy: {continuation_metadata['merge_strategy']}")
+        logger.info(f"[{thread_id}] DEPRECATED continuation check (ignored): {continuation_metadata}")
+
+        # NEW: Get authoritative turn classification from turn_utils.py
+        # This will be used after extraction to determine context preservation
+        # Import is deferred to avoid circular dependency (extraction → turn_utils → extraction)
+        from graph.nodes.turn_utils.turn_utils import classify_turn_with_fallback, get_preserve_fields
+
+        # We'll call classify_turn_with_fallback AFTER extraction completes
+        # to determine which fields to preserve from SearchContext
 
         # Primary extraction attempt (STRUCTURAL ENHANCEMENT)
         try:
@@ -243,30 +247,65 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             else:
                 logger.info(f"[{thread_id}] ✅ Extraction validated (confidence: {validation.get('confidence', 1.0):.2f})")
 
-            # CRITICAL: Merge preserved fields from continuation context
-            if continuation_metadata.get('is_continuation'):
-                preserve_fields = continuation_metadata.get('preserve_context', [])
-                current_search = context.get('current_search', {})
+            # CRITICAL: Authoritative turn classification + context preservation using SearchContext
+            # Step 1: Get turn classification from turn_utils.py (single source of truth)
+            from core.search_context import get_search_context
 
-                logger.info(f"[{thread_id}] 🔄 Merging preserved fields: {preserve_fields}")
+            # Build minimal state dict for turn classification and SearchContext reading
+            turn_state = {
+                'conversation_context': context,
+                'extracted_fields': enhanced_entities,
+                'messages': messages
+            }
 
-                # Merge preserved fields from conversation context
-                for field in preserve_fields:
-                    # Map preserve_context field names to extraction field names
-                    field_mapping = {
-                        'target_industry': 'target_industry',
-                        'target_role': 'current_role',  # Map to current_role in extraction
-                        'current_role': 'current_role',
-                        'location': 'location',
-                        'company_size': 'target_company_type',
-                        'company_type': 'target_company_type'
-                    }
+            # Call classify_turn_with_fallback with correct parameters
+            turn_classification = await classify_turn_with_fallback(
+                message=message,
+                intent=calibrated_result['intent'],
+                extracted_fields=enhanced_entities,
+                conversation_context=context,
+                pending_clarifications=context.get('pending_clarifications', []),
+                shown_companies=context.get('shown_companies', []),
+                thread_id=thread_id
+            )
 
-                    extraction_field = field_mapping.get(field, field)
+            logger.info(f"🔍 [{thread_id}] Turn classification: {turn_classification['turn_type']} "
+                       f"(preserve: {turn_classification.get('preserve_context', False)})")
 
-                    if field in current_search and extraction_field not in enhanced_entities:
-                        enhanced_entities[extraction_field] = current_search[field]
-                        logger.info(f"✅ [{thread_id}] Merged preserved field: {extraction_field}={current_search[field]}")
+            # Step 2: If turn classification says preserve context, merge from SearchContext
+            if turn_classification.get('preserve_context', False):
+                # Get fields to preserve based on turn type (refinement vs continuation)
+                preserve_fields = get_preserve_fields(turn_classification)
+                logger.info(f"🔄 [{thread_id}] Preserving fields from SearchContext: {preserve_fields}")
+
+                # Read values from SearchContext (single source of truth)
+                search_ctx = get_search_context(turn_state)
+
+                # Map SearchContext field names to extraction field names
+                field_mapping = {
+                    'industry': 'target_industry',
+                    'location': 'location',
+                    'role': 'current_role',
+                    'company_type': 'target_company_type',
+                    'company_name': 'company',
+                    'skills': 'target_skills',
+                    'remote_friendly': 'remote_friendly'
+                }
+
+                # Merge preserved fields
+                # CRITICAL: For refinements, ALWAYS use SearchContext value (don't let LLM overwrite preserved fields)
+                for sc_field in preserve_fields:
+                    extraction_field = field_mapping.get(sc_field, sc_field)
+                    sc_value = getattr(search_ctx, sc_field, None)
+
+                    if sc_value:
+                        # Always preserve from SearchContext (overwrite any LLM hallucination)
+                        if extraction_field in enhanced_entities:
+                            logger.info(f"🔄 [{thread_id}] Overwriting LLM extraction {extraction_field}={enhanced_entities[extraction_field]} → {sc_value} from SearchContext")
+                        enhanced_entities[extraction_field] = sc_value
+                        logger.info(f"✅ [{thread_id}] Preserved from SearchContext: {extraction_field}={sc_value}")
+            else:
+                logger.info(f"🆕 [{thread_id}] New search - no context preservation")
 
             # Compile final results (include all required fields for update_state_with_results)
             extraction_results = {
@@ -280,7 +319,8 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                 "pattern_analysis": pattern_result,
                 "llm_analysis": llm_result,
                 "confidence_factors": calibrated_result['factors'],
-                "continuation_metadata": continuation_metadata,  # NEW - for context_memory
+                "continuation_metadata": continuation_metadata,  # DEPRECATED - kept for backwards compatibility
+                "turn_classification": turn_classification,  # NEW - authoritative turn classification from turn_utils.py
                 "processing_metadata": {
                     "pattern_matches": pattern_result.get('pattern_matches', []),
                     "mixed_intents": pattern_result.get('mixed_intents', []),

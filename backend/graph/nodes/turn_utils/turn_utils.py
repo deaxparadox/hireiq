@@ -1530,3 +1530,35 @@ async def classify_turn_with_fallback(
     )
 
     return llm_result
+
+
+def get_preserve_fields(turn_classification: Dict[str, Any]) -> List[str]:
+    """
+    Based on turn classification, determine which fields to preserve from SearchContext.
+
+    Conservative defaults - can be adjusted based on telemetry.
+
+    Args:
+        turn_classification: Result from classify_turn_structural() or classify_turn_with_fallback()
+
+    Returns:
+        List of field names to preserve (uses SearchContext canonical field names:
+        'industry', 'location', 'role', 'company_type', 'company_name', 'skills', 'remote_friendly')
+    """
+    turn_type = turn_classification.get('turn_type')
+
+    if turn_type == 'refinement':
+        # Preserve core context, user is adding/changing one dimension
+        # Example: "Show me fintech in Amsterdam" → "Only the remote friendly ones"
+        # Keep: industry, location, role
+        # Let user change: company_type, skills, remote_friendly
+        return ['industry', 'location', 'role']
+
+    elif turn_type == 'continuation':
+        # Preserve everything for "show me more"
+        # User wants more results with the same criteria
+        return ['industry', 'location', 'role', 'company_type', 'skills', 'remote_friendly']
+
+    else:  # new_search, greeting, etc.
+        # Don't preserve anything - user is starting fresh
+        return []

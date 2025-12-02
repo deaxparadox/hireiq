@@ -23,13 +23,31 @@ logger = logging.getLogger(__name__)
 
 def detect_continuation_context(message: str, conversation_context: Dict = None) -> Dict[str, Any]:
     """
-    Detect if this message is a continuation/refinement of previous search context.
-    Returns continuation metadata to guide context merging.
+    DEPRECATED: Pattern-based continuation detection is no longer authoritative.
+
+    Turn classification is now handled by turn_utils.py classify_turn_with_fallback().
+    This function returns neutral metadata to avoid interfering with the authoritative
+    LLM-based classification.
+
+    Kept for backwards compatibility only.
     """
-    logger.info(f"🔍 CONTINUATION CHECK - Message: '{message}' | Context: {conversation_context}")
+    logger.info(f"🔍 CONTINUATION CHECK (DEPRECATED) - Message: '{message}'")
+
+    continuation_metadata = {
+        'is_continuation': None,  # Don't decide - defer to turn_utils.py
+        'continuation_type': None,
+        'preserve_context': [],  # Don't specify - defer to turn_utils.py
+        'merge_strategy': 'defer_to_turn_classification'
+    }
+
+    return continuation_metadata
+
+    # === PATTERN MATCHING CODE DISABLED ===
+    # The code below is kept for reference but not executed.
+    # Turn classification is now done by turn_utils.py classify_turn_with_fallback()
 
     message_lower = message.lower().strip()
-    continuation_metadata = {
+    _unused_metadata = {
         'is_continuation': False,
         'continuation_type': None,
         'preserve_context': [],
