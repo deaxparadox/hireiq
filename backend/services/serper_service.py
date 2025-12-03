@@ -248,6 +248,7 @@ class SerperJobSearchService:
         """
         job_titles = []
         job_urls = []
+        job_postings = []  # NEW: Store full job posting details
         confidence_score = 0.0
 
         # Job-related keywords to look for
@@ -282,6 +283,14 @@ class SerperJobSearchService:
                     if clean_title and clean_title not in job_titles:
                         job_titles.append(clean_title)
 
+                    # NEW: Store full job posting details (title, description, link)
+                    job_postings.append({
+                        "title": result.get("title", ""),
+                        "description": result.get("snippet", ""),
+                        "link": link,
+                        "source": result.get("source", "")
+                    })
+
                 # Store job URL
                 if link and link not in job_urls:
                     job_urls.append(link)
@@ -306,6 +315,7 @@ class SerperJobSearchService:
             "job_count": job_indicators,
             "sample_titles": job_titles[:5],  # Top 5 titles
             "job_urls": job_urls[:5],  # Top 5 URLs
+            "job_postings": job_postings[:5],  # NEW: Top 5 full job postings
             "confidence": round(confidence_score, 2),
             "search_query": query,
             "error": None
@@ -380,9 +390,32 @@ class SerperJobSearchService:
                     "confidence": verification["confidence"],
                     "job_count": verification["job_count"],
                     "sample_titles": verification["sample_titles"],
+                    "job_postings": verification.get("job_postings", []),  # NEW: Full job details
                     "verified_at": datetime.now().isoformat(),
                     "method": "serper"
                 }
+
+                # IMPORTANT: Also add to top-level fields for frontend compatibility
+                # Frontend components (InlineCompanyCard.tsx) look for these fields
+                company["active_job_count"] = verification["job_count"]
+                company["is_hiring"] = True
+
+                # NEW: Add best matching job (first one) for display on company card
+                job_postings = verification.get("job_postings", [])
+                if job_postings:
+                    best_job = job_postings[0]  # Take the first/best matching job
+                    company["featured_job"] = {
+                        "title": best_job.get("title", ""),
+                        "description": best_job.get("description", "")[:200],  # Truncate to 200 chars
+                        "link": best_job.get("link", ""),
+                        "source": best_job.get("source", "")
+                    }
+
+                # Add hiring urgency indicator if we found jobs
+                if verification["job_count"] > 0:
+                    urgency_msg = f"🔥 Actively hiring - {verification['job_count']} open positions"
+                    company["hiring_urgency_indicators"] = [urgency_msg]
+
                 companies_with_jobs.append(company)
 
                 logger.debug(

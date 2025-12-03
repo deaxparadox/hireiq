@@ -1429,6 +1429,44 @@ All 9 companies manually verified as legitimate fintech companies in Amsterdam:
 
 ---
 
+## 14. Recent Feature: Job Posting Display (2024-12-03)
+
+**Feature:** Display matching job postings directly on company cards
+
+**Status:** ✅ IMPLEMENTED & TESTED
+
+### What Was Added
+
+**Backend (`serper_service.py`):**
+- Capture full job posting details from Serper API (title, description, link, source)
+- Store `job_postings` array in verification results
+- Add `featured_job` field to each company with the best matching job
+- Add `active_job_count`, `is_hiring`, and `hiring_urgency_indicators` for frontend display
+
+**Frontend (`InlineCompanyCard.tsx`):**
+- New green gradient card section displaying the featured job
+- Shows job title (bold), truncated description, and direct apply link
+- Positioned between signal badges and match reasons
+
+### Test Results
+
+Query: `"Find me fintech companies in Amsterdam"`
+
+| Company | Job Count | Featured Job | Result |
+|---------|-----------|--------------|--------|
+| Adyen | 9 | Careers at Adyen | ✅ |
+| Mollie | 10 | Mollie Jobs \| Careers at Mollie | ✅ |
+| Mambu | 10 | Careers - Mambu | ✅ |
+
+Each company card now displays:
+1. Job count badge: "9 open roles"
+2. Hiring urgency indicator: "🔥 Actively hiring"
+3. Featured job card with title, description, and apply link
+
+**User Benefit:** Users can see and apply to specific matching jobs without leaving the chat interface.
+
+---
+
 ## Related Documentation
 
 - **Development Guide:** `CLAUDE.md`

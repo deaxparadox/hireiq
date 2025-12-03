@@ -36,6 +36,12 @@ interface Company {
   is_hiring?: boolean;
   active_job_count?: number;
   headcount_growth_rate?: string;
+  featured_job?: {
+    title: string;
+    description: string;
+    link: string;
+    source?: string;
+  };
 }
 
 interface InlineCompanyCardProps {
@@ -275,6 +281,42 @@ export default function InlineCompanyCard({
                 {badge.label}
               </span>
             ))}
+          </div>
+        )}
+
+        {/* Featured Job Posting */}
+        {company.featured_job && (
+          <div className="mb-4 p-4 bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50/50 rounded-lg border border-emerald-200/60">
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-sm">
+                <Briefcase className="w-4 h-4 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wide mb-1.5">
+                  Matching Open Role
+                </p>
+                <h4 className="text-[14px] font-semibold text-gray-900 mb-2 leading-snug">
+                  {company.featured_job.title}
+                </h4>
+                {company.featured_job.description && (
+                  <p className="text-[13px] text-gray-700 leading-relaxed mb-3">
+                    {company.featured_job.description}
+                  </p>
+                )}
+                {company.featured_job.link && (
+                  <a
+                    href={company.featured_job.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1.5 text-[12px] font-medium text-emerald-600 hover:text-emerald-700 transition-colors"
+                  >
+                    <span>Apply on company website</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
