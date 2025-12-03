@@ -2351,7 +2351,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "skills": current_search.get("skills"),
             "education": current_search.get("education"),
             "current_role": normalized.get("current_role") or extracted.get("current_role"),
-            "target_role": normalized.get("target_role") or extracted.get("target_role") or extracted.get("career_goal"),  # FIX (2024-12-03): Add target_role for job verification (fallback to career_goal)
+            "target_role": normalized.get("target_role") or user_profile.get("target_role") if user_profile else None,  # FIX (2024-12-03): Simplified - use profile fallback instead of career_goal
             "original_target_industry": current_search.get("original_target_industry"),
             "original_location": current_search.get("original_location"),
             "original_education": current_search.get("original_education"),
@@ -2406,7 +2406,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "skills": current_search.get("skills") or normalized.get("skills") or extracted.get("skills"),
                 "education": current_search.get("education") or normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role"),
-                "target_role": normalized.get("target_role") or extracted.get("target_role") or extracted.get("career_goal"),  # FIX (2024-12-03): Add target_role for job verification (fallback to career_goal)
+                "target_role": normalized.get("target_role") or user_profile.get("target_role") if user_profile else None,  # FIX (2024-12-03): Simplified - use profile fallback instead of career_goal
                 "original_target_industry": extracted.get("target_industry"),
                 "original_location": extracted.get("location"),
                 "original_education": extracted.get("education"),
@@ -2516,7 +2516,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "skills": normalized.get("skills") or extracted.get("skills"),
                 "education": normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role"),
-                "target_role": normalized.get("target_role") or extracted.get("target_role") or extracted.get("career_goal"),  # FIX (2024-12-03): Add target_role for job verification (fallback to career_goal)
+                "target_role": normalized.get("target_role") or user_profile.get("target_role") if user_profile else None,  # FIX (2024-12-03): Simplified - use profile fallback instead of career_goal
                 # RAW TERMS: Fallback to extracted if normalization_metadata doesn't have it
                 "original_target_industry": raw_target_industry or extracted.get("target_industry"),
                 "original_location": raw_location or extracted.get("location"),
@@ -3015,8 +3015,8 @@ async def _execute_multi_strategy_search_simplified(
                 stable_profile_fields = {
                     "skills": normalized_fields.get("skills", user_profile.get("skills", [])),
                     "current_role": normalized_fields.get("current_role", user_profile.get("current_role", "")),
-                    "years_experience": normalized_fields.get("years_experience", user_profile.get("years_experience", "")),
-                    "career_goal": normalized_fields.get("career_goal", user_profile.get("career_goal", ""))
+                    "years_experience": normalized_fields.get("years_experience", user_profile.get("years_experience", ""))
+                    # "career_goal" removed - deprecated, using target_role instead
                 }
                 user_profile.update(stable_profile_fields)
             

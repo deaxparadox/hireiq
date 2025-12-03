@@ -730,7 +730,7 @@ When user mentions their profession and ANY search intent, CAREFULLY DISTINGUISH
 
 🎭 ARTS & ENTERTAINMENT PROFESSIONS (CRITICAL FOR PERFORMING ARTS):
 • "I am a trained actor" + ANY search/teaching phrase → current_role: "Actor", target_industry: "Arts & Entertainment"
-• "I want to teach acting" → career_goal: "Acting Instruction", target_industry: "Arts & Entertainment" (NOT Education!)
+• "I want to teach acting" → target_role: "Acting Instruction", target_industry: "Arts & Entertainment" (NOT Education!)
 • "I'm an acting teacher" → current_role: "Acting Teacher", target_industry: "Arts & Entertainment"
 • "trained in theater/drama" → education: "Theater Arts", target_industry: "Arts & Entertainment"
 • "voice coach" → target_industry: "Arts & Entertainment", specialization: "Voice Coaching"
@@ -771,7 +771,6 @@ REQUIRED JSON SCHEMA (STRICT FORMAT):
         "target_company_type": "string or null (size/stage only: startup, scaleup, mid-sized, large, enterprise)",
         "current_role": "string or null (user's CURRENT job title - extract from 'I am a X', 'currently X', 'transition from X')",
         "target_role": "string or null (user's DESIRED job title - extract from 'become Y', 'transition to Y', 'move to Y')",
-        "career_goal": "string or null",
         "years_experience": "string or null",
         "skills": "array of strings or null",
         "education": "string or null",
@@ -897,12 +896,12 @@ Background + search intent patterns (ALWAYS search_companies):
 "I am a trained actor and I want to teach acting. Where can I work?" → {{
     "intent": "search_companies",
     "confidence": 0.9,
-    "entities": {{ "current_role": "Actor", "career_goal": "Acting Instruction", "target_industry": "Arts & Entertainment", "education": "Acting" }}
+    "entities": {{ "current_role": "Actor", "target_role": "Acting Instruction", "target_industry": "Arts & Entertainment", "education": "Acting" }}
 }}
 "I want to teach acting for movies and TV" → {{
     "intent": "search_companies",
     "confidence": 0.9,
-    "entities": {{ "career_goal": "Film/TV Acting Instruction", "target_industry": "Arts & Entertainment", "specialization": "Screen Acting" }}
+    "entities": {{ "target_role": "Film/TV Acting Instruction", "target_industry": "Arts & Entertainment", "specialization": "Screen Acting" }}
 }}
 "Acting teacher looking for drama schools" → {{
     "intent": "search_companies",

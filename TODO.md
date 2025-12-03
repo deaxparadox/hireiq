@@ -293,23 +293,69 @@ for company in db_companies:
    - We rely on job-related keywords in titles/snippets to detect jobs
    - Extract job titles from search result titles, URLs from links
 
-**TODO: Enhance Job Result Display**
-**Goal:** Show only 1-2 companies with best matching jobs + job title + application link
-**Status:** PENDING
-**Implementation Plan:**
-1. Modify `serper_service.py` to better extract job titles from search results
-2. Add ranking logic to prioritize companies with most relevant jobs
-3. Limit final display to top 2 companies with verified jobs
-4. Enhance job_verification metadata to include:
-   - `top_job_title`: Most relevant job title found
-   - `application_url`: Direct link to job posting
-   - `relevance_score`: How well the job matches user query
+**✅ PARTIALLY FIXED: Job Display Feature Added (2024-12-03)**
+**Status:** Featured job display implemented, but job matching still too broad
+**What Was Fixed:**
+- ✅ Extract full job posting details (title, description, link) from Serper
+- ✅ Display featured job on company cards with green gradient UI
+- ✅ Show job title, description, and apply link
 
-### Expected Final Behavior
-- Database search: 4 companies
-- LLM supplementation: +5 more → 9 total
-- Job verification: ALL 9 companies checked via Serper
-- Filter: Show only 1-2 companies that have matching jobs
-- Display: Job title + application link per company
+**❌ CURRENT BUG: Job Matching Too Broad (2024-12-03)**
+
+**Problem:** Job verification finds ANY jobs at company, not jobs matching user's specific query/profile
+
+**Current Behavior:**
+- Query: "Find me fintech companies in Amsterdam"
+- Search query built: "Adyen jobs Amsterdam fintech"
+- Results: Generic careers pages like "Careers at Adyen" ❌
+- Issue: Accepts any job-related keyword, not specific role matches
+
+**Expected Behavior:**
+- Query: "Find me backend developer jobs in fintech companies in Amsterdam"
+- Search query built: "Adyen jobs Amsterdam backend developer fintech"
+- Results: Only companies with actual "Backend Developer" or similar roles ✅
+- Filter strictness: Job title/description MUST contain role-related terms
+
+**If Query Incomplete → Use Profile:**
+- Query: "Find me fintech companies in Amsterdam" (no role specified)
+- User profile: `target_role = "ML Engineer"`, `skills = ["Python", "TensorFlow"]`
+- Search query built: "Adyen jobs Amsterdam ML Engineer Python"
+- Results: Only show companies with ML Engineer or Python-related jobs
+
+**Implementation Plan:**
+1. **Fix Search Query Builder** (`serper_service.py:_build_search_query()`)
+   - When `role` parameter missing → extract from user profile (`target_role`, `target_industry`)
+   - Make role/industry keywords REQUIRED in query (not optional)
+   - Examples:
+     - With role: "Adyen jobs Amsterdam backend developer"
+     - No role but profile: "Adyen jobs Amsterdam ML Engineer Python"
+
+2. **Fix Result Analysis** (`serper_service.py:_analyze_search_results()`)
+   - Current: Accepts ANY job keyword ("career", "jobs", "hiring") ❌
+   - New: Check if result CONTAINS specific role terms from query ✅
+   - Add role relevance scoring:
+     - High match (0.9): Job title contains exact role (e.g., "Backend Developer")
+     - Medium match (0.6): Description contains role keywords
+     - Low match (0.3): Only generic job keywords → FILTER OUT
+   - Only return `has_jobs=True` if high/medium matches found
+
+3. **Update Company Filtering** (`serper_service.py:verify_companies_have_jobs()`)
+   - Extract `target_role` and `skills` from `search_context` or user profile
+   - Pass to `search_jobs()` as required parameters
+   - Filter: Only keep companies where `confidence >= 0.6` (medium+ match)
+
+4. **Frontend Display** (Already implemented ✅)
+   - Show specific job titles like "Senior Backend Developer"
+   - Not generic "Careers at Company X"
+
+**Files to Modify:**
+- `backend/services/serper_service.py` - All 3 functions above
+- `backend/graph/nodes/search/companies.py` - Pass user profile to job verification
+
+**Expected Final Behavior:**
+- Database search: 10 companies
+- Job verification with role filtering: Only 2-3 companies have matching roles
+- Display: Specific job titles (e.g., "Backend Developer at Adyen") + apply link
+- Result: User sees ONLY companies with jobs matching their query/profile
 
 ---

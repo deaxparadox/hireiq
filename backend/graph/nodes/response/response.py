@@ -468,7 +468,7 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         "user_profile": profile,
         "user_name": profile.get("name"),
         "user_role": profile.get("current_role"),
-        "user_goal": profile.get("career_goal"),
+        "user_goal": profile.get("target_role"),  # Using target_role instead of deprecated career_goal
         "user_experience": profile.get("years_experience"),
         "profile_completeness": len(profile),
         
@@ -820,9 +820,9 @@ AVAILABLE COMPANY DATA:
 
     # Extract user's professional context for targeted advice
     user_role = profile.get("current_role", "") if profile else ""
-    career_goal = extracted_fields.get("career_goal", "") or profile.get("career_goal", "") if profile else ""
+    target_role = extracted_fields.get("target_role", "") or profile.get("target_role", "") if profile else ""
     user_industry = extracted_fields.get("target_industry", "") or profile.get("target_industry", "") if profile else ""
-    
+
     # Build professional context awareness
     professional_context = ""
     if user_role and ("actor" in user_role.lower() or "acting" in user_role.lower()):
@@ -830,9 +830,9 @@ AVAILABLE COMPANY DATA:
 🎭 PROFESSIONAL CONTEXT: User is an {user_role} with background in performing arts.
 FOCUS ON: Acting/performance-related opportunities, creative roles, training/education positions, content creation roles.
 """
-    elif career_goal and ("acting" in career_goal.lower() or "drama" in career_goal.lower() or "theater" in career_goal.lower()):
+    elif target_role and ("acting" in target_role.lower() or "drama" in target_role.lower() or "theater" in target_role.lower()):
         professional_context = f"""
-🎭 PROFESSIONAL CONTEXT: User wants to work in {career_goal}.
+🎭 PROFESSIONAL CONTEXT: User wants to work in {target_role}.
 FOCUS ON: Performance-related opportunities, arts education, creative roles, even at non-entertainment companies.
 """
     elif user_industry and ("arts" in user_industry.lower() or "entertainment" in user_industry.lower()):

@@ -330,7 +330,7 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
         "current_role": extracted_fields.get("current_role", profile.get("current_role", "")),
         "target_role": extracted_fields.get("target_role", profile.get("target_role", "")),
         "years_experience": extracted_fields.get("years_experience", profile.get("years_experience", "")),
-        "career_goal": extracted_fields.get("career_goal", profile.get("career_goal", "")),
+        # "career_goal" removed - deprecated, using target_role instead
         "target_industry": extracted_fields.get("target_industry", profile.get("target_industry", "")),
         "target_company_type": extracted_fields.get("target_company_type", profile.get("target_company_type", "")),
         "location": extracted_fields.get("location", profile.get("location_preference", "")),

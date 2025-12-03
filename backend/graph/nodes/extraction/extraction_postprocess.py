@@ -192,11 +192,10 @@ def map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
         "target_company": "company",                       # Normalize target_company to company field
 
         # Context-dependent mappings
-        "role": "current_role" if intent == "share_info" else "career_goal",
-        "job_title": "current_role" if intent == "share_info" else "career_goal",
+        "role": "current_role" if intent == "share_info" else "target_role",
+        "job_title": "current_role" if intent == "share_info" else "target_role",
 
-        # Target role clarification
-        "target_role": "career_goal",                    # "target_role" → career_goal (DB field name)
+        # Target role no longer maps to career_goal - direct mapping now
     }
 
     # REMOVED: All pointless 1:1 mappings like "current_role": "current_role"

@@ -211,7 +211,7 @@ class UserProfile(BaseModel):
     # Basic information
     name: Optional[str] = Field(None, max_length=100)
     current_role: Optional[str] = Field(None, max_length=200)
-    career_goal: Optional[str] = Field(None, max_length=200)
+    career_goal: Optional[str] = Field(None, max_length=200, deprecated=True)  # DEPRECATED: Use target_role instead
 
     # Experience and skills
     years_experience: Optional[int] = Field(None, ge=0, le=50)
@@ -297,10 +297,9 @@ class UserProfile(BaseModel):
         total_fields = 20
         filled_fields = 0
 
-        # Basic Info (4 fields)
+        # Basic Info (3 fields - career_goal deprecated)
         if self.name: filled_fields += 1
         if self.current_role: filled_fields += 1
-        if self.career_goal: filled_fields += 1
         if self.years_experience is not None: filled_fields += 1
 
         # Skills & Education (3 fields)
@@ -571,7 +570,7 @@ def validate_extraction_fields(fields: Dict[str, Any]) -> Dict[str, Any]:
         'target_company_type': lambda x: x in [t.value for t in CompanyType],
         'company': lambda x: isinstance(x, str) and len(x) > 1,
         'current_role': lambda x: isinstance(x, str) and len(x) > 1,
-        'career_goal': lambda x: isinstance(x, str) and len(x) > 1,
+        # 'career_goal' removed - deprecated, use target_role instead
         'years_experience': lambda x: isinstance(x, (int, float)) and 0 <= x <= 50,
         'skills': lambda x: isinstance(x, list) and len(x) > 0,
         'work_preferences': lambda x: x in [p.value for p in WorkPreference]

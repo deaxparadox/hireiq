@@ -61,7 +61,7 @@ FIELD_DISPLAY_MAP = {
     "current_company": {"label": "Company", "type": "text", "icon": "building"},
     "target_role": {"label": "Target Role", "type": "text", "icon": "target"},
     "target_industry": {"label": "Target Industry", "type": "text", "icon": "industry"},
-    "career_goal": {"label": "Career Goal", "type": "narrative", "icon": "goal"},
+    # "career_goal" removed - deprecated, use target_role instead
     "years_experience": {"label": "Experience", "type": "text", "icon": "clock"},
     "skills": {"label": "Skills", "type": "badges", "icon": "tools"},
     "education": {"label": "Education", "type": "text", "icon": "graduation"},
@@ -98,19 +98,19 @@ TEMPLATE_SECTIONS = {
         {"title": "Technical Expertise", "fields": ["skills", "certifications", "languages"], "layout": "badges", "priority": 1},
         {"title": "Professional Experience", "fields": ["current_role", "current_company", "years_experience"], "layout": "list", "priority": 2},
         {"title": "Projects & Portfolio", "fields": ["project_experience", "portfolio_links", "published_works"], "layout": "narrative", "priority": 3},
-        {"title": "Career Objectives", "fields": ["career_goal", "target_role", "target_industry"], "layout": "narrative", "priority": 4},
+        {"title": "Career Objectives", "fields": ["target_role", "target_industry"], "layout": "narrative", "priority": 4},
     ],
     "designer_profile": [
         {"title": "Creative Portfolio", "fields": ["portfolio_links", "project_experience"], "layout": "grid", "priority": 1},
         {"title": "Design Skills", "fields": ["skills", "adaptability_creativity"], "layout": "badges", "priority": 2},
         {"title": "Professional Background", "fields": ["current_role", "current_company", "years_experience"], "layout": "list", "priority": 3},
-        {"title": "Career Vision", "fields": ["career_goal", "interests_hobbies"], "layout": "narrative", "priority": 4},
+        {"title": "Career Vision", "fields": ["target_role", "interests_hobbies"], "layout": "narrative", "priority": 4},
     ],
     "manager_profile": [
         {"title": "Leadership Experience", "fields": ["current_role", "teamwork_leadership", "years_experience"], "layout": "narrative", "priority": 1},
         {"title": "Management Skills", "fields": ["communication_style", "problem_solving_approach", "work_style"], "layout": "list", "priority": 2},
         {"title": "Project Achievements", "fields": ["project_experience", "achievements"], "layout": "narrative", "priority": 3},
-        {"title": "Strategic Goals", "fields": ["career_goal", "target_role", "motivation_drivers"], "layout": "narrative", "priority": 4},
+        {"title": "Strategic Goals", "fields": ["target_role", "motivation_drivers"], "layout": "narrative", "priority": 4},
     ],
 }
 

@@ -56,7 +56,7 @@ CONTEXT_RETENTION_POLICIES = {
 PROFILE_FIELD_PRIORITIES = {
     "name": 10,
     "current_role": 9,
-    "career_goal": 9,
+    # "career_goal": 9,  # DEPRECATED - using target_role instead
     "years_experience": 8,
     "skills": 7,
     "location": 6,
@@ -1027,7 +1027,7 @@ async def _update_user_profile(current_profile: Dict, inputs: Dict[str, Any], co
     
     profile_fields = {
         "current_role": normalized.get("current_role") or extracted.get("current_role"),
-        "career_goal": normalized.get("career_goal") or extracted.get("career_goal"),
+        # "career_goal" removed - deprecated, using target_role instead
         "years_experience": normalized.get("years_experience") or extracted.get("years_experience"),
         "company": normalized.get("company") or extracted.get("company"),
         "education": normalized.get("education") or extracted.get("education"),

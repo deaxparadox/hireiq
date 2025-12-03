@@ -284,7 +284,7 @@ def map_to_10_dimensions(extracted_fields: Dict[str, Any], message: str, intent:
                 r'good.*for.*\w+.*engineer', r'hiring.*\w+.*engineer', r'looking.*for.*\w+',
                 r'opportunities.*for.*\w+', r'roles.*for.*\w+', r'positions.*for.*\w+'
             ],
-            'field_triggers': ['target_role', 'career_goal', 'skills'],
+            'field_triggers': ['target_role', 'skills'],
             'weight': 0.20
         },
         'tech_stack': {
@@ -397,7 +397,7 @@ def map_to_10_dimensions(extracted_fields: Dict[str, Any], message: str, intent:
                 score += 0.5
                 triggers.append('ai_startup_pattern')
         elif dim_name == 'role_fit':
-            if extracted_fields.get('target_role') or extracted_fields.get('career_goal') or extracted_fields.get('skills'):
+            if extracted_fields.get('target_role') or extracted_fields.get('skills'):
                 score += 0.7
                 triggers.append('role_field')
         elif dim_name == 'location_flexibility':
@@ -511,7 +511,7 @@ def map_to_10_dimensions(extracted_fields: Dict[str, Any], message: str, intent:
             dimensions[dim_name]['primary'] = extracted_fields.get('target_industry')
             dimensions[dim_name]['inferred_from_role'] = extracted_fields.get('current_role')
         elif dim_name == 'role_fit':
-            dimensions[dim_name]['target_role'] = extracted_fields.get('target_role') or extracted_fields.get('career_goal')
+            dimensions[dim_name]['target_role'] = extracted_fields.get('target_role')
             dimensions[dim_name]['skills'] = extracted_fields.get('skills', [])
             dimensions[dim_name]['years_experience'] = extracted_fields.get('years_experience')
         elif dim_name == 'compensation_package':

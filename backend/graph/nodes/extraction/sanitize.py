@@ -22,7 +22,6 @@ logger = logging.getLogger(__name__)
 STRING_FIELDS: Set[str] = {
     'target_industry',
     'current_role',
-    'career_goal',
     'location',
     'education',
     'target_company_type',
