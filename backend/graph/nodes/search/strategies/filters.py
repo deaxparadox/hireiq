@@ -53,13 +53,18 @@ def apply_location_filter(query, location_filter, thread_id: str):
                 logger.info(f"[{thread_id}] Applying single location from list: '{location_filter[0]}'")
                 return query.ilike("location", f"%{location_filter[0]}%")
             else:
+                # BUG FIX (2024-12-03): URL encoding commas/spaces breaks Postgrest parser
+                # "Amsterdam, Netherlands" with %2C encoding causes: PGRST100 parsing error
+                # Solution: Extract city name only (before comma) for OR queries
+                # This works because DB has "Amsterdam, Netherlands" and ILIKE %Amsterdam% matches
                 or_conditions = []
                 for loc in location_filter:
-                    encoded_loc = loc.replace(",", "%2C").replace(" ", "+")
-                    or_conditions.append(f"location.ilike.%{encoded_loc}%")
+                    # Split by comma and use only city name to avoid Postgrest parsing errors
+                    city_name = loc.split(",")[0].strip() if "," in loc else loc.strip()
+                    or_conditions.append(f"location.ilike.%{city_name}%")
                 or_filter = ",".join(or_conditions)
-                logger.info(f"[{thread_id}] Applying multi-location filter: {len(location_filter)} locations ({location_filter[:3]}{'...' if len(location_filter) > 3 else ''})")
-                logger.debug(f"[{thread_id}] Multi-location query: {or_filter}")
+                logger.info(f"[{thread_id}] Applying multi-location filter: {len(location_filter)} locations (using city names only)")
+                logger.debug(f"[{thread_id}] Multi-location OR query: {or_filter}")
 
                 return query.or_(or_filter)
 
