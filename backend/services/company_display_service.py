@@ -69,7 +69,9 @@ class CompanyDisplayService:
         """Format a single company in conversational style with enriched fields"""
 
         name = company.get("name", "Unknown Company")
-        industry = company.get("industry", "") or (company.get("industries", [{}])[0] if company.get("industries") else "")
+        # Safely extract industry from either 'industry' field or first element of 'industries' array
+        industries_array = company.get("industries") or []
+        industry = company.get("industry", "") or (industries_array[0] if industries_array else "")
         location = company.get("location", "")
         company_type = company.get("company_type", "")
         description = company.get("description", "")
@@ -411,23 +413,25 @@ class CompanyDisplayService:
                 details += f"**Headcount Growth:** {headcount_growth}\n"
 
         # NEW: Tech Stack (enriched)
-        tech_stack = company.get("tech_stack", [])
-        eng_culture = company.get("engineering_culture", [])
+        # Ensure null values become empty arrays to prevent errors
+        tech_stack = company.get("tech_stack") or []
+        eng_culture = company.get("engineering_culture") or []
         if tech_stack or eng_culture:
             details += f"\n## 💻 Technology\n"
             if tech_stack and len(tech_stack) > 0:
-                details += f"**Tech Stack:** {', '.join(tech_stack[:8])}\n"
+                # Convert to strings to handle any non-string values safely
+                details += f"**Tech Stack:** {', '.join(str(t) for t in tech_stack[:8])}\n"
             if eng_culture and len(eng_culture) > 0:
-                details += f"**Engineering Culture:** {', '.join(eng_culture[:5])}\n"
+                details += f"**Engineering Culture:** {', '.join(str(e) for e in eng_culture[:5])}\n"
 
         # Technology/Product area - REMOVED: product_or_technology_area doesn't exist in Supabase
         # Using tech_stack instead (already handled above)
 
         # Skills
-        if company.get("required_skills"):
-            skills = company["required_skills"]
-            if isinstance(skills, list) and len(skills) > 0:
-                details += f"\n**Key Skills:** {', '.join(skills[:8])}\n"
+        required_skills = company.get("required_skills") or []
+        if required_skills and isinstance(required_skills, list) and len(required_skills) > 0:
+            # Convert to strings to handle any non-string values safely
+            details += f"\n**Key Skills:** {', '.join(str(s) for s in required_skills[:8])}\n"
 
         # NEW: Reviews (enriched)
         review_scores = company.get("review_scores", {})

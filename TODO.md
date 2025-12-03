@@ -195,3 +195,23 @@ backend/graph/nodes/search/
 | Architecture Audit Report | `backend/ARCHITECTURE_AUDIT_REPORT.md` |
 | LangGraph workflow | `backend/graph/CLAUDE.md` |
 | Entity normalization | `company-enrichment-tool/docs/ENTITY_NORMALIZATION.md` |
+
+
+Summary: ROOT CAUSE FOUND! 🎯
+
+  The Bug: Line 58-59 in filters.py
+
+  encoded_loc = loc.replace(",", "%2C").replace(" ", "+")
+  or_conditions.append(f"location.ilike.%{encoded_loc}%")
+
+  The Problem:
+  - Location = "Amsterdam, Netherlands"
+  - After encoding: "Amsterdam%2C+Netherlands"
+  - Final filter: "location.ilike.%Amsterdam%2C+Netherlands%"
+  - Postgrest parser BREAKS because the encoded comma %2C in the middle of the .ilike.%value% pattern confuses the parser!
+
+  The Fix:
+  For multi-location searches with .or_(), we should:
+  1. Option A (Simple): Use only the first part before the comma (just "Amsterdam")
+  2. Option B (Better): Don't use .or_() for multi-location - use multiple .ilike() combined differently
+  3. Option C (Best): Escape the location strings properly for Postgrest OR syntax

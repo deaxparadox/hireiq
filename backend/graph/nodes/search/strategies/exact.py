@@ -93,7 +93,21 @@ async def supabase_exact_match(
 
                 # Add flexible industry array search for primary term
                 def add_flexible_industry_search(term: str):
+                    # Add the exact term as-is
                     industry_conditions.append(f"industries.cs.{{{term}}}")
+
+                    # Add case variations to handle PostgreSQL case-sensitive array containment
+                    # This ensures we match regardless of how the term was normalized
+                    case_variations = set()
+                    if term != term.title():  # e.g., "fintech" → "Fintech"
+                        case_variations.add(term.title())
+                    if term != term.lower():  # e.g., "Financial Technology" → "financial technology"
+                        case_variations.add(term.lower())
+                    if term != term.upper():  # e.g., "ai" → "AI"
+                        case_variations.add(term.upper())
+
+                    for variation in case_variations:
+                        industry_conditions.append(f"industries.cs.{{{variation}}}")
 
                     keywords = []
                     if "&" in term:

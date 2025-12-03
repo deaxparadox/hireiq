@@ -118,10 +118,22 @@ def apply_enriched_filters(query, filters: Dict[str, Any], thread_id: str):
         # Filter by tech stack (array containment)
         if filters.get("tech_stack"):
             tech_list = filters["tech_stack"] if isinstance(filters["tech_stack"], list) else [filters["tech_stack"]]
-            # Use array containment operator for tech_stack
-            tech_conditions = [f"tech_stack.cs.{{{tech}}}" for tech in tech_list]
+            # Use array containment operator for tech_stack with case variations
+            # PostgreSQL array containment is case-sensitive, so we add multiple case variations
+            tech_conditions = []
+            for tech in tech_list:
+                # Add exact term
+                tech_conditions.append(f"tech_stack.cs.{{{tech}}}")
+                # Add case variations
+                if tech != tech.title():
+                    tech_conditions.append(f"tech_stack.cs.{{{tech.title()}}}")
+                if tech != tech.lower():
+                    tech_conditions.append(f"tech_stack.cs.{{{tech.lower()}}}")
+                if tech != tech.upper():
+                    tech_conditions.append(f"tech_stack.cs.{{{tech.upper()}}}")
+
             query = query.or_(",".join(tech_conditions))
-            logger.info(f"  tech_stack filter: {tech_list}")
+            logger.info(f"  tech_stack filter: {tech_list} (with case variations)")
 
         # Filter by employee count range
         if filters.get("min_employee_count"):
