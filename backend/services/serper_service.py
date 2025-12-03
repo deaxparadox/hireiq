@@ -42,31 +42,34 @@ class SerperJobSearchService:
         company_name: str,
         location: Optional[str] = None,
         industry: Optional[str] = None,
-        role: Optional[str] = None
+        role: Optional[str] = None,
+        skills: Optional[List[str]] = None,
+        user_profile: Optional[Dict[str, Any]] = None
     ) -> str:
         """
-        Build targeted job search query for Serper.dev.
+        Build targeted job search query for Serper.dev with profile fallback.
 
         Examples:
-        - company="Adyen", location="Amsterdam", industry="fintech"
-          → "Adyen jobs Amsterdam fintech"
+        - company="Adyen", location="Amsterdam", role="ML Engineer", skills=["Python"]
+          → "Adyen jobs Amsterdam ML Engineer Python"
 
-        - company="DeepL", location="Berlin", role="ML engineer"
-          → "DeepL jobs Berlin ML engineer"
+        - company="Adyen", location="Amsterdam", industry="fintech", profile={"target_role": "Backend Developer"}
+          → "Adyen jobs Amsterdam Backend Developer"
 
         Args:
             company_name: Name of the company
             location: User's target location (optional)
             industry: User's target industry (optional)
             role: User's target role (optional)
+            skills: User's skills (optional)
+            user_profile: Full user profile object (optional)
 
         Returns:
             Search query string optimized for job search
         """
         parts = [company_name, "jobs"]
 
-        # FIX (2024-12-03): Handle location as list or string
-        # Modern 2025 best practice: Let Python handle type coercion gracefully
+        # Handle location as list or string
         if location:
             if isinstance(location, list):
                 # Use first city from list (most relevant)
@@ -77,11 +80,26 @@ class SerperJobSearchService:
             if location_str:
                 parts.append(location_str)
 
+        # Role (prioritized) - with profile fallback
         if role:
             parts.append(role)
+        elif user_profile and user_profile.get("target_role"):
+            # Fallback to user profile target_role
+            parts.append(user_profile["target_role"])
+            logger.debug(f"[serper] Using profile target_role: {user_profile['target_role']}")
+        elif user_profile and user_profile.get("current_role"):
+            # Further fallback to current_role
+            parts.append(user_profile["current_role"])
+            logger.debug(f"[serper] Using profile current_role: {user_profile['current_role']}")
         elif industry:
-            # Only add industry if no specific role mentioned
+            # Only use industry if no role information available
             parts.append(industry)
+
+        # Add top skill for better matching (optional but helpful)
+        if skills and len(skills) > 0:
+            # Add most relevant skill (first in list is usually most important)
+            parts.append(skills[0])
+            logger.debug(f"[serper] Adding top skill: {skills[0]}")
 
         query = " ".join(filter(None, parts))
         logger.debug(f"[serper] Built query: {query}")
@@ -118,16 +136,20 @@ class SerperJobSearchService:
         company_name: str,
         location: Optional[str] = None,
         industry: Optional[str] = None,
-        role: Optional[str] = None
+        role: Optional[str] = None,
+        skills: Optional[List[str]] = None,
+        user_profile: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         """
-        Search for jobs at a specific company using Serper.dev.
+        Search for jobs at a specific company using Serper.dev with role-specific filtering.
 
         Args:
             company_name: Name of the company to search
             location: Location filter (e.g., "Amsterdam")
             industry: Industry keywords (e.g., "fintech", "AI")
             role: Role keywords (e.g., "backend developer", "ML engineer")
+            skills: User's skills (e.g., ["Python", "TensorFlow"])
+            user_profile: Full user profile object with target_role, current_role, etc.
 
         Returns:
             {
@@ -135,6 +157,7 @@ class SerperJobSearchService:
                 "job_count": int,            # Estimated number of jobs found
                 "sample_titles": List[str],  # Sample job titles found
                 "job_urls": List[str],       # URLs to job postings
+                "job_postings": List[Dict],  # Full job posting details with relevance scores
                 "confidence": float,         # Confidence score (0.0-1.0)
                 "search_query": str,         # Query used
                 "error": Optional[str]       # Error message if failed
@@ -158,7 +181,8 @@ class SerperJobSearchService:
         if cached_result:
             return cached_result
 
-        query = self._build_search_query(company_name, location, industry, role)
+        # Build query with profile fallback
+        query = self._build_search_query(company_name, location, industry, role, skills, user_profile)
 
         try:
             async with aiohttp.ClientSession() as session:
@@ -194,7 +218,15 @@ class SerperJobSearchService:
                         }
 
                     data = await response.json()
-                    result = self._analyze_search_results(data, company_name, query)
+
+                    # Analyze with role awareness
+                    result = self._analyze_search_results(
+                        data,
+                        company_name,
+                        query,
+                        target_role=role or (user_profile.get("target_role") if user_profile else None),
+                        target_skills=skills
+                    )
 
                     # Cache the result
                     self._cache_result(cache_key, result)
@@ -228,30 +260,38 @@ class SerperJobSearchService:
         self,
         data: Dict[str, Any],
         company_name: str,
-        query: str
+        query: str,
+        target_role: Optional[str] = None,
+        target_skills: Optional[List[str]] = None
     ) -> Dict[str, Any]:
         """
-        Analyze Serper.dev search results to determine job availability.
+        Analyze Serper.dev search results with role-specific filtering.
 
         Looks for job-related signals in:
         1. Organic search results (titles, snippets, URLs)
-        2. Knowledge graph data
-        3. Answer boxes
+        2. Role relevance scoring (NEW)
+        3. Skill matching (NEW)
 
         Args:
             data: Raw Serper.dev API response
             company_name: Company being searched
             query: Search query used
+            target_role: User's target role (e.g., "ML Engineer")
+            target_skills: User's skills (e.g., ["Python", "TensorFlow"])
 
         Returns:
-            Job verification result dictionary
+            Job verification result dictionary with relevance scores
         """
-        job_titles = []
-        job_urls = []
-        job_postings = []  # NEW: Store full job posting details
+        job_postings = []  # Store job postings with relevance scores
         confidence_score = 0.0
 
-        # Job-related keywords to look for
+        # Extract role keywords for matching
+        role_keywords = []
+        if target_role:
+            role_keywords = self._extract_role_keywords(target_role)
+            logger.debug(f"[serper] Role keywords: {role_keywords}")
+
+        # Job-related keywords for initial filtering
         job_keywords = [
             "career", "careers", "job", "jobs", "hiring", "vacancy", "vacancies",
             "opening", "openings", "position", "positions", "apply", "application",
@@ -261,61 +301,58 @@ class SerperJobSearchService:
         # Get organic search results
         organic_results = data.get("organic", [])
 
-        job_indicators = 0
-        total_relevant_results = 0
-
         for result in organic_results[:10]:  # Analyze top 10 results
             title = (result.get("title") or "").lower()
             snippet = (result.get("snippet") or "").lower()
             link = result.get("link", "")
 
-            # Check if this result is job-related
+            # Step 1: Check if job-related (broad filter)
             is_job_related = any(keyword in title or keyword in snippet for keyword in job_keywords)
 
-            if is_job_related:
-                job_indicators += 1
-                total_relevant_results += 1
+            if not is_job_related:
+                continue
 
-                # Extract job title if possible
-                if "job" in title or "career" in title:
-                    # Clean up the title
-                    clean_title = result.get("title", "")
-                    if clean_title and clean_title not in job_titles:
-                        job_titles.append(clean_title)
+            # Step 2: Calculate role relevance score (NEW)
+            relevance_score = self._calculate_role_relevance(
+                title=title,
+                snippet=snippet,
+                target_role=target_role,
+                role_keywords=role_keywords,
+                target_skills=target_skills
+            )
 
-                    # NEW: Store full job posting details (title, description, link)
-                    job_postings.append({
-                        "title": result.get("title", ""),
-                        "description": result.get("snippet", ""),
-                        "link": link,
-                        "source": result.get("source", "")
-                    })
+            # Step 3: Filter by relevance threshold
+            if relevance_score >= 0.5:  # Only medium+ matches
+                job_postings.append({
+                    "title": result.get("title", ""),
+                    "description": result.get("snippet", ""),
+                    "link": link,
+                    "source": result.get("source", ""),
+                    "relevance_score": relevance_score  # NEW
+                })
+                logger.debug(
+                    f"[serper] Matched job (score={relevance_score:.2f}): {result.get('title', '')}"
+                )
 
-                # Store job URL
-                if link and link not in job_urls:
-                    job_urls.append(link)
+        # Sort by relevance score (highest first)
+        job_postings.sort(key=lambda x: x["relevance_score"], reverse=True)
 
-        # Calculate confidence score
-        if total_relevant_results > 0:
-            # Base confidence on proportion of job-related results
-            confidence_score = min(job_indicators / 10.0, 1.0)
+        # Calculate overall confidence
+        if job_postings:
+            # Average relevance of top 3 jobs
+            avg_relevance = sum(j["relevance_score"] for j in job_postings[:3]) / min(3, len(job_postings))
+            confidence_score = avg_relevance
+        else:
+            confidence_score = 0.0
 
-            # Boost confidence if we found actual job titles
-            if job_titles:
-                confidence_score = min(confidence_score + 0.2, 1.0)
-
-            # Boost if company careers page is in results
-            if any("career" in url.lower() or "jobs" in url.lower() for url in job_urls):
-                confidence_score = min(confidence_score + 0.1, 1.0)
-
-        has_jobs = confidence_score >= 0.3  # Threshold for considering jobs exist
+        has_jobs = confidence_score >= 0.5  # Stricter threshold (was 0.3)
 
         result = {
             "has_jobs": has_jobs,
-            "job_count": job_indicators,
-            "sample_titles": job_titles[:5],  # Top 5 titles
-            "job_urls": job_urls[:5],  # Top 5 URLs
-            "job_postings": job_postings[:5],  # NEW: Top 5 full job postings
+            "job_count": len(job_postings),
+            "sample_titles": [j["title"] for j in job_postings[:5]],
+            "job_urls": [j["link"] for j in job_postings[:5]],
+            "job_postings": job_postings[:5],  # Top 5 by relevance
             "confidence": round(confidence_score, 2),
             "search_query": query,
             "error": None
@@ -325,7 +362,8 @@ class SerperJobSearchService:
             f"[serper] {company_name}: "
             f"has_jobs={has_jobs}, "
             f"confidence={result['confidence']}, "
-            f"job_count={job_indicators}"
+            f"job_count={len(job_postings)}, "
+            f"target_role={target_role or 'none'}"
         )
 
         return result
@@ -356,16 +394,31 @@ class SerperJobSearchService:
         start_time = time.time()
         logger.info(f"[{thread_id}] [serper] Verifying jobs for {len(companies)} companies...")
 
-        # Extract search context
+        # Extract search context (including profile data)
         location = search_context.get("location")
         industry = search_context.get("target_industry")
         role = search_context.get("target_role")
+        skills = search_context.get("skills")  # NEW
+        user_profile = search_context.get("user_profile")  # NEW
+
+        logger.debug(
+            f"[{thread_id}] [serper] Search context: "
+            f"role={role}, skills={skills}, "
+            f"profile_target_role={user_profile.get('target_role') if user_profile else None}"
+        )
 
         # Create verification tasks for all companies (parallel)
         tasks = []
         for company in companies:
             company_name = company.get("name", "")
-            task = self.search_jobs(company_name, location, industry, role)
+            task = self.search_jobs(
+                company_name,
+                location,
+                industry,
+                role,
+                skills=skills,           # NEW
+                user_profile=user_profile  # NEW
+            )
             tasks.append(task)
 
         # Execute all verifications in parallel
@@ -382,17 +435,17 @@ class SerperJobSearchService:
                 )
                 continue
 
-            # Check if jobs were found
-            if verification.get("has_jobs", False):
+            # STRICTER: Only include companies with confidence >= 0.5 (role-specific match)
+            if verification.get("has_jobs", False) and verification.get("confidence", 0) >= 0.5:
                 # Add verification metadata to company
                 company["job_verification"] = {
                     "verified": True,
                     "confidence": verification["confidence"],
                     "job_count": verification["job_count"],
                     "sample_titles": verification["sample_titles"],
-                    "job_postings": verification.get("job_postings", []),  # NEW: Full job details
+                    "job_postings": verification.get("job_postings", []),
                     "verified_at": datetime.now().isoformat(),
-                    "method": "serper"
+                    "method": "serper_role_specific"  # Updated method name
                 }
 
                 # IMPORTANT: Also add to top-level fields for frontend compatibility
@@ -400,15 +453,16 @@ class SerperJobSearchService:
                 company["active_job_count"] = verification["job_count"]
                 company["is_hiring"] = True
 
-                # NEW: Add best matching job (first one) for display on company card
+                # NEW: Add best matching job (first one, already sorted by relevance) for display on company card
                 job_postings = verification.get("job_postings", [])
                 if job_postings:
-                    best_job = job_postings[0]  # Take the first/best matching job
+                    best_job = job_postings[0]  # Take the first/best matching job (sorted by relevance_score)
                     company["featured_job"] = {
                         "title": best_job.get("title", ""),
                         "description": best_job.get("description", "")[:200],  # Truncate to 200 chars
                         "link": best_job.get("link", ""),
-                        "source": best_job.get("source", "")
+                        "source": best_job.get("source", ""),
+                        "relevance_score": best_job.get("relevance_score", 0.0)  # NEW
                     }
 
                 # Add hiring urgency indicator if we found jobs
@@ -438,6 +492,112 @@ class SerperJobSearchService:
         )
 
         return companies_with_jobs
+
+    def _extract_role_keywords(self, role: str) -> List[str]:
+        """
+        Extract keywords from a role string for matching.
+
+        Examples:
+            "Machine Learning Engineer" -> ["machine", "learning", "engineer", "ml", "ai"]
+            "Backend Developer" -> ["backend", "developer", "software", "engineer"]
+            "Product Manager" -> ["product", "manager", "pm"]
+
+        Args:
+            role: Target role string
+
+        Returns:
+            List of keywords and synonyms for matching
+        """
+        role_lower = role.lower()
+        keywords = role_lower.split()
+
+        # Common role synonyms for better matching
+        synonyms = {
+            "ml": ["machine learning", "ai", "artificial intelligence", "data science"],
+            "backend": ["back-end", "server-side", "api", "backend"],
+            "frontend": ["front-end", "ui", "web", "frontend", "client-side"],
+            "fullstack": ["full-stack", "full stack", "fullstack"],
+            "pm": ["product manager", "product management"],
+            "engineer": ["developer", "programmer", "software engineer"],
+            "data": ["data science", "data analytics", "data engineering"],
+            "devops": ["dev ops", "sre", "site reliability"],
+        }
+
+        # Expand keywords with synonyms
+        expanded = set(keywords)
+        for keyword in keywords:
+            if keyword in synonyms:
+                expanded.update(synonyms[keyword])
+
+        return list(expanded)
+
+    def _calculate_role_relevance(
+        self,
+        title: str,
+        snippet: str,
+        target_role: Optional[str],
+        role_keywords: List[str],
+        target_skills: Optional[List[str]]
+    ) -> float:
+        """
+        Calculate how well a job posting matches the target role.
+
+        Scoring criteria:
+        - 0.9-1.0: Exact role match in title
+        - 0.6-0.8: Role keywords in title or snippet
+        - 0.4-0.5: Skills match but not role
+        - 0.0-0.3: Generic job posting (filter out)
+
+        Args:
+            title: Job posting title
+            snippet: Job posting description/snippet
+            target_role: User's target role
+            role_keywords: Extracted role keywords
+            target_skills: User's skills
+
+        Returns:
+            Relevance score (0.0-1.0)
+        """
+        score = 0.0
+
+        if not target_role:
+            # No target role specified, accept any job-related result
+            return 0.7  # Medium confidence
+
+        title_lower = title.lower()
+        snippet_lower = snippet.lower()
+
+        # Exact role match in title (highest score)
+        if target_role.lower() in title_lower:
+            score = 0.95
+            logger.debug(f"[serper] Exact role match in title: {title}")
+
+        # Role keywords in title
+        elif any(keyword in title_lower for keyword in role_keywords):
+            score = 0.75
+            logger.debug(f"[serper] Role keywords in title: {title}")
+
+        # Role keywords in snippet
+        elif any(keyword in snippet_lower for keyword in role_keywords):
+            score = 0.60
+            logger.debug(f"[serper] Role keywords in snippet")
+
+        # Skills match (fallback)
+        elif target_skills:
+            skill_matches = sum(
+                1 for skill in target_skills
+                if skill.lower() in title_lower or skill.lower() in snippet_lower
+            )
+            if skill_matches > 0:
+                score = 0.4 + (0.1 * min(skill_matches, 3))  # 0.4-0.7 based on skill matches
+                logger.debug(f"[serper] {skill_matches} skill matches found")
+
+        else:
+            # Generic job posting with no role/skill match
+            score = 0.2
+            logger.debug(f"[serper] Generic job posting, low relevance")
+
+        return score
 
     def clear_cache(self) -> None:
         """Clear the job search cache."""

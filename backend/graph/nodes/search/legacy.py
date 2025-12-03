@@ -2351,6 +2351,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "skills": current_search.get("skills"),
             "education": current_search.get("education"),
             "current_role": normalized.get("current_role") or extracted.get("current_role"),
+            "target_role": normalized.get("target_role") or extracted.get("target_role") or extracted.get("career_goal"),  # FIX (2024-12-03): Add target_role for job verification (fallback to career_goal)
             "original_target_industry": current_search.get("original_target_industry"),
             "original_location": current_search.get("original_location"),
             "original_education": current_search.get("original_education"),
@@ -2405,6 +2406,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "skills": current_search.get("skills") or normalized.get("skills") or extracted.get("skills"),
                 "education": current_search.get("education") or normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role"),
+                "target_role": normalized.get("target_role") or extracted.get("target_role") or extracted.get("career_goal"),  # FIX (2024-12-03): Add target_role for job verification (fallback to career_goal)
                 "original_target_industry": extracted.get("target_industry"),
                 "original_location": extracted.get("location"),
                 "original_education": extracted.get("education"),
@@ -2444,6 +2446,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "skills": normalized.get("skills") or extracted.get("skills"),
                 "education": normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role"),
+                "target_role": normalized.get("target_role") or extracted.get("target_role"),  # FIX (2024-12-03): Add target_role for job verification
                 "current_search": None,
                 "current_exploration": None,
                 "shown_companies": [],
@@ -2513,6 +2516,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "skills": normalized.get("skills") or extracted.get("skills"),
                 "education": normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role"),
+                "target_role": normalized.get("target_role") or extracted.get("target_role") or extracted.get("career_goal"),  # FIX (2024-12-03): Add target_role for job verification (fallback to career_goal)
                 # RAW TERMS: Fallback to extracted if normalization_metadata doesn't have it
                 "original_target_industry": raw_target_industry or extracted.get("target_industry"),
                 "original_location": raw_location or extracted.get("location"),
