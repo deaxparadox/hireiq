@@ -55,6 +55,12 @@ class Settings(BaseSettings):
     validation_max_retries: int = int(os.getenv("VALIDATION_MAX_RETRIES", "2"))
     validation_cache_hours: int = int(os.getenv("VALIDATION_CACHE_HOURS", "24"))
 
+    # Job Verification Settings (Serper.dev)
+    enable_job_verification: bool = os.getenv("ENABLE_JOB_VERIFICATION", "False").lower() == "true"
+    serper_api_key: Optional[str] = os.getenv("SERPER_API_KEY", None)
+    job_verification_timeout: int = int(os.getenv("JOB_VERIFICATION_TIMEOUT", "5"))  # seconds per company
+    min_companies_with_jobs: int = int(os.getenv("MIN_COMPANIES_WITH_JOBS", "3"))  # expand search if below this
+
     # Performance Mode Settings for Tests
     # NOTE: These use @property to read env vars at access time, allowing tests to override them
     # after module import. This is intentional - do not change back to class attributes.

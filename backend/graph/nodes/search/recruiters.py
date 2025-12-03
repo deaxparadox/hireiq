@@ -8,6 +8,7 @@ Uses array overlap matching for multi-industry recruiters.
 
 import logging
 from typing import Dict, Any, List
+from urllib.parse import urlparse
 
 from graph.state import ConversationState
 from graph.nodes.search.utils import get_supabase_client
@@ -79,6 +80,65 @@ def extract_industries_for_recruiter_search(
     return industries
 
 
+def _normalize_recruiter_url(url: str) -> str:
+    """
+    Normalize a recruiter website URL to ensure it's properly formatted.
+
+    Unlike company validation (which checks HTTP accessibility), this only normalizes
+    format since recruiter data is curated and we trust the source.
+
+    Args:
+        url: The URL to normalize
+
+    Returns:
+        Normalized URL with proper https:// prefix, or empty string if invalid
+    """
+    if not url or not isinstance(url, str):
+        return ""
+
+    url = url.strip()
+
+    # Already has a scheme
+    if url.startswith(('http://', 'https://')):
+        return url
+
+    # Add https:// prefix
+    return f"https://{url}"
+
+
+def _normalize_recruiter_data(recruiter: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Normalize recruiter data before returning to frontend.
+
+    Ensures URLs are properly formatted and provides fallbacks where appropriate.
+    This prevents broken links in the UI when recruiter data has missing/invalid URLs.
+
+    Args:
+        recruiter: Raw recruiter dictionary from database
+
+    Returns:
+        Normalized recruiter dictionary with proper URL formatting
+    """
+    # Normalize website URL
+    website = recruiter.get("website", "")
+    normalized_website = _normalize_recruiter_url(website)
+
+    # Normalize LinkedIn URL
+    linkedin = recruiter.get("linkedin_url", "")
+    normalized_linkedin = _normalize_recruiter_url(linkedin)
+
+    # If website is empty/invalid but LinkedIn exists, use LinkedIn as fallback
+    if not normalized_website and normalized_linkedin:
+        logger.debug(f"[recruiters] Using LinkedIn as fallback for {recruiter.get('name')}: {normalized_linkedin}")
+        recruiter["website"] = normalized_linkedin
+        recruiter["linkedin_url"] = normalized_linkedin
+    else:
+        recruiter["website"] = normalized_website
+        recruiter["linkedin_url"] = normalized_linkedin
+
+    return recruiter
+
+
 def _is_company_recruiter(recruiter: Dict[str, Any]) -> bool:
     """
     Check if a recruiter is a company-affiliated recruiter (not an external recruiter).
@@ -117,7 +177,8 @@ def _is_company_recruiter(recruiter: Dict[str, Any]) -> bool:
 async def search_recruiters(
     industries: List[str] = None,
     countries: List[str] = None,
-    limit: int = 5
+    limit: int = 5,
+    exclude_ids: List[str] = None
 ) -> List[Dict[str, Any]]:
     """
     Search recruiters matching user's target industries and location.
@@ -131,6 +192,7 @@ async def search_recruiters(
         industries: List of industries to match (uses array overlap)
         countries: List of countries to filter by (default: Netherlands)
         limit: Maximum number of recruiters to return
+        exclude_ids: List of recruiter IDs to exclude (for pagination)
 
     Returns:
         List of EXTERNAL recruiter dictionaries (company recruiters filtered out)
@@ -165,6 +227,14 @@ async def search_recruiters(
             if not _is_company_recruiter(r)
         ]
 
+        # Filter out already-shown recruiters (for pagination)
+        if exclude_ids:
+            external_recruiters = [
+                r for r in external_recruiters
+                if str(r.get("id")) not in exclude_ids
+            ]
+            logger.debug(f"[recruiters] Filtered out {len(all_recruiters) - len(external_recruiters)} already-shown recruiters")
+
         # Deduplicate by name (case-insensitive)
         seen_names = set()
         unique_recruiters = []
@@ -177,14 +247,17 @@ async def search_recruiters(
         # Limit to requested amount
         final_recruiters = unique_recruiters[:limit]
 
+        # Normalize recruiter data (URLs, fallbacks) before returning
+        normalized_recruiters = [_normalize_recruiter_data(r) for r in final_recruiters]
+
         logger.info(
             f"[recruiters] Found {len(all_recruiters)} total, "
             f"{len(external_recruiters)} external (after filtering company recruiters), "
             f"{len(unique_recruiters)} unique, "
-            f"returning {len(final_recruiters)}"
+            f"returning {len(normalized_recruiters)}"
         )
 
-        return final_recruiters
+        return normalized_recruiters
 
     except Exception as e:
         logger.error(f"[recruiters] Error searching recruiters: {e}")

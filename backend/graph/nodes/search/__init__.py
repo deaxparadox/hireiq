@@ -203,10 +203,16 @@ async def _execute_recruiter_search(
         profile = state.get("profile", {})
         countries = _infer_countries_from_profile(profile)
 
+        # Get already-shown recruiter IDs for pagination
+        exclude_ids = state.get("shown_recruiter_ids", []) or []
+
+        logger.debug(f"[{thread_id}] Recruiter search - excluding {len(exclude_ids)} already-shown recruiters")
+
         result = await search_recruiters(
             industries=industries,
             countries=countries,
-            limit=5
+            limit=5,
+            exclude_ids=exclude_ids
         )
         return {"type": "recruiters", "data": result}
     except Exception as e:
@@ -262,7 +268,8 @@ def _merge_search_results(
         "recruiters": [],
         "events": [],
         "success": True,
-        "errors": []
+        "errors": [],
+        "job_verification_applied": False  # Default to False
     }
 
     for i, result in enumerate(results):
@@ -280,6 +287,11 @@ def _merge_search_results(
             if result_type == "companies":
                 if isinstance(data, dict):
                     merged["companies"] = data.get("companies", [])
+                    # Preserve job verification metadata from company search
+                    if data.get("job_verification_applied"):
+                        merged["job_verification_applied"] = True
+                        merged["original_company_count"] = data.get("original_company_count", 0)
+                        merged["verified_company_count"] = data.get("verified_company_count", 0)
                 else:
                     merged["companies"] = data if isinstance(data, list) else []
             elif result_type == "recruiters":
@@ -321,6 +333,17 @@ def _update_state_with_results(
             for c in companies[:10]
         ]
 
+    # Update shown_recruiter_ids for pagination (accumulate IDs)
+    recruiters = results.get("recruiters", [])
+    if recruiters:
+        existing_ids = state.get("shown_recruiter_ids", []) or []
+        new_ids = [str(r.get("id")) for r in recruiters if r.get("id")]
+        state["shown_recruiter_ids"] = existing_ids + new_ids
+        logger.debug(f"[{thread_id}] Accumulated {len(new_ids)} new recruiter IDs, total: {len(state['shown_recruiter_ids'])}")
+
+    # Update job verification status in state
+    state["job_verification_applied"] = results.get("job_verification_applied", False)
+
     # Update conversation context with search metadata
     context = state.get("conversation_context", {})
     context["last_search"] = {
@@ -328,7 +351,14 @@ def _update_state_with_results(
         "recruiters_count": len(results.get("recruiters", [])),
         "events_count": len(results.get("events", [])),
         "params": search_params,
+        "job_verification_applied": results.get("job_verification_applied", False),
     }
+
+    # Add job verification stats if applicable
+    if results.get("job_verification_applied"):
+        context["last_search"]["original_company_count"] = results.get("original_company_count", 0)
+        context["last_search"]["verified_company_count"] = results.get("verified_company_count", 0)
+
     state["conversation_context"] = context
 
     logger.info(f"[{thread_id}] State updated with search results")

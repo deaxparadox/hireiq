@@ -207,6 +207,14 @@ class ConversationState(TypedDict):
     # but not declared, causing StateValidationError in debug mode
     # ============================================
     shown_companies: Optional[List[Dict[str, Any]]]  # Quick access list of {name, id} for reference resolution
+    shown_recruiter_ids: Optional[List[str]]  # Track shown recruiter IDs for pagination (2024-12-02)
+
+    # ============================================
+    # JOB VERIFICATION METADATA (2024-12-02)
+    # Written by search node when ENABLE_JOB_VERIFICATION=True
+    # Tracks whether job verification was applied to search results
+    # ============================================
+    job_verification_applied: Optional[bool]  # Whether job verification filtering was applied to this search
 
     # ============================================
     # RESPONSE NODE WRITES THESE (2024-12-01 FIX)

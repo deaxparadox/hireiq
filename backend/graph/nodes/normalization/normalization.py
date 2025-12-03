@@ -250,6 +250,16 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         processing_time = (datetime.now() - normalization_start_time).total_seconds()
         normalization_metadata["processing_time"] = processing_time
 
+        # 🔍 DEBUG LOGGING: Critical Industry Change Detection (2024-12-02)
+        # Log normalization results to diagnose industry change bug
+        logger.info(f"🔍 [{thread_id}] ========== NORMALIZATION RESULTS DEBUG ==========")
+        logger.info(f"🔍 [{thread_id}] NORMALIZED FIELDS (before Phase 2):")
+        logger.info(f"🔍 [{thread_id}]   - target_industry: {normalization_results.get('target_industry', 'NONE')}")
+        logger.info(f"🔍 [{thread_id}]   - target_company_type: {normalization_results.get('target_company_type', 'NONE')}")
+        logger.info(f"🔍 [{thread_id}]   - location: {normalization_results.get('location', 'NONE')}")
+        logger.info(f"🔍 [{thread_id}]   - current_role: {normalization_results.get('current_role', 'NONE')}")
+        logger.info(f"🔍 [{thread_id}] ================================================")
+
         # Update state
         state["normalized_fields"] = normalization_results
         state["normalization_metadata"] = normalization_metadata

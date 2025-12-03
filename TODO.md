@@ -20,44 +20,23 @@ These can be fixed quickly with minimal effort:
 
 | Issue | Severity | Root Cause | Fix Location | Status |
 |-------|----------|------------|--------------|--------|
-| **Industry change not detected** | **Critical** | Turn classification checked qualifier matches BEFORE core field replacement, causing industry changes to be missed. | `turn_utils/turn_utils.py` | **✅ FIXED (2024-12-02)** |
-| **Company recruiters showing up** | **Medium** | Recruiter search returned company-affiliated recruiters (internal HR) instead of external third-party recruiters | `search/recruiters.py` | **✅ FIXED (2024-12-02)** |
-| **Recruiter duplication** | **Low** | Same recruiter appearing multiple times in results | `search/recruiters.py` | **✅ FIXED (2024-12-02)** |
 | Server disconnects on some queries | Critical | Grounded search timeout/LLM parsing error | `search_companies.py` | Open |
 | Logistics, Retail, Consulting return 0 results | Medium | No data in companies table for these industries | Database enrichment | Open |
 | Slow responses (27s avg, 53s max) | Medium | Grounded search LLM calls | Caching layer needed | Open |
 | Location as list bug | Medium | When location expands (e.g., "Europe" → multiple cities), downstream code expects string but gets list | `context_memory.py`, `search.py` | Open |
 | Serialization warnings | Low | 6-8 fields have serialization issues in `extraction_metadata.turn_classification.signals.state_diff` | `state.py` | Open |
 
-### 🔥 Critical Bug: Industry Change Not Detected
+---
 
-**Symptom:** User says "fintech startups" after searching "healthtech" → system shows healthtech companies instead of fintech
+## Recently Fixed (2024-12-02)
 
-**Example Conversation:**
-```
-Turn 1: "healthtech companies in netherlands" → ✅ Shows healthtech
-Turn 3: "companies in London" → ✅ Shows healthtech in London (preserved context)
-Turn 4: "fintech startups" → ❌ Shows Lifebit, BenevolentAI (STILL HEALTHTECH!)
-Turn 5: "fintech startups" (repeat) → ❌ Shows Huma, HealthHero (STILL HEALTHTECH!)
-```
-
-**Root Cause Hypothesis:**
-1. **Extraction LLM fails** to recognize "fintech" as NEW industry when previous context = healthtech
-2. Returns empty `target_industry` field
-3. Turn classification sees no CORE_FIELD change → classifies as `refinement`
-4. Context memory preserves old healthtech industry
-
-**Fix Completed (2024-12-02):**
-1. ✅ Add debug logging to extraction node
-2. ✅ Create unit test to reproduce bug
-3. ✅ Add fuzzy industry matching to state_diff comparison
-4. ✅ Fix turn classification signal priority (core field replacement BEFORE qualifier matches)
-5. ✅ Enhanced extraction prompt to emphasize industry keywords
-
-**Files Modified:**
-- `backend/graph/nodes/extraction/extraction.py` - Added debug logging + enhanced prompt
-- `backend/graph/nodes/turn_utils/turn_utils.py` - Fuzzy matching + signal priority reordering
-- `backend/tests/unit/test_industry_change.py` - Comprehensive regression tests (3 tests, all passing)
+| Issue | Fix Summary | Files Modified |
+|-------|-------------|----------------|
+| **Industry change not detected** | Fixed turn classification signal priority - core field replacement now checked BEFORE qualifier matches | `extraction.py`, `turn_utils.py`, `test_industry_change.py` |
+| **Recruiter pagination missing** | Added `shown_recruiter_ids` tracking, filtering, and reset logic for "show me more" functionality | `state.py`, `recruiters.py`, `search/__init__.py`, `context_memory.py` |
+| **Company recruiters showing up** | Added filtering to exclude company-affiliated recruiters (internal HR) from results | `search/recruiters.py` |
+| **Recruiter duplication** | Added name-based deduplication before returning recruiter results | `search/recruiters.py` |
+| **Recruiter broken website links** | Added URL normalization (adds https:// prefix, LinkedIn fallback if website empty) before returning results | `search/recruiters.py` |
 
 ---
 
@@ -102,9 +81,9 @@ Turn 5: "fintech startups" (repeat) → ❌ Shows Huma, HealthHero (STILL HEALTH
 
 | Task | Description | Effort |
 |------|-------------|--------|
+| **Events UI Implementation** | Backend complete (grounded search, parallel execution, state storage), but missing: (1) `shown_event_ids` pagination tracking, (2) UI component to display events, (3) Reset logic when filters change | 4-6h |
 | Retrieval quality grading | Add LLM step to grade search result relevance | 4h |
 | Web search fallback | When local search fails, fall back to web search | 4h |
-| Events search (real-time) | Use SERP + Grounded Search for career events | 4h |
 
 ---
 

@@ -769,7 +769,11 @@ def _merge_search_criteria_with_preservation(existing: Dict, normalized: Dict, e
     # RULE 1: Industry switch - PRESERVE location and size
     if is_industry_switch and new_industry:
         logger.info(f"[{thread_id}] INDUSTRY SWITCH - Preserving location and size")
-        
+
+        # Reset recruiter pagination (new industry = new recruiters)
+        state["shown_recruiter_ids"] = []
+        logger.info(f"[{thread_id}]   🔄 Reset shown_recruiter_ids for new industry")
+
         # Set new industry
         merged["industry"] = new_industry
         
@@ -796,7 +800,11 @@ def _merge_search_criteria_with_preservation(existing: Dict, normalized: Dict, e
     # RULE 2: Location change - PRESERVE industry and size
     elif new_location and not new_industry:
         logger.info(f"[{thread_id}] LOCATION CHANGE - Preserving industry and size")
-        
+
+        # Reset recruiter pagination (new location = different recruiters)
+        state["shown_recruiter_ids"] = []
+        logger.info(f"[{thread_id}]   🔄 Reset shown_recruiter_ids for new location")
+
         merged["location"] = new_location
         
         # PRESERVE existing industry
