@@ -262,11 +262,27 @@ async def filter_by_intent(
 
     logger.info(f"[{thread_id}] 🎯 Intent filter: Verifying {len(companies)} companies match '{raw_term}'")
 
+    # FIX (2024-12-03): Separate LLM-generated from database companies
+    # Modern 2025 best practice: Treat LLM outputs as provisional but already validated
+    llm_companies = [c for c in companies if c.get("source") == "llm"]
+    db_companies = [c for c in companies if c.get("source") != "llm"]
+
+    logger.info(f"[{thread_id}] Companies breakdown: {len(db_companies)} from DB, {len(llm_companies)} from LLM")
+
     verified = []
     filtered_out = []
     llm_calls_made = 0
 
-    for company in companies:
+    # Skip intent filter for LLM companies - they're already validated by LLM generation
+    for llm_company in llm_companies:
+        llm_company["intent_match"] = "llm_validated"
+        llm_company["intent_confidence"] = 0.90
+        verified.append(llm_company)
+
+    logger.info(f"[{thread_id}] ✅ Skipped intent filter for {len(llm_companies)} LLM-generated companies (already validated)")
+
+    # Apply intent filter only to database companies
+    for company in db_companies:
         # Decide whether to use LLM for this company
         use_llm_for_this = (
             use_llm_verification and

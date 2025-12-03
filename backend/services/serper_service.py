@@ -65,8 +65,17 @@ class SerperJobSearchService:
         """
         parts = [company_name, "jobs"]
 
+        # FIX (2024-12-03): Handle location as list or string
+        # Modern 2025 best practice: Let Python handle type coercion gracefully
         if location:
-            parts.append(location)
+            if isinstance(location, list):
+                # Use first city from list (most relevant)
+                location_str = location[0] if location else None
+            else:
+                location_str = location
+
+            if location_str:
+                parts.append(location_str)
 
         if role:
             parts.append(role)
