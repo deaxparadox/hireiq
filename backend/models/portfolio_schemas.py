@@ -54,42 +54,52 @@ class FieldMapping(BaseModel):
     field_type: str  # "text", "list", "date", "url", etc.
     format_hint: Optional[str] = None  # How to format display
 
-# Field display mappings - ALL 27 FIELDS
+# Field display mappings - NEW 27 FIELDS (aligned with UserProfile in models/profile.py)
 FIELD_DISPLAY_MAP = {
-    # Essential Information (12 fields)
-    "current_role": {"label": "Current Position", "type": "text", "icon": "briefcase"},
-    "current_company": {"label": "Company", "type": "text", "icon": "building"},
-    "target_role": {"label": "Target Role", "type": "text", "icon": "target"},
-    "target_industry": {"label": "Target Industry", "type": "text", "icon": "industry"},
-    # "career_goal" removed - deprecated, use target_role instead
-    "years_experience": {"label": "Experience", "type": "text", "icon": "clock"},
-    "skills": {"label": "Skills", "type": "badges", "icon": "tools"},
-    "education": {"label": "Education", "type": "text", "icon": "graduation"},
-    "location": {"label": "Location", "type": "text", "icon": "location"},
-    "work_preferences": {"label": "Work Preferences", "type": "text", "icon": "settings"},
-    "target_company_type": {"label": "Company Type", "type": "text", "icon": "building"},
-    "target_company": {"label": "Target Company", "type": "text", "icon": "building"},
-    
-    # Soft Skills (4 fields)
+    # ========================================================================
+    # ESSENTIAL INFO (10 fields)
+    # ========================================================================
+    # Career Goal fields (4 - role, industry, company type, location)
+    "target_role": {"label": "Target Role", "type": "text", "icon": "briefcase"},
+    "target_industry": {"label": "Target Industry", "type": "text", "icon": "building"},
+    "target_company": {"label": "Preferred Company Type", "type": "text", "icon": "office"},
+    "target_location": {"label": "Preferred Location", "type": "text", "icon": "map-pin"},
+    # Other Essential fields (6)
+    "min_salary_fulltime": {"label": "Min Full-Time Salary", "type": "currency", "icon": "currency-dollar"},
+    "min_salary_parttime": {"label": "Min Part-Time Rate", "type": "currency", "icon": "currency-dollar"},
+    "availability_to_start": {"label": "Availability", "type": "text", "icon": "clock"},
+    "preferred_hours_per_week": {"label": "Preferred Hours/Week", "type": "text", "icon": "clock"},
+    "visa_sponsorship_required": {"label": "Visa Sponsorship", "type": "text", "icon": "document"},
+    "working_language_pref": {"label": "Working Languages", "type": "text", "icon": "language"},
+
+    # ========================================================================
+    # CAREER PRIORITIES (6 fields - 1-5 rating scale)
+    # ========================================================================
+    "purpose_culture_priority": {"label": "Purpose & Culture Priority", "type": "rating", "icon": "heart"},
+    "diversity_inclusion_priority": {"label": "Diversity & Inclusion Priority", "type": "rating", "icon": "users"},
+    "career_growth_priority": {"label": "Career Growth Priority", "type": "rating", "icon": "chart-bar"},
+    "work_life_balance_priority": {"label": "Work-Life Balance Priority", "type": "rating", "icon": "scale"},
+    "tech_stack_priority": {"label": "Tech Stack Priority", "type": "rating", "icon": "code"},
+    "location_flexibility_priority": {"label": "Location Flexibility Priority", "type": "rating", "icon": "map"},
+
+    # ========================================================================
+    # SOFT SKILLS (4 fields)
+    # ========================================================================
     "communication_style": {"label": "Communication Style", "type": "text", "icon": "chat"},
     "teamwork_leadership": {"label": "Leadership Style", "type": "text", "icon": "users"},
     "adaptability_creativity": {"label": "Creativity", "type": "text", "icon": "lightbulb"},
     "personality_type": {"label": "Personality", "type": "text", "icon": "user"},
-    
-    # Extended Information (11 fields)
-    "name": {"label": "Name", "type": "text", "icon": "user"},
-    "email": {"label": "Email", "type": "text", "icon": "mail"},
-    "project_experience": {"label": "Projects", "type": "narrative", "icon": "folder"},
-    "certifications": {"label": "Certifications", "type": "badges", "icon": "certificate"},
-    "languages": {"label": "Languages", "type": "badges", "icon": "language"},
-    "interests_hobbies": {"label": "Interests", "type": "text", "icon": "heart"},
-    "achievements": {"label": "Achievements", "type": "narrative", "icon": "trophy"},
-    "portfolio_links": {"label": "Portfolio", "type": "links", "icon": "link"},
-    "published_works": {"label": "Publications", "type": "list", "icon": "book"},
-    "references": {"label": "References", "type": "text", "icon": "check"},
-    "motivation_drivers": {"label": "Motivations", "type": "text", "icon": "fire"},
-    "problem_solving_approach": {"label": "Problem Solving", "type": "text", "icon": "puzzle"},
-    "work_style": {"label": "Work Style", "type": "text", "icon": "workflow"},
+
+    # ========================================================================
+    # RESUME DATA (7 fields - removed resume_city, resume_country)
+    # ========================================================================
+    "current_role": {"label": "Current Role", "type": "text", "icon": "briefcase"},
+    "resume_full_name": {"label": "Name", "type": "text", "icon": "user"},
+    "resume_email": {"label": "Email", "type": "text", "icon": "mail"},
+    "resume_education": {"label": "Education", "type": "list", "icon": "graduation"},
+    "resume_work_experience": {"label": "Work Experience", "type": "list", "icon": "briefcase"},
+    "resume_skills": {"label": "Skills", "type": "badges", "icon": "tools"},
+    "resume_certifications": {"label": "Certifications", "type": "badges", "icon": "certificate"},
 }
 
 # Template-specific default sections configuration

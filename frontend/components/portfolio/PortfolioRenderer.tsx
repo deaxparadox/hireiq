@@ -94,6 +94,23 @@ const templateRegistry: Record<string, React.ComponentType<any>> = {
   'dynamic_profile': DynamicTemplate,
 };
 
+// Profile fields list (27 total) - used for counting filled fields
+// Must match backend/models/profile.py and frontend/components/profile/ProfileModal.tsx
+const PROFILE_FIELDS = [
+  // Essential (10)
+  'target_role', 'target_industry', 'target_company', 'target_location',
+  'min_salary_fulltime', 'min_salary_parttime', 'availability_to_start',
+  'preferred_hours_per_week', 'visa_sponsorship_required', 'working_language_pref',
+  // Career Priorities (6)
+  'purpose_culture_priority', 'diversity_inclusion_priority', 'career_growth_priority',
+  'work_life_balance_priority', 'tech_stack_priority', 'location_flexibility_priority',
+  // Soft Skills (4)
+  'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type',
+  // Resume (7)
+  'current_role', 'resume_full_name', 'resume_email', 'resume_education',
+  'resume_work_experience', 'resume_skills', 'resume_certifications'
+];
+
 interface PortfolioRendererProps {
   profileData: Record<string, any>;
   sessionId?: string;
@@ -299,12 +316,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       return;
     }
 
-    // Original auto-generation logic (for backward compatibility)
-    const filledFields = Object.values(profileData).filter(v =>
-      v && v !== '' && (!Array.isArray(v) || v.length > 0)
-    ).length;
+    // Count only the 27 actual profile fields (not system fields like id, user_id, etc.)
+    const filledFields = PROFILE_FIELDS.filter(field => {
+      const value = profileData[field];
+      return value && value !== '' && (!Array.isArray(value) || value.length > 0);
+    }).length;
 
-    console.log('📊 Profile has', filledFields, 'filled fields');
+    console.log('📊 Profile has', filledFields, 'filled fields out of 27');
 
     if (filledFields >= 5 && hasTriggered) {
       console.log('✅ Enough data and user has triggered, checking if generation needed');
@@ -336,10 +354,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     generatePortfolio(true); // Force regeneration
   };
 
-  // Count filled fields for display
-  const filledFieldCount = Object.values(profileData).filter(v => 
-    v && v !== '' && (!Array.isArray(v) || v.length > 0)
-  ).length;
+  // Count filled fields for display - uses PROFILE_FIELDS constant defined at top of file
+  const filledFieldCount = PROFILE_FIELDS.filter(field => {
+    const value = profileData[field];
+    return value && value !== '' && (!Array.isArray(value) || value.length > 0);
+  }).length;
 
   // LOADING STATE
   if (isLoading) {

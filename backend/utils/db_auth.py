@@ -13,6 +13,30 @@ from config.settings import settings
 
 logger = logging.getLogger(__name__)
 
+# Priority rating mappings for career priorities (1-5 scale)
+# Frontend sends numbers, we convert to text before saving to database
+PRIORITY_LABELS = {
+    1: "Not important",
+    2: "Slightly important",
+    3: "Moderately important",
+    4: "Important",
+    5: "Very important"
+}
+
+def convert_priority_to_text(value: Any) -> Optional[str]:
+    """
+    Convert priority rating from number to text label for database storage.
+    Frontend sends numbers (1-5), database stores text.
+    """
+    if value is None:
+        return None
+    if isinstance(value, int):
+        return PRIORITY_LABELS.get(value)
+    if isinstance(value, str):
+        # Already text, return as-is
+        return value
+    return None
+
 class DatabaseAuthManager:
     """Manages authentication-related database operations (ENHANCED for expanded schema)"""
     
@@ -118,25 +142,25 @@ class DatabaseAuthManager:
             return False
     
     async def get_user_profile(self, user_id: str) -> Optional[Dict[str, Any]]:
-        """Get user profile from database (PRESERVED)"""
+        """Get user profile from database"""
         print(f"🔍 DB: get_user_profile called for user {user_id}")
-        
+
         if not self.supabase:
             print(f"❌ DB: No Supabase client for profile fetch")
             return None
-        
+
         try:
             result = self.supabase.table('user_profiles').select('*').eq('user_id', user_id).execute()
-            
+
             print(f"🔍 DB: Profile query result: {result.data}")
-            
+
             if result.data and len(result.data) > 0:
                 print(f"✅ DB: Found profile for user {user_id}")
                 return result.data[0]
             else:
                 print(f"⚠️ DB: No profile found for user {user_id}")
                 return None
-                
+
         except Exception as e:
             print(f"❌ DB: Failed to get user profile {user_id}: {e}")
             logger.error(f"Failed to get user profile {user_id}: {e}")
@@ -160,59 +184,53 @@ class DatabaseAuthManager:
             print(f"🔄 DB: Syncing expanded profile for user {email}")
             logger.info(f"Syncing expanded profile for user {email}")
             
-            # FIXED: Map fields correctly to actual Supabase table schema
-            # Based on actual table inspection: no 'name' or 'email' fields
+            # Map profile_data fields to actual database column names (27-field model)
             db_profile_data = {
                 'user_id': user_id,  # Always include user_id
 
-                # Basic Profile Information (matching actual table schema)
-                'current_role': profile_data.get('current_role'),  # ✅ Exists in table
-                'career_goal': profile_data.get('career_goal'),    # ✅ Exists in table
-                'years_experience': profile_data.get('years_experience'),  # ✅ Exists in table
-                'education': profile_data.get('education'),        # ✅ Exists in table
-                'current_company': profile_data.get('current_company'),  # ✅ Exists in table
-
-                # Skills and Experience - ✅ All exist in table
-                'skills': profile_data.get('skills', []),
-                'certifications': profile_data.get('certifications'),
-                'languages': profile_data.get('languages'),
-                'project_experience': profile_data.get('project_experience'),
-
-                # Work Preferences and Targets - ✅ All exist in table
-                'location': profile_data.get('location'),
-                'work_preferences': profile_data.get('work_preferences'),
-                'target_industry': profile_data.get('target_industry'),
-                'target_company_type': profile_data.get('target_company_type'),
-                'target_company': profile_data.get('target_company'),
+                # ========================================================================
+                # ESSENTIAL INFO (10 fields)
+                # ========================================================================
                 'target_role': profile_data.get('target_role'),
+                'target_industry': profile_data.get('target_industry'),
+                'target_company': profile_data.get('target_company'),
+                'target_location': profile_data.get('target_location'),
+                'min_salary_fulltime': profile_data.get('min_salary_fulltime'),
+                'min_salary_parttime': profile_data.get('min_salary_parttime'),
+                'availability_to_start': profile_data.get('availability_to_start'),
+                'preferred_hours_per_week': profile_data.get('preferred_hours_per_week'),
+                'visa_sponsorship_required': profile_data.get('visa_sponsorship_required'),
+                'working_language_pref': profile_data.get('working_language_pref'),
 
-                # Career Priorities (1-5 ratings) - ✅ All exist in table
-                'purpose_culture_priority': profile_data.get('purpose_culture_priority'),
-                'diversity_inclusion_priority': profile_data.get('diversity_inclusion_priority'),
-                'career_growth_priority': profile_data.get('career_growth_priority'),
-                'work_life_balance_priority': profile_data.get('work_life_balance_priority'),
-                'tech_stack_priority': profile_data.get('tech_stack_priority'),
-                'location_flexibility_priority': profile_data.get('location_flexibility_priority'),
+                # ========================================================================
+                # CAREER PRIORITIES (6 fields - convert numbers to text labels)
+                # Frontend sends numbers (1-5), we convert to text before saving
+                # ========================================================================
+                'purpose_culture_priority': convert_priority_to_text(profile_data.get('purpose_culture_priority')),
+                'diversity_inclusion_priority': convert_priority_to_text(profile_data.get('diversity_inclusion_priority')),
+                'career_growth_priority': convert_priority_to_text(profile_data.get('career_growth_priority')),
+                'work_life_balance_priority': convert_priority_to_text(profile_data.get('work_life_balance_priority')),
+                'tech_stack_priority': convert_priority_to_text(profile_data.get('tech_stack_priority')),
+                'location_flexibility_priority': convert_priority_to_text(profile_data.get('location_flexibility_priority')),
 
-                # Personality and Style Fields - ✅ All exist in table
+                # ========================================================================
+                # SOFT SKILLS (4 fields)
+                # ========================================================================
                 'communication_style': profile_data.get('communication_style'),
                 'teamwork_leadership': profile_data.get('teamwork_leadership'),
                 'adaptability_creativity': profile_data.get('adaptability_creativity'),
                 'personality_type': profile_data.get('personality_type'),
 
-                # Personal Information - ✅ All exist in table
-                'interests_hobbies': profile_data.get('interests_hobbies'),
-                'achievements': profile_data.get('achievements'),
-
-                # Portfolio and Published Works - ✅ All exist in table
-                'portfolio_links': profile_data.get('portfolio_links', []),
-                'published_works': profile_data.get('published_works', [])
-
-                # REMOVED: Fields that don't exist in actual table:
-                # - problem_solving_approach
-                # - work_style
-                # - motivation_drivers
-                # - references
+                # ========================================================================
+                # RESUME DATA (7 fields)
+                # ========================================================================
+                'current_role': profile_data.get('current_role'),
+                'resume_full_name': profile_data.get('resume_full_name'),
+                'resume_email': profile_data.get('resume_email'),
+                'resume_education': profile_data.get('resume_education'),
+                'resume_work_experience': profile_data.get('resume_work_experience'),
+                'resume_skills': profile_data.get('resume_skills', []),
+                'resume_certifications': profile_data.get('resume_certifications'),
             }
             
             # NO MORE ENUM MAPPINGS - Users can type whatever they want!
@@ -222,7 +240,7 @@ class DatabaseAuthManager:
             for key, value in db_profile_data.items():
                 if value is not None:
                     # CRITICAL: Handle PostgreSQL TEXT[] array fields correctly FIRST
-                    if key in ['skills', 'languages', 'portfolio_links', 'published_works', 'certifications', 'interests_hobbies']:
+                    if key in ['resume_skills', 'resume_certifications']:
                         # DEBUGGING: Log what we received
                         print(f"🔧 DB: Processing array field '{key}': {type(value)} = {value}")
                         
@@ -810,23 +828,35 @@ async def log_user_interaction(thread_id: str, user_id: Optional[str], interacti
 def calculate_profile_completion(profile_data: Dict[str, Any]) -> float:
     """
     Calculate profile completion percentage based on 27 fields
-    This ensures consistency with frontend calculation
+    This ensures consistency with frontend calculation and UserProfile model
     """
-    # All 27 fields that count toward completion
+    # All 27 fields that count toward completion (matching UserProfile in models/profile.py)
     ALL_PROFILE_FIELDS = [
-        # Essential (12)
-        'current_role', 'current_company', 'target_industry', 'target_company',
-        'work_preferences', 'target_company_type', 'target_role', 'career_goal',
-        'years_experience', 'skills', 'education', 'location',
-        
-        # Soft Skills (4)
+        # ========================================================================
+        # ESSENTIAL INFO (10 fields)
+        # ========================================================================
+        'target_role', 'target_industry', 'target_company', 'target_location',
+        'min_salary_fulltime', 'min_salary_parttime', 'availability_to_start',
+        'preferred_hours_per_week', 'visa_sponsorship_required', 'working_language_pref',
+
+        # ========================================================================
+        # CAREER PRIORITIES (6 fields - 1-5 rating scale)
+        # ========================================================================
+        'purpose_culture_priority', 'diversity_inclusion_priority',
+        'career_growth_priority', 'work_life_balance_priority',
+        'tech_stack_priority', 'location_flexibility_priority',
+
+        # ========================================================================
+        # SOFT SKILLS (4 fields)
+        # ========================================================================
         'communication_style', 'teamwork_leadership', 'adaptability_creativity',
         'personality_type',
-        
-        # Extended (11)
-        'name', 'project_experience', 'certifications', 'languages',
-        'interests_hobbies', 'achievements', 'portfolio_links', 'published_works',
-        'references', 'motivation_drivers', 'problem_solving_approach'
+
+        # ========================================================================
+        # RESUME DATA (7 fields)
+        # ========================================================================
+        'current_role', 'resume_full_name', 'resume_email', 'resume_education',
+        'resume_work_experience', 'resume_skills', 'resume_certifications'
     ]
     
     filled_count = 0

@@ -207,82 +207,57 @@ class CompanyInfo(BaseModel):
     strategy_weight: Optional[float] = None
 
 class UserProfile(BaseModel):
-    """Comprehensive user profile model - synced with Supabase user_profiles table"""
-    # Basic information
-    name: Optional[str] = Field(None, max_length=100)
-    current_role: Optional[str] = Field(None, max_length=200)
-    career_goal: Optional[str] = Field(None, max_length=200, deprecated=True)  # DEPRECATED: Use target_role instead
+    """
+    User profile model - matches frontend ProfileModal fields exactly
+    Only fields from the profile modal are stored - no auto-extraction from chat
+    """
 
-    # Experience and skills
-    years_experience: Optional[int] = Field(None, ge=0, le=50)
-    skills: List[str] = Field(default_factory=list)
-    education: Optional[str] = Field(None, max_length=200)
+    # ========================================================================
+    # ESSENTIAL INFO (10 fields)
+    # ========================================================================
+    # Career Goal fields (4 fields - role, industry, company type, location)
+    target_role: Optional[str] = Field(None, max_length=200, description="Target job title or role")
+    target_industry: Optional[str] = Field(None, max_length=200, description="Target industry or sector")
+    target_company: Optional[str] = Field(None, max_length=200, description="Preferred company type or work environment")
+    target_location: Optional[str] = Field(None, max_length=200, description="Preferred work location (city, country, or 'Remote')")
 
-    # Preferences
-    location: Optional[str] = Field(None, max_length=100)
-    work_preferences: Optional[str] = None
-    target_industry: Optional[str] = Field(None, max_length=100)
-    target_company_type: Optional[str] = None
-
-    # Career Priorities (1-5 rating scale)
-    purpose_culture_priority: Optional[int] = Field(None, ge=1, le=5)
-    diversity_inclusion_priority: Optional[int] = Field(None, ge=1, le=5)
-    career_growth_priority: Optional[int] = Field(None, ge=1, le=5)
-    work_life_balance_priority: Optional[int] = Field(None, ge=1, le=5)
-    tech_stack_priority: Optional[int] = Field(None, ge=1, le=5)
-    location_flexibility_priority: Optional[int] = Field(None, ge=1, le=5)
-
-    # Compensation
+    # Other Essential fields (6 fields)
     min_salary_fulltime: Optional[int] = Field(None, ge=0, description="Minimum full-time salary per year")
     min_salary_parttime: Optional[int] = Field(None, ge=0, description="Minimum part-time hourly rate")
-
-    # Availability
     availability_to_start: Optional[str] = Field(None, description="When user can start: immediately, 2_weeks, 1_month, 2_months, 3_months")
     preferred_hours_per_week: Optional[int] = Field(None, ge=0, le=168, description="Preferred weekly work hours")
-    timezone: Optional[str] = Field(None, max_length=50, description="User timezone (IANA format)")
+    visa_sponsorship_required: Optional[str] = Field(None, max_length=10, description="Visa sponsorship requirement: yes or no")
+    working_language_pref: Optional[str] = Field(None, max_length=500, description="Preferred working languages (comma-separated)")
 
-    # Power Skills / Soft Skills
+    # ========================================================================
+    # CAREER PRIORITIES (6 fields - stored as text labels in database)
+    # Frontend sends numbers (1-5), backend converts to text before saving
+    # ========================================================================
+    purpose_culture_priority: Optional[Union[int, str]] = Field(None, description="Mission-driven work, company values")
+    diversity_inclusion_priority: Optional[Union[int, str]] = Field(None, description="Diverse teams, inclusive environment")
+    career_growth_priority: Optional[Union[int, str]] = Field(None, description="Learning opportunities, mentorship")
+    work_life_balance_priority: Optional[Union[int, str]] = Field(None, description="Flexible hours, reasonable workload")
+    tech_stack_priority: Optional[Union[int, str]] = Field(None, description="Modern technologies, cutting-edge tools")
+    location_flexibility_priority: Optional[Union[int, str]] = Field(None, description="Remote work, hybrid options")
+
+    # ========================================================================
+    # SOFT SKILLS (4 fields)
+    # ========================================================================
     communication_style: Optional[str] = Field(None, max_length=200, description="Self-assessed communication style")
     teamwork_leadership: Optional[str] = Field(None, max_length=200, description="Teamwork and leadership approach")
     adaptability_creativity: Optional[str] = Field(None, max_length=200, description="Adaptability and problem-solving style")
     personality_type: Optional[str] = Field(None, max_length=100, description="Personality type (e.g., MBTI)")
 
-    # Resume Data (stored as nested object, maps to JSONB in Supabase)
+    # ========================================================================
+    # RESUME DATA (7 fields - removed resume_city, resume_country)
+    # ========================================================================
+    current_role: Optional[str] = Field(None, max_length=200, description="Current or most recent job title")
     resume_full_name: Optional[str] = Field(None, max_length=100)
     resume_email: Optional[str] = Field(None, max_length=255)
-    resume_city: Optional[str] = Field(None, max_length=100)
-    resume_country: Optional[str] = Field(None, max_length=100)
-    resume_education: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
-    resume_work_experience: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
-    resume_skills: Optional[List[str]] = Field(default_factory=list)
-    resume_certifications: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
-    resume_projects: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
-    resume_languages: Optional[List[str]] = Field(default_factory=list)
-    resume_achievements: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
-    resume_published_works: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
-    resume_interests: Optional[List[str]] = Field(default_factory=list)
-
-    # Current context
-    company: Optional[str] = Field(None, max_length=200)
-
-    # Metadata
-    profile_completeness: Optional[float] = Field(default=0.0, ge=0.0, le=1.0)
-    last_updated: Optional[datetime] = Field(default_factory=datetime.now)
-    confidence_scores: Dict[str, float] = Field(default_factory=dict)
-
-    @validator('skills')
-    def validate_skills(cls, v):
-        """Clean and validate skills list"""
-        if v:
-            return [skill.strip() for skill in v if skill and skill.strip()]
-        return []
-
-    @validator('years_experience')
-    def validate_experience(cls, v):
-        """Validate years of experience"""
-        if v is not None and (v < 0 or v > 50):
-            raise ValueError("Years of experience must be between 0 and 50")
-        return v
+    resume_education: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="Array of education entries")
+    resume_work_experience: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="Array of work experience entries")
+    resume_skills: Optional[List[str]] = Field(default_factory=list, description="Array of skills")
+    resume_certifications: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="Array of certifications")
 
     @validator('availability_to_start')
     def validate_availability(cls, v):
@@ -292,49 +267,59 @@ class UserProfile(BaseModel):
             raise ValueError(f"availability_to_start must be one of: {valid_options}")
         return v
 
+    @validator('resume_skills')
+    def validate_resume_skills(cls, v):
+        """Clean and validate resume skills list"""
+        if v:
+            return [skill.strip() for skill in v if skill and skill.strip()]
+        return []
+
     def calculate_completeness(self) -> float:
-        """Calculate profile completeness score - matches Supabase function"""
-        total_fields = 20
+        """
+        Calculate profile completeness score based on frontend ALL_PROFILE_FIELDS
+        Total: 28 fields (Essential: 10, Career Priorities: 6, Soft Skills: 4, Resume: 7)
+        """
+        total_fields = 27
         filled_fields = 0
 
-        # Basic Info (3 fields - career_goal deprecated)
-        if self.name: filled_fields += 1
-        if self.current_role: filled_fields += 1
-        if self.years_experience is not None: filled_fields += 1
-
-        # Skills & Education (3 fields)
-        if self.skills: filled_fields += 1
-        if self.education: filled_fields += 1
-        if self.location: filled_fields += 1
-
-        # Preferences (3 fields)
-        if self.work_preferences: filled_fields += 1
+        # Essential Info (10 fields)
+        # Career Goal fields (4 - role, industry, company type, location)
+        if self.target_role: filled_fields += 1
         if self.target_industry: filled_fields += 1
-        if self.target_company_type: filled_fields += 1
-
-        # Compensation (2 fields)
+        if self.target_company: filled_fields += 1
+        if self.target_location: filled_fields += 1
+        # Other Essential fields (6)
         if self.min_salary_fulltime is not None: filled_fields += 1
         if self.min_salary_parttime is not None: filled_fields += 1
-
-        # Availability (3 fields)
         if self.availability_to_start: filled_fields += 1
         if self.preferred_hours_per_week is not None: filled_fields += 1
-        if self.timezone: filled_fields += 1
+        if self.visa_sponsorship_required: filled_fields += 1
+        if self.working_language_pref: filled_fields += 1
 
-        # Power Skills (4 fields)
+        # Career Priorities (6 fields)
+        if self.purpose_culture_priority is not None: filled_fields += 1
+        if self.diversity_inclusion_priority is not None: filled_fields += 1
+        if self.career_growth_priority is not None: filled_fields += 1
+        if self.work_life_balance_priority is not None: filled_fields += 1
+        if self.tech_stack_priority is not None: filled_fields += 1
+        if self.location_flexibility_priority is not None: filled_fields += 1
+
+        # Soft Skills (4 fields)
         if self.communication_style: filled_fields += 1
         if self.teamwork_leadership: filled_fields += 1
         if self.adaptability_creativity: filled_fields += 1
         if self.personality_type: filled_fields += 1
 
-        # Resume Data (1 field - check if has any content)
-        has_resume_data = any([
-            self.resume_full_name, self.resume_email, self.resume_education,
-            self.resume_work_experience, self.resume_skills, self.resume_projects
-        ])
-        if has_resume_data: filled_fields += 1
+        # Resume Data (7 fields - removed resume_city, resume_country)
+        if self.current_role: filled_fields += 1
+        if self.resume_full_name: filled_fields += 1
+        if self.resume_email: filled_fields += 1
+        if self.resume_education: filled_fields += 1
+        if self.resume_work_experience: filled_fields += 1
+        if self.resume_skills: filled_fields += 1
+        if self.resume_certifications: filled_fields += 1
 
-        return filled_fields / total_fields
+        return round(filled_fields / total_fields, 2)
 
 class SearchResults(BaseModel):
     """Search results with comprehensive metadata"""
@@ -532,48 +517,70 @@ def sanitize_for_frontend(data: Dict[str, Any]) -> Dict[str, Any]:
     return sanitized
 
 def merge_profiles(existing: UserProfile, new_data: Dict[str, Any]) -> UserProfile:
-    """Merge new profile data with existing profile"""
-    
+    """
+    Merge new profile data with existing profile
+    NOTE: No auto-extraction from chat - only manual ProfileModal updates
+    """
+
     profile_dict = existing.dict()
-    
-    # Merge fields with conflict resolution
+
+    # Merge fields - simple override for all fields
     for field, value in new_data.items():
         if value is None or value == "":
             continue
-            
-        if field == 'skills':
-            # Merge skills lists
-            existing_skills = set(profile_dict.get('skills', []))
-            new_skills = set(value if isinstance(value, list) else [value])
-            profile_dict['skills'] = list(existing_skills | new_skills)
+
+        # Handle array fields (resume_skills, etc.)
+        if field in ['resume_skills'] and isinstance(value, list):
+            # Merge lists
+            existing_items = set(profile_dict.get(field, []))
+            new_items = set(value)
+            profile_dict[field] = list(existing_items | new_items)
         else:
             # Override other fields
             profile_dict[field] = value
-    
-    profile_dict['last_updated'] = datetime.now()
-    
-    # Recalculate completeness
-    temp_profile = UserProfile(**profile_dict)
-    profile_dict['profile_completeness'] = temp_profile.calculate_completeness()
-    
+
     return UserProfile(**profile_dict)
 
 def validate_extraction_fields(fields: Dict[str, Any]) -> Dict[str, Any]:
-    """Validate and clean extraction fields"""
-    
+    """
+    Validate and clean profile fields from ProfileModal
+    NOTE: No auto-extraction - only validates manually entered fields
+    """
+
     valid_fields = {}
-    
-    # Define field validators
+
+    # Define field validators - only for ProfileModal fields
     field_validators = {
-        'target_industry': lambda x: isinstance(x, str) and len(x) > 1,
-        'location': lambda x: isinstance(x, str) and len(x) > 1,
-        'target_company_type': lambda x: x in [t.value for t in CompanyType],
-        'company': lambda x: isinstance(x, str) and len(x) > 1,
-        'current_role': lambda x: isinstance(x, str) and len(x) > 1,
-        # 'career_goal' removed - deprecated, use target_role instead
-        'years_experience': lambda x: isinstance(x, (int, float)) and 0 <= x <= 50,
-        'skills': lambda x: isinstance(x, list) and len(x) > 0,
-        'work_preferences': lambda x: x in [p.value for p in WorkPreference]
+        # Essential fields
+        'career_goal': lambda x: isinstance(x, str) and len(x) > 1,
+        'min_salary_fulltime': lambda x: isinstance(x, (int, float)) and x >= 0,
+        'min_salary_parttime': lambda x: isinstance(x, (int, float)) and x >= 0,
+        'availability_to_start': lambda x: x in ['immediately', '2_weeks', '1_month', '2_months', '3_months'],
+        'preferred_hours_per_week': lambda x: isinstance(x, (int, float)) and 0 <= x <= 168,
+        'timezone': lambda x: isinstance(x, str) and len(x) > 1,
+        'visa_sponsorship_required': lambda x: x in ['yes', 'no'],
+        'working_language_pref': lambda x: isinstance(x, str) and len(x) > 0,
+        # Career priorities (1-5 rating)
+        'purpose_culture_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
+        'diversity_inclusion_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
+        'career_growth_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
+        'work_life_balance_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
+        'tech_stack_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
+        'location_flexibility_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
+        # Soft skills
+        'communication_style': lambda x: isinstance(x, str) and len(x) > 1,
+        'teamwork_leadership': lambda x: isinstance(x, str) and len(x) > 1,
+        'adaptability_creativity': lambda x: isinstance(x, str) and len(x) > 1,
+        'personality_type': lambda x: isinstance(x, str) and len(x) > 1,
+        # Resume fields
+        'resume_full_name': lambda x: isinstance(x, str) and len(x) > 1,
+        'resume_email': lambda x: isinstance(x, str) and '@' in x,
+        'resume_city': lambda x: isinstance(x, str) and len(x) > 1,
+        'resume_country': lambda x: isinstance(x, str) and len(x) > 1,
+        'resume_education': lambda x: isinstance(x, list),
+        'resume_work_experience': lambda x: isinstance(x, list),
+        'resume_skills': lambda x: isinstance(x, list) and len(x) > 0,
+        'resume_certifications': lambda x: isinstance(x, list)
     }
     
     for field, value in fields.items():

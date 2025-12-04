@@ -359,3 +359,406 @@ for company in db_companies:
 - Result: User sees ONLY companies with jobs matching their query/profile
 
 ---
+
+
+Implementation Plan: Add Missing Profile Fields for Better Job Matching
+
+ Problem Statement
+
+ Critical Gap: User profile fields like visa_sponsorship, company_culture, working_language, and diversity_inclusion are not being used to filter search
+ results when the user doesn't explicitly mention them in their query.
+
+ Impact:
+ - User with "English-only" preference → Gets Dutch-only companies ❌
+ - User needs visa sponsorship → Gets companies that don't sponsor ❌
+ - User wants collaborative culture → Gets aggressive/competitive companies ❌
+ - User values DEI → Gets companies without diversity programs ❌
+
+ Root Cause Analysis (from codebase exploration):
+
+ 1. Missing from extraction schema:
+   - visa_sponsorship_required - NOT in extraction schema, NOT extracted
+   - company_culture_pref - NOT in extraction schema, NOT extracted
+   - diversity_inclusion_priority - Exists in UserProfile (1-5 scale) but NOT extracted from queries
+ 2. Extracted but NOT merged into search filters:
+   - working_language_pref - Extracted as "languages" array, but NO Supabase filter applied
+   - Search context has these fields but _apply_filters() doesn't use them
+ 3. Profile fallback gaps:
+   - target_role DOES fall back to profile (legacy.py:2354, 2409, 2519) ✅
+   - user_profile object IS passed in search_context ✅
+   - BUT: No code merges visa_sponsorship_required, working_language_pref, company_culture_pref from profile
+   - These 3 fields would need explicit fallback logic added
+
+ ---
+ Solution Overview
+
+ Add missing fields to complete extraction-to-search pipeline:
+
+ Phase 1: Models & Database ✅ (PARTIALLY DONE)
+
+ - CompanyInfo already has: working_language, diversity_inclusion ✅
+ - UserProfile already has: diversity_inclusion_priority ✅
+ - NEED TO ADD to UserProfile:
+   - visa_sponsorship_required: Optional[bool]
+   - company_culture_pref: Optional[List[str]]
+   - working_language_pref: Optional[List[str]] (clarify from generic "languages")
+
+ Phase 2: Extraction
+
+ - Update LLM extraction schema to extract these fields
+ - Add hints/prompts for better extraction accuracy
+
+ Phase 3: Search Context Merge + Filtering
+
+ - Enhance _gather_search_context() with profile fallbacks for all 4 fields
+ - Add Supabase filters for these fields
+ - Add scoring/relevance boosts
+
+ ---
+ Detailed Implementation
+
+ File 1: backend/models/profile.py
+
+ Location: Lines 242+ (after existing priorities)
+
+ Change: Add 3 new UserProfile fields
+
+ class UserProfile(BaseModel):
+     # ... existing fields ...
+
+     # Career Priorities (1-5 rating scale)
+     diversity_inclusion_priority: Optional[int] = Field(None, ge=1, le=5)
+     # ... other priorities ...
+
+     # NEW: Job Seeker Requirements (insert after line 242)
+     visa_sponsorship_required: Optional[bool] = Field(
+         None,
+         description="Whether user requires visa sponsorship"
+     )
+     working_language_pref: Optional[List[str]] = Field(
+         default_factory=list,
+         description="Preferred working languages (e.g., ['English', 'German'])"
+     )
+     company_culture_pref: Optional[List[str]] = Field(
+         default_factory=list,
+         description="Preferred company culture (e.g., ['collaborative', 'innovative'])"
+     )
+
+ Rationale:
+ - Boolean for visa (simpler than string options)
+ - Arrays for language/culture (support multiple preferences)
+ - Clear field names with _pref suffix to distinguish from extracted data
+
+ ---
+ File 2: backend/graph/nodes/extraction/extraction_llm.py
+
+ Location: Lines 117-151 (EXTRACTION_SCHEMA)
+
+ Change 1: Add new extractable fields to schema
+
+ EXTRACTION_SCHEMA = {
+     "properties": {
+         "entities": {
+             "properties": {
+                 # ... existing fields ...
+                 "languages": {"type": ["array", "null"]},  # KEEP existing
+
+                 # NEW: Job seeker requirements
+                 "visa_sponsorship_required": {
+                     "type": ["boolean", "null"],
+                     "description": "Whether user needs visa sponsorship"
+                 },
+                 "working_language_pref": {
+                     "type": ["array", "null"],
+                     "items": {"type": "string"},
+                     "description": "Preferred working languages"
+                 },
+                 "company_culture_pref": {
+                     "type": ["array", "null"],
+                     "items": {"type": "string"},
+                     "description": "Preferred company culture traits"
+                 },
+                 # diversity_inclusion_priority already in profile, extract if mentioned
+                 # ... rest of schema
+
+ Change 2: Add extraction prompt guidance (around line 595)
+
+ # Add to system message or extraction hints:
+ """
+ JOB SEEKER REQUIREMENTS:
+ - visa_sponsorship_required: TRUE if user mentions visa/work permit/sponsorship
+   Examples: "I need visa sponsorship", "require work permit", "H1B needed"
+
+ - working_language_pref: Extract working language preferences (NOT resume languages)
+   Examples: "English-speaking roles", "Dutch required", "bilingual environment"
+
+ - company_culture_pref: Extract culture preferences
+   Examples: "collaborative environment", "innovative culture", "fast-paced startup"
+   Valid values: collaborative, innovative, fast-paced, flexible, inclusive, data-driven
+ """
+
+ ---
+ File 3: backend/graph/nodes/extraction/extraction.py
+
+ Location: Lines 275-307 (field_mapping for SearchContext preservation)
+
+ Change: Add new field mappings
+
+ field_mapping = {
+     # ... existing mappings ...
+     'visa_sponsorship': 'visa_sponsorship_required',  # NEW
+     'working_language': 'working_language_pref',      # NEW
+     'company_culture': 'company_culture_pref',        # NEW
+ }
+
+ ---
+ File 4: backend/graph/nodes/search/legacy.py
+
+ Location 1: Lines 2296-2550 (_gather_search_context())
+
+ Change 1: Add profile fallbacks for new fields
+
+ def _gather_search_context(state: ConversationState, thread_id: str) -> Dict[str, Any]:
+     normalized = state.get("normalized_fields", {})
+     extracted = state.get("extracted_fields", {})
+     user_profile = state.get("profile", {})
+
+     search_context = {
+         # ... existing fields ...
+
+         # NEW: Profile fallbacks for job seeker requirements
+         "visa_sponsorship_required": (
+             normalized.get("visa_sponsorship_required") or
+             extracted.get("visa_sponsorship_required") or
+             user_profile.get("visa_sponsorship_required")  # FALLBACK
+         ),
+
+         "working_language_pref": (
+             normalized.get("working_language_pref") or
+             extracted.get("working_language_pref") or
+             user_profile.get("working_language_pref")  # FALLBACK
+         ),
+
+         "company_culture_pref": (
+             normalized.get("company_culture_pref") or
+             extracted.get("company_culture_pref") or
+             user_profile.get("company_culture_pref")  # FALLBACK
+         ),
+
+         "diversity_inclusion_pref": (
+             user_profile.get("diversity_inclusion_priority")  # Use profile priority
+         ),
+     }
+
+     # Log profile usage for debugging
+     if search_context.get("visa_sponsorship_required") and not extracted.get("visa_sponsorship_required"):
+         logger.info(f"[{thread_id}] Using visa_sponsorship from profile: {search_context['visa_sponsorship_required']}")
+
+     return search_context
+
+ Location 2: Lines 400-480 (_apply_filters())
+
+ Change 2: Add Supabase filters for new fields
+
+ def _apply_filters(query, filters: Dict[str, Any], logger, thread_id: str):
+     # ... existing filters ...
+
+     # NEW: Visa sponsorship filter
+     if filters.get("visa_sponsorship_required") is True:
+         query = query.eq("visa_sponsorship_available", True)
+         logger.info(f"  ✓ visa_sponsorship filter applied")
+
+     # NEW: Working language filter
+     if filters.get("working_language_pref"):
+         query = query.overlaps("working_language", filters["working_language_pref"])
+         logger.info(f"  ✓ working_language filter: {filters['working_language_pref']}")
+
+     # NEW: Company culture filter
+     if filters.get("company_culture_pref"):
+         query = query.overlaps("culture_keywords", filters["company_culture_pref"])
+         logger.info(f"  ✓ company_culture filter: {filters['company_culture_pref']}")
+
+     # NEW: Diversity & inclusion filter
+     if filters.get("diversity_inclusion_pref") and filters["diversity_inclusion_pref"] >= 4:
+         query = query.not_.is_("diversity_inclusion", "null")
+         logger.info(f"  ✓ diversity_inclusion filter (priority: {filters['diversity_inclusion_pref']})")
+
+     return query
+
+ ---
+ File 5: backend/graph/nodes/search/scoring.py
+
+ Location: Lines 189-250 (scoring calculation)
+
+ Change: Add scoring adjustments
+
+ def calculate_company_score(company, user_profile, search_params):
+     score = 0.0
+
+     # ... existing scoring ...
+
+     # NEW: Visa sponsorship match (HIGH PRIORITY)
+     if user_profile.get("visa_sponsorship_required") is True:
+         if company.get("visa_sponsorship_available") is True:
+             score += 0.15  # Bonus
+         else:
+             score -= 0.5   # Heavy penalty (filters out effectively)
+
+     # NEW: Working language match (HIGH PRIORITY)
+     user_langs = user_profile.get("working_language_pref", [])
+     company_langs = company.get("working_language", [])
+     if user_langs and company_langs:
+         overlap = len(set(user_langs) & set(company_langs))
+         if overlap > 0:
+             score += 0.15
+         else:
+             score -= 0.3  # Penalty for mismatch
+
+     # NEW: Company culture match (MEDIUM PRIORITY)
+     user_culture = user_profile.get("company_culture_pref", [])
+     company_culture = company.get("culture_keywords", [])
+     if user_culture and company_culture:
+         overlap = len(set(user_culture) & set(company_culture))
+         ratio = overlap / len(user_culture) if user_culture else 0
+         score += ratio * 0.1  # 0-0.1 bonus
+
+     # NEW: Diversity & inclusion match (MEDIUM PRIORITY)
+     diversity_priority = user_profile.get("diversity_inclusion_priority", 0)
+     if diversity_priority >= 4:  # High priority
+         diversity_metrics = company.get("diversity_inclusion", {})
+         if isinstance(diversity_metrics, dict) and diversity_metrics:
+             diversity_score = diversity_metrics.get("score", 0) / 100
+             score += diversity_score * 0.1
+
+     return score
+
+ ---
+ File 6: Database Migration (Supabase)
+
+ Required SQL:
+
+ -- Add visa_sponsorship_available to companies table
+ ALTER TABLE companies
+ ADD COLUMN IF NOT EXISTS visa_sponsorship_available BOOLEAN DEFAULT FALSE;
+
+ -- working_language, culture_keywords, diversity_inclusion already exist
+
+ -- Add to user_profiles table
+ ALTER TABLE user_profiles
+ ADD COLUMN IF NOT EXISTS visa_sponsorship_required BOOLEAN DEFAULT NULL,
+ ADD COLUMN IF NOT EXISTS working_language_pref TEXT[] DEFAULT '{}',
+ ADD COLUMN IF NOT EXISTS company_culture_pref TEXT[] DEFAULT '{}';
+
+ -- Add indexes
+ CREATE INDEX IF NOT EXISTS idx_companies_visa ON companies(visa_sponsorship_available);
+ CREATE INDEX IF NOT EXISTS idx_companies_working_language ON companies USING GIN(working_language);
+ CREATE INDEX IF NOT EXISTS idx_companies_culture ON companies USING GIN(culture_keywords);
+
+ ---
+ Testing Plan
+
+ Test 1: Visa Sponsorship
+
+ # Set profile
+ curl -X PUT http://localhost:8000/user/profile -d '{
+   "visa_sponsorship_required": true,
+   "location": "Amsterdam"
+ }'
+
+ # Query WITHOUT mentioning visa
+ curl -X POST http://localhost:8000/chat -d '{
+   "session_id": "test-visa-1",
+   "content": "Find me fintech companies in Amsterdam"
+ }'
+
+ Expected: Only companies with visa_sponsorship_available=true
+
+ Test 2: Working Language
+
+ # Set profile
+ curl -X PUT http://localhost:8000/user/profile -d '{
+   "working_language_pref": ["English"],
+   "location": "Amsterdam"
+ }'
+
+ # Query WITHOUT mentioning language
+ curl -X POST http://localhost:8000/chat -d '{
+   "session_id": "test-lang-1",
+   "content": "Show me tech companies in Amsterdam"
+ }'
+
+ Expected: Only English-speaking companies, no Dutch-only companies
+
+ Test 3: Company Culture
+
+ # Set profile
+ curl -X PUT http://localhost:8000/user/profile -d '{
+   "company_culture_pref": ["collaborative", "inclusive"]
+ }'
+
+ # Query
+ curl -X POST http://localhost:8000/chat -d '{
+   "session_id": "test-culture-1",
+   "content": "Find me AI companies in Berlin"
+ }'
+
+ Expected: Culture-matching companies rank higher
+
+ Test 4: All Combined
+
+ # Set profile with all fields
+ curl -X PUT http://localhost:8000/user/profile -d '{
+   "visa_sponsorship_required": true,
+   "working_language_pref": ["English"],
+   "company_culture_pref": ["innovative", "fast-paced"],
+   "diversity_inclusion_priority": 5
+ }'
+
+ # Simple query
+ curl -X POST http://localhost:8000/chat -d '{
+   "session_id": "test-all-1",
+   "content": "Find me fintech companies in Amsterdam"
+ }'
+
+ Expected: All 4 requirements applied as filters
+
+ ---
+ Success Criteria
+
+ ✅ Extraction: New fields extracted from user messages
+ ✅ Profile Fallback: Values pulled from profile when not in query
+ ✅ Search Filtering: Companies filtered by requirements
+ ✅ Scoring: Matching companies rank higher
+ ✅ User Experience: No need to repeat preferences every query
+
+ ---
+ Implementation Order
+
+ 1. Models & Database (1 hour) - Update UserProfile + Supabase migration
+ 2. Extraction (2 hours) - Update schema + prompts + test extraction
+ 3. Search Context Merge (2 hours) - Update _gather_search_context() + logging
+ 4. Filters & Scoring (3 hours) - Add filters + scoring adjustments
+ 5. Testing (2 hours) - Run all 4 test cases
+
+ Total: ~10 hours
+
+ ---
+ Files Modified
+
+ 1. backend/models/profile.py - Add 3 UserProfile fields
+ 2. backend/graph/nodes/extraction/extraction_llm.py - Update extraction schema
+ 3. backend/graph/nodes/extraction/extraction.py - Add field mappings
+ 4. backend/graph/nodes/search/legacy.py - Add profile fallbacks + filters
+ 5. backend/graph/nodes/search/scoring.py - Add scoring adjustments
+ 6. Database migration SQL - Add Supabase columns
+
+ ---
+ Rollback Plan
+
+ - New fields are optional (won't break existing users)
+ - Extraction additions are additive (won't affect existing)
+ - Filters check for field presence before applying
+ - Scoring is incremental (can adjust weights)
+ - Database columns can be dropped if needed (no FKs)
+
+ Safe to deploy incrementally.

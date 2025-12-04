@@ -158,7 +158,7 @@ JSON Response:"""
         if skill_fluidity:
             section = PortfolioSection(
                 title="Skill Fluidity Map",
-                fields=["skills", "project_experience", "achievements"],
+                fields=["resume_skills", "resume_work_experience", "target_role", "target_industry"],
                 layout="table",
                 priority=1,
                 icon="arrows-right-left",
@@ -166,13 +166,13 @@ JSON Response:"""
             )
             section.data = skill_fluidity  # Add generated data
             sections.append(section)
-        
+
         # 2. Industry Fit Matrix
         industry_fit = await self._generate_industry_fit_matrix(profile_data)
         if industry_fit:
             section = PortfolioSection(
                 title="Industry Fit Matrix",
-                fields=["target_industry", "skills", "experience"],
+                fields=["target_role", "target_industry", "resume_skills", "resume_work_experience"],
                 layout="matrix",
                 priority=2,
                 icon="chart-bar",
@@ -180,13 +180,13 @@ JSON Response:"""
             )
             section.data = industry_fit  # Add generated data
             sections.append(section)
-        
+
         # 3. Leadership DNA
         leadership_dna = await self._generate_leadership_dna(profile_data)
         if leadership_dna:
             section = PortfolioSection(
                 title="Leadership DNA",
-                fields=["personality_type", "teamwork_leadership", "communication_style"],
+                fields=["personality_type", "teamwork_leadership", "communication_style", "adaptability_creativity"],
                 layout="dna",
                 priority=3,
                 icon="brain",
@@ -194,13 +194,13 @@ JSON Response:"""
             )
             section.data = leadership_dna  # Add generated data
             sections.append(section)
-        
+
         # 4. Hidden Assets
         hidden_assets = await self._generate_hidden_assets(profile_data)
         if hidden_assets:
             section = PortfolioSection(
                 title="Hidden Assets",
-                fields=["languages", "interests_hobbies", "location", "work_preferences"],
+                fields=["working_language_pref", "target_location", "target_company"],
                 layout="assets",
                 priority=4,
                 icon="gem",
@@ -208,13 +208,13 @@ JSON Response:"""
             )
             section.data = hidden_assets  # Add generated data
             sections.append(section)
-        
+
         # 5. Aspirational Path
         aspirational_path = await self._generate_aspirational_path(profile_data)
         if aspirational_path:
             section = PortfolioSection(
                 title="Aspirational Path",
-                fields=["career_goal", "target_role", "target_industry", "current_role"],
+                fields=["target_role", "target_industry", "resume_work_experience", "career_growth_priority"],
                 layout="path",
                 priority=5,
                 icon="rocket",
@@ -227,15 +227,24 @@ JSON Response:"""
     
     async def _generate_skill_fluidity_map(self, profile_data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate skill fluidity map using LLM"""
-        
-        # Skip if not enough data
-        if not any([profile_data.get("skills"), profile_data.get("project_experience"), profile_data.get("achievements")]):
+
+        # Skip if not enough data (use new field names)
+        if not any([profile_data.get("resume_skills"), profile_data.get("resume_work_experience"),
+                    profile_data.get("target_role"), profile_data.get("target_industry")]):
             return None
-            
+
         profile_summary = self._create_profile_summary(profile_data)
-        
-        # Check if user has provided actual proof & impact data
-        user_proof_impact = profile_data.get('project_experience', '').strip()
+
+        # Check if user has provided actual proof & impact data from work experience
+        work_exp = profile_data.get('resume_work_experience', [])
+        user_proof_impact = ""
+        if isinstance(work_exp, list) and len(work_exp) > 0:
+            # Extract descriptions from work experience
+            descriptions = []
+            for exp in work_exp[:3]:  # Top 3 most recent
+                if isinstance(exp, dict) and exp.get('description'):
+                    descriptions.append(exp['description'])
+            user_proof_impact = " | ".join(descriptions).strip()
         
         prompt = f"""Analyze this professional profile and create a skill fluidity map showing how 4-5 core skills translate across different contexts.
 
@@ -290,11 +299,12 @@ JSON Response:"""
     
     async def _generate_industry_fit_matrix(self, profile_data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate industry fit matrix using LLM"""
-        
-        # Skip if not enough data
-        if not any([profile_data.get("skills"), profile_data.get("target_industry"), profile_data.get("current_role")]):
+
+        # Skip if not enough data (use new field names)
+        if not any([profile_data.get("resume_skills"), profile_data.get("target_role"),
+                    profile_data.get("target_industry"), profile_data.get("resume_work_experience")]):
             return None
-            
+
         profile_summary = self._create_profile_summary(profile_data)
         
         prompt = f"""Analyze this professional profile and create an industry fit matrix showing where this person's profile creates unique value across 4-5 different industries.
@@ -442,11 +452,13 @@ JSON Response:"""
     
     async def _generate_aspirational_path(self, profile_data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate aspirational career path using LLM"""
-        
-        # Skip if not enough data
-        if not any([profile_data.get("career_goal"), profile_data.get("target_role"), profile_data.get("current_role")]):
+
+        # Skip if not enough data (use new field names)
+        # Check for target role/industry fields or work experience
+        if not any([profile_data.get("target_role"), profile_data.get("target_industry"),
+                    profile_data.get("resume_work_experience")]):
             return None
-            
+
         profile_summary = self._create_profile_summary(profile_data)
         
         prompt = f"""Analyze this professional profile and create an aspirational career progression path with specific next steps.
@@ -545,10 +557,10 @@ JSON Response:"""
             ))
         
         # Goals section
-        if profile_data.get("career_goal") or profile_data.get("target_role"):
+        if profile_data.get("target_role") or profile_data.get("target_industry"):
             sections.append(PortfolioSection(
                 title="Career Objectives",
-                fields=["career_goal", "target_role", "target_industry"],
+                fields=["target_role", "target_industry", "target_company"],
                 layout="narrative",
                 priority=5,
                 icon="target"
@@ -720,25 +732,26 @@ Elevator Pitch:"""
     def _determine_field_order(self, profile_data: Dict[str, Any], template: str) -> List[str]:
         """Determine optimal field display order"""
         
-        # Template-specific field priorities
+        # Template-specific field priorities (using NEW 30 fields)
         template_priorities = {
             "engineer_profile": [
-                "current_role", "skills", "project_experience", "certifications",
-                "years_experience", "education", "career_goal"
+                "current_role", "resume_skills", "resume_work_experience", "resume_certifications",
+                "resume_education", "target_role", "target_industry"
             ],
             "designer_profile": [
-                "portfolio_links", "current_role", "skills", "project_experience",
-                "adaptability_creativity", "education"
+                "current_role", "resume_skills", "resume_work_experience",
+                "adaptability_creativity", "resume_education"
             ],
             "manager_profile": [
-                "current_role", "teamwork_leadership", "years_experience",
-                "project_experience", "communication_style", "career_goal"
+                "current_role", "teamwork_leadership", "resume_work_experience",
+                "communication_style", "target_role", "target_industry"
             ]
         }
-        
+
         # Get template priority or use default
         priority_fields = template_priorities.get(template, [
-            "current_role", "skills", "years_experience", "education", "career_goal"
+            "current_role", "resume_skills", "resume_work_experience", "resume_education",
+            "target_role", "target_industry"
         ])
         
         # Add remaining fields that have data
@@ -755,28 +768,120 @@ Elevator Pitch:"""
         return all_fields
     
     def _create_profile_summary(self, profile_data: Dict[str, Any]) -> str:
-        """Create a text summary of profile for LLM analysis"""
-        
+        """Create a text summary of profile for LLM analysis using NEW 30 fields"""
+
         summary_parts = []
-        
-        # Key fields for persona detection
-        key_fields = [
-            "current_role", "target_role", "skills", "career_goal",
-            "years_experience", "education", "certifications", "current_company"
-        ]
-        
-        for field in key_fields:
-            if profile_data.get(field):
-                label = FIELD_DISPLAY_MAP.get(field, {}).get("label", field)
-                value = profile_data[field]
-                
-                if isinstance(value, list):
-                    value = ", ".join(str(v) for v in value if v)
-                
-                if value:  # Only add if there's actual content
-                    summary_parts.append(f"{label}: {value}")
-        
-        return "\n".join(summary_parts)
+
+        # Extract career goal fields (target role, industry, company type - now separate)
+        career_goal_parts = []
+        if profile_data.get("target_role"):
+            career_goal_parts.append(f"Role: {profile_data['target_role']}")
+        if profile_data.get("target_industry"):
+            career_goal_parts.append(f"Industry: {profile_data['target_industry']}")
+        if profile_data.get("target_company"):
+            career_goal_parts.append(f"Company Type: {profile_data['target_company']}")
+
+        if career_goal_parts:
+            summary_parts.append(f"Career Goal - {' | '.join(career_goal_parts)}")
+
+        # Extract name and location from resume fields
+        if profile_data.get("resume_full_name"):
+            summary_parts.append(f"Name: {profile_data['resume_full_name']}")
+
+        # Extract target location (preferred work location)
+        if profile_data.get("target_location"):
+            summary_parts.append(f"Preferred Location: {profile_data['target_location']}")
+
+        # Extract current role if provided directly
+        if profile_data.get("current_role"):
+            summary_parts.append(f"Current Role: {profile_data['current_role']}")
+
+        # Extract skills from resume
+        if profile_data.get("resume_skills"):
+            skills = profile_data["resume_skills"]
+            if isinstance(skills, list):
+                skills = ", ".join(str(s) for s in skills if s)
+            if skills:
+                summary_parts.append(f"Skills: {skills}")
+
+        # Extract work experience (get recent roles from resume)
+        if profile_data.get("resume_work_experience"):
+            work_exp = profile_data["resume_work_experience"]
+            if isinstance(work_exp, list) and len(work_exp) > 0:
+                # Get most recent role
+                recent = work_exp[0] if work_exp else {}
+                if isinstance(recent, dict):
+                    role_parts = []
+                    if recent.get("title"):
+                        role_parts.append(recent["title"])
+                    if recent.get("company"):
+                        role_parts.append(f"at {recent['company']}")
+                    if role_parts:
+                        summary_parts.append(f"Current/Recent Role: {' '.join(role_parts)}")
+
+        # Extract education from resume
+        if profile_data.get("resume_education"):
+            education = profile_data["resume_education"]
+            if isinstance(education, list) and len(education) > 0:
+                edu_parts = []
+                for edu in education[:2]:  # Get top 2 education entries
+                    if isinstance(edu, dict):
+                        if edu.get("degree"):
+                            edu_parts.append(edu["degree"])
+                        elif edu.get("field"):
+                            edu_parts.append(edu["field"])
+                if edu_parts:
+                    summary_parts.append(f"Education: {', '.join(edu_parts)}")
+
+        # Extract certifications from resume
+        if profile_data.get("resume_certifications"):
+            certs = profile_data["resume_certifications"]
+            if isinstance(certs, list) and len(certs) > 0:
+                cert_names = []
+                for cert in certs:
+                    if isinstance(cert, dict) and cert.get("name"):
+                        cert_names.append(cert["name"])
+                    elif isinstance(cert, str):
+                        cert_names.append(cert)
+                if cert_names:
+                    summary_parts.append(f"Certifications: {', '.join(cert_names)}")
+
+        # Extract working languages
+        if profile_data.get("working_language_pref"):
+            summary_parts.append(f"Languages: {profile_data['working_language_pref']}")
+
+        # Extract soft skills/personality
+        soft_skills = []
+        if profile_data.get("personality_type"):
+            soft_skills.append(f"Personality: {profile_data['personality_type']}")
+        if profile_data.get("communication_style"):
+            soft_skills.append(f"Communication: {profile_data['communication_style']}")
+        if profile_data.get("teamwork_leadership"):
+            soft_skills.append(f"Leadership: {profile_data['teamwork_leadership']}")
+
+        if soft_skills:
+            summary_parts.append(" | ".join(soft_skills))
+
+        # Extract career priorities (top priorities with rating >= 4)
+        priorities = []
+        priority_fields = {
+            "purpose_culture_priority": "Purpose & Culture",
+            "diversity_inclusion_priority": "Diversity & Inclusion",
+            "career_growth_priority": "Career Growth",
+            "work_life_balance_priority": "Work-Life Balance",
+            "tech_stack_priority": "Tech Stack",
+            "location_flexibility_priority": "Location Flexibility"
+        }
+
+        for field, label in priority_fields.items():
+            value = profile_data.get(field)
+            if value and isinstance(value, (int, float)) and value >= 4:
+                priorities.append(f"{label} ({value}/5)")
+
+        if priorities:
+            summary_parts.append(f"Top Priorities: {', '.join(priorities)}")
+
+        return "\n".join(summary_parts) if summary_parts else "Professional seeking new opportunities"
     
     # In portfolio_service.py, update the _calculate_completion method:
 
@@ -829,7 +934,7 @@ Elevator Pitch:"""
             ))
         
         # Goals section
-        goal_fields = ["career_goal", "target_role", "target_industry"]
+        goal_fields = ["target_role", "target_industry", "target_company"]
         if any(profile_data.get(f) for f in goal_fields):
             sections.append(PortfolioSection(
                 title="Career Objectives",

@@ -31,8 +31,7 @@ import json
 import urllib.parse
 import re
 
-from routes import portfolio_routes
-from routes import user_interactions_routes
+from routes import user_interactions_routes, portfolio_routes
 
 # Core imports
 from config.settings import settings
@@ -134,8 +133,8 @@ app.add_middleware(
 )
 
 # Register routers HERE - AFTER all middleware
-app.include_router(portfolio_routes.router)
 app.include_router(user_interactions_routes.router)
+app.include_router(portfolio_routes.router)
 
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING

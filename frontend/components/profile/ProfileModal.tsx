@@ -21,18 +21,19 @@ interface ProfileModalProps {
 
 // All profile fields for accurate completion calculation
 const ALL_PROFILE_FIELDS = [
-  // Essential (6)
-  'career_goal', 'min_salary_fulltime', 'min_salary_parttime',
-  'availability_to_start', 'preferred_hours_per_week', 'timezone',
+  // Essential (10) - includes 3 target fields + 1 location + 6 other essential fields
+  'target_role', 'target_industry', 'target_company', 'target_location',
+  'min_salary_fulltime', 'min_salary_parttime',
+  'availability_to_start', 'preferred_hours_per_week',
+  'visa_sponsorship_required', 'working_language_pref',
   // Career Priorities (6)
   'purpose_culture_priority', 'diversity_inclusion_priority', 'career_growth_priority',
   'work_life_balance_priority', 'tech_stack_priority', 'location_flexibility_priority',
   // Soft Skills (4)
   'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type',
-  // Resume fields (tracked separately in ResumeTab)
-  'resume_full_name', 'resume_email', 'resume_city', 'resume_country',
-  'resume_education', 'resume_work_experience', 'resume_skills', 'resume_certifications',
-  'resume_projects', 'resume_languages', 'resume_achievements', 'resume_published_works', 'resume_interests'
+  // Resume fields (tracked separately in ResumeTab) - 7 fields (removed resume_city, resume_country)
+  'current_role', 'resume_full_name', 'resume_email',
+  'resume_education', 'resume_work_experience', 'resume_skills', 'resume_certifications'
 ];
 
 // Field categorization for UI display
@@ -53,7 +54,11 @@ const PROFILE_FIELDS = {
     title: "Essential Info",
     description: "Tell us about your career aspirations",
     fields: [
-      { key: 'career_goal', label: 'Career Goal', type: 'textarea', required: true, placeholder: 'Describe your target role (e.g., Senior Product Manager), target industry (e.g., FinTech, Healthcare), and preferred company type (e.g., startup, enterprise, remote-first)' },
+      { key: 'career_goal_header', label: 'Career Goal', type: 'header', hint: 'Define your target career path', bold: true },
+      { key: 'target_role', label: 'Target Role', type: 'text', required: true, placeholder: 'e.g., Senior Product Manager, Software Engineer, Data Scientist', hint: 'The specific job title or role you are targeting' },
+      { key: 'target_industry', label: 'Target Industry', type: 'text', required: true, placeholder: 'e.g., FinTech, Healthcare, E-commerce, SaaS', hint: 'The industry or sector you want to work in' },
+      { key: 'target_company', label: 'Preferred Company Type', type: 'text', required: false, placeholder: 'e.g., startup, enterprise, remote-first, B2B SaaS', hint: 'Type of company or work environment you prefer' },
+      { key: 'target_location', label: 'Preferred Location(s)', type: 'text', required: false, placeholder: 'e.g., Amsterdam, Netherlands OR Remote (Europe)', hint: 'Where you want to work (city, country, or region). Can specify "Remote" or "Flexible"' },
       { key: 'compensation_header', label: 'Minimum expected compensation', type: 'header', hint: "We won't reach out about roles below this. This stays private and won't impact your offers." },
       { key: 'min_salary_fulltime', label: 'Full-time', type: 'currency', suffix: '/ year' },
       { key: 'min_salary_parttime', label: 'Part-time', type: 'currency', suffix: '/ hour' },
@@ -66,7 +71,12 @@ const PROFILE_FIELDS = {
         { value: '3_months', label: '3+ months' }
       ]},
       { key: 'preferred_hours_per_week', label: 'Preferred time commitment', type: 'number', required: true, hint: "Ideal number of hours you'd like to work each week", placeholder: 'Ex: 40' },
-      { key: 'timezone', label: 'Timezone', type: 'timezone', required: true, hint: 'Select the time zone you primarily work from. This will be used to interpret your weekly availability hours.' }
+      { key: 'requirements_header', label: 'Job Requirements', type: 'header', hint: 'Specify any job-related requirements for your search' },
+      { key: 'visa_sponsorship_required', label: 'Visa Sponsorship', type: 'select', required: false, hint: 'Do you require visa sponsorship for work authorization?', options: [
+        { value: 'yes', label: 'Yes' },
+        { value: 'no', label: 'No' }
+      ]},
+      { key: 'working_language_pref', label: 'Working Languages', type: 'text', required: false, hint: 'Languages you prefer to work in (comma-separated)', placeholder: 'e.g., English, German, French' }
     ]
   },
   softSkills: {
@@ -125,12 +135,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   // Handle field change
   const handleFieldChange = (fieldKey: string, value: string) => {
     // Convert rating fields to integers
-    const finalValue = fieldKey.endsWith('_priority') ? parseInt(value, 10) : value;
-
-    setProfileData(prev => ({
-      ...prev,
-      [fieldKey]: finalValue
-    }));
+    if (fieldKey.endsWith('_priority')) {
+      const finalValue = parseInt(value, 10);
+      setProfileData(prev => ({ ...prev, [fieldKey]: finalValue }));
+    }
+    // Default string handling
+    else {
+      setProfileData(prev => ({ ...prev, [fieldKey]: value }));
+    }
   };
 
   // Get missing required fields for current section
@@ -321,7 +333,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     ) : (
                       /* Regular field rendering */
                       <>
-                        <label className="block text-sm font-medium text-gray-700">
+                        <label className={`block text-sm ${(field as any).bold ? 'font-semibold' : 'font-medium'} text-gray-700`}>
                           {field.label}
                           {(field as any).required && <span className="text-red-500 ml-1">*</span>}
                         </label>

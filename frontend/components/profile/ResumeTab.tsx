@@ -69,8 +69,23 @@ const currentYear = new Date().getFullYear();
 const yearOptions = ['Select year', ...Array.from({ length: 50 }, (_, i) => (currentYear - i).toString()), 'Present'];
 
 const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => {
-  // Helper to get array data with defaults
-  const getEducation = (): Education[] => profileData.resume_education || [];
+  // Helper to get array data with defaults - filter out incomplete entries and ensure IDs
+  const getEducation = (): Education[] => {
+    const education = profileData.resume_education || [];
+    // Only show education entries that have BOTH degree AND school filled
+    // This prevents auto-showing incomplete database entries
+    return education
+      .filter((edu: any) => {
+        const hasSchool = edu.school && edu.school.trim();
+        const hasDegree = edu.degree && edu.degree.trim();
+        // Require both school and degree to display the entry
+        return hasSchool && hasDegree;
+      })
+      .map((edu: any) => ({
+        ...edu,
+        id: edu.id || generateId() // Ensure every entry has an ID
+      }));
+  };
   const getWorkExperience = (): WorkExperience[] => profileData.resume_work_experience || [];
   const getCertifications = (): Certification[] => profileData.resume_certifications || [];
   const getSkills = (): string[] => profileData.resume_skills || [];
@@ -280,26 +295,6 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
             />
           </div>
           <div>
-            <label className={labelClass}>City *</label>
-            <input
-              type="text"
-              className={inputClass}
-              value={profileData.resume_city || ''}
-              onChange={(e) => onFieldChange('resume_city', e.target.value)}
-              placeholder="Your city"
-            />
-          </div>
-          <div>
-            <label className={labelClass}>Country *</label>
-            <input
-              type="text"
-              className={inputClass}
-              value={profileData.resume_country || ''}
-              onChange={(e) => onFieldChange('resume_country', e.target.value)}
-              placeholder="Your country"
-            />
-          </div>
-          <div>
             <label className={labelClass}>LinkedIn URL</label>
             <input
               type="url"
@@ -343,6 +338,24 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
           >
             Choose File
           </label>
+        </div>
+      </div>
+
+      {/* Current Role */}
+      <div className={sectionClass}>
+        <h4 className={sectionTitleClass}>Current Role</h4>
+        <div>
+          <label className={labelClass}>
+            Current Job Title
+            <span className="text-gray-500 text-xs ml-2">(Your current or most recent position)</span>
+          </label>
+          <input
+            type="text"
+            className={inputClass}
+            value={profileData.current_role || ''}
+            onChange={(e) => onFieldChange('current_role', e.target.value)}
+            placeholder="e.g., Senior Software Engineer"
+          />
         </div>
       </div>
 
@@ -616,286 +629,6 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
         </div>
       </div>
 
-      {/* Projects */}
-      <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Projects</h4>
-        <div className="space-y-4">
-          {getProjects().map((proj) => (
-            <div key={proj.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-              <div className="flex justify-between items-start mb-4">
-                <div className="text-sm font-medium text-gray-700">
-                  {proj.name || 'New Project'}
-                </div>
-                <button
-                  onClick={() => removeProject(proj.id)}
-                  className="text-red-500 hover:text-red-700 p-1"
-                  title="Remove"
-                >
-                  <TrashIcon className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className={labelClass}>Project Name</label>
-                  <input
-                    type="text"
-                    className={inputClass}
-                    value={proj.name}
-                    onChange={(e) => updateProject(proj.id, 'name', e.target.value)}
-                    placeholder="Project name"
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Technologies Used</label>
-                  <input
-                    type="text"
-                    className={inputClass}
-                    value={proj.technologies}
-                    onChange={(e) => updateProject(proj.id, 'technologies', e.target.value)}
-                    placeholder="React, Node.js, PostgreSQL..."
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className={labelClass}>Description</label>
-                  <textarea
-                    className={`${inputClass} min-h-[80px] resize-y`}
-                    value={proj.description}
-                    onChange={(e) => updateProject(proj.id, 'description', e.target.value)}
-                    placeholder="Describe the project, your role, and key achievements..."
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className={labelClass}>Project URL</label>
-                  <div className="relative">
-                    <LinkIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="url"
-                      className={`${inputClass} pl-10`}
-                      value={proj.url}
-                      onChange={(e) => updateProject(proj.id, 'url', e.target.value)}
-                      placeholder="https://github.com/username/project"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-          <button
-            onClick={addProject}
-            className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium text-sm"
-          >
-            <PlusIcon className="w-4 h-4" />
-            Add Project
-          </button>
-        </div>
-      </div>
-
-      {/* Languages */}
-      <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Languages</h4>
-        <div>
-          <label className={labelClass}>Enter languages you speak, separated by commas</label>
-          <input
-            type="text"
-            className={inputClass}
-            value={getLanguages().join(', ')}
-            onChange={(e) => handleLanguagesChange(e.target.value)}
-            placeholder="English (Native), Spanish (Fluent), French (Intermediate)..."
-          />
-          {getLanguages().length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-3">
-              {getLanguages().map((lang, index) => (
-                <span
-                  key={index}
-                  className="px-3 py-1 bg-violet-100 text-violet-700 rounded-full text-sm font-medium"
-                >
-                  {lang}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Achievements */}
-      <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Achievements</h4>
-        <div className="space-y-4">
-          {getAchievements().map((ach) => (
-            <div key={ach.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-              <div className="flex justify-between items-start mb-3">
-                <div className="text-sm font-medium text-gray-700">
-                  {ach.title || 'New Achievement'}
-                </div>
-                <button
-                  onClick={() => removeAchievement(ach.id)}
-                  className="text-red-500 hover:text-red-700 p-1"
-                  title="Remove"
-                >
-                  <TrashIcon className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="space-y-3">
-                <div>
-                  <label className={labelClass}>Title</label>
-                  <input
-                    type="text"
-                    className={inputClass}
-                    value={ach.title}
-                    onChange={(e) => updateAchievement(ach.id, 'title', e.target.value)}
-                    placeholder="Award name or achievement title"
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Description</label>
-                  <textarea
-                    className={`${inputClass} min-h-[60px] resize-y`}
-                    value={ach.description}
-                    onChange={(e) => updateAchievement(ach.id, 'description', e.target.value)}
-                    placeholder="Brief description of the achievement..."
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
-          <button
-            onClick={addAchievement}
-            className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium text-sm"
-          >
-            <PlusIcon className="w-4 h-4" />
-            Add Achievement
-          </button>
-        </div>
-      </div>
-
-      {/* Published Works */}
-      <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Published Works</h4>
-        <p className="text-sm text-gray-500 mb-4">Articles, papers, blog posts, or other publications</p>
-        <div className="space-y-3">
-          {getPublishedWorks().map((work) => (
-            <div key={work.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-              <div className="flex justify-between items-start mb-3">
-                <div className="text-sm font-medium text-gray-700">
-                  {work.title || 'New Publication'}
-                </div>
-                <button
-                  onClick={() => removePublishedWork(work.id)}
-                  className="text-red-500 hover:text-red-700 p-1"
-                  title="Remove"
-                >
-                  <TrashIcon className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className={labelClass}>Title</label>
-                  <input
-                    type="text"
-                    className={inputClass}
-                    value={work.title}
-                    onChange={(e) => updatePublishedWork(work.id, 'title', e.target.value)}
-                    placeholder="Publication title"
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>URL</label>
-                  <div className="relative">
-                    <LinkIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="url"
-                      className={`${inputClass} pl-10`}
-                      value={work.url}
-                      onChange={(e) => updatePublishedWork(work.id, 'url', e.target.value)}
-                      placeholder="https://medium.com/article"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-          <button
-            onClick={addPublishedWork}
-            className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium text-sm"
-          >
-            <PlusIcon className="w-4 h-4" />
-            Add Publication
-          </button>
-        </div>
-      </div>
-
-      {/* Interests & Hobbies */}
-      <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Interests & Hobbies</h4>
-        <div>
-          <label className={labelClass}>Enter your interests, separated by commas</label>
-          <input
-            type="text"
-            className={inputClass}
-            value={getInterests().join(', ')}
-            onChange={(e) => handleInterestsChange(e.target.value)}
-            placeholder="Photography, Chess, Open Source, Hiking..."
-          />
-          {getInterests().length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-3">
-              {getInterests().map((interest, index) => (
-                <span
-                  key={index}
-                  className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-medium"
-                >
-                  {interest}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Links */}
-      <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Links</h4>
-        <div className="space-y-3">
-          <div>
-            <label className={labelClass}>Portfolio URL</label>
-            <div className="relative">
-              <LinkIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="url"
-                className={`${inputClass} pl-10`}
-                value={profileData.resume_portfolio_url || ''}
-                onChange={(e) => onFieldChange('resume_portfolio_url', e.target.value)}
-                placeholder="https://yourportfolio.com"
-              />
-            </div>
-          </div>
-          <div>
-            <label className={labelClass}>GitHub</label>
-            <div className="relative">
-              <LinkIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="url"
-                className={`${inputClass} pl-10`}
-                value={profileData.resume_github || ''}
-                onChange={(e) => onFieldChange('resume_github', e.target.value)}
-                placeholder="https://github.com/username"
-              />
-            </div>
-          </div>
-          <div>
-            <label className={labelClass}>Other Links</label>
-            <div className="relative">
-              <LinkIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="url"
-                className={`${inputClass} pl-10`}
-                value={profileData.resume_other_links || ''}
-                onChange={(e) => onFieldChange('resume_other_links', e.target.value)}
-                placeholder="https://example.com"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
