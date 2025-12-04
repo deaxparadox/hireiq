@@ -2803,18 +2803,83 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                         filters["industry"] = "Technology"
                         logger.info(f"🔧 [{thread_id}] DEFAULT FALLBACK: No industry specified, using Technology as default")
 
-            # STEP 1.1 FIX: Location with sticky_context fallback
+            # STEP 1.1 FIX: Location with sticky_context fallback + PROFILE FALLBACK
             if context.get("location"):
                 filters["location"] = context["location"]
             elif sticky_context.get("location"):
                 filters["location"] = sticky_context["location"]
                 logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky location: '{sticky_context['location']}' (preserved from previous search)")
+            elif user_profile.get("target_location"):
+                filters["location"] = user_profile["target_location"]
+                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile target_location: '{user_profile['target_location']}'")
 
+            # Company type with sticky_context fallback + PROFILE FALLBACK
             if context.get("company_type"):
                 filters["company_type"] = context["company_type"]
                 logger.info(f"[{thread_id}] ✅ Added company_type filter: '{context['company_type']}'")
+            elif sticky_context.get("company_type"):
+                filters["company_type"] = sticky_context["company_type"]
+                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky company_type: '{sticky_context['company_type']}'")
+            elif user_profile.get("target_company_type"):
+                filters["company_type"] = user_profile["target_company_type"]
+                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile target_company_type: '{user_profile['target_company_type']}'")
             else:
-                logger.warning(f"[{thread_id}] ❌ No company_type in context: {list(context.keys())}")
+                logger.warning(f"[{thread_id}] ❌ No company_type in context, sticky, or profile: {list(context.keys())}")
+
+            # Target role with sticky_context fallback + PROFILE FALLBACK (NEW)
+            if context.get("target_role"):
+                filters["role"] = context["target_role"]
+                logger.info(f"[{thread_id}] ✅ Added role filter: '{context['target_role']}'")
+            elif sticky_context.get("role"):
+                filters["role"] = sticky_context["role"]
+                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky role: '{sticky_context['role']}'")
+            elif user_profile.get("target_role"):
+                filters["role"] = user_profile["target_role"]
+                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile target_role: '{user_profile['target_role']}'")
+
+            # Skills with PROFILE FALLBACK (NEW)
+            if context.get("skills"):
+                filters["skills"] = context["skills"]
+                logger.info(f"[{thread_id}] ✅ Added skills filter: {context['skills']}")
+            elif user_profile.get("resume_skills"):
+                filters["skills"] = user_profile["resume_skills"]
+                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile resume_skills: {user_profile['resume_skills']}")
+
+            # ============================================
+            # NEW PREFERENCE FIELDS WITH PROFILE FALLBACK (2024-12-04)
+            # ============================================
+
+            # Visa sponsorship requirement
+            if context.get("visa_sponsorship"):
+                filters["visa_sponsorship"] = context["visa_sponsorship"]
+                logger.info(f"[{thread_id}] ✅ Added visa filter: '{context['visa_sponsorship']}'")
+            elif user_profile.get("visa_sponsorship_required"):
+                filters["visa_sponsorship"] = user_profile["visa_sponsorship_required"]
+                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile visa_sponsorship_required: '{user_profile['visa_sponsorship_required']}'")
+
+            # Minimum salary requirement
+            if context.get("min_salary"):
+                filters["min_salary"] = context["min_salary"]
+                logger.info(f"[{thread_id}] ✅ Added min_salary filter: {context['min_salary']}")
+            elif user_profile.get("min_salary_fulltime"):
+                filters["min_salary"] = user_profile["min_salary_fulltime"]
+                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile min_salary_fulltime: {user_profile['min_salary_fulltime']}")
+
+            # Working language preference
+            if context.get("working_language"):
+                filters["working_language"] = context["working_language"]
+                logger.info(f"[{thread_id}] ✅ Added working_language filter: '{context['working_language']}'")
+            elif user_profile.get("working_language_pref"):
+                filters["working_language"] = user_profile["working_language_pref"]
+                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile working_language_pref: '{user_profile['working_language_pref']}'")
+
+            # ============================================
+            # PRIORITY CONTEXT (metadata for job verification, not filters)
+            # ============================================
+            priority_context = build_priority_context(user_profile, logger, thread_id)
+            if priority_context:
+                params["priority_context"] = priority_context
+                logger.info(f"🎯 [{thread_id}] Built priority context with {len(priority_context)} high priorities")
 
             # Apply cross-industry enrichments to expand search
             _apply_cross_industry_filter_enrichment(filters, context, thread_id)
@@ -3460,6 +3525,79 @@ def _extract_industries_for_recruiter_search(
 
     logger.info(f"[{thread_id}] 🎯 Final industries for recruiter search: {industries}")
     return industries
+
+
+# ============================================
+# PROFILE-BASED PRIORITY MAPPING (2024-12-04)
+# ============================================
+
+# Maps user priority fields to company fields for ranking
+PRIORITY_TO_COMPANY_FIELD = {
+    # Profile field → (company field, check type)
+    'purpose_culture_priority': ('culture_keywords', 'has_data'),
+    'diversity_inclusion_priority': ('diversity_inclusion', 'has_data'),
+    'work_life_balance_priority': ('work_life_balance_score', 'has_value'),
+    'career_growth_priority': ('learning_development_programs', 'has_data'),
+    'tech_stack_priority': ('tech_stack', 'has_data'),
+    'location_flexibility_priority': ('remote_friendly', 'is_true')
+}
+
+
+def is_high_priority(value):
+    """
+    Check if priority field indicates high importance.
+
+    Args:
+        value: Priority value (int 1-5 or string "Important"/"Very important")
+
+    Returns:
+        bool: True if priority is high (4-5 or Important/Very important)
+    """
+    if isinstance(value, int):
+        return value >= 4
+    if isinstance(value, str):
+        return value in ["Important", "Very important"]
+    return False
+
+
+def build_priority_context(user_profile, logger, thread_id):
+    """
+    Build metadata context for high-priority preferences.
+
+    These are NOT hard filters (we don't exclude companies).
+    Instead, they're passed to job verification for semantic scoring.
+
+    Args:
+        user_profile: User's profile dictionary
+        logger: Logger instance
+        thread_id: Thread ID for logging
+
+    Returns:
+        Dict: Priority context with mappings to company fields
+
+    Example:
+        {
+            "purpose_culture_priority": {
+                "value": "Important",
+                "target_field": "culture_keywords",
+                "check_type": "has_data"
+            }
+        }
+    """
+    priority_context = {}
+
+    for profile_key, (company_field, check_type) in PRIORITY_TO_COMPANY_FIELD.items():
+        priority_value = user_profile.get(profile_key)
+
+        if is_high_priority(priority_value):
+            priority_context[profile_key] = {
+                'value': priority_value,
+                'target_field': company_field,
+                'check_type': check_type
+            }
+            logger.info(f"🎯 [{thread_id}] High priority detected: {profile_key} = {priority_value} → checking {company_field}")
+
+    return priority_context
 
 
 # ============================================

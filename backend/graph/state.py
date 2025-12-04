@@ -182,10 +182,23 @@ class ConversationState(TypedDict):
     # Includes: raw_input, canonical, match_method, confidence, synonyms_for_search,
     #           standard_codes (NAICS, NACE, ISCO), relationships, provenance
     normalization_metadata: Dict[str, Any]  # Includes: field_results with synonyms for query expansion
-    
+
     # NEW: Dimension mapping results (persistent across turns)
     dimensions: Dict[str, Any]
     dimension_history: List[Dict[str, Any]]  # Optional: for reasoning/traceability
+
+    # ============================================
+    # PROFILE-BASED SEARCH FIELDS (2024-12-04)
+    # Used for profile fallback when user doesn't mention preferences
+    # ============================================
+
+    # Extracted preference fields from user query (visa, salary, language)
+    # Example: {"visa_sponsorship": "yes", "min_salary": 100000, "working_language": "English"}
+    extracted_preferences: Optional[Dict[str, Any]]
+
+    # High-priority preferences for job verification ranking
+    # Example: {"purpose_culture_priority": {"value": "Important", "target_field": "culture_keywords", "check_type": "has_data"}}
+    priority_context: Optional[Dict[str, Any]]
     
     # Context tracking
     conversation_context: Dict[str, Any]

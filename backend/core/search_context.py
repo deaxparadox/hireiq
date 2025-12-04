@@ -62,6 +62,14 @@ class SearchContext:
     remote_friendly: Optional[bool] = None
     skills: List[str] = field(default_factory=list)
 
+    # NEW: Profile-based preference filters (2024-12-04)
+    visa_sponsorship: Optional[str] = None  # "yes" or "no"
+    min_salary: Optional[int] = None
+    working_language: Optional[str] = None
+
+    # NEW: Priority metadata (NOT filters, just context for job verification)
+    user_priorities: Dict[str, Any] = field(default_factory=dict)
+
     # Metadata for debugging
     turn_number: int = 0
     source: str = "unknown"  # "new_search" | "continuation" | "refinement"
@@ -75,6 +83,9 @@ class SearchContext:
             self.company_type,
             self.company_name,
             self.skills,
+            self.visa_sponsorship,
+            self.min_salary,
+            self.working_language,
         ])
 
     def to_dict(self) -> Dict[str, Any]:
@@ -91,6 +102,10 @@ class SearchContext:
             "company_name": self.company_name,
             "remote_friendly": self.remote_friendly,
             "skills": self.skills,
+            "visa_sponsorship": self.visa_sponsorship,
+            "min_salary": self.min_salary,
+            "working_language": self.working_language,
+            "user_priorities": self.user_priorities,
         }
 
     def __repr__(self) -> str:

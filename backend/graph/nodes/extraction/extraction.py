@@ -775,7 +775,13 @@ REQUIRED JSON SCHEMA (STRICT FORMAT):
         "skills": "array of strings or null",
         "education": "string or null",
         "current_company": "string or null",
-        "company": "string or null (specific company mentioned)"
+        "company": "string or null (specific company mentioned)",
+        "visa_sponsorship": "string or null (yes/no - extract if user mentions visa needs: 'need visa', 'visa sponsorship', 'work permit')",
+        "min_salary": "number or null (minimum salary if mentioned, e.g., 80000 for '€80k', 100000 for '$100k')",
+        "working_language": "string or null (if user mentions language preference: 'English-speaking', 'Dutch environment')",
+        "culture_priority": "string or null (high/medium/low if user mentions mission-driven, social impact, purpose)",
+        "diversity_priority": "string or null (high/medium/low if user mentions diverse teams, inclusive environment)",
+        "work_life_priority": "string or null (high/medium/low if user mentions work-life balance, flexible hours)"
     }}
 }}
 
@@ -874,6 +880,37 @@ Search refinement patterns (when user has existing search results):
     "intent": "search_companies",
     "confidence": 0.95,
     "entities": {{ "location": "London" }}
+}}
+🆕 NEW PREFERENCE FIELD EXAMPLES (2024-12-04):
+"I need visa sponsorship" → {{
+    "intent": "share_info",
+    "confidence": 0.9,
+    "entities": {{ "visa_sponsorship": "yes" }}
+}}
+"Show me fintech companies that offer visa sponsorship" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "target_industry": "fintech", "visa_sponsorship": "yes" }}
+}}
+"Looking for jobs paying at least €80k" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "min_salary": 80000 }}
+}}
+"I want an English-speaking environment" → {{
+    "intent": "share_info",
+    "confidence": 0.9,
+    "entities": {{ "working_language": "English" }}
+}}
+"Show me mission-driven companies with good work-life balance" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "culture_priority": "high", "work_life_priority": "high" }}
+}}
+"I care about diverse and inclusive teams" → {{
+    "intent": "share_info",
+    "confidence": 0.9,
+    "entities": {{ "diversity_priority": "high" }}
 }}
 Background + search intent patterns (ALWAYS search_companies):
 "I'm a software engineer with 6 years of experience and I'm starting to look for new opportunities in the Amsterdam tech scene" → {{
