@@ -28,6 +28,12 @@ These can be fixed quickly with minimal effort:
 
 ---
 
+## Recently Fixed (2024-12-04)
+
+| Issue | Fix Summary | Files Modified |
+|-------|-------------|----------------|
+| **Profile-based search fields missing from context** | Fixed critical bug where new preference fields (visa, salary, language, priorities) were extracted but never added to search_context dict, causing profile fallback to never trigger. Added 6 new fields to both continuation and fresh search branches in _gather_search_context(). | `backend/graph/nodes/search/legacy.py` (lines 2376-2388, 2561-2573) |
+
 ## Recently Fixed (2024-12-02)
 
 | Issue | Fix Summary | Files Modified |
@@ -762,3 +768,38 @@ Implementation Plan: Add Missing Profile Fields for Better Job Matching
  - Database columns can be dropped if needed (no FKs)
 
  Safe to deploy incrementally.
+
+
+ | Extraction Field    | Profile Field                 | Status     | Notes                                        |
+  |---------------------|-------------------------------|------------|----------------------------------------------|
+  | target_industry     | target_industry               | ✅ MATCH    | Same name, same purpose                      |
+  | target_role         | target_role                   | ✅ MATCH    | Same name, same purpose                      |
+  | target_company_type | target_company_type           | ✅ MATCH    | Same name, same purpose (company size/stage) |
+  | current_role        | current_role                  | ✅ MATCH    | Same name, same purpose                      |
+  | skills              | resume_skills                 | ⚠️ SIMILAR | Different names but same concept             |
+  | education           | resume_education              | ⚠️ SIMILAR | Different names/formats (string vs array)    |
+  | location            | target_location               | ⚠️ SIMILAR | Different names but same concept             |
+  | years_experience    | ❌ NOT IN PROFILE              | ❌ NO MATCH | Extraction only - used for search ranking    |
+  | current_company     | ❌ NOT IN PROFILE              | ❌ NO MATCH | Extraction only - context only               |
+  | company             | ❌ NOT IN PROFILE              | ❌ NO MATCH | Extraction only - specific company search    |
+  | ❌ NOT EXTRACTED     | min_salary_fulltime           | ❌ NO MATCH | Profile only - never mentioned in chat       |
+  | ❌ NOT EXTRACTED     | min_salary_parttime           | ❌ NO MATCH | Profile only - never mentioned in chat       |
+  | ❌ NOT EXTRACTED     | availability_to_start         | ❌ NO MATCH | Profile only - filled in form                |
+  | ❌ NOT EXTRACTED     | preferred_hours_per_week      | ❌ NO MATCH | Profile only - filled in form                |
+  | ❌ NOT EXTRACTED     | visa_sponsorship_required     | ❌ NO MATCH | Profile only - filled in form                |
+  | ❌ NOT EXTRACTED     | working_language_pref         | ❌ NO MATCH | Profile only - filled in form                |
+  | ❌ NOT EXTRACTED     | purpose_culture_priority      | ❌ NO MATCH | Profile only - slider rating (1-5)           |
+  | ❌ NOT EXTRACTED     | diversity_inclusion_priority  | ❌ NO MATCH | Profile only - slider rating (1-5)           |
+  | ❌ NOT EXTRACTED     | career_growth_priority        | ❌ NO MATCH | Profile only - slider rating (1-5)           |
+  | ❌ NOT EXTRACTED     | work_life_balance_priority    | ❌ NO MATCH | Profile only - slider rating (1-5)           |
+  | ❌ NOT EXTRACTED     | tech_stack_priority           | ❌ NO MATCH | Profile only - slider rating (1-5)           |
+  | ❌ NOT EXTRACTED     | location_flexibility_priority | ❌ NO MATCH | Profile only - slider rating (1-5)           |
+  | ❌ NOT EXTRACTED     | communication_style           | ❌ NO MATCH | Profile only - text field                    |
+  | ❌ NOT EXTRACTED     | teamwork_leadership           | ❌ NO MATCH | Profile only - text field                    |
+  | ❌ NOT EXTRACTED     | adaptability_creativity       | ❌ NO MATCH | Profile only - text field                    |
+  | ❌ NOT EXTRACTED     | personality_type              | ❌ NO MATCH | Profile only - text field                    |
+  | ❌ NOT EXTRACTED     | resume_full_name              | ❌ NO MATCH | Profile only - resume data                   |
+  | ❌ NOT EXTRACTED     | resume_email                  | ❌ NO MATCH | Profile only - resume data                   |
+  | ❌ NOT EXTRACTED     | resume_work_experience        | ❌ NO MATCH | Profile only - resume data                   |
+  | ❌ NOT EXTRACTED     | resume_certifications         | ❌ NO MATCH | Profile only - resume data                   |
+

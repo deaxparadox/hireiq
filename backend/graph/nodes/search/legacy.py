@@ -2371,7 +2371,21 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "turn_classification": turn_classification,
             "turn_type": turn_type,
             "preserve_context": preserve_context,
-            "preserve_shown": preserve_shown
+            "preserve_shown": preserve_shown,
+
+            # ════════════════════════════════════════════════════════════
+            # NEW PREFERENCE FIELDS (2024-12-04) - CRITICAL FIX
+            # These fields are extracted by LLM and normalized, must be
+            # passed to _build_search_parameters for profile fallback
+            # ════════════════════════════════════════════════════════════
+            "visa_sponsorship": normalized.get("visa_sponsorship") or extracted.get("visa_sponsorship"),
+            "min_salary": normalized.get("min_salary") or extracted.get("min_salary"),
+            "working_language": normalized.get("working_language") or extracted.get("working_language"),
+
+            # Priority fields for job verification (NOT hard filters)
+            "culture_priority": normalized.get("culture_priority") or extracted.get("culture_priority"),
+            "diversity_priority": normalized.get("diversity_priority") or extracted.get("diversity_priority"),
+            "work_life_priority": normalized.get("work_life_priority") or extracted.get("work_life_priority"),
         }
         
         refinements_applied = []
@@ -2542,7 +2556,21 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "turn_classification": turn_classification,
                 "turn_type": turn_type,
                 "preserve_context": preserve_context,
-                "preserve_shown": preserve_shown
+                "preserve_shown": preserve_shown,
+
+                # ════════════════════════════════════════════════════════════
+                # NEW PREFERENCE FIELDS (2024-12-04) - CRITICAL FIX
+                # These fields are extracted by LLM and normalized, must be
+                # passed to _build_search_parameters for profile fallback
+                # ════════════════════════════════════════════════════════════
+                "visa_sponsorship": normalized.get("visa_sponsorship") or extracted.get("visa_sponsorship"),
+                "min_salary": normalized.get("min_salary") or extracted.get("min_salary"),
+                "working_language": normalized.get("working_language") or extracted.get("working_language"),
+
+                # Priority fields for job verification (NOT hard filters)
+                "culture_priority": normalized.get("culture_priority") or extracted.get("culture_priority"),
+                "diversity_priority": normalized.get("diversity_priority") or extracted.get("diversity_priority"),
+                "work_life_priority": normalized.get("work_life_priority") or extracted.get("work_life_priority"),
             }
 
     logger.info(f"🔍 SEARCH_CONTEXT [{thread_id}]: company_type='{search_context.get('company_type')}', location='{search_context.get('location')}', turn_type='{turn_type}'")
