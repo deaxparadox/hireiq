@@ -1662,15 +1662,19 @@ async def _llm_generate_companies(
     context_change_info: Dict[str, Any] = None,
     ontology_cities: Optional[List[str]] = None,
     thread_id: str = "unknown",
-    raw_user_term: Optional[str] = None  # NEW: Raw term user typed (e.g., "semiconductor")
+    raw_user_term: Optional[str] = None,  # Raw term user typed (e.g., "semiconductor")
+    preference_filters: Optional[Dict[str, Any]] = None  # NEW (2024-12-04): visa/salary/language preferences
 ) -> List[Dict]:
     """
     Generate companies via LLM when database has no results.
     Uses grounded search with INTENT-AWARE prompts (ChatGPT/Claude-inspired).
 
-    UPDATED 2025-11-30: Now uses intent-aware prompts that distinguish between
+    UPDATED 2025-11-30: Intent-aware prompts distinguish between
     companies that PRODUCE a technology vs companies that merely USE it.
     This prevents returning Dell/Lenovo for "semiconductor" queries.
+
+    UPDATED 2024-12-04: Added preference_filters parameter for visa/salary/language
+    following 2025 LLM prompting best practices (objective constraints, structured format).
     """
 
     # Import at function start to avoid scope issues
@@ -1789,6 +1793,58 @@ ADDITIONAL CONSTRAINT:
 
 The companies MUST be in the {search_term} industry AND be of type {company_type}."""
         logger.info(f"[{thread_id}] Added company_type constraint to prompt: {company_type}")
+
+    # ════════════════════════════════════════════════════════════════════════════
+    # USER PREFERENCE CONSTRAINTS (2024-12-04)
+    # Following 2025 LLM prompting best practices:
+    # - Use objective, measurable constraints (not subjective)
+    # - Structured format with clear hierarchy
+    # - Crisp numeric/boolean constraints (GPT-4o/Claude/Gemini best practice)
+    # ════════════════════════════════════════════════════════════════════════════
+
+    if preference_filters:
+        preference_constraints = []
+
+        # CONSTRAINT 1: Visa Sponsorship/Relocation Support
+        if preference_filters.get("visa_sponsorship"):
+            visa_required = preference_filters["visa_sponsorship"]
+            visa_needs_support = visa_required in ["yes", "required", True, "true", "1", 1]
+
+            if visa_needs_support:
+                preference_constraints.append("- MUST offer visa sponsorship or relocation support for international hires")
+                logger.info(f"[{thread_id}] Added visa sponsorship constraint to LLM prompt")
+
+        # CONSTRAINT 2: Minimum Salary Range
+        if preference_filters.get("min_salary"):
+            min_salary = preference_filters["min_salary"]
+            if isinstance(min_salary, (int, float)) and min_salary > 0:
+                # Format with thousand separators for readability
+                formatted_salary = f"{min_salary:,}"
+                preference_constraints.append(f"- MUST offer minimum salary of €{formatted_salary} or equivalent (USD/GBP)")
+                logger.info(f"[{thread_id}] Added min_salary constraint to LLM prompt: €{formatted_salary}")
+
+        # CONSTRAINT 3: Working Language
+        if preference_filters.get("working_language"):
+            lang = preference_filters["working_language"]
+            if lang and isinstance(lang, str):
+                lang_clean = lang.strip().title()  # Capitalize properly (e.g., "english" -> "English")
+                preference_constraints.append(f"- MUST operate in {lang_clean} as a working language")
+                logger.info(f"[{thread_id}] Added working_language constraint to LLM prompt: {lang_clean}")
+
+        # Add structured constraints block if any preferences were specified
+        if preference_constraints:
+            prompt += """
+
+PREFERENCE CONSTRAINTS (prioritize companies meeting these requirements):
+"""
+            for constraint in preference_constraints:
+                prompt += f"\n{constraint}"
+
+            logger.info(f"[{thread_id}] ✓ Added {len(preference_constraints)} preference constraints to grounded search prompt")
+        else:
+            logger.debug(f"[{thread_id}] No valid preference constraints to add")
+    else:
+        logger.debug(f"[{thread_id}] No preference_filters provided to LLM generation")
 
     try:
         # Use grounded search client (leverages existing infrastructure)
@@ -2855,24 +2911,10 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             else:
                 logger.warning(f"[{thread_id}] ❌ No company_type in context, sticky, or profile: {list(context.keys())}")
 
-            # Target role with sticky_context fallback + PROFILE FALLBACK (NEW)
-            if context.get("target_role"):
-                filters["role"] = context["target_role"]
-                logger.info(f"[{thread_id}] ✅ Added role filter: '{context['target_role']}'")
-            elif sticky_context.get("role"):
-                filters["role"] = sticky_context["role"]
-                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky role: '{sticky_context['role']}'")
-            elif user_profile.get("target_role"):
-                filters["role"] = user_profile["target_role"]
-                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile target_role: '{user_profile['target_role']}'")
-
-            # Skills with PROFILE FALLBACK (NEW)
-            if context.get("skills"):
-                filters["skills"] = context["skills"]
-                logger.info(f"[{thread_id}] ✅ Added skills filter: {context['skills']}")
-            elif user_profile.get("resume_skills"):
-                filters["skills"] = user_profile["resume_skills"]
-                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile resume_skills: {user_profile['resume_skills']}")
+            # NOTE: role and skills removed from company search filters (2024-12-04)
+            # Companies hire for MANY roles and have MANY departments
+            # Role/skills filtering moved to job search for better coverage
+            # See PARAMETER_FLOW_ANALYSIS.md for updated hierarchy
 
             # ============================================
             # NEW PREFERENCE FIELDS WITH PROFILE FALLBACK (2024-12-04)
@@ -3163,6 +3205,13 @@ async def _execute_multi_strategy_search_simplified(
             else:
                 logger.warning(f"[{thread_id}] ⚠️ No raw_user_term found, using canonical industry: '{industry}'")
 
+            # Extract preference filters for LLM prompt constraints
+            preference_filters = {
+                "visa_sponsorship": filters.get("visa_sponsorship"),
+                "min_salary": filters.get("min_salary"),
+                "working_language": filters.get("working_language")
+            }
+
             llm_companies = await _llm_generate_companies(
                 industry=industry,
                 location=location_for_llm,
@@ -3173,7 +3222,8 @@ async def _execute_multi_strategy_search_simplified(
                 context_change_info=context_change_info,
                 ontology_cities=ontology_cities,
                 thread_id=thread_id,
-                raw_user_term=raw_user_term  # NEW: Pass raw term for intent-aware search
+                raw_user_term=raw_user_term,  # Pass raw term for intent-aware search
+                preference_filters=preference_filters  # NEW (2024-12-04): Pass visa/salary/language preferences
             )
             
             if llm_companies:

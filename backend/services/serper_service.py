@@ -101,6 +101,11 @@ class SerperJobSearchService:
             parts.append(skills[0])
             logger.debug(f"[serper] Adding top skill: {skills[0]}")
 
+        # NOTE: Preference keywords removed (2024-12-04)
+        # Companies already filtered by visa/salary/language at Stage 1
+        # Adding these keywords causes over-specification and misses valid jobs
+        # Job search should focus on: company + location + role + skills only
+
         query = " ".join(filter(None, parts))
         logger.debug(f"[serper] Built query: {query}")
         return query
