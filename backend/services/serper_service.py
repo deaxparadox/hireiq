@@ -114,6 +114,163 @@ class SerperJobSearchService:
         """Generate cache key for job search results."""
         return f"{company_name}|{location or ''}|{industry or ''}|{role or ''}"
 
+    def _clean_job_title(self, raw_title: str) -> str:
+        """
+        Clean job title from search results by removing location, source, and metadata.
+
+        Handles various formats from job boards:
+        - "Quality Engineer - QMS - Elk Grove Village, IL 60007 - Indeed.com"
+          → "Quality Engineer - QMS"
+        - "19 Asml Quality Engineer jobs in United States (4 new) - LinkedIn"
+          → "Asml Quality Engineer"
+        - "Quality Engineer Jobs, Employment in North Carolina | Indeed"
+          → "Quality Engineer"
+        - "Quality & Regulatory jobs at Thermo Fisher Scientific"
+          → "Quality & Regulatory"
+
+        Args:
+            raw_title: Raw title string from search API
+
+        Returns:
+            Clean job title without location or source metadata
+        """
+        import re
+
+        if not raw_title:
+            return ""
+
+        title = raw_title.strip()
+
+        # Remove leading count patterns like "19 " or "100+ "
+        title = re.sub(r'^\d+\+?\s+', '', title)
+
+        # Remove "Jobs, Employment in Location | Source" pattern (Indeed common format)
+        title = re.sub(r'\s+Jobs,\s+Employment\s+in\s+.+$', '', title, flags=re.IGNORECASE)
+
+        # Remove source suffixes with pipe separator: " | Indeed", " | LinkedIn"
+        sources = [
+            'Indeed.com', 'Indeed', 'LinkedIn', 'Glassdoor', 'ZipRecruiter',
+            'Monster', 'CareerBuilder', 'SimplyHired', 'jobs.com', 'Salary.com'
+        ]
+        for source in sources:
+            # Handle pipe separator: " | Source"
+            if f' | {source}' in title:
+                title = title.split(f' | {source}')[0]
+            elif f'| {source}' in title:
+                title = title.split(f'| {source}')[0]
+            # Handle dash separator: " - Source"
+            elif f' - {source}' in title:
+                title = title.split(f' - {source}')[0]
+            elif f'- {source}' in title:
+                title = title.split(f'- {source}')[0]
+
+        # Remove trailing metadata patterns
+        # Pattern: "jobs in Location (X new)" or "jobs at Company"
+        title = re.sub(r'\s+jobs\s+(in|at)\s+.+$', '', title, flags=re.IGNORECASE)
+
+        # Remove US location patterns: "City, ST 12345"
+        title = re.sub(r'\s+-\s+[A-Z][a-z]+,\s+[A-Z]{2}\s+\d{5}.*$', '', title)
+
+        # Remove generic location patterns: "- City, Country" or "- Location"
+        title = re.sub(r'\s+-\s+[A-Z][a-z]+.*,\s+[A-Z][a-z]+.*$', '', title)
+
+        # Remove "- Careers - Domain.com" pattern (Myworkdayjobs, Greenhouse, etc.)
+        title = re.sub(r'\s+-\s+Careers\s+-\s+\w+\.\w+.*$', '', title, flags=re.IGNORECASE)
+
+        # Remove "- Jobs - Domain.com" pattern
+        title = re.sub(r'\s+-\s+Jobs\s+-\s+\w+\.\w+.*$', '', title, flags=re.IGNORECASE)
+
+        # Remove trailing domain patterns: "- Domain.com" or "- Subdomain.domain.com"
+        title = re.sub(r'\s+-\s+[\w-]+\.[\w.-]+\s*$', '', title, flags=re.IGNORECASE)
+
+        # Aggressive fallback: if title still has " - " followed by metadata keywords, take first part
+        if ' - ' in title:
+            parts = title.split(' - ')
+            # Check if latter parts look like metadata (contain job boards, domains, or keywords)
+            if len(parts) > 1:
+                last_part = parts[-1].lower()
+                if any(keyword in last_part for keyword in ['careers', 'jobs', '.com', '.org', '.io', 'employment', 'myworkday']):
+                    title = parts[0]
+
+        # Clean up any trailing dashes, pipes, or extra whitespace
+        title = re.sub(r'\s*[-|]\s*$', '', title).strip()
+
+        return title
+
+    def _ensure_url_protocol(self, url: str) -> str:
+        """
+        Ensure URL has http:// or https:// protocol.
+
+        Args:
+            url: URL that may or may not have protocol
+
+        Returns:
+            URL with protocol guaranteed
+        """
+        if not url:
+            return ""
+
+        url = url.strip()
+
+        # Already has protocol
+        if url.startswith('http://') or url.startswith('https://'):
+            return url
+
+        # Add https:// as default
+        return f"https://{url}"
+
+    def _build_reliable_job_url(
+        self,
+        company: Dict[str, Any],
+        job_title: str,
+        original_link: str
+    ) -> str:
+        """
+        Build a reliable URL for job search, preferring company careers page over unreliable job board links.
+
+        Serper returns links that often:
+        - Point to job board search results (not specific jobs)
+        - Go to company homepages (not careers pages)
+        - Become stale and return 404s
+
+        This method builds a better fallback strategy.
+
+        Args:
+            company: Company object with website field
+            job_title: Clean job title for search
+            original_link: Original link from Serper (often unreliable)
+
+        Returns:
+            Best available URL for the user to find the job
+        """
+        company_website = self._ensure_url_protocol(company.get("website", ""))
+
+        # If the original link is from the company's own domain, trust it
+        if original_link and company_website:
+            from urllib.parse import urlparse
+            original_domain = urlparse(original_link).netloc
+            company_domain = urlparse(company_website).netloc
+
+            # Remove www. for comparison
+            original_domain = original_domain.replace("www.", "")
+            company_domain = company_domain.replace("www.", "")
+
+            if original_domain == company_domain:
+                # Link is from company domain, likely their careers page - use it
+                return self._ensure_url_protocol(original_link)
+
+        # Otherwise, build a reliable fallback to company careers page
+        if company_website:
+            # Clean up website URL (already has protocol from line 246)
+            website = company_website.rstrip('/')
+
+            # Most companies use /careers or /jobs
+            # Return the careers page as a reliable fallback
+            return f"{website}/careers"
+
+        # Last resort: return original link even if unreliable
+        return self._ensure_url_protocol(original_link) if original_link else "#"
+
     def _get_cached_result(self, cache_key: str) -> Optional[Dict[str, Any]]:
         """Get cached job search result if still valid."""
         if cache_key in self.cache:
@@ -328,15 +485,18 @@ class SerperJobSearchService:
 
             # Step 3: Filter by relevance threshold
             if relevance_score >= 0.5:  # Only medium+ matches
+                raw_title = result.get("title", "")
+                clean_title = self._clean_job_title(raw_title)
+
                 job_postings.append({
-                    "title": result.get("title", ""),
+                    "title": clean_title,
                     "description": result.get("snippet", ""),
                     "link": link,
                     "source": result.get("source", ""),
                     "relevance_score": relevance_score  # NEW
                 })
                 logger.debug(
-                    f"[serper] Matched job (score={relevance_score:.2f}): {result.get('title', '')}"
+                    f"[serper] Matched job (score={relevance_score:.2f}): {clean_title}"
                 )
 
         # Sort by relevance score (highest first)
@@ -462,10 +622,20 @@ class SerperJobSearchService:
                 job_postings = verification.get("job_postings", [])
                 if job_postings:
                     best_job = job_postings[0]  # Take the first/best matching job (sorted by relevance_score)
+                    job_title = best_job.get("title", "")
+                    original_link = best_job.get("link", "")
+
+                    # Build reliable URL - prefer company careers page over unreliable job board links
+                    reliable_link = self._build_reliable_job_url(
+                        company=company,
+                        job_title=job_title,
+                        original_link=original_link
+                    )
+
                     company["featured_job"] = {
-                        "title": best_job.get("title", ""),
+                        "title": job_title,
                         "description": best_job.get("description", "")[:200],  # Truncate to 200 chars
-                        "link": best_job.get("link", ""),
+                        "link": reliable_link,  # Use reliable link instead of potentially broken job board link
                         "source": best_job.get("source", ""),
                         "relevance_score": best_job.get("relevance_score", 0.0)  # NEW
                     }

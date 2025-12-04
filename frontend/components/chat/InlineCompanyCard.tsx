@@ -98,6 +98,39 @@ export default function InlineCompanyCard({
     return '3d ago';
   };
 
+  // Defensive title cleaning - backend should handle this, but this is a safety net
+  const cleanJobTitle = (title: string): string => {
+    if (!title) return '';
+
+    let cleaned = title;
+
+    // Remove "- Careers - Domain.com" pattern
+    cleaned = cleaned.replace(/\s+-\s+Careers\s+-\s+[\w.-]+\s*$/i, '');
+
+    // Remove "- Jobs - Domain.com" pattern
+    cleaned = cleaned.replace(/\s+-\s+Jobs\s+-\s+[\w.-]+\s*$/i, '');
+
+    // Remove trailing domain patterns
+    cleaned = cleaned.replace(/\s+-\s+[\w-]+\.[\w.-]+\s*$/, '');
+
+    // Fallback: if still has " - " with metadata keywords, take first part
+    if (cleaned.includes(' - ')) {
+      const parts = cleaned.split(' - ');
+      const lastPart = parts[parts.length - 1].toLowerCase();
+      if (lastPart.includes('careers') ||
+          lastPart.includes('jobs') ||
+          lastPart.includes('.com') ||
+          lastPart.includes('.org') ||
+          lastPart.includes('.io') ||
+          lastPart.includes('employment') ||
+          lastPart.includes('myworkday')) {
+        return parts[0].trim();
+      }
+    }
+
+    return cleaned.trim();
+  };
+
   return (
     <div
       className={`
@@ -239,7 +272,7 @@ export default function InlineCompanyCard({
             </div>
 
             <h4 className="text-[17px] font-semibold text-gray-900 mb-2 leading-snug">
-              {company.featured_job.title}
+              {cleanJobTitle(company.featured_job.title)}
             </h4>
 
             {company.featured_job.salary && (
