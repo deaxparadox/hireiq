@@ -22,7 +22,7 @@ interface ProfileModalProps {
 // All profile fields for accurate completion calculation
 const ALL_PROFILE_FIELDS = [
   // Essential (10) - includes 3 target fields + 1 location + 6 other essential fields
-  'target_role', 'target_industry', 'target_company', 'target_location',
+  'target_role', 'target_industry', 'target_company_type', 'target_location',
   'min_salary_fulltime', 'min_salary_parttime',
   'availability_to_start', 'preferred_hours_per_week',
   'visa_sponsorship_required', 'working_language_pref',
@@ -57,7 +57,7 @@ const PROFILE_FIELDS = {
       { key: 'career_goal_header', label: 'Career Goal', type: 'header', hint: 'Define your target career path', bold: true },
       { key: 'target_role', label: 'Target Role', type: 'text', required: true, placeholder: 'e.g., Senior Product Manager, Software Engineer, Data Scientist', hint: 'The specific job title or role you are targeting' },
       { key: 'target_industry', label: 'Target Industry', type: 'text', required: true, placeholder: 'e.g., FinTech, Healthcare, E-commerce, SaaS', hint: 'The industry or sector you want to work in' },
-      { key: 'target_company', label: 'Preferred Company Type', type: 'text', required: false, placeholder: 'e.g., startup, enterprise, remote-first, B2B SaaS', hint: 'Type of company or work environment you prefer' },
+      { key: 'target_company_type', label: 'Preferred Company Type', type: 'text', required: false, placeholder: 'e.g., Startup, Scaleup, Mid-sized, Large, Enterprise', hint: 'Company size/stage you prefer to work at' },
       { key: 'target_location', label: 'Preferred Location(s)', type: 'text', required: false, placeholder: 'e.g., Amsterdam, Netherlands OR Remote (Europe)', hint: 'Where you want to work (city, country, or region). Can specify "Remote" or "Flexible"' },
       { key: 'compensation_header', label: 'Minimum expected compensation', type: 'header', hint: "We won't reach out about roles below this. This stays private and won't impact your offers." },
       { key: 'min_salary_fulltime', label: 'Full-time', type: 'currency', suffix: '/ year' },

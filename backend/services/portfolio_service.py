@@ -200,7 +200,7 @@ JSON Response:"""
         if hidden_assets:
             section = PortfolioSection(
                 title="Hidden Assets",
-                fields=["working_language_pref", "target_location", "target_company"],
+                fields=["working_language_pref", "target_location", "target_company_type"],
                 layout="assets",
                 priority=4,
                 icon="gem",
@@ -560,7 +560,7 @@ JSON Response:"""
         if profile_data.get("target_role") or profile_data.get("target_industry"):
             sections.append(PortfolioSection(
                 title="Career Objectives",
-                fields=["target_role", "target_industry", "target_company"],
+                fields=["target_role", "target_industry", "target_company_type"],
                 layout="narrative",
                 priority=5,
                 icon="target"
@@ -778,8 +778,8 @@ Elevator Pitch:"""
             career_goal_parts.append(f"Role: {profile_data['target_role']}")
         if profile_data.get("target_industry"):
             career_goal_parts.append(f"Industry: {profile_data['target_industry']}")
-        if profile_data.get("target_company"):
-            career_goal_parts.append(f"Company Type: {profile_data['target_company']}")
+        if profile_data.get("target_company_type"):
+            career_goal_parts.append(f"Company Type: {profile_data['target_company_type']}")
 
         if career_goal_parts:
             summary_parts.append(f"Career Goal - {' | '.join(career_goal_parts)}")
@@ -934,7 +934,7 @@ Elevator Pitch:"""
             ))
         
         # Goals section
-        goal_fields = ["target_role", "target_industry", "target_company"]
+        goal_fields = ["target_role", "target_industry", "target_company_type"]
         if any(profile_data.get(f) for f in goal_fields):
             sections.append(PortfolioSection(
                 title="Career Objectives",

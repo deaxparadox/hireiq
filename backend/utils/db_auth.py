@@ -193,7 +193,7 @@ class DatabaseAuthManager:
                 # ========================================================================
                 'target_role': profile_data.get('target_role'),
                 'target_industry': profile_data.get('target_industry'),
-                'target_company': profile_data.get('target_company'),
+                'target_company_type': profile_data.get('target_company_type'),
                 'target_location': profile_data.get('target_location'),
                 'min_salary_fulltime': profile_data.get('min_salary_fulltime'),
                 'min_salary_parttime': profile_data.get('min_salary_parttime'),
@@ -835,7 +835,7 @@ def calculate_profile_completion(profile_data: Dict[str, Any]) -> float:
         # ========================================================================
         # ESSENTIAL INFO (10 fields)
         # ========================================================================
-        'target_role', 'target_industry', 'target_company', 'target_location',
+        'target_role', 'target_industry', 'target_company_type', 'target_location',
         'min_salary_fulltime', 'min_salary_parttime', 'availability_to_start',
         'preferred_hours_per_week', 'visa_sponsorship_required', 'working_language_pref',
 

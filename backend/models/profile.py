@@ -218,7 +218,7 @@ class UserProfile(BaseModel):
     # Career Goal fields (4 fields - role, industry, company type, location)
     target_role: Optional[str] = Field(None, max_length=200, description="Target job title or role")
     target_industry: Optional[str] = Field(None, max_length=200, description="Target industry or sector")
-    target_company: Optional[str] = Field(None, max_length=200, description="Preferred company type or work environment")
+    target_company_type: Optional[str] = Field(None, max_length=200, description="Preferred company size/stage: Startup, Scaleup, Mid-sized, Large, Enterprise")
     target_location: Optional[str] = Field(None, max_length=200, description="Preferred work location (city, country, or 'Remote')")
 
     # Other Essential fields (6 fields)

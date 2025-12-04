@@ -98,7 +98,7 @@ const templateRegistry: Record<string, React.ComponentType<any>> = {
 // Must match backend/models/profile.py and frontend/components/profile/ProfileModal.tsx
 const PROFILE_FIELDS = [
   // Essential (10)
-  'target_role', 'target_industry', 'target_company', 'target_location',
+  'target_role', 'target_industry', 'target_company_type', 'target_location',
   'min_salary_fulltime', 'min_salary_parttime', 'availability_to_start',
   'preferred_hours_per_week', 'visa_sponsorship_required', 'working_language_pref',
   // Career Priorities (6)

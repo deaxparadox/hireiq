@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.6 (Architecture Audit Complete - 15 Node Workflow)
-**Last Updated:** 2024-12-02
+**Version:** 2.7 (Field Alignment & Priority Text Conversion)
+**Last Updated:** 2024-12-04
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -1477,5 +1477,29 @@ Each company card now displays:
 
 ---
 
-**Last Updated:** 2024-12-03
-**Version:** 2.7 (Job Verification Bug Fixes + Comprehensive Documentation Restore)
+**Last Updated:** 2024-12-04
+**Version:** 2.7 (Field Alignment & Priority Text Conversion)
+
+---
+
+## Recent Changes (v2.7 - 2024-12-04)
+
+### Profile Field Alignment
+- **Field Rename:** `target_company` → `target_company_type` across all layers
+  - **Reason:** Aligns extraction and profile fields for consistency
+  - **Scope:** Frontend (ProfileModal, PortfolioRenderer), Backend (Pydantic models, db_auth, portfolio service), Database (migration created)
+  - **Impact:** Now extraction field `target_company_type` matches profile field name
+
+### Career Priority Data Type Migration
+- **Priority Fields:** Converted from INTEGER (1-5) to VARCHAR(50) with text labels
+  - **Frontend:** Sends numbers (1-5) from slider UI
+  - **Backend:** Converts to text ("Not important", "Slightly important", "Moderately important", "Important", "Very important")
+  - **Database:** Stores descriptive text instead of numbers
+  - **Fields Affected:** 6 priority fields (purpose_culture, diversity_inclusion, career_growth, work_life_balance, tech_stack, location_flexibility)
+  - **Migration:** `migration_priorities_to_text.sql` (created, not yet applied)
+
+### Field Consistency Summary
+- **Extraction vs Profile Alignment:**
+  - ✅ 4 Perfect Matches: target_industry, target_role, target_company_type, current_role
+  - ⚠️ 3 Similar Fields: skills/resume_skills, education/resume_education, location/target_location
+  - 10 extraction fields | 27 profile fields | Intentionally different (search context vs comprehensive profile)
