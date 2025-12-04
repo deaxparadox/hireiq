@@ -33,6 +33,7 @@ These can be fixed quickly with minimal effort:
 | Issue | Fix Summary | Files Modified |
 |-------|-------------|----------------|
 | **Profile-based search fields missing from context** | Fixed critical bug where new preference fields (visa, salary, language, priorities) were extracted but never added to search_context dict, causing profile fallback to never trigger. Added 6 new fields to both continuation and fresh search branches in _gather_search_context(). | `backend/graph/nodes/search/legacy.py` (lines 2376-2388, 2561-2573) |
+| **Missing user_profile variable** | Fixed NameError where user_profile was used on lines 2355 and 2534 but never declared. Added missing variable declaration: `user_profile = state.get("profile", {})` | `backend/graph/nodes/search/legacy.py` (line 2305) |
 
 ## Recently Fixed (2024-12-02)
 

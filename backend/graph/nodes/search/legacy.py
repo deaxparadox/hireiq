@@ -2302,6 +2302,7 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
     metadata = state.get("extraction_metadata", {})
     dimensions = state.get("dimensions", {})
     thread_id = state.get("thread_id", "unknown")
+    user_profile = state.get("profile", {})  # FIX (2024-12-04): Missing variable causing NameError on lines 2354 and 2533
 
     # NEW: Read cross-industry enrichments from normalization state
     cross_industry_enrichments = _extract_cross_industry_enrichments(state, thread_id)
