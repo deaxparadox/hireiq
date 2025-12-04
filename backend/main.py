@@ -464,13 +464,11 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                 context = existing_state.values.get('conversation_context', {})
                 current_search = context.get('current_search')
                 shown_companies = context.get('shown_companies', [])
-                pending_suggestions = existing_state.values.get('pending_profile_suggestions', [])
-                
+
                 logger.info(f"🎬 EXISTING STATE LOADED:")
                 logger.info(f"   - Context keys: {list(context.keys())}")
                 logger.info(f"   - Current search exists: {bool(current_search)}")
                 logger.info(f"   - Shown companies: {len(shown_companies)}")
-                logger.info(f"   - Pending suggestions: {len(pending_suggestions)}")
                 logger.info(f"   - Context user ID: {context.get('user_id')}")
                 
                 # Handle authentication state changes
@@ -506,7 +504,6 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                     "profile": raw_profile,
                     "messages": messages,
                     "conversation_context": context,
-                    "pending_profile_suggestions": pending_suggestions,  # Include suggestions
                     "is_returning_user": True,
                     "current_message": "",  # Empty for initialization
                     "user_id": user_id,
@@ -521,7 +518,6 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                     "message": result.get("response", "Welcome back! 🎯 Ready to continue your career discovery journey?\n\n💡 **Here's what I can help you with today:**\n• Find more companies that match your interests\n• Explore different industries or locations  \n• Update your profile with new skills or preferences\n• Get insights about specific companies\n• Generate a portfolio for applications\n\nWhat would you like to explore?"),
                     "session_id": request.session_id,
                     "profile": sanitized_profile,
-                    "pending_suggestions": pending_suggestions,  # Include suggestions for frontend
                     "is_returning": True,
                     "authenticated": is_auth,
                     "user_email": current_user.email if current_user else None,
@@ -542,7 +538,6 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                 "user_id": user_id,
                 "authenticated": is_auth
             },
-            "pending_profile_suggestions": [],  # Initialize empty suggestions
             "is_returning_user": False,
             "current_message": "",
             "user_id": user_id,
@@ -580,7 +575,6 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
             "message": result.get("response", "Hi, I'm Akira, your mascot to help you find companies where you will thrive, how to get in, who to contact and where to go to meet relevant people."),
             "session_id": thread_id,
             "profile": {},
-            "pending_suggestions": [],  # Empty for new users
             "is_returning": False,
             "authenticated": is_auth,
             "user_email": current_user.email if current_user else None
@@ -639,12 +633,10 @@ async def chat(message: ChatMessage, request: Request):
             context = existing_state.values.get('conversation_context', {})
             current_search = context.get('current_search')
             shown_companies = context.get('shown_companies', [])
-            pending_suggestions = existing_state.values.get('pending_profile_suggestions', [])
             
             logger.info(f"   - Context keys: {list(context.keys())}")
             logger.info(f"   - Current search: {bool(current_search)}")
             logger.info(f"   - Shown companies: {len(shown_companies)}")
-            logger.info(f"   - Pending suggestions: {len(pending_suggestions)}")
             logger.info(f"   - Turn count: {context.get('turn_count', 0)}")
             
             # Handle session migration for newly authenticated users
@@ -689,7 +681,6 @@ async def chat(message: ChatMessage, request: Request):
                 "messages": messages,
                 "profile": profile,
                 "conversation_context": context,
-                "pending_profile_suggestions": pending_suggestions,  # Include existing suggestions
                 "thread_id": thread_id,
                 "turn_count": context.get("turn_count", 0),
                 "user_id": user_id,
@@ -713,7 +704,6 @@ async def chat(message: ChatMessage, request: Request):
                     "user_id": user_id,
                     "authenticated": is_auth
                 },
-                "pending_profile_suggestions": [],  # Initialize empty
                 "thread_id": thread_id,
                 "turn_count": 0,
                 "user_id": user_id,
@@ -770,7 +760,6 @@ async def chat(message: ChatMessage, request: Request):
         
         # Get profile and suggestions from saved state
         raw_profile = saved_state.values.get('profile', {})
-        pending_suggestions = saved_state.values.get('pending_profile_suggestions', [])
         
         # TRY TO GET PANEL_DATA - Only for search intents
         panel_data = None
@@ -816,7 +805,6 @@ async def chat(message: ChatMessage, request: Request):
         logger.info(f"   - Extracted fields: {list(extracted_fields.keys())}")
         logger.info(f"   - Intent: {extraction_metadata.get('intent', 'unknown')}")
         logger.info(f"   - Confidence: {extraction_metadata.get('confidence', 0.0):.2f}")
-        logger.info(f"   - Pending suggestions: {len(pending_suggestions)}")
         
         # Log panel_data status
         if panel_data:
@@ -830,15 +818,7 @@ async def chat(message: ChatMessage, request: Request):
         logger.info(f"   - Profile fields: {list(raw_profile.keys())}")
         logger.info(f"   - Profile field count: {len(raw_profile)}")
         logger.info(f"   - NO AUTO-SYNC PERFORMED ✅")
-        
-        # Log profile suggestions created
-        if pending_suggestions:
-            logger.info(f"💡 CHAT: Created {len(pending_suggestions)} profile suggestions")
-            for i, suggestion in enumerate(pending_suggestions[:3]):  # Show first 3
-                field = suggestion.get('field', 'unknown')
-                suggested_value = suggestion.get('suggested_value', 'unknown')
-                logger.info(f"   {i+1}. {field} → {suggested_value}")
-        
+
         # Sanitize data for frontend
         if PROFILE_SANITIZER_AVAILABLE:
             sanitized_extracted = prepare_extracted_for_profile(extracted_fields)
@@ -932,8 +912,6 @@ async def chat(message: ChatMessage, request: Request):
                 "user_id": user_id,
                 "profile_fields": list(raw_profile.keys()),
                 "processing_successful": bool(response_content),
-                "suggestions_created": len(pending_suggestions),
-                "pending_suggestions_count": len(pending_suggestions),
                 "has_panel_data": bool(panel_data),
                 "panel_companies_count": len(panel_data.get('companies', [])) if panel_data else 0
             }
@@ -941,7 +919,6 @@ async def chat(message: ChatMessage, request: Request):
         logger.info(f"✅ CHAT: Processing complete")
         logger.info(f"   - Session ID: {thread_id}")
         logger.info(f"   - Response delivered: {len(response_content)} chars")
-        logger.info(f"   - Suggestions pending: {len(pending_suggestions)}")
         logger.info(f"   - Panel data included: {bool(panel_data)}")
         if panel_data:
             logger.info(f"   - Companies for panel: {len(panel_data.get('companies', []))}")
@@ -1712,17 +1689,14 @@ async def get_conversation(thread_id: str, request: Request):
         messages = state.values.get("messages", [])
         turn_count = context.get("turn_count", 0)
         conversation_phase = state.values.get("conversation_phase", "unknown")
-        pending_suggestions = state.values.get("pending_profile_suggestions", [])
         
         logger.info(f"   - Messages: {len(messages)}")
         logger.info(f"   - Turn count: {turn_count}")
         logger.info(f"   - Profile fields: {len(sanitized_profile)}")
-        logger.info(f"   - Pending suggestions: {len(pending_suggestions)}")
         
         return {
             "thread_id": thread_id,
             "profile": sanitized_profile,
-            "pending_suggestions": pending_suggestions,  # Include suggestions
             "messages": [
                 {
                     "role": "human" if isinstance(msg, HumanMessage) else "assistant",
@@ -1931,7 +1905,6 @@ async def update_user_profile_endpoint(request: Request):
                         updated_state = {
                             **current_state.values,
                             "profile": cleaned_profile,
-                            "pending_profile_suggestions": []  # Clear suggestions after save
                         }
                         
                         # Save updated state

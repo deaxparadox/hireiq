@@ -42,9 +42,7 @@ class ProfileUpdateStrategy:
     def __init__(self, intent: str, extracted_fields: Dict, confidence: float):
         self.intent = intent
         self.extracted_fields = extracted_fields
-        self.confidence = confidence
-        self.suggestions_to_create = {}  # NEW: All extracted fields become suggestions
-        self.search_context_updates = {}  # NEW: Fields for session search context
+        self.confidence = confidence        self.search_context_updates = {}  # NEW: Fields for session search context
         self.exploration_detected = False
         self.reasoning = []
 
@@ -84,7 +82,7 @@ async def manage_user_profile(state: ConversationState) -> ConversationState:
         )
         
         # Create pending suggestions for all extracted fields (NEW)
-        updated_state = _create_suggestions_for_all_fields(state, update_strategy, thread_id)
+        updated_state = state  # No suggestion creation needed
         
         # Update search context for session (PRESERVED - needed for search functionality)
         context_updated_state = _update_search_context(
@@ -213,102 +211,6 @@ def _determine_simplified_strategy(
     
     return strategy
 
-def _create_suggestions_for_all_fields(
-    state: ConversationState, 
-    strategy: ProfileUpdateStrategy, 
-    thread_id: str
-) -> ConversationState:
-    """
-    NEW: Create pending suggestions for all extracted fields
-    ENHANCED: Prevent duplicate suggestions for the same field
-    """
-    
-    # Get existing suggestions (preserve across turns)
-    pending_suggestions = state.get("pending_profile_suggestions", [])
-    
-    # Create a set of fields that already have suggestions
-    existing_suggestion_fields = set()
-    for suggestion in pending_suggestions:
-        existing_suggestion_fields.add(suggestion.get('field'))
-    
-    # Create suggestions for all extracted fields
-    suggestions_created = 0
-    
-    if strategy.suggestions_to_create:
-        logger.info(f"[{thread_id}] Creating suggestions for {len(strategy.suggestions_to_create)} fields")
-        
-        current_profile = state.get("profile", {})
-        
-        for field, value in strategy.suggestions_to_create.items():
-            # ENHANCED: Skip if we already have a suggestion for this field
-            if field in existing_suggestion_fields:
-                logger.info(f"[{thread_id}] Skipping duplicate suggestion for {field} - already exists")
-                continue
-                
-            current_value = current_profile.get(field)
-            
-            # Handle array fields (skills, languages, portfolio_links)
-            if field in ["skills", "languages", "portfolio_links"] and isinstance(value, list):
-                if current_value and isinstance(current_value, list):
-                    # Merge arrays for suggestion
-                    existing_items = set(current_value)
-                    new_items = set(value)
-                    suggested_value = list(existing_items | new_items)
-                    merge_info = f"Merge existing {len(existing_items)} with new {len(new_items)}"
-                else:
-                    suggested_value = value
-                    merge_info = f"New {field} list with {len(value)} items"
-            else:
-                suggested_value = value
-                merge_info = f"Update {field}"
-            
-            # Create suggestion with comprehensive metadata
-            suggestion = {
-                "id": f"{field}_{datetime.now().timestamp()}",
-                "field": field,
-                "current_value": current_value,
-                "suggested_value": suggested_value,
-                "suggestion_type": "extracted",  # All are extracted suggestions
-                "confidence": strategy.confidence,
-                "reasoning": merge_info,
-                "intent": strategy.intent,
-                "timestamp": datetime.now().isoformat(),
-                "requires_approval": True,
-                "source": "conversation_extraction"
-            }
-            
-            # Add behavioral context if available
-            behavioral_patterns = state.get("conversation_context", {}).get("user_behavior_context", {})
-            if behavioral_patterns:
-                suggestion["behavioral_context"] = {
-                    "user_type": behavioral_patterns.get("behavior_type", "unknown"),
-                    "confidence_level": "high" if strategy.confidence >= CONFIDENCE_THRESHOLDS["high_confidence"] else "medium"
-                }
-            
-            pending_suggestions.append(suggestion)
-            suggestions_created += 1
-            
-            logger.info(f"[{thread_id}] Created suggestion: {field} = {suggested_value}")
-    
-    # Update state with all suggestions
-    state["pending_profile_suggestions"] = pending_suggestions
-    
-    # Update strategy metadata
-    state["profile_strategy"] = {
-        "name": "simplified_suggestions",
-        "intent": strategy.intent,
-        "extracted_fields_count": len(strategy.suggestions_to_create),
-        "suggestions_created": suggestions_created,
-        "search_context_updates": len(strategy.search_context_updates),
-        "exploration_detected": strategy.exploration_detected,
-        "reasoning": strategy.reasoning,
-        "approach": "all_fields_become_suggestions"
-    }
-    
-    logger.info(f"[{thread_id}] Created {suggestions_created} suggestions, {len(pending_suggestions)} total pending")
-    
-    return state
-
 def _update_search_context(
     state: ConversationState, 
     strategy: ProfileUpdateStrategy, 
@@ -401,7 +303,6 @@ def _log_profile_management(
     """Log comprehensive profile management completion (ENHANCED for simplified approach)"""
     
     profile_strategy = state.get("profile_strategy", {})
-    pending_suggestions = state.get("pending_profile_suggestions", [])
     
     logger.info(f"\n{'='*60}")
     logger.info(f"PROFILE MANAGEMENT SUMMARY - SIMPLIFIED SUGGESTIONS MODE")
@@ -411,12 +312,10 @@ def _log_profile_management(
     logger.info(f"Approach: All extracted fields → pending suggestions")
     logger.info(f"Extracted Fields: {profile_strategy.get('extracted_fields_count', 0)}")
     logger.info(f"Suggestions Created This Turn: {profile_strategy.get('suggestions_created', 0)}")
-    logger.info(f"Total Pending Suggestions: {len(pending_suggestions)}")
     logger.info(f"Search Context Updates: {profile_strategy.get('search_context_updates', 0)}")
     logger.info(f"Exploration Detected: {profile_strategy.get('exploration_detected', False)}")
     
     # Log individual suggestions created this turn
-    new_suggestions = [s for s in pending_suggestions if s.get('intent') == strategy.intent]
     if new_suggestions:
         logger.info(f"NEW SUGGESTIONS THIS TURN:")
         for i, suggestion in enumerate(new_suggestions[:5]):  # Show first 5
