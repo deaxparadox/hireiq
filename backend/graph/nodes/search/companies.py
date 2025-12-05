@@ -83,10 +83,11 @@ async def search_companies(
             logger.info(f"[{thread_id}] Job verification enabled - verifying {len(companies)} companies")
 
             try:
-                from services.serper_service import serper_service
+                # Use grounded search pipeline (fetches real job pages)
+                from services.grounded_job_service import grounded_job_service
 
                 # Verify jobs for all found companies
-                companies_with_jobs = await serper_service.verify_companies_have_jobs(
+                companies_with_jobs = await grounded_job_service.verify_companies_have_jobs(
                     companies=companies,
                     search_context=search_context,
                     thread_id=thread_id

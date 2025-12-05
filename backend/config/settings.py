@@ -61,6 +61,16 @@ class Settings(BaseSettings):
     job_verification_timeout: int = int(os.getenv("JOB_VERIFICATION_TIMEOUT", "5"))  # seconds per company
     min_companies_with_jobs: int = int(os.getenv("MIN_COMPANIES_WITH_JOBS", "3"))  # expand search if below this
 
+    # Grounded Job Verification Settings (replaces snippet-based verification)
+    enable_grounded_job_verification: bool = os.getenv("ENABLE_GROUNDED_JOB_VERIFICATION", "False").lower() == "true"
+    enable_llm_job_verification: bool = os.getenv("ENABLE_LLM_JOB_VERIFICATION", "False").lower() == "true"  # Optional LLM verify top jobs
+    job_fetch_timeout: int = int(os.getenv("JOB_FETCH_TIMEOUT", "3"))  # Seconds per URL
+    job_max_urls_per_company: int = int(os.getenv("JOB_MAX_URLS", "3"))  # Max URLs to fetch
+    job_min_text_length: int = int(os.getenv("JOB_MIN_TEXT_LENGTH", "50"))  # Words minimum
+    job_embedding_threshold: float = float(os.getenv("JOB_EMBEDDING_THRESHOLD", "0.55"))  # Relevance cutoff
+    job_cache_hours: int = int(os.getenv("JOB_CACHE_HOURS", "24"))  # Cache duration
+    job_max_concurrent_fetches: int = int(os.getenv("JOB_MAX_CONCURRENT_FETCHES", "5"))  # Parallel fetch limit
+
     # Performance Mode Settings for Tests
     # NOTE: These use @property to read env vars at access time, allowing tests to override them
     # after module import. This is intentional - do not change back to class attributes.
