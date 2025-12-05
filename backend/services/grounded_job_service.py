@@ -137,7 +137,15 @@ class GroundedJobService:
 
         # Extract search context
         location = search_context.get("location")
+        # Handle location as list or string
+        if isinstance(location, list):
+            location = location[0] if location else None
+
         role = search_context.get("target_role")
+        # Handle role as list or string
+        if isinstance(role, list):
+            role = role[0] if role else None
+
         skills = search_context.get("skills", [])
         user_profile = search_context.get("user_profile")
 
