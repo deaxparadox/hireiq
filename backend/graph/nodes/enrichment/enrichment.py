@@ -323,26 +323,60 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
         "overall_score": company.get("multi_dimensional_score", company.get("relevance_score", 0))
     }
     
-    # Build comprehensive user profile prioritizing extracted data from current message
-    complete_user_profile = {
-        # PRIORITY: From extracted fields (current message analysis)
-        "skills": extracted_fields.get("skills", profile.get("skills", [])),
-        "current_role": extracted_fields.get("current_role", profile.get("current_role", "")),
-        "target_role": extracted_fields.get("target_role", profile.get("target_role", "")),
-        "years_experience": extracted_fields.get("years_experience", profile.get("years_experience", "")),
-        # "career_goal" removed - deprecated, using target_role instead
-        "target_industry": extracted_fields.get("target_industry", profile.get("target_industry", "")),
-        "target_company_type": extracted_fields.get("target_company_type", profile.get("target_company_type", "")),
-        "location": extracted_fields.get("location", profile.get("location_preference", "")),
+    # Build comprehensive user profile with multi-tier fallback
+    # TIER 1: extracted_fields (current message) → TIER 2: profile (DB) → TIER 3: normalized_fields
+    def get_with_fallback(field_name, default=None):
+        """Get field value with 3-tier fallback hierarchy"""
+        # Tier 1: extracted_fields (current message analysis)
+        value = extracted_fields.get(field_name)
+        if value:
+            logger.info(f"   📊 ENRICHMENT FALLBACK: {field_name} from Tier 1 (extracted_fields): {value}")
+            return value
 
-        # SECONDARY: From sidebar profile (if available)
+        # Tier 2: profile (saved user profile from DB)
+        value = profile.get(field_name if field_name != "location" else "location_preference")
+        if value:
+            logger.info(f"   📊 ENRICHMENT FALLBACK: {field_name} from Tier 2 (profile DB): {value}")
+            return value
+
+        # Tier 3: normalized_fields (from normalization node)
+        normalized_fields = user_context.get("state", {}).get("normalized_fields", {})
+        value = normalized_fields.get(field_name)
+        if value:
+            logger.info(f"   📊 ENRICHMENT FALLBACK: {field_name} from Tier 3 (normalized_fields): {value}")
+            return value
+
+        # All tiers empty - return default
+        if default is not None:
+            logger.warning(f"   ⚠️ ENRICHMENT FALLBACK: {field_name} not found in any tier, using default: {default}")
+        return default
+
+    # Log what we're starting with
+    logger.info(f"\n{'='*80}")
+    logger.info(f"📊 ENRICHMENT PROFILE BUILDING - Multi-Tier Fallback")
+    logger.info(f"   - extracted_fields keys: {list(extracted_fields.keys())}")
+    logger.info(f"   - profile keys: {list(profile.keys())}")
+    logger.info(f"   - Will attempt 3-tier fallback for each field")
+    logger.info(f"{'='*80}\n")
+
+    complete_user_profile = {
+        # PRIMARY FIELDS: Use 3-tier fallback
+        "skills": get_with_fallback("skills", []),
+        "current_role": get_with_fallback("current_role", ""),
+        "target_role": get_with_fallback("target_role", ""),
+        "years_experience": get_with_fallback("years_experience", ""),
+        "target_industry": get_with_fallback("target_industry", ""),
+        "target_company_type": get_with_fallback("target_company_type", ""),
+        "location": get_with_fallback("location", ""),
+
+        # SECONDARY: From sidebar profile only (no fallback needed)
         "soft_skills": profile.get("soft_skills", []),
         "work_preferences": profile.get("work_preferences", []),
         "education": profile.get("education", []),
         "certifications": profile.get("certifications", []),
         "salary_expectation": profile.get("salary_expectation", ""),
 
-        # CAREER PRIORITIES (1-5 ratings)
+        # CAREER PRIORITIES (1-5 ratings) - from profile only
         "priorities": {
             "purpose_culture": profile.get("purpose_culture_priority"),
             "diversity_inclusion": profile.get("diversity_inclusion_priority"),
@@ -360,6 +394,14 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
             "company_type": filters.get("company_type", "")
         }
     }
+
+    # Log final profile state
+    logger.info(f"\n📊 ENRICHMENT FINAL PROFILE:")
+    logger.info(f"   - skills: {complete_user_profile.get('skills')}")
+    logger.info(f"   - current_role: {complete_user_profile.get('current_role')}")
+    logger.info(f"   - target_role: {complete_user_profile.get('target_role')}")
+    logger.info(f"   - years_experience: {complete_user_profile.get('years_experience')}")
+    logger.info(f"   - target_industry: {complete_user_profile.get('target_industry')}\n")
     
     try:
         # Generate intelligent match reasons using LLM
@@ -376,11 +418,38 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
             'location_flexibility': 'Location Flexibility'
         }
 
+        # Text-to-integer mapping for priority values
+        # Handles both text ("Important") and numeric ("4") priorities from DB
+        PRIORITY_TEXT_TO_INT = {
+            'very important': 5,
+            'important': 4,
+            'moderately important': 3,
+            'slightly important': 2,
+            'not important': 1,
+            'not applicable': 0,
+        }
+
         top_priorities = []
         for key, value in priorities.items():
-            # Convert string to int for comparison (priorities come from DB as strings)
-            numeric_value = int(value) if isinstance(value, str) else value
-            if value and numeric_value >= 4:  # High priority (4 or 5)
+            if not value:
+                continue
+
+            # Convert text priority to numeric value
+            if isinstance(value, str):
+                # Try direct text-to-int mapping first
+                numeric_value = PRIORITY_TEXT_TO_INT.get(value.lower())
+                if numeric_value is None:
+                    # Try parsing as numeric string ("4", "5")
+                    try:
+                        numeric_value = int(value)
+                    except ValueError:
+                        logger.warning(f"⚠️  Unknown priority value '{value}' for {key}, skipping")
+                        continue
+            else:
+                numeric_value = value  # Already an int
+
+            # Include priorities rated 4 or 5 (Important or Very Important)
+            if numeric_value >= 4:
                 label = priority_labels.get(key, key)
                 top_priorities.append(f"{label} (rated {value}/5)")
 
