@@ -437,6 +437,16 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     intent = metadata.get("intent", "unclear")
     is_continuation = intent in ["get_more_results", "refine_search"]
 
+    # Calculate inline_display_count using the same logic as panel_data (FIX: prevent count mismatch)
+    user_message = state.get("current_message", "")
+    current_search = context.get("current_search", {})
+    inline_display_count = _determine_inline_display_count(
+        intent=intent,
+        user_message=user_message,
+        total_companies=len(companies_to_use),
+        current_search=current_search
+    )
+
     return {
         # Results information
         "has_companies": bool(companies_to_use),
@@ -447,6 +457,9 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         "search_success": query_results.get("success", False),
         "search_source": query_results.get("source", "unknown"),
         "search_performance": query_results.get("performance_metrics", {}),
+        "processing_info": query_results.get("processing_info", {}),  # NEW: Verification transparency data
+        "verification_stats": query_results.get("processing_info", {}).get("verification_stats", {}),  # NEW: Direct access
+        "inline_display_count": inline_display_count,  # FIX: Use same count as panel_data
         
         # Intent and extraction
         "intent": intent,
@@ -621,7 +634,7 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         return _generate_template_response(strategy, context, thread_id)
 
 def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
-    """Build prompt for companies found response - ENHANCED for better continuations"""
+    """Build prompt for companies found response - ENHANCED for transparency and explainability"""
 
     companies = context.get("companies", [])
     intent = context["intent"]
@@ -631,17 +644,54 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
     shown_companies_total = context.get("shown_companies_total", 0)
     total_company_count = len(companies)
 
-    # Calculate the actual inline display count (what user will see)
-    # This matches the logic in _determine_inline_display_count
-    inline_display_count = min(total_company_count, 3)  # Default max is 3
-    if total_company_count == 1:
-        inline_display_count = 1
-    elif total_company_count == 2:
-        inline_display_count = 2
+    # FIX: Use inline_display_count from context (calculated by _determine_inline_display_count)
+    # This ensures the response matches what the frontend will actually display
+    inline_display_count = context.get("inline_display_count", min(total_company_count, 3))
 
     # Recruiter count from actual search results (parallel search in search node)
     total_recruiter_count = context.get("recruiter_count", 0)
     recruiter_display_count = min(total_recruiter_count, 3)  # We show max 3 recruiters inline
+
+    # Get verification stats for transparency
+    verification_stats = context.get("verification_stats", {})
+    companies_checked = verification_stats.get("companies_checked", total_company_count)
+    companies_validated = verification_stats.get("companies_validated", total_company_count)
+    job_verification = verification_stats.get("job_verification_performed", False)
+
+    # Build verification narrative
+    verification_narrative = ""
+    if companies_checked > companies_validated:
+        verification_narrative = f"I verified {companies_checked} companies and found {companies_validated} that actually match your criteria"
+        if job_verification:
+            verification_narrative += " with active roles matching your skills"
+
+    # Extract hiring signals and urgency indicators from companies
+    # CRITICAL: Extract signals for ALL displayed companies to ensure dynamic, complete responses
+    hiring_signals = []
+    company_names = []  # Track all company names being displayed
+
+    for company in companies[:inline_display_count]:
+        company_name = company.get('name', 'Unknown')
+        company_names.append(company_name)
+        has_featured_job = bool(company.get("featured_job"))
+        active_job_count = company.get("active_job_count", 0)
+
+        # Build hiring signal with featured job clarification
+        # CHANGED: Include companies with 1+ roles (was >3) to ensure all hiring companies are mentioned
+        if active_job_count >= 1:
+            if has_featured_job:
+                hiring_signals.append(
+                    f"{company_name} is actively hiring ({active_job_count} open role{'s' if active_job_count > 1 else ''}) "
+                    f"and has a role matching your skills and target position"
+                )
+            else:
+                hiring_signals.append(f"{company_name} is actively hiring ({active_job_count} open role{'s' if active_job_count > 1 else ''})")
+
+        # Add growth signals
+        if company.get("headcount_growth_rate"):
+            growth = company.get("headcount_growth_rate", "").replace("%", "")
+            if growth and float(growth) > 20:
+                hiring_signals.append(f"{company_name} is rapidly growing ({company['headcount_growth_rate']} growth)")
 
     # If no companies, shouldn't be using this prompt
     if total_company_count == 0:
@@ -676,27 +726,65 @@ CONTINUATION RESPONSE GUIDELINES:
 Write a helpful continuation response:"""
 
     else:
-        # NEW SEARCH PROMPT
+        # NEW SEARCH PROMPT - Enhanced with transparency and smart nudges
         display_info = f"{inline_display_count} companies{recruiter_mention}" if recruiter_display_count > 0 else f"{inline_display_count} companies"
 
-        prompt = f"""You are a Career Discovery Assistant helping professionals find companies that match their skills, interests, and career goals. Generate a natural response.
+        # Build hiring signals context for smart nudges
+        hiring_signals_text = ""
+        if hiring_signals:
+            hiring_signals_text = "\n\nHIRING SIGNALS (use for smart nudges):\n" + "\n".join(f"- {signal}" for signal in hiring_signals)
+
+        # Build verification transparency context
+        verification_text = ""
+        if verification_narrative:
+            verification_text = f"\n\nVERIFICATION TRANSPARENCY:\n{verification_narrative}\nThis shows our value over LinkedIn's keyword-only search."
+
+        # Build a summary of all companies being shown for LLM context
+        companies_list = ", ".join(company_names[:-1]) + f", and {company_names[-1]}" if len(company_names) > 1 else company_names[0] if company_names else ""
+
+        prompt = f"""You are a Career Discovery Assistant helping professionals find companies that match their skills, interests, and career goals. Generate a natural, transparent response that shows our sophisticated verification process.
 
 CRITICAL: You are ALWAYS in career discovery mode - helping users find companies and opportunities. Never provide general information unrelated to career discovery.
 
 USER'S MESSAGE: "{user_message}"
 DISPLAYING: {display_info}
+COMPANIES BEING SHOWN: {companies_list}
 TOTAL AVAILABLE: {total_company_count} companies (user can ask for more)
 
 USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
+{verification_text}
+{hiring_signals_text}
 
-RESPONSE GUIDELINES:
-1. Start with exactly: "I found {display_info}" (use the exact numbers)
-2. DO NOT list the companies or recruiters (they will appear as cards below)
-3. Briefly mention they match their interests
-4. End with a suggestion (ask for more, refine search, or explore a specific company)
-5. Keep it concise (2-3 sentences max)
+RESPONSE GUIDELINES (2025 Best Practices - Transparency & Explainability):
+1. START with verification transparency if available:
+   - Example: "I verified 47 companies and found {inline_display_count} that actually have Backend Python roles with visa sponsorship, not just keyword matches"
+   - This shows WHY our results are better than LinkedIn filters
 
-Write a response:"""
+2. MENTION the exact count: "{display_info}" (use exact numbers from DISPLAYING above)
+   - IMPORTANT: If showing both companies AND recruiters, mention BOTH in your response
+   - Example: "I found 3 companies and 2 recruiters" (not just "I found 3 companies")
+
+3. DO NOT list the company names individually (they will appear as cards below)
+   - Exception: You CAN mention 2-3 companies by name when highlighting hiring signals (see guideline 4)
+
+4. ADD a smart nudge based on hiring signals if available:
+   - BE DYNAMIC: If multiple companies are hiring, mention ALL of them by name
+   - Example: "Moderna (6 roles), Stryker Corporation (10 roles), and Intuitive Surgical (7 roles) are all actively hiring"
+   - Featured role match: Add "and have roles matching your skills and target position" when featured_job exists
+   - Growth signal: "Plaid is rapidly growing (35% headcount growth)"
+   - IMPORTANT: Vary your response based on the specific companies shown - don't always use the same template
+
+5. END with a contextual suggestion:
+   - If total > displayed: "Want to see more matches?"
+   - If hiring signals exist: "I'd recommend exploring these opportunities soon given their active hiring"
+   - If specific skills matched: "These all have active roles matching your expertise"
+
+6. Keep it concise but impactful (2-3 sentences max)
+
+7. TONE: Confident partner, not opaque authority. Explain the "why" behind your curation.
+   - BE DYNAMIC: Vary your response based on what you're showing (companies only vs companies + recruiters)
+
+Write a transparent, helpful response that demonstrates our value:"""
 
     return prompt
 

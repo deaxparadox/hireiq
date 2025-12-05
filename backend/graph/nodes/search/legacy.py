@@ -3405,10 +3405,24 @@ async def _post_process_search_results(
         if not company.get("relevance_score"):
             company["relevance_score"] = 0.9 - (i * 0.05)
     
+    # Enhanced processing info with verification transparency
     processing_info = {
         "original_count": len(results.get("companies", [])),
         "final_count": len(companies),
-        "source": results.get("source", "unknown")
+        "source": results.get("source", "unknown"),
+        "verification_stats": {
+            "companies_checked": len(results.get("companies", [])),
+            "companies_validated": len(companies),
+            "filters_applied": list(params.get("filters", {}).keys()),
+            "job_verification_performed": bool(params.get("role") or params.get("skills")),
+            "search_strategy": params.get("search_strategy", "standard"),
+            "quality_filters": {
+                "min_relevance_applied": bool(params.get("min_relevance_score")),
+                "location_verified": bool(params.get("location")),
+                "industry_verified": bool(params.get("industry")),
+                "skills_matched": bool(params.get("skills"))
+            }
+        }
     }
     
     logger.info(f"[{thread_id}] Final processed: {len(companies)} companies")

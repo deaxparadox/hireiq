@@ -302,14 +302,9 @@ export default function InlineCompanyCard({
             <h4 className="text-[15px] font-semibold text-gray-900 mb-3">
               Why you'd fit
             </h4>
-            <p className="text-[14px] text-gray-700 leading-relaxed mb-3">
+            <p className="text-[14px] text-gray-700 leading-relaxed">
               {company.match_reasons[0]}
             </p>
-            {company.description && (
-              <p className="text-[13px] text-gray-500">
-                Similar: {company.industry}
-              </p>
-            )}
           </div>
         )}
 

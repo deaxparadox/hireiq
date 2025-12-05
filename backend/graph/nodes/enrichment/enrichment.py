@@ -363,7 +363,7 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
     
     try:
         # Generate intelligent match reasons using LLM
-        
+
         # Build priority context string
         priorities = complete_user_profile.get('priorities', {})
         priority_text = ""
@@ -417,22 +417,32 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
         # The goal: User reads this and immediately understands "THIS is why I should care about this company"
 
         # Build company-specific context
-        company_description = company_info.get('description', '')[:200]
+        company_description = company_info.get('description', '')[:300]  # Increased for more context
+
+        # Enhanced candidate profile with more specific details
+        candidate_skills = ', '.join(complete_user_profile['skills'][:8]) if complete_user_profile['skills'] else 'Not specified'
+        candidate_role = complete_user_profile['current_role'] or 'Not specified'
+        candidate_target = complete_user_profile['target_role'] or complete_user_profile['target_industry'] or 'career opportunities'
+        candidate_experience = complete_user_profile.get('years_experience', 'Not specified')
+
+        # Get company's required skills for matching
+        company_skills = ', '.join(company_info.get('required_skills', [])[:5]) if company_info.get('required_skills') else 'Not specified'
 
         match_prompt = f"""You're explaining to a job seeker why {company_info['name']} is a compelling match for them specifically.
 
 COMPANY: {company_info['name']}
 What they do: {company_description if company_description else f"{company_info['industry']} company"}
 Location: {company_info['location']} | Type: {company_info['company_type']} | Size: {company_info['size']}
-Tech: {', '.join(company_info['tech_stack'][:5]) if company_info['tech_stack'] else 'Not specified'}{scoring_context}
+Tech stack: {', '.join(company_info['tech_stack'][:5]) if company_info['tech_stack'] else 'Not specified'}
+Key skills needed: {company_skills}{scoring_context}
 
 CANDIDATE:
-Role: {complete_user_profile['current_role'] or 'Not specified'}
-Experience: {complete_user_profile.get('years_experience', 'Not specified')} years
-Skills: {', '.join(complete_user_profile['skills'][:6]) if complete_user_profile['skills'] else 'Not specified'}
-Looking for: {complete_user_profile['target_role'] or complete_user_profile['target_industry'] or 'career opportunities'}{priority_text}
+Current role: {candidate_role}
+Experience: {candidate_experience} years
+Skills: {candidate_skills}
+Looking for: {candidate_target}{priority_text}
 
-YOUR TASK: Write ONE compelling sentence that answers "Why should I apply HERE vs somewhere else?"
+YOUR TASK: Write ONE compelling sentence (20-35 words) that answers "Why should I apply HERE vs somewhere else?"
 
 The match reason should:
 1. Connect something SPECIFIC about the candidate to something SPECIFIC about this company
@@ -440,19 +450,24 @@ The match reason should:
 3. Make the candidate feel "oh, I didn't think about it that way - that's a good angle"
 
 GOOD EXAMPLES:
-- "Your supply chain optimization experience + Apple's notoriously complex global supply network = you'd be solving problems at a scale few companies can offer."
-- "Foxconn's 800K+ workforce means your operations leadership would have impact most companies can't match - and Taiwan HQ gives exposure to Asia manufacturing ecosystem."
-- "Dell's hybrid model (direct + retail) needs ops leaders who understand both - your background bridges that gap."
+- "Your 12 years in medical device QMS + {company_info['name']}'s ISO 13485 certification needs means you'd immediately add value without a ramp-up period."
+- "Your Lean Six Sigma Black Belt certification aligns perfectly with {company_info['name']}'s continuous improvement culture - you speak their language."
+- "Your regulatory compliance expertise (FDA 21 CFR, EU MDR) is exactly what {company_info['name']} needs for their upcoming product launches."
 
 BAD EXAMPLES (too generic, don't do these):
-- "Strong industry alignment with your experience" (vague - which industry? what experience?)
+- "Strong industry alignment with your experience" (vague)
 - "Your skills match their requirements" (says nothing specific)
 - "Good cultural fit" (meaningless without specifics)
 
-Return EXACTLY ONE sentence, 20-35 words, no emojis, that makes the candidate think "huh, that's actually a compelling reason to look at this company."""
-        
+Return EXACTLY ONE sentence, 20-35 words, NO emojis, that makes the candidate think "huh, that's actually a compelling reason to look at this company."""
+
+        logger.info(f"[{company_name}] 🤖 Calling LLM for match reasons with {len(match_prompt)} char prompt")
+        logger.debug(f"[{company_name}] Candidate: {candidate_role} with {candidate_skills}")
+
         response = await llm.ainvoke(match_prompt)
         generated_reasons = response.content.strip()
+
+        logger.info(f"[{company_name}] ✅ LLM generated: {generated_reasons[:100]}...")
 
         # Parse the generated reason - we expect ONE line with combined points
         reasons = []
@@ -498,13 +513,19 @@ Return EXACTLY ONE sentence, 20-35 words, no emojis, that makes the candidate th
                         line = f"📈 {line}"
                 reasons.append(line)
         return reasons[:2] if reasons else []
-        
+
     except Exception as e:
-        logger.error(f"LLM match reason generation failed for {company_name}: {e}")
-        
+        logger.error(f"❌ LLM match reason generation failed for {company_name}: {str(e)}")
+        logger.error(f"   - Error type: {type(e).__name__}")
+        logger.error(f"   - Candidate profile: role={complete_user_profile.get('current_role')}, skills={len(complete_user_profile.get('skills', []))} items")
+        logger.error(f"   - Company info: {company_info.get('name')} in {company_info.get('industry')}")
+        import traceback
+        logger.error(f"   - Full traceback: {traceback.format_exc()}")
+
         # PHASE 2 FIX: Enhanced intelligent structural fallback for minimal profiles
+        logger.warning(f"[{company_name}] 🔄 Falling back to template-based match reasons")
         reasons = []
-        
+
         # Industry alignment with specific benefits
         if filters.get("industry") and company_info.get("industry"):
             industry_benefits = {
