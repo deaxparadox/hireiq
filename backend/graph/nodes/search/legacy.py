@@ -2405,10 +2405,10 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "location": current_search.get("location"),
             "company_type": current_search.get("company_type"),
             "company": current_search.get("company_name") or current_search.get("company"),
-            "skills": current_search.get("skills"),
+            "skills": current_search.get("skills") or (user_profile.get("skills") if user_profile else None),
             "education": current_search.get("education"),
-            "current_role": normalized.get("current_role") or extracted.get("current_role"),
-            "target_role": normalized.get("target_role") or user_profile.get("target_role") if user_profile else None,  # FIX (2024-12-03): Simplified - use profile fallback instead of career_goal
+            "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
+            "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),  # FIX (2024-12-05): Fallback to current_role if no target_role
             "original_target_industry": current_search.get("original_target_industry"),
             "original_location": current_search.get("original_location"),
             "original_education": current_search.get("original_education"),
@@ -2474,10 +2474,10 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "location": current_search.get("location") or normalized.get("location") or extracted.get("location"),
                 "company_type": current_search.get("company_type") or final_company_type,
                 "company": current_search.get("company_name") or normalized.get("company") or extracted.get("company"),
-                "skills": current_search.get("skills") or normalized.get("skills") or extracted.get("skills"),
+                "skills": current_search.get("skills") or normalized.get("skills") or extracted.get("skills") or (user_profile.get("skills") if user_profile else None),
                 "education": current_search.get("education") or normalized.get("education") or extracted.get("education"),
-                "current_role": normalized.get("current_role") or extracted.get("current_role"),
-                "target_role": normalized.get("target_role") or user_profile.get("target_role") if user_profile else None,  # FIX (2024-12-03): Simplified - use profile fallback instead of career_goal
+                "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
+                "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),  # FIX (2024-12-05): Fallback to current_role if no target_role
                 "original_target_industry": extracted.get("target_industry"),
                 "original_location": extracted.get("location"),
                 "original_education": extracted.get("education"),
@@ -2514,10 +2514,10 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "location": normalized.get("location") or extracted.get("location"),
                 "company_type": final_company_type,
                 "company": normalized.get("company") or extracted.get("company"),
-                "skills": normalized.get("skills") or extracted.get("skills"),
+                "skills": normalized.get("skills") or extracted.get("skills") or (user_profile.get("skills") if user_profile else None),
                 "education": normalized.get("education") or extracted.get("education"),
-                "current_role": normalized.get("current_role") or extracted.get("current_role"),
-                "target_role": normalized.get("target_role") or extracted.get("target_role"),  # FIX (2024-12-03): Add target_role for job verification
+                "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
+                "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),  # FIX (2024-12-05): Fallback to current_role if no target_role
                 "current_search": None,
                 "current_exploration": None,
                 "shown_companies": [],
@@ -2584,10 +2584,10 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "location": normalized.get("location") or extracted.get("location"),
                 "company_type": final_company_type,
                 "company": normalized.get("company") or extracted.get("company"),
-                "skills": normalized.get("skills") or extracted.get("skills"),
+                "skills": normalized.get("skills") or extracted.get("skills") or (user_profile.get("skills") if user_profile else None),
                 "education": normalized.get("education") or extracted.get("education"),
-                "current_role": normalized.get("current_role") or extracted.get("current_role"),
-                "target_role": normalized.get("target_role") or user_profile.get("target_role") if user_profile else None,  # FIX (2024-12-03): Simplified - use profile fallback instead of career_goal
+                "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
+                "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),  # FIX (2024-12-05): Fallback to current_role if no target_role
                 # RAW TERMS: Fallback to extracted if normalization_metadata doesn't have it
                 "original_target_industry": raw_target_industry or extracted.get("target_industry"),
                 "original_location": raw_location or extracted.get("location"),

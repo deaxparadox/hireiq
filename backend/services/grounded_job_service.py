@@ -141,7 +141,7 @@ class GroundedJobService:
         if isinstance(location, list):
             location = location[0] if location else None
 
-        role = search_context.get("target_role")
+        role = search_context.get("target_role") or search_context.get("current_role")  # FIX (2024-12-05): Fallback to current_role if no target_role
         # Handle role as list or string
         if isinstance(role, list):
             role = role[0] if role else None
@@ -149,9 +149,10 @@ class GroundedJobService:
         skills = search_context.get("skills", [])
         user_profile = search_context.get("user_profile")
 
-        logger.debug(
+        logger.info(  # Changed from debug to info for visibility
             f"[{thread_id}] [grounded] Context: role={role}, "
-            f"skills={skills[:3] if skills else []}, location={location}"
+            f"skills={skills[:3] if skills else []}, location={location}, "
+            f"target_role={search_context.get('target_role')}, current_role={search_context.get('current_role')}"
         )
 
         # Create verification tasks for all companies (parallel)
@@ -290,18 +291,25 @@ class GroundedJobService:
                 return result
 
             # Stage 4: Extract text
+            logger.info(f"[{thread_id}] [grounded] Stage 4: Processing {len(fetched_pages)} fetched pages for {company_name}")
             job_texts = []
             for url, html in fetched_pages:
                 if html:
+                    logger.info(f"[{thread_id}] [grounded] Stage 4: Attempting extraction from {url}")
                     text = self.job_extractor.extract_text(html, url)
                     if text:
                         job_texts.append((url, text))
+                        logger.info(f"[{thread_id}] [grounded] Stage 4: ✓ Extracted {len(text.split())} words from {url}")
+                    else:
+                        logger.warning(f"[{thread_id}] [grounded] Stage 4: ✗ No text extracted from {url}")
 
             if not job_texts:
-                logger.debug(f"[{thread_id}] [grounded] Stage 4 failed: No text extracted for {company_name}")
+                logger.info(f"[{thread_id}] [grounded] Stage 4 failed: No text extracted from any of {len(fetched_pages)} pages for {company_name}")
                 result = {"has_jobs": False, "job_count": 0, "confidence": 0.0}
                 self.cache.put(company_name, role or "", location or "", result)
                 return result
+
+            logger.info(f"[{thread_id}] [grounded] Stage 4: ✓ Extracted text from {len(job_texts)}/{len(fetched_pages)} pages")
 
             # Stage 5: Score jobs (semantic scoring)
             scored_jobs = await self._score_jobs(job_texts, role, skills, user_profile, thread_id)
@@ -674,21 +682,34 @@ class GroundedJobService:
         """
         Build search query for semantic matching.
 
-        Example: "Backend Developer Python FastAPI PostgreSQL"
+        Strategy: Prioritize ROLE over specific skills to avoid over-filtering.
+        - If user asks "Show me fintech companies", match ANY Backend Developer jobs
+        - Skills are weighted lower to allow Java/Go/etc Backend Developer roles
+
+        Query format: "{role} {role} {role}" (3x role weight) + optional top skill
+
+        Example: "Backend Developer Backend Developer Backend Developer Python"
+        This ensures role similarity dominates over tech stack differences.
         """
         parts = []
 
-        # Add role
+        # Get the role
+        role_text = None
         if role:
-            parts.append(role)
+            role_text = role
         elif user_profile and user_profile.get("target_role"):
-            parts.append(user_profile["target_role"])
+            role_text = user_profile["target_role"]
         elif user_profile and user_profile.get("current_role"):
-            parts.append(user_profile["current_role"])
+            role_text = user_profile["current_role"]
 
-        # Add top 3 skills
-        if skills:
-            parts.extend(skills[:3])
+        # Add role 3x to give it heavy weight in embedding similarity
+        if role_text:
+            parts.extend([role_text, role_text, role_text])
+
+        # Add ONLY top skill (not top 3) to avoid over-constraining
+        # This allows "Backend Developer Java" to match "Backend Developer Python"
+        if skills and len(skills) > 0:
+            parts.append(skills[0])
 
         return " ".join(parts) if parts else "software engineer"
 

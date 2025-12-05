@@ -708,22 +708,22 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
 
         prompt = f"""You are a Career Discovery Assistant helping professionals find companies that match their skills and goals. The user asked for more companies after you already showed them {shown_companies_total} companies. Generate a continuation response.
 
-CRITICAL: You are ALWAYS in career discovery mode - helping users find companies and opportunities. Never provide general information unrelated to career discovery.
+CRITICAL INSTRUCTION - USE THESE EXACT NUMBERS:
+- Previously shown: {shown_companies_total} companies
+- Displaying NOW: {display_info}
+- DO NOT make up different numbers - use EXACTLY what's shown above
 
 USER'S MESSAGE: "{user_message}"
-PREVIOUSLY SHOWN: {shown_companies_total} companies
-DISPLAYING NOW: {display_info}
-
 USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
 
 CONTINUATION RESPONSE GUIDELINES:
 1. Acknowledge they want more companies
-2. Say exactly: "Here are {inline_display_count} more companies{recruiter_mention}" (use the exact numbers)
+2. MUST say exactly: "Here are {inline_display_count} more companies{recruiter_mention}" (use the EXACT numbers)
 3. DO NOT list the companies or recruiters (they will appear as cards below)
 4. Suggest they can ask for even more or refine their search
 5. Keep it concise and conversational (2-3 sentences max)
 
-Write a helpful continuation response:"""
+REMEMBER: Use the EXACT numbers from the context above. Write a helpful continuation response:"""
 
     else:
         # NEW SEARCH PROMPT - Enhanced with transparency and smart nudges
@@ -744,31 +744,33 @@ Write a helpful continuation response:"""
 
         prompt = f"""You're a career advisor having a natural conversation with someone looking for job opportunities. They just asked: "{user_message}"
 
-CONTEXT:
-- You found {display_info} that match their interests
-- Companies: {companies_list}
+CRITICAL INSTRUCTION - USE THESE EXACT NUMBERS:
+- You found EXACTLY {display_info} that match their interests
+- The companies are: {companies_list}
+- DO NOT make up different numbers - use EXACTLY what's shown above
 {verification_text}
 {hiring_signals_text}
 
 USER'S BACKGROUND: {json.dumps(profile, indent=2) if profile else "No profile info yet"}
 
 Write a natural, conversational response (2-3 sentences) that:
-- Mentions what you found in a human way (e.g., "Found 8 medical device companies" NOT "I verified 8 companies and found...")
-- If companies are actively hiring, casually mention them by name with their role counts
-- Sound like a helpful colleague, not a corporate assistant
-- Keep it brief and genuine - no formulaic structure
+1. MUST start with the EXACT count: "Found {inline_display_count} {companies_list.split(',')[0] if companies_list else 'companies'}" (use the actual number)
+2. If recruiters exist: mention "{recruiter_display_count} recruiter{'s' if recruiter_display_count > 1 else ''}"
+3. If companies are actively hiring, mention them by name with their role counts
+4. Sound like a helpful colleague, not a corporate assistant
+5. Keep it brief and genuine - no formulaic structure
 
-Examples of GOOD responses:
-- "Found 8 medical device companies for you. Stryker has 10 open roles, Medtronic has 7, and Boston Scientific has 5 - all actively hiring. Worth checking them out soon."
-- "Here are 5 fintech startups. Plaid and Stripe are both growing fast (30%+ headcount growth) and have roles that match your Python skills."
-- "Got 12 companies in semiconductor manufacturing. Most are in the Bay Area and Austin. Want to see more or refine the search?"
+Examples of RESPONSE STYLE (note: numbers are examples only - use YOUR actual numbers):
+- "Found 2 medical device companies. Stryker has 10 open roles. Want to see more or refine the search?"
+- "Here are 5 fintech startups and 3 recruiters. Plaid and Stripe are growing fast."
+- "Got 1 company that matches - ASML has 8 open roles in semiconductor manufacturing."
 
-Examples of BAD responses (too formulaic/robotic):
-- "I've thoroughly scanned and verified opportunities across X sector, going beyond keyword matches..."
-- "I verified 47 companies and found 8 that actually match your criteria, not just keyword matches..."
-- "actively hiring and have roles matching your skills and target positions. I'd recommend exploring these opportunities soon given their active hiring."
+Examples of BAD responses (DO NOT use these):
+- Using different numbers than provided: "I've found 3 companies" when you only have 1
+- Being too formulaic: "I verified 47 companies and found 8 that actually match..."
+- Being robotic: "I'd recommend exploring these opportunities soon given their active hiring."
 
-Be natural, be helpful, be human:"""
+REMEMBER: Use the EXACT numbers from the context above. Be natural, be helpful, be human:"""
 
     return prompt
 

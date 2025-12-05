@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     job_fetch_timeout: int = int(os.getenv("JOB_FETCH_TIMEOUT", "3"))  # Seconds per URL
     job_max_urls_per_company: int = int(os.getenv("JOB_MAX_URLS", "3"))  # Max URLs to fetch
     job_min_text_length: int = int(os.getenv("JOB_MIN_TEXT_LENGTH", "50"))  # Words minimum
-    job_embedding_threshold: float = float(os.getenv("JOB_EMBEDDING_THRESHOLD", "0.55"))  # Relevance cutoff
+    job_embedding_threshold: float = float(os.getenv("JOB_EMBEDDING_THRESHOLD", "0.35"))  # Relevance cutoff
     job_cache_hours: int = int(os.getenv("JOB_CACHE_HOURS", "24"))  # Cache duration
     job_max_concurrent_fetches: int = int(os.getenv("JOB_MAX_CONCURRENT_FETCHES", "5"))  # Parallel fetch limit
 
