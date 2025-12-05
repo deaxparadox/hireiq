@@ -898,7 +898,8 @@ async def chat(message: ChatMessage, request: Request):
             profile_completion={},
             show_value=False,
             session_id=thread_id,
-            panel_data=panel_data  # Include panel_data in response
+            panel_data=panel_data,  # Include panel_data in response
+            companies=panel_data.get('companies') if panel_data else None  # FIX: Also populate companies field for backwards compatibility
         )
         
         # Add debug information in debug mode

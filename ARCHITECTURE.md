@@ -1692,8 +1692,29 @@ Each company card now displays:
 
 ---
 
-**Last Updated:** 2024-12-04
-**Version:** 2.8 (Preference Filtering Implementation)
+### ChatResponse API Backwards Compatibility Fix (2024-12-05) ✅
+
+**File:** `backend/main.py:902`
+
+**Problem:** ChatResponse model has TWO fields for company data (`panel_data` and `companies`), but only `panel_data` was being populated. Some API consumers and frontend components expected the `companies` field, which remained `None`.
+
+**Impact:** Companies were found and verified internally, but frontend components reading `response.companies` received null data.
+
+**Solution:** Populate both fields for universal API compatibility:
+```python
+response = ChatResponse(
+    ...
+    panel_data=panel_data,
+    companies=panel_data.get('companies') if panel_data else None  # Added this line
+)
+```
+
+**Status:** ✅ FIXED - Both fields now populated, ensuring backwards compatibility across all API consumers.
+
+---
+
+**Last Updated:** 2024-12-05
+**Version:** 2.9 (Quality-Based Result Optimization & UI Refinement)
 
 ---
 
