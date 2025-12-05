@@ -765,9 +765,21 @@ async def chat(message: ChatMessage, request: Request):
         panel_data = result.get('panel_data')
         current_intent = extraction_metadata.get("intent", "")
 
+        # FIX BUG #3: Explicitly clear panel for non-search intents
+        # When user asks information questions (e.g., "Tell me about Hugging Face"),
+        # we should clear the old company cards, not keep showing previous search results
+        search_intents = ['search_companies', 'get_more_results', 'refine_search', 'context_filter']
+        if current_intent not in search_intents:
+            if not panel_data:  # Only if workflow didn't set it
+                panel_data = {"action": "clear"}
+                logger.info(f"💬 🧹 Clearing panel for non-search intent: {current_intent}")
+
         if panel_data:
             logger.info(f"💬 ✅ Panel data retrieved from workflow result for intent: {current_intent}")
-            logger.info(f"💬 Panel data contains {len(panel_data.get('companies', []))} companies")
+            if panel_data.get("action") == "clear":
+                logger.info(f"💬 Panel action: CLEAR (removing old company cards)")
+            else:
+                logger.info(f"💬 Panel data contains {len(panel_data.get('companies', []))} companies")
         else:
             logger.info(f"💬 ❌ No panel_data in workflow result for intent: {current_intent}")
         

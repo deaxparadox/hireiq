@@ -969,18 +969,32 @@ def classify_turn_structural(
                 logger.info(f"[{thread_id}] TURN: refinement (qualifier) - {result['reasoning']}")
                 return result
 
-            # SIGNAL E: Location-only addition to existing industry search
+            # SIGNAL E: Single-field addition (refinement)
             # "Amsterdam" after "show me fintech" = fintech + Amsterdam
+            # "in fintech" after "software engineers" = software engineers + fintech
+            # "with visa" after "fintech in amsterdam" = fintech + amsterdam + visa
             added = state_diff["added_fields"]
-            if "location" in added and current_search.get("industry"):
-                new_industry = extracted_fields.get("target_industry")
-                if not new_industry:  # Only location extracted, not industry
-                    result["turn_type"] = "refinement"
-                    result["preserve_context"] = True
-                    result["preserve_shown"] = True
-                    result["reasoning"] = "Adding location filter to existing industry search"
-                    logger.info(f"[{thread_id}] TURN: refinement (location add) - {result['reasoning']}")
-                    return result
+            changed = state_diff["changed_fields"]
+
+            # 🔥 BUG FIX #0: Detect additive refinement patterns
+            # If user is ONLY ADDING fields (not changing existing ones), treat as refinement
+            # This fixes: "in fintech", "amsterdam", "with visa" being misclassified as new_search
+            is_pure_addition = bool(added) and not bool(changed)
+
+            if is_pure_addition and len(added) <= 2:
+                # User is adding 1-2 new constraints to existing search
+                # Examples:
+                # - "in fintech" adds industry → refinement
+                # - "amsterdam" adds location → refinement
+                # - "with visa" adds visa_sponsorship → refinement
+                # - "remote startups" adds remote + company_type → refinement
+                result["turn_type"] = "refinement"
+                result["preserve_context"] = True
+                result["preserve_shown"] = True
+                added_fields_str = ", ".join(added)
+                result["reasoning"] = f"Adding constraint(s) to existing search: {added_fields_str}"
+                logger.info(f"[{thread_id}] TURN: refinement (additive) - {result['reasoning']}")
+                return result
 
         # No prior context → new search
         result["turn_type"] = "new_search"
