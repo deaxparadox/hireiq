@@ -760,42 +760,16 @@ async def chat(message: ChatMessage, request: Request):
         # Get profile and suggestions from saved state
         raw_profile = saved_state.values.get('profile', {})
         
-        # TRY TO GET PANEL_DATA - Only for search intents
-        panel_data = None
+        # FIX: Get panel_data from workflow result (not saved_state)
+        # The workflow returns the complete state dict, so panel_data should be in result
+        panel_data = result.get('panel_data')
         current_intent = extraction_metadata.get("intent", "")
-        search_intents = ['search_companies', 'get_more_results', 'context_filter']
-        
-        # Only include panel_data for search-related intents
-        if current_intent in search_intents:
-            # Method 1: Direct from saved_state
-            if saved_state and saved_state.values and 'panel_data' in saved_state.values:
-                panel_data = saved_state.values.get('panel_data')
-                logger.info(f"💬 Panel data retrieved from saved_state for intent: {current_intent}")
-            
-            # Method 2: If no panel_data but we have enriched_results, create it
-            if not panel_data and saved_state and saved_state.values:
-                enriched_results = saved_state.values.get('enriched_results', [])
-                if enriched_results and len(enriched_results) > 0:
-                    logger.info(f"💬 Creating panel_data from enriched_results ({len(enriched_results)} companies) for intent: {current_intent}")
-                    
-                    # DEBUG: Log sample match reasons from enriched_results
-                    if enriched_results:
-                        first_company = enriched_results[0]
-                        sample_match_reasons = first_company.get("match_reasons", [])
-                        logger.info(f"💬 Sample enriched match reasons: {sample_match_reasons}")
-                    
-                    # Get conversation context to check if this is a continuation
-                    context = saved_state.values.get('conversation_context', {})
-                    
-                    panel_data = {
-                        "action": "show_companies",
-                        "companies": enriched_results[:10],  # Take up to 10 companies
-                        "isNewSearch": current_intent != "get_more_results",
-                        "totalShown": len(enriched_results)
-                    }
-                    logger.info(f"💬 Panel data created from enriched_results for intent: {current_intent}")
+
+        if panel_data:
+            logger.info(f"💬 ✅ Panel data retrieved from workflow result for intent: {current_intent}")
+            logger.info(f"💬 Panel data contains {len(panel_data.get('companies', []))} companies")
         else:
-            logger.info(f"💬 Panel data NOT included for non-search intent: {current_intent}")
+            logger.info(f"💬 ❌ No panel_data in workflow result for intent: {current_intent}")
         
         logger.info(f"💬 PROCESSING RESULTS:")
         logger.info(f"   - Response generated: {bool(response_content)}")
