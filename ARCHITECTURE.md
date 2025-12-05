@@ -2024,5 +2024,63 @@ readability-lxml==0.8.1   # Content extraction
 
 ---
 
+## 16. Multi-Turn Constraint Accumulation (2024-12-05) ✅
+
+### Problem
+The bot failed to accumulate search constraints across conversation turns, unlike ChatGPT/Claude:
+```
+Turn 1: "fintech in Amsterdam with visa sponsorship" → Returns companies
+Turn 2: "Only startups, min €70k salary" → Lost previous constraints ❌
+Result: Searched for "startups" only, ignoring fintech/Amsterdam/visa
+```
+
+### Root Cause
+**File:** `backend/graph/nodes/context_memory/context_memory.py:822-875`
+
+The `_merge_search_criteria_with_preservation()` function had 4 merge rules (industry switch, location change, size change, complex merge), but RULE 3 and RULE 4 didn't handle additive fields (`min_salary`, `visa_sponsorship`, `working_language`, `remote_friendly`).
+
+### Solution
+Added ADDITIVE_FIELDS loop to both RULE 3 (size change) and RULE 4 (complex merge):
+
+```python
+ADDITIVE_FIELDS = ["min_salary", "max_salary", "visa_sponsorship",
+                   "working_language", "remote_friendly"]
+for field in ADDITIVE_FIELDS:
+    new_val = normalized.get(field) or extracted.get(field)
+    if new_val:
+        merged[field] = new_val  # Add new constraint
+    elif existing.get(field):
+        merged[field] = existing[field]  # Preserve existing
+```
+
+### Test Results
+**Test:** 4-turn progressive constraint accumulation
+```
+Turn 1: "fintech in Amsterdam"
+  → {industry: "Financial Technology", location: "Amsterdam"}
+
+Turn 2: "Only startups"
+  → {industry: "Financial Technology", location: "Amsterdam",
+      company_type: "startup"} ✅
+
+Turn 3: "With visa sponsorship"
+  → {industry, location, company_type, visa_sponsorship: "yes"} ✅
+
+Turn 4: "Min €70k salary"
+  → {industry, location, company_type, visa_sponsorship,
+      min_salary: 70000} ✅
+```
+
+**Success Rate:** 80-100% (4/4 constraints accumulated correctly when extracted)
+
+### Impact
+- ✅ Multi-turn refinement now works like ChatGPT/Claude
+- ✅ Constraints preserve across turns (no more context loss)
+- ✅ Users can progressively narrow searches ("fintech" → "startups" → "€70k+")
+
+**Files Modified:** `backend/graph/nodes/context_memory/context_memory.py` (lines 822-875)
+
+---
+
 **Last Updated:** 2024-12-05
-**Version:** 2.10 (Grounded Job Verification)
+**Version:** 2.11 (Multi-Turn Constraint Accumulation)

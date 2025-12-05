@@ -821,35 +821,58 @@ def _merge_search_criteria_with_preservation(existing: Dict, normalized: Dict, e
     # RULE 3: Size change - PRESERVE industry and location
     elif new_company_type and not new_industry and not new_location:
         logger.info(f"[{thread_id}] SIZE CHANGE - Preserving industry and location")
-        
+
         merged["company_type"] = new_company_type
         merged["size_filter"] = new_company_type
-        
+
         # PRESERVE existing industry and location
         if existing.get("industry"):
             merged["industry"] = existing["industry"]
         if existing.get("location"):
             merged["location"] = existing["location"]
+
+        # FIX: Add other additive fields (salary, visa, language) for multi-turn accumulation
+        ADDITIVE_FIELDS = ["min_salary", "max_salary", "visa_sponsorship", "working_language", "remote_friendly"]
+        for field in ADDITIVE_FIELDS:
+            new_val = normalized.get(field) or extracted.get(field)
+            if new_val:
+                merged[field] = new_val
+                logger.info(f"[{thread_id}]   ✅ Added {field}: {new_val}")
+            elif existing.get(field):
+                merged[field] = existing[field]
+                logger.info(f"[{thread_id}]   ✅ Preserved {field}: {existing[field]}")
     
     # RULE 4: Multiple fields changed - merge intelligently
     else:
         logger.info(f"[{thread_id}] COMPLEX MERGE - Merging multiple fields")
-        
+
         if new_industry:
             merged["industry"] = new_industry
         elif not merged.get("industry") and existing.get("industry"):
             merged["industry"] = existing["industry"]
-        
+
         if new_location:
             merged["location"] = new_location
         elif not merged.get("location") and existing.get("location"):
             merged["location"] = existing["location"]
-        
+
         if new_company_type:
             merged["company_type"] = new_company_type
             merged["size_filter"] = new_company_type
         elif not merged.get("company_type") and existing.get("company_type"):
             merged["company_type"] = existing["company_type"]
+            merged["size_filter"] = existing["company_type"]
+
+        # FIX: Add other additive fields (salary, visa, language) for multi-turn accumulation
+        ADDITIVE_FIELDS = ["min_salary", "max_salary", "visa_sponsorship", "working_language", "remote_friendly"]
+        for field in ADDITIVE_FIELDS:
+            new_val = normalized.get(field) or extracted.get(field)
+            if new_val:
+                merged[field] = new_val
+                logger.info(f"[{thread_id}]   ✅ Added {field}: {new_val}")
+            elif not merged.get(field) and existing.get(field):
+                merged[field] = existing[field]
+                logger.info(f"[{thread_id}]   ✅ Preserved {field}: {existing[field]}")
     
     # Handle skills specially (always merge)
     new_skills = normalized.get("skills") or extracted.get("skills")
