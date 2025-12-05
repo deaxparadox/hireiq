@@ -829,8 +829,23 @@ def classify_turn_structural(
     # ========================================
     # Check for open clarifications OR recently answered ones
     # (extraction marks as "answered" before we run, so check both)
+    #
+    # 🔥 BUG FIX #0 PART 2: Don't treat additive search refinements as clarification answers
+    # If user is answering a clarification BUT the intent is search_companies/refine_search,
+    # defer to state diff analysis (PRIORITY 4) to check if it's an additive refinement
+    #
+    # Example scenario:
+    # Turn 1: "software engineering roles" → Bot asks: "What industry?"
+    # Turn 2: "in fintech" → This is BOTH:
+    #   - A clarification answer (answering "What industry?")
+    #   - An additive refinement (adding industry to existing role search)
+    #
+    # Solution: For search intents, let state diff analysis run first.
+    # Only treat as pure clarification_answer if intent is NOT search-related.
     has_clarification_context = open_clarifications or recently_answered
-    if has_clarification_context and word_count <= 10:
+    is_search_intent = intent in ["search_companies", "refine_search"]
+
+    if has_clarification_context and word_count <= 10 and not is_search_intent:
         result["turn_type"] = "clarification_answer"
         result["preserve_context"] = True
         result["preserve_shown"] = True

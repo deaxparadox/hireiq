@@ -770,9 +770,9 @@ async def chat(message: ChatMessage, request: Request):
         # we should clear the old company cards, not keep showing previous search results
         search_intents = ['search_companies', 'get_more_results', 'refine_search', 'context_filter']
         if current_intent not in search_intents:
-            if not panel_data:  # Only if workflow didn't set it
-                panel_data = {"action": "clear"}
-                logger.info(f"💬 🧹 Clearing panel for non-search intent: {current_intent}")
+            # ALWAYS clear for non-search intents, even if workflow set panel_data
+            panel_data = {"action": "clear"}
+            logger.info(f"💬 🧹 Clearing panel for non-search intent: {current_intent}")
 
         if panel_data:
             logger.info(f"💬 ✅ Panel data retrieved from workflow result for intent: {current_intent}")
@@ -885,7 +885,8 @@ async def chat(message: ChatMessage, request: Request):
             show_value=False,
             session_id=thread_id,
             panel_data=panel_data,  # Include panel_data in response
-            companies=panel_data.get('companies') if panel_data else None  # FIX: Also populate companies field for backwards compatibility
+            companies=panel_data.get('companies') if panel_data else None,  # FIX: Also populate companies field for backwards compatibility
+            extraction_metadata=extraction_metadata  # Include extraction metadata with turn classification
         )
         
         # Add debug information in debug mode

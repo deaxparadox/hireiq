@@ -397,7 +397,10 @@ class ChatResponse(BaseModel):
     # Conversation state
     conversation_phase: Optional[str] = None
     turn_count: Optional[int] = None
-    
+
+    # Extraction metadata (includes turn classification for multi-turn handling)
+    extraction_metadata: Optional[Dict[str, Any]] = None
+
     # Debug information (only in debug mode)
     raw_extraction: Optional[Dict[str, Any]] = None
     processing_times: Optional[Dict[str, float]] = None
