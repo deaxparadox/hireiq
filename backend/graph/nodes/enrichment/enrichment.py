@@ -378,7 +378,9 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
 
         top_priorities = []
         for key, value in priorities.items():
-            if value and value >= 4:  # High priority (4 or 5)
+            # Convert string to int for comparison (priorities come from DB as strings)
+            numeric_value = int(value) if isinstance(value, str) else value
+            if value and numeric_value >= 4:  # High priority (4 or 5)
                 label = priority_labels.get(key, key)
                 top_priorities.append(f"{label} (rated {value}/5)")
 

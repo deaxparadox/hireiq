@@ -742,49 +742,33 @@ Write a helpful continuation response:"""
         # Build a summary of all companies being shown for LLM context
         companies_list = ", ".join(company_names[:-1]) + f", and {company_names[-1]}" if len(company_names) > 1 else company_names[0] if company_names else ""
 
-        prompt = f"""You are a Career Discovery Assistant helping professionals find companies that match their skills, interests, and career goals. Generate a natural, transparent response that shows our sophisticated verification process.
+        prompt = f"""You're a career advisor having a natural conversation with someone looking for job opportunities. They just asked: "{user_message}"
 
-CRITICAL: You are ALWAYS in career discovery mode - helping users find companies and opportunities. Never provide general information unrelated to career discovery.
-
-USER'S MESSAGE: "{user_message}"
-DISPLAYING: {display_info}
-COMPANIES BEING SHOWN: {companies_list}
-TOTAL AVAILABLE: {total_company_count} companies (user can ask for more)
-
-USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
+CONTEXT:
+- You found {display_info} that match their interests
+- Companies: {companies_list}
 {verification_text}
 {hiring_signals_text}
 
-RESPONSE GUIDELINES (2025 Best Practices - Transparency & Explainability):
-1. START with verification transparency if available:
-   - Example: "I verified 47 companies and found {inline_display_count} that actually have Backend Python roles with visa sponsorship, not just keyword matches"
-   - This shows WHY our results are better than LinkedIn filters
+USER'S BACKGROUND: {json.dumps(profile, indent=2) if profile else "No profile info yet"}
 
-2. MENTION the exact count: "{display_info}" (use exact numbers from DISPLAYING above)
-   - IMPORTANT: If showing both companies AND recruiters, mention BOTH in your response
-   - Example: "I found 3 companies and 2 recruiters" (not just "I found 3 companies")
+Write a natural, conversational response (2-3 sentences) that:
+- Mentions what you found in a human way (e.g., "Found 8 medical device companies" NOT "I verified 8 companies and found...")
+- If companies are actively hiring, casually mention them by name with their role counts
+- Sound like a helpful colleague, not a corporate assistant
+- Keep it brief and genuine - no formulaic structure
 
-3. DO NOT list the company names individually (they will appear as cards below)
-   - Exception: You CAN mention 2-3 companies by name when highlighting hiring signals (see guideline 4)
+Examples of GOOD responses:
+- "Found 8 medical device companies for you. Stryker has 10 open roles, Medtronic has 7, and Boston Scientific has 5 - all actively hiring. Worth checking them out soon."
+- "Here are 5 fintech startups. Plaid and Stripe are both growing fast (30%+ headcount growth) and have roles that match your Python skills."
+- "Got 12 companies in semiconductor manufacturing. Most are in the Bay Area and Austin. Want to see more or refine the search?"
 
-4. ADD a smart nudge based on hiring signals if available:
-   - BE DYNAMIC: If multiple companies are hiring, mention ALL of them by name
-   - Example: "Moderna (6 roles), Stryker Corporation (10 roles), and Intuitive Surgical (7 roles) are all actively hiring"
-   - Featured role match: Add "and have roles matching your skills and target position" when featured_job exists
-   - Growth signal: "Plaid is rapidly growing (35% headcount growth)"
-   - IMPORTANT: Vary your response based on the specific companies shown - don't always use the same template
+Examples of BAD responses (too formulaic/robotic):
+- "I've thoroughly scanned and verified opportunities across X sector, going beyond keyword matches..."
+- "I verified 47 companies and found 8 that actually match your criteria, not just keyword matches..."
+- "actively hiring and have roles matching your skills and target positions. I'd recommend exploring these opportunities soon given their active hiring."
 
-5. END with a contextual suggestion:
-   - If total > displayed: "Want to see more matches?"
-   - If hiring signals exist: "I'd recommend exploring these opportunities soon given their active hiring"
-   - If specific skills matched: "These all have active roles matching your expertise"
-
-6. Keep it concise but impactful (2-3 sentences max)
-
-7. TONE: Confident partner, not opaque authority. Explain the "why" behind your curation.
-   - BE DYNAMIC: Vary your response based on what you're showing (companies only vs companies + recruiters)
-
-Write a transparent, helpful response that demonstrates our value:"""
+Be natural, be helpful, be human:"""
 
     return prompt
 
