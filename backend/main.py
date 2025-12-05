@@ -1176,7 +1176,7 @@ async def get_saved_companies(request: Request, limit: int = 100):
 @app.get("/api/companies/browse")
 async def browse_companies(
     request: Request,
-    limit: int = 15,
+    limit: int = 10,
     sort: Optional[str] = "best_match",
     industry: Optional[str] = None,
     search: Optional[str] = None
@@ -1408,13 +1408,51 @@ async def browse_companies(
             scored_companies.sort(key=lambda x: x[1], reverse=True)
             # Keep scores for response
             company_scores = {c.get('id'): score for c, score in scored_companies}
-            filtered_companies = [c for c, score in scored_companies]
-            logger.info(f"   - Applied profile-based scoring, top scores: {[s for _, s in scored_companies[:3]]}")
+
+            # Log top company scores for debugging
+            if scored_companies:
+                logger.info(f"   - Top 3 company scores:")
+                for idx, (company, score) in enumerate(scored_companies[:3]):
+                    logger.info(f"     #{idx+1}: {company.get('name')} - Score: {score}")
+                if len(scored_companies) >= 10:
+                    logger.info(f"   - 10th company: {scored_companies[9][0].get('name')} - Score: {scored_companies[9][1]}")
+
+            # Quality-based filtering
+            # Only show companies with meaningful match scores
+            MIN_SCORE_THRESHOLD = 15  # At least some meaningful match
+            IDEAL_SCORE_THRESHOLD = 40  # Good match score
+
+            # Filter out companies with very low scores
+            quality_filtered = [c for c, score in scored_companies if score >= MIN_SCORE_THRESHOLD]
+
+            # Adaptive limit based on quality
+            high_quality_matches = [c for c, score in scored_companies if score >= IDEAL_SCORE_THRESHOLD]
+
+            if len(high_quality_matches) >= 10:
+                # We have 10+ great matches, show top 10
+                filtered_companies = high_quality_matches[:10]
+            elif len(high_quality_matches) >= 8:
+                # We have 8-9 great matches, show them all
+                filtered_companies = high_quality_matches
+            elif len(quality_filtered) >= 10:
+                # We have 10+ decent matches (score >= 15), show top 10
+                filtered_companies = quality_filtered[:10]
+            elif len(quality_filtered) >= 8:
+                # We have 8-9 decent matches, show them all
+                filtered_companies = quality_filtered
+            else:
+                # Fewer than 8 matches, show what we have (up to 8)
+                filtered_companies = quality_filtered[:8]
+
+            logger.info(f"   - Quality filtering: showing {len(filtered_companies)} companies")
+            if filtered_companies:
+                first_score = company_scores.get(filtered_companies[0].get('id'), 0)
+                last_score = company_scores.get(filtered_companies[-1].get('id'), 0)
+                logger.info(f"   - Score range: {first_score} to {last_score}")
         else:
             company_scores = {}
-
-        # Limit results after filtering/scoring to the requested limit
-        filtered_companies = filtered_companies[:limit]
+            # For non-scored results, just apply the limit
+            filtered_companies = filtered_companies[:limit]
 
         # Transform to frontend-friendly format
         companies = []

@@ -269,23 +269,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
         {/* Main Navigation - Vertical stack with labels */}
         <div className="flex-1 flex flex-col items-center pt-2">
-          {/* Home / New Chat - First item */}
-          <button
-            onClick={() => {
-              setActiveNav('home');
-              handleNewChat();
-            }}
-            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
-              activeNav === 'home'
-                ? 'bg-indigo-50 text-indigo-600'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
-            }`}
-          >
-            <Plus className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[11px] font-medium">Home</span>
-          </button>
-
-          {/* Explore - Second item */}
+          {/* Matches - First item */}
           <button
             onClick={() => {
               setActiveNav('discover');
@@ -298,6 +282,22 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }`}
           >
             <Compass className="w-6 h-6" strokeWidth={1.5} />
+            <span className="text-[11px] font-medium">Matches</span>
+          </button>
+
+          {/* Explore / New Chat - Second item */}
+          <button
+            onClick={() => {
+              setActiveNav('home');
+              handleNewChat();
+            }}
+            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
+              activeNav === 'home'
+                ? 'bg-indigo-50 text-indigo-600'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+            }`}
+          >
+            <Plus className="w-6 h-6" strokeWidth={1.5} />
             <span className="text-[11px] font-medium">Explore</span>
           </button>
 

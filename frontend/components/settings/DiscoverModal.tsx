@@ -81,7 +81,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
     setError(null);
 
     try {
-      let url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/browse?limit=20`;
+      let url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/browse?limit=10`;
       if (sortMode) url += `&sort=${sortMode}`;
       if (selectedIndustry) url += `&industry=${selectedIndustry}`;
       if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
@@ -176,7 +176,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
               </button>
             )}
             <h2 className="text-2xl font-bold text-gray-900">
-              {viewMode === 'lists' ? 'Lists' : 'Explore companies'}
+              {viewMode === 'lists' ? 'Matches' : 'Best Matches'}
             </h2>
           </div>
           <button
@@ -195,9 +195,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
           <div className="flex h-full">
             {/* Left Sidebar */}
             <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Your Lists</h3>
               <p className="text-sm text-gray-500 leading-relaxed">
-                Discover new companies, recruiters and events for landing at the place you fit.
+                Curated opportunities matched to your profile, skills, and career goals.
               </p>
             </div>
 
@@ -286,43 +285,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pl-12 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent text-gray-900 placeholder-gray-400"
                     />
-                  </div>
-
-                  {/* Sort Tabs - with violet brand */}
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => setSortMode('best_match')}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
-                        sortMode === 'best_match'
-                          ? 'bg-violet-50 text-violet-600 border-violet-200'
-                          : 'text-gray-500 border-transparent hover:bg-gray-50'
-                      }`}
-                    >
-                      <Zap className="w-4 h-4" />
-                      Best match
-                    </button>
-                    <button
-                      onClick={() => setSortMode('trending')}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
-                        sortMode === 'trending'
-                          ? 'bg-violet-50 text-violet-600 border-violet-200'
-                          : 'text-gray-500 border-transparent hover:bg-gray-50'
-                      }`}
-                    >
-                      <TrendingUp className="w-4 h-4" />
-                      Trending
-                    </button>
-                    <button
-                      onClick={() => setSortMode('newest')}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
-                        sortMode === 'newest'
-                          ? 'bg-violet-50 text-violet-600 border-violet-200'
-                          : 'text-gray-500 border-transparent hover:bg-gray-50'
-                      }`}
-                    >
-                      <Clock className="w-4 h-4" />
-                      Newest
-                    </button>
                   </div>
 
                   {/* Filter Menu Dropdown (appears when clicking filter icon) */}
