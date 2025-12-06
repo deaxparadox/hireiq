@@ -221,7 +221,8 @@ def _determine_inline_display_count(
     # "Show more" or continuation - show 2-3
     if intent in ["get_more_results", "refine_search"]:
         # If lots of companies, show 3; otherwise 2
-        count = 3 if total_companies >= 5 else 2
+        # FIX: Add null check for total_companies before comparison
+        count = 3 if (total_companies is not None and total_companies >= 5) else 2
         logger.info(f"📊 Inline count = {count} (continuation query)")
         return count
 
@@ -674,7 +675,8 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
         company_name = company.get('name', 'Unknown')
         company_names.append(company_name)
         has_featured_job = bool(company.get("featured_job"))
-        active_job_count = company.get("active_job_count", 0)
+        # FIX: Handle None values from database when ENABLE_JOB_VERIFICATION=False
+        active_job_count = company.get("active_job_count") or 0
 
         # Build hiring signal with featured job clarification
         # CHANGED: Include companies with 1+ roles (was >3) to ensure all hiring companies are mentioned
@@ -689,9 +691,14 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
 
         # Add growth signals
         if company.get("headcount_growth_rate"):
-            growth = company.get("headcount_growth_rate", "").replace("%", "")
-            if growth and float(growth) > 20:
-                hiring_signals.append(f"{company_name} is rapidly growing ({company['headcount_growth_rate']} growth)")
+            # FIX: Handle None values safely
+            growth = (company.get("headcount_growth_rate") or "").replace("%", "")
+            if growth and growth.strip():
+                try:
+                    if float(growth) > 20:
+                        hiring_signals.append(f"{company_name} is rapidly growing ({company['headcount_growth_rate']} growth)")
+                except (ValueError, AttributeError):
+                    pass  # Skip if growth value is invalid
 
     # If no companies, shouldn't be using this prompt
     if total_company_count == 0:

@@ -569,7 +569,12 @@ def prepare_extracted_for_profile(extracted: Dict[str, Any]) -> Dict[str, Any]:
                 sanitized[field] = [item for item in value if isinstance(item, (str, int, float))]
             elif isinstance(value, set):
                 sanitized[field] = list(value)
-    
+
+    # FIX: Add company_type alias for frontend compatibility
+    # Frontend expects "company_type" but backend uses "target_company_type"
+    if 'target_company_type' in sanitized:
+        sanitized['company_type'] = sanitized['target_company_type']
+
     return sanitized
 
 def _sanitize_nested_dict(data: Dict[str, Any]) -> Dict[str, Any]:

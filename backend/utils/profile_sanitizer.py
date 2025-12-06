@@ -96,5 +96,10 @@ def prepare_extracted_for_profile(extracted: Dict[str, Any]) -> Dict[str, Any]:
                 cleaned[key] = cleaned_list
         elif isinstance(value, dict) and value:
             cleaned[key] = value
-    
+
+    # FIX: Add company_type alias for frontend compatibility
+    # Frontend expects "company_type" but backend uses "target_company_type"
+    if 'target_company_type' in cleaned:
+        cleaned['company_type'] = cleaned['target_company_type']
+
     return cleaned
