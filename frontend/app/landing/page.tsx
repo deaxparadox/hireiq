@@ -1,0 +1,21 @@
+import HeroSection from '@/components/landing/HeroSection';
+import HowItWorksSection from '@/components/landing/HowItWorksSection';
+import WhyBetterSection from '@/components/landing/WhyBetterSection';
+import ProductPreviewSection from '@/components/landing/ProductPreviewSection';
+import SocialProofSection from '@/components/landing/SocialProofSection';
+import PricingSection from '@/components/landing/PricingSection';
+import FinalCTASection from '@/components/landing/FinalCTASection';
+
+export default function LandingPage() {
+  return (
+    <main className="bg-background">
+      <HeroSection />
+      <HowItWorksSection />
+      <WhyBetterSection />
+      <ProductPreviewSection />
+      <SocialProofSection />
+      <PricingSection />
+      <FinalCTASection />
+    </main>
+  );
+}
