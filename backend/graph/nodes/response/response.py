@@ -645,9 +645,9 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
     shown_companies_total = context.get("shown_companies_total", 0)
     total_company_count = len(companies)
 
-    # FIX: Use inline_display_count from context (calculated by _determine_inline_display_count)
-    # This ensures the response matches what the frontend will actually display
-    inline_display_count = context.get("inline_display_count", min(total_company_count, 3))
+    # FIX: Always use actual company count for transparency
+    # Show users all companies we found, not just a subset
+    inline_display_count = total_company_count
 
     # Recruiter count from actual search results (parallel search in search node)
     total_recruiter_count = context.get("recruiter_count", 0)
