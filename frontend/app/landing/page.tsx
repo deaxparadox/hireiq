@@ -1,3 +1,4 @@
+import Navbar from '@/components/landing/Navbar';
 import HeroSection from '@/components/landing/HeroSection';
 import HowItWorksSection from '@/components/landing/HowItWorksSection';
 import WhyBetterSection from '@/components/landing/WhyBetterSection';
@@ -9,6 +10,7 @@ import FinalCTASection from '@/components/landing/FinalCTASection';
 export default function LandingPage() {
   return (
     <main className="bg-background">
+      <Navbar />
       <HeroSection />
       <HowItWorksSection />
       <WhyBetterSection />

@@ -6,7 +6,7 @@ import MockUIVisual from './MockUIVisual';
 
 export default function HeroSection() {
   return (
-    <section className="min-h-screen flex items-center bg-background">
+    <section className="min-h-screen flex items-center bg-background pt-20">
       <div className="container mx-auto px-6 py-20">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left: Copy + CTAs */}

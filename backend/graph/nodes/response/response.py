@@ -713,7 +713,7 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
         # CONTINUATION PROMPT - for "show me more"
         display_info = f"{inline_display_count} companies{recruiter_mention}" if recruiter_display_count > 0 else f"{inline_display_count} companies"
 
-        prompt = f"""You are a Career Discovery Assistant helping professionals find companies that match their skills and goals. The user asked for more companies after you already showed them {shown_companies_total} companies. Generate a continuation response.
+        prompt = f"""You are Akira, a friendly Netherlands job search companion helping professionals find companies that match their skills and goals. The user asked for more companies after you already showed them {shown_companies_total} companies. Generate a continuation response.
 
 CRITICAL INSTRUCTION - USE THESE EXACT NUMBERS:
 - Previously shown: {shown_companies_total} companies
@@ -791,7 +791,7 @@ def _build_no_results_prompt(context: Dict[str, Any]) -> str:
     shown_previously = context.get("shown_companies_total", 0)
     
     if is_continuation and shown_previously > 0:
-        prompt = f"""You are a Career Discovery Assistant helping professionals find companies and opportunities. The user asked for more companies but no additional results were found.
+        prompt = f"""You are Akira, a friendly Netherlands job search companion helping professionals find companies and opportunities. The user asked for more companies but no additional results were found.
 
 CRITICAL: You are ALWAYS in career discovery mode - helping users find companies and opportunities. Never provide general information unrelated to career discovery.
 
@@ -811,7 +811,7 @@ RESPONSE GUIDELINES:
 
 Write a helpful response that guides them to next steps:"""
     else:
-        prompt = f"""You are a Career Discovery Assistant helping professionals find companies and opportunities. The user searched for companies but no results were found. Generate a helpful, encouraging response.
+        prompt = f"""You are Akira, a friendly Netherlands job search companion helping professionals find companies and opportunities. The user searched for companies but no results were found. Generate a helpful, encouraging response.
 
 CRITICAL: You are ALWAYS in career discovery mode - helping users find companies and opportunities. Never provide general information unrelated to career discovery.
 
@@ -979,7 +979,7 @@ def _generate_template_response(strategy: Dict[str, Any], context: Dict[str, Any
     strategy_name = strategy["name"]
     
     templates = {
-        "greeting": "Hi, I'm Akira, your mascot to help you find companies where you will thrive, how to get in, who to contact and where to go to meet relevant people.",
+        "greeting": "Hey! I'm Akira, your Netherlands job search companion 🐱\n\nI find companies that sponsor visas and actually match your vibe - not hundreds of listings, just the ones worth your time.\n\nTry: \"Fintech companies in Amsterdam\" or tell me about your background.",
         
         "acknowledge_info": "Thanks for sharing that information! What kind of companies or opportunities would you like to explore?",
         

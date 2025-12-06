@@ -220,8 +220,15 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             )}
           </div>
         ) : (
-          /* Bot message: No avatar, just content */
+          /* Bot message: Cat mascot avatar + content */
           <div className="w-full">
+            {/* Bot avatar - Cat mascot */}
+            <div className="flex items-start gap-3 mb-2">
+              <div className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-base shadow-sm">
+                🐱
+              </div>
+              <span className="text-xs font-medium text-stone-600 mt-1">Akira</span>
+            </div>
             {/* Bot message content with company cards */}
             <>
               {/* Split message content to insert company cards in the middle */}
@@ -256,10 +263,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                           {introContent}
                         </div>
 
-                        {/* Company Cards in the middle */}
+                        {/* Company Cards in the middle - show all companies */}
                         <div className="mt-4 space-y-3">
                           {message.panel_data!.companies
-                            .slice(0, message.panel_data!.inline_display_count || 3)
                             .map((company, idx) => (
                               <InlineCompanyCard
                                 key={company.id || `${company.name}-${idx}`}
