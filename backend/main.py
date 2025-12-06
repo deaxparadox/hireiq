@@ -283,6 +283,7 @@ async def startup_event():
 def read_root():
     """API root endpoint with comprehensive status"""
     return {
+        "api": "Career Advisor API",
         "message": "Enhanced Career Advisor API is running!",
         "version": "6.1.0",
         "status": "operational",
@@ -297,7 +298,7 @@ def read_root():
         },
         "capabilities": [
             "pending-profile-suggestions",
-            "cross-session-personalization", 
+            "cross-session-personalization",
             "behavioral-analysis",
             "confirmation-workflows",
             "multi-faceted-profiles",
