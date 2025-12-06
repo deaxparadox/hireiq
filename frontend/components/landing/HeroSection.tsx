@@ -17,11 +17,11 @@ export default function HeroSection() {
             </div>
 
             <h1 className="text-5xl md:text-7xl font-bold text-text-primary leading-tight">
-              Stop Spraying Resumes. Find Your Next Role with AI Precision.
+              Stop applying. Start targeting.
             </h1>
 
             <p className="text-xl md:text-2xl text-text-secondary leading-relaxed">
-              Get a personalized, ranked list of companies, recruiters, and events—all in one AI-powered workspace. No more scattered job boards.
+              Find who's hiring, who recruits for them, and where to meet them.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">

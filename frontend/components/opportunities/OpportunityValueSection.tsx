@@ -1,0 +1,79 @@
+// frontend/components/opportunities/OpportunityValueSection.tsx
+
+'use client';
+
+import React from 'react';
+import { Lightbulb, Target } from 'lucide-react';
+import type { OpportunityValueSectionProps } from './types';
+
+export default function OpportunityValueSection({
+  whyYouFit,
+  positioningAdvice,
+  accentColor,
+}: OpportunityValueSectionProps) {
+  // Don't render if no content
+  if (!whyYouFit && (!positioningAdvice || positioningAdvice.length === 0)) {
+    return null;
+  }
+
+  const bgColor = accentColor === 'indigo' ? 'bg-blue-50/40' : 'bg-emerald-50/40';
+  const borderColor = accentColor === 'indigo' ? 'border-blue-100/60' : 'border-emerald-100/60';
+  const textColor = accentColor === 'indigo' ? 'text-blue-900' : 'text-emerald-900';
+  const iconColor = accentColor === 'indigo' ? 'text-blue-600' : 'text-emerald-600';
+  const bulletBg = accentColor === 'indigo' ? 'bg-blue-100' : 'bg-emerald-100';
+  const bulletBorder = accentColor === 'indigo' ? 'border-blue-200' : 'border-emerald-200';
+  const bulletText = accentColor === 'indigo' ? 'text-blue-700' : 'text-emerald-700';
+  const adviceText = accentColor === 'indigo' ? 'text-blue-800/90' : 'text-emerald-800/90';
+
+  // Clean positioning advice (remove emoji and bullet points)
+  const cleanAdvice = (text: string) => {
+    return text
+      .replace(/^[•\-]\s*/, '') // Remove leading bullets
+      .replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]/gu, '') // Remove emoji
+      .trim();
+  };
+
+  const leftBorderColor = accentColor === 'indigo' ? 'border-l-blue-400' : 'border-l-emerald-400';
+
+  return (
+    <div className="space-y-3">
+      {/* Why you'd fit - single paragraph with subtle background + left accent border */}
+      {whyYouFit && (
+        <div className={`p-3 pl-4 rounded-lg ${bgColor} border-l-2 ${leftBorderColor}`}>
+          <h4 className={`text-xs font-semibold ${textColor} mb-1.5 flex items-center gap-1.5`}>
+            <Lightbulb className={`w-3.5 h-3.5 ${iconColor}`} />
+            Why you'd fit
+          </h4>
+          <p className={`text-sm ${adviceText} leading-relaxed max-w-3xl`}>
+            {whyYouFit}
+          </p>
+        </div>
+      )}
+
+      {/* How to position yourself - numbered bullets with stronger visual contrast */}
+      {positioningAdvice && positioningAdvice.length > 0 && (
+        <div className="p-3 rounded-lg bg-amber-50/60 border border-amber-200/60">
+          {/* Heading row */}
+          <h4 className="text-xs font-semibold text-amber-900 mb-2.5 flex items-center gap-1.5">
+            <Target className="w-3.5 h-3.5 text-amber-700" />
+            How to position yourself
+          </h4>
+
+          {/* Numbered bullets - number badge on left, text on right */}
+          <div className="space-y-2.5">
+            {positioningAdvice.slice(0, 3).map((advice, index) => (
+              <div key={index} className="flex gap-2.5">
+                <span className="flex-shrink-0 w-5 h-5 rounded-full bg-amber-100 flex items-center justify-center text-xs font-semibold text-amber-800 border border-amber-300 mt-0.5">
+                  {index + 1}
+                </span>
+                <p className="flex-1 text-sm text-amber-900/90 leading-relaxed">
+                  {cleanAdvice(advice)}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
