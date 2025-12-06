@@ -207,53 +207,53 @@ export default function InlineCompanyCard({
 
         {/* Pill Badges Row */}
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          {/* Hiring Badge */}
+          {/* Hiring Badge - Vibrant Green */}
           {company.active_job_count && company.active_job_count > 0 && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-[13px] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-[13px] font-medium border border-emerald-100">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               Hiring · {company.active_job_count} {company.active_job_count === 1 ? 'role' : 'roles'}
             </span>
           )}
 
-          {/* Language Badge */}
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 text-[13px] font-medium">
+          {/* Language Badge - Soft Blue */}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 text-sky-700 text-[13px] font-medium border border-sky-100">
             <Globe className="w-3.5 h-3.5" />
             English
           </span>
 
-          {/* Company Type Badge */}
+          {/* Company Type Badge - Warm Purple */}
           {company.company_type && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-[13px] font-medium">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-violet-50 text-violet-700 text-[13px] font-medium border border-violet-100">
               <Building2 className="w-3.5 h-3.5" />
               {company.company_type}
             </span>
           )}
         </div>
 
-        {/* Work Style Badge */}
+        {/* Work Style Badge - Amber/Orange */}
         {company.location && (
-          <div className="mb-4">
-            <span className="text-[14px] text-gray-700 font-medium">
-              Hybrid · Remote OK within {company.location.split(',')[1]?.trim() || company.location}
+          <div className="mb-4 px-3 py-2 rounded-lg bg-amber-50/50 border border-amber-100/50">
+            <span className="text-[14px] text-amber-800 font-medium">
+              🏡 Hybrid · Remote OK within {company.location.split(',')[1]?.trim() || company.location}
             </span>
           </div>
         )}
 
-        {/* Perks/Benefits Pills */}
+        {/* Perks/Benefits Pills - Subtle Icons with Colors */}
         <div className="flex flex-wrap items-center gap-3 mb-5">
           {company.headcount_growth_rate && parseFloat(company.headcount_growth_rate.replace('%', '')) > 20 && (
-            <span className="inline-flex items-center gap-1.5 text-[13px] text-blue-600 font-medium">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-[13px] font-medium border border-teal-100">
               <TrendingUp className="w-3.5 h-3.5" />
               Rapidly growing
             </span>
           )}
           {company.funding_stage && (
-            <span className="inline-flex items-center gap-1.5 text-[13px] text-purple-600 font-medium">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[13px] font-medium border border-indigo-100">
               <span>💼</span>
               {company.funding_stage}
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5 text-[13px] text-gray-600 font-medium">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[13px] font-medium border border-rose-100">
             <span>⚖️</span>
             Work-life balance
           </span>
@@ -296,13 +296,14 @@ export default function InlineCompanyCard({
           </div>
         )}
 
-        {/* Why You'd Fit Section */}
+        {/* Why You'd Fit Section - Soft Blue Background */}
         {company.match_reasons && company.match_reasons.length > 0 && (
-          <div className="mb-5">
-            <h4 className="text-[15px] font-semibold text-gray-900 mb-3">
+          <div className="mb-5 p-4 rounded-xl bg-blue-50/40 border border-blue-100/60">
+            <h4 className="text-[15px] font-semibold text-blue-900 mb-3 flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-blue-600" />
               Why you'd fit
             </h4>
-            <p className="text-[14px] text-gray-700 leading-relaxed">
+            <p className="text-[14px] text-blue-800/90 leading-relaxed">
               {company.match_reasons[0]}
             </p>
           </div>
@@ -324,19 +325,20 @@ export default function InlineCompanyCard({
         {/* Expanded Content */}
         {isExpanded && (
           <>
-            {/* How to Position Yourself */}
+            {/* How to Position Yourself - Soft Green/Teal Background */}
             {company.positioning_advice && company.positioning_advice.length > 0 && (
-              <div className="mb-5 pb-5 border-b border-gray-100">
-                <h4 className="text-[15px] font-semibold text-gray-900 mb-3">
+              <div className="mb-5 p-4 rounded-xl bg-emerald-50/40 border border-emerald-100/60">
+                <h4 className="text-[15px] font-semibold text-emerald-900 mb-4 flex items-center gap-2">
+                  <Target className="w-4 h-4 text-emerald-600" />
                   How to position yourself
                 </h4>
                 <div className="space-y-3">
                   {company.positioning_advice.slice(0, 3).map((advice, index) => (
                     <div key={index} className="flex gap-3">
-                      <span className="flex-shrink-0 w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-[13px] font-semibold text-gray-600">
+                      <span className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-[13px] font-semibold text-emerald-700 border border-emerald-200">
                         {index + 1}
                       </span>
-                      <p className="flex-1 text-[14px] text-gray-700 leading-relaxed pt-0.5">
+                      <p className="flex-1 text-[14px] text-emerald-800/90 leading-relaxed pt-0.5">
                         {advice.replace(/^[•\-]\s*/, '').replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]/gu, '').trim()}
                       </p>
                     </div>
@@ -357,21 +359,22 @@ export default function InlineCompanyCard({
               </div>
             )}
 
-            {/* Culture & Values */}
+            {/* Culture & Values - Soft Purple/Lavender Background */}
             {(company.headcount_growth_rate || company.funding_stage || company.founded) && (
-              <div className="mb-5">
-                <h4 className="text-[15px] font-semibold text-gray-900 mb-3">
+              <div className="mb-5 p-4 rounded-xl bg-purple-50/40 border border-purple-100/60">
+                <h4 className="text-[15px] font-semibold text-purple-900 mb-3 flex items-center gap-2">
+                  <span className="text-purple-600">✨</span>
                   Culture & values
                 </h4>
                 <div className="space-y-2">
                   {company.headcount_growth_rate && (
-                    <div className="flex items-center gap-2 text-[14px] text-gray-700">
+                    <div className="flex items-center gap-2 text-[14px] text-purple-800/90">
                       <span>🌍</span>
                       <span>Growing team ({company.headcount_growth_rate} growth rate)</span>
                     </div>
                   )}
                   {company.founded && (
-                    <div className="flex items-center gap-2 text-[14px] text-gray-700">
+                    <div className="flex items-center gap-2 text-[14px] text-purple-800/90">
                       <span>🚀</span>
                       <span>Founded in {company.founded}</span>
                     </div>
@@ -380,13 +383,13 @@ export default function InlineCompanyCard({
 
                 {/* Value Badges */}
                 <div className="flex flex-wrap gap-2 mt-3">
-                  <span className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-[13px] font-medium">
+                  <span className="px-3 py-1.5 rounded-full bg-purple-100 text-purple-700 text-[13px] font-medium border border-purple-200">
                     Direct feedback
                   </span>
-                  <span className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-[13px] font-medium">
+                  <span className="px-3 py-1.5 rounded-full bg-purple-100 text-purple-700 text-[13px] font-medium border border-purple-200">
                     Innovation
                   </span>
-                  <span className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-[13px] font-medium">
+                  <span className="px-3 py-1.5 rounded-full bg-purple-100 text-purple-700 text-[13px] font-medium border border-purple-200">
                     Work-life balance
                   </span>
                 </div>

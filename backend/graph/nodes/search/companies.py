@@ -79,7 +79,9 @@ async def search_companies(
         logger.info(f"[{thread_id}] Company search complete: {len(companies)} companies")
 
         # Optional: Verify which companies have active job openings
-        if settings.enable_job_verification and companies:
+        # BUG FIX: Check BOTH enable_job_verification AND enable_grounded_job_verification flags
+        # When both are False, skip verification entirely and return all companies
+        if settings.enable_job_verification and settings.enable_grounded_job_verification and companies:
             logger.info(f"[{thread_id}] Job verification enabled - verifying {len(companies)} companies")
 
             try:
@@ -123,7 +125,9 @@ async def search_companies(
         else:
             # Job verification not enabled or no companies to verify
             if not settings.enable_job_verification:
-                logger.debug(f"[{thread_id}] Job verification disabled (ENABLE_JOB_VERIFICATION=False)")
+                logger.info(f"[{thread_id}] Job verification disabled (ENABLE_JOB_VERIFICATION=False)")
+            elif not settings.enable_grounded_job_verification:
+                logger.info(f"[{thread_id}] Grounded job verification disabled (ENABLE_GROUNDED_JOB_VERIFICATION=False)")
             processed_results["job_verification_applied"] = False
 
         return processed_results

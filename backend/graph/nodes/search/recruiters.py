@@ -275,8 +275,11 @@ async def search_recruiters_by_criteria(
 
     This function:
     1. Extracts relevant industries from state/context
-    2. Determines countries from user profile or defaults
+    2. Determines countries from SEARCH LOCATION (same as companies), NOT profile
     3. Calls the search_recruiters function
+
+    IMPORTANT: Recruiters must match the SAME location as companies to be useful.
+    If searching for companies in USA, show USA recruiters (not Netherlands recruiters).
 
     Args:
         state: Conversation state
@@ -290,26 +293,53 @@ async def search_recruiters_by_criteria(
     # Extract industries for recruiter search
     industries = extract_industries_for_recruiter_search(search_context, state, thread_id)
 
-    # Get countries from profile or default
+    # PRIORITY 1: Use location from search_context (same as companies!)
+    search_location = search_context.get("location")
+    normalized_location = state.get("normalized_fields", {}).get("location")
+
+    # PRIORITY 2: Fallback to profile location
     profile = state.get("profile", {})
-    user_location = profile.get("location", "")
+    profile_location = profile.get("location", "")
 
-    # Default countries - can be expanded based on user location
-    countries = ["Netherlands"]  # Default
+    # Use search location first, then profile, then default
+    location = search_location or normalized_location or profile_location
 
-    # Try to infer countries from user location
-    if user_location:
-        location_lower = user_location.lower()
+    logger.info(f"[{thread_id}] Recruiter location sources: search={search_location}, normalized={normalized_location}, profile={profile_location}")
+
+    # Map location to countries list
+    countries = ["Netherlands"]  # Default fallback
+
+    if location:
+        location_lower = location.lower()
+
+        # USA variants
         if any(term in location_lower for term in ["us", "usa", "united states", "america"]):
             countries = ["United States", "USA"]
-        elif any(term in location_lower for term in ["uk", "united kingdom", "england", "london"]):
+        # UK variants
+        elif any(term in location_lower for term in ["uk", "united kingdom", "england", "london", "scotland", "wales"]):
             countries = ["United Kingdom", "UK"]
-        elif any(term in location_lower for term in ["germany", "berlin", "munich"]):
+        # Germany
+        elif any(term in location_lower for term in ["germany", "berlin", "munich", "frankfurt", "hamburg"]):
             countries = ["Germany"]
-        elif any(term in location_lower for term in ["netherlands", "amsterdam", "dutch"]):
+        # Netherlands
+        elif any(term in location_lower for term in ["netherlands", "amsterdam", "dutch", "rotterdam", "utrecht", "eindhoven"]):
             countries = ["Netherlands"]
+        # France
+        elif any(term in location_lower for term in ["france", "paris", "lyon", "marseille"]):
+            countries = ["France"]
+        # Belgium
+        elif any(term in location_lower for term in ["belgium", "brussels", "antwerp"]):
+            countries = ["Belgium"]
+        # Spain
+        elif any(term in location_lower for term in ["spain", "madrid", "barcelona"]):
+            countries = ["Spain"]
+        # Italy
+        elif any(term in location_lower for term in ["italy", "rome", "milan"]):
+            countries = ["Italy"]
+        else:
+            logger.warning(f"[{thread_id}] Could not map location '{location}' to country, using Netherlands default")
 
-    logger.info(f"[{thread_id}] Searching recruiters with industries={industries}, countries={countries}")
+    logger.info(f"[{thread_id}] Searching recruiters with industries={industries}, countries={countries}, location_source='{location}'")
 
     return await search_recruiters(
         industries=industries,

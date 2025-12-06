@@ -2649,6 +2649,11 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     force_fresh_search = conversation_context.get("force_fresh_search", False)
     current_search = conversation_context.get("current_search")
 
+    # FIX (2024-12-06): Load user_profile at function start to avoid NameError
+    # Previously defined only in nested if/else blocks (lines 2855, 2877)
+    # Caused NameError when industry specified but location not specified
+    user_profile = state.get("profile", {})
+
     # STEP 1.1: Get sticky_context for multi-turn fallback
     active_context = state.get("active_context", {})
     sticky_context = active_context.get("sticky_context", {})
@@ -2851,8 +2856,7 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                     filters["original_industry"] = context["original_target_industry"]
                 logger.info(f"✅ [{thread_id}] QUERY PRIORITY: Using explicit industry from query: '{context['target_industry']}'")
 
-                # Check if this overrides profile
-                user_profile = state.get("profile", {})
+                # Check if this overrides profile (user_profile already loaded at function start)
                 profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
                 if profile_industry and profile_industry != context["target_industry"]:
                     query_override_info["industry"] = {
@@ -2874,7 +2878,7 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                     filters["industry"] = sticky_context["industry"]
                     logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky industry: '{sticky_context['industry']}' (preserved from previous search)")
                 else:
-                    user_profile = state.get("profile", {})
+                    # user_profile already loaded at function start
                     profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
 
                     if profile_industry:
