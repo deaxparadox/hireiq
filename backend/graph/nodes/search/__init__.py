@@ -74,6 +74,26 @@ async def parallel_search_node(state: ConversationState) -> ConversationState:
     logger.info(f"{'='*80}")
 
     try:
+        # CRITICAL FIX: Fetch fresh profile from database for authenticated users
+        # This ensures search parameter fallbacks use current database values (not stale state)
+        user_id = state.get("user_id")
+        authenticated = state.get("authenticated", False)
+
+        if authenticated and user_id:
+            try:
+                from utils.db_auth import get_user_profile
+                fresh_profile = await get_user_profile(user_id)
+                if fresh_profile:
+                    state["profile"] = fresh_profile
+                    logger.info(f"[{thread_id}] 🔄 Refreshed profile from database: {len(fresh_profile)} fields")
+                    logger.info(f"[{thread_id}] 📍 Profile target_location: {fresh_profile.get('target_location')}")
+                else:
+                    logger.warning(f"[{thread_id}] ⚠️ No profile found in database for user {user_id}")
+            except Exception as e:
+                logger.warning(f"[{thread_id}] ⚠️ Failed to fetch fresh profile: {e}")
+        else:
+            logger.info(f"[{thread_id}] 👤 No authentication - using conversation state profile")
+
         # Determine which searches to execute based on state
         search_flags = _determine_search_flags(state)
 
