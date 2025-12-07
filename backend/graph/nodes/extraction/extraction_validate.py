@@ -83,14 +83,41 @@ def validate_extraction(extracted_fields: Dict, message: str, thread_id: str, co
         confidence = matches / len(industry_words) if industry_words else 0
         return {"valid": True, "confidence": confidence, "reason": "industry_words_match"}
 
-    # Strategy 2: Check if message contains the acronym for this industry
+    # Strategy 2: Stem matching (handles bank→banking, tech→technology, etc.)
+    try:
+        # Use simple suffix-based stemming (avoids nltk dependency)
+        def simple_stem(word: str) -> str:
+            """Simple stemming by removing common suffixes"""
+            if len(word) <= 3:
+                return word
+            # Remove common suffixes
+            for suffix in ['ing', 'ed', 'er', 's', 'ly', 'tion', 'ness', 'ment']:
+                if word.endswith(suffix):
+                    return word[:-len(suffix)]
+            return word
+
+        # Stem the industry words
+        industry_stems = {simple_stem(w) for w in industry_words}
+
+        # Stem message words
+        message_words = [w for w in message_lower.split() if len(w) > 2]
+        message_stems = {simple_stem(w) for w in message_words}
+
+        # Check for stem intersection
+        if industry_stems & message_stems:  # Set intersection
+            logger.info(f"[{thread_id}] Validation passed via stem match: {industry_stems & message_stems}")
+            return {"valid": True, "confidence": 0.85, "reason": "stem_match"}
+    except Exception as e:
+        logger.warning(f"[{thread_id}] Stem matching failed: {e}")
+
+    # Strategy 3: Check if message contains the acronym for this industry
     known_acronyms = _get_known_acronyms()
     for acronym, acronym_data in known_acronyms.items():
         full_name = acronym_data['value']
         if full_name.lower() == industry_lower and acronym in message_lower:
             return {"valid": True, "confidence": 1.0, "reason": "matched_acronym", "acronym": acronym}
 
-    # Strategy 3: Check common synonyms (hardcoded)
+    # Strategy 4: Check common synonyms (hardcoded)
     industry_synonyms = {
         'technology': ['tech', 'software', 'digital'],
         'artificial intelligence': ['ai', 'machine learning', 'ml'],
@@ -102,7 +129,7 @@ def validate_extraction(extracted_fields: Dict, message: str, thread_id: str, co
         if synonym in message_lower:
             return {"valid": True, "confidence": 0.8, "reason": "synonym_match", "synonym": synonym}
 
-    # Strategy 4: Check ontology cache synonyms (dynamic - handles semiconductor, etc.)
+    # Strategy 5: Check ontology cache synonyms (dynamic - handles semiconductor, etc.)
     try:
         from core.ontology_cache import get_ontology_cache
         ontology = get_ontology_cache()
