@@ -572,7 +572,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
         logger.info(f"✅ INIT: New user conversation initialized")
         
         return {
-            "message": result.get("response", "Hey! I'm Akira, your Netherlands job search companion 🐱\n\nI find companies that sponsor visas and actually match your vibe - not hundreds of listings, just the ones worth your time.\n\nTry: \"Fintech companies in Amsterdam\" or tell me about your background."),
+            "message": result.get("response", "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"),
             "session_id": thread_id,
             "profile": {},
             "is_returning": False,

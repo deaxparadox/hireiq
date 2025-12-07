@@ -286,12 +286,10 @@ export const useChat = () => {
       console.log('Initialization response:', data);
       
       setIsReturningUser(data.is_returning);
-      
-      let greeting = data.message;
-      if (!data.is_returning) {
-        greeting = "Hi, I'm Akira, your mascot to help you find companies where you will thrive, how to get in, who to contact and where to go to meet relevant people.";
-      }
-      
+
+      // Use the greeting from backend - it always has the latest welcome message
+      const greeting = data.message;
+
       setMessages([{
         id: nextMessageId.current++,
         type: 'bot',
@@ -326,11 +324,12 @@ export const useChat = () => {
       if (typeof window !== 'undefined') {
         localStorage.removeItem('career_advisor_session');
       }
-      
+
+      // Use the new welcome message even in error case
       setMessages([{
         id: nextMessageId.current++,
         type: 'bot',
-        content: "Hi, I'm Akira, your mascot to help you find companies where you will thrive, how to get in, who to contact and where to go to meet relevant people."
+        content: "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"
       }]);
 
       // Try to restore session state from sessionStorage (error case)

@@ -273,16 +273,15 @@ async def filter_by_intent(
     filtered_out = []
     llm_calls_made = 0
 
-    # Skip intent filter for LLM companies - they're already validated by LLM generation
-    for llm_company in llm_companies:
-        llm_company["intent_match"] = "llm_validated"
-        llm_company["intent_confidence"] = 0.90
-        verified.append(llm_company)
+    # CRITICAL FIX: Do NOT skip intent filter for LLM companies
+    # The LLM generation prompt is good but Gemini doesn't always follow it correctly
+    # We need to validate ALL companies to catch irrelevant ones like "Booking.com" for "fintech"
 
-    logger.info(f"[{thread_id}] ✅ Skipped intent filter for {len(llm_companies)} LLM-generated companies (already validated)")
+    # Combine all companies for filtering
+    all_companies = db_companies + llm_companies
 
-    # Apply intent filter only to database companies
-    for company in db_companies:
+    # Apply intent filter to ALL companies
+    for company in all_companies:
         # Decide whether to use LLM for this company
         use_llm_for_this = (
             use_llm_verification and

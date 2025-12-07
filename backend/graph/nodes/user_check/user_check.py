@@ -151,8 +151,9 @@ def _generate_new_user_greeting(analysis: Dict[str, Any]) -> str:
     """Generate greeting for new user"""
 
     return (
-        "Hey! I'm Akira, your Netherlands job search companion 🐱\n\n"
-        "I find companies that sponsor visas and actually match your vibe - "
-        "not hundreds of listings, just the ones worth your time.\n\n"
-        "Try: \"Fintech companies in Amsterdam\" or tell me about your background."
+        "Hey there! I'm Akira\n\n"
+        "I find companies in the Netherlands where you can actually get hired - "
+        "visa sponsorship, culture fit, the works. Save them, and I'll show you "
+        "matching jobs and who to contact.\n\n"
+        "What industry are you interested in?"
     )
