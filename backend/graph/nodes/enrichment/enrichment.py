@@ -499,7 +499,35 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
         # Get company's required skills for matching
         company_skills = ', '.join(company_info.get('required_skills', [])[:5]) if company_info.get('required_skills') else 'Not specified'
 
-        match_prompt = f"""You're explaining to a job seeker why {company_info['name']} is a compelling match for them specifically.
+        # CRITICAL FIX: Check if we have enough profile data to personalize
+        # If profile is sparse, don't fake personalization - focus on company facts
+        profile_has_substance = bool(
+            (complete_user_profile.get('skills') and len(complete_user_profile['skills']) > 0) or
+            (complete_user_profile.get('current_role') and complete_user_profile['current_role'] != 'Not specified') or
+            (complete_user_profile.get('target_role') and complete_user_profile['target_role'] != 'Not specified')
+        )
+
+        if not profile_has_substance:
+            # Sparse profile - focus on company facts instead of fake personalization
+            match_prompt = f"""Write ONE compelling sentence (20-30 words) about why {company_info['name']} is worth exploring.
+
+Focus on COMPANY FACTS (not user fit since we don't know their background):
+- What makes this company unique in the {company_info['industry']} space?
+- What's their market position or competitive advantage?
+- Any growth signals, funding, or notable achievements?
+
+Company: {company_info['name']}
+Industry: {company_info['industry']}
+Location: {company_info['location']}
+Description: {company_description if company_description else 'No description available'}
+Tech stack: {', '.join(company_info['tech_stack'][:5]) if company_info['tech_stack'] else 'Not specified'}
+
+Return EXACTLY ONE sentence, 20-30 words, NO emojis, that makes someone think "that's interesting, I should learn more about this company."
+"""
+            logger.info(f"[{company_name}] 🤖 Using company-focused prompt (sparse profile)")
+        else:
+            # Good profile data - use personalized prompt
+            match_prompt = f"""You're explaining to a job seeker why {company_info['name']} is a compelling match for them specifically.
 
 COMPANY: {company_info['name']}
 What they do: {company_description if company_description else f"{company_info['industry']} company"}
@@ -520,17 +548,51 @@ The match reason should:
 2. Highlight an opportunity or advantage unique to this company (not generic industry stuff)
 3. Make the candidate feel "oh, I didn't think about it that way - that's a good angle"
 
-GOOD EXAMPLES:
-- "Your 12 years in medical device QMS + {company_info['name']}'s ISO 13485 certification needs means you'd immediately add value without a ramp-up period."
-- "Your Lean Six Sigma Black Belt certification aligns perfectly with {company_info['name']}'s continuous improvement culture - you speak their language."
-- "Your regulatory compliance expertise (FDA 21 CFR, EU MDR) is exactly what {company_info['name']} needs for their upcoming product launches."
+GOOD EXAMPLES (note the specific numbers/details):
+- "Adyen processes €500B+ on a single codebase - your experience eliminating system fragmentation at EVBox is exactly what their Platform team needs."
+- "bunq has zero legacy code (built from scratch in 2012) - your greenfield ops experience means no time wasted learning workarounds."
+- "{company_info['name']} just raised €800M and is expanding to UK/France - they need someone who's scaled operations internationally."
 
-BAD EXAMPLES (too generic, don't do these):
-- "Strong industry alignment with your experience" (vague)
-- "Your skills match their requirements" (says nothing specific)
-- "Good cultural fit" (meaningless without specifics)
+BAD EXAMPLES (too vague - rewrite if you catch yourself saying these):
+- "Great culture fit with your experience" (which culture? which experience?)
+- "Your skills align with their needs" (which skills? which needs?)
+- "Opportunity to drive innovation and scale" (meaningless corporate speak)
+- "Your leadership can foster growth across teams" (empty buzzwords)
 
-Return EXACTLY ONE sentence, 20-35 words, NO emojis, that makes the candidate think "huh, that's actually a compelling reason to look at this company."""
+FORBIDDEN PHRASES (NEVER use these buzzwords):
+- "passion for" / "your passion" (empty flattery)
+- "cutting-edge", "world-class", "best-in-class" (meaningless filler)
+- "unparalleled" / "unprecedented" (hyperbole)
+- "directly leveraging", "leverage your experience" (corporate speak)
+- "drive impact" / "drive scale" (vague)
+- "ideal to lead" / "makes you ideal" (empty praise)
+- "thrive at" / "excel at" (generic)
+- "innovative platform" / "innovative solutions" (says nothing)
+- "unique opportunity" (overused)
+- "significant career growth", "advancing your career" (vague promise)
+- "uniquely scale/positioned", "strategically scale", "fostering growth"
+- "driving innovation", "enabling rapid"
+- "diverse teams", "cross-functional collaboration", "operational excellence"
+- "customer-centric", "fast-paced environment", "dynamic environment"
+- "data-driven decision-making" (obvious)
+- "align with your priorities" (vague)
+
+SPECIFICITY REQUIREMENT - Your sentence MUST include at least ONE specific detail:
+- A specific number (€500B processed annually, Series D funding, 3000 employees, 15% growth)
+- A specific product name (not generic "platform" - use actual product names)
+- A specific technical detail (single-stack payments, cloud-native architecture, real-time processing)
+- A specific event (2024 UK expansion, recent IPO, Q3 hiring surge)
+
+If you don't have SPECIFIC user data (skills, certifications, years in X), focus on company facts instead:
+- What makes THIS company unique vs competitors
+- Specific growth signals (hiring, funding, expansion)
+- Concrete opportunities (new product lines, market expansion)
+
+DO NOT invent user qualities like "your passion" or "your leadership" without EVIDENCE from the profile data above.
+
+SELF-TEST YOUR OUTPUT: Read your sentence out loud. If it could describe ANY company in the {company_info['industry']} industry, it's too generic. Rewrite it with specific details.
+
+Return EXACTLY ONE sentence, 20-35 words, NO emojis, NO buzzwords, with at least ONE specific detail, that makes the candidate think "huh, that's actually a compelling reason to look at this company."""
 
         logger.info(f"[{company_name}] 🤖 Calling LLM for match reasons with {len(match_prompt)} char prompt")
         logger.debug(f"[{company_name}] Candidate: {candidate_role} with {candidate_skills}")

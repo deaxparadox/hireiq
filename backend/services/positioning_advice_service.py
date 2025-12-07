@@ -183,6 +183,10 @@ class PositioningAdviceService:
 
         company_context = "\n".join(company_context_parts)
 
+        # CRITICAL FIX: Detect LLM-generated companies with minimal data
+        # These companies only have name + industry, but the LLM knows about them
+        is_sparse_company = not signals.tech_stack and not signals.funding_stage
+
         # Build user context
         user_context_parts = []
         if user_profile.get("current_role"):
@@ -196,7 +200,29 @@ class PositioningAdviceService:
 
         user_context = "\n".join(user_context_parts) if user_context_parts else "Job seeker looking for opportunities"
 
-        prompt = f"""You're a career coach who knows what it takes to get hired at {company_name}.
+        if is_sparse_company:
+            # LLM-generated company - rely on LLM's knowledge of the company name
+            prompt = f"""You're a career coach who knows what it takes to get hired at {company_name}.
+
+You KNOW this company - they're a major player in {signals.industry if signals.industry else 'their industry'}. Give 2 specific tips based on YOUR KNOWLEDGE of {company_name}'s culture and hiring.
+
+CANDIDATE:
+{user_context}
+
+IMPORTANT: Use your knowledge of {company_name} specifically. What makes them unique? What do they value? What's their interview process like?
+
+CRITICAL OUTPUT FORMAT:
+- Return EXACTLY 2 tips, one per line
+- NO preamble like "Here are tips..." or "Based on..."
+- NO markdown (no **, no ###, no bullets)
+- NO numbering (no "1." or "Tip 1:")
+- Just plain sentences
+- Each tip should be 20-40 words
+
+YOUR OUTPUT (2 plain lines only):"""
+        else:
+            # Database company with rich data - use detailed prompt
+            prompt = f"""You're a career coach who knows what it takes to get hired at {company_name}.
 
 Give 2 specific, insider tips that would help someone stand out when applying to {company_name}.
 
@@ -226,39 +252,103 @@ EXAMPLES OF BAD ADVICE (too generic - don't do this):
 - "Show passion for the industry" (empty)
 - "Find recent news to reference" (applies to ANY company)
 
-RULES:
-- 2 tips, one per line
-- 15-35 words each
-- NO emojis
+CRITICAL OUTPUT FORMAT:
+- Return EXACTLY 2 tips, one per line
+- NO preamble like "Here are tips..." or "Based on..." or "Two specific tips..."
+- NO markdown (no **, no ###, no bullet points, no `code`)
+- NO numbering (no "1." or "Tip 1:" or "First:")
+- Just write two plain sentences, each on its own line
+- Each tip should be 20-40 words
 - Each tip MUST mention something specific about {company_name}'s culture, products, interview process, or values
 
-Return exactly 2 lines of advice:"""
+CORRECT FORMAT EXAMPLE (follow this exactly):
+Adyen builds everything in-house so mention experience building payment systems from scratch rather than integrating third-party tools.
+Their interview process emphasizes system design so prepare to whiteboard a high-throughput transaction processing system.
+
+YOUR OUTPUT (2 plain lines only, no formatting, no preamble):"""
 
         try:
             response = await llm.ainvoke(prompt)
             generated = response.content.strip()
 
-            # Parse response
+            # Parse response - ROBUST CLEANUP
+            import re
             tips = []
-            for line in generated.split('\n'):
+
+            # Remove common LLM preambles (full line patterns)
+            preamble_patterns = [
+                r'^here are .*?:?\s*',
+                r'^here\'s .*?:?\s*',
+                r'^two specific tips.*?:?\s*',
+                r'^two tips.*?:?\s*',
+                r'^based on .*?:?\s*',
+                r'^tailored to .*?:?\s*',
+                r'^for ' + re.escape(company_name.lower()) + r'.*?:?\s*',
+            ]
+
+            lines = generated.split('\n')
+
+            for line in lines:
                 line = line.strip()
                 if not line:
                     continue
-                # Clean up formatting
-                line = line.lstrip('- ').lstrip('* ').lstrip('1234567890.)').strip()
-                for prefix in ['Tip:', 'Advice:', 'For ' + company_name + ':']:
-                    if line.lower().startswith(prefix.lower()):
+
+                # Skip preamble lines
+                line_lower = line.lower()
+                is_preamble = False
+                for pattern in preamble_patterns:
+                    if re.match(pattern, line_lower, re.IGNORECASE):
+                        is_preamble = True
+                        break
+
+                if is_preamble:
+                    continue
+
+                # Remove markdown formatting
+                line = re.sub(r'^#{1,4}\s*', '', line)  # Remove ### headers
+                line = re.sub(r'\*\*([^*]+)\*\*', r'\1', line)  # Remove **bold**
+                line = re.sub(r'\*([^*]+)\*', r'\1', line)  # Remove *italic*
+                line = re.sub(r'`([^`]+)`', r'\1', line)  # Remove `code`
+
+                # Remove leading numbers, bullets, dashes
+                line = re.sub(r'^[\d]+[\.\)\-\:]\s*', '', line)  # "1." "1)" "1-" "1:"
+                line = re.sub(r'^[-*•]\s*', '', line)  # Bullets
+
+                # Remove tip/advice prefixes
+                prefixes_to_remove = [
+                    'tip:', 'advice:', 'suggestion:',
+                    f'for {company_name.lower()}:',
+                    'here\'s how:', 'consider this:',
+                ]
+                for prefix in prefixes_to_remove:
+                    if line.lower().startswith(prefix):
                         line = line[len(prefix):].strip()
+
                 # Strip emojis
-                import re
-                line = re.sub(r'[\U0001F300-\U0001F9FF]', '', line).strip()
+                line = re.sub(r'[\U0001F300-\U0001F9FF\U0001FA00-\U0001FAFF]', '', line).strip()
 
-                # Accept meaningful content
-                if line and 15 <= len(line) <= 200:
-                    tips.append(line)
+                # Remove quotes around the entire line
+                if line.startswith('"') and line.endswith('"'):
+                    line = line[1:-1].strip()
 
-            self.logger.info(f"[{company_name}] LLM generated {len(tips)} tips")
-            return tips[:2] if tips else []
+                # Only accept substantive content (not headers/labels)
+                if line and 20 <= len(line) <= 250:
+                    # Skip lines that are just labels
+                    label_patterns = ['tip 1', 'tip 2', 'advice 1', 'advice 2', 'first tip', 'second tip']
+                    if not any(line.lower().startswith(lp) for lp in label_patterns):
+                        tips.append(line)
+
+            # Deduplicate
+            seen = set()
+            unique_tips = []
+            for tip in tips:
+                tip_normalized = tip.lower()[:50]  # Compare first 50 chars
+                if tip_normalized not in seen:
+                    seen.add(tip_normalized)
+                    unique_tips.append(tip)
+
+            self.logger.info(f"[{company_name}] LLM generated {len(unique_tips)} tips")
+            return unique_tips[:2] if unique_tips else []
 
         except Exception as e:
             self.logger.error(f"[{company_name}] LLM positioning advice failed: {e}")

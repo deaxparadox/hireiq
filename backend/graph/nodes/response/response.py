@@ -760,24 +760,26 @@ CRITICAL INSTRUCTION - USE THESE EXACT NUMBERS:
 
 USER'S BACKGROUND: {json.dumps(profile, indent=2) if profile else "No profile info yet"}
 
-Write a natural, conversational response (2-3 sentences) that:
-1. MUST start with the EXACT count: "Found {inline_display_count} {companies_list.split(',')[0] if companies_list else 'companies'}" (use the actual number)
-2. If recruiters exist: mention "{recruiter_display_count} recruiter{'s' if recruiter_display_count > 1 else ''}"
-3. If companies are actively hiring, mention them by name with their role counts
-4. Sound like a helpful colleague, not a corporate assistant
-5. Keep it brief and genuine - no formulaic structure
+CRITICAL GRAMMAR RULES:
+- First sentence: State count + category (e.g., "Found 5 fintech companies")
+- DON'T put company names immediately after the number (broken grammar)
+- Optional second sentence: One specific fact about 1-2 companies
+- NO filler like "dive deeper", "catch your eye", "let me know"
+- Maximum 2 sentences total
 
-Examples of RESPONSE STYLE (note: numbers are examples only - use YOUR actual numbers):
-- "Found 2 medical device companies. Stryker has 10 open roles. Want to see more or refine the search?"
-- "Here are 5 fintech startups and 3 recruiters. Plaid and Stripe are growing fast."
-- "Got 1 company that matches - ASML has 8 open roles in semiconductor manufacturing."
+Examples of GOOD responses (correct grammar):
+- "Found 5 fintech companies in Amsterdam. Adyen and Mollie are actively hiring."
+- "Here are 3 AI startups and 2 recruiters in the space."
+- "5 companies match your search. Stripe has 12 open roles right now."
 
-Examples of BAD responses (DO NOT use these):
+Examples of BAD responses (DO NOT do these):
+- "Found 5 Adyen, Mollie, Stripe..." (BROKEN GRAMMAR - don't put names right after the number)
+- "We can definitely dive deeper into any of these that catch your eye!" (filler fluff)
+- "Let me know if you'd like to explore any of these further!" (unnecessary)
 - Using different numbers than provided: "I've found 3 companies" when you only have 1
 - Being too formulaic: "I verified 47 companies and found 8 that actually match..."
-- Being robotic: "I'd recommend exploring these opportunities soon given their active hiring."
 
-REMEMBER: Use the EXACT numbers from the context above. Be natural, be helpful, be human:"""
+REMEMBER: Use the EXACT numbers from context. Keep it SHORT (max 2 sentences). No fluff:"""
 
     return prompt
 
@@ -979,8 +981,8 @@ def _generate_template_response(strategy: Dict[str, Any], context: Dict[str, Any
     strategy_name = strategy["name"]
     
     templates = {
-        "greeting": "Hey! I'm Akira, your Netherlands job search companion 🐱\n\nI find companies that sponsor visas and actually match your vibe - not hundreds of listings, just the ones worth your time.\n\nTry: \"Fintech companies in Amsterdam\" or tell me about your background.",
-        
+        "greeting": "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?",
+
         "acknowledge_info": "Thanks for sharing that information! What kind of companies or opportunities would you like to explore?",
         
         "no_results": "I didn't find specific matches for that search, but let's try a different approach! You could search by industry, location, or company type. What interests you most?",
