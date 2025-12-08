@@ -231,41 +231,68 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             </div>
             {/* Bot message content with company cards */}
             <>
-              {/* FIXED: Message ALWAYS appears before company cards to provide context */}
-              <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text pb-1">
-                {renderClickableContent(message.content)}
-              </div>
+              {(() => {
+                // Split message into main content and suggestions
+                // Suggestions start with "💡 What to try next:"
+                const suggestionMarker = '💡 What to try next:';
+                const hasSuggestions = message.content.includes(suggestionMarker);
 
-              {/* Company Cards - shown AFTER complete message */}
-              {message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0 && (
-                <div className="mt-4 space-y-3">
-                  {message.panel_data.companies.map((company, idx) => (
-                    <InlineCompanyCard
-                      key={company.id || `${company.name}-${idx}`}
-                      company={company}
-                      onSave={onSaveCompany}
-                      isSaved={savedCompanyIds.includes(company.id || company.name)}
-                    />
-                  ))}
-                </div>
-              )}
+                let mainContent = message.content;
+                let suggestions = '';
 
-              {/* Recruiter Cards - shown after company cards */}
-              {message.panel_data?.recruiters && message.panel_data.recruiters.length > 0 && (
-                <div className="mt-6">
-                  <h4 className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3">
-                    Recruiters in your industry
-                  </h4>
-                  <div className="space-y-3">
-                    {message.panel_data.recruiters.slice(0, 3).map((recruiter) => (
-                      <InlineRecruiterCard
-                        key={recruiter.id}
-                        recruiter={recruiter}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
+                if (hasSuggestions) {
+                  const splitIndex = message.content.indexOf(suggestionMarker);
+                  mainContent = message.content.substring(0, splitIndex).trim();
+                  suggestions = message.content.substring(splitIndex).trim();
+                }
+
+                return (
+                  <>
+                    {/* Main message - appears FIRST */}
+                    <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text pb-1">
+                      {renderClickableContent(mainContent)}
+                    </div>
+
+                    {/* Company Cards - shown AFTER main message */}
+                    {message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0 && (
+                      <div className="mt-4 space-y-3">
+                        {message.panel_data.companies.map((company, idx) => (
+                          <InlineCompanyCard
+                            key={company.id || `${company.name}-${idx}`}
+                            company={company}
+                            onSave={onSaveCompany}
+                            isSaved={savedCompanyIds.includes(company.id || company.name)}
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Recruiter Cards - shown after company cards */}
+                    {message.panel_data?.recruiters && message.panel_data.recruiters.length > 0 && (
+                      <div className="mt-6">
+                        <h4 className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3">
+                          Recruiters in your industry
+                        </h4>
+                        <div className="space-y-3">
+                          {message.panel_data.recruiters.slice(0, 3).map((recruiter) => (
+                            <InlineRecruiterCard
+                              key={recruiter.id}
+                              recruiter={recruiter}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Suggestions - shown LAST after all cards */}
+                    {hasSuggestions && (
+                      <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text mt-4">
+                        {renderClickableContent(suggestions)}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </>
 
             {/* Bottom Actions Row with smooth reveal - Bot messages only, hidden for welcome message */}

@@ -769,7 +769,7 @@ Write your response:"""
         # Build insight phrase (ONE insight only)
         insight_phrase = ""
         if common_skill_gap:
-            insight_phrase = f"Across these roles, building experience with {common_skill_gap} would strengthen your profile."
+            insight_phrase = f"Across these companies, building experience with {common_skill_gap} would strengthen your profile."
         elif next_level_name:
             insight_phrase = f"These roles align well with your path toward {next_level_name}."
 
