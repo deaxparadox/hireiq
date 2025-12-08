@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.9 (Quality-Based Result Optimization & UI Refinement)
-**Last Updated:** 2024-12-05
+**Version:** 2.10 (Response Generation Enhancement & Quality Refinement)
+**Last Updated:** 2024-12-08
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -350,7 +350,25 @@ When you send a message, it flows through 12 specialized processing steps:
 | 11 | response | `response.py` | Generate response | 500ms |
 | 12 | feedback | `feedback.py` | Log analytics | 50ms |
 
-### 4.2 Turn Classification System
+### 4.3 Response Generation Architecture
+
+**Evolution:** Enhanced from 2-sentence responses to structured 5-8 sentence format.
+
+**Structured Response Format:**
+- **Opening** (1-2 sentences): Acknowledge user's background and state results
+- **Standout Companies** (2-3 sentences): Highlight specific companies with concrete reasons and hiring signals
+- **Positioning Tips** (1 sentence, optional): Actionable advice from enrichment pipeline
+- **Next Steps** (1-2 sentences): Mention recruiters and suggest concrete actions
+
+**Data Sources:** Leverages existing enrichment pipeline with zero new dependencies:
+- `match_reasons` - Why companies align with user background
+- `positioning_advice` - How to stand out in applications
+- `active_job_count`, `featured_job` - Hiring signals and specific roles
+- `recruiter_count` - Parallel recruiter search results
+
+**Approach:** Pure prompt engineering enhancement maintaining backward compatibility.
+
+### 4.4 Turn Classification System
 
 **File:** `backend/graph/nodes/turn_utils.py`
 
@@ -925,6 +943,25 @@ Located in `backend/ontologies/`, JSON-based knowledge graphs:
 2. **Normalization** node: canonical "Financial Technology" + metadata
 3. **Search** node: canonical + synonyms for queries
 
+### 6.5 Quality Control Pipeline
+
+**Extraction Validation:**
+- Multi-strategy validation prevents false rejections while maintaining quality
+- **Literal matching** → **Stem matching** → **Synonym matching** → **Ontology lookup**
+- Stem matching handles morphological variations (bank→banking, tech→technology)
+- Preserves fields from continuation context to avoid re-validation
+
+**LLM Output Quality Controls:**
+- **Positioning Advice**: Plain-text enforcement, regex-based cleanup, deduplication
+- **Match Reasons**: Banned buzzword list (50+ corporate clichés), specificity requirements with concrete details
+- **Response Grammar**: Enforced formatting rules, eliminated filler phrases
+- **Intent Filtering**: Applied to both database and LLM-generated results for consistency
+
+**Result Filtering:**
+- Quality-based filtering ensures relevance across all result sources
+- Intent alignment validation catches irrelevant LLM hallucinations
+- Unified quality standards for database queries and LLM-generated companies
+
 ---
 
 ## 7. Data Flow Example
@@ -1461,9 +1498,32 @@ async def get_checkpointer():
 
 ---
 
-## 13. Recent Bug Fixes (2024-12-03)
+## 13. Recent Bug Fixes & Quality Improvements
 
-### Job Verification Bug - "Fintech companies in Amsterdam" returning 0 companies
+### 2024-12-08: Response Generation Enhancement & Quality Refinement
+
+**Response Generation:**
+- Enhanced from 2-sentence constraint to structured 5-8 sentence format
+- Four-part structure: Opening → Standout Companies → Positioning Tips → Next Steps
+- Leverages existing enrichment data with zero new dependencies
+- Improved user experience with more helpful, conversational responses
+
+**Extraction Validation:**
+- Added stem matching to prevent false rejections (bank→banking, tech→technology)
+- Multi-strategy validation pipeline maintains quality while reducing false negatives
+- Fixed cases where morphological variants were incorrectly rejected
+
+**LLM Output Quality:**
+- Positioning advice: Enforced plain-text output, added regex cleanup and deduplication
+- Match reasons: Banned 50+ corporate buzzwords, added specificity requirements
+- Response grammar: Fixed broken patterns, eliminated filler phrases
+- Applied intent filtering to both database and LLM-generated companies
+
+**User Experience:**
+- Unified welcome message across backend and frontend for consistency
+- Improved messaging emphasizing visa sponsorship, culture fit, actionable next steps
+
+### 2024-12-03: Job Verification Bug - "Fintech companies in Amsterdam" returning 0 companies
 
 **Summary:** Fixed critical bug where "fintech companies in Amsterdam" query returned 0 companies instead of 9 validated results.
 
