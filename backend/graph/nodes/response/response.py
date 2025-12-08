@@ -294,6 +294,13 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
                     if enriched_positioning_advice and len(enriched_positioning_advice) > 0:
                         companies_to_display[i]["positioning_advice"] = enriched_positioning_advice
                         logger.info(f"[{thread_id}] 🎯 Merged positioning_advice for {company_name}: {len(enriched_positioning_advice)} tips")
+
+                    # Career intelligence fields (Phase 3)
+                    companies_to_display[i]["career_intelligence"] = enriched_version.get("career_intelligence", {})
+                    companies_to_display[i]["skill_match_score"] = enriched_version.get("skill_match_score")
+                    companies_to_display[i]["industry_fit_score"] = enriched_version.get("industry_fit_score")
+                    companies_to_display[i]["overall_career_score"] = enriched_version.get("overall_career_score")
+                    companies_to_display[i]["key_insights"] = enriched_version.get("key_insights", [])
         
         logger.info(f"[{thread_id}] 🔄 FORCE FRESH SEARCH - Using fresh query results: {len(companies_from_query)} companies")
         
@@ -389,6 +396,9 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         if panel_data['companies']:
             first_company = panel_data['companies'][0].get('name', 'Unknown')
             logger.info(f"  - First company in panel: {first_company}")
+            # AUDIT: Check what fields are in panel_data companies
+            print(f"[AUDIT] Panel company fields: {list(panel_data['companies'][0].keys())}")
+            print(f"[AUDIT] Has career_intelligence: {'career_intelligence' in panel_data['companies'][0]}")
 
         # =================================================================
         # RECRUITERS: Get recruiters from parallel search (already in state)
