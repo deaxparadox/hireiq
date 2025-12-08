@@ -452,66 +452,49 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     )
 
     # ═══════════════════════════════════════════════════════════════════════════
-    # CAREER INTELLIGENCE AGGREGATION (Phase 4)
+    # CAREER INTELLIGENCE AGGREGATION (Phase 4 - SIMPLIFIED)
+    # ═══════════════════════════════════════════════════════════════════════════
+    # PRINCIPLE: Extract only what message needs - cards carry the detail
+    # - Top 2 companies (for highlighting by name)
+    # - ONE common skill gap (for unique insight)
+    # - Career trajectory (optional, for career path insight)
     # ═══════════════════════════════════════════════════════════════════════════
 
-    # Aggregate career intelligence summary from enriched_results
     career_intelligence_summary = {}
     if enriched_results:
-        skill_matches = []
-        industry_fits = []
-        all_insights = []
-        common_skill_gaps = []
-        career_path_info = {}
+        # Sort companies by overall career score to find standouts
+        sorted_companies = sorted(
+            enriched_results,
+            key=lambda c: c.get("overall_career_score", 0.5),
+            reverse=True
+        )
 
+        # Get top 2 company names for highlighting in message
+        top_companies = [c.get("name") for c in sorted_companies[:2] if c.get("name")]
+
+        # Find common skill gaps across companies
+        all_skill_gaps = []
         for company in enriched_results:
-            # Get convenience fields added by Phase 3
-            skill_match = company.get("skill_match_score")
-            industry_fit = company.get("industry_fit_score")
-            key_insights = company.get("key_insights", [])
-
-            # Get detailed career intelligence
             career_intel = company.get("career_intelligence", {})
-            skill_gap_data = career_intel.get("skill_gap", {})
-            career_path_data = career_intel.get("career_path", {})
+            skill_gap = career_intel.get("skill_gap", {})
+            priority_skills = skill_gap.get("priority_skills_to_learn", [])
+            all_skill_gaps.extend(priority_skills[:2])  # Top 2 from each company
 
-            # Collect scores
-            if skill_match is not None:
-                skill_matches.append(skill_match)
-            if industry_fit is not None:
-                industry_fits.append(industry_fit)
+        # Find most common skill gap (appears in multiple companies)
+        from collections import Counter
+        skill_counts = Counter(all_skill_gaps)
+        common_skill = skill_counts.most_common(1)[0][0] if skill_counts else None
 
-            # Collect top insight per company
-            if key_insights:
-                for insight in key_insights[:1]:
-                    if insight and insight not in all_insights:
-                        all_insights.append(insight)
+        # Get career trajectory from first company (applies to user)
+        first_intel = sorted_companies[0].get("career_intelligence", {}) if sorted_companies else {}
+        career_path = first_intel.get("career_path", {})
 
-            # Collect skill gaps
-            priority_skills = skill_gap_data.get("priority_skills_to_learn", [])
-            for skill in priority_skills[:2]:
-                if skill and skill not in common_skill_gaps:
-                    common_skill_gaps.append(skill)
-
-            # Get career path from first company (same for user)
-            if not career_path_info and career_path_data:
-                career_path_info = {
-                    "current_level": career_path_data.get("current_level", ""),
-                    "current_level_name": career_path_data.get("current_level_name", ""),
-                    "next_level": career_path_data.get("next_level", ""),
-                    "next_level_name": career_path_data.get("next_level_name", ""),
-                    "years_to_next_level": career_path_data.get("years_to_next_level", ""),
-                    "can_switch_to_management": career_path_data.get("can_switch_to_management", False)
-                }
-
-        # Build summary
+        # Build simplified summary - only what message needs
         career_intelligence_summary = {
-            "avg_skill_match": round(sum(skill_matches) / len(skill_matches), 2) if skill_matches else 0.0,
-            "avg_industry_fit": round(sum(industry_fits) / len(industry_fits), 2) if industry_fits else 0.0,
-            "top_insights": all_insights[:3],
-            "common_skill_gaps": common_skill_gaps[:4],
-            "career_path": career_path_info,
-            "has_career_data": len(skill_matches) > 0
+            "top_companies": top_companies,  # ["Fastned", "GreenFlux"]
+            "common_skill_gap": common_skill,  # "distributed energy systems"
+            "next_level_name": career_path.get("next_level_name", ""),  # "Director"
+            "years_to_next": career_path.get("years_to_next_level", ""),  # "2-3 years"
         }
 
     return {
@@ -707,258 +690,151 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
 
 def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
     """
-    Build prompt for companies found response - PHASE 1 ENHANCED VERSION.
+    Generate a SHORT, NATURAL response. Cards handle the details.
 
-    Changes from previous version:
-    1. Removed "2 sentences max" constraint → Now 5-8 sentences
-    2. Added structure: Opening → Standouts → Positioning → Resources → Next Steps
-    3. Uses match_reasons and positioning_advice from enrichment (already exists)
-    4. Mentions recruiters if available
-    5. More conversational and helpful tone
-
-    Works with EXISTING enrichment data - no new dependencies.
+    PRINCIPLE: Use career intelligence for RANKING and ONE INSIGHT,
+    not for dumping data into the response.
     """
 
-    companies = context.get("companies", [])
+    # Get basic data
     user_message = context.get("current_message", "")
-    profile = context.get("user_profile", {})
-    intent = context.get("intent", "search_companies")
+    total_company_count = len(context.get("companies", []))
+    recruiter_count = context.get("recruiter_count", 0)
+    event_count = context.get("event_count", 0)
     is_continuation = context.get("is_continuation", False)
     shown_companies_total = context.get("shown_companies_total", 0)
+    profile = context.get("user_profile", {})
 
-    total_company_count = len(companies)
-
-    # Get recruiter count from context (already available from parallel search)
-    recruiter_count = context.get("recruiter_count", 0)
-
-    # Build company highlights using EXISTING enrichment data
-    company_highlights = []
-    for company in companies[:5]:  # Focus on top 5 for highlights
-        name = company.get("name", "Unknown")
-        industry = company.get("industry", "")
-        location = company.get("location", "")
-
-        # These already exist from current enrichment
-        match_reasons = company.get("match_reasons", [])
-        positioning_advice = company.get("positioning_advice", [])
-
-        # Hiring signals (already in company data)
-        active_jobs = company.get("active_job_count", 0) or 0
-        featured_job = company.get("featured_job", {})
-
-        highlight = {
-            "name": name,
-            "industry": industry,
-            "location": location,
-            "match_reason": match_reasons[0] if match_reasons else "",
-            "positioning_tip": positioning_advice[0] if positioning_advice else "",
-            "hiring": active_jobs > 0,
-            "job_count": active_jobs,
-            "featured_role": featured_job.get("title") if featured_job else None,
-            # Career intelligence fields (Phase 5)
-            "skill_match_pct": int(company.get("skill_match_score", 0.5) * 100),
-            "industry_fit_pct": int(company.get("industry_fit_score", 0.5) * 100),
-            "overall_score_pct": int(company.get("overall_career_score", 0.5) * 100),
-            "key_insight": (company.get("key_insights") or [None])[0]
-        }
-        company_highlights.append(highlight)
-
-    # Format company info for prompt
-    companies_context = ""
-    for c in company_highlights:
-        companies_context += f"""
-Company: {c['name']}
-- Industry: {c['industry']}
-- Location: {c['location']}
-- Skill Match: {c['skill_match_pct']}%
-- Overall Fit: {c['overall_score_pct']}%
-- Why they match: {c['match_reason'] if c['match_reason'] else 'Matches search criteria'}
-{f"- Key insight: {c['key_insight']}" if c.get('key_insight') else ""}
-{f"- Positioning tip: {c['positioning_tip']}" if c['positioning_tip'] else ""}
-{f"- Actively hiring: {c['job_count']} open roles" if c['hiring'] else ""}
-{f"- Featured role: {c['featured_role']}" if c['featured_role'] else ""}
-"""
-
-    # Build profile summary
-    profile_summary = ""
-    if profile:
-        role = profile.get("current_role", "")
-        industry = profile.get("current_industry", "")
-        skills = profile.get("skills", [])[:5] if isinstance(profile.get("skills"), list) else []
-
-        if role or industry:
-            profile_summary = f"User's background: {role}{f' in {industry}' if industry else ''}"
-            if skills:
-                profile_summary += f"\nKey skills: {', '.join(skills)}"
-
-    # ═══════════════════════════════════════════════════════════════════════
-    # CAREER INTELLIGENCE CONTEXT (Phase 5)
-    # ═══════════════════════════════════════════════════════════════════════
-
-    # Get career intelligence summary from context
+    # Get simplified career intelligence summary from context
     career_summary = context.get("career_intelligence_summary", {})
-    event_count = context.get("event_count", 0)
+    top_companies = career_summary.get("top_companies", [])
+    common_skill_gap = career_summary.get("common_skill_gap", "")
+    next_level_name = career_summary.get("next_level_name", "")
 
-    # Build career context string for prompt
-    career_context = ""
-    if career_summary.get("has_career_data"):
-        avg_skill = int(career_summary.get("avg_skill_match", 0) * 100)
-        avg_industry = int(career_summary.get("avg_industry_fit", 0) * 100)
-        career_path = career_summary.get("career_path", {})
-        skill_gaps = career_summary.get("common_skill_gaps", [])
+    # Build background phrase from profile
+    current_role = profile.get("current_role", "")
+    current_industry = profile.get("current_industry", "")
 
-        career_context = f"""
-USER'S CAREER INTELLIGENCE:
-- Average Skill Match: {avg_skill}%
-- Average Industry Fit: {avg_industry}%"""
+    if current_role and current_industry:
+        background = f"your {current_role} background in {current_industry}"
+    elif current_role:
+        background = f"your {current_role} background"
+    else:
+        background = "your background"
 
-        if career_path.get("current_level"):
-            career_context += f"""
-- Current Level: {career_path.get('current_level_name', '')} ({career_path.get('current_level', '')})
-- Next Level: {career_path.get('next_level_name', '')} ({career_path.get('next_level', '')})
-- Typical Timeline: {career_path.get('years_to_next_level', '2-3 years')}"""
-
-        if skill_gaps:
-            career_context += f"""
-- Skills to Develop: {', '.join(skill_gaps[:3])}"""
-
-    # Build resources context
-    resources_context = ""
-    if recruiter_count > 0 or event_count > 0:
-        resources_context = "\nAVAILABLE RESOURCES:\n"
-        if recruiter_count > 0:
-            resources_context += f"- {recruiter_count} recruiters specializing in this space\n"
-        if event_count > 0:
-            resources_context += f"- {event_count} relevant networking events\n"
+    # Build standout companies phrase
+    if len(top_companies) >= 2:
+        standout_phrase = f"{top_companies[0]} and {top_companies[1]} particularly stand out"
+    elif len(top_companies) == 1:
+        standout_phrase = f"{top_companies[0]} particularly stands out"
+    else:
+        standout_phrase = "Several companies stand out"
 
     # ═══════════════════════════════════════════════════════════════════════
-    # CONTINUATION PROMPT
+    # CONTINUATION PROMPT (SIMPLIFIED)
+    # ═══════════════════════════════════════════════════════════════════════
+    # Cards handle details. Message adds context only.
     # ═══════════════════════════════════════════════════════════════════════
     if is_continuation and shown_companies_total > 0:
-        prompt = f"""You are Akira, a career advisor helping someone find companies in the Netherlands.
-They asked for more companies after seeing {shown_companies_total} already.
+        prompt = f"""You are Akira, a friendly career advisor.
+
+The user asked for more companies after seeing {shown_companies_total} already.
 
 USER'S MESSAGE: "{user_message}"
+FOUND: {total_company_count} more companies
+TOP COMPANIES: {', '.join(top_companies) if top_companies else 'Several good matches'}
 
-{profile_summary}
-{career_context}
+Write a SHORT response (2-3 sentences):
+1. Acknowledge you have more options
+2. Mention 1-2 that stand out (just names, e.g., "{standout_phrase}")
+3. Offer a next step
 
-NEW COMPANIES ({total_company_count}):
-{companies_context}
+Example:
+"Here are {total_company_count} more companies to consider. {standout_phrase} for your experience. Want me to keep going or filter by something specific?"
 
-{resources_context}
+CRITICAL:
+- Use EXACT count: {total_company_count} companies
+- Mention companies by NAME only (don't explain why - cards show this)
+- Keep it to 2-3 sentences MAX
+- DO NOT repeat what cards show
 
-═══════════════════════════════════════════════════════════════════════
-RESPONSE GUIDELINES (5-7 sentences):
-═══════════════════════════════════════════════════════════════════════
-
-1. ACKNOWLEDGE: Brief note that you have more options
-
-2. HIGHLIGHT TOP MATCHES (2-3 sentences):
-   - Mention the 2 companies with highest Skill Match %
-   - Include specific percentages: "Adyen shows 85% skill match"
-   - Use the key insights provided
-
-3. CAREER INSIGHT (1 sentence, if career data available):
-   - Reference a skill to develop: "Building [skill] would strengthen your profile"
-   - Or career progression: "These roles could progress you to [next level]"
-
-4. RESOURCES & NEXT STEP (1-2 sentences):
-   - Mention recruiters/events if available
-   - Offer a concrete next action
-
-═══════════════════════════════════════════════════════════════════════
-AVOID:
-═══════════════════════════════════════════════════════════════════════
-- Generic phrases: "dive deeper", "explore further", "catch your eye"
-- Listing all companies (cards appear below)
-- Being too brief (aim for 5-7 sentences, not 2-3)
-- Starting with "Great!" or "Absolutely!"
-- Inventing data not provided above
-
-Write a warm, specific, helpful response:"""
+Write your response:"""
 
     # ═══════════════════════════════════════════════════════════════════════
-    # NEW SEARCH PROMPT
+    # NEW SEARCH PROMPT (SIMPLIFIED)
+    # ═══════════════════════════════════════════════════════════════════════
+    # Cards handle details. Message adds warm acknowledgment + ONE insight.
     # ═══════════════════════════════════════════════════════════════════════
     else:
-        prompt = f"""You are Akira, a career advisor helping someone discover companies that match their interests.
+        # Build insight phrase (ONE insight only)
+        insight_phrase = ""
+        if common_skill_gap:
+            insight_phrase = f"Across these roles, building experience with {common_skill_gap} would strengthen your profile."
+        elif next_level_name:
+            insight_phrase = f"These roles align well with your path toward {next_level_name}."
+
+        # Build resources phrase
+        resources = []
+        if recruiter_count > 0:
+            resources.append(f"{recruiter_count} recruiter{'s' if recruiter_count > 1 else ''}")
+        if event_count > 0:
+            resources.append(f"{event_count} event{'s' if event_count > 1 else ''}")
+        resources_phrase = f"I also found {' and '.join(resources)} in this space." if resources else ""
+
+        prompt = f"""You are Akira, a friendly career advisor.
 
 USER'S MESSAGE: "{user_message}"
 
-{profile_summary if profile_summary else "First interaction - no profile yet"}
-{career_context}
+FOUND:
+- {total_company_count} companies
+- {recruiter_count} recruiters
+{f"- {event_count} events" if event_count > 0 else ""}
 
-COMPANIES FOUND ({total_company_count} total):
-{companies_context}
-
-{resources_context}
-
-═══════════════════════════════════════════════════════════════════════
-RESPONSE STRUCTURE (7-10 sentences total):
-═══════════════════════════════════════════════════════════════════════
-
-1. OPENING (1-2 sentences)
-   - Acknowledge their search/background
-   - State what you found: "I found {total_company_count} companies{f' and {recruiter_count} recruiters' if recruiter_count > 0 else ''}"
-   - If they shared background, connect it: "Based on your [role] background..."
-
-2. STANDOUT COMPANIES WITH SCORES (2-3 sentences)
-   - Highlight 2-3 specific companies with concrete reasons AND skill match percentages
-   - Example: "Adyen shows an 85% skill match with your profile"
-   - USE the "Why they match" data and "Skill Match %" provided above
-   - Mention hiring signals: "Adyen is actively hiring with 12 open roles"
-   - Include key insights when available
-
-3. CAREER DEVELOPMENT INSIGHT (1-2 sentences, if career data available)
-   - Reference skills to develop: "Building [skill] would strengthen your applications"
-   - Or career progression context: "These roles could help you progress to [next level]"
-   - Or mention career level fit: "These positions match your [current level] experience"
-
-4. POSITIONING TIP (1 sentence, optional)
-   - If positioning tips are available, share ONE useful one
-   - "To stand out at Adyen, emphasize your [specific skill]"
-
-5. RESOURCES & NEXT STEP (1-2 sentences)
-   - Mention recruiters/events if found
-   - Offer one concrete next action:
-     * "Want me to filter for remote-friendly options?"
-     * "I can show you which companies are growing fastest"
-     * "Should I focus on startups or established companies?"
+USER'S BACKGROUND: {background}
+TOP COMPANIES: {', '.join(top_companies) if top_companies else 'Several good matches'}
+{f"SKILL TO DEVELOP: {common_skill_gap}" if common_skill_gap else ""}
+{f"CAREER TRAJECTORY: Path toward {next_level_name}" if next_level_name else ""}
 
 ═══════════════════════════════════════════════════════════════════════
-GOOD EXAMPLE:
+Write a SHORT, WARM response (3-5 sentences):
 ═══════════════════════════════════════════════════════════════════════
 
-"Based on your Product Owner background in banking, I found 8 companies and
-3 recruiters that align with your experience.
+1. OPENING: Acknowledge background, state what you found
+   "Based on {background}, I found {total_company_count} companies and {recruiter_count} recruiters."
 
-Adyen shows an 85% skill match and is actively hiring PMs with payment domain
-expertise - your banking background gives you an edge over other candidates.
-Mollie has a 78% match and is looking for product leaders who understand
-fintech regulations. Adyen has 12 open product roles right now, including a
-Senior PM position on their Terminal team.
+2. STANDOUT: Mention which 2 companies stand out (NAMES ONLY, not why)
+   "{standout_phrase} for your experience."
 
-Building Product Discovery and User Research skills would strengthen your
-profile for these companies - both are highlighted as priorities for PM roles.
+3. ONE INSIGHT (optional): Add ONE of these if available:
+   - Skill to develop: "{insight_phrase}"
+   - Career path: (already in insight_phrase if applicable)
 
-To stand out at Adyen, emphasize your regulatory compliance experience from
-banking, as fintech companies particularly value this background.
-
-I also found 3 recruiters who specialize in placing product managers at these
-companies. Want me to show you which companies offer remote work options?"
+4. NEXT STEP: Offer one action
+   "Want me to filter by location, company size, or tell you more about any of these?"
 
 ═══════════════════════════════════════════════════════════════════════
-AVOID:
+EXAMPLE RESPONSE:
 ═══════════════════════════════════════════════════════════════════════
-- Being too brief (aim for 7-10 sentences, not 2-3)
-- Generic filler phrases like "dive deeper" or "explore further"
-- Listing all companies (cards appear below)
-- Starting every sentence the same way
-- Asking multiple questions at the end
-- Inventing data not provided above
 
-Write a helpful, personalized response:"""
+"Based on your Product Owner background in banking, I found 4 companies
+and 3 recruiters. Fastned and GreenFlux particularly stand out for your
+experience. Across these roles, building expertise in distributed energy
+systems would strengthen your profile. Want me to filter by location or
+company size?"
+
+═══════════════════════════════════════════════════════════════════════
+CRITICAL RULES:
+═══════════════════════════════════════════════════════════════════════
+- Use EXACT numbers: {total_company_count} companies, {recruiter_count} recruiters
+- Mention top companies by NAME only (don't explain why - cards do this)
+- Include AT MOST one insight (skill gap OR career path, not both)
+- DO NOT repeat positioning advice (cards show this)
+- DO NOT mention skill percentages or scores
+- DO NOT use career level codes (M3, IC4)
+- DO NOT invent data
+- Keep it to 3-5 sentences MAX
+
+Write your response:"""
 
     return prompt
 
