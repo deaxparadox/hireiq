@@ -635,151 +635,198 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         return _generate_template_response(strategy, context, thread_id)
 
 def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
-    """Build prompt for companies found response - ENHANCED for transparency and explainability"""
+    """
+    Build prompt for companies found response - PHASE 1 ENHANCED VERSION.
+
+    Changes from previous version:
+    1. Removed "2 sentences max" constraint → Now 5-8 sentences
+    2. Added structure: Opening → Standouts → Positioning → Resources → Next Steps
+    3. Uses match_reasons and positioning_advice from enrichment (already exists)
+    4. Mentions recruiters if available
+    5. More conversational and helpful tone
+
+    Works with EXISTING enrichment data - no new dependencies.
+    """
 
     companies = context.get("companies", [])
-    intent = context["intent"]
-    user_message = context["current_message"]
-    profile = context["user_profile"]
+    user_message = context.get("current_message", "")
+    profile = context.get("user_profile", {})
+    intent = context.get("intent", "search_companies")
     is_continuation = context.get("is_continuation", False)
     shown_companies_total = context.get("shown_companies_total", 0)
+
     total_company_count = len(companies)
 
-    # FIX: Always use actual company count for transparency
-    # Show users all companies we found, not just a subset
-    inline_display_count = total_company_count
+    # Get recruiter count from context (already available from parallel search)
+    recruiter_count = context.get("recruiter_count", 0)
 
-    # Recruiter count from actual search results (parallel search in search node)
-    total_recruiter_count = context.get("recruiter_count", 0)
-    recruiter_display_count = min(total_recruiter_count, 3)  # We show max 3 recruiters inline
+    # Build company highlights using EXISTING enrichment data
+    company_highlights = []
+    for company in companies[:5]:  # Focus on top 5 for highlights
+        name = company.get("name", "Unknown")
+        industry = company.get("industry", "")
+        location = company.get("location", "")
 
-    # Get verification stats for transparency
-    verification_stats = context.get("verification_stats", {})
-    companies_checked = verification_stats.get("companies_checked", total_company_count)
-    companies_validated = verification_stats.get("companies_validated", total_company_count)
-    job_verification = verification_stats.get("job_verification_performed", False)
+        # These already exist from current enrichment
+        match_reasons = company.get("match_reasons", [])
+        positioning_advice = company.get("positioning_advice", [])
 
-    # Build verification narrative
-    verification_narrative = ""
-    if companies_checked > companies_validated:
-        verification_narrative = f"I verified {companies_checked} companies and found {companies_validated} that actually match your criteria"
-        if job_verification:
-            verification_narrative += " with active roles matching your skills"
+        # Hiring signals (already in company data)
+        active_jobs = company.get("active_job_count", 0) or 0
+        featured_job = company.get("featured_job", {})
 
-    # Extract hiring signals and urgency indicators from companies
-    # CRITICAL: Extract signals for ALL displayed companies to ensure dynamic, complete responses
-    hiring_signals = []
-    company_names = []  # Track all company names being displayed
+        highlight = {
+            "name": name,
+            "industry": industry,
+            "location": location,
+            "match_reason": match_reasons[0] if match_reasons else "",
+            "positioning_tip": positioning_advice[0] if positioning_advice else "",
+            "hiring": active_jobs > 0,
+            "job_count": active_jobs,
+            "featured_role": featured_job.get("title") if featured_job else None
+        }
+        company_highlights.append(highlight)
 
-    for company in companies[:inline_display_count]:
-        company_name = company.get('name', 'Unknown')
-        company_names.append(company_name)
-        has_featured_job = bool(company.get("featured_job"))
-        # FIX: Handle None values from database when ENABLE_JOB_VERIFICATION=False
-        active_job_count = company.get("active_job_count") or 0
+    # Format company info for prompt
+    companies_context = ""
+    for c in company_highlights:
+        companies_context += f"""
+Company: {c['name']}
+- Industry: {c['industry']}
+- Location: {c['location']}
+- Why they match: {c['match_reason'] if c['match_reason'] else 'Matches search criteria'}
+{f"- Positioning tip: {c['positioning_tip']}" if c['positioning_tip'] else ""}
+{f"- Actively hiring: {c['job_count']} open roles" if c['hiring'] else ""}
+{f"- Featured role: {c['featured_role']}" if c['featured_role'] else ""}
+"""
 
-        # Build hiring signal with featured job clarification
-        # CHANGED: Include companies with 1+ roles (was >3) to ensure all hiring companies are mentioned
-        if active_job_count >= 1:
-            if has_featured_job:
-                hiring_signals.append(
-                    f"{company_name} is actively hiring ({active_job_count} open role{'s' if active_job_count > 1 else ''}) "
-                    f"and has a role matching your skills and target position"
-                )
-            else:
-                hiring_signals.append(f"{company_name} is actively hiring ({active_job_count} open role{'s' if active_job_count > 1 else ''})")
+    # Build profile summary
+    profile_summary = ""
+    if profile:
+        role = profile.get("current_role", "")
+        industry = profile.get("current_industry", "")
+        skills = profile.get("skills", [])[:5] if isinstance(profile.get("skills"), list) else []
 
-        # Add growth signals
-        if company.get("headcount_growth_rate"):
-            # FIX: Handle None values safely
-            growth = (company.get("headcount_growth_rate") or "").replace("%", "")
-            if growth and growth.strip():
-                try:
-                    if float(growth) > 20:
-                        hiring_signals.append(f"{company_name} is rapidly growing ({company['headcount_growth_rate']} growth)")
-                except (ValueError, AttributeError):
-                    pass  # Skip if growth value is invalid
+        if role or industry:
+            profile_summary = f"User's background: {role}{f' in {industry}' if industry else ''}"
+            if skills:
+                profile_summary += f"\nKey skills: {', '.join(skills)}"
 
-    # If no companies, shouldn't be using this prompt
-    if total_company_count == 0:
-        return _build_no_results_prompt(context)
-
-    # Build recruiter mention based on actual count
-    recruiter_mention = ""
-    if recruiter_display_count > 0:
-        recruiter_mention = f" and {recruiter_display_count} recruiter{'s' if recruiter_display_count > 1 else ''}"
-
+    # ═══════════════════════════════════════════════════════════════════════
+    # CONTINUATION PROMPT
+    # ═══════════════════════════════════════════════════════════════════════
     if is_continuation and shown_companies_total > 0:
-        # CONTINUATION PROMPT - for "show me more"
-        display_info = f"{inline_display_count} companies{recruiter_mention}" if recruiter_display_count > 0 else f"{inline_display_count} companies"
-
-        prompt = f"""You are Akira, a friendly Netherlands job search companion helping professionals find companies that match their skills and goals. The user asked for more companies after you already showed them {shown_companies_total} companies. Generate a continuation response.
-
-CRITICAL INSTRUCTION - USE THESE EXACT NUMBERS:
-- Previously shown: {shown_companies_total} companies
-- Displaying NOW: {display_info}
-- DO NOT make up different numbers - use EXACTLY what's shown above
+        prompt = f"""You are Akira, a career advisor helping someone find companies in the Netherlands.
+They asked for more companies after seeing {shown_companies_total} already.
 
 USER'S MESSAGE: "{user_message}"
-USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
 
-CONTINUATION RESPONSE GUIDELINES:
-1. Acknowledge they want more companies
-2. MUST say exactly: "Here are {inline_display_count} more companies{recruiter_mention}" (use the EXACT numbers)
-3. DO NOT list the companies or recruiters (they will appear as cards below)
-4. Suggest they can ask for even more or refine their search
-5. Keep it concise and conversational (2-3 sentences max)
+{profile_summary}
 
-REMEMBER: Use the EXACT numbers from the context above. Write a helpful continuation response:"""
+NEW COMPANIES ({total_company_count}):
+{companies_context}
 
+{f"ALSO FOUND: {recruiter_count} recruiters in this space" if recruiter_count > 0 else ""}
+
+═══════════════════════════════════════════════════════════════════════
+RESPONSE GUIDELINES:
+═══════════════════════════════════════════════════════════════════════
+
+Write a helpful response (4-6 sentences) that:
+
+1. ACKNOWLEDGE: Brief acknowledgment that you have more options for them
+
+2. HIGHLIGHT 2 STANDOUTS: Pick 2 companies and explain WHY they're interesting:
+   - Use the "Why they match" reasons provided above
+   - Mention hiring signals if present (e.g., "actively hiring 8 roles")
+   - Be specific, not generic
+
+3. MENTION RECRUITERS: If recruiters were found, mention them briefly
+   - "I also found X recruiters who specialize in this space"
+
+4. OFFER NEXT STEP: One concrete suggestion
+   - "Want me to focus on companies with remote options?"
+   - "I can show you which ones are actively hiring for your role"
+
+═══════════════════════════════════════════════════════════════════════
+AVOID:
+═══════════════════════════════════════════════════════════════════════
+- Generic filler: "dive deeper", "catch your eye", "explore further"
+- Listing all companies (they appear as cards below)
+- Being too brief (aim for 4-6 sentences, not 2)
+- Starting with "Great!" or "Absolutely!"
+
+Write a warm, specific, helpful response:"""
+
+    # ═══════════════════════════════════════════════════════════════════════
+    # NEW SEARCH PROMPT
+    # ═══════════════════════════════════════════════════════════════════════
     else:
-        # NEW SEARCH PROMPT - Enhanced with transparency and smart nudges
-        display_info = f"{inline_display_count} companies{recruiter_mention}" if recruiter_display_count > 0 else f"{inline_display_count} companies"
+        prompt = f"""You are Akira, a career advisor helping someone discover companies that match their interests.
 
-        # Build hiring signals context for smart nudges
-        hiring_signals_text = ""
-        if hiring_signals:
-            hiring_signals_text = "\n\nHIRING SIGNALS (use for smart nudges):\n" + "\n".join(f"- {signal}" for signal in hiring_signals)
+USER'S MESSAGE: "{user_message}"
 
-        # Build verification transparency context
-        verification_text = ""
-        if verification_narrative:
-            verification_text = f"\n\nVERIFICATION TRANSPARENCY:\n{verification_narrative}\nThis shows our value over LinkedIn's keyword-only search."
+{profile_summary if profile_summary else "First interaction - no profile yet"}
 
-        # Build a summary of all companies being shown for LLM context
-        companies_list = ", ".join(company_names[:-1]) + f", and {company_names[-1]}" if len(company_names) > 1 else company_names[0] if company_names else ""
+COMPANIES FOUND ({total_company_count} total):
+{companies_context}
 
-        prompt = f"""You're a career advisor having a natural conversation with someone looking for job opportunities. They just asked: "{user_message}"
+{f"RECRUITERS FOUND: {recruiter_count} recruiters specializing in this space" if recruiter_count > 0 else ""}
 
-CRITICAL INSTRUCTION - USE THESE EXACT NUMBERS:
-- You found EXACTLY {display_info} that match their interests
-- The companies are: {companies_list}
-- DO NOT make up different numbers - use EXACTLY what's shown above
-{verification_text}
-{hiring_signals_text}
+═══════════════════════════════════════════════════════════════════════
+RESPONSE STRUCTURE (5-8 sentences total):
+═══════════════════════════════════════════════════════════════════════
 
-USER'S BACKGROUND: {json.dumps(profile, indent=2) if profile else "No profile info yet"}
+1. OPENING (1-2 sentences)
+   - Acknowledge their search/background
+   - State what you found: "I found {total_company_count} companies{f' and {recruiter_count} recruiters' if recruiter_count > 0 else ''}"
+   - If they shared background, connect it: "Based on your [role] background..."
 
-CRITICAL GRAMMAR RULES:
-- First sentence: State count + category (e.g., "Found 5 fintech companies")
-- DON'T put company names immediately after the number (broken grammar)
-- Optional second sentence: One specific fact about 1-2 companies
-- NO filler like "dive deeper", "catch your eye", "let me know"
-- Maximum 2 sentences total
+2. STANDOUT COMPANIES (2-3 sentences)
+   - Highlight 2-3 specific companies with concrete reasons
+   - USE the "Why they match" data provided above
+   - Mention hiring signals: "Adyen is actively hiring with 12 open roles"
+   - Be specific: "Your payment experience maps well to their Terminal team"
 
-Examples of GOOD responses (correct grammar):
-- "Found 5 fintech companies in Amsterdam. Adyen and Mollie are actively hiring."
-- "Here are 3 AI startups and 2 recruiters in the space."
-- "5 companies match your search. Stripe has 12 open roles right now."
+3. POSITIONING TIP (1 sentence, optional)
+   - If positioning tips are available, share ONE useful one
+   - "To stand out at Adyen, emphasize your [specific skill]"
 
-Examples of BAD responses (DO NOT do these):
-- "Found 5 Adyen, Mollie, Stripe..." (BROKEN GRAMMAR - don't put names right after the number)
-- "We can definitely dive deeper into any of these that catch your eye!" (filler fluff)
-- "Let me know if you'd like to explore any of these further!" (unnecessary)
-- Using different numbers than provided: "I've found 3 companies" when you only have 1
-- Being too formulaic: "I verified 47 companies and found 8 that actually match..."
+4. RESOURCES & NEXT STEP (1-2 sentences)
+   - Mention recruiters if found
+   - Offer one concrete next action:
+     * "Want me to filter for remote-friendly options?"
+     * "I can show you which companies are growing fastest"
+     * "Should I focus on startups or established companies?"
 
-REMEMBER: Use the EXACT numbers from context. Keep it SHORT (max 2 sentences). No fluff:"""
+═══════════════════════════════════════════════════════════════════════
+GOOD EXAMPLE:
+═══════════════════════════════════════════════════════════════════════
+
+"Based on your Product Owner background in banking, I found 8 companies and
+3 recruiters that align with your experience.
+
+Adyen and Mollie stand out - both are actively hiring PMs with payment domain
+expertise, and your banking background gives you an edge over other candidates.
+Adyen has 12 open product roles right now, including a Senior PM position on
+their Terminal team that matches your experience level.
+
+If you're interested in these fintech roles, emphasizing your regulatory
+compliance experience would help you stand out.
+
+I also found 3 recruiters who specialize in placing product managers at these
+companies. Want me to show you which companies offer remote work options?"
+
+═══════════════════════════════════════════════════════════════════════
+AVOID:
+═══════════════════════════════════════════════════════════════════════
+- Being too brief (don't do "Found 5 companies. Adyen is hiring.")
+- Generic filler phrases
+- Listing all companies (cards appear below)
+- Starting every sentence the same way
+- Asking multiple questions at the end
+
+Write a helpful, personalized response:"""
 
     return prompt
 
