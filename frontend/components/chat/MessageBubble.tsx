@@ -231,85 +231,41 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             </div>
             {/* Bot message content with company cards */}
             <>
-              {/* Split message content to insert company cards in the middle */}
-                {(() => {
-                  const hasCompanies = message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0;
+              {/* FIXED: Message ALWAYS appears before company cards to provide context */}
+              <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text pb-1">
+                {renderClickableContent(message.content)}
+              </div>
 
-                  if (hasCompanies) {
-                    // STRUCTURAL SOLUTION: Split after the first paragraph
-                    // The first paragraph is always the intro (e.g., "I've found X companies...")
-                    // Everything after goes below the company cards
-                    // This is robust regardless of LLM response variations
+              {/* Company Cards - shown AFTER complete message */}
+              {message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0 && (
+                <div className="mt-4 space-y-3">
+                  {message.panel_data.companies.map((company, idx) => (
+                    <InlineCompanyCard
+                      key={company.id || `${company.name}-${idx}`}
+                      company={company}
+                      onSave={onSaveCompany}
+                      isSaved={savedCompanyIds.includes(company.id || company.name)}
+                    />
+                  ))}
+                </div>
+              )}
 
-                    const firstParagraphEnd = message.content.indexOf('\n\n');
-
-                    let introContent: string;
-                    let tipsContent: string;
-
-                    if (firstParagraphEnd !== -1) {
-                      // Split after first paragraph
-                      introContent = message.content.substring(0, firstParagraphEnd);
-                      tipsContent = message.content.substring(firstParagraphEnd);
-                    } else {
-                      // No paragraph break found - show all content as intro
-                      introContent = message.content;
-                      tipsContent = '';
-                    }
-
-                    return (
-                      <>
-                        {/* Intro text before company cards */}
-                        <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text pb-1">
-                          {introContent}
-                        </div>
-
-                        {/* Company Cards in the middle - show all companies */}
-                        <div className="mt-4 space-y-3">
-                          {message.panel_data!.companies
-                            .map((company, idx) => (
-                              <InlineCompanyCard
-                                key={company.id || `${company.name}-${idx}`}
-                                company={company}
-                                onSave={onSaveCompany}
-                                isSaved={savedCompanyIds.includes(company.id || company.name)}
-                              />
-                            ))}
-                        </div>
-
-                        {/* Recruiter Cards - shown after company cards */}
-                        {message.panel_data?.recruiters && message.panel_data.recruiters.length > 0 && (
-                          <div className="mt-6">
-                            <h4 className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3">
-                              Recruiters in your industry
-                            </h4>
-                            <div className="space-y-3">
-                              {message.panel_data.recruiters.slice(0, 3).map((recruiter) => (
-                                <InlineRecruiterCard
-                                  key={recruiter.id}
-                                  recruiter={recruiter}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Tips/suggestions after company cards - with clickable quotes */}
-                        {tipsContent && (
-                          <div className="text-sm leading-relaxed break-words message-content-text mt-3 whitespace-pre-wrap">
-                            {renderClickableContent(tipsContent.trim())}
-                          </div>
-                        )}
-                      </>
-                    );
-                  }
-
-                  // No companies - render message content with clickable suggestions
-                  return (
-                    <div className="text-sm leading-relaxed break-words message-content-text whitespace-pre-wrap">
-                      {renderClickableContent(message.content)}
-                    </div>
-                  );
-                })()}
+              {/* Recruiter Cards - shown after company cards */}
+              {message.panel_data?.recruiters && message.panel_data.recruiters.length > 0 && (
+                <div className="mt-6">
+                  <h4 className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3">
+                    Recruiters in your industry
+                  </h4>
+                  <div className="space-y-3">
+                    {message.panel_data.recruiters.slice(0, 3).map((recruiter) => (
+                      <InlineRecruiterCard
+                        key={recruiter.id}
+                        recruiter={recruiter}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </>
 
             {/* Bottom Actions Row with smooth reveal - Bot messages only, hidden for welcome message */}
