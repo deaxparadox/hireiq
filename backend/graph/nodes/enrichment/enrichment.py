@@ -10,6 +10,7 @@ from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import track_node
 from utils.db_auth import get_user_profile
 from services.positioning_advice_service import generate_positioning_advice_for_company
+from services.career_intelligence_service import compute_full_intelligence
 from config.settings import settings
 from typing import Dict, List, Optional
 import logging
@@ -141,6 +142,27 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     target_role=target_role
                 )
                 enriched_company["positioning_advice"] = positioning_advice
+
+                # CAREER INTELLIGENCE (skill gap, career path, industry fit)
+                try:
+                    career_intelligence = compute_full_intelligence(
+                        user_profile=fresh_db_profile,
+                        company=company,
+                        target_role=target_role
+                    )
+                    enriched_company["career_intelligence"] = career_intelligence
+
+                    # Add convenience fields for easy access in response generation
+                    enriched_company["skill_match_score"] = career_intelligence.get("skill_gap", {}).get("skill_match_percentage", 0.5)
+                    enriched_company["industry_fit_score"] = career_intelligence.get("industry_fit", {}).get("fit_score", 0.5)
+                    enriched_company["overall_career_score"] = career_intelligence.get("overall_match_score", 0.5)
+                    enriched_company["key_insights"] = career_intelligence.get("key_insights", [])
+
+                    logger.debug(f"[{thread_id}] Career intelligence computed for {company_name}: score={career_intelligence.get('overall_match_score', 0):.2f}")
+                except Exception as ci_error:
+                    logger.warning(f"[{thread_id}] Career intelligence computation failed for {company_name}: {ci_error}")
+                    enriched_company["career_intelligence"] = {}
+                    enriched_company["key_insights"] = []
 
                 logger.info(f"[{thread_id}] ✨ {index+1}/{len(companies)} {company_name}: {len(match_reasons)} reasons, {len(positioning_advice)} positioning tips")
 

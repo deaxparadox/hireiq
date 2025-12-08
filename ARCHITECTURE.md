@@ -1,6 +1,6 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.10 (Response Generation Enhancement & Quality Refinement)
+**Version:** 2.11 (Career Intelligence Service - Phase 3)
 **Last Updated:** 2024-12-08
 **Status:** Production-Ready ✅ Audited
 
@@ -102,6 +102,7 @@ The Career Advisor Bot is an AI-powered career guidance platform that helps user
 - Smart entity extraction (understands industries, locations, skills)
 - Company & recruiter matching with relevance scoring
 - Profile building from conversation
+- **Career Intelligence** (skill gap analysis, career path projection, industry fit scoring)
 
 ---
 
@@ -1775,6 +1776,98 @@ response = ChatResponse(
 
 **Last Updated:** 2024-12-05
 **Version:** 2.9 (Quality-Based Result Optimization & UI Refinement)
+
+---
+
+## Recent Changes (v2.11 - 2024-12-08)
+
+### Career Intelligence Service (Phase 3) ✅
+
+**Status:** COMPLETE - Data-driven career analysis integrated into enrichment pipeline
+
+**What Was Added:**
+A comprehensive career intelligence service providing three types of analysis for every company result:
+
+1. **Skill Gap Analysis**
+   - Compares user skills against role requirements
+   - Multi-strategy matching (exact, fuzzy, normalized)
+   - Identifies priority skills to learn with actionable recommendations
+   - Example: "Growth opportunity. Focus on building: Product Discovery, User Research, Roadmapping"
+
+2. **Career Path Projection**
+   - Projects progression from current to next level
+   - Supports both IC (Individual Contributor) and Management tracks
+   - Provides timeline estimates and progression criteria
+   - Example: "IC3 (Senior) → IC4 (Staff) in 3-5 years"
+
+3. **Industry Fit Scoring**
+   - Calculates role-industry alignment
+   - Classifies as primary/secondary/cross-industry fit
+   - Uses employment distribution data for confidence scoring
+
+**Architecture:**
+- **Pure Data-Driven:** Uses ontology lookups only (no LLM calls)
+- **Fast Performance:** <10ms per company computation
+- **Graceful Degradation:** Returns neutral 0.5 scores for missing data
+- **Integration Point:** Enrichment node (`enrichment.py` lines 146-165)
+
+**Files Added:**
+- `backend/services/career_intelligence_service.py` (~900 lines)
+  - `compute_skill_gap()` - Skill matching with proficiency analysis
+  - `compute_career_path()` - Career level inference and progression
+  - `compute_industry_fit()` - Role-industry alignment scoring
+  - `compute_full_intelligence()` - Main entry point combining all analyses
+
+**Files Modified:**
+- `backend/graph/nodes/enrichment/enrichment.py`
+  - Added career intelligence computation after positioning advice
+  - Convenience fields: `skill_match_score`, `industry_fit_score`, `overall_career_score`, `key_insights`
+  - Error handling prevents enrichment failures
+
+**Data Sources:**
+- `skill_profession_mappings.json` - 450 mappings, 80 professions
+- `career_levels.json` - IC (6 levels) + Management (6 levels)
+- `profession_to_industries.json` - 569 mappings, 153 professions
+
+**Sample Output:**
+```json
+{
+  "overall_match_score": 0.32,
+  "skill_gap": {
+    "skill_match_percentage": 0.14,
+    "has_skills": ["Stakeholder Management"],
+    "missing_required": ["Product Discovery", "User Research", "Roadmapping"],
+    "priority_skills_to_learn": ["Product Discovery", "User Research", "Roadmapping"],
+    "recommendation": "Growth opportunity. Focus on building: Product Discovery, User Research, Roadmapping"
+  },
+  "career_path": {
+    "current_level": "IC3",
+    "next_level": "IC4",
+    "years_to_next_level": "3-5 years",
+    "can_switch_to_management": true
+  },
+  "industry_fit": {
+    "fit_category": "primary",
+    "fit_score": 0.85
+  },
+  "key_insights": [
+    "Growth opportunity. Focus on building: Product Discovery, User Research, Roadmapping",
+    "Next step: Staff Level (typical: 3-5 years)"
+  ]
+}
+```
+
+**Testing:**
+- ✅ Smoke tests passing (normal cases)
+- ✅ Edge case handling (empty profiles, unknown roles)
+- ✅ Integration verified in enrichment pipeline
+- ✅ Performance meets targets (<10ms)
+
+**Impact:**
+- Users now receive data-driven career guidance for every company
+- Actionable skill development recommendations
+- Clear career progression visibility
+- Industry fit transparency
 
 ---
 
