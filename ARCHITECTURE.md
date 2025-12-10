@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.11 (Career Intelligence Service - Phase 3)
-**Last Updated:** 2024-12-08
+**Version:** 2.12 (Conditional Enrichment with Caching + Recruiter Removal)
+**Last Updated:** 2024-12-10
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -100,7 +100,7 @@ The Career Advisor Bot is an AI-powered career guidance platform that helps user
 **Key Features:**
 - Multi-turn conversations (remembers context across messages)
 - Smart entity extraction (understands industries, locations, skills)
-- Company & recruiter matching with relevance scoring
+- Company matching with relevance scoring and conditional enrichment
 - Profile building from conversation
 - **Career Intelligence** (skill gap analysis, career path projection, industry fit scoring)
 
@@ -205,9 +205,9 @@ The Career Advisor Bot is an AI-powered career guidance platform that helps user
 │   ║   ├─────────────────┤  ├─────────────────┤  ├─────────────────┤      ║ │
 │   ║   │                 │  │                 │  │                 │      ║ │
 │   ║   │  companies      │  │  checkpoints    │  │  industries     │      ║ │
-│   ║   │  recruiters     │  │  (conversation  │  │  professions    │      ║ │
-│   ║   │  user_profiles  │  │   state)        │  │  skills         │      ║ │
-│   ║   │  sessions       │  │                 │  │  locations      │      ║ │
+│   ║   │  user_profiles  │  │  (conversation  │  │  professions    │      ║ │
+│   ║   │  sessions       │  │   state)        │  │  skills         │      ║ │
+│   ║   │  job_postings   │  │                 │  │  locations      │      ║ │
 │   ║   │                 │  │                 │  │  career_levels  │      ║ │
 │   ║   └─────────────────┘  └─────────────────┘  └─────────────────┘      ║ │
 │   ║                                                                        ║ │
@@ -303,9 +303,9 @@ When you send a message, it flows through 12 specialized processing steps:
 │   │    SEARCH      │  │  CLARIFICATION │  │    RESPONSE    │               │
 │   │                │  │                │  │   (Direct)     │               │
 │   │  Query DB for  │  │  Ask user for  │  │                │               │
-│   │  companies &   │  │  more info:    │  │  Answer info   │               │
-│   │  recruiters    │  │  "What         │  │  questions     │               │
-│   │                │  │  industry?"    │  │                │               │
+│   │  companies     │  │  more info:    │  │  Answer info   │               │
+│   │  with enriched │  │  "What         │  │  questions     │               │
+│   │  insights      │  │  industry?"    │  │                │               │
 │   └───────┬────────┘  └───────┬────────┘  └───────┬────────┘               │
 │           │                   │                   │                         │
 │           └───────────────────┴───────────────────┘                         │
@@ -359,13 +359,12 @@ When you send a message, it flows through 12 specialized processing steps:
 - **Opening** (1-2 sentences): Acknowledge user's background and state results
 - **Standout Companies** (2-3 sentences): Highlight specific companies with concrete reasons and hiring signals
 - **Positioning Tips** (1 sentence, optional): Actionable advice from enrichment pipeline
-- **Next Steps** (1-2 sentences): Mention recruiters and suggest concrete actions
+- **Next Steps** (1-2 sentences): Suggest concrete actions and exploration paths
 
 **Data Sources:** Leverages existing enrichment pipeline with zero new dependencies:
 - `match_reasons` - Why companies align with user background
 - `positioning_advice` - How to stand out in applications
 - `active_job_count`, `featured_job` - Hiring signals and specific roles
-- `recruiter_count` - Parallel recruiter search results
 
 **Approach:** Pure prompt engineering enhancement maintaining backward compatibility.
 
@@ -500,9 +499,8 @@ The search system uses multi-strategy cascade with parallel orchestration:
 **Module Structure:**
 ```
 backend/graph/nodes/search/
-├── __init__.py              # Parallel orchestrator
+├── __init__.py              # Search orchestrator
 ├── companies.py             # Company search API
-├── recruiters.py            # Recruiter search with synonyms
 ├── events.py                # Events search (Grounded)
 ├── legacy.py                # Backward compatibility
 ├── scoring.py               # Ranking/scoring functions
@@ -1028,11 +1026,8 @@ Located in `backend/ontologies/`, JSON-based knowledge graphs:
 │    AND (location ILIKE '%Amsterdam%' OR country = 'Netherlands')            │
 │  LIMIT 10                                                                    │
 │                                                                              │
-│  Also queries recruiters table with same criteria                           │
-│                                                                              │
 │  Results:                                                                    │
-│  - 5 companies found                                                         │
-│  - 2 recruiters found                                                        │
+│  - 5 companies found with enrichment data                                   │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
@@ -1046,11 +1041,13 @@ Located in `backend/ontologies/`, JSON-based knowledge graphs:
 │  "I found 5 fintech companies in Amsterdam that match your criteria:        │
 │                                                                              │
 │   1. Adyen - Payment processing platform (Match: 94%)                        │
-│   2. Mollie - Payment service provider (Match: 91%)                          │
-│   3. Bunq - Mobile bank (Match: 88%)                                         │
-│   ...                                                                        │
+│      Why you'd fit: Your Python skills align with their backend stack       │
 │                                                                              │
-│   I also found 2 fintech recruiters in the Netherlands."                     │
+│   2. Mollie - Payment service provider (Match: 91%)                          │
+│      Why you'd fit: They're actively hiring developers                       │
+│                                                                              │
+│   3. Bunq - Mobile bank (Match: 88%)                                         │
+│   ..."                                                                       │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
@@ -1067,12 +1064,12 @@ Located in `backend/ontologies/`, JSON-based knowledge graphs:
 │          "name": "Adyen",                                                    │
 │          "industry": "Financial Technology",                                 │
 │          "location": "Amsterdam",                                            │
-│          "match_score": 0.94                                                 │
+│          "match_score": 0.94,                                                │
+│          "match_reasons": ["Python skills align with backend stack"],       │
+│          "positioning_advice": ["Highlight fintech experience"],            │
+│          "career_intelligence": {...}                                        │
 │        },                                                                    │
 │        ...                                                                   │
-│      ],                                                                      │
-│      "recruiters": [                                                         │
-│        {"name": "FinTech Recruiters NL", "industries": ["Fintech"]}         │
 │      ]                                                                       │
 │    }                                                                         │
 │  }                                                                           │
@@ -1107,9 +1104,13 @@ backend/
 │       ├── response.py
 │       └── ... (10+ other nodes)
 ├── services/
-│   ├── company_display_service.py   # Format for frontend
+│   ├── company_display_service.py      # Chat: Format enriched data to text
+│   ├── company_enrichment_service.py   # Browse: Parallel enrichment with caching
+│   ├── positioning_advice_service.py   # Generate positioning advice (shared)
+│   ├── career_intelligence_service.py  # Compute skill gaps, career paths (shared)
 │   └── portfolio_service.py
 ├── utils/
+│   ├── enrichment_cache.py          # 24h TTL cache for browse enrichment
 │   ├── db_auth.py
 │   └── workflow_monitor.py
 ├── middleware/
@@ -1142,6 +1143,78 @@ frontend/
 └── lib/supabase.ts
 ```
 
+### 8.3 Services Architecture
+
+The `/backend/services/` directory has grown to 12 files. Here's how company enrichment services are organized:
+
+#### 🎯 Flow-Specific Services
+
+**Chat ONLY:**
+- `company_display_service.py` - Converts enriched data to natural language text for chat responses
+  - Used in: Response generation node (`backend/graph/nodes/response/response.py`)
+  - Output: Conversational strings formatted for LLM responses
+  - Example: `"**1. Google** - Technology | Mountain View\n\nGoogle is a leading..."`
+
+**Browse ONLY:**
+- `company_enrichment_service.py` - Orchestrates parallel enrichment with caching
+  - Used in: Browse API endpoint (`/api/companies/browse`)
+  - Output: Enhanced JSON dictionaries with enrichment fields
+  - Example: `{"name": "Google", "match_reasons": [...], "positioning_advice": [...]}`
+
+#### 🔄 Shared Services (Both Chat and Browse)
+
+These services are called by BOTH flows:
+- `positioning_advice_service.py` - Generate positioning advice for companies
+- `career_intelligence_service.py` - Compute skill gaps, career paths, industry fit
+- `_generate_match_reasons()` from `backend/graph/nodes/enrichment/enrichment.py`
+
+#### Summary Diagram
+
+```
+┌─────────────────────────────────────────────────┐
+│           SHARED SERVICES                       │
+│  (Both Chat and Browse use these)               │
+│                                                  │
+│  • positioning_advice_service.py                │
+│  • career_intelligence_service.py               │
+│  • _generate_match_reasons() from enrichment.py │
+└─────────────────────────────────────────────────┘
+              ↙                    ↘
+    ┌──────────────┐         ┌──────────────────┐
+    │ CHAT FLOW    │         │ BROWSE FLOW      │
+    │              │         │                  │
+    │ Uses:        │         │ Uses:            │
+    │ • enrichment │         │ • company_       │
+    │   .py node   │         │   enrichment_    │
+    │ • company_   │         │   service.py     │
+    │   display_   │         │   (with cache)   │
+    │   service.py │         │                  │
+    └──────────────┘         └──────────────────┘
+```
+
+**Key Insight:** Both flows call the exact same AI generation functions - they just wrap/orchestrate them differently:
+- **Chat**: Through LangGraph workflow node
+- **Browse**: Through service with 24h caching layer
+
+#### Enrichment Cache Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ EnrichmentCache (utils/enrichment_cache.py)                 │
+│                                                              │
+│ Cache Key: user_id:company_id:profile_hash                  │
+│ Profile Hash: MD5(skills, current_role, target_role, ...)   │
+│                                                              │
+│ TTL: 24 hours                                                │
+│ Auto-invalidation: Profile hash changes when user updates   │
+│                                                              │
+│ Performance:                                                 │
+│ • Cache hit: <10ms                                           │
+│ • Cache miss: 500-800ms (LLM call)                           │
+│ • Expected hit rate: >60% after 24h, >75% after 30 days     │
+└─────────────────────────────────────────────────────────────┘
+```
+
 ---
 
 ## 9. API Reference
@@ -1161,7 +1234,7 @@ frontend/
 │                                                                              │
 │  POST /chat                    Send a message                                │
 │       Body: { session_id, content }                                          │
-│       Returns: { message, panel_data: { companies, recruiters } }           │
+│       Returns: { message, panel_data: { companies } }                       │
 │                                                                              │
 │  ───────────────────────────────────────────────────────────────────────    │
 │                                                                              │
@@ -1176,9 +1249,12 @@ frontend/
 │                                                                              │
 │  DISCOVERY                                                                   │
 │  ─────────                                                                   │
-│  GET  /api/companies/browse    Browse companies with quality filtering      │
-│       Params: limit=10, sort=best_match, industry?, search?                 │
-│       Returns: { companies: [...] } (8-10 best matches)                     │
+│  GET  /api/companies/browse    Browse companies with conditional enrichment │
+│       Params: limit=10, sort=best_match, industry?, search?, enrich=true    │
+│       Returns: { companies: [...], enriched: bool } (8-10 best matches)     │
+│       - Authenticated: Personalized match_reasons + positioning_advice       │
+│       - Anonymous: Fast basic cards (<1s, no enrichment)                    │
+│       - Cache: <500ms warm, 5-8s cold (24h TTL, profile-aware)              │
 │                                                                              │
 │  ───────────────────────────────────────────────────────────────────────    │
 │                                                                              │
@@ -1774,8 +1850,8 @@ response = ChatResponse(
 
 ---
 
-**Last Updated:** 2024-12-05
-**Version:** 2.9 (Quality-Based Result Optimization & UI Refinement)
+**Last Updated:** 2024-12-10
+**Version:** 2.12 (Conditional Enrichment with Caching + Recruiter Removal)
 
 ---
 
