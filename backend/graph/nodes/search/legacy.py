@@ -115,12 +115,7 @@ from graph.nodes.search.scoring import (
     generate_comprehensive_explanation
 )
 
-# Import recruiter search functions
-from graph.nodes.search.recruiters import (
-    extract_industries_for_recruiter_search,
-    search_recruiters,
-    search_recruiters_by_criteria
-)
+# Recruiter imports removed as part of Phase 2: Backend recruiter removal
 
 # Import intent filtering (ChatGPT/Claude-inspired post-retrieval verification)
 from graph.nodes.search.processing.intent_filter import (

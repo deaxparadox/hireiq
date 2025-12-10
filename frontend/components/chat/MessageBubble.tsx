@@ -5,7 +5,6 @@ import { Copy, Pencil, Check, X } from 'lucide-react';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
 import InlineCompanyCard from './InlineCompanyCard';
-import InlineRecruiterCard from './InlineRecruiterCard';
 
 interface Company {
   id?: string;
@@ -23,26 +22,9 @@ interface Company {
   source?: string;
 }
 
-interface Recruiter {
-  id: string;
-  name: string;
-  website?: string;
-  logo_url?: string;
-  description?: string;
-  industries?: string[];
-  countries?: string[];
-  city?: string;
-  email?: string;
-  phone?: string;
-  linkedin_url?: string;
-  founded?: number;
-  verified?: boolean;
-}
-
 interface PanelData {
   action: 'show_companies';
   companies: Company[];
-  recruiters?: Recruiter[];
   inline_display_count?: number;
   isNewSearch?: boolean;
   totalShown?: number;
@@ -264,23 +246,6 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                             isSaved={savedCompanyIds.includes(company.id || company.name)}
                           />
                         ))}
-                      </div>
-                    )}
-
-                    {/* Recruiter Cards - shown after company cards */}
-                    {message.panel_data?.recruiters && message.panel_data.recruiters.length > 0 && (
-                      <div className="mt-6">
-                        <h4 className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3">
-                          Recruiters in your industry
-                        </h4>
-                        <div className="space-y-3">
-                          {message.panel_data.recruiters.slice(0, 3).map((recruiter) => (
-                            <InlineRecruiterCard
-                              key={recruiter.id}
-                              recruiter={recruiter}
-                            />
-                          ))}
-                        </div>
                       </div>
                     )}
 

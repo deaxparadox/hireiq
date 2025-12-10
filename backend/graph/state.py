@@ -218,7 +218,6 @@ class ConversationState(TypedDict):
     # but not declared, causing StateValidationError in debug mode
     # ============================================
     shown_companies: Optional[List[Dict[str, Any]]]  # Quick access list of {name, id} for reference resolution
-    shown_recruiter_ids: Optional[List[str]]  # Track shown recruiter IDs for pagination (2024-12-02)
 
     # ============================================
     # JOB VERIFICATION METADATA (2024-12-02)

@@ -37,10 +37,6 @@ from graph.nodes.search.companies import (
     gather_search_context,
     build_search_parameters,
 )
-from graph.nodes.search.recruiters import (
-    search_recruiters,
-    extract_industries_for_recruiter_search,
-)
 from graph.nodes.search.events import (
     search_events,
 )
@@ -111,10 +107,6 @@ async def parallel_search_node(state: ConversationState) -> ConversationState:
             tasks.append(_execute_company_search(state, search_context, search_params, thread_id))
             task_names.append("companies")
 
-        if search_flags.get("search_recruiters", True):
-            tasks.append(_execute_recruiter_search(state, search_context, thread_id))
-            task_names.append("recruiters")
-
         if search_flags.get("search_events", False):
             tasks.append(_execute_event_search(state, search_context, thread_id))
             task_names.append("events")
@@ -137,7 +129,6 @@ async def parallel_search_node(state: ConversationState) -> ConversationState:
         search_time = time.time() - search_start_time
         logger.info(f"[{thread_id}] Parallel search completed in {search_time:.2f}s")
         logger.info(f"[{thread_id}] Results: {len(merged_results.get('companies', []))} companies, "
-                   f"{len(merged_results.get('recruiters', []))} recruiters, "
                    f"{len(merged_results.get('events', []))} events")
 
         state["search_completed"] = True
@@ -149,7 +140,6 @@ async def parallel_search_node(state: ConversationState) -> ConversationState:
         logger.error(f"[{thread_id}] Parallel search error: {e}", exc_info=True)
         state["query_results"] = {
             "companies": [],
-            "recruiters": [],
             "events": [],
             "error": str(e),
             "source": "error"
@@ -163,7 +153,6 @@ def _determine_search_flags(state: ConversationState) -> Dict[str, bool]:
 
     Returns dict with:
     - search_companies: bool (default True)
-    - search_recruiters: bool (default True for company searches)
     - search_events: bool (default False, enabled for event-related queries)
     """
     extracted = state.get("extracted_fields", {})
@@ -172,7 +161,6 @@ def _determine_search_flags(state: ConversationState) -> Dict[str, bool]:
 
     flags = {
         "search_companies": True,
-        "search_recruiters": True,
         "search_events": False,
     }
 
@@ -182,14 +170,9 @@ def _determine_search_flags(state: ConversationState) -> Dict[str, bool]:
     if any(kw in user_message for kw in event_keywords):
         flags["search_events"] = True
 
-    # If specifically asking for recruiters only
-    if "recruiter" in user_message and "compan" not in user_message:
-        flags["search_companies"] = False
-
     # If specifically asking for events only
     if any(kw in user_message for kw in ["find events", "show events", "upcoming events"]):
         flags["search_companies"] = False
-        flags["search_recruiters"] = False
         flags["search_events"] = True
 
     return flags
@@ -210,36 +193,6 @@ async def _execute_company_search(
         return {"type": "companies", "data": [], "error": str(e)}
 
 
-async def _execute_recruiter_search(
-    state: ConversationState,
-    search_context: Dict[str, Any],
-    thread_id: str
-) -> Dict[str, Any]:
-    """Execute recruiter search and return results."""
-    try:
-        industries = extract_industries_for_recruiter_search(search_context, state, thread_id)
-
-        # Get location from profile
-        profile = state.get("profile", {})
-        countries = _infer_countries_from_profile(profile)
-
-        # Get already-shown recruiter IDs for pagination
-        exclude_ids = state.get("shown_recruiter_ids", []) or []
-
-        logger.debug(f"[{thread_id}] Recruiter search - excluding {len(exclude_ids)} already-shown recruiters")
-
-        result = await search_recruiters(
-            industries=industries,
-            countries=countries,
-            limit=5,
-            exclude_ids=exclude_ids
-        )
-        return {"type": "recruiters", "data": result}
-    except Exception as e:
-        logger.error(f"[{thread_id}] Recruiter search failed: {e}")
-        return {"type": "recruiters", "data": [], "error": str(e)}
-
-
 async def _execute_event_search(
     state: ConversationState,
     search_context: Dict[str, Any],
@@ -254,25 +207,6 @@ async def _execute_event_search(
         return {"type": "events", "data": [], "error": str(e)}
 
 
-def _infer_countries_from_profile(profile: Dict[str, Any]) -> List[str]:
-    """Infer countries to search based on user profile location."""
-    user_location = profile.get("location", "").lower()
-
-    if not user_location:
-        return ["Netherlands"]  # Default
-
-    if any(term in user_location for term in ["us", "usa", "united states", "america"]):
-        return ["United States", "USA"]
-    elif any(term in user_location for term in ["uk", "united kingdom", "england", "london"]):
-        return ["United Kingdom", "UK"]
-    elif any(term in user_location for term in ["germany", "berlin", "munich"]):
-        return ["Germany"]
-    elif any(term in user_location for term in ["netherlands", "amsterdam", "dutch"]):
-        return ["Netherlands"]
-    else:
-        return ["Netherlands"]  # Default fallback
-
-
 def _merge_search_results(
     results: List[Any],
     task_names: List[str],
@@ -285,7 +219,6 @@ def _merge_search_results(
     """
     merged = {
         "companies": [],
-        "recruiters": [],
         "events": [],
         "success": True,
         "errors": [],
@@ -314,8 +247,6 @@ def _merge_search_results(
                         merged["verified_company_count"] = data.get("verified_company_count", 0)
                 else:
                     merged["companies"] = data if isinstance(data, list) else []
-            elif result_type == "recruiters":
-                merged["recruiters"] = data if isinstance(data, list) else []
             elif result_type == "events":
                 merged["events"] = data if isinstance(data, list) else []
 
@@ -338,7 +269,6 @@ def _update_state_with_results(
     # Update query_results
     state["query_results"] = {
         "companies": results.get("companies", []),
-        "recruiters": results.get("recruiters", []),
         "events": results.get("events", []),
         "success": results.get("success", True),
         "search_params": search_params,
@@ -353,14 +283,6 @@ def _update_state_with_results(
             for c in companies[:10]
         ]
 
-    # Update shown_recruiter_ids for pagination (accumulate IDs)
-    recruiters = results.get("recruiters", [])
-    if recruiters:
-        existing_ids = state.get("shown_recruiter_ids", []) or []
-        new_ids = [str(r.get("id")) for r in recruiters if r.get("id")]
-        state["shown_recruiter_ids"] = existing_ids + new_ids
-        logger.debug(f"[{thread_id}] Accumulated {len(new_ids)} new recruiter IDs, total: {len(state['shown_recruiter_ids'])}")
-
     # Update job verification status in state
     state["job_verification_applied"] = results.get("job_verification_applied", False)
 
@@ -368,7 +290,6 @@ def _update_state_with_results(
     context = state.get("conversation_context", {})
     context["last_search"] = {
         "companies_count": len(results.get("companies", [])),
-        "recruiters_count": len(results.get("recruiters", [])),
         "events_count": len(results.get("events", [])),
         "params": search_params,
         "job_verification_applied": results.get("job_verification_applied", False),
@@ -410,10 +331,8 @@ __all__ = [
     "search_companies_supabase",
     # Individual search functions
     "search_companies",
-    "search_recruiters",
     "search_events",
     # Context helpers
     "gather_search_context",
     "build_search_parameters",
-    "extract_industries_for_recruiter_search",
 ]

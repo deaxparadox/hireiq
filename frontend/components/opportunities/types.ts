@@ -1,6 +1,6 @@
 // frontend/components/opportunities/types.ts
 
-export type OpportunityType = 'company' | 'recruiter';
+export type OpportunityType = 'company';
 
 export interface BaseOpportunity {
   id?: string;
@@ -39,19 +39,7 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   };
 }
 
-export interface Recruiter extends Omit<BaseOpportunity, 'type'> {
-  type?: 'recruiter'; // Make optional for backwards compat
-  industries?: string[];
-  countries?: string[];
-  city?: string;
-  email?: string;
-  phone?: string;
-  linkedin_url?: string;
-  logo_url?: string;
-  verified?: boolean;
-}
-
-export type Opportunity = Company | Recruiter;
+export type Opportunity = Company;
 
 export interface OpportunityCardProps {
   opportunity: Opportunity;

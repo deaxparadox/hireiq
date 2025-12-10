@@ -399,22 +399,6 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
             # AUDIT: Check what fields are in panel_data companies
             print(f"[AUDIT] Panel company fields: {list(panel_data['companies'][0].keys())}")
             print(f"[AUDIT] Has career_intelligence: {'career_intelligence' in panel_data['companies'][0]}")
-
-        # =================================================================
-        # RECRUITERS: Get recruiters from parallel search (already in state)
-        # =================================================================
-        # NOTE: Recruiters are now searched in parallel with companies in the search node
-        # and stored in query_results.recruiters - no need to search again here
-        recruiters = query_results.get("recruiters", [])
-
-        if recruiters:
-            panel_data["recruiters"] = recruiters
-            state["panel_data"] = panel_data
-            logger.info(f"[{thread_id}] ✅ Using {len(recruiters)} recruiters from parallel search")
-            if recruiters:
-                logger.info(f"  - First recruiter: {recruiters[0].get('name', 'Unknown')}")
-        else:
-            logger.info(f"[{thread_id}] No recruiters found in search results")
     else:
         logger.info(f"[{thread_id}] No companies found for panel display")
 
@@ -440,9 +424,6 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     # Check multiple sources for companies
     companies_from_query = query_results.get("companies", [])
     companies_to_use = enriched_results or companies_from_query
-
-    # Get recruiters from query_results (populated by parallel search in search node)
-    recruiters = query_results.get("recruiters", [])
 
     # Get events from query_results (populated by parallel search)
     events = query_results.get("events", [])
@@ -512,8 +493,6 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         "has_companies": bool(companies_to_use),
         "company_count": len(companies_to_use),
         "companies": companies_to_use,
-        "recruiter_count": len(recruiters),  # NEW: Actual recruiter count from parallel search
-        "recruiters": recruiters,  # NEW: Include recruiters for reference
         "event_count": len(events),  # NEW: Actual event count from parallel search
         "events": events,  # NEW: Include events for reference
         "search_success": query_results.get("success", False),
@@ -709,7 +688,6 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
     # Get basic data
     user_message = context.get("current_message", "")
     total_company_count = len(context.get("companies", []))
-    recruiter_count = context.get("recruiter_count", 0)
     event_count = context.get("event_count", 0)
     is_continuation = context.get("is_continuation", False)
     shown_companies_total = context.get("shown_companies_total", 0)
@@ -785,8 +763,6 @@ Write your response:"""
 
         # Build resources phrase
         resources = []
-        if recruiter_count > 0:
-            resources.append(f"{recruiter_count} recruiter{'s' if recruiter_count > 1 else ''}")
         if event_count > 0:
             resources.append(f"{event_count} event{'s' if event_count > 1 else ''}")
         resources_phrase = f"I also found {' and '.join(resources)} in this space." if resources else ""
@@ -797,7 +773,6 @@ USER'S MESSAGE: "{user_message}"
 
 FOUND:
 - {total_company_count} companies
-- {recruiter_count} recruiters
 {f"- {event_count} events" if event_count > 0 else ""}
 
 USER'S BACKGROUND: {background}
@@ -810,7 +785,7 @@ Write a SHORT, WARM response (3-5 sentences):
 ═══════════════════════════════════════════════════════════════════════
 
 1. OPENING: Acknowledge background, state what you found
-   "Based on {background}, I found {total_company_count} companies and {recruiter_count} recruiters."
+   "Based on {background}, I found {total_company_count} companies."
 
 2. STANDOUT: Mention which 2 companies stand out (NAMES ONLY, not why)
    "{standout_phrase} for your experience."
@@ -826,16 +801,15 @@ Write a SHORT, WARM response (3-5 sentences):
 EXAMPLE RESPONSE:
 ═══════════════════════════════════════════════════════════════════════
 
-"Based on your Product Owner background in banking, I found 4 companies
-and 3 recruiters. Fastned and GreenFlux particularly stand out for your
-experience. Across these roles, building expertise in distributed energy
-systems would strengthen your profile. Want me to filter by location or
-company size?"
+"Based on your Product Owner background in banking, I found 4 companies.
+Fastned and GreenFlux particularly stand out for your experience. Across
+these roles, building expertise in distributed energy systems would
+strengthen your profile. Want me to filter by location or company size?"
 
 ═══════════════════════════════════════════════════════════════════════
 CRITICAL RULES:
 ═══════════════════════════════════════════════════════════════════════
-- Use EXACT numbers: {total_company_count} companies, {recruiter_count} recruiters
+- Use EXACT number: {total_company_count} companies
 - Mention top companies by NAME only (don't explain why - cards do this)
 - Include AT MOST one insight (skill gap OR career path, not both)
 - DO NOT repeat positioning advice (cards show this)
@@ -1052,7 +1026,7 @@ def _generate_template_response(strategy: Dict[str, Any], context: Dict[str, Any
         
         "no_results": "I didn't find specific matches for that search, but let's try a different approach! You could search by industry, location, or company type. What interests you most?",
         
-        "companies_found": f"I found {min(context.get('company_count', 3), 3)} companies that match your interests, along with recruiters in your industry. Would you like to see more companies or refine your search?",
+        "companies_found": f"I found {min(context.get('company_count', 3), 3)} companies that match your interests. Would you like to see more companies or refine your search?",
         
         "error_fallback": "I'm having a bit of trouble right now, but I'm here to help! Try asking me about companies in a specific industry or location.",
         
