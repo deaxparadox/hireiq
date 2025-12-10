@@ -11,6 +11,9 @@ import {
   Languages, GraduationCap, Layers, Trash2, Star, Home, Wifi
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import OpportunityCard from '../opportunities/OpportunityCard';
+import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
+import type { Company as OpportunityCompany } from '../opportunities/types';
 
 interface DiscoverModalProps {
   isOpen: boolean;
@@ -42,6 +45,22 @@ interface Company {
     glassdoor?: number;
     blind?: number;
     builtin?: number;
+  };
+  // Enrichment fields (from backend enrichment service)
+  match_reasons?: string[];
+  positioning_advice?: string[];
+  career_intelligence?: {
+    skill_gaps?: string[];
+    career_paths?: string[];
+    industry_fit?: string;
+  };
+  featured_job?: {
+    title: string;
+    description: string;
+    link: string;
+    source?: string;
+    salary?: string;
+    posted_date?: string;
   };
 }
 
@@ -75,13 +94,13 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
   const [industryFilterActive, setIndustryFilterActive] = useState(false);
   const { session } = useAuth();
 
-  // Fetch companies from Supabase
+  // Fetch companies from Supabase with enrichment
   const fetchCompanies = async () => {
     setLoading(true);
     setError(null);
 
     try {
-      let url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/browse?limit=10`;
+      let url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/browse?limit=10&enrich=true`;
       if (sortMode) url += `&sort=${sortMode}`;
       if (selectedIndustry) url += `&industry=${selectedIndustry}`;
       if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
@@ -96,7 +115,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
 
       if (response.ok) {
         const data = await response.json();
-        // Backend now provides is_trending and is_new flags based on sort mode
+        // Backend provides enriched data for authenticated users:
+        // - match_reasons: Why user fits this company
+        // - positioning_advice: How to position yourself
+        // - career_intelligence: Skill gaps, career paths
         setCompanies(data.companies || []);
       } else {
         setError('Companies browse feature coming soon');
@@ -383,12 +405,26 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
             {/* Companies Grid */}
             <div className="flex-1 overflow-y-auto px-8 py-6">
               <div className="max-w-5xl mx-auto">
+                {/* Loading State with Skeleton */}
                 {loading && (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+                  <div className="space-y-4">
+                    {/* Enrichment loading message for authenticated users */}
+                    {session?.access_token && (
+                      <div className="text-center text-sm text-gray-500 mb-4 flex items-center justify-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Personalizing matches based on your profile...
+                      </div>
+                    )}
+                    {/* Skeleton grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                      {Array.from({ length: 10 }).map((_, i) => (
+                        <OpportunityCardSkeleton key={i} />
+                      ))}
+                    </div>
                   </div>
                 )}
 
+                {/* Error State */}
                 {error && !loading && (
                   <div className="text-center py-12">
                     <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-4" />
@@ -396,6 +432,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
                   </div>
                 )}
 
+                {/* Empty State */}
                 {!loading && !error && companies.length === 0 && (
                   <div className="text-center py-12">
                     <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-4" />
@@ -403,133 +440,32 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
                   </div>
                 )}
 
+                {/* Companies Grid with OpportunityCard */}
                 {!loading && companies.length > 0 && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {companies.map((company) => (
-                      <div
+                      <OpportunityCard
                         key={company.id}
-                        className="p-5 rounded-xl border border-gray-200 bg-white hover:border-gray-300 hover:shadow-md transition-all cursor-pointer group"
-                      >
-                        {/* Company Name & Badge */}
-                        <div className="mb-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
-                              {company.name}
-                            </h4>
-                            {company.is_trending && (
-                              <span className="flex-shrink-0 px-2 py-0.5 bg-orange-100 text-orange-600 text-xs font-medium rounded-full">
-                                Trending
-                              </span>
-                            )}
-                            {company.is_new && !company.is_trending && (
-                              <span className="flex-shrink-0 px-2 py-0.5 bg-green-100 text-green-600 text-xs font-medium rounded-full">
-                                New
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Industry & Company Type Tags */}
-                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                            {company.industry && (
-                              <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full">
-                                {company.industry}
-                              </span>
-                            )}
-                            {company.company_type && (
-                              <span className={`px-2 py-0.5 text-xs rounded-full ${
-                                company.company_type.toLowerCase().includes('startup')
-                                  ? 'bg-violet-100 text-violet-700'
-                                  : company.company_type.toLowerCase().includes('enterprise') || company.company_type.toLowerCase().includes('public')
-                                  ? 'bg-blue-100 text-blue-700'
-                                  : 'bg-indigo-100 text-indigo-700'
-                              }`}>
-                                {company.company_type}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Description - compact */}
-                        {company.description && (
-                          <p className="text-sm text-gray-500 line-clamp-2 mb-3 min-h-[40px]">
-                            {company.description}
-                          </p>
-                        )}
-
-                        {/* Rich Info Badges */}
-                        <div className="flex flex-wrap gap-1.5 mb-3">
-                          {company.work_env_type && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs rounded-full">
-                              {company.work_env_type === 'remote' ? <Wifi className="w-3 h-3" /> : <Home className="w-3 h-3" />}
-                              {company.work_env_type}
-                            </span>
-                          )}
-                          {company.salary_summary && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-700 text-xs rounded-full">
-                              <DollarSign className="w-3 h-3" />
-                              {company.salary_summary}
-                            </span>
-                          )}
-                          {company.active_job_count && company.active_job_count > 0 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded-full">
-                              <Briefcase className="w-3 h-3" />
-                              {company.active_job_count} open
-                            </span>
-                          )}
-                          {company.review_scores?.glassdoor && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-yellow-50 text-yellow-700 text-xs rounded-full">
-                              <Star className="w-3 h-3" />
-                              {company.review_scores.glassdoor}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Tech Stack - shown if available */}
-                        {company.tech_stack && company.tech_stack.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mb-3">
-                            {company.tech_stack.slice(0, 4).map((tech, idx) => (
-                              <span key={idx} className="px-1.5 py-0.5 bg-gray-50 text-gray-600 text-[10px] rounded border border-gray-200">
-                                {tech}
-                              </span>
-                            ))}
-                            {company.tech_stack.length > 4 && (
-                              <span className="px-1.5 py-0.5 text-gray-400 text-[10px]">
-                                +{company.tech_stack.length - 4}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Bottom Row - Location & Website */}
-                        <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                          <div className="flex items-center gap-3 text-xs text-gray-400">
-                            {company.location && (
-                              <span className="flex items-center gap-1">
-                                <MapPin className="w-3 h-3" />
-                                <span className="truncate max-w-[100px]">{company.location}</span>
-                              </span>
-                            )}
-                            {company.size && (
-                              <span className="flex items-center gap-1">
-                                <Users className="w-3 h-3" />
-                                {company.size}
-                              </span>
-                            )}
-                          </div>
-
-                          {company.website && (
-                            <a
-                              href={company.website.startsWith('http') ? company.website : `https://${company.website}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-xs text-indigo-600 hover:text-indigo-700 font-medium"
-                            >
-                              Visit →
-                            </a>
-                          )}
-                        </div>
-                      </div>
+                        opportunity={{
+                          ...company,
+                          type: 'company',
+                          industry: company.industry || 'Unknown',
+                          // Map enrichment fields
+                          whyYouFit: company.match_reasons?.[0],
+                          positioningAdvice: company.positioning_advice,
+                        } as OpportunityCompany}
+                        onCardClick={() => {
+                          if (company.website) {
+                            window.open(
+                              company.website.startsWith('http')
+                                ? company.website
+                                : `https://${company.website}`,
+                              '_blank',
+                              'noopener,noreferrer'
+                            );
+                          }
+                        }}
+                      />
                     ))}
                   </div>
                 )}
@@ -538,6 +474,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
                 {!loading && companies.length > 0 && (
                   <div className="mt-6 text-center text-sm text-gray-400">
                     Showing {companies.length} companies
+                    {session?.access_token && (
+                      <span className="ml-1 text-indigo-500">• Personalized for you</span>
+                    )}
                   </div>
                 )}
               </div>

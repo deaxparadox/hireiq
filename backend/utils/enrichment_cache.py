@@ -1,0 +1,172 @@
+"""
+Enrichment Cache
+
+In-memory cache for enriched company data to avoid redundant LLM calls.
+Particularly effective for browse/matches section where users repeatedly view same companies.
+
+Cache Strategy:
+- 24-hour TTL (configurable)
+- Profile-aware cache keys (invalidates when user updates skills/role)
+- Cache key format: user_id:company_id:profile_hash
+
+Performance Impact:
+- Cache hit: <10ms (vs 500-800ms for LLM call)
+- Expected hit rate: >60% after 24 hours of usage
+"""
+
+import hashlib
+import logging
+from datetime import datetime, timedelta
+from typing import Dict, Optional
+
+logger = logging.getLogger(__name__)
+
+
+class EnrichmentCache:
+    """In-memory cache for enriched company data with TTL-based expiration"""
+
+    def __init__(self, ttl_hours: int = 24):
+        """
+        Initialize enrichment cache.
+
+        Args:
+            ttl_hours: Time-to-live in hours (default 24)
+        """
+        self.cache: Dict[str, tuple] = {}  # {cache_key: (data, expiry)}
+        self.ttl = timedelta(hours=ttl_hours)
+        logger.info(f"🗂️  EnrichmentCache initialized with {ttl_hours}h TTL")
+
+    def _get_cache_key(
+        self,
+        user_id: str,
+        company_id: str,
+        profile_hash: str
+    ) -> str:
+        """
+        Generate cache key from user, company, and profile state.
+
+        Profile hash ensures cache invalidation when user updates their profile.
+
+        Args:
+            user_id: User identifier
+            company_id: Company identifier
+            profile_hash: MD5 hash of relevant profile fields
+
+        Returns:
+            Cache key string (format: user_id:company_id:profile_hash)
+        """
+        return f"{user_id}:{company_id}:{profile_hash}"
+
+    def _hash_profile(self, user_profile: Dict) -> str:
+        """
+        Hash relevant profile fields to detect changes.
+
+        Only hashes fields that affect enrichment output:
+        - skills
+        - current_role
+        - target_role
+        - target_industry
+        - years_experience
+
+        When user updates these fields, hash changes → cache invalidates automatically.
+
+        Args:
+            user_profile: User profile dictionary
+
+        Returns:
+            8-character MD5 hash of relevant fields
+        """
+        # Only hash fields that affect enrichment
+        relevant = {
+            'skills': sorted(user_profile.get('skills', [])),  # Sort for consistent hash
+            'current_role': user_profile.get('current_role'),
+            'target_role': user_profile.get('target_role'),
+            'target_industry': user_profile.get('target_industry'),
+            'years_experience': user_profile.get('years_experience')
+        }
+
+        # Generate MD5 hash and take first 8 chars for readability
+        hash_str = hashlib.md5(str(relevant).encode()).hexdigest()[:8]
+        return hash_str
+
+    def get(
+        self,
+        user_id: str,
+        company_id: str,
+        user_profile: Dict
+    ) -> Optional[Dict]:
+        """
+        Get cached enrichment if not expired.
+
+        Args:
+            user_id: User identifier
+            company_id: Company identifier
+            user_profile: User profile (for hash generation)
+
+        Returns:
+            Cached enriched company data, or None if cache miss/expired
+        """
+        profile_hash = self._hash_profile(user_profile)
+        cache_key = self._get_cache_key(user_id, company_id, profile_hash)
+
+        if cache_key in self.cache:
+            data, expiry = self.cache[cache_key]
+
+            # Check if cache entry is still valid
+            if datetime.now() < expiry:
+                logger.info(f"✅ Cache HIT for {company_id} (key: {cache_key})")
+                return data
+            else:
+                # Expired - remove from cache
+                logger.info(f"⏰ Cache EXPIRED for {company_id} (key: {cache_key})")
+                del self.cache[cache_key]
+
+        logger.info(f"❌ Cache MISS for {company_id} (key: {cache_key})")
+        return None
+
+    def set(
+        self,
+        user_id: str,
+        company_id: str,
+        user_profile: Dict,
+        enriched_data: Dict
+    ):
+        """
+        Store enriched company data in cache.
+
+        Args:
+            user_id: User identifier
+            company_id: Company identifier
+            user_profile: User profile (for hash generation)
+            enriched_data: Enriched company data to cache
+        """
+        profile_hash = self._hash_profile(user_profile)
+        cache_key = self._get_cache_key(user_id, company_id, profile_hash)
+        expiry = datetime.now() + self.ttl
+
+        self.cache[cache_key] = (enriched_data, expiry)
+        logger.info(f"💾 Cached enrichment for {company_id} (key: {cache_key}, expires: {expiry.strftime('%Y-%m-%d %H:%M')})")
+
+    def clear(self):
+        """Clear all cache entries (useful for testing)"""
+        count = len(self.cache)
+        self.cache.clear()
+        logger.info(f"🗑️  Cleared {count} cache entries")
+
+    def get_stats(self) -> Dict:
+        """
+        Get cache statistics.
+
+        Returns:
+            Dictionary with cache size and active entries count
+        """
+        now = datetime.now()
+        active_count = sum(1 for _, (data, expiry) in self.cache.items() if now < expiry)
+        expired_count = len(self.cache) - active_count
+
+        return {
+            "total_entries": len(self.cache),
+            "active_entries": active_count,
+            "expired_entries": expired_count,
+            "ttl_hours": self.ttl.total_seconds() / 3600
+        }

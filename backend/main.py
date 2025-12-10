@@ -91,6 +91,13 @@ except Exception as e:
     schema_manager = None
     print(f"⚠️ MAIN: CrossIndustrySchemaManager initialization failed: {e}")
 
+# Initialize enrichment cache for browse endpoint (24-hour TTL)
+from utils.enrichment_cache import EnrichmentCache
+from services.company_enrichment_service import CompanyEnrichmentService
+
+enrichment_cache = EnrichmentCache(ttl_hours=24)
+logger.info("🗂️  Enrichment cache initialized for browse endpoint (24h TTL)")
+
 # ============================================
 # REQUEST MODELS
 # ============================================
@@ -1168,7 +1175,8 @@ async def browse_companies(
     limit: int = 10,
     sort: Optional[str] = "best_match",
     industry: Optional[str] = None,
-    search: Optional[str] = None
+    search: Optional[str] = None,
+    enrich: bool = True  # NEW: Enable/disable enrichment
 ):
     """
     Browse companies from the database (public endpoint for discovery)
@@ -1182,7 +1190,7 @@ async def browse_companies(
     """
     try:
         logger.info(f"🔍 BROWSE_COMPANIES: Fetching companies from database")
-        logger.info(f"   - Params: limit={limit}, sort={sort}, industry={industry}, search={search}")
+        logger.info(f"   - Params: limit={limit}, sort={sort}, industry={industry}, search={search}, enrich={enrich}")
 
         # Import database manager
         from utils.db_auth import db_auth_manager
@@ -1190,8 +1198,9 @@ async def browse_companies(
         if not db_auth_manager.is_available():
             raise HTTPException(status_code=500, detail="Database not available")
 
-        # Try to get user profile for best_match sorting
+        # Try to get user profile for best_match scoring
         user_profile = None
+        current_user = None
         if sort == 'best_match':
             current_user = get_current_user(request)
             if current_user:
@@ -1206,6 +1215,30 @@ async def browse_companies(
                         logger.info(f"   - Career Goal: {user_profile.get('career_goal', '')[:50]}...")
                 except Exception as e:
                     logger.warning(f"   - Could not fetch user profile: {e}")
+
+        # Determine if enrichment should be applied
+        # Enrichment requires: enrich flag + authenticated user + user profile
+        should_enrich = False
+        if enrich:
+            if not current_user:
+                current_user = get_current_user(request)
+
+            if current_user and user_profile:
+                should_enrich = True
+                logger.info(f"✨ Enrichment ENABLED for user {current_user.id}")
+            elif current_user and not user_profile:
+                # Authenticated but no profile - try to fetch it
+                try:
+                    user_profile = await get_user_profile(current_user.id)
+                    if user_profile:
+                        should_enrich = True
+                        logger.info(f"✨ Enrichment ENABLED for user {current_user.id} (profile fetched)")
+                    else:
+                        logger.info(f"ℹ️  Enrichment DISABLED (authenticated but no profile)")
+                except Exception as e:
+                    logger.warning(f"ℹ️  Enrichment DISABLED (profile fetch failed): {e}")
+            else:
+                logger.info(f"ℹ️  Enrichment DISABLED (anonymous user)")
 
         # Build the query
         query = db_auth_manager.supabase.table('companies').select('*')
@@ -1443,6 +1476,26 @@ async def browse_companies(
             # For non-scored results, just apply the limit
             filtered_companies = filtered_companies[:limit]
 
+        # Apply enrichment with personalized insights
+        if should_enrich and filtered_companies:
+            logger.info(f"✨ Starting enrichment for {len(filtered_companies)} companies")
+            enrichment_service = CompanyEnrichmentService()
+
+            try:
+                filtered_companies = await enrichment_service.enrich_companies_for_browse(
+                    companies=filtered_companies,
+                    user_profile=user_profile,
+                    target_role=user_profile.get("target_role"),
+                    user_id=current_user.id,
+                    cache=enrichment_cache  # Pass cache to service
+                )
+                logger.info(f"✅ Enrichment complete: {len(filtered_companies)} companies enriched")
+            except Exception as e:
+                logger.error(f"❌ Enrichment failed: {e}")
+                # Continue with unenriched data (graceful degradation)
+                import traceback
+                traceback.print_exc()
+
         # Transform to frontend-friendly format
         companies = []
         for idx, c in enumerate(filtered_companies):
@@ -1493,10 +1546,12 @@ async def browse_companies(
             "success": True,
             "companies": companies,
             "total": len(companies),
+            "enriched": should_enrich,  # NEW: Indicates if enrichment was applied
             "filters_applied": {
                 "sort": sort,
                 "industry": industry,
-                "search": search
+                "search": search,
+                "enrich": enrich
             }
         }
 
