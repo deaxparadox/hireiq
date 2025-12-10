@@ -214,15 +214,34 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             {/* Bot message content with company cards */}
             <>
               {(() => {
-                // Split message into main content and suggestions
+                // Split message into: main content → next steps → suggestions
+                // Next steps start with "🎯 Next Steps:"
                 // Suggestions start with "💡 What to try next:"
+                const nextStepsMarker = '🎯 Next Steps:';
                 const suggestionMarker = '💡 What to try next:';
+
+                const hasNextSteps = message.content.includes(nextStepsMarker);
                 const hasSuggestions = message.content.includes(suggestionMarker);
 
                 let mainContent = message.content;
+                let nextSteps = '';
                 let suggestions = '';
 
-                if (hasSuggestions) {
+                if (hasNextSteps && hasSuggestions) {
+                  // Has both next steps and suggestions
+                  const nextStepsIndex = message.content.indexOf(nextStepsMarker);
+                  const suggestionsIndex = message.content.indexOf(suggestionMarker);
+
+                  mainContent = message.content.substring(0, nextStepsIndex).trim();
+                  nextSteps = message.content.substring(nextStepsIndex, suggestionsIndex).trim();
+                  suggestions = message.content.substring(suggestionsIndex).trim();
+                } else if (hasNextSteps) {
+                  // Has next steps but no suggestions
+                  const nextStepsIndex = message.content.indexOf(nextStepsMarker);
+                  mainContent = message.content.substring(0, nextStepsIndex).trim();
+                  nextSteps = message.content.substring(nextStepsIndex).trim();
+                } else if (hasSuggestions) {
+                  // Has suggestions but no next steps (fallback to old behavior)
                   const splitIndex = message.content.indexOf(suggestionMarker);
                   mainContent = message.content.substring(0, splitIndex).trim();
                   suggestions = message.content.substring(splitIndex).trim();
@@ -249,7 +268,14 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       </div>
                     )}
 
-                    {/* Suggestions - shown LAST after all cards */}
+                    {/* Next Steps - shown AFTER company cards */}
+                    {hasNextSteps && (
+                      <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text mt-4 pt-3 border-t border-gray-100">
+                        {renderClickableContent(nextSteps)}
+                      </div>
+                    )}
+
+                    {/* Suggestions - shown LAST */}
                     {hasSuggestions && (
                       <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text mt-4">
                         {renderClickableContent(suggestions)}

@@ -850,51 +850,83 @@ Career Context:
 - Career Trajectory: {next_level_name + (' in ' + years_to_next if years_to_next else '') if next_level_name else 'Varies by company'}
 
 ═══════════════════════════════════════════════════════════════════════
-RESPONSE STRUCTURE (8-12 sentences total)
+RESPONSE FORMAT - MANDATORY TWO-PART STRUCTURE
 ═══════════════════════════════════════════════════════════════════════
 
-Write 4 sections:
+YOUR RESPONSE MUST FOLLOW THIS EXACT FORMAT:
 
-1. MARKET CONTEXT (3-4 sentences):
+[Market Context paragraph]
+
+[Standouts paragraph]
+
+[Educational Guidance paragraph]
+
+🎯 Next Steps:
+[Dashboard and outbound system guidance - 2-3 sentences]
+
+REQUIRED EXAMPLE FORMAT:
+"I found {total_company_count} companies... [market context]
+
+Among these, {top_companies[0]} and {top_companies[1]} stand out... [why they're notable]
+
+The mix of {company_types_str} means... [trade-offs and considerations]
+
+🎯 Next Steps:
+To navigate this {market['hiring_sentiment']} market effectively, consider saving the companies you like to your dashboard and using our proprietary outbound system for direct outreach to hiring managers or strategic networking within these organizations. Alternatively, you can explore adjacent roles or broaden your search criteria."
+
+═══════════════════════════════════════════════════════════════════════
+DETAILED SECTION REQUIREMENTS
+═══════════════════════════════════════════════════════════════════════
+
+SECTION 1 - MARKET CONTEXT (3-4 sentences):
    - Open with count: "I found {total_company_count} companies..."
    - WHY user has these results (use company types: {company_types_str} and market data)
    - Hiring activity insight (mention {market['total_jobs']} positions if significant, hiring sentiment: {market['hiring_sentiment']})
    - User's position: explain {market['avg_skill_match']:.0%} match means strong/moderate fit
 
-2. STANDOUTS (1-2 sentences):
+SECTION 2 - STANDOUTS (1-2 sentences):
    - Mention top 2 by NAME: {top_companies[0] if len(top_companies) > 0 else 'N/A'}, {top_companies[1] if len(top_companies) > 1 else 'N/A'}
    - ONE unique insight about them (from their characteristics)
 
-3. EDUCATIONAL GUIDANCE (2-3 sentences):
+SECTION 3 - EDUCATIONAL GUIDANCE (2-3 sentences):
    - Explain company mix by stage/size (use {company_types_str})
    - What to consider when choosing (e.g., early-stage startups vs established enterprises - equity vs stability)
    - Career insight if available (skill gap: {common_skill_gap if common_skill_gap else 'None'}, path: {next_level_name if next_level_name else 'Varies'})
 
-4. NEXT STEPS (1-2 sentences):
-   - Specific actionable suggestion based on their context
-   - Alternative action
+SECTION 4 - NEXT STEPS (MANDATORY WITH MARKER):
+   >>> YOU MUST START THIS SECTION WITH: 🎯 Next Steps:
+   >>> YOU MUST MENTION: "dashboard" and "proprietary outbound system"
+   >>> Template: "To navigate this {market['hiring_sentiment']} market effectively, consider saving the companies you like to your dashboard and using our proprietary outbound system for direct outreach to hiring managers or strategic networking within these organizations."
 
 ═══════════════════════════════════════════════════════════════════════
-CRITICAL RULES
+CRITICAL RULES - MUST FOLLOW
 ═══════════════════════════════════════════════════════════════════════
+✅ REQUIRED (Response will be rejected if missing):
+- MUST include "🎯 Next Steps:" marker as the start of section 4
+- MUST mention "dashboard" in next steps section
+- MUST mention "proprietary outbound system" in next steps section
+- Use exact numbers: {total_company_count} companies, {market['total_jobs']} positions
+- Be specific with company names (top 2)
+
 ✅ DO:
 - Educate about market dynamics and industry landscape
 - Provide context for WHY they see these results
-- Use exact numbers: {total_company_count} companies, {market['total_jobs']} positions
 - Help them understand trade-offs between company types
-- Be specific with company names
+- Follow the 4-section structure exactly
 
 ❌ DON'T:
+- Skip the "🎯 Next Steps:" marker (CRITICAL ERROR)
+- Forget to mention dashboard and outbound system (CRITICAL ERROR)
 - Repeat detailed company info (cards show this)
 - List every company
 - Use career codes (IC4, M3)
 - Mention individual skill percentages
-- Exceed 12 sentences
-- Be generic
+- Be generic in action guidance
+- Merge next steps into educational guidance paragraph
 
 SCENARIO GUIDANCE: {scenario_hints[scenario]}
 
-Write your response:"""
+NOW WRITE YOUR RESPONSE FOLLOWING THE EXACT FORMAT ABOVE:"""
 
     return prompt
 
