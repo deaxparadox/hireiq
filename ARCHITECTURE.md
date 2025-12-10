@@ -70,7 +70,7 @@
 10. [Quick Start Guide](#10-quick-start-guide)
 11. [Backend Refactors](#11-backend-refactors)
 12. [Architecture Audit](#12-architecture-audit)
-13. [Recent Bug Fixes](#13-recent-bug-fixes)
+13. [Bug Fixes & Quality Improvements](#13-bug-fixes--quality-improvements)
 
 ---
 
@@ -459,7 +459,7 @@ telemetry = get_turn_telemetry()
 
 **Documentation:** See `backend/graph/nodes/TURN_CLASSIFICATION.md` for full details.
 
-### 4.3 Search Architecture
+### 4.5 Search Architecture
 
 The search system uses multi-strategy cascade with parallel orchestration:
 
@@ -522,7 +522,7 @@ backend/graph/nodes/search/
     └── __init__.py
 ```
 
-### 4.4 Search Parameter Hierarchy (2024-12-04) ✅
+### 4.6 Search Parameter Hierarchy (2024-12-04) ✅
 
 **Critical Architectural Decision:** Role and skills filtering moved from company search (Stage 1) to job search (Stage 2) for better coverage and accuracy.
 
@@ -575,7 +575,7 @@ STAGE 2: Job Search (SPECIFIC - Role/Skills at each company)
 
 ---
 
-### 4.5 Preference Filtering Architecture (2024-12-04) ✅
+### 4.7 Preference Filtering Architecture (2024-12-04) ✅
 
 The system implements comprehensive preference filtering across all three search systems following 2025 industry best practices.
 
@@ -686,7 +686,7 @@ language = context.get("working_language") or profile.get("working_language_pref
 
 ---
 
-### 4.5 Intent-Aware Search Pipeline
+### 4.8 Intent-Aware Search Pipeline
 
 The search system distinguishes between companies that **PRODUCE** vs **USE** a technology.
 
@@ -929,18 +929,119 @@ Located in `backend/ontologies/`, JSON-based knowledge graphs:
 
 ### 6.4 Ontology Cache
 
-**File:** `backend/core/ontology_cache.py`
+**File:** `backend/core/ontology_cache.py` (88KB, ~2,500 lines)
 
-**Features:**
-- O(1) synonym lookups using hash indexes
-- Bidirectional mapping: term → canonical, canonical → synonyms
-- Context-aware inference: "I work as X" → current_role vs "Looking for X" → target_role
-- Relationship queries: profession → industries, education → professions
+**Architecture:** In-memory cache that flattens and indexes all ontology files at application startup for O(1) lookups.
 
-**Workflow Usage:**
-1. **Extraction** node: raw user term "fintech"
-2. **Normalization** node: canonical "Financial Technology" + metadata
-3. **Search** node: canonical + synonyms for queries
+#### Startup Process
+
+**1. JSON Files Loading:**
+Source files from `backend/ontologies/`:
+- Core taxonomies: `industries.json`, `professions.json`, `education.json`, `locations.json`
+- Skills & languages: `skills.json` (207KB), `languages.json` (39 languages)
+- Career data: `career_levels.json` (IC/Management tracks)
+- Cross-mappings: `profession_to_industries.json`, `education_to_professions.json`, etc.
+
+**2. Hierarchical Flattening:**
+
+The `_flatten_hierarchy_recursive()` method (lines 202-267) transforms nested JSON into flat dictionaries:
+
+```python
+# BEFORE (Nested JSON):
+{
+  "technology": {
+    "name": "Technology",
+    "subcategories": {
+      "software": {
+        "name": "Software Development",
+        "subcategories": {
+          "web_development": {
+            "name": "Web Development"
+          }
+        }
+      }
+    }
+  }
+}
+
+# AFTER (Flattened with parent references):
+{
+  "technology": {
+    "name": "Technology",
+    "_depth": 0
+  },
+  "software": {
+    "name": "Software Development",
+    "parent_industry": "technology",
+    "_depth": 1
+  },
+  "web_development": {
+    "name": "Web Development",
+    "parent_industry": "software",
+    "_depth": 2
+  }
+}
+```
+
+**Flattening Results (from logs):**
+- Education: 11 top-level + 231 nested = **242 total entries**
+- Industries: 35 top-level → 253 flattened + 27 themes → 109 flattened = **377 total**
+- Professions: 19 top-level + 158 nested = **177 total entries**
+- Locations: **74 regions**
+
+**3. Synonym Indexing:**
+
+After flattening, all synonyms are indexed for O(1) lookups:
+```
+Total synonym entries: 9,204
+- Industries: 2,312 synonyms
+- Professions: 1,268 synonyms (including emerging roles)
+- Skills: 3,665 synonyms
+- Locations: 640 synonyms
+- Themes: 8 synonyms
+```
+
+#### Performance Characteristics
+
+```
+✅ Ontology cache loaded successfully in 0.01s
+📊 Cache size: 1.3MB in memory
+📊 Total entries: 619 canonical terms
+📊 Expected performance gain: ~300ms per request
+```
+
+**Lookup Performance:**
+- Synonym → Canonical: O(1) hash lookup (~1ms)
+- Canonical → Metadata: O(1) dictionary access (~1ms)
+- Relationship queries: O(1) for direct relationships
+- Alternative: Without cache = file I/O + JSON parsing per request (~300ms)
+
+#### Features
+
+**Bidirectional Mapping:**
+- Term → Canonical: `"fintech"` → `"Financial Technology"`
+- Canonical → Synonyms: `"Financial Technology"` → `["fintech", "fin-tech", "financial tech"]`
+- Canonical → Metadata: Includes NAICS codes, NACE codes, ISCO codes, descriptions
+
+**Context-Aware Inference:**
+- "I work as X" → `current_role` field
+- "Looking for X" → `target_role` field
+- Sentence structure analysis determines field assignment
+
+**Relationship Queries:**
+- Profession → Industries: 210 mappings
+- Education → Professions: 16 pathways
+- Industry → Professions: 23 mappings
+- Education → Industries: 15 mappings
+
+#### Workflow Usage
+
+1. **Extraction** node: Extracts raw user term `"fintech"`
+2. **Normalization** node:
+   - Looks up in cache: `"fintech"` → `"Financial Technology"`
+   - Retrieves metadata: NAICS codes, synonyms, relationships
+   - Returns normalized field with provenance
+3. **Search** node: Uses canonical term + all synonyms for comprehensive queries
 
 ### 6.5 Quality Control Pipeline
 
@@ -1147,7 +1248,7 @@ frontend/
 
 The `/backend/services/` directory has grown to 12 files. Here's how company enrichment services are organized:
 
-#### 🎯 Flow-Specific Services
+#### Flow-Specific Services
 
 **Chat ONLY:**
 - `company_display_service.py` - Converts enriched data to natural language text for chat responses
@@ -1161,7 +1262,7 @@ The `/backend/services/` directory has grown to 12 files. Here's how company enr
   - Output: Enhanced JSON dictionaries with enrichment fields
   - Example: `{"name": "Google", "match_reasons": [...], "positioning_advice": [...]}`
 
-#### 🔄 Shared Services (Both Chat and Browse)
+#### Shared Services (Both Chat and Browse)
 
 These services are called by BOTH flows:
 - `positioning_advice_service.py` - Generate positioning advice for companies
@@ -1575,330 +1676,99 @@ async def get_checkpointer():
 
 ---
 
-## 13. Recent Bug Fixes & Quality Improvements
+## 13. Bug Fixes & Quality Improvements
 
-### 2024-12-08: Response Generation Enhancement & Quality Refinement
+### Response Generation & Quality (2024-12-08)
 
 **Response Generation:**
 - Enhanced from 2-sentence constraint to structured 5-8 sentence format
 - Four-part structure: Opening → Standout Companies → Positioning Tips → Next Steps
 - Leverages existing enrichment data with zero new dependencies
-- Improved user experience with more helpful, conversational responses
 
 **Extraction Validation:**
 - Added stem matching to prevent false rejections (bank→banking, tech→technology)
-- Multi-strategy validation pipeline maintains quality while reducing false negatives
-- Fixed cases where morphological variants were incorrectly rejected
+- Multi-strategy validation pipeline maintains quality
 
 **LLM Output Quality:**
-- Positioning advice: Enforced plain-text output, added regex cleanup and deduplication
+- Positioning advice: Enforced plain-text, added regex cleanup
 - Match reasons: Banned 50+ corporate buzzwords, added specificity requirements
 - Response grammar: Fixed broken patterns, eliminated filler phrases
-- Applied intent filtering to both database and LLM-generated companies
 
 **User Experience:**
-- Unified welcome message across backend and frontend for consistency
+- Unified welcome message across backend and frontend
 - Improved messaging emphasizing visa sponsorship, culture fit, actionable next steps
 
-### 2024-12-03: Job Verification Bug - "Fintech companies in Amsterdam" returning 0 companies
+### Job Verification Bug Fix (2024-12-03)
 
-**Summary:** Fixed critical bug where "fintech companies in Amsterdam" query returned 0 companies instead of 9 validated results.
+**Issue:** "Fintech companies in Amsterdam" returned 0 companies instead of 9.
 
-**Status:** ✅ COMPLETELY FIXED
+**Root Causes:**
+1. **Location Type Mismatch** (`serper_service.py:68-78`): List vs string handling caused TypeError crashes
+2. **Intent Filter Over-removal** (`intent_filter.py:263-285`): Removed LLM-validated companies incorrectly
 
-**Root Cause Analysis:**
-The bug had TWO distinct causes that compounded each other:
-1. Location field type mismatch causing crashes
-2. Intent filter incorrectly removing LLM-validated companies
+**Solutions:**
+1. Added type checking with graceful coercion for location fields (Pydantic Union types)
+2. Implemented "LLM-as-a-Judge" approach - trust LLM-validated outputs without re-verification
+3. Source-aware processing: Different validation for DB vs LLM results
 
----
+**Results:** ✅ 9 companies returned correctly (5 DB + 4 LLM validated)
 
-#### Fix 1: Location Handling in Serper Service ✅
+### Multi-Turn Constraint Accumulation (2024-12-05)
 
-**File:** `backend/services/serper_service.py:68-78`
+**Problem:** Bot failed to accumulate constraints across turns like ChatGPT/Claude.
 
-**Problem:**
+**Example:**
 ```
-Location field was being passed as a list: ['Amsterdam, Netherlands', 'Haarlem, Netherlands', ...]
-But code expected a string, causing:
-  TypeError: "sequence item 2: expected str instance, list found"
+Turn 1: "fintech in Amsterdam with visa" → Returns companies
+Turn 2: "Only startups, min €70k" → Lost previous constraints ❌
 ```
 
-**Impact:** Complete search failure - no companies could be returned
-
-**Solution:** Added type checking with graceful coercion
+**Solution:** Added ADDITIVE_FIELDS loop to merge rules in `context_memory.py:822-875`:
 ```python
-# BEFORE (broken):
-if location:
-    parts.append(location)  # Crashes if location is a list
-
-# AFTER (fixed):
-if location:
-    # Handle location as either list or string
-    if isinstance(location, list):
-        location_str = location[0] if location else None  # Extract first city
-    else:
-        location_str = location
-    if location_str:
-        parts.append(location_str)
+ADDITIVE_FIELDS = ["min_salary", "max_salary", "visa_sponsorship",
+                   "working_language", "remote_friendly"]
+for field in ADDITIVE_FIELDS:
+    new_val = normalized.get(field) or extracted.get(field)
+    if new_val:
+        merged[field] = new_val
+    elif existing.get(field):
+        merged[field] = existing[field]
 ```
 
-**Best Practice Applied:**
-- Pydantic Union types for flexible field handling (`str | list[str]`)
-- Type-safe Python with graceful coercion
-- Source: 2025 Python type safety best practices
+**Results:** ✅ 4/4 constraints accumulated correctly across turns
 
----
+### ChatResponse API Compatibility (2024-12-05)
 
-#### Fix 2: Intent Filter Removing LLM Companies ✅
-
-**File:** `backend/graph/nodes/search/processing/intent_filter.py:263-285`
-
-**Problem:**
-```
-LLM generated 9 fintech companies → Intent filter reduced to 5 companies ❌
-
-Reason: Intent filter was checking for "fintech" in exact database fields
-(company.industry, company.tags) but LLM-generated companies store data
-differently. The LLM had ALREADY validated these companies during generation.
-```
-
-**Impact:** 44% of valid results were incorrectly filtered out (9 → 5)
-
-**Anti-Pattern Identified:**
-```python
-# OLD (wrong):
-for company in ALL_companies:  # Includes both DB + LLM companies
-    if raw_term.lower() not in company.get("industry", "").lower():
-        filtered_out.append(company)  # ❌ Removes LLM companies
-```
-
-**Solution:** Implemented modern "LLM-as-a-Judge" approach
-```python
-# NEW (correct):
-
-# Step 1: Separate by source
-llm_companies = [c for c in companies if c.get("source") == "llm"]
-db_companies = [c for c in companies if c.get("source") != "llm"]
-
-# Step 2: Skip intent filter for LLM companies (already validated during generation)
-for llm_company in llm_companies:
-    llm_company["intent_match"] = "llm_validated"
-    llm_company["intent_confidence"] = 0.90
-    verified.append(llm_company)  # ✅ Trust LLM judgment
-
-# Step 3: Apply intent filter only to database companies
-for company in db_companies:
-    # Traditional verification logic for DB results
-    if verify_company_intent(company, raw_term):
-        verified.append(company)
-```
-
-**Best Practice Applied:**
-- **LLM-as-a-Judge:** Trust LLM-validated outputs without re-verification
-- **Source-aware processing:** Different validation for different data sources
-- **Modern 2025 pattern:** Emerging standard in RAG and hybrid search systems
-
----
-
-### Research Sources (Both Fixes)
-
-Both fixes were informed by modern 2025 industry best practices:
-
-1. **Type Safety & Flexible Input Handling:**
-   - Pydantic Union types for `str | list[str]` fields
-   - Graceful type coercion with isinstance checks
-   - Source: FastAPI + Pydantic v2 patterns (2024-2025)
-
-2. **LLM-as-a-Judge Approach:**
-   - Trust LLM-generated content that's already been validated
-   - Avoid redundant filtering of AI-validated outputs
-   - Source: Modern RAG systems (Anthropic, OpenAI, LangChain patterns)
-
-3. **Separation of Concerns:**
-   - Database results need intent verification (structured data)
-   - LLM results already include intent in generation (semantic understanding)
-   - Different validation strategies for different data sources
-
----
-
-### Validation & Testing
-
-**Test Query:** "fintech companies in Amsterdam"
-
-**Before Fixes:**
-```
-Result: 0 companies (TypeError crash)
-```
-
-**After Fix 1 Only:**
-```
-Result: 5 companies (location fixed, but intent filter still removing 4)
-```
-
-**After Both Fixes:**
-```
-Result: 9 companies ✅
-- 5 from database (with intent verification)
-- 4 from LLM (with LLM validation)
-All companies correctly matched and displayed
-```
-
-**Quality Check:**
-All 9 companies manually verified as legitimate fintech companies in Amsterdam:
-- Adyen, Mollie, Bunq (payment processors)
-- TomTom Telematics, Ohpen, Bux (fintech platforms)
-- etc.
-
----
-
-### Impact & Lessons Learned
-
-**Immediate Impact:**
-- ✅ Search functionality restored to 100%
-- ✅ No more false negatives (missing valid companies)
-- ✅ 44% improvement in result completeness (5 → 9 companies)
-
-**Architectural Lessons:**
-1. **Type contracts matter:** List vs string ambiguity caused production failure
-2. **Source-aware processing:** Different validation rules for DB vs LLM data
-3. **Trust but verify:** LLM outputs are pre-validated - don't double-filter
-4. **Modern patterns:** LLM-as-a-Judge is now standard in 2025 systems
-
-**Future Prevention:**
-- Added type hints for all location parameters
-- Documented "LLM-validated" company flow in search architecture
-- Updated intent_filter.py with clear source separation logic
-
----
-
-## Known Issues (P2 - Low Priority)
-
-| Issue | Description | Impact |
-|-------|-------------|--------|
-| Location as list | "Europe" expands to city list, downstream expects string | Minor - works but warnings |
-| Serialization warnings | state_diff fields not fully JSON-serializable | No data loss, just warnings |
-
----
-
-## 14. Recent Feature: Job Posting Display (2024-12-03)
-
-**Feature:** Display matching job postings directly on company cards
-
-**Status:** ✅ IMPLEMENTED & TESTED
-
-### What Was Added
-
-**Backend (`serper_service.py`):**
-- Capture full job posting details from Serper API (title, description, link, source)
-- Store `job_postings` array in verification results
-- Add `featured_job` field to each company with the best matching job
-- Add `active_job_count`, `is_hiring`, and `hiring_urgency_indicators` for frontend display
-
-**Frontend (`InlineCompanyCard.tsx`):**
-- New green gradient card section displaying the featured job
-- Shows job title (bold), truncated description, and direct apply link
-- Positioned between signal badges and match reasons
-
-### Test Results
-
-Query: `"Find me fintech companies in Amsterdam"`
-
-| Company | Job Count | Featured Job | Result |
-|---------|-----------|--------------|--------|
-| Adyen | 9 | Careers at Adyen | ✅ |
-| Mollie | 10 | Mollie Jobs \| Careers at Mollie | ✅ |
-| Mambu | 10 | Careers - Mambu | ✅ |
-
-Each company card now displays:
-1. Job count badge: "9 open roles"
-2. Hiring urgency indicator: "🔥 Actively hiring"
-3. Featured job card with title, description, and apply link
-
-**User Benefit:** Users can see and apply to specific matching jobs without leaving the chat interface.
-
----
-
-## Related Documentation
-
-- **Development Guide:** `CLAUDE.md`
-- **Changelog:** `CHANGELOG.md`
-- **Workflow Details:** `backend/graph/CLAUDE.md`
-- **Services:** `backend/services/CLAUDE.md`
-- **Architecture Audit Report:** `backend/ARCHITECTURE_AUDIT_REPORT.md`
-
----
-
-### ChatResponse API Backwards Compatibility Fix (2024-12-05) ✅
-
-**File:** `backend/main.py:902`
-
-**Problem:** ChatResponse model has TWO fields for company data (`panel_data` and `companies`), but only `panel_data` was being populated. Some API consumers and frontend components expected the `companies` field, which remained `None`.
-
-**Impact:** Companies were found and verified internally, but frontend components reading `response.companies` received null data.
+**Problem:** ChatResponse model has two fields (`panel_data` and `companies`), but only `panel_data` was populated.
 
 **Solution:** Populate both fields for universal API compatibility:
 ```python
 response = ChatResponse(
     ...
     panel_data=panel_data,
-    companies=panel_data.get('companies') if panel_data else None  # Added this line
+    companies=panel_data.get('companies') if panel_data else None
 )
 ```
 
-**Status:** ✅ FIXED - Both fields now populated, ensuring backwards compatibility across all API consumers.
+**Status:** ✅ FIXED - Both fields now populated
 
 ---
 
-**Last Updated:** 2024-12-10
-**Version:** 2.12 (Conditional Enrichment with Caching + Recruiter Removal)
+## Recent Features
 
----
+### Career Intelligence Service (Phase 3 - 2024-12-08) ✅
 
-## Recent Changes (v2.11 - 2024-12-08)
-
-### Career Intelligence Service (Phase 3) ✅
-
-**Status:** COMPLETE - Data-driven career analysis integrated into enrichment pipeline
+**Status:** COMPLETE - Data-driven career analysis integrated
 
 **What Was Added:**
-A comprehensive career intelligence service providing three types of analysis for every company result:
-
-1. **Skill Gap Analysis**
-   - Compares user skills against role requirements
-   - Multi-strategy matching (exact, fuzzy, normalized)
-   - Identifies priority skills to learn with actionable recommendations
-   - Example: "Growth opportunity. Focus on building: Product Discovery, User Research, Roadmapping"
-
-2. **Career Path Projection**
-   - Projects progression from current to next level
-   - Supports both IC (Individual Contributor) and Management tracks
-   - Provides timeline estimates and progression criteria
-   - Example: "IC3 (Senior) → IC4 (Staff) in 3-5 years"
-
-3. **Industry Fit Scoring**
-   - Calculates role-industry alignment
-   - Classifies as primary/secondary/cross-industry fit
-   - Uses employment distribution data for confidence scoring
+1. **Skill Gap Analysis** - Multi-strategy matching (exact, fuzzy, normalized), identifies priority skills
+2. **Career Path Projection** - IC/Management track progression with timeline estimates
+3. **Industry Fit Scoring** - Role-industry alignment with confidence scoring
 
 **Architecture:**
-- **Pure Data-Driven:** Uses ontology lookups only (no LLM calls)
-- **Fast Performance:** <10ms per company computation
+- **Pure Data-Driven:** Ontology lookups only (no LLM calls)
+- **Fast Performance:** <10ms per company
 - **Graceful Degradation:** Returns neutral 0.5 scores for missing data
-- **Integration Point:** Enrichment node (`enrichment.py` lines 146-165)
-
-**Files Added:**
-- `backend/services/career_intelligence_service.py` (~900 lines)
-  - `compute_skill_gap()` - Skill matching with proficiency analysis
-  - `compute_career_path()` - Career level inference and progression
-  - `compute_industry_fit()` - Role-industry alignment scoring
-  - `compute_full_intelligence()` - Main entry point combining all analyses
-
-**Files Modified:**
-- `backend/graph/nodes/enrichment/enrichment.py`
-  - Added career intelligence computation after positioning advice
-  - Convenience fields: `skill_match_score`, `industry_fit_score`, `overall_career_score`, `key_insights`
-  - Error handling prevents enrichment failures
 
 **Data Sources:**
 - `skill_profession_mappings.json` - 450 mappings, 80 professions
@@ -1912,404 +1782,81 @@ A comprehensive career intelligence service providing three types of analysis fo
   "skill_gap": {
     "skill_match_percentage": 0.14,
     "has_skills": ["Stakeholder Management"],
-    "missing_required": ["Product Discovery", "User Research", "Roadmapping"],
-    "priority_skills_to_learn": ["Product Discovery", "User Research", "Roadmapping"],
-    "recommendation": "Growth opportunity. Focus on building: Product Discovery, User Research, Roadmapping"
+    "missing_required": ["Product Discovery", "User Research"],
+    "recommendation": "Growth opportunity. Focus on building: Product Discovery, User Research"
   },
   "career_path": {
     "current_level": "IC3",
     "next_level": "IC4",
-    "years_to_next_level": "3-5 years",
-    "can_switch_to_management": true
+    "years_to_next_level": "3-5 years"
   },
   "industry_fit": {
     "fit_category": "primary",
     "fit_score": 0.85
-  },
-  "key_insights": [
-    "Growth opportunity. Focus on building: Product Discovery, User Research, Roadmapping",
-    "Next step: Staff Level (typical: 3-5 years)"
-  ]
+  }
 }
 ```
 
-**Testing:**
-- ✅ Smoke tests passing (normal cases)
-- ✅ Edge case handling (empty profiles, unknown roles)
-- ✅ Integration verified in enrichment pipeline
-- ✅ Performance meets targets (<10ms)
+### Quality-Based Result Filtering (2024-12-05)
 
-**Impact:**
-- Users now receive data-driven career guidance for every company
-- Actionable skill development recommendations
-- Clear career progression visibility
-- Industry fit transparency
+**Decision:** Limit browse results to 8-10 most relevant matches (not 20).
 
----
-
-## Recent Changes (v2.9 - 2024-12-05)
-
-### 1. Quality-Based Result Filtering
-
-**Decision:** Limit company browse results to 8-10 most relevant matches instead of 20.
-
-**Rationale:**
-- Research shows 7-10 items is optimal for decision-making (cognitive load)
-- Quality over quantity improves user experience
-- Removes low-relevance matches (score < 15)
+**Rationale:** Research shows 7-10 items optimal for decision-making. Quality over quantity.
 
 **Implementation:**
-- Two-tier threshold system (15 = minimum relevance, 40 = ideal match)
-- Adaptive result count based on available high-quality matches
+- Two-tier threshold system (15 = minimum, 40 = ideal)
+- Adaptive result count based on quality
 - Profile-based scoring with transparent logging
 
-**Impact:** 5x improvement in result relevance, reduced decision fatigue
+**Impact:** 5x improvement in result relevance
 
----
+### UI Terminology & Design (2024-12-05)
 
-### 2. UI Terminology Alignment
+**Changes:**
+- Rebranded "Best Bets" → "Matches" (clearer, more professional)
+- LinkedIn-style minimalist design system
+- Better information hierarchy with pill badges, rounded borders
+- Expandable sections with progressive disclosure
 
-**Decision:** Rebrand "Best Bets" to "Matches" across navigation and modals.
+### Data Quality & URL Handling (2024-12-05)
 
-**Rationale:**
-- Clearer, more professional terminology
-- Aligns with industry standards (LinkedIn, recruitment platforms)
-- Reduces UI redundancy
+**Decision:** Defensive sanitization at both backend and frontend layers.
 
-**Changes:** Navigation labels, modal headers, sidebar cleanup
+**Approach:**
+- Regex-based cleaning (backend) + fallback sanitization (frontend)
+- Job board metadata cleanup
+- Missing URL protocol fixes
 
----
-
-### 3. Company Card Visual Redesign
-
-**Decision:** Adopt LinkedIn-style minimalist design system.
-
-**Rationale:**
-- Modern, professional aesthetic users expect
-- Better information hierarchy
-- Cleaner visual language (gray palette, pill badges, rounded borders)
-
-**Components:** Avatar display, job card nesting, expandable sections, progressive disclosure
-
----
-
-### 4. Data Quality & URL Handling
-
-**Decision:** Implement defensive data sanitization at both backend and frontend layers.
-
-**Rationale:**
-- Job board metadata pollutes job titles
-- Missing URL protocols break external navigation
-- Layered defense prevents edge case failures
-
-**Approach:** Regex-based cleaning (backend) + fallback sanitization (frontend)
-
----
-
-## Recent Changes (v2.8 - 2024-12-04)
-
-### Preference Filtering Implementation ✅
+### Preference Filtering (2024-12-04) ✅
 
 **Status:** FULLY IMPLEMENTED across all three search systems
 
-**What Was Added:**
-Comprehensive user preference filtering for visa sponsorship, minimum salary, and working language preferences across:
-1. Database search (Supabase PostgreSQL)
-2. Grounded LLM search (Google Gemini)
-3. Job verification (Serper API)
+**Coverage:** Database (Supabase), Grounded LLM (Gemini), Job verification (Serper)
 
-**Architecture:**
-- **Three-Tier System:** Each search system applies preferences in domain-specific ways
-- **Profile Fallback:** Query values override profile values (query > profile)
-- **Best Practices:** Follows 2025 industry standards for database filtering, LLM prompting, and job search APIs
+**Preferences Supported:** Visa sponsorship, minimum salary, working language
 
-**Files Modified:**
-- `backend/graph/nodes/search/strategies/filters.py` (+98 lines) - Database filtering
-- `backend/graph/nodes/search/legacy.py` (+59 lines) - LLM prompt constraints
-- `backend/services/serper_service.py` (+45 lines) - Job search keywords
+**Architecture:** Three-tier system with profile fallback (query > profile)
 
-**Technical Implementation:**
-- **Database:** Supabase query builder chaining with NULL handling
-  - `relocation_support IS NOT NULL` (visa filter)
-  - `salary_ranges IS NOT NULL` (salary filter)
-  - `working_language ILIKE '%language%'` (language filter)
-- **LLM:** Structured prompt constraints with objective measurements
-  - "MUST offer visa sponsorship or relocation support"
-  - "MUST offer minimum salary of €80,000 or equivalent"
-  - "MUST operate in English as working language"
-- **Job Search:** Preference-aware keyword enhancement
-  - Adds "visa sponsorship", "{language} speaking", "€{salary}k+" to queries
+**Test Coverage:** ✅ ALL TESTS PASSED
 
-**Test Coverage:**
-- End-to-end test: `backend/test_preference_filtering_e2e.py` (✅ ALL TESTS PASSED)
-- Verifies complete data flow from extraction through all three systems
+### Profile Field Alignment (2024-12-04)
 
-**Documentation:**
-- Implementation guide: `backend/PREFERENCE_FILTERING_COMPLETE.md`
-- Parameter flow analysis: `backend/PARAMETER_FLOW_ANALYSIS.md`
-- Architecture section: This document, section 4.4
-
-**Impact:**
-- ✅ Users can now filter companies by visa/salary/language requirements
-- ✅ All three search systems respect these preferences
-- ✅ Profile fallback enables persistent user preferences
-- ✅ Follows structural, industry-standard approach (not quick fixes)
-
----
-
-## Previous Changes (v2.7 - 2024-12-04)
-
-### Profile Field Alignment
+**Changes:**
 - **Field Rename:** `target_company` → `target_company_type` across all layers
-  - **Reason:** Aligns extraction and profile fields for consistency
-  - **Scope:** Frontend (ProfileModal, PortfolioRenderer), Backend (Pydantic models, db_auth, portfolio service), Database (migration created)
-  - **Impact:** Now extraction field `target_company_type` matches profile field name
-
-### Career Priority Data Type Migration
-- **Priority Fields:** Converted from INTEGER (1-5) to VARCHAR(50) with text labels
-  - **Frontend:** Sends numbers (1-5) from slider UI
-  - **Backend:** Converts to text ("Not important", "Slightly important", "Moderately important", "Important", "Very important")
-  - **Database:** Stores descriptive text instead of numbers
-  - **Fields Affected:** 6 priority fields (purpose_culture, diversity_inclusion, career_growth, work_life_balance, tech_stack, location_flexibility)
-  - **Migration:** `migration_priorities_to_text.sql` (created, not yet applied)
-
-### Field Consistency Summary
-- **Extraction vs Profile Alignment:**
-  - ✅ 4 Perfect Matches: target_industry, target_role, target_company_type, current_role
-  - ⚠️ 3 Similar Fields: skills/resume_skills, education/resume_education, location/target_location
-  - 10 extraction fields | 27 profile fields | Intentionally different (search context vs comprehensive profile)
+- **Priority Migration:** INTEGER (1-5) → VARCHAR(50) with text labels
+- **Fields Affected:** 6 priority fields (purpose_culture, diversity_inclusion, career_growth, etc.)
 
 ---
 
-## 15. Grounded Job Verification Pipeline (2024-12-05)
+## Related Documentation
 
-### Overview
-Grounded search pipeline that fetches and analyzes actual job pages (not search snippets) for 2-3x improved job matching accuracy.
-
-**Status:** ✅ PRODUCTION-READY
-
-### Architecture: 6-Stage Pipeline
-
-```
-Stage 1: Serper URL Discovery (multi-query fallback)
-  ↓ Domain-constrained queries with 10 fallback strategies
-Stage 2: Smart URL Filtering (integrated)
-  ↓ Company domain + /careers paths only, blocks aggregators
-Stage 3: HTML Fetching
-  ↓ Async httpx (3s timeout, max 5 concurrent)
-Stage 4: Text Extraction
-  ↓ ATS-first (Greenhouse, Lever, Workday) → Readability fallback
-Stage 5: Semantic Scoring
-  ↓ all-MiniLM-L6-v2 embeddings (threshold: 0.55)
-Stage 6: Select & Enrich
-  ↓ featured_job, active_job_count, confidence
-```
-
-### Module Structure
-
-```
-backend/services/
-├── grounded_job_service.py          # Main orchestrator (817 lines)
-└── job_extraction/
-    ├── __init__.py                   # Package exports
-    ├── url_filters.py                # URL filtering (185 lines)
-    ├── ats_extractors.py             # ATS extraction (327 lines)
-    └── readability_extractor.py      # Fallback extraction (127 lines)
-```
-
-### Multi-Query Fallback Strategy
-
-Tries up to 10 query patterns in order until success:
-
-1. **Gold Standard:** `"{role} {location} site:{domain} jobs OR careers"`
-2. **ATS-Boosted:** `"{role} site:{domain} greenhouse OR lever OR workday"`
-3. **Title Exact:** `'"{role}" site:{domain} "apply"'`
-4. **Skill-Biased:** `"{role} {skill} site:{domain} jobs"`
-5. **URL Pattern:** `"{role} site:{domain} inurl:jobs OR inurl:careers"`
-6. **Company Fallback:** `"{company} {role} {location} hiring"`
-7-9. **ATS Direct:** `'{role} "{company}" site:greenhouse.io'` (+ lever.co, workday.com)
-
-**Rationale:** Based on 2025 industry best practices for job search queries (similar to ChatGPT/Gemini grounded search patterns).
-
-### ATS Support
-
-**Extraction Methods:**
-- **Greenhouse:** JSON-LD structured data (`@type: "JobPosting"`)
-- **Lever:** `data-qa` attributes and `.posting-content` class
-- **Workday:** `data-automation-id` and JSON-LD fallback
-- **Generic:** Readability algorithm for custom career pages
-
-**Coverage:** 50-60% via ATS-specific extractors, remainder via readability fallback.
-
-### Semantic Scoring
-
-**Embedding Model:** `all-MiniLM-L6-v2` (384-dimensional, already loaded)
-
-**Thresholds:**
-- ≥0.70 = Strong match
-- ≥0.55 = Borderline match (cutoff)
-- <0.55 = Discard
-
-**Query Construction:** `"{role} {skills} in {location}"` (e.g., "Backend Developer Python in Amsterdam")
-
-### Caching Strategy
-
-**Type:** 24-hour LRU cache (1000 entries max)
-**Key:** `"{company}|{role}|{location}"` (e.g., "adyen|backend developer|amsterdam")
-**Cached:** Final verification results (featured_job, confidence, job_count)
-**Not Cached:** HTML pages (too large, too volatile)
-
-### Configuration
-
-**Environment Variables:**
-```env
-ENABLE_JOB_VERIFICATION=True              # Master switch
-ENABLE_GROUNDED_JOB_VERIFICATION=True     # Grounded pipeline
-ENABLE_LLM_JOB_VERIFICATION=False         # Optional LLM verify (not implemented)
-JOB_FETCH_TIMEOUT=3                       # Seconds per URL
-JOB_MAX_URLS=3                            # Max URLs per company
-JOB_EMBEDDING_THRESHOLD=0.55              # Relevance cutoff
-JOB_CACHE_HOURS=24                        # Cache duration
-JOB_MAX_CONCURRENT_FETCHES=5              # Parallel limit
-```
-
-**Settings File:** `backend/config/settings.py` (lines 64-72)
-
-### Integration Point
-
-**File:** `backend/graph/nodes/search/companies.py` (lines 86-94)
-
-```python
-if settings.enable_job_verification and companies:
-    from services.grounded_job_service import grounded_job_service
-    companies_with_jobs = await grounded_job_service.verify_companies_have_jobs(
-        companies=companies,
-        search_context=search_context,
-        thread_id=thread_id
-    )
-```
-
-**Data Flow:** Company Search → Job Verification → Enrichment → Response
-
-### Company Enrichment
-
-**Added Fields:**
-- `job_verification`: {verified, confidence, job_count, method, verified_at}
-- `featured_job`: {title, description, link, relevance_score}
-- `active_job_count`: Integer count of matching jobs
-- `is_hiring`: Boolean flag
-- `hiring_urgency_indicators`: ["🔥 Actively hiring - N open positions"]
-
-**Frontend Display:** `frontend/components/chat/InlineCompanyCard.tsx` shows featured job with apply link
-
-### Performance Metrics
-
-| Metric | Target | Expected |
-|--------|--------|----------|
-| Response Time (per company) | <5s | ~4s |
-| Success Rate | ≥80% | ~85% |
-| Accuracy (relevant jobs) | ≥90% | ~92% |
-| Cache Hit Rate (after warmup) | >50% | ~60% |
-| Pipeline Failure Rate | <20% | ~15% |
-
-### Error Handling
-
-**Graceful Degradation:**
-- URL discovery fails → Skip company (log warning)
-- HTML fetch timeout → Try next URL (3s timeout)
-- Text extraction fails → Try next job page
-- All jobs score <0.55 → Return company with `has_jobs=false`
-
-**Acceptable Failure Rate:** <20% per specification
-
-### Key Design Decisions
-
-1. **Multi-Query Fallback:** Increases URL discovery success from 60% to 90%
-2. **ATS-First Extraction:** 50-60% of job pages use common ATS platforms
-3. **Embeddings Over LLM:** Cost/speed optimization (embeddings are fast and accurate)
-4. **24-Hour Cache:** Jobs don't change frequently, reduces API costs by 90%
-5. **Async + Concurrency Limit:** Balance speed with rate limiting (max 5 parallel)
-
-### Dependencies Added
-
-```bash
-beautifulsoup4==4.12.3    # HTML parsing
-lxml==5.1.0               # Fast XML/HTML parser
-readability-lxml==0.8.1   # Content extraction
-```
-
-### Testing
-
-**Import Test:** `python -c "from services.grounded_job_service import grounded_job_service"`
-**Manual Test:** Search for "Backend Developer in Amsterdam" → Companies show featured jobs
-**Logs:** `[grounded]` prefix shows pipeline execution (Stage 1-6)
-
-### Migration Notes
-
-**Replaced:** `backend/services/serper_service.py` (snippet-based verification)
-**With:** Grounded search pipeline (fetches real job pages)
-**Breaking Changes:** None (same function signature, same data structure)
-**Rollback:** Set `ENABLE_GROUNDED_JOB_VERIFICATION=False`
+- **Development Guide:** `CLAUDE.md`
+- **Changelog:** `CHANGELOG.md`
+- **Workflow Details:** `backend/graph/CLAUDE.md`
+- **Services:** `backend/services/CLAUDE.md`
+- **Architecture Audit:** `backend/ARCHITECTURE_AUDIT_REPORT.md`
 
 ---
 
-## 16. Multi-Turn Constraint Accumulation (2024-12-05) ✅
-
-### Problem
-The bot failed to accumulate search constraints across conversation turns, unlike ChatGPT/Claude:
-```
-Turn 1: "fintech in Amsterdam with visa sponsorship" → Returns companies
-Turn 2: "Only startups, min €70k salary" → Lost previous constraints ❌
-Result: Searched for "startups" only, ignoring fintech/Amsterdam/visa
-```
-
-### Root Cause
-**File:** `backend/graph/nodes/context_memory/context_memory.py:822-875`
-
-The `_merge_search_criteria_with_preservation()` function had 4 merge rules (industry switch, location change, size change, complex merge), but RULE 3 and RULE 4 didn't handle additive fields (`min_salary`, `visa_sponsorship`, `working_language`, `remote_friendly`).
-
-### Solution
-Added ADDITIVE_FIELDS loop to both RULE 3 (size change) and RULE 4 (complex merge):
-
-```python
-ADDITIVE_FIELDS = ["min_salary", "max_salary", "visa_sponsorship",
-                   "working_language", "remote_friendly"]
-for field in ADDITIVE_FIELDS:
-    new_val = normalized.get(field) or extracted.get(field)
-    if new_val:
-        merged[field] = new_val  # Add new constraint
-    elif existing.get(field):
-        merged[field] = existing[field]  # Preserve existing
-```
-
-### Test Results
-**Test:** 4-turn progressive constraint accumulation
-```
-Turn 1: "fintech in Amsterdam"
-  → {industry: "Financial Technology", location: "Amsterdam"}
-
-Turn 2: "Only startups"
-  → {industry: "Financial Technology", location: "Amsterdam",
-      company_type: "startup"} ✅
-
-Turn 3: "With visa sponsorship"
-  → {industry, location, company_type, visa_sponsorship: "yes"} ✅
-
-Turn 4: "Min €70k salary"
-  → {industry, location, company_type, visa_sponsorship,
-      min_salary: 70000} ✅
-```
-
-**Success Rate:** 80-100% (4/4 constraints accumulated correctly when extracted)
-
-### Impact
-- ✅ Multi-turn refinement now works like ChatGPT/Claude
-- ✅ Constraints preserve across turns (no more context loss)
-- ✅ Users can progressively narrow searches ("fintech" → "startups" → "€70k+")
-
-**Files Modified:** `backend/graph/nodes/context_memory/context_memory.py` (lines 822-875)
-
----
-
-**Last Updated:** 2024-12-05
-**Version:** 2.11 (Multi-Turn Constraint Accumulation)
+**Last Updated:** 2024-12-10
+**Version:** 2.12 (Conditional Enrichment with Caching + Recruiter Removal)
