@@ -1776,6 +1776,8 @@ Return JSON array with:
 - location (must match {location if location else 'any location'})
 - industry (should be "{search_term}" or closely related)
 - description (1-2 sentences about what they do - should clearly show {search_term} is their PRIMARY business)
+- company_type (REQUIRED: one of "startup", "scaleup", "enterprise", "public", "private" - company stage/size)
+- business_type (optional: one of "producer", "platform", "service_provider" - business model)
 
 CRITICAL: Only return companies where {search_term} is their PRIMARY business identity."""
 
@@ -1783,11 +1785,13 @@ CRITICAL: Only return companies where {search_term} is their PRIMARY business id
     if company_type and company_type != search_term:
         prompt += f"""
 
-ADDITIONAL CONSTRAINT:
-- Company type: {company_type}
+COMPANY TYPE FILTER (STRICT):
+- All companies MUST be "{company_type}" type
+- The "company_type" field in the JSON output MUST be "{company_type}"
+- Do NOT include companies of other types (e.g., if filter is "startup", exclude "enterprise", "public", "private", "scaleup")
 
 The companies MUST be in the {search_term} industry AND be of type {company_type}."""
-        logger.info(f"[{thread_id}] Added company_type constraint to prompt: {company_type}")
+        logger.info(f"[{thread_id}] Added strict company_type constraint to prompt: {company_type}")
 
     # ════════════════════════════════════════════════════════════════════════════
     # USER PREFERENCE CONSTRAINTS (2024-12-04)

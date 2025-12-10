@@ -13,6 +13,8 @@ from utils.workflow_monitor import track_node, log_workflow_summary
 from typing import Dict, Any, List, Optional
 import json
 import logging
+import statistics
+from collections import Counter
 from datetime import datetime
 
 # Configure detailed logging
@@ -677,12 +679,56 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         # Fallback to template
         return _generate_template_response(strategy, context, thread_id)
 
+def _analyze_market_context(companies: List[Dict]) -> Dict[str, Any]:
+    """Analyze hiring market from company data to provide market intelligence"""
+    total_jobs = sum(c.get("active_job_count", 0) for c in companies)
+
+    hiring_intents = [c.get("hiring_intent_score", 0) for c in companies
+                      if c.get("hiring_intent_score")]
+    avg_hiring_intent = statistics.mean(hiring_intents) if hiring_intents else 0
+
+    skill_scores = [c.get("career_intelligence", {}).get("overall_match_score", 0.5)
+                    for c in companies]
+    avg_skill_match = statistics.mean(skill_scores) if skill_scores else 0.5
+
+    # Company type distribution
+    company_types = Counter(c.get("company_type", "company") for c in companies)
+
+    # Market sentiment based on hiring intent
+    if avg_hiring_intent > 0.7:
+        hiring_sentiment = "actively hiring"
+    elif avg_hiring_intent > 0.4:
+        hiring_sentiment = "selectively hiring"
+    else:
+        hiring_sentiment = "hiring conservatively"
+
+    return {
+        "total_jobs": total_jobs,
+        "avg_hiring_intent": avg_hiring_intent,
+        "avg_skill_match": avg_skill_match,
+        "company_types": company_types,
+        "hiring_sentiment": hiring_sentiment
+    }
+
+def _format_company_types(type_counter: Counter) -> str:
+    """Format company type distribution for display"""
+    items = []
+    for comp_type, count in type_counter.most_common(3):
+        items.append(f"{count} {comp_type}{'s' if count > 1 else ''}")
+    return ", ".join(items) if items else "various companies"
+
 def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
     """
-    Generate a SHORT, NATURAL response. Cards handle the details.
+    Generate a RICH, EDUCATIONAL response with market context.
 
-    PRINCIPLE: Use career intelligence for RANKING and ONE INSIGHT,
-    not for dumping data into the response.
+    New approach (8-12 sentences):
+    - Market context section: WHY these results exist, hiring dynamics
+    - Standout companies with insight
+    - Educational guidance about company types and trade-offs
+    - Career insights when available
+    - Actionable next steps
+
+    Cards handle detailed company info. Response provides context and guidance.
     """
 
     # Get basic data
@@ -732,10 +778,11 @@ USER'S MESSAGE: "{user_message}"
 FOUND: {total_company_count} more companies
 TOP COMPANIES: {', '.join(top_companies) if top_companies else 'Several good matches'}
 
-Write a SHORT response (2-3 sentences):
+Write a response (4-6 sentences):
 1. Acknowledge you have more options
-2. Mention 1-2 that stand out (just names, e.g., "{standout_phrase}")
-3. Offer a next step
+2. Brief comparison to previous batch if relevant
+3. Mention 1-2 that stand out (names only, e.g., "{standout_phrase}")
+4. Offer next step
 
 Example:
 "Here are {total_company_count} more companies to consider. {standout_phrase} for your experience. Want me to keep going or filter by something specific?"
@@ -743,80 +790,109 @@ Example:
 CRITICAL:
 - Use EXACT count: {total_company_count} companies
 - Mention companies by NAME only (don't explain why - cards show this)
-- Keep it to 2-3 sentences MAX
+- Keep it to 4-6 sentences MAX
 - DO NOT repeat what cards show
 
 Write your response:"""
 
     # ═══════════════════════════════════════════════════════════════════════
-    # NEW SEARCH PROMPT (SIMPLIFIED)
+    # NEW SEARCH PROMPT (RICH & EDUCATIONAL)
     # ═══════════════════════════════════════════════════════════════════════
-    # Cards handle details. Message adds warm acknowledgment + ONE insight.
+    # Provides market context, educational guidance, and career insights (8-12 sentences)
     # ═══════════════════════════════════════════════════════════════════════
     else:
-        # Build insight phrase (ONE insight only)
-        insight_phrase = ""
-        if common_skill_gap:
-            insight_phrase = f"Across these companies, building experience with {common_skill_gap} would strengthen your profile."
-        elif next_level_name:
-            insight_phrase = f"These roles align well with your path toward {next_level_name}."
+        # Analyze market context from company data
+        companies = context.get("companies", [])
+        market = _analyze_market_context(companies)
 
-        # Build resources phrase
-        resources = []
-        if event_count > 0:
-            resources.append(f"{event_count} event{'s' if event_count > 1 else ''}")
-        resources_phrase = f"I also found {' and '.join(resources)} in this space." if resources else ""
+        # Determine scenario for moderate adaptation
+        scenario = "standard"
+        if total_company_count > 10 and market['avg_skill_match'] > 0.7:
+            scenario = "many_strong"
+        elif total_company_count <= 3:
+            scenario = "few_matches"
+        elif market['avg_hiring_intent'] > 0.75:
+            scenario = "hot_market"
 
-        prompt = f"""You are Akira, a friendly career advisor.
+        scenario_hints = {
+            "many_strong": "Many great options - help user narrow down by comparing company characteristics",
+            "few_matches": "Limited options - explain why these specific companies are worth considering",
+            "hot_market": "Active hiring period - emphasize opportunity and suggest timely action",
+            "standard": "Balanced set of opportunities"
+        }
+
+        # Get years_to_next for career trajectory
+        years_to_next = career_summary.get("years_to_next", "")
+
+        # Format company types for display
+        company_types_str = _format_company_types(market['company_types'])
+
+        prompt = f"""You are Akira, a thoughtful career advisor providing educational, market-aware guidance.
 
 USER'S MESSAGE: "{user_message}"
-
-FOUND:
-- {total_company_count} companies
-{f"- {event_count} events" if event_count > 0 else ""}
-
 USER'S BACKGROUND: {background}
-TOP COMPANIES: {', '.join(top_companies) if top_companies else 'Several good matches'}
-{f"SKILL TO DEVELOP: {common_skill_gap}" if common_skill_gap else ""}
-{f"CAREER TRAJECTORY: Path toward {next_level_name}" if next_level_name else ""}
 
 ═══════════════════════════════════════════════════════════════════════
-Write a SHORT, WARM response (3-5 sentences):
+MARKET DATA
 ═══════════════════════════════════════════════════════════════════════
+Companies Found: {total_company_count}
+Company Mix (by stage/size): {company_types_str}
+Total Open Positions: {market['total_jobs']}
+Hiring Activity: {market['hiring_sentiment']}
+Average Skill Match: {market['avg_skill_match']:.0%}
 
-1. OPENING: Acknowledge background, state what you found
-   "Based on {background}, I found {total_company_count} companies."
+Top Companies (by career fit):
+1. {top_companies[0] if len(top_companies) > 0 else 'N/A'}
+2. {top_companies[1] if len(top_companies) > 1 else 'N/A'}
 
-2. STANDOUT: Mention which 2 companies stand out (NAMES ONLY, not why)
-   "{standout_phrase} for your experience."
-
-3. ONE INSIGHT (optional): Add ONE of these if available:
-   - Skill to develop: "{insight_phrase}"
-   - Career path: (already in insight_phrase if applicable)
-
-4. NEXT STEP: Offer one action
-   "Want me to filter by location, company size, or tell you more about any of these?"
-
-═══════════════════════════════════════════════════════════════════════
-EXAMPLE RESPONSE:
-═══════════════════════════════════════════════════════════════════════
-
-"Based on your Product Owner background in banking, I found 4 companies.
-Fastned and GreenFlux particularly stand out for your experience. Across
-these roles, building expertise in distributed energy systems would
-strengthen your profile. Want me to filter by location or company size?"
+Career Context:
+- Common Skill Gap: {common_skill_gap if common_skill_gap else 'None identified'}
+- Career Trajectory: {next_level_name + (' in ' + years_to_next if years_to_next else '') if next_level_name else 'Varies by company'}
 
 ═══════════════════════════════════════════════════════════════════════
-CRITICAL RULES:
+RESPONSE STRUCTURE (8-12 sentences total)
 ═══════════════════════════════════════════════════════════════════════
-- Use EXACT number: {total_company_count} companies
-- Mention top companies by NAME only (don't explain why - cards do this)
-- Include AT MOST one insight (skill gap OR career path, not both)
-- DO NOT repeat positioning advice (cards show this)
-- DO NOT mention skill percentages or scores
-- DO NOT use career level codes (M3, IC4)
-- DO NOT invent data
-- Keep it to 3-5 sentences MAX
+
+Write 4 sections:
+
+1. MARKET CONTEXT (3-4 sentences):
+   - Open with count: "I found {total_company_count} companies..."
+   - WHY user has these results (use company types: {company_types_str} and market data)
+   - Hiring activity insight (mention {market['total_jobs']} positions if significant, hiring sentiment: {market['hiring_sentiment']})
+   - User's position: explain {market['avg_skill_match']:.0%} match means strong/moderate fit
+
+2. STANDOUTS (1-2 sentences):
+   - Mention top 2 by NAME: {top_companies[0] if len(top_companies) > 0 else 'N/A'}, {top_companies[1] if len(top_companies) > 1 else 'N/A'}
+   - ONE unique insight about them (from their characteristics)
+
+3. EDUCATIONAL GUIDANCE (2-3 sentences):
+   - Explain company mix by stage/size (use {company_types_str})
+   - What to consider when choosing (e.g., early-stage startups vs established enterprises - equity vs stability)
+   - Career insight if available (skill gap: {common_skill_gap if common_skill_gap else 'None'}, path: {next_level_name if next_level_name else 'Varies'})
+
+4. NEXT STEPS (1-2 sentences):
+   - Specific actionable suggestion based on their context
+   - Alternative action
+
+═══════════════════════════════════════════════════════════════════════
+CRITICAL RULES
+═══════════════════════════════════════════════════════════════════════
+✅ DO:
+- Educate about market dynamics and industry landscape
+- Provide context for WHY they see these results
+- Use exact numbers: {total_company_count} companies, {market['total_jobs']} positions
+- Help them understand trade-offs between company types
+- Be specific with company names
+
+❌ DON'T:
+- Repeat detailed company info (cards show this)
+- List every company
+- Use career codes (IC4, M3)
+- Mention individual skill percentages
+- Exceed 12 sentences
+- Be generic
+
+SCENARIO GUIDANCE: {scenario_hints[scenario]}
 
 Write your response:"""
 

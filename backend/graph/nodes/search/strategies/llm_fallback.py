@@ -27,6 +27,7 @@ def _build_intent_aware_prompt(
     canonical_term: str,
     location: Optional[str],
     limit: int,
+    company_type: Optional[str] = None,
     user_profile: Dict[str, Any] = None
 ) -> str:
     """
@@ -42,12 +43,18 @@ def _build_intent_aware_prompt(
         canonical_term: The ontology's canonical form (e.g., "Computer & Electronic Product Manufacturing")
         location: Target location or None
         limit: Number of companies to find
+        company_type: Type/stage of company (startup, scaleup, enterprise, public, private)
         user_profile: Optional user profile for balanced generation
 
     Returns:
         Intent-aware prompt string
     """
     location_text = f" in {location}" if location and location.lower() not in ["remote", "any", "anywhere"] else ""
+
+    # Company type filter instruction
+    company_type_text = ""
+    if company_type:
+        company_type_text = f"\n\nCOMPANY TYPE FILTER: Only return {company_type} companies. Ensure all companies match this stage/size."
 
     # Balance instruction for user profile
     balance_instruction = ""
@@ -80,7 +87,7 @@ EXAMPLES to clarify intent:
   ❌ EXCLUDE: Chase, Wells Fargo, ING (traditional banks with apps)
 
 The user said "{raw_term}" - they want companies where {raw_term} is their IDENTITY, not just a feature.
-{balance_instruction}
+{balance_instruction}{company_type_text}
 
 Return JSON array with:
 - name (company name)
@@ -88,7 +95,8 @@ Return JSON array with:
 - location (must match {location if location else 'any location'})
 - industry (should be "{raw_term}" or closely related)
 - description (1-2 sentences about what they do - should clearly show {raw_term} is their PRIMARY business)
-- business_type (one of: "producer", "platform", "service_provider" - NOT "user" or "consumer")
+- company_type (REQUIRED: must be "{company_type}" if filter specified, otherwise one of: "startup", "scaleup", "enterprise", "public", "private")
+- business_type (one of: "producer", "platform", "service_provider" - describes business model)
 
 CRITICAL: Only return companies where {raw_term} is their PRIMARY business identity."""
 
@@ -180,6 +188,7 @@ async def llm_generate_companies(
         canonical_term=industry,
         location=location,
         limit=limit,
+        company_type=company_type,
         user_profile=user_profile
     )
 
