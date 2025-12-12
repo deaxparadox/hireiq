@@ -1011,27 +1011,25 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             raise HTTPException(status_code=500, detail="Database not available")
         
         # Check for existing save (prevent duplicates)
-        # IMPORTANT: We need to filter by both source AND the unique identifier (company_id or name)
-        existing_query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).eq('chat_id', request.chat_id).eq('source', request.source)
+        # FIX: Don't require chat_id match - a user shouldn't have duplicate companies
+        # regardless of which chat session they saved from
+        existing_query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id)
 
-        # Add company-specific filter based on source
+        # For DB companies with company_id, use company_id as primary identifier
         if request.source == 'db' and request.company_id:
-            # For database companies with valid company_id, filter by company_id
             existing_query = existing_query.eq('company_id', str(request.company_id))
-            logger.info(f"   - Duplicate check: source='db', company_id='{request.company_id}'")
+            logger.info(f"   - Duplicate check: company_id='{request.company_id}'")
 
         existing_result = existing_query.execute()
 
-        # Filter by company name in Python (works for both DB and LLM companies)
-        # This handles cases where company_id is null or for LLM companies
+        # Filter by company name in Python (catches all duplicates regardless of source/chat_id)
         if existing_result.data:
-            # Filter to exact name matches only
             existing_result.data = [
                 item for item in existing_result.data
                 if item.get('company_data', {}).get('name') == company_name
             ]
             if existing_result.data:
-                logger.info(f"   - Found existing save for '{company_name}' (will update)")
+                logger.info(f"   - Found existing save for '{company_name}' (will update instead of creating duplicate)")
         
         if existing_result.data:
             logger.info(f"   - Company already saved, updating status")
