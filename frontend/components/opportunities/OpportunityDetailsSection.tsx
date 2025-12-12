@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { ChevronDown, ChevronUp, Mail, Phone, Linkedin, Globe, ArrowRight } from 'lucide-react';
-import type { OpportunityDetailsSectionProps, Company, Recruiter } from './types';
+import type { OpportunityDetailsSectionProps, Company } from './types';
 
 export default function OpportunityDetailsSection({
   opportunity,
@@ -13,12 +13,11 @@ export default function OpportunityDetailsSection({
 }: OpportunityDetailsSectionProps) {
   const isCompany = 'industry' in opportunity;
   const company = isCompany ? (opportunity as Company) : null;
-  const recruiter = !isCompany ? (opportunity as Recruiter) : null;
 
   // Check if there's any content to show
   const hasContent = isCompany
     ? (company?.description || company?.featured_job || company?.founded || company?.headcount_growth_rate)
-    : (recruiter?.description || recruiter?.industries || recruiter?.email || recruiter?.phone || recruiter?.linkedin_url);
+    : false;
 
   if (!hasContent) {
     return null;
@@ -65,7 +64,7 @@ export default function OpportunityDetailsSection({
         <span className="flex items-center gap-2">
           {isExpanded
             ? 'Show less'
-            : `Show ${isCompany ? 'company' : 'recruiter'} details`
+            : 'Show company details'
           }
         </span>
         {isExpanded ? (
@@ -148,88 +147,6 @@ export default function OpportunityDetailsSection({
                       </div>
                     )}
                   </div>
-                </div>
-              )}
-            </>
-          )}
-
-          {/* Recruiter-specific content */}
-          {!isCompany && recruiter && (
-            <>
-              {/* Recruiter description */}
-              {recruiter.description && (
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-900 mb-2">
-                    About the recruiter
-                  </h4>
-                  <p className="text-sm text-gray-700 leading-relaxed">
-                    {recruiter.description}
-                  </p>
-                </div>
-              )}
-
-              {/* Industries served */}
-              {recruiter.industries && recruiter.industries.length > 0 && (
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-900 mb-2">
-                    Industries served
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {recruiter.industries.map((industry, index) => (
-                      <span
-                        key={index}
-                        className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
-                      >
-                        {industry}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Contact information */}
-              {(recruiter.email || recruiter.phone || recruiter.linkedin_url) && (
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-900 mb-3">
-                    Contact information
-                  </h4>
-                  <div className="flex flex-wrap items-center gap-3">
-                    {recruiter.email && (
-                      <button
-                        onClick={(e) => handleContactClick(e, `mailto:${recruiter.email}`)}
-                        className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
-                      >
-                        <Mail className="w-4 h-4" />
-                        <span>Email</span>
-                      </button>
-                    )}
-                    {recruiter.phone && (
-                      <button
-                        onClick={(e) => handleContactClick(e, `tel:${recruiter.phone}`)}
-                        className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
-                      >
-                        <Phone className="w-4 h-4" />
-                        <span>Call</span>
-                      </button>
-                    )}
-                    {recruiter.linkedin_url && (
-                      <button
-                        onClick={(e) => handleContactClick(e, recruiter.linkedin_url!)}
-                        className="flex items-center gap-2 px-3 py-2 text-sm text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
-                      >
-                        <Linkedin className="w-4 h-4" />
-                        <span>LinkedIn</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Website */}
-              {recruiter.website && (
-                <div className="flex items-center gap-2 text-sm text-gray-500">
-                  <Globe className="w-4 h-4" />
-                  <span className="truncate">{recruiter.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
                 </div>
               )}
             </>

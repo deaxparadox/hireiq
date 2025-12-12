@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { Building2, Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
-import type { OpportunityCardHeaderProps, Company, Recruiter } from './types';
+import type { OpportunityCardHeaderProps, Company } from './types';
 
 export default function OpportunityCardHeader({
   opportunity,
@@ -15,7 +15,6 @@ export default function OpportunityCardHeader({
 }: OpportunityCardHeaderProps) {
   const isCompany = 'industry' in opportunity;
   const company = isCompany ? (opportunity as Company) : null;
-  const recruiter = !isCompany ? (opportunity as Recruiter) : null;
 
   const handleSave = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -58,20 +57,6 @@ export default function OpportunityCardHeader({
           </span>
         );
       }
-    } else if (recruiter) {
-      // Recruiter industry tags
-      if (recruiter.industries && recruiter.industries.length > 0) {
-        recruiter.industries.slice(0, 2).forEach((industry, index) => {
-          tags.push(
-            <span
-              key={`industry-${index}`}
-              className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100"
-            >
-              {industry}
-            </span>
-          );
-        });
-      }
     }
 
     return tags;
@@ -82,28 +67,24 @@ export default function OpportunityCardHeader({
     const badges: JSX.Element[] = [];
 
     if (isCompany && company) {
-      // Work setup badge (Hybrid/Remote/On-site)
-      if (company.location) {
-        // Infer work style - you can add this field to Company interface if available
-        badges.push(
-          <span
-            key="workstyle"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100"
-          >
-            🏡 Hybrid
-          </span>
-        );
-      }
+      // Work setup badge (Hybrid/Remote/On-site) - data-driven
+      if (company.work_env_type) {
+        const workStyle = company.work_env_type === 'hybrid' ? '🏡 Hybrid'
+                        : company.work_env_type === 'remote' ? '🌍 Remote'
+                        : company.work_env_type === 'onsite' ? '🏢 On-site'
+                        : null;
 
-      // Work-life balance
-      badges.push(
-        <span
-          key="balance"
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 text-xs font-medium border border-rose-100"
-        >
-          ⚖️ Work-life balance
-        </span>
-      );
+        if (workStyle) {
+          badges.push(
+            <span
+              key="workstyle"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100"
+            >
+              {workStyle}
+            </span>
+          );
+        }
+      }
 
       // Fast growing (if applicable)
       if (company.headcount_growth_rate && parseFloat(company.headcount_growth_rate.replace('%', '')) > 20) {

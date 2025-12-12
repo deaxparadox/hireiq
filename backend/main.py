@@ -1537,7 +1537,15 @@ async def browse_companies(
                 "is_trending": sort == 'trending' and idx < 3,
                 "is_new": sort == 'newest' and idx < 5,
                 # Add match score for best_match mode
-                "match_score": match_score
+                "match_score": match_score,
+                # Add enrichment fields (from enrichment service if enrich=true)
+                "match_reasons": c.get("match_reasons"),
+                "positioning_advice": c.get("positioning_advice"),
+                "career_intelligence": c.get("career_intelligence"),
+                "skill_match_score": c.get("skill_match_score"),
+                "industry_fit_score": c.get("industry_fit_score"),
+                "overall_career_score": c.get("overall_career_score"),
+                "key_insights": c.get("key_insights")
             })
 
         logger.info(f"   - Found: {len(companies)} companies (after filtering)")
