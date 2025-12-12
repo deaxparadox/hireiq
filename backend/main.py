@@ -1668,29 +1668,45 @@ async def delete_saved_company(request: Request):
         if not db_auth_manager.is_available():
             raise HTTPException(status_code=503, detail="Database unavailable")
         
-        # Find the saved company using the same logic as the save endpoint
-        # IMPORTANT: Filter by source to prevent finding wrong company
-        query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).eq('chat_id', chat_id).eq('source', source)
+        # Find the saved company - try multiple strategies
+        # Strategy 1: Exact match with chat_id (original behavior)
+        # Strategy 2: Fallback to user_id + company_name only (for cross-session deletes)
 
-        # Add company-specific filter based on source
-        if source == 'db' and company_id:
-            # For database companies with valid company_id, filter by company_id
-            query = query.eq('company_id', str(company_id))
-            logger.info(f"   - Delete query: source='db', company_id='{company_id}'")
+        existing_result = None
 
-        existing_result = query.execute()
+        # Strategy 1: Try exact match first (user_id + chat_id + source)
+        if chat_id and source:
+            query = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).eq('chat_id', chat_id).eq('source', source)
 
-        # Filter by company name in Python (works for both DB and LLM companies)
-        # This handles cases where company_id is null or for LLM companies
-        if existing_result.data:
-            existing_result.data = [
-                item for item in existing_result.data
-                if item.get('company_data', {}).get('name') == company_name
-            ]
+            if source == 'db' and company_id:
+                query = query.eq('company_id', str(company_id))
+                logger.info(f"   - Delete query (exact): source='db', company_id='{company_id}'")
+
+            existing_result = query.execute()
+
+            # Filter by company name
             if existing_result.data:
-                logger.info(f"   - Found saved company to delete: '{company_name}'")
-        
-        if not existing_result.data:
+                existing_result.data = [
+                    item for item in existing_result.data
+                    if item.get('company_data', {}).get('name') == company_name
+                ]
+
+        # Strategy 2: Fallback - find by user_id + company_name only
+        if not existing_result or not existing_result.data:
+            logger.info(f"   - Exact match failed, trying fallback (user_id + company_name)")
+            fallback_result = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).execute()
+
+            if fallback_result.data:
+                existing_result = fallback_result
+                existing_result.data = [
+                    item for item in existing_result.data
+                    if item.get('company_data', {}).get('name') == company_name
+                ]
+
+        if existing_result and existing_result.data:
+            logger.info(f"   - Found saved company to delete: '{company_name}'")
+
+        if not existing_result or not existing_result.data:
             logger.error(f"❌ Saved company not found: {company_name}")
             raise HTTPException(status_code=404, detail=f"Saved company '{company_name}' not found")
         
