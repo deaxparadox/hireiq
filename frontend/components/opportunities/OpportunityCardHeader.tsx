@@ -67,11 +67,12 @@ export default function OpportunityCardHeader({
     const badges: JSX.Element[] = [];
 
     if (isCompany && company) {
-      // Work setup badge (Hybrid/Remote/On-site) - data-driven
+      // Work setup badge (Hybrid/Remote/On-site/Flexible) - data-driven
       if (company.work_env_type) {
         const workStyle = company.work_env_type === 'hybrid' ? '🏡 Hybrid'
                         : company.work_env_type === 'remote' ? '🌍 Remote'
                         : company.work_env_type === 'onsite' ? '🏢 On-site'
+                        : company.work_env_type === 'flexible' ? '🔄 Flexible'
                         : null;
 
         if (workStyle) {
