@@ -681,13 +681,16 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
 
 def _analyze_market_context(companies: List[Dict]) -> Dict[str, Any]:
     """Analyze hiring market from company data to provide market intelligence"""
-    total_jobs = sum(c.get("active_job_count", 0) for c in companies)
+    # FIX: Use `or 0` to handle both missing keys AND explicit None values
+    total_jobs = sum((c.get("active_job_count") or 0) for c in companies)
 
-    hiring_intents = [c.get("hiring_intent_score", 0) for c in companies
+    # FIX: Use `or 0` for hiring_intent_score to handle None values
+    hiring_intents = [(c.get("hiring_intent_score") or 0) for c in companies
                       if c.get("hiring_intent_score")]
     avg_hiring_intent = statistics.mean(hiring_intents) if hiring_intents else 0
 
-    skill_scores = [c.get("career_intelligence", {}).get("overall_match_score", 0.5)
+    # FIX: Use `or {}` for career_intelligence to handle None, then `or 0.5` for score
+    skill_scores = [(c.get("career_intelligence") or {}).get("overall_match_score") or 0.5
                     for c in companies]
     avg_skill_match = statistics.mean(skill_scores) if skill_scores else 0.5
 
