@@ -115,77 +115,64 @@ class CompanyInfo(BaseModel):
     employee_count: Optional[int] = Field(None, description="Employee count (Supabase enriched)")
 
     # ========================================================================
-    # CATEGORY 1: WORK ENVIRONMENT & CULTURE (8 fields)
+    # CATEGORY 1: WORK ENVIRONMENT & CULTURE (5 fields - simplified)
+    # Removed phantom fields: flexibility, engineering_culture, employee_benefits
+    # Renamed: relocation_support → visa_sponsorship
     # ========================================================================
     work_env_type: Optional[str] = Field(None, description="Remote/Hybrid/Onsite")
-    flexibility: Optional[str] = Field(None, description="Work flexibility policies")
     working_language: Optional[List[str]] = Field(default_factory=list, description="Working languages")
     culture_keywords: Optional[List[str]] = Field(default_factory=list, description="Culture descriptors")
-    engineering_culture: Optional[List[str]] = Field(default_factory=list, description="Engineering practices")
     perks: Optional[List[str]] = Field(default_factory=list, description="Company perks")
-    employee_benefits: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Structured benefits (JSONB)")
-    relocation_support: Optional[str] = Field(None, description="Relocation assistance")
+    visa_sponsorship: Optional[str] = Field(None, description="Visa sponsorship and relocation support")
 
     # ========================================================================
-    # CATEGORY 2: CAREER & FUNCTIONS (2 fields)
-    # ========================================================================
-    career_growth: Optional[str] = Field(None, description="Career growth opportunities")
-    functions: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Available roles/functions (JSONB)")
-
-    # ========================================================================
-    # CATEGORY 3: COMPENSATION (2 fields)
+    # CATEGORY 2: COMPENSATION (1 field - simplified)
+    # Removed phantom fields: compensation_competitiveness_score
     # ========================================================================
     salary_ranges: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Salary data by role (JSONB)")
-    compensation_competitiveness_score: Optional[float] = Field(None, description="Compensation benchmarking score")
 
     # ========================================================================
-    # CATEGORY 4: COMPANY HEALTH & STABILITY (6 fields)
+    # CATEGORY 3: COMPANY HEALTH & STABILITY (3 fields - simplified)
+    # Removed phantom fields: hiring_trends, layoff_risk_score, headcount_growth_rate
+    # Renamed: revenue_growth_rate → revenue_band
     # ========================================================================
     funding_status: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Funding rounds (JSONB)")
     recent_layoffs: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Layoff history (JSONB)")
-    hiring_trends: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Hiring patterns (JSONB)")
-    layoff_risk_score: Optional[float] = Field(None, description="Layoff risk assessment")
-    revenue_growth_rate: Optional[str] = Field(None, description="Revenue growth trajectory")
-    headcount_growth_rate: Optional[str] = Field(None, description="Headcount growth trajectory")
+    revenue_band: Optional[str] = Field(None, description="Revenue band/category")
 
     # ========================================================================
-    # CATEGORY 5: HIRING INTELLIGENCE (6 fields)
+    # CATEGORY 4: HIRING INTELLIGENCE (1 field - simplified)
+    # Removed phantom fields: posting_frequency_30d, hiring_urgency_indicators,
+    #   recent_job_postings, hiring_intent_score, hiring_process
     # ========================================================================
     active_job_count: Optional[int] = Field(None, description="Current job openings")
-    posting_frequency_30d: Optional[int] = Field(None, description="Job postings in last 30 days")
-    hiring_urgency_indicators: Optional[List[str]] = Field(default_factory=list, description="Hiring urgency signals")
-    recent_job_postings: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Recent job listings (JSONB)")
-    hiring_intent_score: Optional[float] = Field(None, description="Hiring likelihood score")
-    hiring_process: Optional[List[str]] = Field(default_factory=list, description="Interview process steps")
 
     # ========================================================================
-    # CATEGORY 6: REVIEWS & REPUTATION (3 fields)
+    # CATEGORY 5: REVIEWS & REPUTATION (1 field - simplified)
+    # Removed phantom fields: overall_sentiment, unique_value_props
     # ========================================================================
     review_scores: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Review ratings (JSONB)")
-    overall_sentiment: Optional[str] = Field(None, description="Overall sentiment rating")
-    unique_value_props: Optional[List[str]] = Field(default_factory=list, description="Unique differentiators")
 
     # ========================================================================
-    # CATEGORY 7: TECH & SKILLS (3 fields)
+    # CATEGORY 6: TECH & SKILLS (2 fields - simplified)
+    # Removed phantom fields: skills_fingerprint
     # ========================================================================
     tech_stack: Optional[List[str]] = Field(default_factory=list, description="Technologies used")
     required_skills: List[str] = Field(default_factory=list, description="Required skills")
-    skills_fingerprint: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Skill distribution (JSONB)")
 
     # ========================================================================
-    # CATEGORY 8: DIVERSITY & INCLUSION (1 field)
+    # CATEGORY 7: DIVERSITY & INCLUSION (1 field)
     # ========================================================================
     diversity_inclusion: Optional[Dict[str, Any]] = Field(default_factory=dict, description="D&I metrics (JSONB)")
 
     # ========================================================================
-    # CATEGORY 9: METADATA & ASSETS (7 fields)
+    # CATEGORY 8: METADATA & ASSETS (4 fields - simplified)
+    # Removed phantom fields: market_position, competitor_intel
     # ========================================================================
     confidence_scores: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Data quality scores (JSONB)")
     data_sources: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Source tracking (JSONB)")
     logo_url: Optional[str] = Field(None, description="Company logo URL")
     career_page_urls: Optional[List[str]] = Field(default_factory=list, description="Career site links")
-    market_position: Optional[str] = Field(None, description="Market standing")
-    competitor_intel: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Competitive landscape (JSONB)")
 
     # Timestamps
     created_at: Optional[datetime] = Field(None, description="Record creation timestamp")

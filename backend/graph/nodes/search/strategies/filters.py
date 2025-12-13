@@ -163,9 +163,8 @@ def apply_enriched_filters(query, filters: Dict[str, Any], thread_id: str):
         # - Support JSONB querying for semi-structured data (PostgreSQL best practices)
         # ════════════════════════════════════════════════════════════════════════════
 
-        # FILTER 1: Visa Sponsorship / Relocation Support
-        # Maps to: relocation_support column (JSONB field with visa/relocation data)
-        # Industry standard: Google Jobs API uses custom attributes for visa filtering
+        # FILTER 1: Visa Sponsorship
+        # Maps to: visa_sponsorship column (renamed from relocation_support)
         if filters.get("visa_sponsorship"):
             visa_required = filters["visa_sponsorship"]
 
@@ -174,17 +173,10 @@ def apply_enriched_filters(query, filters: Dict[str, Any], thread_id: str):
             visa_needs_support = visa_required in ["yes", "required", True, "true", "1", 1]
 
             if visa_needs_support:
-                # Filter companies that offer relocation_support
-                # Using JSONB operators: ->> for text extraction, IS NOT NULL for existence check
-                # Pattern: relocation_support->'visa_sponsorship' IS NOT NULL
-                # OR relocation_support->>'offers_visa' = 'true'
-                # OR relocation_support IS NOT NULL (has any relocation data)
-
-                # Since relocation_support is JSONB, we check if it's not null/empty
-                # Companies with relocation_support data are assumed to offer some form of support
-                query = query.not_.is_("relocation_support", "null")
+                # Filter companies that offer visa_sponsorship
+                query = query.not_.is_("visa_sponsorship", "null")
                 logger.info(f"[{thread_id}] ✓ Applied visa_sponsorship filter: requires visa support")
-                logger.debug(f"[{thread_id}]   Filter condition: relocation_support IS NOT NULL")
+                logger.debug(f"[{thread_id}]   Filter condition: visa_sponsorship IS NOT NULL")
             else:
                 logger.debug(f"[{thread_id}] ⊘ Visa sponsorship not required, no filter applied")
 

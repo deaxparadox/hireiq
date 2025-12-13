@@ -127,24 +127,20 @@ DIMENSION_SCORING_CONFIG = {
     },
     "compensation_package": {
         "company_fields": ["name", "description"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["salary_ranges", "compensation_competitiveness_score", "funding_status"],
-        "use_enriched_data": True,  # Prefer enriched data over heuristics
+        "enriched_fields": ["salary_ranges", "funding_status"],
+        "use_enriched_data": True,
         "positive_indicators": ["unicorn", "well-funded", "series", "ipo", "public", "enterprise", "faang", "big tech"],
         "indicator_bonus": 0.3,
         "equity_indicators": ["startup", "early-stage", "growth", "scale-up"],
         "equity_bonus": 0.2,
-        # Scoring weights for enriched data
         "enriched_scoring": {
-            "salary_ranges_weight": 0.4,  # 40% weight if salary data available
-            "comp_score_weight": 0.35,     # 35% weight for competitiveness score
-            "funding_weight": 0.25          # 25% weight for funding status
+            "salary_ranges_weight": 0.6,
+            "funding_weight": 0.4
         }
     },
     "work_life_balance": {
         "company_fields": ["description"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["flexibility", "perks", "employee_benefits", "work_env_type", "review_scores"],
+        "enriched_fields": ["perks", "work_env_type", "review_scores"],
         "use_enriched_data": True,
         "positive_indicators": ["work-life", "flexible", "balance", "wellness", "mental health", "benefits", "pto"],
         "indicator_bonus": 0.3,
@@ -152,35 +148,29 @@ DIMENSION_SCORING_CONFIG = {
         "size_bonus_medium": 0.05,
         "known_good_companies": ["atlassian", "salesforce", "microsoft", "google", "netflix"],
         "known_company_bonus": 0.2,
-        # Scoring weights for enriched data
         "enriched_scoring": {
-            "flexibility_weight": 0.3,      # 30% for flexibility policies
-            "perks_weight": 0.25,           # 25% for perks list
-            "benefits_weight": 0.25,        # 25% for structured benefits
-            "work_env_weight": 0.1,         # 10% for work environment type
-            "review_score_weight": 0.1      # 10% for review scores
+            "perks_weight": 0.5,
+            "work_env_weight": 0.3,
+            "review_score_weight": 0.2
         }
     },
     "location_flexibility": {
         "company_fields": ["description", "name"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["work_env_type", "flexibility", "relocation_support", "working_language"],
+        "enriched_fields": ["work_env_type", "visa_sponsorship", "working_language"],
         "use_enriched_data": True,
         "remote_indicators": ["remote", "distributed", "work from anywhere", "location independent", "hybrid", "flexible location"],
         "remote_bonus": 0.4,
         "tech_company_bonus": 0.1,
         "global_bonus": 0.1,
         "enriched_scoring": {
-            "work_env_weight": 0.45,       # 45% for explicit work environment
-            "flexibility_weight": 0.25,     # 25% for flexibility policies
-            "relocation_weight": 0.15,      # 15% for relocation support
-            "language_weight": 0.15         # 15% for working languages
+            "work_env_weight": 0.5,
+            "visa_sponsorship_weight": 0.25,
+            "language_weight": 0.25
         }
     },
     "career_growth": {
         "company_fields": ["description", "size"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["career_growth", "headcount_growth_rate", "active_job_count", "posting_frequency_30d", "functions"],
+        "enriched_fields": ["active_job_count"],
         "use_enriched_data": True,
         "growth_indicators": ["career", "growth", "development", "learning", "advancement", "promotion", "mentorship"],
         "indicator_bonus": 0.3,
@@ -188,141 +178,112 @@ DIMENSION_SCORING_CONFIG = {
         "fast_growing_bonus": 0.2,
         "size_bonus": 0.1,
         "enriched_scoring": {
-            "career_growth_text_weight": 0.3,   # 30% for career growth description
-            "headcount_growth_weight": 0.25,     # 25% for headcount growth
-            "active_jobs_weight": 0.25,          # 25% for active job count
-            "posting_frequency_weight": 0.1,     # 10% for hiring velocity
-            "functions_weight": 0.1              # 10% for career paths/functions
+            "active_jobs_weight": 1.0
         }
     },
     "company_stability": {
         "company_fields": ["description"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["funding_status", "recent_layoffs", "layoff_risk_score", "revenue_growth_rate"],
+        "enriched_fields": ["funding_status", "recent_layoffs", "revenue_band"],
         "use_enriched_data": True,
         "stability_indicators": ["established", "profitable", "public", "funded", "series", "stable", "secure"],
         "indicator_bonus": 0.3,
         "age_bonus_10plus": 0.2,
         "age_bonus_5plus": 0.1,
         "enriched_scoring": {
-            "funding_weight": 0.3,          # 30% for funding status
-            "layoffs_weight": 0.3,          # 30% for layoff history
-            "layoff_risk_weight": 0.25,     # 25% for layoff risk score
-            "revenue_growth_weight": 0.15   # 15% for revenue trajectory
+            "funding_weight": 0.5,
+            "layoffs_weight": 0.3,
+            "revenue_band_weight": 0.2
         }
     },
     "tech_stack": {
         "company_fields": ["description", "name"],
         "profile_fields": ["skills"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["tech_stack", "engineering_culture", "skills_fingerprint"],
+        "enriched_fields": ["tech_stack"],
         "use_enriched_data": True,
         "tech_indicators": ["python", "javascript", "react", "ai", "ml", "cloud", "aws", "docker", "kubernetes"],
         "skill_match_bonus": 0.1,
         "modern_indicators": ["modern", "cutting-edge", "latest", "innovative", "tech stack"],
         "modern_bonus": 0.2,
         "enriched_scoring": {
-            "tech_stack_weight": 0.5,          # 50% for actual tech stack array
-            "engineering_culture_weight": 0.3, # 30% for engineering practices
-            "skills_fingerprint_weight": 0.2   # 20% for skill distribution
+            "tech_stack_weight": 1.0
         }
     },
     "purpose_culture": {
         "company_fields": ["description"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["culture_keywords", "review_scores", "overall_sentiment"],
+        "enriched_fields": ["culture_keywords", "review_scores"],
         "use_enriched_data": True,
         "purpose_indicators": ["mission", "purpose", "impact", "social", "sustainability", "environment", "community"],
         "indicator_bonus": 0.3,
         "purpose_companies": ["b-corp", "benefit corp", "social impact", "nonprofit"],
         "purpose_company_bonus": 0.2,
         "enriched_scoring": {
-            "culture_keywords_weight": 0.4,    # 40% for culture keywords
-            "review_scores_weight": 0.35,      # 35% for review scores
-            "sentiment_weight": 0.25           # 25% for overall sentiment
+            "culture_keywords_weight": 0.6,
+            "review_scores_weight": 0.4
         }
     },
     "diversity_inclusion": {
         "company_fields": ["description", "size"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["diversity_inclusion", "review_scores"],
+        "enriched_fields": ["review_scores"],
         "use_enriched_data": True,
         "di_indicators": ["diverse", "inclusion", "equity", "belonging", "equal opportunity", "inclusive"],
         "indicator_bonus": 0.3,
         "size_bonus": 0.1,
         "enriched_scoring": {
-            "di_metrics_weight": 0.7,     # 70% for actual D&I metrics
-            "review_scores_weight": 0.3   # 30% for review scores
+            "review_scores_weight": 1.0
         }
     },
     "leadership_management": {
         "company_fields": ["description", "size"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["review_scores", "overall_sentiment"],
+        "enriched_fields": ["review_scores"],
         "use_enriched_data": True,
         "leadership_indicators": ["leadership", "management", "mentorship", "coaching", "supportive"],
         "indicator_bonus": 0.3,
         "size_bonus": 0.1,
         "enriched_scoring": {
-            "review_scores_weight": 0.7,   # 70% for leadership ratings
-            "sentiment_weight": 0.3        # 30% for overall sentiment
+            "review_scores_weight": 1.0
         }
     },
     "client_base_projects": {
         "company_fields": ["description", "industry"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["market_position", "competitor_intel"],
-        "use_enriched_data": True,
+        "enriched_fields": [],
+        "use_enriched_data": False,
         "project_indicators": ["enterprise", "fortune", "global", "innovative", "cutting-edge", "complex"],
         "indicator_bonus": 0.3,
         "consulting_indicators": ["consulting", "agency", "services"],
         "consulting_bonus": 0.2,
-        "enriched_scoring": {
-            "market_position_weight": 0.6,   # 60% for market standing
-            "competitor_intel_weight": 0.4   # 40% for client insights
-        }
+        "enriched_scoring": {}
     },
     "reputation": {
         "company_fields": ["description", "name"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["review_scores", "overall_sentiment", "market_position"],
+        "enriched_fields": ["review_scores"],
         "use_enriched_data": True,
         "reputation_indicators": ["award", "recognized", "leading", "top", "best", "prestigious"],
         "indicator_bonus": 0.3,
         "well_known_companies": ["google", "microsoft", "amazon", "apple", "meta", "netflix", "uber", "airbnb"],
         "well_known_bonus": 0.2,
         "enriched_scoring": {
-            "review_scores_weight": 0.45,    # 45% for review ratings
-            "sentiment_weight": 0.3,         # 30% for sentiment
-            "market_position_weight": 0.25   # 25% for market standing
+            "review_scores_weight": 1.0
         }
     },
     "role_fit": {
         "company_fields": ["description"],
         "profile_fields": ["target_role", "skills"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["functions", "recent_job_postings", "skills_fingerprint"],
-        "use_enriched_data": True,
+        "enriched_fields": [],
+        "use_enriched_data": False,
         "role_match_bonus": 0.3,
         "skill_match_bonus_per": 0.1,
         "max_skill_matches": 3,
-        "enriched_scoring": {
-            "functions_weight": 0.35,          # 35% for available roles
-            "job_postings_weight": 0.35,       # 35% for active roles
-            "skills_fingerprint_weight": 0.3   # 30% for skill requirements
-        }
+        "enriched_scoring": {}
     },
     "team_dynamics": {
         "company_fields": ["description", "size"],
-        # NEW: Enriched Supabase fields
-        "enriched_fields": ["review_scores", "engineering_culture"],
+        "enriched_fields": ["review_scores"],
         "use_enriched_data": True,
         "team_indicators": ["collaborative", "team", "culture", "agile", "cross-functional"],
         "indicator_bonus": 0.3,
         "medium_size_bonus": 0.1,
         "enriched_scoring": {
-            "review_scores_weight": 0.6,         # 60% for team ratings
-            "engineering_culture_weight": 0.4   # 40% for engineering practices
+            "review_scores_weight": 1.0
         }
     }
 }
@@ -375,7 +336,7 @@ Requirements:
 6. Consider the user's professional background when selecting relevant companies
 7. Diverse locations if no location specified{exclusions_text}
 
-For each company provide EXACTLY this JSON structure (PHASE 3 ENRICHED - includes ALL new Supabase fields):
+For each company provide EXACTLY this JSON structure:
 {{
   "name": "Exact Company Name",
   "industries": ["Industry1", "Industry2"],
@@ -387,48 +348,32 @@ For each company provide EXACTLY this JSON structure (PHASE 3 ENRICHED - include
   "founded": 2020,
 
   "work_env_type": "Remote/Hybrid/Onsite",
-  "flexibility": "High/Medium/Low flexibility description",
   "working_language": ["English", "Spanish"],
   "culture_keywords": ["innovative", "collaborative", "fast-paced"],
-  "engineering_culture": ["agile", "code-review", "ci/cd"],
   "perks": ["unlimited-pto", "gym-membership", "remote-work"],
-  "relocation_support": "Yes/No/Details",
-
-  "career_growth": "Strong/Medium/Limited growth opportunities",
+  "visa_sponsorship": "Yes/No/Details",
 
   "tech_stack": ["Python", "React", "AWS"],
-  "required_skills": ["skill1", "skill2", "skill3"],
-
-  "active_job_count": 25,
-  "hiring_urgency_indicators": ["urgent-hiring", "expanding-team"],
-
-  "overall_sentiment": "positive/neutral/negative",
-  "unique_value_props": ["prop1", "prop2"]
+  "active_job_count": 25
 }}
 
-CRITICAL DATA TYPE REQUIREMENTS (PHASE 3 ENRICHED SCHEMA):
+CRITICAL DATA TYPE REQUIREMENTS:
 - "industries" MUST be an ARRAY of the company's actual business industries (e.g., ["Manufacturing", "Technology"] for Apple)
-  📋 FRAMEWORK NOTE: Proper industry assignment is crucial for ontology-based scoring
 - "employee_count" MUST be a number representing approximate headcount
 - "company_type" MUST be a single string: "private" or "public" (NO ARRAYS/LISTS)
 - "location" MUST be a single string: "City, Country" format (NO ARRAYS/LISTS)
 - "work_env_type" MUST be one of: Remote, Hybrid, Onsite
-- "flexibility" MUST be a text description (not a boolean)
 - "tech_stack" MUST be an ARRAY of specific technologies used
 - "culture_keywords" MUST be an ARRAY of adjectives describing culture
-- "engineering_culture" MUST be an ARRAY of practices (agile, ci/cd, etc.)
 - "perks" MUST be an ARRAY of specific perks offered
 - "working_language" MUST be an ARRAY of languages used at work
 - "active_job_count" MUST be a number (0 if not hiring)
-- "hiring_urgency_indicators" MUST be an ARRAY (empty if not urgent)
-- "career_growth" MUST be a text description
-- "overall_sentiment" MUST be one of: positive, neutral, negative
-- "unique_value_props" MUST be an ARRAY of unique differentiators
+- "visa_sponsorship" MUST be Yes/No or details about visa support
 
 IMPORTANT:
 - Do NOT include match_reasons, relevance_score, or any other fields
 - Match reasons will be generated separately by our matching system
-- Return ONLY a JSON array of {limit} companies with ALL the enriched fields above
+- Return ONLY a JSON array of {limit} companies with the fields above
 - Prioritize accuracy over completeness - omit fields if data is unknown"""
 
 # Company type constraints for LLM prompts

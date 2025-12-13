@@ -27,9 +27,7 @@ class CompanySignals:
     tech_stack: List[str]
     funding_status: str
     funding_stage: str
-    hiring_urgency: List[str]
     active_job_count: int
-    headcount_growth_rate: str
     culture_keywords: List[str]
     remote_policy: str
     company_type: str
@@ -37,7 +35,6 @@ class CompanySignals:
     industry: str
     review_scores: Dict[str, Any]
     perks: List[str]
-    engineering_culture: List[str]
 
 
 @dataclass
@@ -134,17 +131,14 @@ class PositioningAdviceService:
             tech_stack=company.get("tech_stack", []) or [],
             funding_status=str(funding_status) if funding_status else "",
             funding_stage=funding_stage,
-            hiring_urgency=company.get("hiring_urgency_indicators", []) or [],
             active_job_count=company.get("active_job_count", 0) or 0,
-            headcount_growth_rate=company.get("headcount_growth_rate", "") or "",
-            culture_keywords=company.get("glassdoor_culture_keywords", []) or [],
-            remote_policy=company.get("work_env_type", "") or company.get("flexibility", "") or "",
+            culture_keywords=company.get("culture_keywords", []) or [],
+            remote_policy=company.get("work_env_type", "") or "",
             company_type=company.get("company_type", "") or "",
             size=company.get("size", "") or "",
             industry=industry,
             review_scores=company.get("review_scores", {}) or {},
-            perks=company.get("perks", []) or [],
-            engineering_culture=company.get("engineering_culture", []) or []
+            perks=company.get("perks", []) or []
         )
 
     async def _generate_advice_from_signals(

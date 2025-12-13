@@ -119,58 +119,35 @@ def calculate_enriched_score(company: Dict[str, Any], dimension: str, config: Di
     score = 0.5  # Base score when using enriched data
     weights_used = []
 
-    # COMPENSATION PACKAGE - Use salary ranges, comp score, funding
+    # COMPENSATION PACKAGE - Use salary ranges and funding
     if dimension == "compensation_package":
         salary_ranges = company.get("salary_ranges", {})
-        comp_score = company.get("compensation_competitiveness_score")
         funding = company.get("funding_status", {})
 
         if salary_ranges and isinstance(salary_ranges, dict) and salary_ranges:
-            score += 0.3 * enriched_scoring.get("salary_ranges_weight", 0.4)
+            score += 0.3 * enriched_scoring.get("salary_ranges_weight", 0.6)
             weights_used.append("salary_ranges")
 
-        if comp_score is not None:
-            # Normalize comp_score (assume 0-100 scale) to 0-1
-            normalized = min(comp_score / 100.0, 1.0) if comp_score > 1 else comp_score
-            score += normalized * enriched_scoring.get("comp_score_weight", 0.35)
-            weights_used.append("comp_score")
-
         if funding and isinstance(funding, dict) and funding:
-            # Has funding = positive signal
-            score += 0.25 * enriched_scoring.get("funding_weight", 0.25)
+            score += 0.25 * enriched_scoring.get("funding_weight", 0.4)
             weights_used.append("funding")
 
-    # WORK LIFE BALANCE - Use flexibility, perks, benefits, work_env, reviews
+    # WORK LIFE BALANCE - Use perks, work_env, reviews
     elif dimension == "work_life_balance":
-        flexibility = company.get("flexibility", "")
         perks = company.get("perks", [])
-        benefits = company.get("employee_benefits", {})
         work_env = company.get("work_env_type", "")
         reviews = company.get("review_scores", {})
-
-        if flexibility:
-            # Flexibility mentions positive indicators
-            flex_bonus = 0.3 if any(term in flexibility.lower() for term in ["high", "flexible", "unlimited"]) else 0.15
-            score += flex_bonus * enriched_scoring.get("flexibility_weight", 0.3)
-            weights_used.append("flexibility")
 
         if perks and len(perks) > 0:
             # More perks = better score (cap at 10 perks)
             perks_score = min(len(perks) / 10.0, 1.0) * 0.35
-            score += perks_score * enriched_scoring.get("perks_weight", 0.25)
+            score += perks_score * enriched_scoring.get("perks_weight", 0.5)
             weights_used.append("perks")
-
-        if benefits and isinstance(benefits, dict) and benefits:
-            # Has structured benefits = positive
-            benefit_count = len(benefits.keys())
-            benefits_score = min(benefit_count / 8.0, 1.0) * 0.3
-            score += benefits_score * enriched_scoring.get("benefits_weight", 0.25)
-            weights_used.append("benefits")
 
         if work_env:
             # Remote/Hybrid = bonus
             env_bonus = 0.2 if any(term in work_env.lower() for term in ["remote", "hybrid"]) else 0.1
-            score += env_bonus * enriched_scoring.get("work_env_weight", 0.1)
+            score += env_bonus * enriched_scoring.get("work_env_weight", 0.3)
             weights_used.append("work_env")
 
         if reviews and isinstance(reviews, dict):
@@ -178,94 +155,55 @@ def calculate_enriched_score(company: Dict[str, Any], dimension: str, config: Di
             if wlb_score:
                 # Assume 0-5 scale, normalize to 0-1
                 normalized = min(float(wlb_score) / 5.0, 1.0)
-                score += normalized * enriched_scoring.get("review_score_weight", 0.1)
+                score += normalized * enriched_scoring.get("review_score_weight", 0.2)
                 weights_used.append("review_scores")
 
-    # LOCATION FLEXIBILITY - Use work_env_type, flexibility, relocation, languages
+    # LOCATION FLEXIBILITY - Use work_env_type, visa_sponsorship, languages
     elif dimension == "location_flexibility":
         work_env = company.get("work_env_type", "")
-        flexibility = company.get("flexibility", "")
-        relocation = company.get("relocation_support", "")
+        visa_sponsorship = company.get("visa_sponsorship", "")
         languages = company.get("working_language", [])
 
         if work_env:
             # Strong signal from work_env_type
             if "remote" in work_env.lower():
-                score += 0.45 * enriched_scoring.get("work_env_weight", 0.45)
+                score += 0.45 * enriched_scoring.get("work_env_weight", 0.5)
             elif "hybrid" in work_env.lower():
-                score += 0.3 * enriched_scoring.get("work_env_weight", 0.45)
+                score += 0.3 * enriched_scoring.get("work_env_weight", 0.5)
             weights_used.append("work_env")
 
-        if flexibility:
-            flex_bonus = 0.3 if "high" in flexibility.lower() else 0.15
-            score += flex_bonus * enriched_scoring.get("flexibility_weight", 0.25)
-            weights_used.append("flexibility")
-
-        if relocation:
-            score += 0.2 * enriched_scoring.get("relocation_weight", 0.15)
-            weights_used.append("relocation")
+        if visa_sponsorship:
+            score += 0.2 * enriched_scoring.get("visa_sponsorship_weight", 0.25)
+            weights_used.append("visa_sponsorship")
 
         if languages and len(languages) > 1:
             # Multiple languages = more flexible
-            score += 0.15 * enriched_scoring.get("language_weight", 0.15)
+            score += 0.15 * enriched_scoring.get("language_weight", 0.25)
             weights_used.append("languages")
 
-    # CAREER GROWTH - Use career_growth text, headcount_growth, active_jobs, posting_frequency
+    # CAREER GROWTH - Use active_job_count as main signal
     elif dimension == "career_growth":
-        career_text = company.get("career_growth", "")
-        headcount_growth = company.get("headcount_growth_rate", "")
         active_jobs = company.get("active_job_count", 0)
-        posting_freq = company.get("posting_frequency_30d", 0)
-        functions = company.get("functions", {})
-
-        if career_text:
-            growth_bonus = 0.35 if any(term in career_text.lower() for term in ["excellent", "strong", "fast"]) else 0.2
-            score += growth_bonus * enriched_scoring.get("career_growth_text_weight", 0.3)
-            weights_used.append("career_growth_text")
-
-        if headcount_growth:
-            # Parse growth rate (e.g., "15%" or "growing")
-            try:
-                if "%" in headcount_growth:
-                    growth_pct = float(headcount_growth.replace("%", "").strip())
-                    # 10%+ growth is very good
-                    growth_score = min(growth_pct / 20.0, 1.0) * 0.3
-                    score += growth_score * enriched_scoring.get("headcount_growth_weight", 0.25)
-                    weights_used.append("headcount_growth")
-            except (ValueError, AttributeError):
-                pass
 
         if active_jobs and active_jobs > 0:
             # Normalize by 50 jobs (companies with 50+ open roles get max score)
-            jobs_score = min(active_jobs / 50.0, 1.0) * 0.3
-            score += jobs_score * enriched_scoring.get("active_jobs_weight", 0.25)
+            jobs_score = min(active_jobs / 50.0, 1.0) * 0.4
+            score += jobs_score * enriched_scoring.get("active_jobs_weight", 1.0)
             weights_used.append("active_jobs")
 
-        if posting_freq and posting_freq > 0:
-            # Posting frequently = hiring actively
-            freq_score = min(posting_freq / 20.0, 1.0) * 0.15
-            score += freq_score * enriched_scoring.get("posting_frequency_weight", 0.1)
-            weights_used.append("posting_freq")
-
-        if functions and isinstance(functions, dict) and functions:
-            # Has career functions = positive
-            score += 0.15 * enriched_scoring.get("functions_weight", 0.1)
-            weights_used.append("functions")
-
-    # COMPANY STABILITY - Use funding, layoffs, layoff_risk, revenue_growth
+    # COMPANY STABILITY - Use funding, layoffs, revenue_band
     elif dimension == "company_stability":
         funding = company.get("funding_status", {})
         layoffs = company.get("recent_layoffs", {})
-        layoff_risk = company.get("layoff_risk_score")
-        revenue_growth = company.get("revenue_growth_rate", "")
+        revenue_band = company.get("revenue_band", "")
 
         if funding and isinstance(funding, dict) and funding:
             # Well-funded = stable (check stage)
             stage = funding.get("stage", "").lower() if isinstance(funding, dict) else ""
             if any(term in stage for term in ["series-c", "series-d", "ipo", "public"]):
-                score += 0.35 * enriched_scoring.get("funding_weight", 0.3)
+                score += 0.35 * enriched_scoring.get("funding_weight", 0.5)
             elif "series" in stage:
-                score += 0.2 * enriched_scoring.get("funding_weight", 0.3)
+                score += 0.2 * enriched_scoring.get("funding_weight", 0.5)
             weights_used.append("funding")
 
         if layoffs and isinstance(layoffs, dict):
@@ -274,45 +212,20 @@ def calculate_enriched_score(company: Dict[str, Any], dimension: str, config: Di
                 score -= 0.25 * enriched_scoring.get("layoffs_weight", 0.3)
             weights_used.append("layoffs")
 
-        if layoff_risk is not None:
-            # Lower risk = higher stability (invert score)
-            # Assume 0-1 scale where 0=no risk, 1=high risk
-            stability_from_risk = (1.0 - min(layoff_risk, 1.0)) * 0.3
-            score += stability_from_risk * enriched_scoring.get("layoff_risk_weight", 0.25)
-            weights_used.append("layoff_risk")
-
-        if revenue_growth:
+        if revenue_band:
             # Positive growth = stable
-            growth_bonus = 0.2 if any(term in revenue_growth.lower() for term in ["growing", "positive", "strong"]) else 0.1
-            score += growth_bonus * enriched_scoring.get("revenue_growth_weight", 0.15)
-            weights_used.append("revenue_growth")
+            growth_bonus = 0.2 if any(term in revenue_band.lower() for term in ["growing", "positive", "strong"]) else 0.1
+            score += growth_bonus * enriched_scoring.get("revenue_band_weight", 0.2)
+            weights_used.append("revenue_band")
 
-    # TECH STACK - Use tech_stack array, engineering_culture, skills_fingerprint
+    # TECH STACK - Use tech_stack array
     elif dimension == "tech_stack":
         tech_stack = company.get("tech_stack", [])
-        eng_culture = company.get("engineering_culture", [])
-        skills_fp = company.get("skills_fingerprint", {})
-
-        # Note: profile is not passed to this function, so we skip user_skills match
-        # This will be handled in calculate_dimension_alignment
 
         if tech_stack and len(tech_stack) > 0:
             # Has tech stack data = positive
-            score += 0.3 * enriched_scoring.get("tech_stack_weight", 0.5)
+            score += 0.4 * enriched_scoring.get("tech_stack_weight", 1.0)
             weights_used.append("tech_stack")
-
-        if eng_culture and len(eng_culture) > 0:
-            # Modern practices = bonus
-            modern_practices = ["agile", "devops", "ci/cd", "tdd", "code-review"]
-            culture_matches = sum(1 for practice in eng_culture if any(mp in safe_lower(practice) for mp in modern_practices))
-            if culture_matches > 0:
-                score += min(culture_matches / 3.0, 1.0) * 0.3 * enriched_scoring.get("engineering_culture_weight", 0.3)
-                weights_used.append("eng_culture")
-
-        if skills_fp and isinstance(skills_fp, dict) and skills_fp:
-            # Has detailed skill requirements = positive
-            score += 0.15 * enriched_scoring.get("skills_fingerprint_weight", 0.2)
-            weights_used.append("skills_fp")
 
     # Only return score if we actually used enriched data
     if weights_used:

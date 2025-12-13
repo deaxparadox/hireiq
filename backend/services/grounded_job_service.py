@@ -210,10 +210,8 @@ class GroundedJobService:
                     if verification.get("featured_job"):
                         company["featured_job"] = verification["featured_job"]
 
-                    # Hiring urgency indicator
-                    if verification["job_count"] > 0:
-                        urgency_msg = f"🔥 Actively hiring - {verification['job_count']} open positions"
-                        company["hiring_urgency_indicators"] = [urgency_msg]
+                    # NOTE: Removed hiring_urgency_indicators (phantom field)
+                    # active_job_count is the real field used for hiring status
 
                     companies_with_jobs.append(company)
 

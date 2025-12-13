@@ -26,17 +26,14 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   active_job_count?: number;
   is_hiring?: boolean;
   funding_stage?: string;
-  headcount_growth_rate?: string;
   source?: string;
   relevance_score?: number;
   // Work environment & culture fields
   work_env_type?: 'hybrid' | 'remote' | 'onsite' | 'flexible';
   culture_keywords?: string[];
-  engineering_culture?: string[];
   tech_stack?: string[];
   working_language?: string[];
-  relocation_support?: string;
-  career_growth?: string;
+  visa_sponsorship?: string;  // Renamed from relocation_support
   featured_job?: {
     title: string;
     description: string;

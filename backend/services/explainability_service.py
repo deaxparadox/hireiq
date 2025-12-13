@@ -43,7 +43,7 @@ EXPLANATION_TEMPLATES = {
         "remote_first": "Remote-first company culture",
         "hybrid_model": "Offers hybrid work model flexibility",
         "multiple_locations": "Multiple office locations provide flexibility",
-        "relocation_support": "Provides relocation assistance and support",
+        "visa_sponsorship": "Provides visa sponsorship and relocation support",
         "location_match": "Located in your preferred area: {location}",
         "generic": "Offers location flexibility options"
     },
@@ -189,11 +189,10 @@ class TemplateGenerator:
         elif dimension == "work_life_balance":
             # NEW: Use Supabase enriched fields
             work_env = company.get("work_env_type", "").lower()
-            flexibility = company.get("flexibility", "").lower()
             perks = company.get("perks", [])
             review_scores = company.get("review_scores", {})
 
-            if "remote" in work_env or "high" in flexibility or "flexible" in flexibility:
+            if "remote" in work_env or "hybrid" in work_env:
                 return "remote_friendly"
             elif any("wellness" in perk.lower() for perk in perks) if isinstance(perks, list) else False:
                 return "wellness_focus"
@@ -207,7 +206,7 @@ class TemplateGenerator:
         elif dimension == "location_flexibility":
             # NEW: Use Supabase enriched fields
             work_env = company.get("work_env_type", "").lower()
-            relocation_support = company.get("relocation_support", "")
+            visa_sponsorship = company.get("visa_sponsorship", "")
 
             if "remote" in work_env:
                 return "remote_first"
@@ -215,33 +214,21 @@ class TemplateGenerator:
                 return "hybrid_model"
             elif len(company.get("locations", [])) > 3:
                 return "multiple_locations"
-            elif relocation_support and relocation_support.lower() != "no":
-                return "relocation_offered"
+            elif visa_sponsorship and visa_sponsorship.lower() not in ["no", "none"]:
+                return "visa_sponsorship"
             elif context.get("location_match"):
                 return "location_match"
             else:
                 return "generic"
         
         elif dimension == "career_growth":
-            # NEW: Use Supabase enriched fields
-            headcount_growth = company.get("headcount_growth_rate", "")
+            # Use active_job_count as primary signal for career growth potential
             active_jobs = company.get("active_job_count", 0)
-            career_growth_info = company.get("career_growth", "").lower()
 
-            # Parse growth rate from string like "25%"
-            growth_rate = 0
-            if isinstance(headcount_growth, str) and "%" in headcount_growth:
-                try:
-                    growth_rate = float(headcount_growth.replace("%", "").strip())
-                except ValueError:
-                    growth_rate = 0
-
-            if growth_rate > 50 or active_jobs > 20:
+            if active_jobs > 20:
                 return "fast_growing"
-            elif "learning" in career_growth_info or "development" in career_growth_info:
+            elif active_jobs > 10:
                 return "learning_culture"
-            elif "mentor" in career_growth_info:
-                return "mentorship"
             elif score >= 0.8:
                 return "leadership_track"
             else:
@@ -251,8 +238,7 @@ class TemplateGenerator:
             # NEW: Use Supabase enriched fields
             funding_status = company.get("funding_status", {})
             recent_layoffs = company.get("recent_layoffs")
-            layoff_risk = company.get("layoff_risk_score", 50)
-            revenue_growth = company.get("revenue_growth_rate", "")
+            revenue_band = company.get("revenue_band", "")
 
             # Check funding status
             is_well_funded = False
@@ -279,9 +265,8 @@ class TemplateGenerator:
                 return "generic"
         
         elif dimension == "purpose_culture":
-            # NEW: Use Supabase enriched fields
+            # Use Supabase enriched fields (culture_keywords, review_scores)
             culture_keywords = company.get("culture_keywords", [])
-            overall_sentiment = company.get("overall_sentiment", "").lower()
             review_scores = company.get("review_scores", {})
 
             if isinstance(culture_keywords, list):
@@ -291,7 +276,8 @@ class TemplateGenerator:
                 elif "impact" in keywords_str or "social" in keywords_str:
                     return "impact_work"
 
-            if "positive" in overall_sentiment and isinstance(review_scores, dict) and review_scores.get("culture_values", 0) >= 4.0:
+            # Use review_scores for values alignment (removed phantom overall_sentiment)
+            if isinstance(review_scores, dict) and review_scores.get("culture_values", 0) >= 4.0:
                 return "values_alignment"
             elif score >= 0.8:
                 return "values_alignment"
@@ -724,15 +710,10 @@ class InsightGenerator:
             if isinstance(amount_str, str) and ("B" in amount_str or "billion" in amount_str.lower()):
                 advantages.append("Unicorn company status with proven market success")
 
-        # Check growth rate
-        headcount_growth = company.get("headcount_growth_rate", "")
-        if isinstance(headcount_growth, str) and "%" in headcount_growth:
-            try:
-                growth_rate = float(headcount_growth.replace("%", "").strip())
-                if growth_rate > 100:
-                    advantages.append(f"Exceptional growth rate of {growth_rate}%")
-            except ValueError:
-                pass
+        # Check active hiring as growth signal
+        active_jobs = company.get("active_job_count", 0)
+        if active_jobs and active_jobs > 20:
+            advantages.append(f"Actively hiring with {active_jobs} open positions")
 
         # Check tech stack
         if len(company.get("tech_stack", [])) > 15:
@@ -759,14 +740,9 @@ class InsightGenerator:
         # NEW: Use Supabase enriched fields
         review_scores = company.get("review_scores", {})
 
-        # Check for concerning patterns
+        # Check for concerning patterns - use recent_layoffs field which exists
         if company.get("recent_layoffs"):
             concerns.append("Recent layoffs reported - consider stability")
-
-        # Check layoff risk
-        layoff_risk = company.get("layoff_risk_score", 0)
-        if layoff_risk > 70:
-            concerns.append("High layoff risk score - consider stability")
 
         # Check review scores
         if isinstance(review_scores, dict):
@@ -782,10 +758,10 @@ class InsightGenerator:
             if leadership_rating < 3.0:
                 concerns.append("Mixed reviews about leadership and management")
 
-        # Profile-specific concerns
+        # Profile-specific concerns - use work_env_type
         user_priorities = user_profile.get("priorities", [])
-        flexibility = company.get("flexibility", "").lower()
-        if "work_life_balance" in user_priorities and "low" in flexibility:
+        work_env = company.get("work_env_type", "").lower()
+        if "work_life_balance" in user_priorities and work_env == "onsite":
             concerns.append("May not align with your work-life balance preferences")
 
         return concerns
@@ -810,11 +786,9 @@ class InsightGenerator:
         """Identify growth opportunities at the company"""
         opportunities = []
 
-        # NEW: Use Supabase enriched fields
-        career_growth = company.get("career_growth", "").lower()
+        # Use real Supabase enriched fields
         active_jobs = company.get("active_job_count", 0)
         funding_status = company.get("funding_status", {})
-        functions = company.get("functions", [])
 
         # Check for expansion indicators
         if active_jobs > 15:
@@ -824,13 +798,10 @@ class InsightGenerator:
         if isinstance(funding_status, dict) and funding_status.get("date"):
             opportunities.append("Recent funding enables new initiatives")
 
-        # Check career growth info
-        if "leadership" in career_growth or "development" in career_growth:
-            opportunities.append("Structured leadership development program")
-
-        # Check for cross-functional opportunities
-        if isinstance(functions, list) and len(functions) > 3:
-            opportunities.append("Opportunities to work across different functions")
+        # Use tech stack diversity as growth signal
+        tech_stack = company.get("tech_stack", [])
+        if isinstance(tech_stack, list) and len(tech_stack) > 8:
+            opportunities.append("Diverse technology stack suggests varied project opportunities")
 
         return opportunities
     
@@ -838,10 +809,9 @@ class InsightGenerator:
         """Analyze cultural indicators"""
         indicators = []
 
-        # NEW: Use Supabase enriched fields
+        # Use real Supabase enriched fields
         work_env = company.get("work_env_type", "").lower()
         culture_keywords = company.get("culture_keywords", [])
-        employee_benefits = company.get("employee_benefits", {})
         perks = company.get("perks", [])
         diversity_info = company.get("diversity_inclusion", {})
 

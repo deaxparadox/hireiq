@@ -87,17 +87,6 @@ export default function OpportunityCardHeader({
         }
       }
 
-      // Fast growing (if applicable)
-      if (company.headcount_growth_rate && parseFloat(company.headcount_growth_rate.replace('%', '')) > 20) {
-        badges.push(
-          <span
-            key="growth"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-xs font-medium border border-teal-100"
-          >
-            📈 Fast growing
-          </span>
-        );
-      }
     }
 
     return badges.slice(0, 3); // Max 3 lifestyle badges

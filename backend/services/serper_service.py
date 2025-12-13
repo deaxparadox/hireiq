@@ -640,10 +640,8 @@ class SerperJobSearchService:
                         "relevance_score": best_job.get("relevance_score", 0.0)  # NEW
                     }
 
-                # Add hiring urgency indicator if we found jobs
-                if verification["job_count"] > 0:
-                    urgency_msg = f"🔥 Actively hiring - {verification['job_count']} open positions"
-                    company["hiring_urgency_indicators"] = [urgency_msg]
+                # NOTE: Removed hiring_urgency_indicators (phantom field)
+                # active_job_count is the real field used for hiring status
 
                 companies_with_jobs.append(company)
 
