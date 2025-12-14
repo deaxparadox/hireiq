@@ -1575,10 +1575,11 @@ FRONTEND URL:      http://localhost:3000
 API DOCS:          http://localhost:8000/docs
 
 KEY FILES:
-  Workflow:          backend/graph/workflow_refactored.py
+  Workflow:          backend/graph/workflow_v3.py (7 composite nodes)
   State Schema:      backend/graph/state.py
-  Turn Classification: backend/graph/nodes/turn_utils.py (SINGLE SOURCE!)
+  Turn Classification: backend/graph/nodes/turn_utils/ (SINGLE SOURCE!)
   LLM Config:        backend/core/llm.py (NEVER duplicate genai.configure!)
+  Invariant Tests:   backend/tests/invariants/ (52 tests guard state/routing)
 
 IMPORTANT RULES:
   1. ALWAYS activate venv before running Python
@@ -1715,7 +1716,7 @@ Turn 4: "only startups"
 | **P0-1** | Thread-safe singleton initialization with double-check locking | `memory.py`, `store.py` |
 | **P0-2** | Turn classification as single source of truth | `turn_utils.py`, `context_memory.py` |
 | **P0-3** | Field mappings for search context preservation | `turn_utils.py` |
-| **P1-1** | Strict state validation in workflow | `workflow_refactored.py` |
+| **P1-1** | Strict state validation in workflow | `workflow_v3.py` |
 | **P1-2** | Replace CircularBuffer with BoundedList (JSON-serializable) | `state.py` |
 | **P1-3** | Batch fuzzy queries (N+1 → 1 query, 3-5s savings) | `strategies/fuzzy.py` |
 | **P1-4** | Preserve raw_user_term in LLM search | `legacy.py` |

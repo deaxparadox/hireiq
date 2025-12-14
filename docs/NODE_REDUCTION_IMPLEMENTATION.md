@@ -214,12 +214,35 @@ ingest_and_prepare → extract_and_normalize → decide_route →
 
 ---
 
+## Post-Implementation Cleanup
+
+### Workflow Consolidation
+- Deleted `workflow_refactored.py` (legacy 16-node workflow)
+- Single workflow file: `workflow_v3.py`
+- Removed unused `profile_management/` node directory
+
+### Invariant Test Suite
+Added `backend/tests/invariants/` with 52 tests to guard state/context/memory:
+
+| Test File | Purpose |
+|-----------|---------|
+| `test_state_json_safety.py` | Ensures all state values are JSON-serializable |
+| `test_state_schema_contract.py` | Verifies state field writes are declared in schema |
+| `test_routing_helpers_signatures.py` | Validates routing helpers have explicit state params |
+| `test_turn_classification_regression.py` | Regression tests for turn type classification |
+| `test_multiturn_regression.py` | Golden 5-turn conversation E2E test |
+
+### Single Source of Truth Consolidation
+- `shown_companies` reads consolidated to `conversation_context` only
+- Removed fallback reads from `active_context`
+
+---
+
 ## Deferred Items
 
 Per user decision, the following were deferred:
 1. **LLMRouter abstraction** - Continue using existing `core/llm.py` patterns
-2. **Feature flag** - Direct replacement, no toggle between v2/v3
-3. **Composite directory** - Modified existing files in place
+2. **Directory consolidation** - 7 composite nodes call into 15 implementation modules (proper layering)
 
 ---
 
@@ -231,4 +254,4 @@ Per user decision, the following were deferred:
 
 ---
 
-*Implementation completed: December 14, 2024*
+*Implementation completed: December 14-15, 2024*
