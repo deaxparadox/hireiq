@@ -177,7 +177,7 @@ def mock_conversation_context():
 @pytest.fixture
 async def workflow():
     """Get the compiled workflow for reuse across tests."""
-    from graph.workflow_refactored import get_enhanced_workflow
+    from graph.workflow_v3 import get_enhanced_workflow
     return await get_enhanced_workflow()
 
 
@@ -195,7 +195,7 @@ async def test_workflow():
         async def test_my_feature(test_workflow):
             result = await test_workflow.ainvoke(...)
     """
-    from graph.workflow_refactored import create_test_workflow
+    from graph.workflow_v3 import create_test_workflow
     return await create_test_workflow()
 
 

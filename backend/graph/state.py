@@ -301,6 +301,17 @@ class ConversationState(TypedDict):
     # Action inference results - used by action_inference node and routing
     action_inference_result: Optional[Dict[str, Any]]
 
+    # ============================================
+    # WORKFLOW V3 NODE REDUCTION FIELDS (2024-12-14)
+    # Added as part of node reduction refactor (15 → 7 nodes)
+    # ============================================
+
+    # Routing skip flag - used by ingest_and_prepare to skip to response (e.g., for greetings)
+    _skip_to_response: Optional[bool]
+
+    # Action inference results - used by decide_route composite node
+    action_inference: Optional[Dict[str, Any]]
+
 # Helper functions for working with enhanced state structure
 
 def initialize_trajectory(maxsize: int = 10) -> Dict[str, Any]:

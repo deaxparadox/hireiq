@@ -123,23 +123,37 @@ async def infer_action_from_trajectory(state: ConversationState) -> Conversation
         # Validate and finalize action decision
         final_decision = _finalize_action_decision(action_analysis, inference_context, thread_id)
         
+        # Convert ActionType enums to strings for JSON serialization
+        action_str = final_decision["action"].value if isinstance(final_decision["action"], ActionType) else str(final_decision["action"])
+
+        # Create serializable copies of analysis and decision
+        serializable_decision = {
+            "action": action_str,
+            "confidence": final_decision.get("confidence", 0.0),
+            "reasoning": final_decision.get("reasoning", ""),
+            "alternatives": [
+                {"action": a["action"].value if isinstance(a.get("action"), ActionType) else str(a.get("action", "")), "confidence": a.get("confidence", 0)}
+                for a in final_decision.get("alternatives", [])
+            ] if final_decision.get("alternatives") else []
+        }
+
         # Update state with inference results
         state["action_inference"] = {
-            "analysis": action_analysis,
-            "final_decision": final_decision,
+            "analysis": {k: (v.value if isinstance(v, ActionType) else v) for k, v in action_analysis.items()} if action_analysis else {},
+            "final_decision": serializable_decision,
             "inference_metadata": {
                 "processing_time": datetime.now().isoformat(),
                 "confidence_level": _categorize_confidence(final_decision["confidence"]),
                 "context_summary": get_context_summary(state)
             }
         }
-        
+
         # Update routing fields based on inference
-        state["next_action"] = final_decision["action"].value if isinstance(final_decision["action"], ActionType) else final_decision["action"]
+        state["next_action"] = action_str
         state["routing_confidence"] = max(state.get("routing_confidence", 0.0), final_decision["confidence"])
-        
-        # Update active context with inferred action
-        state["active_context"]["pending_action"] = final_decision["action"]
+
+        # Update active context with inferred action (as string)
+        state["active_context"]["pending_action"] = action_str
         state["active_context"]["action_confidence"] = final_decision["confidence"]
         state["active_context"]["inference_reasoning"] = final_decision["reasoning"]
         

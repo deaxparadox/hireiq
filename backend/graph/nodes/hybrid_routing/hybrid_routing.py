@@ -136,22 +136,25 @@ ENHANCED_ROUTE_MAPPING = {
 }
 
 # Action to route mapping
+# STRUCTURAL FIX (2024-12-14): Route FILTER to context_filter when we have shown_companies
+# Previously all filter/refine actions went to search, causing fresh searches instead of filtering
 ACTION_ROUTE_MAP = {
     ActionType.SEARCH: "search",
-    ActionType.NEW_SEARCH: "search", 
-    ActionType.FILTER: "search",  # Filter is implemented as search with existing context
-    ActionType.REFINE: "search",
-    ActionType.CONTINUE: "search",
+    ActionType.NEW_SEARCH: "search",
+    ActionType.FILTER: "context_filter",  # FIXED: Route to context_filter to filter existing results
+    ActionType.REFINE: "context_filter",  # FIXED: Refinements should filter, not search
+    ActionType.CONTINUE: "search",  # Continue still needs search for "show me more"
     ActionType.REFERENCE: "enrichment",  # Reference queries go to enrichment first
     ActionType.CLARIFY: "clarification",
     ActionType.EXPLORE: "response_generation"
 }
 
 # Fallback routing rules (legacy intent-based as backup)
+# STRUCTURAL FIX (2024-12-14): refine_search now routes to context_filter
 FALLBACK_ROUTING_RULES = {
     "search_companies": {"route": "search", "confidence": 0.7},
     "get_more_results": {"route": "search", "confidence": 0.6},
-    "refine_search": {"route": "search", "confidence": 0.6},
+    "refine_search": {"route": "context_filter", "confidence": 0.7},  # FIXED: Route to context_filter
     "share_info": {"route": "response_generation", "confidence": 0.5},
     "ask_information": {"route": "response_generation", "confidence": 0.5},
     "conversation_flow": {"route": "response_generation", "confidence": 0.4},
@@ -184,7 +187,7 @@ async def hybrid_intelligent_routing(state: ConversationState) -> ConversationSt
         _log_routing_inputs(routing_inputs, thread_id)
         
         # Perform enhanced hybrid analysis with confidence calibration
-        routing_analysis = _perform_enhanced_analysis(routing_inputs, thread_id)
+        routing_analysis = _perform_enhanced_analysis(routing_inputs, thread_id, state)
         
         # Make final routing decision with quality assessment
         final_decision = _make_calibrated_decision(routing_analysis, routing_inputs, thread_id)
@@ -240,12 +243,14 @@ def _gather_hybrid_inputs(state: ConversationState) -> Dict[str, Any]:
         "action_data": state.get("action_inference", {}),
         
         # Context state
+        # STRUCTURAL FIX (2024-12-14): Read shown_companies from conversation_context (where post_search_context stores it)
+        # Previously read from active_context which was stale/empty
         "context_data": {
             "conversation_context": state.get("conversation_context", {}),
             "active_context": state.get("active_context", {}),
             "trajectory": state.get("trajectory", {}),
             "turn_count": state.get("conversation_context", {}).get("turn_count", 0),
-            "shown_companies": len(state.get("active_context", {}).get("shown_companies", [])),
+            "shown_companies": len(state.get("conversation_context", {}).get("shown_companies", [])),
             "has_search_history": len(state.get("conversation_context", {}).get("search_history", [])) > 0
         },
         
@@ -264,17 +269,18 @@ def _gather_hybrid_inputs(state: ConversationState) -> Dict[str, Any]:
         }
     }
 
-def _perform_hybrid_analysis(inputs: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+def _perform_hybrid_analysis(inputs: Dict[str, Any], thread_id: str, state: ConversationState = None) -> Dict[str, Any]:
     """Perform multi-factor routing analysis"""
-    
+
     logger.info(f"[{thread_id}] Starting hybrid routing analysis")
-    
+
     # Analyze each decision factor
     factor_analyses = {
         "intent_analysis": _analyze_intent_factor(inputs["intent_data"], thread_id),
         "semantic_analysis": _analyze_semantic_factor(inputs["semantic_data"], thread_id),
         "action_analysis": _analyze_action_factor(inputs["action_data"], thread_id),
-        "context_analysis": _analyze_context_factor(inputs["context_data"], thread_id)
+        "context_analysis": _analyze_context_factor(inputs["context_data"], thread_id),
+        "turn_classification_analysis": _analyze_turn_classification_factor(state, inputs["context_data"], thread_id) if state else {}
     }
     
     # Calculate weighted scores for each possible route
@@ -444,6 +450,61 @@ def _analyze_action_factor(action_data: Dict[str, Any], thread_id: str) -> Dict[
         "factor_name": "action_inference", 
         "factor_confidence": confidence,
         "factor_success": bool(final_decision),
+        "route_preferences": route_preferences,
+        "reasoning": reasoning
+    }
+
+def _analyze_turn_classification_factor(state: Dict[str, Any], context_data: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+    """
+    Analyze turn classification as a PRIMARY routing factor.
+
+    This is the AUTHORITATIVE source for turn type (new_search vs refinement vs continuation).
+    When turn_type is "refinement" and we have shown_companies, strongly prefer context_filter.
+
+    This eliminates the need for post-hoc override blocks in routing.
+    """
+    extraction_metadata = state.get("extraction_metadata", {})
+    turn_classification = extraction_metadata.get("turn_classification", {})
+    turn_type = turn_classification.get("turn_type", "unknown")
+    preserve_shown = turn_classification.get("preserve_shown", False)
+
+    shown_companies = context_data.get("shown_companies", 0)
+
+    route_preferences = {}
+    reasoning = []
+    confidence = 0.0
+
+    if turn_type == "refinement" and shown_companies > 0:
+        # STRONG signal: User is refining existing results
+        # Route to context_filter to filter shown companies without new DB query
+        route_preferences["context_filter"] = 0.95  # Very high preference
+        route_preferences["search"] = 0.3  # Lower preference for search
+        reasoning.append(f"turn_type=refinement with {shown_companies} shown_companies -> context_filter")
+        confidence = 0.9
+        logger.info(f"[{thread_id}] Turn classification: refinement with results -> context_filter preferred")
+
+    elif turn_type == "continuation" and shown_companies > 0:
+        # User wants more of the same
+        route_preferences["search"] = 0.7  # Continue searching with same criteria
+        route_preferences["context_filter"] = 0.4
+        reasoning.append(f"turn_type=continuation -> search (more results)")
+        confidence = 0.7
+
+    elif turn_type == "new_search":
+        # Fresh search - go to search node
+        route_preferences["search"] = 0.8
+        reasoning.append("turn_type=new_search -> search")
+        confidence = 0.8
+
+    else:
+        # Unknown or no classification - don't influence routing
+        confidence = 0.0
+        reasoning.append(f"turn_type={turn_type} - no strong preference")
+
+    return {
+        "factor_name": "turn_classification",
+        "factor_confidence": confidence,
+        "factor_success": turn_type != "unknown",
         "route_preferences": route_preferences,
         "reasoning": reasoning
     }
@@ -625,11 +686,23 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
     if route == "enrichment" and context_data.get("shown_companies", 0) == 0:
         decision["route"] = "search"
         adjustments.append("enrichment_to_search_no_companies")
-    
+
+    # STRUCTURAL FIX (2024-12-14): context_filter requires shown_companies
+    # If no shown companies but route is context_filter, fall back to search
+    if route == "context_filter" and context_data.get("shown_companies", 0) == 0:
+        decision["route"] = "search"
+        adjustments.append("context_filter_to_search_no_companies")
+        logger.info(f"[{thread_id}] context_filter fallback to search - no shown_companies to filter")
+
     # If very early conversation and complex route, simplify
     if context_data.get("turn_count", 0) <= 1 and route not in ["search", "clarification", "response_generation"]:
         decision["route"] = "search" if confidence > 0.5 else "clarification"
         adjustments.append("simplified_for_early_conversation")
+
+    # NOTE: Refinement routing is now handled by _analyze_turn_classification_factor()
+    # as a PRIMARY routing factor. No post-hoc override needed.
+    # The turn_classification_analysis factor gives 0.95 preference to context_filter
+    # when turn_type="refinement" and shown_companies > 0.
 
     # CRITICAL: Check for vague search intent with no criteria
     # If intent is search_companies but NO criteria provided (no industry, location, role, company_type),
@@ -824,13 +897,13 @@ def _gather_enhanced_inputs(state: ConversationState) -> Dict[str, Any]:
     
     return enhanced_inputs
 
-def _perform_enhanced_analysis(routing_inputs: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
+def _perform_enhanced_analysis(routing_inputs: Dict[str, Any], thread_id: str, state: ConversationState = None) -> Dict[str, Any]:
     """
     Enhanced hybrid analysis with improved confidence calibration.
     Uses quality assessments and agreement factors.
     """
     # Perform basic analysis first
-    basic_analysis = _perform_hybrid_analysis(routing_inputs, thread_id)
+    basic_analysis = _perform_hybrid_analysis(routing_inputs, thread_id, state)
     
     # Add enhanced quality assessment
     enhanced_analysis = basic_analysis.copy()

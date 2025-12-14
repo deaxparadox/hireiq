@@ -9,15 +9,15 @@ import importlib
 
 # Force reload - import first, then reload
 try:
-    import graph.workflow_refactored
-    print("🔄 FORCING WORKFLOW MODULE RELOAD")
-    importlib.reload(graph.workflow_refactored)
-    print("✅ Workflow module reloaded successfully")
+    import graph.workflow_v3
+    print("🔄 FORCING WORKFLOW v3 MODULE RELOAD")
+    importlib.reload(graph.workflow_v3)
+    print("✅ Workflow v3 module reloaded successfully")
 except Exception as e:
     print(f"⚠️ Workflow reload skipped: {e}")
 
-# Now import normally
-from graph.workflow_refactored import get_enhanced_workflow
+# Now import normally - using v3 (7-node refactored workflow)
+from graph.workflow_v3 import get_enhanced_workflow
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -163,7 +163,7 @@ async def startup_event():
     # Show enhanced workflow integration status first
     print(f"🚀 Loading enhanced workflow integration status...")
     try:
-        from graph.workflow_refactored import log_integration_status
+        from graph.workflow_v3 import log_integration_status
         log_integration_status()
     except Exception as e:
         print(f"⚠️ Could not load integration status: {e}")
@@ -196,14 +196,14 @@ async def startup_event():
         
         # Verify enhanced features are available
         try:
-            from graph.workflow_refactored import NodeTracker
+            from graph.workflow_v3 import NodeTracker
             print(f"✅ NodeTracker class available for execution tracking")
         except ImportError:
             print(f"⚠️ NodeTracker class not available")
             
         # Test workflow health
         try:
-            from graph.workflow_refactored import workflow_health_check
+            from graph.workflow_v3 import workflow_health_check
             health_result = await workflow_health_check()
             print(f"✅ Workflow health check: {'PASSED' if health_result else 'FAILED'}")
         except Exception as e:
@@ -262,7 +262,7 @@ async def startup_event():
         print(f"   - Profile Management Node: ✅ Available (Pending Suggestions Mode)")
         
         # Test that enhanced debugging is available
-        from graph.workflow_refactored import node_tracker
+        from graph.workflow_v3 import node_tracker
         print(f"   - Node Execution Tracker: ✅ Available")
         
         # Test expected execution path
@@ -342,9 +342,9 @@ async def debug_get_context(thread_id: str):
         raise HTTPException(status_code=404, detail="Debug endpoints disabled")
     
     try:
-        from graph.workflow_refactored import get_enhanced_workflow
+        from graph.workflow_v3 import get_enhanced_workflow
         from langgraph.checkpoint.sqlite import SqliteSaver
-        
+
         # Get conversation state from checkpointer
         workflow = await get_enhanced_workflow()
         checkpointer = workflow.checkpointer

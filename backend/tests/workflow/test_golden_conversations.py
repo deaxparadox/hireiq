@@ -19,7 +19,7 @@ import pytest
 import asyncio
 import uuid
 from typing import Dict, Any, List
-from graph.workflow_refactored import get_enhanced_workflow
+from graph.workflow_v3 import get_enhanced_workflow
 from graph.state import ConversationState
 
 

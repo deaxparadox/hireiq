@@ -1,5 +1,7 @@
 # System Overview
 
+**Version:** 3.0 (Workflow v3 - Node Reduction Refactor)
+
 ## What This System Is
 
 An AI career advisor and company matcher that uses an **agentic RAG architecture** over Supabase to:
@@ -26,19 +28,27 @@ An AI career advisor and company matcher that uses an **agentic RAG architecture
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                    LangGraph Workflow Engine                         │   │
+│  │                 LangGraph Workflow Engine (v3.0)                     │   │
+│  │                        7 Composite Nodes                             │   │
 │  │                                                                      │   │
-│  │   check_user → extraction → normalization → context_memory          │   │
-│  │        │                                                             │   │
-│  │        ▼                                                             │   │
-│  │   semantic_parser → action_inference → reference_resolver           │   │
-│  │        │                                                             │   │
-│  │        ▼                                                             │   │
-│  │   hybrid_routing ──┬── search ──► enrichment ──┐                    │   │
-│  │                    ├── clarification ──────────┤                    │   │
-│  │                    └── direct_response ────────┤                    │   │
-│  │                                                ▼                    │   │
-│  │                              response_generation → feedback → END   │   │
+│  │   ┌───────────────────┐     ┌───────────────────────────┐           │   │
+│  │   │ ingest_and_prepare│ ──▶ │ extract_and_normalize     │           │   │
+│  │   │ (user + state)    │     │ (extraction + norm + ctx) │           │   │
+│  │   └───────────────────┘     └─────────────┬─────────────┘           │   │
+│  │                                           ▼                          │   │
+│  │                             ┌───────────────────────────┐           │   │
+│  │                             │      decide_route         │           │   │
+│  │                             │ (semantic + inference +   │           │   │
+│  │                             │  resolver + routing)      │           │   │
+│  │                             └───────────┬───────────────┘           │   │
+│  │                    ┌────────┬───────────┼───────────┬────────┐      │   │
+│  │                    ▼        ▼           ▼           ▼        ▼      │   │
+│  │              execute_  filter_    clarify_    direct   generate_    │   │
+│  │               search   context     user      response   response    │   │
+│  │                    └────────┴───────────┴───────────┴────────┘      │   │
+│  │                                         │                            │   │
+│  │                                         ▼                            │   │
+│  │                                        END                           │   │
 │  └─────────────────────────────────────────────────────────────────────┘   │
 │                                                                             │
 │  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────────────┐  │
@@ -73,7 +83,7 @@ An AI career advisor and company matcher that uses an **agentic RAG architecture
 | Frontend | Next.js 15, React 19, TypeScript | Server components, real-time UI |
 | Styling | Tailwind CSS v4 | Utility-first responsive design |
 | Backend | FastAPI, Python 3.9+ | Async API with comprehensive middleware |
-| Workflow | LangGraph StateGraph | 15-node agentic workflow orchestration |
+| Workflow | LangGraph StateGraph | 7-node composite workflow orchestration (v3.0) |
 | LLM | Google Gemini 2.5 Flash | Extraction, grounded search, enrichment |
 | Database | Supabase PostgreSQL | Companies, profiles, analytics |
 | Checkpoints | AsyncSQLite | Conversation state persistence |
@@ -153,7 +163,23 @@ Most RAG demos treat every message as a fresh query. This system:
 
 - **Classifies each turn** as new search, refinement, continuation, clarification, etc. with a hybrid deterministic + LLM pipeline
 - **Accumulates constraints across turns** (industry, location, salary, visa, language, etc.) so "fintech in Amsterdam → only startups → min 80k" remains consistent
-- Uses a **single SearchContext data structure** as source of truth for all search state, fixing typical context-loss bugs
+- Uses **single sources of truth** for all state (see below), fixing typical context-loss bugs
+- **Routes refinements to filter_context node** instead of re-querying the database, preserving context and improving response times
+
+**State Management (v3.0 - unchanged from v2.14):**
+
+| Data | Canonical Location | Purpose |
+|------|-------------------|---------|
+| Shown Companies | `conversation_context["shown_companies"]` | Full company objects for filtering/display |
+| Turn Classification | `extraction_metadata["turn_classification"]` | Determines routing (new_search vs refinement) |
+| Search Parameters | `SearchContext` dataclass | Accumulated search criteria |
+
+**Refinement Flow Example (v3.0):**
+```
+User: "Show me fintech in Europe"      → execute_search → 6 companies
+User: "Which ones are in London?"      → filter_context → 3 companies (no DB query)
+User: "Tell me more about Wise"        → generate_response → Company details from shown_companies
+```
 
 ### 2. Real Search Engine, Not a Single Vector Query
 
@@ -245,9 +271,9 @@ career-advisor-bot/
 ├── backend/
 │   ├── main.py                 # FastAPI entry point
 │   ├── graph/
-│   │   ├── workflow_refactored.py  # LangGraph workflow
+│   │   ├── workflow_v3.py      # LangGraph workflow (7 composite nodes)
 │   │   ├── state.py            # Conversation state schema
-│   │   └── nodes/              # 15 workflow nodes
+│   │   └── nodes/              # Node implementations (wrapped by v3 composites)
 │   ├── core/
 │   │   ├── llm.py              # Gemini configuration
 │   │   └── ontology_cache.py   # Domain ontology
@@ -263,4 +289,4 @@ career-advisor-bot/
 
 ---
 
-*Last updated: December 14, 2024*
+*Last updated: December 14, 2024 (v3.0 - Workflow Node Reduction Refactor)*

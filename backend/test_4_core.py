@@ -92,7 +92,7 @@ TESTS = {
 
 async def run_single_test(test_name: str):
     """Run a single test and report results"""
-    from graph.workflow_refactored import get_enhanced_workflow
+    from graph.workflow_v3 import get_enhanced_workflow
     import uuid
 
     test = TESTS[test_name]

@@ -1,6 +1,6 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.13 (Scoring Simplification + Database Cleanup)
+**Version:** 3.0 (Workflow v3 - Node Reduction Refactor)
 **Last Updated:** 2024-12-14
 **Status:** Production-Ready ✅ Audited
 
@@ -27,7 +27,7 @@
     │   ┌─────────────────────────────────────────────────────────┐  │
     │   │              LANGGRAPH WORKFLOW ENGINE                   │  │
     │   │                                                          │  │
-    │   │   Message → [15 Processing Nodes] → Response + Companies │  │
+    │   │   Message → [7 Processing Nodes] → Response + Companies  │  │
     │   │                                                          │  │
     │   │   ┌──────────┐  ┌──────────┐  ┌──────────┐              │  │
     │   │   │ EXTRACT  │→ │NORMALIZE │→ │  SEARCH  │→ RESPOND     │  │
@@ -238,11 +238,13 @@ The Career Advisor Bot is an AI-powered career guidance platform that helps user
 
 ### 4.1 The Node Pipeline (How Messages Get Processed)
 
-When you send a message, it flows through 12 specialized processing steps:
+**Workflow v3.0:** Refactored from 16 nodes to 7 semantically coherent composite nodes, reducing complexity while preserving all v2.14 state semantics and multi-turn behaviors.
+
+When you send a message, it flows through 7 processing nodes:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                      LANGGRAPH WORKFLOW PIPELINE                             │
+│                    LANGGRAPH WORKFLOW PIPELINE (v3.0)                        │
 │                   "The Journey of Your Message"                              │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
@@ -299,32 +301,33 @@ When you send a message, it flows through 12 specialized processing steps:
 │   ┌──────────────────────────────────────────────────────────────────────┐  │
 │   │  8. HYBRID_ROUTING (The Decision Maker)                               │  │
 │   │     ──────────────                                                    │  │
-│   │     Decides: Should we SEARCH, CLARIFY, or just RESPOND?             │  │
+│   │     Decides: SEARCH, FILTER, CLARIFY, or RESPOND?                    │  │
 │   │                                                                       │  │
 │   │     ┌───────────────────────────────────────────────────────────┐    │  │
 │   │     │                                                           │    │  │
 │   │     │   "Show me fintech" ──────────────────▶ SEARCH            │    │  │
+│   │     │   "Which ones in London?" ────────────▶ CONTEXT_FILTER    │    │  │
 │   │     │   "Show me companies" ─────────────────▶ CLARIFY          │    │  │
 │   │     │   "What is Spotify?" ─────────────────▶ RESPOND           │    │  │
-│   │     │   "Tell me more about #3" ─────────────▶ SEARCH (filter)  │    │  │
+│   │     │   "Tell me more about Wise" ──────────▶ RESPOND           │    │  │
 │   │     │                                                           │    │  │
 │   │     └───────────────────────────────────────────────────────────┘    │  │
 │   │     Time: ~30ms                                                       │  │
 │   └─────────────────────────────┬────────────────────────────────────────┘  │
 │                                 │                                            │
-│              ┌──────────────────┼──────────────────┐                        │
-│              │                  │                  │                        │
-│              ▼                  ▼                  ▼                        │
-│   ┌────────────────┐  ┌────────────────┐  ┌────────────────┐               │
-│   │    SEARCH      │  │  CLARIFICATION │  │    RESPONSE    │               │
-│   │                │  │                │  │   (Direct)     │               │
-│   │  Query DB for  │  │  Ask user for  │  │                │               │
-│   │  companies     │  │  more info:    │  │  Answer info   │               │
-│   │  with enriched │  │  "What         │  │  questions     │               │
-│   │  insights      │  │  industry?"    │  │                │               │
-│   └───────┬────────┘  └───────┬────────┘  └───────┬────────┘               │
-│           │                   │                   │                         │
-│           └───────────────────┴───────────────────┘                         │
+│              ┌──────────────────┼───────────────────┬────────────┐          │
+│              │                  │                   │            │          │
+│              ▼                  ▼                   ▼            ▼          │
+│   ┌────────────────┐  ┌────────────────┐  ┌────────────┐  ┌──────────┐     │
+│   │    SEARCH      │  │ CONTEXT_FILTER │  │ CLARIFY    │  │ RESPOND  │     │
+│   │                │  │                │  │            │  │ (Direct) │     │
+│   │  Query DB for  │  │  Filter shown  │  │  Ask user  │  │          │     │
+│   │  companies     │  │  companies by  │  │  for more  │  │  Answer  │     │
+│   │  with enriched │  │  refinement    │  │  info      │  │  info    │     │
+│   │  insights      │  │  criteria      │  │            │  │  queries │     │
+│   └───────┬────────┘  └───────┬────────┘  └─────┬─────┘  └────┬─────┘     │
+│           │                   │                 │              │           │
+│           └───────────────────┴─────────────────┴──────────────┘           │
 │                               │                                             │
 │                               ▼                                             │
 │   ┌──────────────────────────────────────────────────────────────────────┐  │
@@ -350,22 +353,24 @@ When you send a message, it flows through 12 specialized processing steps:
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 4.2 Node Quick Reference
+### 4.2 Node Quick Reference (v3.0)
 
-| # | Node | File | What It Does | Time |
-|---|------|------|--------------|------|
-| 1 | check_user | `user_check.py` | New vs returning user | 50ms |
-| 2 | extraction | `extraction.py` | AI entity extraction | 800ms |
-| 3 | normalization | `normalization.py` | Map to ontology terms | 10ms |
-| 4 | context_memory | `context_memory.py` | Remember conversation | 15ms |
-| 5 | semantic_parser | `semantic_parser.py` | Pattern analysis | 100ms |
-| 6 | action_inference | `action_inference.py` | Predict user intent | 20ms |
-| 7 | reference_resolver | `reference_resolver.py` | Resolve references | 10ms |
-| 8 | hybrid_routing | `hybrid_routing.py` | Route decision | 30ms |
-| 9 | search | `search/` | Database queries | 200ms |
-| 10 | clarification | `clarification.py` | Ask for more info | 100ms |
-| 11 | response | `response.py` | Generate response | 500ms |
-| 12 | feedback | `feedback.py` | Log analytics | 50ms |
+| # | Composite Node | Original Nodes Merged | What It Does | LLM Usage |
+|---|----------------|----------------------|--------------|-----------|
+| 1 | `ingest_and_prepare` | check_user + clear_turn_state | Entry point, user ID, state init | None |
+| 2 | `extract_and_normalize` | extraction + normalization + context_memory | Entity extraction, ontology mapping, context | Gemini Flash |
+| 3 | `decide_route` | semantic_parser + action_inference + reference_resolver + hybrid_routing | Determine next action | None (95%), Gemini (5%) |
+| 4 | `execute_search` | search + post_search_context | Multi-strategy search cascade | Gemini (grounded) |
+| 5 | `filter_context` | context_filter | Filter shown companies for refinements | None |
+| 6 | `clarify_user` | clarification | Generate clarification questions | Gemini Flash |
+| 7 | `generate_response` | enrichment + response_generation + feedback | Enrich, respond, log telemetry | Gemini Flash |
+
+**v3.0 Benefits:**
+- **56% fewer nodes** (7 vs 16) with clearer execution paths
+- **Semantically coherent nodes** - each does one conceptual task
+- **Zero breaking changes** to API or state management
+
+**Legacy Node Mapping:** For detailed mapping of original 16 nodes to 7 composite nodes, see `docs/NODE_REDUCTION_IMPLEMENTATION.md`
 
 ### 4.3 Response Generation Architecture
 
@@ -475,7 +480,60 @@ telemetry = get_turn_telemetry()
 
 **Documentation:** See `backend/graph/nodes/TURN_CLASSIFICATION.md` for full details.
 
-### 4.5 Search Architecture
+### 4.5 State Management Architecture
+
+**Version 2.14:** Consolidated state to eliminate fragmentation and establish single sources of truth.
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    STATE MANAGEMENT - SINGLE SOURCES OF TRUTH               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  DATA                      CANONICAL LOCATION              WRITTEN BY       │
+│  ────                      ──────────────────              ──────────       │
+│                                                                              │
+│  Shown Companies     →     conversation_context            post_search_     │
+│  (full objects)            ["shown_companies"]             context.py       │
+│                                                                              │
+│  Turn Classification →     extraction_metadata             extraction.py    │
+│                            ["turn_classification"]         (turn_utils)     │
+│                            ["turn_type"]                                    │
+│                                                                              │
+│  Search Parameters   →     SearchContext dataclass         context_         │
+│                            (via get_search_context)        memory.py        │
+│                                                                              │
+│  Current Search      →     conversation_context            context_         │
+│  Criteria                  ["current_search"]              memory.py        │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Multi-Turn Refinement Flow:**
+```
+Turn 1: "Show me fintech in Europe"
+    → extraction (intent=search_companies, turn_type=new_search)
+    → hybrid_routing → SEARCH
+    → shown_companies populated
+
+Turn 2: "Which ones are in London?"
+    → extraction (intent=search_companies, turn_type=refinement)
+    → hybrid_routing detects: turn_type=refinement + shown_companies > 0
+    → Routes to CONTEXT_FILTER (not SEARCH)
+    → Filters existing companies without new database query
+
+Turn 3: "Tell me more about Wise"
+    → extraction (intent=explore_company)
+    → hybrid_routing → RESPONSE_GENERATION
+    → Uses shown_companies to find company details
+```
+
+**Architectural Principles:**
+1. **Single Source of Truth:** Each piece of state has exactly one canonical location
+2. **No Fallback Chains:** Readers access data from one location, not multiple fallbacks
+3. **Clear Ownership:** Each node writes to specific state fields (documented in state.py)
+4. **Turn Classification Drives Routing:** `extraction_metadata["turn_classification"]` is authoritative
+
+### 4.6 Search Architecture
 
 The search system uses multi-strategy cascade with parallel orchestration:
 
@@ -1235,7 +1293,7 @@ backend/
 │   ├── ontology_cache.py            # Taxonomy O(1) lookups
 │   └── metrics.py                   # Performance tracking
 ├── graph/
-│   ├── workflow_refactored.py       # Main workflow definition
+│   ├── workflow_v3.py               # Main workflow (7 composite nodes)
 │   ├── state.py                     # Conversation state schema
 │   ├── memory.py                    # Checkpointer (short-term)
 │   ├── store.py                     # LangGraph Store (long-term)
@@ -1688,33 +1746,45 @@ async def get_checkpointer():
 
 ---
 
-## 12. Architecture Audit (2024-12-02)
+## 12. Architecture Audit & v3.0 Refactor (2024-12-14)
 
-**Status:** ✅ ARCHITECTURE IS SOUND
+**Status:** ✅ ARCHITECTURE IS SOUND - v3.0 Refactored
 
-**Key Findings:**
-- **Node Count Verified:** 15 processing nodes (updated from documented 12)
-- **SearchContext:** Confirmed as single source of truth with no bypasses
-- **Filter Priority:** Implemented and working (`backend/graph/nodes/search/legacy.py:1693-1699`)
-- **Multi-Turn State:** Verified to work correctly across conversation turns
-- **No Critical Bugs:** System is operationally sound
+**v3.0 Node Reduction Refactor:**
+- **Node Count:** Reduced from 16 nodes to 7 composite nodes (56% reduction)
+- **Approach:** Composite node pattern - preserves existing function implementations
+- **Breaking Changes:** Zero - all v2.14 state semantics preserved
+- **State Management:** Single sources of truth unchanged (SearchContext, shown_companies, turn_classification)
 
-**New Nodes Discovered:**
-- `clear_turn_state` - Lifecycle management (clears per-turn state)
-- `semantic_parser` - Pattern analysis using embeddings
-- `action_inference` - Trajectory-based decision making
-- `reference_resolver` - Resolves user references
-- `hybrid_routing` - Multi-factor routing (replaces legacy routing)
-- `post_search_context` - Updates context after search completion
+**Composite Node Architecture:**
+```
+┌─────────────────────────┐     ┌─────────────────────────┐
+│   ingest_and_prepare    │     │  extract_and_normalize  │
+│  (check_user + clear)   │ → │  (extraction + norm +   │
+│                         │     │   context_memory)       │
+└─────────────────────────┘     └─────────────────────────┘
+                                            │
+                                            ▼
+                                ┌─────────────────────────┐
+                                │      decide_route       │
+                                │ (semantic + inference + │
+                                │  resolver + routing)    │
+                                └───────────┬─────────────┘
+                    ┌───────────┬───────────┼───────────┬───────────┐
+                    ▼           ▼           ▼           ▼           ▼
+            execute_search  filter_context  clarify_user        generate_response
+```
 
-**Removed Nodes:**
-- `profile_management` - Simplified workflow (manual modal entry now)
-- `context_filter` - Integrated into response_generation
+**Key State Locations (Unchanged from v2.14):**
+- `SearchContext` dataclass → Canonical search parameters
+- `conversation_context["shown_companies"]` → Companies displayed to user
+- `extraction_metadata["turn_classification"]` → Authoritative turn type
+- `routing_decision` → Final routing choice
 
-**Legacy Nodes:**
-- `routing.py` - Backward compatibility only (use `hybrid_routing` for new code)
-
-**Full Details:** See `backend/ARCHITECTURE_AUDIT_REPORT.md`
+**Full Details:**
+- Implementation: `docs/NODE_REDUCTION_IMPLEMENTATION.md`
+- Plan: `docs/NODE_REDUCTION_REFACTOR_PLAN.md`
+- Audit: `backend/ARCHITECTURE_AUDIT_REPORT.md`
 
 ---
 
@@ -1918,4 +1988,4 @@ response = ChatResponse(
 ---
 
 **Last Updated:** 2024-12-14
-**Version:** 2.13 (Scoring Simplification + Database Cleanup)
+**Version:** 3.0 (Workflow v3 - Node Reduction Refactor)
