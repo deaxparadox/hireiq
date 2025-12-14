@@ -399,8 +399,7 @@ async def filter_context_node(state: ConversationState) -> ConversationState:
         error_id = global_error_handler.capture_error(e, node_name="filter_context", thread_id=thread_id)
         logger.error(f"[{thread_id}] FILTER_CONTEXT FAILED: {error_id} - {e}")
         node_tracker.track_node_end("filter_context", False, thread_id)
-
-        state["context_filter_error"] = str(e)
+        # Error is already logged - no need to store in state (per schema contract rules)
         return state
 
 # ============================================

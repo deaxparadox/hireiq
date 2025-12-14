@@ -512,13 +512,15 @@ def _analyze_turn_classification_factor(state: Dict[str, Any], context_data: Dic
 def _analyze_context_factor(context_data: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
     """Analyze current context state factor"""
     
-    shown_companies = context_data.get("shown_companies", 0)
+    shown_companies_data = context_data.get("shown_companies", [])
+    # Handle both list and int (legacy) formats
+    shown_companies = len(shown_companies_data) if isinstance(shown_companies_data, list) else shown_companies_data
     has_search_history = context_data.get("has_search_history", False)
     turn_count = context_data.get("turn_count", 0)
-    
+
     route_preferences = {}
     reasoning = []
-    
+
     # Context-based routing preferences
     if shown_companies > 0:
         # Has results - favor continuation, filtering, or exploration
@@ -796,7 +798,9 @@ def _assess_analysis_quality(factor_analyses: Dict[str, Any], inputs: Dict[str, 
     
     # Context richness
     context_data = inputs.get("context_data", {})
-    if context_data.get("shown_companies", 0) > 0: quality_score += 0.1
+    shown_companies_data = context_data.get("shown_companies", [])
+    shown_companies_count = len(shown_companies_data) if isinstance(shown_companies_data, list) else shown_companies_data
+    if shown_companies_count > 0: quality_score += 0.1
     if context_data.get("has_search_history", False): quality_score += 0.1
     if context_data.get("turn_count", 0) > 0: quality_score += 0.1
     
