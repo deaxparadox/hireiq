@@ -257,19 +257,14 @@ async def startup_event():
     # Enhanced workflow execution verification
     print(f"\n🚀 Enhanced Workflow Execution Verification:")
     try:
-        # Test that profile management is properly integrated
-        from graph.nodes.profile_management import manage_user_profile
-        print(f"   - Profile Management Node: ✅ Available (Pending Suggestions Mode)")
-        
         # Test that enhanced debugging is available
         from graph.workflow_v3 import node_tracker
         print(f"   - Node Execution Tracker: ✅ Available")
-        
-        # Test expected execution path
+
+        # Test expected execution path (7-node workflow_v3 architecture)
         expected_nodes = [
-            "check_user", "extraction", "normalization", "context_memory", 
-            "profile_management", "routing", "search", "post_search_context", 
-            "enrichment", "response_generation", "feedback"
+            "check_user", "extract_and_understand", "decide_route",
+            "search", "filter_context", "clarify", "generate_response"
         ]
         print(f"   - Expected Execution Path: ✅ {' → '.join(expected_nodes)}")
         
