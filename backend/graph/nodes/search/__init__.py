@@ -315,7 +315,7 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
     Legacy entry point for backward compatibility with existing workflow.
 
     This wraps the new parallel_search_node to maintain compatibility
-    with workflow_refactored.py which imports search_companies_supabase.
+    with workflow_v3.py which imports search_companies_supabase.
     """
     return await parallel_search_node(state)
 

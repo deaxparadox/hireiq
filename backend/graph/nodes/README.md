@@ -84,6 +84,6 @@ START
 1. Create directory: `nodes/my_node/`
 2. Create `my_node.py` with async function
 3. Create `__init__.py` that exports the function
-4. Add to `workflow_refactored.py`:
+4. Add to `workflow_v3.py`:
    - `workflow.add_node("my_node", my_node_func)`
    - `workflow.add_edge("previous_node", "my_node")`

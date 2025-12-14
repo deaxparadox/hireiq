@@ -4,6 +4,10 @@ Turn Utils module.
 """
 
 from graph.nodes.turn_utils.turn_utils import (
+    # Configuration constants
+    USE_TURN_LLM_FALLBACK,
+    MAX_LLM_CALLS_PER_TURN,
+    # Functions
     get_turn_telemetry,
     reset_turn_telemetry,
     compute_search_field_diff,
@@ -29,6 +33,10 @@ from graph.nodes.turn_utils.turn_utils import (
 )
 
 __all__ = [
+    # Configuration constants
+    'USE_TURN_LLM_FALLBACK',
+    'MAX_LLM_CALLS_PER_TURN',
+    # Functions
     'get_turn_telemetry',
     'reset_turn_telemetry',
     'compute_search_field_diff',
