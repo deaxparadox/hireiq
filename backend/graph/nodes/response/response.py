@@ -416,7 +416,10 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     
     # Get search context for better continuation handling
     search_context = context.get("search_context", {})
-    shown_companies = search_context.get("shown_companies", [])
+
+    # shown_companies: Read from conversation_context (written by post_search_context.py)
+    # Contains full company objects for "tell me more" type queries
+    shown_companies = context.get("shown_companies", [])
 
     # 🔧 FIX: Use current_search from conversation_context (accumulated) instead of search_context (outdated)
     current_criteria = context.get("current_search", {})

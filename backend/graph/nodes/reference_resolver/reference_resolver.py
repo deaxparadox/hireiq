@@ -91,13 +91,10 @@ async def resolve_references(state: ConversationState) -> ConversationState:
     
     try:
         current_message = state.get("current_message", "")
-        active_context = state.get("active_context", {})
         conversation_context = state.get("conversation_context", {})
-        
-        # Get shown companies from both contexts (prioritize conversation_context)
+
+        # shown_companies: Read from conversation_context (written by post_search_context.py)
         shown_companies = conversation_context.get("shown_companies", [])
-        if not shown_companies:
-            shown_companies = active_context.get("shown_companies", [])
         
         # Skip if no message or no companies to reference
         if not current_message or not shown_companies:

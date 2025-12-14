@@ -72,7 +72,10 @@ class SearchContext:
 
     # Metadata for debugging
     turn_number: int = 0
-    source: str = "unknown"  # "new_search" | "continuation" | "refinement"
+    # source: The INTENT that triggered this context (e.g., "search_companies", "refine_search")
+    # NOTE: For turn type ("new_search" | "refinement" | "continuation"),
+    # use extraction_metadata["turn_classification"]["turn_type"] instead
+    source: str = "unknown"
 
     def is_empty(self) -> bool:
         """Check if context has any actual search parameters."""

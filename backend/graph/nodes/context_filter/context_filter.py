@@ -49,13 +49,9 @@ async def filter_shown_companies(state: ConversationState) -> ConversationState:
     logger.info(f"{'='*80}")
 
     try:
-        # Get shown companies from both possible locations
+        # shown_companies: Read from conversation_context (written by post_search_context.py)
         conversation_context = state.get("conversation_context", {})
-        active_context = state.get("active_context", {})
-
         shown_companies = conversation_context.get("shown_companies", [])
-        if not shown_companies:
-            shown_companies = active_context.get("shown_companies", [])
 
         if not shown_companies:
             logger.warning(f"[{thread_id}] No shown companies to filter - falling back to search")
@@ -331,11 +327,7 @@ def has_filterable_context(state: ConversationState) -> bool:
     Check if the state has companies that can be filtered.
     Used by hybrid_routing to decide whether to route to context_filter.
     """
+    # shown_companies: Read from conversation_context (written by post_search_context.py)
     conversation_context = state.get("conversation_context", {})
-    active_context = state.get("active_context", {})
-
     shown_companies = conversation_context.get("shown_companies", [])
-    if not shown_companies:
-        shown_companies = active_context.get("shown_companies", [])
-
     return len(shown_companies) > 0

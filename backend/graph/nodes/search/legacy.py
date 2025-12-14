@@ -2556,6 +2556,31 @@ async def _post_process_search_results(
 
     logger.info(f"[{thread_id}] After validation: {len(companies)} companies")
 
+    # STEP 1.5: Normalize missing fields (especially for LLM-generated companies)
+    # STRUCTURAL FIX (2024-12-14): Ensure consistent data across DB and LLM sources
+    for company in companies:
+        # Normalize visa_sponsorship - LLM may omit this
+        if not company.get("visa_sponsorship"):
+            company["visa_sponsorship"] = "unknown"
+
+        # Normalize other commonly missing fields
+        if not company.get("remote_work_policy"):
+            company["remote_work_policy"] = company.get("work_env_type", "unknown")
+
+        if not company.get("employee_count") and company.get("size"):
+            # Try to parse size string to employee_count
+            size = company.get("size", "")
+            if isinstance(size, str):
+                size_lower = size.lower()
+                if "startup" in size_lower or "small" in size_lower:
+                    company["employee_count"] = 50
+                elif "medium" in size_lower:
+                    company["employee_count"] = 500
+                elif "large" in size_lower or "enterprise" in size_lower:
+                    company["employee_count"] = 5000
+
+    logger.info(f"[{thread_id}] Normalized missing fields for {len(companies)} companies")
+
     # STEP 2: Intent filtering (ChatGPT/Claude-inspired post-retrieval verification)
     # This filters out companies that USE a technology vs PRODUCE it
     # Example: For "semiconductor", filter out Dell (uses chips) but keep Intel (makes chips)
