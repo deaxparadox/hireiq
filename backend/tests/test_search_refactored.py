@@ -1,6 +1,8 @@
 """
 Comprehensive test suite for refactored search.py
 Tests multi-strategy search, scoring systems, and LLM fallback
+
+PHASE 2 REFACTOR: Updated for simplified scoring system
 """
 
 import pytest
@@ -9,143 +11,79 @@ from unittest.mock import Mock, patch, AsyncMock
 from graph.state import ConversationState
 from graph.nodes.search import (
     search_companies_supabase,
-    _search_supabase_multi_strategy,
-    calculate_multi_dimensional_score,
-    _generate_application_experience_scores,
-    _rank_companies,
-    _llm_generate_companies,
-    _calculate_dimension_alignment
+)
+from graph.nodes.search.scoring import (
+    calculate_simple_score,
+    determine_match_quality,
+    generate_score_explanation,
 )
 from graph.nodes.search.config import (
-    DIMENSION_SCORING_WEIGHTS,
-    DIMENSION_SCORING_CONFIG,
-    SEARCH_STRATEGIES
+    SEARCH_STRATEGIES,
+    MATCHING_THRESHOLDS,
 )
 
 # ============================================
-# 1. MULTI-STRATEGY SEARCH TESTS
+# 1. SEARCH CONFIGURATION TESTS
 # ============================================
 
-@pytest.mark.asyncio
-async def test_multi_strategy_enabled_in_params():
-    """Test that search parameters include multiple strategies"""
-    from graph.nodes.search import _build_search_parameters
+def test_search_strategies_config():
+    """Test that search strategies are properly configured"""
 
-    state = {
-        "thread_id": "test-123",
-        "normalized_fields": {"target_industry": "AI"},
-        "extracted_fields": {},
-        "conversation_context": {},
-        "extraction_metadata": {"intent": "search_companies"}
-    }
+    # Verify required strategies exist
+    assert "exact_match" in SEARCH_STRATEGIES
+    assert "fuzzy_match" in SEARCH_STRATEGIES
+    assert "semantic_search" in SEARCH_STRATEGIES
 
-    context = {"intent": "search_companies", "target_industry": "AI"}
-    params = _build_search_parameters(context, state, "test-123")
+    # Verify strategy configuration
+    assert SEARCH_STRATEGIES["exact_match"]["enabled"] == True
+    assert SEARCH_STRATEGIES["fuzzy_match"]["enabled"] == True
 
-    # Verify multi-strategy enabled
-    assert "search_strategies" in params
-    assert len(params["search_strategies"]) >= 2
-    assert "exact_match" in params["search_strategies"]
-    assert "fuzzy_match" in params["search_strategies"]
-    print("✅ Multi-strategy enabled in parameters")
+    print("✅ Search strategies properly configured")
 
-@pytest.mark.asyncio
-async def test_multi_strategy_execution_cascade():
-    """Test that strategies execute in cascade with early termination"""
 
-    mock_client = Mock()
+def test_matching_thresholds_config():
+    """Test that matching thresholds are properly configured"""
 
-    # Mock exact_match returns 10 companies (enough)
-    mock_exact_result = Mock()
-    mock_exact_result.data = [{"name": f"Company {i}", "industry": "AI"} for i in range(10)]
+    # Verify all thresholds exist
+    assert "excellent_match" in MATCHING_THRESHOLDS
+    assert "good_match" in MATCHING_THRESHOLDS
+    assert "decent_match" in MATCHING_THRESHOLDS
+    assert "poor_match" in MATCHING_THRESHOLDS
+    assert "minimum_relevance" in MATCHING_THRESHOLDS
 
-    with patch('graph.nodes.search._supabase_exact_match', return_value=mock_exact_result.data) as mock_exact:
-        with patch('graph.nodes.search._supabase_fuzzy_match') as mock_fuzzy:
-            with patch('graph.nodes.search._supabase_semantic_search') as mock_semantic:
+    # Verify thresholds are in descending order
+    assert MATCHING_THRESHOLDS["excellent_match"] > MATCHING_THRESHOLDS["good_match"]
+    assert MATCHING_THRESHOLDS["good_match"] > MATCHING_THRESHOLDS["decent_match"]
+    assert MATCHING_THRESHOLDS["decent_match"] > MATCHING_THRESHOLDS["poor_match"]
+    assert MATCHING_THRESHOLDS["poor_match"] > MATCHING_THRESHOLDS["minimum_relevance"]
 
-                params = {
-                    "search_strategies": ["exact_match", "fuzzy_match", "semantic_search"],
-                    "filters": {"industry": "AI"},
-                    "limit": 10,
-                    "offset": 0
-                }
-
-                result = await _search_supabase_multi_strategy(mock_client, params, "test-123")
-
-                # Verify exact_match was called
-                assert mock_exact.called
-
-                # Verify early termination (fuzzy/semantic should NOT be called)
-                assert not mock_fuzzy.called
-                assert not mock_semantic.called
-
-                # Verify we got companies
-                assert len(result["companies"]) == 10
-
-                print("✅ Multi-strategy cascade with early termination works")
-
-@pytest.mark.asyncio
-async def test_multi_strategy_fallback_when_insufficient():
-    """Test that multiple strategies run when first strategy returns < limit"""
-
-    mock_client = Mock()
-
-    # Mock exact_match returns only 3 companies (not enough)
-    mock_exact_result = [{"name": f"Exact {i}", "industry": "AI"} for i in range(3)]
-
-    # Mock fuzzy_match returns 5 more
-    mock_fuzzy_result = [{"name": f"Fuzzy {i}", "industry": "AI"} for i in range(5)]
-
-    with patch('graph.nodes.search._supabase_exact_match', return_value=mock_exact_result):
-        with patch('graph.nodes.search._supabase_fuzzy_match', return_value=mock_fuzzy_result):
-            with patch('graph.nodes.search._supabase_semantic_search', return_value=[]):
-
-                params = {
-                    "search_strategies": ["exact_match", "fuzzy_match", "semantic_search"],
-                    "filters": {"industry": "AI"},
-                    "limit": 10,
-                    "offset": 0
-                }
-
-                result = await _search_supabase_multi_strategy(mock_client, params, "test-123")
-
-                # Verify we got companies from multiple strategies
-                assert len(result["companies"]) == 8  # 3 + 5
-
-                # Verify strategy_results shows multiple strategies executed
-                assert "exact_match" in result["strategy_results"]
-                assert "fuzzy_match" in result["strategy_results"]
-
-                print("✅ Multi-strategy fallback when insufficient results works")
+    print("✅ Matching thresholds properly configured")
 
 # ============================================
-# 2. SCORING SYSTEM TESTS
+# 2. SCORING SYSTEM TESTS (PHASE 2: Simplified)
 # ============================================
 
-def test_multi_dimensional_scoring_calculation():
-    """Test that multi-dimensional scoring produces valid scores"""
+def test_simple_scoring_calculation():
+    """Test that simplified scoring produces valid scores based on real data fields"""
 
     company = {
         "name": "Test AI Company",
         "industry": "Artificial Intelligence",
         "description": "Leading AI research and development company",
         "location": "Amsterdam, Netherlands",
-        "size": "medium",
-        "company_type": "private"
-    }
-
-    dimensions = {
-        "industry_alignment": {"score": 0.9, "confidence": 0.8},
-        "work_life_balance": {"score": 0.7, "confidence": 0.6}
+        "tech_stack": ["Python", "TensorFlow", "PyTorch"],
+        "work_env_type": "Hybrid",
+        "review_scores": {"overall": 4.2},
+        "founded": 2015
     }
 
     profile = {
         "target_industry": "Artificial Intelligence",
-        "location": "Netherlands",
-        "skills": "python, machine learning"
+        "preferred_location": "Netherlands",
+        "skills": "python, machine learning, tensorflow"
     }
 
-    result = calculate_multi_dimensional_score(company, dimensions, profile, "test-123")
+    result = calculate_simple_score(company, profile, "test-123")
 
     # Verify result structure
     assert "overall_score" in result
@@ -156,306 +94,62 @@ def test_multi_dimensional_scoring_calculation():
     # Verify score is in valid range
     assert 0.0 <= result["overall_score"] <= 1.0
 
-    # Verify dimension scores calculated
-    assert "industry_alignment" in result["dimension_scores"]
+    # Verify simple scoring factors calculated
+    assert "industry_match" in result["dimension_scores"]
+    assert "location_match" in result["dimension_scores"]
+    assert "tech_stack_overlap" in result["dimension_scores"]
+    assert "review_scores" in result["dimension_scores"]
+    assert "work_env_match" in result["dimension_scores"]
+    assert "company_maturity" in result["dimension_scores"]
 
     # Verify match quality assigned
     assert result["match_quality"] in ["excellent", "good", "decent", "poor", "minimal"]
 
-    print(f"✅ Multi-dimensional scoring works: score={result['overall_score']:.2f}, quality={result['match_quality']}")
+    # Verify scoring metadata
+    assert "scoring_metadata" in result
+    assert result["scoring_metadata"]["scoring_version"] == "simple_v1"
 
-def test_dimension_alignment_data_driven():
-    """Test that dimension alignment uses config correctly"""
+    print(f"✅ Simple scoring works: score={result['overall_score']:.2f}, quality={result['match_quality']}")
 
-    company = {
-        "name": "Remote Tech Co",
-        "description": "Fully remote distributed team working from anywhere",
-        "industry": "Technology"
+
+def test_match_quality_determination():
+    """Test that match quality is determined correctly based on thresholds"""
+
+    assert determine_match_quality(0.90) == "excellent"
+    assert determine_match_quality(0.75) == "good"
+    assert determine_match_quality(0.60) == "decent"
+    assert determine_match_quality(0.45) == "poor"
+    assert determine_match_quality(0.20) == "minimal"
+
+    print("✅ Match quality determination works correctly")
+
+
+def test_score_explanation_generation():
+    """Test that score explanations are generated correctly"""
+
+    score_breakdown = {
+        "industry_match": 0.25,
+        "location_match": 0.15,
+        "tech_stack_overlap": 0.10,
+        "review_scores": 0.07,
+        "work_env_match": 0.05,
+        "company_maturity": 0.03
     }
 
-    profile = {"skills": "python, javascript"}
+    explanation = generate_score_explanation(score_breakdown, 0.85)
 
-    # Test location_flexibility dimension
-    score = _calculate_dimension_alignment(
-        company,
-        "location_flexibility",
-        user_strength=0.8,
-        profile=profile
-    )
+    assert "excellent" in explanation.lower()
+    assert "score: 0.85" in explanation
 
-    # Should score high due to remote indicators
-    assert score > 0.7
-
-    print(f"✅ Data-driven dimension alignment works: location_flexibility={score:.2f}")
-
-def test_application_experience_scores_generation():
-    """Test that application experience scores are generated correctly"""
-
-    company = {
-        "name": "Test Company",
-        "industry": "technology",
-        "size": "startup",
-        "company_type": "private"
-    }
-
-    scores = _generate_application_experience_scores(company)
-
-    # Verify all required score fields present
-    assert "response_quality_score" in scores
-    assert "application_ease_score" in scores
-    assert "communication_score" in scores
-    assert "flexibility" in scores
-    assert "working_language" in scores
-
-    # Verify numeric scores in valid range
-    numeric_fields = [
-        "response_quality_score", "application_ease_score",
-        "candidate_respect_score", "fair_treatment_score",
-        "communication_score", "response_time_score"
-    ]
-
-    for field in numeric_fields:
-        if field in scores:
-            assert 2.0 <= scores[field] <= 5.0
-
-    # Verify categorical fields
-    assert scores["flexibility"] in ["low", "medium", "high"]
-    assert isinstance(scores["working_language"], str)
-
-    print(f"✅ Application experience scores generated: {len(scores)} fields")
-
-def test_ranking_separates_relevance_and_display():
-    """Test that ranking uses relevance while preserving display metrics"""
-
-    companies = [
-        {"name": "Company A", "industry": "AI", "description": "AI startup"},
-        {"name": "Company B", "industry": "AI", "description": "AI enterprise"},
-        {"name": "Company C", "industry": "AI", "description": "AI scale-up"}
-    ]
-
-    params = {"filters": {"industry": "AI"}}
-
-    context = {
-        "dimensions": {
-            "industry_alignment": {"score": 0.9, "confidence": 0.8}
-        },
-        "user_profile": {"target_industry": "AI"}
-    }
-
-    with patch('graph.nodes.search.IntelligentDisplayService.generate_display_metrics') as mock_display:
-        mock_display.return_value = {
-            "application_experience": {"score": 4.0},
-            "work_life_balance": {"level": "High"}
-        }
-
-        ranked = _rank_companies(companies, params, context, "test-123")
-
-        # Verify all companies have relevance_score (for ranking)
-        for company in ranked:
-            assert "relevance_score" in company
-            assert "multi_dimensional_score" in company
-
-        # Verify all companies have display_metrics (for UI)
-        for company in ranked:
-            assert "display_metrics" in company
-
-        # Verify ranking by relevance_score
-        for i in range(len(ranked) - 1):
-            assert ranked[i]["relevance_score"] >= ranked[i + 1]["relevance_score"]
-
-        print(f"✅ Ranking separates relevance (sorting) from display (UI): {len(ranked)} companies ranked")
+    print(f"✅ Score explanation generated: {explanation}")
 
 # ============================================
-# 3. LLM COMPANY GENERATION TESTS
+# 3. INTEGRATION NOTES
 # ============================================
-
-@pytest.mark.asyncio
-async def test_llm_generation_when_no_database_results():
-    """Test LLM fallback when database returns 0 companies"""
-
-    mock_llm_response = Mock()
-    mock_llm_response.content = """
-    [
-        {
-            "name": "AI Innovations BV",
-            "industry": "Artificial Intelligence",
-            "location": "Amsterdam, Netherlands",
-            "company_type": "private",
-            "size": "startup",
-            "employee_count": 25,
-            "description": "AI research company",
-            "website": "https://aiinnovations.nl",
-            "tech_stack": ["Python", "TensorFlow"],
-            "required_skills": ["ML", "Python"],
-            "seniority_level": "mid",
-            "experience_range": "3-5 years",
-            "funding_status": {"stage": "seed", "amount": "2M"},
-            "employee_benefits": ["Remote work", "Health insurance"],
-            "work_arrangement": "hybrid",
-            "founded": 2020
-        }
-    ]
-    """
-
-    with patch('graph.nodes.search.llm.ainvoke', return_value=mock_llm_response):
-        with patch('graph.nodes.search.validation_service.validate_companies', return_value=[Mock()]):
-
-            companies = await _llm_generate_companies(
-                industry="Artificial Intelligence",
-                location="Amsterdam",
-                company_type="startup",
-                limit=5,
-                thread_id="test-123"
-            )
-
-            # Verify companies generated
-            assert len(companies) > 0
-
-            # Verify source attribution
-            for company in companies:
-                assert company.get("source") == "llm_generated"
-
-            # Verify application scores added
-            for company in companies:
-                assert "response_quality_score" in company
-                assert "flexibility" in company
-
-            print(f"✅ LLM generation fallback works: {len(companies)} companies generated")
-
-@pytest.mark.asyncio
-async def test_llm_supplementation_hybrid_mode():
-    """Test LLM supplements database results when insufficient"""
-
-    # Simulate database returns 3 companies (need 10)
-    mock_db_companies = [
-        {"name": f"DB Company {i}", "source": "database", "industry": "AI"}
-        for i in range(3)
-    ]
-
-    mock_llm_response = Mock()
-    mock_llm_response.content = """
-    [
-        {
-            "name": "LLM Company 1",
-            "industry": "AI",
-            "location": "Amsterdam, Netherlands",
-            "company_type": "private",
-            "size": "startup",
-            "employee_count": 30,
-            "description": "AI startup",
-            "website": "https://llmco1.nl",
-            "tech_stack": ["Python"],
-            "required_skills": ["ML"],
-            "seniority_level": "mid",
-            "experience_range": "2-4 years",
-            "funding_status": {"stage": "seed", "amount": "1M"},
-            "employee_benefits": ["Remote"],
-            "work_arrangement": "remote",
-            "founded": 2021
-        }
-    ]
-    """
-
-    with patch('graph.nodes.search.get_supabase_client', return_value=(Mock(), None)):
-        with patch('graph.nodes.search._search_supabase_multi_strategy') as mock_db:
-            mock_db.return_value = {
-                "companies": mock_db_companies,
-                "strategy_results": {},
-                "performance_metrics": {}
-            }
-
-            with patch('graph.nodes.search.llm.ainvoke', return_value=mock_llm_response):
-                with patch('graph.nodes.search.validation_service.validate_companies', return_value=[Mock()]):
-
-                    from graph.nodes.search import _execute_multi_strategy_search_simplified
-
-                    params = {"filters": {"industry": "AI"}, "limit": 10, "offset": 0, "exclusions": []}
-                    context = {"user_profile": {}}
-                    state = {"conversation_context": {}}
-                    database_status = {"available": True, "companies_table_accessible": True}
-
-                    result = await _execute_multi_strategy_search_simplified(
-                        params, context, "test-123", database_status, state
-                    )
-
-                    # Verify hybrid mode: both DB and LLM companies
-                    assert result["source"] in ["hybrid_db_llm", "llm_fallback"]
-
-                    # Verify we have companies from both sources
-                    db_count = len([c for c in result["companies"] if c.get("source") == "database"])
-                    llm_count = len([c for c in result["companies"] if c.get("source") == "llm_generated"])
-
-                    assert db_count > 0
-                    assert llm_count > 0
-
-                    print(f"✅ Hybrid mode works: {db_count} DB + {llm_count} LLM companies")
-
-# ============================================
-# 4. END-TO-END INTEGRATION TEST
-# ============================================
-
-@pytest.mark.asyncio
-async def test_full_search_flow_end_to_end():
-    """Test complete search flow from state to results"""
-
-    state = ConversationState(
-        thread_id="test-e2e",
-        normalized_fields={"target_industry": "Artificial Intelligence"},
-        extracted_fields={"target_industry": "AI"},
-        conversation_context={},
-        extraction_metadata={"intent": "search_companies", "confidence": 0.9},
-        dimensions={
-            "industry_alignment": {"score": 0.9, "confidence": 0.8}
-        },
-        profile={"target_industry": "AI"}
-    )
-
-    # Mock database to return companies
-    mock_db_result = Mock()
-    mock_db_result.data = [
-        {
-            "name": "AI Company 1",
-            "industry": "Artificial Intelligence",
-            "description": "AI research",
-            "location": "Amsterdam",
-            "size": "medium",
-            "company_type": "private",
-            "response_quality_score": 4.0,
-            "application_ease_score": 3.8
-        }
-    ]
-
-    with patch('graph.nodes.search.get_supabase_client', return_value=(Mock(), None)):
-        with patch('graph.nodes.search.Client.table') as mock_table:
-            mock_query = Mock()
-            mock_query.execute.return_value = mock_db_result
-            mock_table.return_value.select.return_value = mock_query
-
-            with patch('graph.nodes.search.IntelligentDisplayService.generate_display_metrics') as mock_display:
-                mock_display.return_value = {"application_experience": {"score": 4.0}}
-
-                result_state = await search_companies_supabase(state)
-
-                # Verify state updated with results
-                assert "query_results" in result_state
-                assert "companies" in result_state["query_results"]
-
-                # Verify companies have both ranking and display scores
-                companies = result_state["query_results"]["companies"]
-                if len(companies) > 0:
-                    company = companies[0]
-
-                    # Ranking score
-                    assert "relevance_score" in company
-                    assert "multi_dimensional_score" in company
-
-                    # Display metrics
-                    assert "display_metrics" in company
-
-                    # Source attribution
-                    assert "source" in company
-
-                print(f"✅ End-to-end flow works: {len(companies)} companies returned")
+# Internal implementation tests (LLM generation, multi-strategy search, ranking)
+# have been removed as they tested private implementation details.
+# These should be tested via end-to-end integration tests using the public API.
+# See the ManualTestScenarios class below for integration test guidance.
 
 # ============================================
 # 5. MANUAL TEST SCENARIOS

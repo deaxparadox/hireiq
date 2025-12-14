@@ -2,35 +2,24 @@
 """
 Search Ranking Module
 
-Company ranking and scoring functions:
-- Multi-dimensional scoring (14 dimensions)
-- Priority-based weight adjustment
-- Enriched data scoring
-- Profile alignment bonuses
-- Match explanation generation
+PHASE 2 REFACTOR: Simplified scoring system.
 
-NOTE: Most ranking functions are already extracted in scoring.py.
-This module provides a clean interface for future organization.
+Company ranking and scoring functions:
+- Simple scoring (6 weighted factors based on real data)
+- Match quality determination
+- Score explanation generation
 """
 
 # Re-export from existing scoring module
 from graph.nodes.search.scoring import (
-    adjust_weights_by_priorities,
-    calculate_enriched_score,
-    calculate_dimension_alignment,
-    calculate_multi_dimensional_score,
-    calculate_profile_alignment_bonus,
+    calculate_simple_score,
     determine_match_quality,
     generate_score_explanation,
     generate_comprehensive_explanation,
 )
 
 __all__ = [
-    "adjust_weights_by_priorities",
-    "calculate_enriched_score",
-    "calculate_dimension_alignment",
-    "calculate_multi_dimensional_score",
-    "calculate_profile_alignment_bonus",
+    "calculate_simple_score",
     "determine_match_quality",
     "generate_score_explanation",
     "generate_comprehensive_explanation",

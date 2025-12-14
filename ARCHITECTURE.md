@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 2.12 (Conditional Enrichment with Caching + Recruiter Removal)
-**Last Updated:** 2024-12-10
+**Version:** 2.13 (Scoring Simplification + Database Cleanup)
+**Last Updated:** 2024-12-14
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -46,7 +46,7 @@
     │   │   (PostgreSQL)  │  │  (Checkpoints)  │  │  (Ontologies) │  │
     │   │                 │  │                 │  │               │  │
     │   │  • Companies    │  │ • Conversation  │  │ • Industries  │  │
-    │   │  • Recruiters   │  │   State         │  │ • Skills      │  │
+    │   │    (29 cols)    │  │   State         │  │ • Skills      │  │
     │   │  • Profiles     │  │ • Short-term    │  │ • Professions │  │
     │   │                 │  │   Memory        │  │               │  │
     │   └─────────────────┘  └─────────────────┘  └───────────────┘  │
@@ -215,6 +215,22 @@ The Career Advisor Bot is an AI-powered career guidance platform that helps user
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
+
+### 3.2 Companies Database Schema (29 columns)
+
+**Cleaned December 2024:** Removed 19 phantom columns that were never populated.
+
+| Category | Columns |
+|----------|---------|
+| **Identity** | `id`, `name`, `description`, `website`, `logo_url` |
+| **Classification** | `industries`, `company_type`, `employee_count`, `founded` |
+| **Location & Work** | `location`, `work_env_type`, `working_language` |
+| **Hiring** | `visa_sponsorship`, `required_skills`, `tech_stack`, `active_job_count`, `career_page_urls` |
+| **Compensation** | `salary_ranges`, `perks`, `revenue_band` |
+| **Culture** | `culture_keywords`, `diversity_inclusion` |
+| **Financial** | `funding_status`, `recent_layoffs` |
+| **Reviews** | `review_scores` |
+| **Metadata** | `created_at`, `updated_at`, `confidence_scores`, `data_sources` |
 
 ---
 
@@ -492,7 +508,7 @@ The search system uses multi-strategy cascade with parallel orchestration:
 │                                                             │
 │  • dedup.py: Remove duplicates, normalize names             │
 │  • intent_filter.py: Filter by PRODUCER vs USER intent      │
-│  • scoring.py: 14-dimension relevance scoring               │
+│  • scoring.py: Simple 6-factor relevance scoring            │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -522,7 +538,33 @@ backend/graph/nodes/search/
     └── __init__.py
 ```
 
-### 4.6 Search Parameter Hierarchy (2024-12-04) ✅
+### 4.6 Scoring System (Simplified December 2024)
+
+**Architecture:** Simple 6-factor scoring based on real database fields only.
+
+**Scoring Factors (max 1.0):**
+| Factor | Weight | Data Source |
+|--------|--------|-------------|
+| Industry match | +0.25 | `company.industry` vs `profile.target_industry` |
+| Location match | +0.15 | `company.location` vs `profile.preferred_location` |
+| Tech stack overlap | +0.15 | `company.tech_stack` vs `profile.skills` |
+| Review scores | +0.10 | `company.review_scores.overall` |
+| Work environment | +0.10 | `company.work_env_type` vs `profile.work_preference` |
+| Company maturity | +0.05 | `company.founded` (age-based) |
+| Base score | 0.20 | Always applied |
+
+**Match Quality Thresholds:**
+- Excellent: ≥0.85 | Good: ≥0.70 | Decent: ≥0.55 | Poor: ≥0.40
+
+**Key Files:**
+- `backend/graph/nodes/search/scoring.py` - Core scoring logic (~360 lines)
+- `backend/graph/nodes/search/config.py` - Thresholds and search configuration
+
+**Design Principle:** Only score on fields that exist in the database. No phantom fields or hypothetical data.
+
+---
+
+### 4.8 Search Parameter Hierarchy (2024-12-04) ✅
 
 **Critical Architectural Decision:** Role and skills filtering moved from company search (Stage 1) to job search (Stage 2) for better coverage and accuracy.
 
@@ -575,7 +617,7 @@ STAGE 2: Job Search (SPECIFIC - Role/Skills at each company)
 
 ---
 
-### 4.7 Preference Filtering Architecture (2024-12-04) ✅
+### 4.9 Preference Filtering Architecture (2024-12-04) ✅
 
 The system implements comprehensive preference filtering across all three search systems following 2025 industry best practices.
 
@@ -686,7 +728,7 @@ language = context.get("working_language") or profile.get("working_language_pref
 
 ---
 
-### 4.8 Intent-Aware Search Pipeline
+### 4.10 Intent-Aware Search Pipeline
 
 The search system distinguishes between companies that **PRODUCE** vs **USE** a technology.
 
@@ -1756,6 +1798,23 @@ response = ChatResponse(
 
 ## Recent Features
 
+### Scoring Simplification & Database Cleanup (2024-12-14) ✅
+
+**Status:** COMPLETE - Simplified scoring system, cleaned database schema
+
+**Changes:**
+1. **Scoring System:** Replaced 14-dimension scoring (~700 lines) with simple 6-factor scoring (~360 lines)
+2. **Database Cleanup:** Removed 19 phantom columns (48 → 29 columns)
+3. **Code Reduction:** ~1,200 lines of legacy scoring code deleted
+
+**Scoring Factors:** Industry match (0.25), Location (0.15), Tech stack (0.15), Reviews (0.10), Work environment (0.10), Maturity (0.05), Base (0.20)
+
+**Design Principle:** Only score on fields that actually exist in the database.
+
+**Documentation:** `docs/SCORING_SIMPLIFICATION_EXECUTION.md`
+
+---
+
 ### Career Intelligence Service (Phase 3 - 2024-12-08) ✅
 
 **Status:** COMPLETE - Data-driven career analysis integrated
@@ -1858,5 +1917,5 @@ response = ChatResponse(
 
 ---
 
-**Last Updated:** 2024-12-10
-**Version:** 2.12 (Conditional Enrichment with Caching + Recruiter Removal)
+**Last Updated:** 2024-12-14
+**Version:** 2.13 (Scoring Simplification + Database Cleanup)

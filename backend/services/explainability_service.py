@@ -164,11 +164,7 @@ class TemplateGenerator:
                 return "generic"
         
         elif dimension == "compensation_package":
-            # NEW: Use Supabase enriched fields
-            comp_score = company.get("compensation_competitiveness_score", 0)
-            if comp_score > 85:
-                return "highly_competitive"
-
+            # Use real Supabase fields (removed phantom compensation_competitiveness_score)
             funding_status = company.get("funding_status", {})
             if isinstance(funding_status, dict):
                 stage = funding_status.get("stage", "").lower()

@@ -684,10 +684,10 @@ def _analyze_market_context(companies: List[Dict]) -> Dict[str, Any]:
     # FIX: Use `or 0` to handle both missing keys AND explicit None values
     total_jobs = sum((c.get("active_job_count") or 0) for c in companies)
 
-    # FIX: Use `or 0` for hiring_intent_score to handle None values
-    hiring_intents = [(c.get("hiring_intent_score") or 0) for c in companies
-                      if c.get("hiring_intent_score")]
-    avg_hiring_intent = statistics.mean(hiring_intents) if hiring_intents else 0
+    # Calculate hiring activity based on active_job_count (real field)
+    # NOTE: Removed phantom field hiring_intent_score
+    job_counts = [(c.get("active_job_count") or 0) for c in companies]
+    avg_job_count = statistics.mean(job_counts) if job_counts else 0
 
     # FIX: Use `or {}` for career_intelligence to handle None, then `or 0.5` for score
     skill_scores = [(c.get("career_intelligence") or {}).get("overall_match_score") or 0.5
@@ -697,17 +697,17 @@ def _analyze_market_context(companies: List[Dict]) -> Dict[str, Any]:
     # Company type distribution
     company_types = Counter(c.get("company_type", "company") for c in companies)
 
-    # Market sentiment based on hiring intent
-    if avg_hiring_intent > 0.7:
+    # Market sentiment based on job count (replaced phantom hiring_intent_score)
+    if avg_job_count > 50:
         hiring_sentiment = "actively hiring"
-    elif avg_hiring_intent > 0.4:
+    elif avg_job_count > 10:
         hiring_sentiment = "selectively hiring"
     else:
         hiring_sentiment = "hiring conservatively"
 
     return {
         "total_jobs": total_jobs,
-        "avg_hiring_intent": avg_hiring_intent,
+        "avg_job_count": avg_job_count,
         "avg_skill_match": avg_skill_match,
         "company_types": company_types,
         "hiring_sentiment": hiring_sentiment
@@ -814,7 +814,7 @@ Write your response:"""
             scenario = "many_strong"
         elif total_company_count <= 3:
             scenario = "few_matches"
-        elif market['avg_hiring_intent'] > 0.75:
+        elif market['avg_job_count'] > 50:
             scenario = "hot_market"
 
         scenario_hints = {
