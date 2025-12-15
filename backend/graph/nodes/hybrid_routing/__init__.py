@@ -1,12 +1,9 @@
 # graph/nodes/hybrid_routing/__init__.py
 """
-Hybrid Routing module.
+SHIM: This module re-exports from domains/conversation.
+Implementation moved to: backend/domains/conversation/routing.py
 """
 
-from graph.nodes.hybrid_routing.hybrid_routing import (
-    hybrid_intelligent_routing,
-)
+from domains.conversation import hybrid_intelligent_routing
 
-__all__ = [
-    'hybrid_intelligent_routing',
-]
+__all__ = ['hybrid_intelligent_routing']

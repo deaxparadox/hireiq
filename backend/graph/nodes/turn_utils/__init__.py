@@ -1,35 +1,41 @@
 # graph/nodes/turn_utils/__init__.py
 """
-Turn Utils module.
+SHIM: This module re-exports from domains/conversation.
+Implementation moved to: backend/domains/conversation/turn_classification.py
 """
 
-from graph.nodes.turn_utils.turn_utils import (
+from domains.conversation import (
     # Configuration constants
     USE_TURN_LLM_FALLBACK,
     MAX_LLM_CALLS_PER_TURN,
-    # Functions
-    get_turn_telemetry,
-    reset_turn_telemetry,
-    compute_search_field_diff,
-    detect_reference_patterns,
-    resolve_positional_reference,
+    # Core classification
     classify_turn_structural,
-    should_preserve_context,
-    should_preserve_shown_companies,
+    classify_turn_with_fallback,
+    llm_classify_turn,
+    # Type checkers
     is_refinement,
-    is_continuation,
     is_new_search,
+    is_continuation,
     is_clarification_answer,
     is_greeting,
     is_profile_share,
+    # Context preservation
+    should_preserve_context,
+    should_preserve_shown_companies,
     get_turn_type,
+    # Telemetry
+    get_turn_telemetry,
+    reset_turn_telemetry,
+    # Reference handling
+    detect_reference_patterns,
+    resolve_positional_reference,
     get_target_company_id,
     get_target_company_name,
+    # Utilities
+    compute_search_field_diff,
     was_llm_fallback_used,
     was_ambiguous,
     is_ambiguous,
-    llm_classify_turn,
-    classify_turn_with_fallback,
 )
 
 __all__ = [

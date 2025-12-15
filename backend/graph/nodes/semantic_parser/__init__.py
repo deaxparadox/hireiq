@@ -1,14 +1,9 @@
 # graph/nodes/semantic_parser/__init__.py
 """
-Semantic Parser module.
+SHIM: This module re-exports from domains/conversation.
+Implementation moved to: backend/domains/conversation/semantic_analysis.py
 """
 
-from graph.nodes.semantic_parser.semantic_parser import (
-    get_semantic_parser,
-    analyze_semantic_context,
-)
+from domains.conversation import analyze_semantic_context, get_semantic_parser
 
-__all__ = [
-    'get_semantic_parser',
-    'analyze_semantic_context',
-]
+__all__ = ['analyze_semantic_context', 'get_semantic_parser']
