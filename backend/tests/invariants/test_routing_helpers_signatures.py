@@ -1,6 +1,8 @@
 """
 Routing Helper Signature Sanity Tests
 
+Enforces: Rule 5 from CODE_INTEGRITY_RULES.md - Workflow Changes Require Tests
+
 This test ensures routing helper functions have explicit, correct signatures.
 Every helper that needs conversation state must:
 1. Have an explicit `state: ConversationState` parameter
@@ -9,7 +11,21 @@ Every helper that needs conversation state must:
 
 This prevents bugs like: "NameError: name 'state' is not defined"
 
-Reference: backend/graph/nodes/hybrid_routing/hybrid_routing.py
+Implementation Locations (v3.1 Architecture):
+- Routing logic: domains/conversation/routing.py
+- Hybrid routing: graph/nodes/hybrid_routing/hybrid_routing.py (legacy, re-exports from domains)
+- Routing orchestration: graph/nodes_v3/decide_route.py
+- Routing config: core/routing_config.py
+
+Guarantees:
+- Public routing helpers keep their signatures stable
+- workflow_v3 and callers don't break due to signature changes
+
+Not Covered:
+- Actual routing policy correctness (only shape, not behavior)
+- New routing helpers added without tests
+
+Reference: docs/CODE_INTEGRITY_RULES.md - Rule 5
 """
 
 import pytest

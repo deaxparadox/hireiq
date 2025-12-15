@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.0 (Workflow v3 - Node Reduction Refactor)
-**Last Updated:** 2024-12-14
+**Version:** 3.1 (Hexagonal Architecture - Domain Separation)
+**Last Updated:** 2024-12-15
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -372,7 +372,115 @@ When you send a message, it flows through 7 processing nodes:
 
 **Legacy Node Mapping:** For detailed mapping of original 16 nodes to 7 composite nodes, see `docs/NODE_REDUCTION_IMPLEMENTATION.md`
 
-### 4.3 Response Generation Architecture
+### 4.3 Hexagonal Architecture (v3.1 - Domain Separation)
+
+**v3.1** introduces a clean **Hexagonal Architecture** (Ports & Adapters) pattern, separating LangGraph orchestration from business logic. This follows enterprise best practices for workflow systems.
+
+#### Why This Refactor?
+
+| Problem (Before) | Solution (After) |
+|------------------|------------------|
+| Business logic mixed with LangGraph orchestration | Clean separation: orchestration in `nodes_v3/`, logic in `domains/` |
+| Hard to test business logic without mocking LangGraph | Domain functions are pure, framework-agnostic, easily testable |
+| Tight coupling to LangGraph framework | Business logic can work with any workflow engine |
+| 16 node files with mixed responsibilities | 7 thin orchestration wrappers + focused domain modules |
+
+#### Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         WORKFLOW LAYER                                       │
+│                    graph/workflow_v3.py                                      │
+│         (LangGraph StateGraph definition, routing, edges)                    │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │ imports from
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      ORCHESTRATION LAYER                                     │
+│                       graph/nodes_v3/                                        │
+│                                                                              │
+│   ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐            │
+│   │ingest_and_      │  │extract_and_     │  │decide_route.py  │  ...       │
+│   │prepare.py       │  │normalize.py     │  │                 │            │
+│   └────────┬────────┘  └────────┬────────┘  └────────┬────────┘            │
+│            │                    │                    │                      │
+│   Responsibilities:                                                          │
+│   • Read state                                                               │
+│   • Call domain functions                                                    │
+│   • Write state                                                              │
+│   • Enforce budgets/timeouts                                                 │
+│   • Log telemetry                                                            │
+│                                                                              │
+│   NO BUSINESS LOGIC HERE                                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │ imports from
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        DOMAIN LAYER                                          │
+│                          domains/                                            │
+│                                                                              │
+│   ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐            │
+│   │ conversation/   │  │ response/       │  │ nlu/ (facade)   │            │
+│   │                 │  │                 │  │                 │            │
+│   │ • context_memory│  │ • response_gen  │  │ • extraction    │            │
+│   │ • user_check    │  │ • feedback      │  │ • normalization │            │
+│   │ • turn_utils    │  │ • enrichment    │  │                 │            │
+│   └─────────────────┘  └─────────────────┘  └─────────────────┘            │
+│                                                                              │
+│   Responsibilities:                                                          │
+│   • Pure business logic                                                      │
+│   • Framework-agnostic (no LangGraph imports)                               │
+│   • Independently testable                                                   │
+│   • Reusable across different workflow engines                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+#### Import Rules (Enforced by Invariant Tests)
+
+| Layer | Can Import From | Cannot Import From |
+|-------|-----------------|-------------------|
+| `workflow_v3.py` | `nodes_v3/`, `core/`, `graph/state.py` | `domains/` directly, `graph/nodes/` |
+| `nodes_v3/` | `domains/`, `core/`, `services/`, `graph/state.py` | `graph/nodes/` (old structure) |
+| `domains/` | `core/`, `services/`, `utils/` | `graph/` anything, LangGraph |
+
+**Tests:** `backend/tests/invariants/test_import_boundaries.py` (4 tests enforce these boundaries)
+
+#### Benefits of This Architecture
+
+1. **Testability**: Domain functions can be unit tested without LangGraph mocks
+2. **Reusability**: Business logic could work with Temporal, Prefect, or any workflow engine
+3. **Maintainability**: Clear separation makes code easier to understand and modify
+4. **Team Scalability**: Teams can work on domain logic without understanding LangGraph
+5. **Framework Independence**: LangGraph API changes only affect `nodes_v3/`, not business logic
+
+#### Enterprise Pattern Alignment
+
+This architecture follows patterns used in production AI/ML systems:
+
+| Pattern | How We Apply It |
+|---------|-----------------|
+| **Hexagonal Architecture** | Orchestration adapters (`nodes_v3/`) around domain core (`domains/`) |
+| **Clean Architecture** | Dependencies point inward (workflow → orchestration → domain) |
+| **Domain-Driven Design** | Code organized by business domain (conversation, response, nlu) |
+| **Service Layer** | `nodes_v3/` acts as thin service layer coordinating domain objects |
+
+#### Migration Notes
+
+The old `graph/nodes/` directory still exists as **backward-compatible shims** that re-export from `domains/`. This allows gradual migration without breaking existing imports:
+
+```python
+# Old import (still works via shim)
+from graph.nodes.extraction import extract_with_gemini
+
+# New import (preferred)
+from domains.nlu import extract_with_gemini
+```
+
+**Full Details:** See `docs/BACKEND_REFACTOR_ANALYSIS.md` for the complete refactor analysis
+
+### 4.4 Response Generation Architecture
 
 **Evolution:** Enhanced from 2-sentence responses to structured 5-8 sentence format.
 
@@ -1297,13 +1405,31 @@ backend/
 │   ├── state.py                     # Conversation state schema
 │   ├── memory.py                    # Checkpointer (short-term)
 │   ├── store.py                     # LangGraph Store (long-term)
-│   └── nodes/
-│       ├── extraction.py
-│       ├── normalization.py
-│       ├── turn_utils.py            # Turn classification (SINGLE SOURCE)
-│       ├── search/                  # Multi-strategy search
-│       ├── response.py
-│       └── ... (10+ other nodes)
+│   ├── nodes_v3/                    # ✨ ORCHESTRATION LAYER (v3.1)
+│   │   ├── __init__.py              # Exports 7 composite node functions
+│   │   ├── ingest_and_prepare.py    # Entry point orchestration
+│   │   ├── extract_and_normalize.py # Extraction + normalization orchestration
+│   │   ├── decide_route.py          # Routing orchestration
+│   │   ├── execute_search.py        # Search orchestration
+│   │   ├── filter_context.py        # Filter orchestration
+│   │   ├── clarify_user.py          # Clarification orchestration
+│   │   └── generate_response.py     # Response orchestration
+│   └── nodes/                       # Legacy shims (re-export from domains/)
+│       └── ...
+├── domains/                         # ✨ DOMAIN LAYER (v3.1)
+│   ├── __init__.py                  # Re-exports all domain functions
+│   ├── conversation/                # Conversation domain
+│   │   ├── context_memory.py        # Context management logic
+│   │   ├── user_check.py            # User identification logic
+│   │   └── turn_utils/              # Turn classification (SINGLE SOURCE)
+│   ├── response/                    # Response domain
+│   │   ├── response_generation.py   # Response generation logic
+│   │   ├── feedback.py              # Feedback processing logic
+│   │   └── enrichment.py            # Enrichment logic
+│   ├── nlu/                         # NLU domain (facade)
+│   │   └── __init__.py              # Re-exports extraction, normalization
+│   └── search/                      # Search domain (facade)
+│       └── __init__.py              # Re-exports search functions
 ├── services/
 │   ├── company_display_service.py      # Chat: Format enriched data to text
 │   ├── company_enrichment_service.py   # Browse: Parallel enrichment with caching
@@ -1576,10 +1702,12 @@ API DOCS:          http://localhost:8000/docs
 
 KEY FILES:
   Workflow:          backend/graph/workflow_v3.py (7 composite nodes)
+  Orchestration:     backend/graph/nodes_v3/ (thin wrappers, no business logic)
+  Domain Logic:      backend/domains/ (pure business logic, framework-agnostic)
   State Schema:      backend/graph/state.py
-  Turn Classification: backend/graph/nodes/turn_utils/ (SINGLE SOURCE!)
+  Turn Classification: backend/domains/conversation/turn_utils/ (SINGLE SOURCE!)
   LLM Config:        backend/core/llm.py (NEVER duplicate genai.configure!)
-  Invariant Tests:   backend/tests/invariants/ (52 tests guard state/routing)
+  Invariant Tests:   backend/tests/invariants/ (52+ tests guard state/routing/imports)
 
 IMPORTANT RULES:
   1. ALWAYS activate venv before running Python
@@ -1747,33 +1875,44 @@ async def get_checkpointer():
 
 ---
 
-## 12. Architecture Audit & v3.0 Refactor (2024-12-14)
+## 12. Architecture Audit & v3.1 Refactor (2024-12-15)
 
-**Status:** ✅ ARCHITECTURE IS SOUND - v3.0 Refactored
+**Status:** ✅ ARCHITECTURE IS SOUND - v3.1 Hexagonal Architecture
 
-**v3.0 Node Reduction Refactor:**
+### v3.0 Node Reduction Refactor (2024-12-14):
 - **Node Count:** Reduced from 16 nodes to 7 composite nodes (56% reduction)
 - **Approach:** Composite node pattern - preserves existing function implementations
 - **Breaking Changes:** Zero - all v2.14 state semantics preserved
-- **State Management:** Single sources of truth unchanged (SearchContext, shown_companies, turn_classification)
 
-**Composite Node Architecture:**
+### v3.1 Hexagonal Architecture (2024-12-15):
+- **Pattern:** Ports & Adapters (Hexagonal Architecture)
+- **Layers:** `workflow_v3.py` → `nodes_v3/` (orchestration) → `domains/` (business logic)
+- **Benefit:** Business logic now framework-agnostic and independently testable
+- **Tests:** Import boundary invariant tests enforce layer separation
+
+**Three-Layer Architecture:**
 ```
-┌─────────────────────────┐     ┌─────────────────────────┐
-│   ingest_and_prepare    │     │  extract_and_normalize  │
-│  (check_user + clear)   │ → │  (extraction + norm +   │
-│                         │     │   context_memory)       │
-└─────────────────────────┘     └─────────────────────────┘
-                                            │
-                                            ▼
-                                ┌─────────────────────────┐
-                                │      decide_route       │
-                                │ (semantic + inference + │
-                                │  resolver + routing)    │
-                                └───────────┬─────────────┘
-                    ┌───────────┬───────────┼───────────┬───────────┐
-                    ▼           ▼           ▼           ▼           ▼
-            execute_search  filter_context  clarify_user        generate_response
+┌─────────────────────────────────────────────────────────────────┐
+│  WORKFLOW LAYER: graph/workflow_v3.py                           │
+│  (LangGraph StateGraph, routing edges, compilation)             │
+└───────────────────────────────┬─────────────────────────────────┘
+                                │ imports
+                                ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  ORCHESTRATION LAYER: graph/nodes_v3/                           │
+│  (7 thin wrappers: read state → call domain → write state)     │
+│  NO BUSINESS LOGIC - only coordination                          │
+└───────────────────────────────┬─────────────────────────────────┘
+                                │ imports
+                                ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  DOMAIN LAYER: domains/                                          │
+│  (Pure business logic, framework-agnostic, testable)            │
+│  • conversation/ - context, turn classification, user check      │
+│  • response/ - generation, feedback, enrichment                  │
+│  • nlu/ - extraction, normalization (facade)                     │
+│  • search/ - search strategies (facade)                          │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
 **Key State Locations (Unchanged from v2.14):**
@@ -1783,8 +1922,9 @@ async def get_checkpointer():
 - `routing_decision` → Final routing choice
 
 **Full Details:**
-- Implementation: `docs/NODE_REDUCTION_IMPLEMENTATION.md`
-- Plan: `docs/NODE_REDUCTION_REFACTOR_PLAN.md`
+- Hexagonal Analysis: `docs/BACKEND_REFACTOR_ANALYSIS.md`
+- Node Reduction Implementation: `docs/NODE_REDUCTION_IMPLEMENTATION.md`
+- Original Plan: `docs/NODE_REDUCTION_REFACTOR_PLAN.md`
 - Audit: `backend/ARCHITECTURE_AUDIT_REPORT.md`
 
 ---
@@ -1988,5 +2128,5 @@ response = ChatResponse(
 
 ---
 
-**Last Updated:** 2024-12-14
-**Version:** 3.0 (Workflow v3 - Node Reduction Refactor)
+**Last Updated:** 2024-12-15
+**Version:** 3.1 (Hexagonal Architecture - Domain Separation)

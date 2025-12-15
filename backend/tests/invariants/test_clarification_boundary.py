@@ -1,12 +1,14 @@
 """
 Clarification vs Search Boundary Tests
 
-Enforces: Rule 1 (Turn Classification Single Source), Rule 4 (Workflow Changes Require Tests)
+Enforces: Rule 1, Rule 5 from CODE_INTEGRITY_RULES.md
+- Rule 1: Turn Classification Single Source of Truth
+- Rule 5: Workflow Changes Require Tests
 
 These tests lock down the decision boundary between routing to "clarification" vs "search".
 The boundary is determined by:
-1. Turn classification from turn_utils.py (Rule 1)
-2. Confidence thresholds in routing logic
+1. Turn classification from domains/conversation/turn_classification.py (Rule 1)
+2. Confidence thresholds in core/routing_config.py
 3. The `needs_clarification` flag from extraction
 
 Key thresholds being tested:
@@ -15,10 +17,22 @@ Key thresholds being tested:
 - Intent == "ambiguous_refinement" → clarification
 - Valid search intent with confidence >= 0.5 → search
 
-Reference files:
-- backend/graph/nodes/turn_utils/turn_utils.py
-- backend/graph/nodes/clarification/clarification.py (should_request_clarification)
-- backend/graph/nodes/hybrid_routing/hybrid_routing.py (_analyze_intent_factor)
+Implementation Locations (v3.1 Architecture):
+- Turn classification: domains/conversation/turn_classification.py
+- Routing decision: domains/conversation/routing.py
+- Clarification generation: domains/response/clarification.py
+- Routing thresholds: core/routing_config.py
+- Orchestration: graph/nodes_v3/decide_route.py, graph/nodes_v3/clarify_user.py
+
+Guarantees:
+- Clarification boundary thresholds are stable
+- Route selection between clarify_user and execute_search is consistent
+
+Not Covered:
+- Actual clarification message quality
+- Edge cases with multiple ambiguous signals
+
+Reference: docs/CODE_INTEGRITY_RULES.md - Rules 1, 5
 """
 
 import pytest

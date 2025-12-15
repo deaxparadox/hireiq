@@ -1,13 +1,37 @@
 # backend/tests/invariants/test_import_boundaries.py
 """
-Invariant test: Enforce import boundaries between nodes and domains.
+Import Boundary Invariant Tests
 
-This prevents the old 15-node structure from re-forming by ensuring:
-1. Node wrappers only import from ALLOWED modules (strict allowlist)
-2. Domain code never imports from graph/nodes or graph/nodes_v3
+Enforces: Rule 6 from CODE_INTEGRITY_RULES.md - Import Boundaries
+
+This prevents architectural violations by ensuring:
+1. Node wrappers (nodes_v3/) only import from ALLOWED modules (strict allowlist)
+2. Domain code (domains/) never imports from graph/nodes or graph/nodes_v3
 3. Catches both absolute and relative imports
 
-Added as part of Phase 6 of directory reorganization.
+Implementation Locations (v3.1 Architecture):
+- Orchestration layer: graph/nodes_v3/ (can import from domains/, core/, services/)
+- Domain layer: domains/ (can import from core/, services/, utils/)
+- Legacy shims: graph/nodes/ (re-export from domains/, not imported by nodes_v3)
+
+Import Rules:
+| Layer | Can Import From | Cannot Import From |
+|-------|-----------------|-------------------|
+| workflow_v3.py | nodes_v3/, core/, graph/state.py | domains/ directly, graph/nodes/ |
+| nodes_v3/ | domains/, core/, services/, graph/state.py | graph/nodes/ (old structure) |
+| domains/ | core/, services/, utils/ | graph/ anything, LangGraph |
+
+Guarantees:
+- No nodes_v3 → graph.nodes imports (prevents re-coupling to legacy)
+- No domains → graph imports (keeps domains framework-agnostic)
+
+Not Covered:
+- Runtime import violations (only static analysis)
+- Third-party package import policies
+
+Added as part of Phase 6 of directory reorganization (v3.1 Architecture).
+
+Reference: docs/CODE_INTEGRITY_RULES.md - Rule 6
 """
 
 import ast

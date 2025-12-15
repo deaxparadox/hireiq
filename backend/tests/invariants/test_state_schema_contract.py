@@ -1,6 +1,8 @@
 """
 State Schema Contract Tests
 
+Enforces: Rule 2 from CODE_INTEGRITY_RULES.md - State Schema Centralization
+
 This test ensures that all state fields used by nodes are declared in ConversationState.
 No "hidden" state fields are allowed - every field must be:
 1. Declared in ConversationState TypedDict
@@ -9,7 +11,21 @@ No "hidden" state fields are allowed - every field must be:
 
 This prevents bugs like StateValidationError when LangGraph strict mode is enabled.
 
-Reference: backend/graph/state.py - ConversationState definition
+Implementation Locations (v3.1 Architecture):
+- State schema: graph/state.py (ConversationState TypedDict - SINGLE SOURCE)
+- Field ownership documented in graph/state.py module docstring
+- State read/write: graph/nodes_v3/*.py (orchestration layer)
+- Domain functions receive/return dicts, not state objects
+
+Guarantees:
+- ConversationState acts as the single schema for all conversation data
+- New fields must be declared in graph/state.py
+
+Not Covered:
+- Field ownership enforcement (which node writes which field)
+- Semantic validity of field values
+
+Reference: docs/CODE_INTEGRITY_RULES.md - Rule 2
 """
 
 import pytest

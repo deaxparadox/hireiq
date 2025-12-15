@@ -1,8 +1,13 @@
 """
 Turn Classification Regression Tests
 
-These tests treat turn_utils.py as the SINGLE SOURCE OF TRUTH for turn classification.
-They verify that the classification logic correctly handles:
+Enforces: Rule 1 from CODE_INTEGRITY_RULES.md - Turn Classification Single Source of Truth
+
+This test locks down the behavior of domains.conversation.turn_classification
+as consumed by graph.workflow_v3.
+
+These tests treat turn classification as the SINGLE SOURCE OF TRUTH. They verify
+that the classification logic correctly handles:
 
 1. new_search: Fresh search with new/different core criteria
 2. refinement: Adding constraints to existing search
@@ -16,7 +21,21 @@ For each turn type, we test:
 - should_preserve_context flag has expected value
 - should_preserve_shown_companies flag has expected value
 
-Reference: backend/graph/nodes/turn_utils/turn_utils.py
+Implementation Locations (v3.1 Architecture):
+- Turn classification logic: domains/conversation/turn_classification.py
+- Orchestration wrapper: graph/nodes_v3/extract_and_normalize.py
+- Workflow integration: graph/workflow_v3.py
+
+Guarantees:
+- Deterministic turn classification behavior stays stable for known patterns
+- All classification logic in single module (no ad-hoc implementations elsewhere)
+
+Not Covered:
+- New, unseen linguistic patterns
+- Very long conversations with complex context
+- LLM-driven wording variations as Gemini changes
+
+Reference: docs/CODE_INTEGRITY_RULES.md - Rule 1
 """
 
 import pytest

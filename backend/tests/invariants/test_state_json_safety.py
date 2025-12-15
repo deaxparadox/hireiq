@@ -1,6 +1,8 @@
 """
 JSON-Safe State Invariant Tests
 
+Enforces: Rule 3 from CODE_INTEGRITY_RULES.md - JSON-Safe State
+
 This test ensures that ALL values in ConversationState are JSON-serializable.
 LangGraph checkpointing requires all state to be JSON-safe. This test:
 
@@ -13,7 +15,19 @@ LangGraph checkpointing requires all state to be JSON-safe. This test:
 Fails if ANY Enum, custom class, or non-JSON-safe value appears anywhere.
 This prevents bugs like: TypeError: keys must be str, int, float, bool or None, not ActionType
 
-Reference: docs/NODE_REDUCTION_REFACTOR_PLAN.md - State Preservation section
+Implementation Locations (v3.1 Architecture):
+- State schema: graph/state.py (ConversationState TypedDict)
+- Workflow: graph/workflow_v3.py (uses nodes_v3/ orchestration layer)
+- Domain logic: domains/ (framework-agnostic business logic)
+
+Guarantees:
+- Everything in graph/state.py remains JSON-serializable
+- No rogue objects sneak into ConversationState
+
+Not Covered:
+- Semantic correctness of fields (e.g. search_context.industry vs profile.industry conflicts)
+
+Reference: docs/CODE_INTEGRITY_RULES.md - Rule 3
 """
 
 import pytest

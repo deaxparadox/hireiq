@@ -1,6 +1,6 @@
 # System Overview
 
-**Version:** 3.1 (Frontend Consolidation + Test Strategy)
+**Version:** 3.2 (Hexagonal Architecture - Domain Separation)
 
 ## What This System Is
 
@@ -28,18 +28,15 @@ An AI career advisor and company matcher that uses an **agentic RAG architecture
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                 LangGraph Workflow Engine (v3.0)                     │   │
-│  │                        7 Composite Nodes                             │   │
+│  │                 WORKFLOW LAYER: graph/workflow_v3.py                 │   │
+│  │                 (LangGraph StateGraph, routing edges)                │   │
 │  │                                                                      │   │
 │  │   ┌───────────────────┐     ┌───────────────────────────┐           │   │
 │  │   │ ingest_and_prepare│ ──▶ │ extract_and_normalize     │           │   │
-│  │   │ (user + state)    │     │ (extraction + norm + ctx) │           │   │
 │  │   └───────────────────┘     └─────────────┬─────────────┘           │   │
 │  │                                           ▼                          │   │
 │  │                             ┌───────────────────────────┐           │   │
 │  │                             │      decide_route         │           │   │
-│  │                             │ (semantic + inference +   │           │   │
-│  │                             │  resolver + routing)      │           │   │
 │  │                             └───────────┬───────────────┘           │   │
 │  │                    ┌────────┬───────────┼───────────┬────────┐      │   │
 │  │                    ▼        ▼           ▼           ▼        ▼      │   │
@@ -47,8 +44,29 @@ An AI career advisor and company matcher that uses an **agentic RAG architecture
 │  │               search   context     user      response   response    │   │
 │  │                    └────────┴───────────┴───────────┴────────┘      │   │
 │  │                                         │                            │   │
-│  │                                         ▼                            │   │
-│  │                                        END                           │   │
+│  │                                         ▼ END                        │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                      │                                      │
+│                                      │ imports                              │
+│                                      ▼                                      │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                ORCHESTRATION LAYER: graph/nodes_v3/                  │   │
+│  │           (7 thin wrappers: read state → call domain → write state) │   │
+│  │                        NO BUSINESS LOGIC HERE                        │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                      │                                      │
+│                                      │ imports                              │
+│                                      ▼                                      │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                    DOMAIN LAYER: domains/                            │   │
+│  │            (Pure business logic, framework-agnostic)                 │   │
+│  │                                                                      │   │
+│  │   ┌────────────────┐ ┌────────────────┐ ┌────────────────┐          │   │
+│  │   │ conversation/  │ │ response/      │ │ nlu/ (facade)  │          │   │
+│  │   │ • context      │ │ • generation   │ │ • extraction   │          │   │
+│  │   │ • turn_utils   │ │ • enrichment   │ │ • normalization│          │   │
+│  │   │ • user_check   │ │ • feedback     │ │                │          │   │
+│  │   └────────────────┘ └────────────────┘ └────────────────┘          │   │
 │  └─────────────────────────────────────────────────────────────────────┘   │
 │                                                                             │
 │  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────────────┐  │
@@ -84,7 +102,9 @@ An AI career advisor and company matcher that uses an **agentic RAG architecture
 | Frontend Types | Centralized in `frontend/types/index.ts` | Shared interfaces (Company, Message, PanelData, ProfileData) |
 | Styling | Tailwind CSS v4 | Utility-first responsive design |
 | Backend | FastAPI, Python 3.9+ | Async API with comprehensive middleware |
-| Workflow | LangGraph StateGraph | 7-node composite workflow orchestration (v3.0) |
+| Workflow | `graph/workflow_v3.py` | LangGraph StateGraph, routing edges, 7 composite nodes |
+| Orchestration | `graph/nodes_v3/` | Thin wrappers (read state → call domain → write state) |
+| Domain Logic | `domains/` | Pure business logic, framework-agnostic, testable |
 | Routing Config | `core/routing_config.py` | Centralized thresholds for clarification/routing decisions |
 | LLM | Google Gemini 2.5 Flash | Extraction, grounded search, enrichment |
 | Database | Supabase PostgreSQL | Companies, profiles, analytics |
@@ -242,6 +262,251 @@ This is designed to be **debuggable, measurable, and iteratable** as a product, 
 
 ---
 
+## Hexagonal Architecture (v3.1)
+
+The backend follows a **Hexagonal Architecture** (Ports & Adapters) pattern, separating concerns into five distinct layers.
+
+### High-Level: What Each Layer Does
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                                                              │
+│   CORE says:         "Here's WHAT things are"               │
+│                      (data structures, config, tools)        │
+│                                                              │
+│   DOMAINS say:       "Here's HOW to do things"              │
+│                      (business logic, rules, algorithms)     │
+│                                                              │
+│   ORCHESTRATION:     "Here's WHEN to do things"             │
+│                      (sequence, coordination, state mgmt)    │
+│                                                              │
+│   WORKFLOW:          "Here's WHICH steps and their ORDER"   │
+│                      (graph definition, node connections)    │
+│                                                              │
+│   FRAMEWORK:         "Here's WHERE requests come from"      │
+│                      (HTTP, authentication, responses)       │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+```
+
+**Simple rule:**
+- **Core** = WHAT (nouns: data structures, configuration)
+- **Domains** = HOW (verbs: extract, normalize, search)
+- **Orchestration** = WHEN (sequence: first this, then that)
+- **Workflow** = WHICH (map: these nodes, connected this way)
+- **Framework** = WHERE (entry/exit: HTTP in, response out)
+
+### Why core/ and domains/ Are Separate
+
+**Core contains things multiple domains need:**
+
+```python
+# core/search_context.py - DATA STRUCTURE (a noun)
+@dataclass
+class SearchContext:
+    industry: str = ""
+    location: str = ""
+
+# core/routing_config.py - CONFIGURATION (a setting)
+CLARIFICATION_THRESHOLD = 0.7
+```
+
+**Domains contain what to DO with those things:**
+
+```python
+# domains/conversation/context_memory.py - BUSINESS LOGIC (a verb)
+from core.search_context import SearchContext
+
+def merge_search_context(existing: SearchContext, new_data: dict) -> SearchContext:
+    """Business rule: How to merge constraints across turns"""
+    return SearchContext(
+        industry=new_data.get("industry") or existing.industry,
+        location=new_data.get("location") or existing.location,
+    )
+
+# domains/conversation/routing.py - BUSINESS LOGIC (a verb)
+from core.routing_config import CLARIFICATION_THRESHOLD
+
+def should_clarify(confidence: float) -> bool:
+    """Business rule: When to ask for clarification"""
+    return confidence < CLARIFICATION_THRESHOLD
+```
+
+**The configuration** (threshold = 0.7) is in `core/`.
+**The business logic** (the decision rule) is in `domains/`.
+
+**Why not put SearchContext in domains/search/?**
+
+It would create circular dependencies:
+
+```
+# BAD: Circular dependency
+domains/conversation/  →  imports SearchContext from domains/search/
+domains/search/        →  imports turn_utils from domains/conversation/
+```
+
+By putting shared structures in `core/`, all domains can import without cycles:
+
+```
+# GOOD: No circular dependency
+           core/search_context.py
+                 ↑           ↑
+                 │           │
+domains/conversation/   domains/search/
+     (no dependency between them)
+```
+
+### Detailed: How a Query Flows Through the Layers
+
+When a user types "Show me fintech companies in Amsterdam", here's exactly what happens:
+
+```
+USER: "Show me fintech companies in Amsterdam"
+                    │
+                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  LAYER 1: FRAMEWORK (FastAPI)                                               │
+│  ────────────────────────────                                               │
+│                                                                             │
+│  main.py receives HTTP POST /chat                                           │
+│  "I got a request. Let me pass it to the workflow."                         │
+│                                                                             │
+│  Job: Handle HTTP, authentication, return response                          │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  LAYER 2: WORKFLOW (graph/workflow_v3.py)                                   │
+│  ────────────────────────────────────────                                   │
+│                                                                             │
+│  LangGraph StateGraph definition:                                           │
+│                                                                             │
+│    "Start at ingest_and_prepare"                                            │
+│    "Then go to extract_and_normalize"                                       │
+│    "Then go to decide_route"                                                │
+│    "If search needed → execute_search → generate_response"                  │
+│    "If clarify needed → clarify_user → generate_response"                   │
+│    "End"                                                                    │
+│                                                                             │
+│  Job: Define the GRAPH - which nodes exist and how they connect             │
+│       (like a flowchart or map)                                             │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                    │
+                    │ calls nodes defined in ↓
+                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  LAYER 3: ORCHESTRATION (graph/nodes_v3/)                                   │
+│  ────────────────────────────────────────                                   │
+│                                                                             │
+│  extract_and_normalize.py:                                                  │
+│    1. Read state (get user message)                                         │
+│    2. Call extract_with_gemini() from domains/nlu                           │
+│    3. Call normalize_fields() from domains/nlu                              │
+│    4. Write results back to state                                           │
+│    5. Log telemetry                                                         │
+│                                                                             │
+│  Job: Coordinate each node - read state, call domain, write state           │
+│       (like a manager delegating tasks)                                     │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                    │
+                    │ calls functions in ↓
+                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  LAYER 4: DOMAINS (domains/)                                                │
+│  ───────────────────────────                                                │
+│                                                                             │
+│  domains/nlu/extraction.py:                                                 │
+│    "fintech → industry, Amsterdam → location"                               │
+│                                                                             │
+│  domains/nlu/normalization.py:                                              │
+│    "fintech → Financial Technology"                                         │
+│                                                                             │
+│  domains/search/companies.py:                                               │
+│    "Query Supabase for Financial Technology in Amsterdam"                   │
+│                                                                             │
+│  Job: Do the actual work (the HOW)                                          │
+│       (like specialists doing their job)                                    │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                    │
+                    │ uses data/config from ↓
+                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  LAYER 5: CORE (core/)                                                      │
+│  ─────────────────────                                                      │
+│                                                                             │
+│  search_context.py → SearchContext dataclass (data container)               │
+│  ontology_cache.py → "fintech" = "Financial Technology" (lookup table)      │
+│  routing_config.py → THRESHOLD = 0.7 (settings)                             │
+│  llm.py → Gemini client (infrastructure)                                    │
+│                                                                             │
+│  Job: Provide shared tools, data structures, and config                     │
+│       (like a toolbox everyone uses)                                        │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Restaurant Analogy
+
+| Layer | Restaurant Role | What They Do |
+|-------|-----------------|--------------|
+| **FastAPI** | Front door | Receives customers, returns food |
+| **workflow_v3.py** | Floor plan / Process chart | "Orders go: Door → Kitchen → Table" |
+| **nodes_v3/** | Manager | "Chef, cook this. Waiter, serve it." |
+| **domains/** | Chef, Waiter | Actually cook, actually serve |
+| **core/** | Kitchen equipment, recipes | Tools everyone uses |
+
+### Quick Reference
+
+| Layer | File(s) | Question It Answers |
+|-------|---------|---------------------|
+| **Framework** | `main.py` | WHERE do requests come from? |
+| **Workflow** | `workflow_v3.py` | WHICH nodes exist and HOW do they connect? |
+| **Orchestration** | `nodes_v3/*.py` | WHEN does each step happen within a node? |
+| **Domains** | `domains/**/*.py` | HOW do we actually do the work? |
+| **Core** | `core/*.py` | WHAT data/tools do we use? |
+
+### Why This Architecture?
+
+| Problem (Before v3.1) | Solution (After v3.1) |
+|----------------------|----------------------|
+| Business logic mixed with LangGraph orchestration | Clean separation: orchestration in `nodes_v3/`, logic in `domains/` |
+| Hard to test business logic without mocking LangGraph | Domain functions are pure, framework-agnostic, easily testable |
+| Tight coupling to LangGraph framework | Business logic can work with any workflow engine |
+| 16 node files with mixed responsibilities | 7 thin orchestration wrappers + focused domain modules |
+
+### Import Rules (Enforced by Tests)
+
+| Layer | Can Import From | Cannot Import From |
+|-------|-----------------|-------------------|
+| `workflow_v3.py` | `nodes_v3/`, `core/`, `graph/state.py` | `domains/` directly |
+| `nodes_v3/` | `domains/`, `core/`, `services/` | `graph/nodes/` (old) |
+| `domains/` | `core/`, `services/`, `utils/` | `graph/` anything |
+
+**Tests:** `backend/tests/invariants/test_import_boundaries.py` enforces these boundaries.
+
+### Benefits
+
+1. **Testability**: Unit test domain logic without LangGraph mocks
+2. **Reusability**: Business logic could work with Temporal, Prefect, or other engines
+3. **Maintainability**: Clear separation makes code easier to understand
+4. **Team Scalability**: Teams can work on domains without LangGraph expertise
+5. **Framework Independence**: LangGraph changes only affect `nodes_v3/`
+
+### Enterprise Pattern Alignment
+
+| Pattern | How We Apply It |
+|---------|-----------------|
+| **Hexagonal Architecture** | Orchestration adapters around domain core |
+| **Clean Architecture** | Dependencies point inward (workflow → orchestration → domain) |
+| **Domain-Driven Design** | Code organized by business domain |
+| **Service Layer** | `nodes_v3/` acts as thin service layer |
+
+---
+
 ## Current Limitations (Honest Assessment)
 
 | Limitation | Impact | Mitigation Path |
@@ -273,16 +538,29 @@ career-advisor-bot/
 ├── backend/
 │   ├── main.py                 # FastAPI entry point
 │   ├── graph/
-│   │   ├── workflow_v3.py      # LangGraph workflow (7 composite nodes)
+│   │   ├── workflow_v3.py      # WORKFLOW LAYER: LangGraph StateGraph (7 composite nodes)
 │   │   ├── state.py            # Conversation state schema
-│   │   └── nodes/              # Node implementations (wrapped by v3 composites)
+│   │   ├── nodes_v3/           # ✨ ORCHESTRATION LAYER (v3.1)
+│   │   │   ├── ingest_and_prepare.py
+│   │   │   ├── extract_and_normalize.py
+│   │   │   ├── decide_route.py
+│   │   │   ├── execute_search.py
+│   │   │   ├── filter_context.py
+│   │   │   ├── clarify_user.py
+│   │   │   └── generate_response.py
+│   │   └── nodes/              # Legacy shims (re-export from domains/)
+│   ├── domains/                # ✨ DOMAIN LAYER (v3.1)
+│   │   ├── conversation/       # Context, turn classification, user check
+│   │   ├── response/           # Generation, enrichment, feedback
+│   │   ├── nlu/                # Extraction, normalization (facade)
+│   │   └── search/             # Search strategies (facade)
 │   ├── core/
 │   │   ├── llm.py              # Gemini configuration
 │   │   ├── routing_config.py   # Centralized routing thresholds
 │   │   └── ontology_cache.py   # Domain ontology
-│   ├── services/               # Business logic
+│   ├── services/               # Business logic services
 │   └── tests/
-│       ├── invariants/         # Must-pass boundary tests (clarification, routing, state)
+│       ├── invariants/         # Must-pass boundary tests (imports, routing, state)
 │       └── unit/               # Unit tests for services and utilities
 ├── frontend/
 │   ├── app/                    # Next.js pages
@@ -322,4 +600,4 @@ See `docs/architecture-and-integrity/CODE_INTEGRITY_CHECKLIST.md` for the full r
 
 ---
 
-*Last updated: December 15, 2024 (v3.1 - Frontend Consolidation + Test Strategy)*
+*Last updated: December 15, 2024 (v3.2 - Hexagonal Architecture + Domain Separation)*

@@ -1,6 +1,8 @@
 """
 Golden Multi-Turn Regression Test
 
+Enforces: Rule 4 from CODE_INTEGRITY_RULES.md - SearchContext as Canonical Search Parameter Store
+
 This is the HIGH-VALUE regression test that validates end-to-end multi-turn
 conversation flows through the real workflow. It tests the critical scenarios
 that MUST work correctly:
@@ -12,7 +14,7 @@ Turn 1: "Show me fintech companies in Europe"
 
 Turn 2: "Which ones are in London?"
 - turn_type = refinement
-- Route is context_filter, NOT a new DB search
+- Route is filter_context (nodes_v3/filter_context.py), NOT execute_search
 - shown_companies is filtered subset (IDs ⊆ previous)
 
 Turn 3: "Tell me more about the first one"
@@ -29,9 +31,25 @@ Turn 5: "What about AI companies in Berlin?"
 - New SearchContext.industry/location
 - shown_companies NOT from previous set
 
-Reference:
-- docs/NODE_REDUCTION_REFACTOR_PLAN.md - Verification Checklist
-- backend/graph/nodes/turn_utils/turn_utils.py - Turn classification
+Implementation Locations (v3.1 Architecture):
+- Turn classification: domains/conversation/turn_classification.py
+- Context memory: domains/conversation/context_memory.py
+- SearchContext: core/search_context.py
+- Filter context node: graph/nodes_v3/filter_context.py
+- Execute search node: graph/nodes_v3/execute_search.py
+- Workflow routing: graph/workflow_v3.py
+
+Guarantees:
+- Multi-turn flows preserve SearchContext correctly
+- Refinements don't lose context across nodes_v3 hops
+- Filter operations use filter_context, not execute_search
+
+Not Covered:
+- Industry/location specific quirks
+- Nasty edge prompts not yet in corpus
+- Full search parameter space (rare filters, salary edge cases, niche locations)
+
+Reference: docs/CODE_INTEGRITY_RULES.md - Rule 4
 """
 
 import pytest
