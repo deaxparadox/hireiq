@@ -7,18 +7,18 @@ Filter existing shown_companies for refinement turns.
 From: context_filter (no merge, logic unchanged)
 LLM: None
 
-Orchestration Only - calls existing function from graph/nodes/*
-(Will migrate to domains/conversation/* in Phase 4)
+Orchestration Only - thin wrapper that calls domain functions.
+
+Logic previously in:
+- graph/nodes/context_filter.py -> domains/conversation (filter_shown_companies)
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Import existing node function (preserved logic)
-# Phase 1-3: Import from graph/nodes/*
-# Phase 4+: Will import from domains/conversation/*
-from graph.nodes.context_filter import filter_shown_companies
+# Phase 4: Import from domains/ (re-exports from original locations)
+from domains.conversation import filter_shown_companies
 
 # Import error handling
 from middleware.error_handler import global_error_handler

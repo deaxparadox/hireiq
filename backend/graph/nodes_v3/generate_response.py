@@ -7,8 +7,12 @@ Generate NL response + panel_data + telemetry.
 Merges: enrichment + response_generation + feedback
 LLM: Gemini Flash (for response generation)
 
-Orchestration Only - calls existing functions from graph/nodes/*
-(Will migrate to domains/response/* in Phase 4)
+Orchestration Only - thin wrapper that calls domain functions.
+
+Logic previously in:
+- graph/nodes/enrichment.py -> domains/response (enrich_results)
+- graph/nodes/response.py -> domains/response (generate_contextual_response)
+- graph/nodes/feedback.py -> domains/response (process_feedback)
 """
 
 from graph.state import ConversationState, ConversationPhase
@@ -16,12 +20,8 @@ from langchain_core.messages import AIMessage
 from typing import Dict, Any
 import logging
 
-# Import existing node functions (preserved logic)
-# Phase 1-3: Import from graph/nodes/*
-# Phase 4+: Will import from domains/response/*
-from graph.nodes.enrichment import enrich_results
-from graph.nodes.response import generate_contextual_response
-from graph.nodes.feedback import process_feedback
+# Phase 4: Import from domains/ (re-exports from original locations)
+from domains.response import enrich_results, generate_contextual_response, process_feedback
 
 # Import metrics
 from core.metrics import metrics_collector

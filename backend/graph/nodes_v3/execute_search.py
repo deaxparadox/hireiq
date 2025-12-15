@@ -7,18 +7,22 @@ Multi-strategy search cascade + context update.
 Merges: search + post_search_context
 LLM: Gemini Flash (grounded search fallback)
 
-Orchestration Only - calls existing functions from graph/nodes/*
-(Search stays in place per plan - domains/search/ will be facade only)
+Orchestration Only - thin wrapper that calls domain functions.
+
+Logic previously in:
+- graph/nodes/search/ -> domains/search (FACADE - implementation not moved)
+- graph/nodes/search/post_context.py -> domains/search (update_search_context_after_search)
+
+Note: Search is the largest subsystem and is NOT physically moved in this refactor.
+domains/search/ is a thin facade re-exporting from graph/nodes/search/.
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Import existing node functions (preserved logic)
-# Search stays in place - domains/search/ will be facade only
-from graph.nodes.search import search_companies_supabase
-from graph.nodes.search.post_context import update_search_context_after_search
+# Phase 4: Import from domains/ (facade re-exports from original locations)
+from domains.search import search_companies_supabase, update_search_context_after_search
 
 # Import error handling
 from middleware.error_handler import global_error_handler

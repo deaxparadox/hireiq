@@ -7,18 +7,18 @@ Generate clarification questions.
 From: clarification (no merge, logic unchanged)
 LLM: Gemini Flash (for generating clarification)
 
-Orchestration Only - calls existing function from graph/nodes/*
-(Will migrate to domains/response/* in Phase 4)
+Orchestration Only - thin wrapper that calls domain functions.
+
+Logic previously in:
+- graph/nodes/clarification.py -> domains/response (generate_clarification)
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Import existing node function (preserved logic)
-# Phase 1-3: Import from graph/nodes/*
-# Phase 4+: Will import from domains/response/*
-from graph.nodes.clarification import generate_clarification
+# Phase 4: Import from domains/ (re-exports from original locations)
+from domains.response import generate_clarification
 
 # Import error handling
 from middleware.error_handler import global_error_handler

@@ -7,19 +7,19 @@ Entry point - user identification and state initialization.
 Merges: check_user + clear_turn_state
 LLM: None
 
-Orchestration Only - calls existing functions from graph/nodes/*
-(Will migrate to domains/* in Phase 4)
+Orchestration Only - thin wrapper that calls domain functions.
+
+Logic previously in:
+- graph/nodes/user_check.py -> domains/conversation (check_user_status)
+- graph/nodes/state_lifecycle.py -> domains/conversation (clear_turn_state)
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Import existing node functions (preserved logic)
-# Phase 1-3: Import from graph/nodes/*
-# Phase 4+: Will import from domains/conversation/*
-from graph.nodes.user_check import check_user_status
-from graph.nodes.state_lifecycle import clear_turn_state
+# Phase 4: Import from domains/ (re-exports from original locations)
+from domains.conversation import check_user_status, clear_turn_state
 
 # Import metrics and error handling
 from core.metrics import metrics_collector

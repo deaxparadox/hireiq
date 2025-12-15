@@ -7,21 +7,26 @@ Determine next action based on turn classification + context.
 Merges: semantic_parser + action_inference + reference_resolver + hybrid_routing
 LLM: None (95% deterministic), Gemini Flash fallback (5% ambiguous)
 
-Orchestration Only - calls existing functions from graph/nodes/*
-(Will migrate to domains/conversation/* in Phase 4)
+Orchestration Only - thin wrapper that calls domain functions.
+
+Logic previously in:
+- graph/nodes/semantic_parser.py -> domains/conversation (analyze_semantic_context)
+- graph/nodes/action_inference.py -> domains/conversation (infer_action_from_trajectory)
+- graph/nodes/reference_resolver.py -> domains/conversation (resolve_references)
+- graph/nodes/hybrid_routing.py -> domains/conversation (hybrid_intelligent_routing)
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Import existing node functions (preserved logic)
-# Phase 1-3: Import from graph/nodes/*
-# Phase 4+: Will import from domains/conversation/*
-from graph.nodes.semantic_parser import analyze_semantic_context
-from graph.nodes.action_inference import infer_action_from_trajectory
-from graph.nodes.reference_resolver import resolve_references
-from graph.nodes.hybrid_routing import hybrid_intelligent_routing
+# Phase 4: Import from domains/ (re-exports from original locations)
+from domains.conversation import (
+    analyze_semantic_context,
+    infer_action_from_trajectory,
+    resolve_references,
+    hybrid_intelligent_routing,
+)
 
 # Import error handling
 from middleware.error_handler import global_error_handler
