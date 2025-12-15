@@ -25,23 +25,17 @@ from typing import Dict, Any, Literal
 import logging
 from datetime import datetime
 
-# Import existing node functions (preserved logic)
-from graph.nodes.extraction import extract_with_gemini
-from graph.nodes.normalization import normalize_fields
-from graph.nodes.context_memory import update_context_memory
-from graph.nodes.search import search_companies_supabase
-from graph.nodes.search.post_context import update_search_context_after_search
-from graph.nodes.clarification import generate_clarification
-from graph.nodes.enrichment import enrich_results
-from graph.nodes.response import generate_contextual_response
-from graph.nodes.feedback import process_feedback
-from graph.nodes.user_check import check_user_status
-from graph.nodes.semantic_parser import analyze_semantic_context
-from graph.nodes.action_inference import infer_action_from_trajectory
-from graph.nodes.hybrid_routing import hybrid_intelligent_routing
-from graph.nodes.reference_resolver import resolve_references
-from graph.nodes.state_lifecycle import clear_turn_state
-from graph.nodes.context_filter import filter_shown_companies
+# Import thin node wrappers from nodes_v3/ (Phase 2 - wiring)
+# These import the actual logic from graph/nodes/* internally
+from graph.nodes_v3 import (
+    ingest_and_prepare_node as _ingest_and_prepare_impl,
+    extract_and_normalize_node as _extract_and_normalize_impl,
+    decide_route_node as _decide_route_impl,
+    execute_search_node as _execute_search_impl,
+    filter_context_node as _filter_context_impl,
+    clarify_user_node as _clarify_user_impl,
+    generate_response_node as _generate_response_impl,
+)
 
 # Import metrics and error handling
 from core.metrics import metrics_collector
@@ -124,53 +118,9 @@ node_tracker = NodeTracker()
 async def ingest_and_prepare_node(state: ConversationState) -> ConversationState:
     """
     Composite Node 1: Entry point - user identification and state initialization.
-
-    Merges: check_user + clear_turn_state
-    LLM: None
-
-    Flow:
-    1. Start workflow tracking
-    2. Check if returning user, load profile
-    3. Clear turn-scoped state fields
-    4. Return state with routing hint (greeting vs process)
+    Delegates to nodes_v3/ingest_and_prepare.py with node_tracker.
     """
-    thread_id = state.get("thread_id", "unknown")
-
-    # Start workflow tracking
-    node_tracker.start_workflow(thread_id)
-    node_tracker.track_node_start("ingest_and_prepare", thread_id)
-
-    try:
-        logger.info(f"[{thread_id}] INGEST_AND_PREPARE: Starting")
-
-        # Step 1: Check user status
-        metrics_collector.track_conversation_start(thread_id)
-        state = await check_user_status(state)
-
-        # Step 2: Check if we should skip to greeting response
-        if state.get("user_greeting"):
-            logger.info(f"[{thread_id}] INGEST_AND_PREPARE: User greeting detected, skipping to response")
-            state["_skip_to_response"] = True
-            node_tracker.track_node_end("ingest_and_prepare", True, thread_id, state)
-            return state
-
-        # Step 3: Clear turn-scoped state (call existing function)
-        state = await clear_turn_state(state)
-
-        state["_skip_to_response"] = False
-        logger.info(f"[{thread_id}] INGEST_AND_PREPARE: Complete")
-        node_tracker.track_node_end("ingest_and_prepare", True, thread_id, state)
-        return state
-
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="ingest_and_prepare", thread_id=thread_id)
-        logger.error(f"[{thread_id}] INGEST_AND_PREPARE FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("ingest_and_prepare", False, thread_id)
-
-        # Graceful fallback
-        state["is_returning_user"] = False
-        state["_skip_to_response"] = False
-        return state
+    return await _ingest_and_prepare_impl(state, node_tracker)
 
 # ============================================
 # COMPOSITE NODE 2: EXTRACT AND NORMALIZE
@@ -179,63 +129,9 @@ async def ingest_and_prepare_node(state: ConversationState) -> ConversationState
 async def extract_and_normalize_node(state: ConversationState) -> ConversationState:
     """
     Composite Node 2: Extract intent/entities, normalize via ontology, update SearchContext.
-
-    Merges: extraction + normalization + context_memory
-    LLM: Gemini Flash (for extraction only)
-
-    Flow:
-    1. Extract intent and entities using Gemini
-    2. Normalize extracted fields using ontology cache
-    3. Update SearchContext and conversation_context
-    4. Classify turn type (via turn_utils)
+    Delegates to nodes_v3/extract_and_normalize.py with node_tracker.
     """
-    thread_id = state.get("thread_id", "unknown")
-    node_tracker.track_node_start("extract_and_normalize", thread_id)
-
-    try:
-        message = state.get("current_message", "")
-        logger.info(f"[{thread_id}] EXTRACT_AND_NORMALIZE: Processing '{message[:50]}...'")
-
-        # Step 1: Extraction (LLM call)
-        state = await extract_with_gemini(state)
-
-        extracted_fields = state.get("extracted_fields", {})
-        metadata = state.get("extraction_metadata", {})
-        logger.info(f"[{thread_id}]   Extracted: {list(extracted_fields.keys())}, Intent: {metadata.get('intent', 'unknown')}")
-
-        # Step 2: Normalization (ontology lookup, no LLM)
-        state = await normalize_fields(state)
-
-        normalized_fields = state.get("normalized_fields", {})
-        logger.info(f"[{thread_id}]   Normalized: {len(normalized_fields)} fields")
-
-        # Step 3: Context memory update (no LLM)
-        state = await update_context_memory(state)
-
-        context = state.get("conversation_context", {})
-        logger.info(f"[{thread_id}]   Context updated: turn={context.get('turn_count', 0)}")
-
-        logger.info(f"[{thread_id}] EXTRACT_AND_NORMALIZE: Complete")
-        node_tracker.track_node_end("extract_and_normalize", True, thread_id, state)
-        return state
-
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="extract_and_normalize", thread_id=thread_id)
-        logger.error(f"[{thread_id}] EXTRACT_AND_NORMALIZE FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("extract_and_normalize", False, thread_id)
-
-        # Fallback state
-        state["extracted_fields"] = {}
-        state["normalized_fields"] = {}
-        state["extraction_metadata"] = {
-            "success": False,
-            "intent": "error",
-            "confidence": 0.0,
-            "error_id": error_id
-        }
-        if "conversation_context" not in state:
-            state["conversation_context"] = {"turn_count": 1}
-        return state
+    return await _extract_and_normalize_impl(state, node_tracker)
 
 # ============================================
 # COMPOSITE NODE 3: DECIDE ROUTE
@@ -244,70 +140,9 @@ async def extract_and_normalize_node(state: ConversationState) -> ConversationSt
 async def decide_route_node(state: ConversationState) -> ConversationState:
     """
     Composite Node 3: Determine next action based on turn classification + context.
-
-    Merges: semantic_parser + action_inference + reference_resolver + hybrid_routing
-    LLM: None (95% deterministic), Gemini Flash fallback (5% ambiguous)
-
-    Flow:
-    1. Analyze semantic patterns in message
-    2. Infer action from conversation trajectory
-    3. Resolve any company references ("the second one")
-    4. Make final routing decision using hybrid factors
+    Delegates to nodes_v3/decide_route.py with node_tracker.
     """
-    thread_id = state.get("thread_id", "unknown")
-    node_tracker.track_node_start("decide_route", thread_id)
-
-    try:
-        logger.info(f"[{thread_id}] DECIDE_ROUTE: Analyzing routing factors")
-
-        # Step 1: Semantic analysis (pattern matching, no LLM)
-        state = await analyze_semantic_context(state)
-
-        semantic = state.get("semantic_analysis", {})
-        suggested = semantic.get("action_signals", {}).get("suggested_action", "unknown")
-        logger.info(f"[{thread_id}]   Semantic suggestion: {suggested}")
-
-        # Step 2: Action inference (trajectory analysis, no LLM)
-        state = await infer_action_from_trajectory(state)
-
-        action_inference = state.get("action_inference", {})
-        inferred = action_inference.get("final_decision", {}).get("action", "unknown")
-        logger.info(f"[{thread_id}]   Inferred action: {inferred}")
-
-        # Step 3: Reference resolution (positional references, optional embeddings)
-        state = await resolve_references(state)
-
-        ref_resolution = state.get("reference_resolution", {})
-        has_refs = ref_resolution.get("has_references", False)
-        logger.info(f"[{thread_id}]   Has references: {has_refs}")
-
-        # Step 4: Hybrid routing decision (weighted factors, optional LLM fallback)
-        state = await hybrid_intelligent_routing(state)
-
-        routing = state.get("routing_decision", {})
-        route = routing.get("route", "response_generation")
-        confidence = routing.get("confidence", 0.0)
-        logger.info(f"[{thread_id}]   Final route: {route} (confidence: {confidence:.3f})")
-
-        logger.info(f"[{thread_id}] DECIDE_ROUTE: Complete")
-        node_tracker.track_node_end("decide_route", True, thread_id, state)
-        return state
-
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="decide_route", thread_id=thread_id)
-        logger.error(f"[{thread_id}] DECIDE_ROUTE FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("decide_route", False, thread_id)
-
-        # Safe fallback routing
-        state["next_action"] = "response_generation"
-        state["routing_confidence"] = 0.2
-        state["routing_decision"] = {
-            "route": "response_generation",
-            "method": "error_fallback",
-            "error_id": error_id,
-            "confidence": 0.2
-        }
-        return state
+    return await _decide_route_impl(state, node_tracker)
 
 # ============================================
 # COMPOSITE NODE 4: EXECUTE SEARCH
@@ -316,125 +151,31 @@ async def decide_route_node(state: ConversationState) -> ConversationState:
 async def execute_search_node(state: ConversationState) -> ConversationState:
     """
     Composite Node 4: Multi-strategy search cascade + context update.
-
-    Merges: search + post_search_context
-    LLM: Gemini Flash (grounded search fallback)
-
-    Flow:
-    1. Execute multi-strategy search (exact, fuzzy, semantic, grounded)
-    2. Update conversation_context["shown_companies"]
-    3. Always proceed to enrichment
+    Delegates to nodes_v3/execute_search.py with node_tracker.
     """
-    thread_id = state.get("thread_id", "unknown")
-    node_tracker.track_node_start("execute_search", thread_id)
-
-    try:
-        logger.info(f"[{thread_id}] EXECUTE_SEARCH: Running search strategies")
-
-        # Step 1: Execute search
-        state = await search_companies_supabase(state)
-
-        query_results = state.get("query_results", {})
-        companies = query_results.get("companies", [])
-        logger.info(f"[{thread_id}]   Search found: {len(companies)} companies")
-
-        # Step 2: Update context with search results
-        state = await update_search_context_after_search(state)
-
-        context = state.get("conversation_context", {})
-        shown = len(context.get("shown_companies", []))
-        logger.info(f"[{thread_id}]   Context updated: {shown} shown_companies")
-
-        logger.info(f"[{thread_id}] EXECUTE_SEARCH: Complete")
-        node_tracker.track_node_end("execute_search", True, thread_id, state)
-        return state
-
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="execute_search", thread_id=thread_id)
-        logger.error(f"[{thread_id}] EXECUTE_SEARCH FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("execute_search", False, thread_id)
-
-        # Empty search results
-        state["query_results"] = {
-            "companies": [],
-            "error": str(e),
-            "error_id": error_id,
-            "success": False
-        }
-        return state
+    return await _execute_search_impl(state, node_tracker)
 
 # ============================================
-# COMPOSITE NODE 5: FILTER CONTEXT (unchanged)
+# COMPOSITE NODE 5: FILTER CONTEXT
 # ============================================
 
 async def filter_context_node(state: ConversationState) -> ConversationState:
     """
     Composite Node 5: Filter existing shown_companies for refinement turns.
-
-    From: context_filter (no merge, logic unchanged)
-    LLM: None
-
-    This handles multi-turn refinement queries like:
-    - "Which ones offer visa sponsorship?"
-    - "Only show me the remote ones"
+    Delegates to nodes_v3/filter_context.py with node_tracker.
     """
-    thread_id = state.get("thread_id", "unknown")
-    node_tracker.track_node_start("filter_context", thread_id)
-
-    try:
-        logger.info(f"[{thread_id}] FILTER_CONTEXT: Filtering shown companies")
-
-        state = await filter_shown_companies(state)
-
-        context = state.get("conversation_context", {})
-        shown = len(context.get("shown_companies", []))
-        logger.info(f"[{thread_id}]   Filtered to: {shown} companies")
-
-        logger.info(f"[{thread_id}] FILTER_CONTEXT: Complete")
-        node_tracker.track_node_end("filter_context", True, thread_id, state)
-        return state
-
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="filter_context", thread_id=thread_id)
-        logger.error(f"[{thread_id}] FILTER_CONTEXT FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("filter_context", False, thread_id)
-        # Error is already logged - no need to store in state (per schema contract rules)
-        return state
+    return await _filter_context_impl(state, node_tracker)
 
 # ============================================
-# COMPOSITE NODE 6: CLARIFY USER (unchanged)
+# COMPOSITE NODE 6: CLARIFY USER
 # ============================================
 
 async def clarify_user_node(state: ConversationState) -> ConversationState:
     """
     Composite Node 6: Generate clarification questions.
-
-    From: clarification (no merge, logic unchanged)
-    LLM: Gemini Flash (for generating clarification)
+    Delegates to nodes_v3/clarify_user.py with node_tracker.
     """
-    thread_id = state.get("thread_id", "unknown")
-    node_tracker.track_node_start("clarify_user", thread_id)
-
-    try:
-        logger.info(f"[{thread_id}] CLARIFY_USER: Generating clarification")
-
-        state = await generate_clarification(state)
-
-        response = state.get("response", "")
-        logger.info(f"[{thread_id}]   Clarification: {len(response)} chars")
-
-        logger.info(f"[{thread_id}] CLARIFY_USER: Complete")
-        node_tracker.track_node_end("clarify_user", True, thread_id, state)
-        return state
-
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="clarify_user", thread_id=thread_id)
-        logger.error(f"[{thread_id}] CLARIFY_USER FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("clarify_user", False, thread_id)
-
-        state["response"] = "What would you like to explore? I can help you find companies and opportunities."
-        state["response_type"] = "clarification"
-        return state
+    return await _clarify_user_impl(state, node_tracker)
 
 # ============================================
 # COMPOSITE NODE 7: GENERATE RESPONSE
@@ -443,72 +184,9 @@ async def clarify_user_node(state: ConversationState) -> ConversationState:
 async def generate_response_node(state: ConversationState) -> ConversationState:
     """
     Composite Node 7: Generate NL response + panel_data + telemetry.
-
-    Merges: enrichment + response_generation + feedback
-    LLM: Gemini Flash (for response generation)
-
-    Flow:
-    1. Enrich results if we have companies (adds match reasons)
-    2. Generate contextual response
-    3. Process feedback and metrics
+    Delegates to nodes_v3/generate_response.py with node_tracker.
     """
-    thread_id = state.get("thread_id", "unknown")
-    node_tracker.track_node_start("generate_response", thread_id)
-
-    try:
-        logger.info(f"[{thread_id}] GENERATE_RESPONSE: Starting")
-
-        # Step 1: Enrich results if we have companies from search
-        query_results = state.get("query_results", {})
-        companies = query_results.get("companies", [])
-
-        if companies and not state.get("enriched_results"):
-            logger.info(f"[{thread_id}]   Enriching {len(companies)} companies")
-            state = await enrich_results(state)
-            enriched = state.get("enriched_results", [])
-            logger.info(f"[{thread_id}]   Enriched: {len(enriched)} companies")
-
-        # Step 2: Generate response (LLM call)
-        state = await generate_contextual_response(state)
-
-        response = state.get("response", "")
-        logger.info(f"[{thread_id}]   Response: {len(response)} chars")
-
-        # Step 3: Process feedback and metrics
-        context = state.get("conversation_context", {})
-        phase = context.get("conversation_phase", ConversationPhase.GREETING)
-        phase_name = phase.value if hasattr(phase, 'value') else str(phase)
-
-        state = await process_feedback(state)
-
-        # Track metrics
-        nodes_executed = node_tracker.execution_order.copy()
-        success = bool(state.get("response"))
-        metrics_collector.track_conversation_turn(thread_id, success, phase_name, nodes_executed)
-
-        # Get execution summary
-        node_tracker.get_execution_summary(thread_id)
-
-        logger.info(f"[{thread_id}] GENERATE_RESPONSE: Complete")
-        node_tracker.track_node_end("generate_response", True, thread_id, state)
-        return state
-
-    except Exception as e:
-        error_id = global_error_handler.capture_error(e, node_name="generate_response", thread_id=thread_id)
-        logger.error(f"[{thread_id}] GENERATE_RESPONSE FAILED: {error_id} - {e}")
-        node_tracker.track_node_end("generate_response", False, thread_id)
-
-        # Guaranteed fallback response
-        state["response"] = "I'm here to help you discover great companies and opportunities! What would you like to explore?"
-        state["response_type"] = "error_fallback"
-
-        # Ensure messages are updated
-        if state.get("response"):
-            messages = state.get("messages", [])
-            messages.append(AIMessage(content=state["response"]))
-            state["messages"] = messages
-
-        return state
+    return await _generate_response_impl(state, node_tracker)
 
 # ============================================
 # ROUTING FUNCTIONS
