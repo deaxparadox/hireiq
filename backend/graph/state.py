@@ -316,6 +316,10 @@ class ConversationState(TypedDict):
     # Action inference results - used by decide_route composite node
     action_inference: Optional[Dict[str, Any]]
 
+    # Reference resolution results - used by reference_resolver, read by response
+    # Contains resolved_companies when user says "tell me about the first one"
+    reference_resolution: Optional[Dict[str, Any]]
+
 # Helper functions for working with enhanced state structure
 
 def initialize_trajectory(maxsize: int = 10) -> Dict[str, Any]:

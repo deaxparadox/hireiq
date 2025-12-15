@@ -112,7 +112,10 @@ async def resolve_references(state: ConversationState) -> ConversationState:
         resolution_results = await _resolve_company_references(
             current_message, shown_companies, reference_analysis, thread_id
         )
-        
+
+        # Get active_context from state (fix for NameError)
+        active_context = state.get("active_context", {})
+
         # Update active context with resolved references
         updated_context = _update_reference_context(
             active_context, resolution_results, thread_id

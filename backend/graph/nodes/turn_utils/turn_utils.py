@@ -845,6 +845,17 @@ def classify_turn_structural(
     has_clarification_context = open_clarifications or recently_answered
     is_search_intent = intent in ["search_companies", "refine_search"]
 
+    # STRUCTURAL FIX: When clarification context exists AND user provides search-worthy info,
+    # treat as new_search (the clarification was answered with actionable data)
+    # Example: Bot asks "What industry?" → User says "Fintech in Amsterdam" → new_search
+    if has_clarification_context and is_search_intent:
+        result["turn_type"] = "new_search"
+        result["preserve_context"] = False  # Fresh search with new criteria
+        result["preserve_shown"] = False
+        result["reasoning"] = f"Clarification answered with search criteria (intent={intent})"
+        logger.info(f"[{thread_id}] TURN: new_search - {result['reasoning']}")
+        return result
+
     if has_clarification_context and word_count <= 10 and not is_search_intent:
         result["turn_type"] = "clarification_answer"
         result["preserve_context"] = True

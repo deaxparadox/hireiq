@@ -772,8 +772,26 @@ async def chat(message: ChatMessage, request: Request):
         # When user asks information questions (e.g., "Tell me about Hugging Face"),
         # we should clear the old company cards, not keep showing previous search results
         search_intents = ['search_companies', 'get_more_results', 'refine_search', 'context_filter']
-        if current_intent not in search_intents:
-            # ALWAYS clear for non-search intents, even if workflow set panel_data
+
+        # STRUCTURAL FIX: Check for positional_resolution (e.g., "tell me about the first one")
+        # When user references a specific company by position, don't clear panel - show that company
+        turn_classification = extraction_metadata.get("turn_classification", {})
+        signals = turn_classification.get("signals", {})
+        positional_resolution = signals.get("positional_resolution", {})
+        has_positional_reference = positional_resolution.get("resolved") and positional_resolution.get("target_company")
+
+        if has_positional_reference:
+            # User referenced a specific company - show ONLY that company in panel
+            target_company = positional_resolution["target_company"]
+            panel_data = {
+                "action": "show_companies",
+                "companies": [target_company],
+                "isNewSearch": False,
+                "source": "positional_reference"
+            }
+            logger.info(f"💬 📍 Showing resolved company: {target_company.get('name', 'unknown')}")
+        elif current_intent not in search_intents:
+            # Clear for non-search intents (only if no positional reference)
             panel_data = {"action": "clear"}
             logger.info(f"💬 🧹 Clearing panel for non-search intent: {current_intent}")
 

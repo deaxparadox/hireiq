@@ -406,20 +406,49 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
 
 def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     """Gather comprehensive context for response generation"""
-    
+
     enriched_results = state.get("enriched_results", [])
     query_results = state.get("query_results", {})
     metadata = state.get("extraction_metadata", {})
     context = state.get("conversation_context", {})
     profile = state.get("profile", {})
     routing_decision = state.get("routing_decision", {})
-    
+
     # Get search context for better continuation handling
     search_context = context.get("search_context", {})
 
     # shown_companies: Read from conversation_context (written by post_search_context.py)
     # Contains full company objects for "tell me more" type queries
     shown_companies = context.get("shown_companies", [])
+
+    # STRUCTURAL FIX: Check for resolved references ("tell me about the first one")
+    # Two sources of resolution:
+    # 1. reference_resolver node → state["reference_resolution"]
+    # 2. turn_utils.py → extraction_metadata["turn_classification"]["signals"]["positional_resolution"]
+    reference_resolution = state.get("reference_resolution", {})
+    resolved_companies = reference_resolution.get("resolved_companies", [])
+
+    # Fallback: Check extraction_metadata for positional_resolution (turn_utils path)
+    if not resolved_companies:
+        extraction_metadata = state.get("extraction_metadata", {})
+        turn_classification = extraction_metadata.get("turn_classification", {})
+        signals = turn_classification.get("signals", {})
+        positional_resolution = signals.get("positional_resolution", {})
+
+        if positional_resolution.get("resolved") and positional_resolution.get("target_company"):
+            # turn_utils resolved a positional reference (e.g., "the first one")
+            target_company = positional_resolution["target_company"]
+            resolved_companies = [{"company": target_company, "method": "positional", "confidence": 0.9}]
+            logging.info(f"[{thread_id}] Using positional_resolution from turn_utils: {target_company.get('name', 'unknown')}")
+
+    # Track if we have a resolved reference (for strategy selection)
+    has_resolved_reference = False
+    if resolved_companies:
+        # When user referenced specific companies, use them as the primary focus
+        # This enables "tell me more about the first one" to work
+        enriched_results = [r["company"] for r in resolved_companies if "company" in r]
+        has_resolved_reference = True
+        logging.info(f"Using {len(enriched_results)} resolved reference(s) for response")
 
     # 🔧 FIX: Use current_search from conversation_context (accumulated) instead of search_context (outdated)
     current_criteria = context.get("current_search", {})
@@ -539,6 +568,9 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         # Career intelligence summary (Phase 4)
         "career_intelligence_summary": career_intelligence_summary,
 
+        # Reference resolution (for positional references like "the first one")
+        "has_resolved_reference": has_resolved_reference,
+
         # Message context
         "current_message": state.get("current_message", ""),
         "thread_id": state.get("thread_id"),
@@ -580,7 +612,16 @@ def _determine_response_strategy(context: Dict[str, Any], thread_id: str) -> Dic
     # Standard strategy selection logic for 5-intent system
     elif intent == "ask_information" or response_type_hint == "answer_question":
         # Handle any information request (replaces explore_company + ask_question)
-        strategy_name = "company_exploration" if response_type_hint == "company_exploration" else "general_helpful"
+        # STRUCTURAL FIX: When user referenced a specific company ("the first one"),
+        # use company_exploration strategy to provide details about that company
+        has_resolved_reference = context.get("has_resolved_reference", False)
+        if has_resolved_reference and has_companies:
+            strategy_name = "company_exploration"
+            logger.info(f"[{thread_id}] Using company_exploration for resolved reference")
+        elif response_type_hint == "company_exploration":
+            strategy_name = "company_exploration"
+        else:
+            strategy_name = "general_helpful"
     elif intent == "conversation_flow" or response_type_hint == "conversation_flow":
         strategy_name = "greeting"
     elif response_type_hint == "acknowledge_and_guide":
@@ -1013,33 +1054,46 @@ Write a warm, engaging response that moves the conversation forward:"""
 
 def _build_company_exploration_prompt(context: Dict[str, Any]) -> str:
     """Build prompt for company exploration/career insights"""
-    
+
     user_message = context["current_message"]
     profile = context["user_profile"]
     extracted_fields = context.get("extracted_fields", {})
     # FIXED: Get shown companies from conversation context (not direct context)
     shown_companies = context.get("previously_shown_companies", [])
-    
-    # Get company name from extracted fields first, fallback to message parsing
-    company_mentioned = extracted_fields.get("company", "")
-    
-    if not company_mentioned:
-        # Fallback: Extract company name from the message
-        message_lower = user_message.lower()
-        if "about " in message_lower:
-            company_mentioned = user_message.split("about ")[-1].strip()
-        elif "google" in message_lower:
-            company_mentioned = "Google AI" if "ai" in message_lower else "Google"
-        else:
-            company_mentioned = user_message
-    
-    # Try to find additional company details from shown companies
+
+    # STRUCTURAL FIX: Check if we have resolved company data from positional reference
+    # This is populated when user says "tell me about the first one" and we resolved it
+    companies_in_context = context.get("companies", [])
+
+    # Get company details - prioritize resolved companies
     company_details = None
-    if shown_companies:
-        for company in shown_companies:
-            if company.get("name", "").lower() == company_mentioned.lower():
-                company_details = company
-                break
+    company_mentioned = ""
+
+    if companies_in_context and context.get("has_resolved_reference"):
+        # User referenced a specific company ("the first one") - use the resolved data
+        company_details = companies_in_context[0]
+        company_mentioned = company_details.get("name", "")
+        logging.info(f"Using resolved company for prompt: {company_mentioned}")
+    else:
+        # Get company name from extracted fields first, fallback to message parsing
+        company_mentioned = extracted_fields.get("company", "")
+
+        if not company_mentioned:
+            # Fallback: Extract company name from the message
+            message_lower = user_message.lower()
+            if "about " in message_lower:
+                company_mentioned = user_message.split("about ")[-1].strip()
+            elif "google" in message_lower:
+                company_mentioned = "Google AI" if "ai" in message_lower else "Google"
+            else:
+                company_mentioned = user_message
+
+        # Try to find additional company details from shown companies
+        if shown_companies:
+            for company in shown_companies:
+                if company.get("name", "").lower() == company_mentioned.lower():
+                    company_details = company
+                    break
     
     # Build context section
     company_context = f"COMPANY OF INTEREST: {company_mentioned}"
