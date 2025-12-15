@@ -286,6 +286,10 @@ class ConversationState(TypedDict):
     # Added as part of architecture audit (2024-11-29)
     # ============================================
 
+    # Search context - canonical search parameters (SearchContext dataclass serialized)
+    # Written by: context_memory node, read by: search, routing, response nodes
+    search_context: Optional[Dict[str, Any]]
+
     # Workflow step tracking - used by search, enrichment, post_search_context nodes
     workflow_step: Optional[str]  # e.g., "search_complete", "enrichment_complete", etc.
 
