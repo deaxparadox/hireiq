@@ -61,3 +61,6 @@ supabase/.temp/
 backend/logs.txt
 backend/*.db-shm
 backend/*.db-wal
+
+# TypeScript build cache
+*.tsbuildinfo
