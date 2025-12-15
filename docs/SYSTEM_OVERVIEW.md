@@ -1,6 +1,6 @@
 # System Overview
 
-**Version:** 3.0 (Workflow v3 - Node Reduction Refactor)
+**Version:** 3.1 (Frontend Consolidation + Test Strategy)
 
 ## What This System Is
 
@@ -81,9 +81,11 @@ An AI career advisor and company matcher that uses an **agentic RAG architecture
 | Layer | Technology | Purpose |
 |-------|------------|---------|
 | Frontend | Next.js 15, React 19, TypeScript | Server components, real-time UI |
+| Frontend Types | Centralized in `frontend/types/index.ts` | Shared interfaces (Company, Message, PanelData, ProfileData) |
 | Styling | Tailwind CSS v4 | Utility-first responsive design |
 | Backend | FastAPI, Python 3.9+ | Async API with comprehensive middleware |
 | Workflow | LangGraph StateGraph | 7-node composite workflow orchestration (v3.0) |
+| Routing Config | `core/routing_config.py` | Centralized thresholds for clarification/routing decisions |
 | LLM | Google Gemini 2.5 Flash | Extraction, grounded search, enrichment |
 | Database | Supabase PostgreSQL | Companies, profiles, analytics |
 | Checkpoints | AsyncSQLite | Conversation state persistence |
@@ -276,17 +278,48 @@ career-advisor-bot/
 │   │   └── nodes/              # Node implementations (wrapped by v3 composites)
 │   ├── core/
 │   │   ├── llm.py              # Gemini configuration
+│   │   ├── routing_config.py   # Centralized routing thresholds
 │   │   └── ontology_cache.py   # Domain ontology
 │   ├── services/               # Business logic
-│   └── tests/                  # 70+ tests
+│   └── tests/
+│       ├── invariants/         # Must-pass boundary tests (clarification, routing, state)
+│       └── unit/               # Unit tests for services and utilities
 ├── frontend/
 │   ├── app/                    # Next.js pages
-│   ├── components/             # React components
+│   ├── components/
+│   │   ├── chat/               # Chat interface components
+│   │   ├── dashboard/          # Kanban components (decomposed)
+│   │   │   ├── SavedCompaniesKanban.tsx    # Orchestration layer (~855 lines)
+│   │   │   ├── KanbanCompanyList.tsx       # Interested column
+│   │   │   ├── KanbanJobsPanel.tsx         # Jobs panel
+│   │   │   ├── KanbanShortlistPanel.tsx    # Shortlist column
+│   │   │   └── KanbanNetworkingPanel.tsx   # Connect & Engage column
+│   │   └── ...
+│   ├── types/
+│   │   └── index.ts            # Centralized shared types (Company, Message, PanelData, ProfileData)
 │   └── hooks/                  # Custom hooks (useChat, useAuth)
-├── docs/                       # Documentation
+├── docs/
+│   ├── architecture-and-integrity/  # Test strategy, code integrity rules
+│   └── ...
 └── ontologies/                 # JSON ontology files
 ```
 
 ---
 
-*Last updated: December 14, 2024 (v3.0 - Workflow Node Reduction Refactor)*
+## Test Strategy
+
+| Category | Location | Purpose |
+|----------|----------|---------|
+| **Invariant Tests** | `backend/tests/invariants/` | Must-pass boundary tests for routing, clarification, state safety |
+| **Unit Tests** | `backend/tests/unit/` | Service and utility function coverage |
+| **Manual Smoke Flows** | 3 canonical flows | Multi-turn search, topic switch, Kanban dashboard |
+
+**Invariant tests guard:** Turn classification, clarification thresholds, routing decisions, state JSON safety.
+
+**Manual flows validate:** End-to-end UX for search refinement, context retention, and dashboard functionality.
+
+See `docs/architecture-and-integrity/CODE_INTEGRITY_CHECKLIST.md` for the full runnable checklist.
+
+---
+
+*Last updated: December 15, 2024 (v3.1 - Frontend Consolidation + Test Strategy)*
