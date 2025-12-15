@@ -20,10 +20,9 @@ State Preservation (v2.14):
 
 from langgraph.graph import StateGraph, END
 from graph.state import ConversationState, ConversationPhase
-from langchain_core.messages import HumanMessage, AIMessage
-from typing import Dict, Any, List, Literal
+from langchain_core.messages import AIMessage
+from typing import Dict, Any, Literal
 import logging
-import json
 from datetime import datetime
 
 # Import existing node functions (preserved logic)
@@ -49,7 +48,7 @@ from core.metrics import metrics_collector
 from middleware.error_handler import global_error_handler
 
 # Import state validator
-from graph.state_validator import validate_state, check_serializable
+from graph.state_validator import validate_state
 
 # Import workflow monitor for SSE
 from utils.workflow_monitor import track_node

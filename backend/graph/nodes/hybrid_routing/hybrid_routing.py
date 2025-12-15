@@ -4,13 +4,21 @@ Hybrid routing system combining intent detection, semantic analysis, and traject
 This replaces the traditional intent-only routing with contextual decision making
 """
 
-from graph.state import ConversationState, ActionType, ConversationPhase
+from graph.state import ConversationState, ActionType
 from core.metrics import track_node_execution
+from core.routing_config import (
+    SEARCH_INTENT_CONFIDENCE_THRESHOLD,
+    CLARIFICATION_SCORE_MULTIPLIER_LOW_CONFIDENCE,
+    UNCLEAR_INTENT_BASE_CLARIFICATION_SCORE,
+    UNCLEAR_INTENT_HIGH_CONFIDENCE_THRESHOLD,
+    UNCLEAR_INTENT_MAX_CLARIFICATION_SCORE,
+    SEARCH_SCORE_MULTIPLIER_HIGH,
+    RESPONSE_SCORE_MULTIPLIER,
+)
 from middleware.error_handler import get_error_handler
 from core.search_context import get_search_context
-from typing import Dict, Any, List, Tuple, Optional, Union
+from typing import Dict, Any, List
 import logging
-import json
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
@@ -311,24 +319,29 @@ def _analyze_intent_factor(intent_data: Dict[str, Any], thread_id: str) -> Dict[
         route_preferences[rule["route"]] = confidence * rule["confidence"]
     
     # Add alternative routes based on intent
+    # Thresholds imported from core.routing_config
     if intent in ["search_companies", "get_more_results", "refine_search"]:
-        route_preferences["search"] = route_preferences.get("search", 0) + (confidence * 0.8)
-        route_preferences["clarification"] = confidence * 0.2 if confidence < 0.5 else 0.0
-        
+        route_preferences["search"] = route_preferences.get("search", 0) + (confidence * SEARCH_SCORE_MULTIPLIER_HIGH)
+        route_preferences["clarification"] = (
+            confidence * CLARIFICATION_SCORE_MULTIPLIER_LOW_CONFIDENCE
+            if confidence < SEARCH_INTENT_CONFIDENCE_THRESHOLD
+            else 0.0
+        )
+
     elif intent in ["share_info", "ask_information", "conversation_flow"]:
-        route_preferences["response_generation"] = route_preferences.get("response_generation", 0) + (confidence * 0.9)
-        
+        route_preferences["response_generation"] = route_preferences.get("response_generation", 0) + (confidence * RESPONSE_SCORE_MULTIPLIER)
+
     elif intent == "unclear":
         # CRITICAL FIX: Enhanced vague query handling - prioritize clarification for unclear intents
         # Base clarification score should be high for unclear intents
-        base_clarification_score = max(0.8, confidence * 0.95)  # Ensure minimum 0.8 for unclear
+        base_clarification_score = max(UNCLEAR_INTENT_BASE_CLARIFICATION_SCORE, confidence * 0.95)
         route_preferences["clarification"] = base_clarification_score
         route_preferences["response_generation"] = confidence * 0.1  # Very low fallback
         route_preferences["search"] = 0.0  # NEVER search for unclear queries
-        
-        # If confidence is very high (>0.7), it's definitely a vague query requiring clarification
-        if confidence > 0.7:
-            route_preferences["clarification"] = 0.95  # Very high clarification score
+
+        # If confidence is very high, it's definitely a vague query requiring clarification
+        if confidence > UNCLEAR_INTENT_HIGH_CONFIDENCE_THRESHOLD:
+            route_preferences["clarification"] = UNCLEAR_INTENT_MAX_CLARIFICATION_SCORE
             route_preferences["search"] = 0.0  # Absolutely no search
             route_preferences["response_generation"] = 0.05  # Minimal fallback
     

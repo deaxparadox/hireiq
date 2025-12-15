@@ -10,8 +10,6 @@ This module provides:
 import pytest
 import os
 import uuid
-import asyncio
-from typing import Generator, AsyncGenerator
 
 
 # ============================================================================

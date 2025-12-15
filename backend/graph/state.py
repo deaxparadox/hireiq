@@ -1,5 +1,5 @@
 # backend/graph/state.py
-from typing import TypedDict, List, Dict, Any, Optional, Annotated, Union
+from typing import TypedDict, List, Dict, Any, Optional, Annotated
 from langgraph.graph import add_messages
 from langchain_core.messages import BaseMessage
 from datetime import datetime
@@ -319,6 +319,25 @@ class ConversationState(TypedDict):
     # Reference resolution results - used by reference_resolver, read by response
     # Contains resolved_companies when user says "tell me about the first one"
     reference_resolution: Optional[Dict[str, Any]]
+
+    # ============================================
+    # ADDITIONAL NODE FIELDS (2024-12-15)
+    # Fields found by test_state_schema_contract.py expansion
+    # ============================================
+
+    # Context memory node - tracks shown recruiter IDs for filtering
+    shown_recruiter_ids: Optional[List[str]]
+
+    # Hybrid routing node - enrichment type for response generation
+    enrichment_type: Optional[str]
+
+    # Context filter node - error handling and fallback state
+    context_filter_fallback: Optional[bool]
+    context_filter_error: Optional[str]
+
+    # Clarification node - metadata about clarification questions
+    clarification_metadata: Optional[Dict[str, Any]]
+
 
 # Helper functions for working with enhanced state structure
 

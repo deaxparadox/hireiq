@@ -9,9 +9,6 @@ _build_search_parameters() for profile fallback.
 This is a FAST unit test that directly calls the functions without HTTP.
 """
 
-import pytest
-from unittest.mock import Mock, patch
-from datetime import datetime
 
 
 def test_new_fields_added_to_search_context_continuation():

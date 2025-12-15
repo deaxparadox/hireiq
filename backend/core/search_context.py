@@ -35,7 +35,7 @@ Usage:
     set_search_context(state, new_ctx)
 """
 
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from typing import Optional, List, Dict, Any
 
 

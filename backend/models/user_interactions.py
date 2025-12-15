@@ -5,7 +5,7 @@ These models provide type safety and validation for user interaction data
 """
 
 from pydantic import BaseModel, Field, validator
-from typing import Dict, List, Optional, Any, Literal
+from typing import Dict, List, Optional, Any
 from datetime import datetime
 from enum import Enum
 

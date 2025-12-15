@@ -6,8 +6,7 @@ Implements comprehensive validation for the career advisor bot's state managemen
 
 import logging
 from typing import Dict, Any, List, Optional, Tuple
-from datetime import datetime, timedelta
-import json
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 

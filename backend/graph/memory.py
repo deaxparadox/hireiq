@@ -1,8 +1,6 @@
 # backend/graph/memory.py
 import asyncio
-import os
 from config.settings import settings
-from typing import Optional
 import logging
 
 logger = logging.getLogger(__name__)

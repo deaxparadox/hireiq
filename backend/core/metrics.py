@@ -5,7 +5,6 @@ Comprehensive metrics and observability system with LangSmith integration
 
 import time
 import logging
-import json
 from typing import Dict, Any, Optional, List
 from datetime import datetime, timedelta
 from collections import defaultdict, deque

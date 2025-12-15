@@ -9,7 +9,7 @@ EXTRACTED FROM: legacy.py (function: _supabase_exact_match)
 """
 
 import logging
-from typing import Dict, List, Any
+from typing import Dict, List
 
 from supabase import Client
 

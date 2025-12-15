@@ -12,7 +12,7 @@ Examples:
 - "Recent Series B - mention growth mindset in cover letter"
 """
 
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any
 from dataclasses import dataclass
 import logging
 from core.llm import llm

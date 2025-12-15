@@ -39,13 +39,12 @@ from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
 from core.search_context import get_search_context
 from services.explainability_service import get_explainability_engine
-from utils.state_validation import validate_state, StateCorruptionError
+from utils.state_validation import validate_state
 from services.company_validation_service import validation_service
 from config.settings import settings
 from typing import Dict, Any, List, Optional, Tuple
 import json
 import logging
-import os
 import time
 from supabase import create_client, Client
 from datetime import datetime
@@ -73,11 +72,7 @@ import asyncio
 # Import centralized configuration
 from graph.nodes.search.config import (
     MAX_COMPANIES_PER_SEARCH,
-    MATCHING_THRESHOLDS,
-    SEARCH_STRATEGIES,
-    PERFORMANCE_THRESHOLDS,
-    LLM_GENERATION_BASE_PROMPT,
-    COMPANY_TYPE_CONSTRAINTS
+    SEARCH_STRATEGIES
 )
 
 # ============================================
@@ -88,15 +83,7 @@ from graph.nodes.search.config import (
 
 # Import utility functions
 from graph.nodes.search.utils import (
-    safe_lower,
-    safe_str,
-    normalize_company_name,
     get_supabase_client,
-    calculate_semantic_similarity_batch,
-    build_semantic_query,
-    apply_location_filter,
-    apply_enriched_filters,
-    deduplicate_companies,
     SEMANTIC_SIMILARITY_WEIGHT
 )
 
@@ -104,8 +91,7 @@ from graph.nodes.search.utils import (
 from graph.nodes.search.scoring import (
     calculate_simple_score,
     determine_match_quality,
-    generate_score_explanation,
-    generate_comprehensive_explanation
+    generate_score_explanation
 )
 
 # Recruiter imports removed as part of Phase 2: Backend recruiter removal

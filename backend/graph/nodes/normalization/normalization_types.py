@@ -3,7 +3,6 @@
 Type definitions and constants for normalization module.
 """
 
-from typing import Dict, Any, List
 
 # Normalization strategies and their priorities
 NORMALIZATION_STRATEGIES = {

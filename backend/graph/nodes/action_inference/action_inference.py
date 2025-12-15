@@ -9,9 +9,8 @@ from graph.state import update_trajectory, get_recent_trajectory, get_context_su
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 import logging
-from typing import Dict, List, Any, Tuple, Optional
-from datetime import datetime, timedelta
-import json
+from typing import Dict, Any
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("action_inference")

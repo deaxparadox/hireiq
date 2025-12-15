@@ -14,7 +14,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 import logging
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List
 from datetime import datetime
 
 logger = logging.getLogger(__name__)

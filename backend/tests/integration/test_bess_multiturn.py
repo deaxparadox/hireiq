@@ -12,7 +12,7 @@ import pytest
 import requests
 import json
 import time
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any
 
 
 class BESSMultiTurnTestClient:

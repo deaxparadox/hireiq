@@ -17,8 +17,7 @@ from graph.state import ConversationState
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 import logging
-from typing import Dict, List, Any, Optional
-from datetime import datetime
+from typing import Dict, List, Any
 import re
 
 logger = logging.getLogger(__name__)

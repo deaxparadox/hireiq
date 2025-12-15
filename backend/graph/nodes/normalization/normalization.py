@@ -12,10 +12,6 @@ from typing import Dict, Any
 import logging
 from datetime import datetime
 
-from graph.nodes.normalization.normalization_types import (
-    NORMALIZATION_STRATEGIES,
-    FIELD_NORMALIZATION_RULES,
-)
 from graph.nodes.normalization.normalization_cached import (
     _get_cached_ontologies,
 )

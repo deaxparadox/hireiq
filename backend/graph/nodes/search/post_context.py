@@ -5,9 +5,7 @@ This node runs AFTER search to properly save shown companies
 """
 
 from graph.state import ConversationState
-from typing import Dict, Any, List
 import logging
-from datetime import datetime
 
 logger = logging.getLogger(__name__)
 

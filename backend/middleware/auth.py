@@ -11,7 +11,6 @@ from datetime import datetime
 from fastapi import Request, HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
-import httpx
 
 from config.settings import settings
 

@@ -8,13 +8,10 @@ from graph.state import ConversationState
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 import logging
-from typing import Dict, List, Any, Tuple, Optional, Set
+from typing import Dict, List, Any, Tuple, Optional
 from datetime import datetime
 import re
-import math
-from collections import defaultdict
 from difflib import SequenceMatcher
-import json
 
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("semantic_parser")

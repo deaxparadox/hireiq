@@ -9,10 +9,9 @@ import time
 import uuid
 from typing import Dict, Any, Optional
 from datetime import datetime
-from fastapi import Request, Response
+from fastapi import Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
-import json
 
 logger = logging.getLogger(__name__)
 

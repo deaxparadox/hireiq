@@ -3,9 +3,8 @@
 Intelligent company display service with context-aware formatting
 """
 
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from dataclasses import dataclass
-from models.profile import CompanyInfo
 import logging
 
 logger = logging.getLogger(__name__)
@@ -458,9 +457,8 @@ company_display_service = CompanyDisplayService()
 Profile sanitization utilities for frontend safety
 """
 
-from typing import Dict, Any, List, Set
+from typing import Dict, Any, List
 from datetime import datetime
-import json
 
 def prepare_profile_for_frontend(profile: Dict[str, Any]) -> Dict[str, Any]:
     """Sanitize profile data for frontend consumption"""

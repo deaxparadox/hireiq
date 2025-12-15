@@ -14,7 +14,7 @@ PHASE 2 REFACTOR: Replaced 14-dimension scoring system with simple scoring
 based on fields that actually exist in the database.
 """
 
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 from datetime import datetime
 import logging
 

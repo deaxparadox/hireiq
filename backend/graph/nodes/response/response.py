@@ -6,11 +6,11 @@ Implements sophisticated response strategies with full observability
 
 from graph.state import ConversationState, ConversationPhase
 from core.llm import llm
-from core.metrics import metrics_collector, track_node_execution
+from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from utils.workflow_monitor import track_node, log_workflow_summary
+from utils.workflow_monitor import log_workflow_summary
 # NOTE: search_recruiters import removed - recruiters now come from parallel search in search node
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 import json
 import logging
 import statistics

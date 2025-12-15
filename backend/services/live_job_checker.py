@@ -12,11 +12,8 @@ This creates a Perplexity-style experience where we show only relevant,
 actively hiring companies instead of stale company lists.
 """
 import sys
-import os
 import asyncio
-import json
-from typing import Dict, List, Any, Optional, Tuple
-from pathlib import Path
+from typing import Dict, List, Any, Optional
 import re
 
 # Add scraper directory to path

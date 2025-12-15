@@ -4,7 +4,6 @@ Clean Enhanced FastAPI Career Advisor API
 Modified: Removed auto-sync, added profile suggestion approval endpoint
 """
 
-import sys
 import importlib
 
 # Force reload - import first, then reload
@@ -28,21 +27,18 @@ from datetime import datetime
 import uuid
 import logging
 import json
-import urllib.parse
-import re
 
 from routes import user_interactions_routes, portfolio_routes
 
 # Core imports
 from config.settings import settings
 from models.profile import ChatMessage, ChatResponse
-from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
 import json
 
 # Force core.llm import to initialize grounded search at startup
 print("🔍 MAIN: Importing core.llm to initialize grounded search configuration...")
-import core.llm
 print("✅ MAIN: core.llm imported successfully")
 
 # Import profile utilities with fallback
@@ -68,8 +64,7 @@ from utils.db_auth import (
     log_user_interaction,
     is_database_available,
     get_user_conversations,
-    update_conversation_session,
-    end_conversation_session
+    update_conversation_session
 )
 
 # Enhanced error handling
@@ -258,7 +253,6 @@ async def startup_event():
     print(f"\n🚀 Enhanced Workflow Execution Verification:")
     try:
         # Test that enhanced debugging is available
-        from graph.workflow_v3 import node_tracker
         print(f"   - Node Execution Tracker: ✅ Available")
 
         # Test expected execution path (7-node workflow_v3 architecture)
@@ -338,7 +332,6 @@ async def debug_get_context(thread_id: str):
     
     try:
         from graph.workflow_v3 import get_enhanced_workflow
-        from langgraph.checkpoint.sqlite import SqliteSaver
 
         # Get conversation state from checkpointer
         workflow = await get_enhanced_workflow()
@@ -2667,7 +2660,6 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         
         # Use centralized grounded search client
         from core.llm import grounded_search_client, grounded_search_config, grounded_search_model
-        import os
 
         # Check if we have the new client or need to use legacy model
         if grounded_search_client and grounded_search_config:

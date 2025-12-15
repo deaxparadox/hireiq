@@ -14,7 +14,7 @@ Reference: backend/graph/nodes/hybrid_routing/hybrid_routing.py
 
 import pytest
 import inspect
-from typing import Dict, Any, get_type_hints
+from typing import Dict, Any
 
 
 class TestRoutingHelperSignatures:

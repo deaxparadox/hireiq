@@ -5,7 +5,7 @@ Handles thumbs up/down, bookmarking, and content reporting functionality
 """
 
 from fastapi import APIRouter, HTTPException, Depends, Query, Request
-from typing import List, Optional, Dict, Any
+from typing import Optional
 from datetime import datetime
 import uuid
 import logging
@@ -15,15 +15,12 @@ from models.user_interactions import (
     FeedbackRequest, FeedbackResponse, FeedbackHistoryResponse,
     BookmarkRequest, BookmarkResponse, BookmarkUpdateRequest, BookmarkListResponse,
     ReportRequest, ReportResponse,
-    SuccessResponse, ErrorResponse,
-    UserFeedbackDB, UserBookmarkDB, UserReportDB,
-    ReportStatus, ReportSeverity, InteractionAnalytics
+    SuccessResponse, ReportStatus, ReportSeverity, InteractionAnalytics
 )
 
 # Import authentication and database utilities
-from middleware.auth import get_current_user, is_authenticated, AuthenticatedUser
+from middleware.auth import get_current_user, AuthenticatedUser
 from utils.db_auth import is_database_available
-from config.settings import settings
 
 logger = logging.getLogger(__name__)
 

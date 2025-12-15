@@ -6,12 +6,6 @@ PHASE 2 REFACTOR: Updated for simplified scoring system
 """
 
 import pytest
-import asyncio
-from unittest.mock import Mock, patch, AsyncMock
-from graph.state import ConversationState
-from graph.nodes.search import (
-    search_companies_supabase,
-)
 from graph.nodes.search.scoring import (
     calculate_simple_score,
     determine_match_quality,

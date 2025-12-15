@@ -5,10 +5,8 @@ Optimized for performance with LRU caching and lightweight models
 """
 
 import logging
-from typing import Dict, List, Optional, Tuple, Any
-from functools import lru_cache
+from typing import Dict, List, Optional, Tuple
 import hashlib
-import json
 from datetime import datetime, timedelta
 import numpy as np
 

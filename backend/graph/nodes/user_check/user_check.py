@@ -4,11 +4,10 @@ Enhanced user check with comprehensive session management
 """
 
 from graph.state import ConversationState
-from core.metrics import metrics_collector, track_node_execution
+from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from typing import Dict, Any
 import logging
-from datetime import datetime, timedelta
 
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("user_check")

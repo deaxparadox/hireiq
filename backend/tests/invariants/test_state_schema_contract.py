@@ -13,8 +13,7 @@ Reference: backend/graph/state.py - ConversationState definition
 """
 
 import pytest
-import inspect
-from typing import get_type_hints, Dict, Any, Set
+from typing import Set
 
 
 # Known state fields from ConversationState
@@ -275,6 +274,174 @@ class TestStateSchemaContract:
             pytest.fail(
                 f"Single source of truth containers missing: {missing}\n"
                 f"These are required for v2.14 state management."
+            )
+
+
+class TestAllWorkflowNodesStateWrites:
+    """
+    Tests to ensure ALL active workflow nodes only write to declared state fields.
+
+    Enforces: Rule 2 (All State Fields Must Be Declared), Rule 8 (Field Ownership)
+
+    The workflow v3 has 7 composite nodes. Each node must only write to fields
+    that are declared in ConversationState.
+    """
+
+    # Define the active workflow nodes and their expected source files
+    # Format: (node_name, relative_path_from_graph/, expected_fields_written)
+    ACTIVE_WORKFLOW_NODES = [
+        ("ingest_and_prepare", "workflow_v3.py", {"_skip_to_response", "is_returning_user", "profile", "turn_count"}),
+        ("extract_and_normalize", "workflow_v3.py", {"extracted_fields", "extraction_metadata", "normalized_fields", "raw_extractions", "conversation_context", "pending_clarifications"}),
+        ("decide_route", "workflow_v3.py", {"routing_decision", "routing_confidence", "next_action", "semantic_analysis", "action_inference", "reference_resolution", "shown_companies"}),
+        ("execute_search", "workflow_v3.py", {"query_results", "conversation_context", "shown_companies", "enriched_results"}),
+        ("filter_context", "workflow_v3.py", {"query_results", "conversation_context", "shown_companies"}),
+        ("clarify_user", "workflow_v3.py", {"response", "response_type", "clarification_metadata", "pending_clarifications"}),
+        ("generate_response", "workflow_v3.py", {"response", "response_type", "panel_data", "enriched_results"}),
+    ]
+
+    def test_all_active_nodes_covered(self):
+        """
+        Enforces: Rule 4 (Workflow Changes Require Tests)
+
+        Verify that the test knows about all active workflow nodes.
+        If a new node is added to workflow_v3.py, this test will fail.
+        """
+        import os
+        import re
+
+        workflow_path = os.path.join(
+            os.path.dirname(__file__),
+            "..", "..", "graph", "workflow_v3.py"
+        )
+
+        with open(workflow_path, "r") as f:
+            content = f.read()
+
+        # Find all workflow.add_node calls
+        node_pattern = r'workflow\.add_node\("([^"]+)"'
+        actual_nodes = set(re.findall(node_pattern, content))
+
+        # Get nodes we test
+        tested_nodes = {node[0] for node in self.ACTIVE_WORKFLOW_NODES}
+
+        # Check for nodes we don't test
+        untested = actual_nodes - tested_nodes
+        if untested:
+            pytest.fail(
+                f"Workflow has nodes not covered by state schema tests: {untested}\n"
+                f"Add these nodes to ACTIVE_WORKFLOW_NODES in test_state_schema_contract.py"
+            )
+
+        # Check for tests of nodes that no longer exist
+        removed = tested_nodes - actual_nodes
+        if removed:
+            pytest.fail(
+                f"Test covers nodes no longer in workflow: {removed}\n"
+                f"Remove these from ACTIVE_WORKFLOW_NODES in test_state_schema_contract.py"
+            )
+
+    def test_workflow_v3_composite_nodes_write_declared_fields(self):
+        """
+        Enforces: Rule 2 (All State Fields Must Be Declared)
+
+        Parse workflow_v3.py and verify all state writes are to declared fields.
+        This covers the composite node implementations in workflow_v3.py.
+        """
+        import ast
+        import os
+
+        workflow_path = os.path.join(
+            os.path.dirname(__file__),
+            "..", "..", "graph", "workflow_v3.py"
+        )
+
+        with open(workflow_path, "r") as f:
+            source = f.read()
+
+        tree = ast.parse(source)
+        declared_keys = get_declared_state_keys()
+
+        # Find all state writes
+        state_writes = set()
+
+        class StateWriteVisitor(ast.NodeVisitor):
+            def visit_Subscript(self, node):
+                if isinstance(node.ctx, ast.Store):
+                    if isinstance(node.value, ast.Name) and node.value.id == "state":
+                        if isinstance(node.slice, ast.Constant):
+                            state_writes.add(node.slice.value)
+                self.generic_visit(node)
+
+        StateWriteVisitor().visit(tree)
+
+        # Check for undeclared writes
+        undeclared = state_writes - declared_keys
+
+        if undeclared:
+            pytest.fail(
+                f"workflow_v3.py writes to undeclared state fields: {undeclared}\n"
+                f"INTEGRITY RULE 2 VIOLATION:\n"
+                f"Every state field MUST be declared in ConversationState.\n"
+                f"Either add these to backend/graph/state.py or remove the writes."
+            )
+
+    @pytest.mark.parametrize("node_path,expected_to_exist", [
+        ("nodes/extraction/extraction.py", True),
+        ("nodes/normalization/normalization.py", True),
+        ("nodes/context_memory/context_memory.py", True),
+        ("nodes/hybrid_routing/hybrid_routing.py", True),
+        ("nodes/search/legacy.py", True),
+        ("nodes/context_filter/context_filter.py", True),
+        ("nodes/clarification/clarification.py", True),
+        ("nodes/response/response.py", True),
+        ("nodes/feedback/feedback.py", True),
+    ])
+    def test_underlying_node_implementations_write_declared_fields(self, node_path, expected_to_exist):
+        """
+        Enforces: Rule 2 (All State Fields Must Be Declared)
+
+        Test that the underlying node implementations (called by composite nodes)
+        only write to declared state fields.
+        """
+        import ast
+        import os
+
+        full_path = os.path.join(
+            os.path.dirname(__file__),
+            "..", "..", "graph", node_path
+        )
+
+        if not os.path.exists(full_path):
+            if expected_to_exist:
+                pytest.fail(f"Expected node implementation not found: {node_path}")
+            else:
+                pytest.skip(f"Node implementation not found: {node_path}")
+
+        with open(full_path, "r") as f:
+            source = f.read()
+
+        tree = ast.parse(source)
+        declared_keys = get_declared_state_keys()
+
+        state_writes = set()
+
+        class StateWriteVisitor(ast.NodeVisitor):
+            def visit_Subscript(self, node):
+                if isinstance(node.ctx, ast.Store):
+                    if isinstance(node.value, ast.Name) and node.value.id == "state":
+                        if isinstance(node.slice, ast.Constant):
+                            state_writes.add(node.slice.value)
+                self.generic_visit(node)
+
+        StateWriteVisitor().visit(tree)
+
+        undeclared = state_writes - declared_keys
+
+        if undeclared:
+            pytest.fail(
+                f"{node_path} writes to undeclared state fields: {undeclared}\n"
+                f"INTEGRITY RULE 2 VIOLATION:\n"
+                f"Add these fields to ConversationState or remove the writes."
             )
 
 

@@ -13,7 +13,7 @@ This module wraps the existing search_legacy.py functions for clean separation.
 """
 
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any
 
 from graph.state import ConversationState
 from config.settings import settings
@@ -31,7 +31,6 @@ from graph.nodes.search.legacy import (
     # Utility functions
     _test_database_connection,
     _log_search_context,
-    _log_search_completion,
 )
 
 

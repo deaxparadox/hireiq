@@ -12,7 +12,7 @@ from utils.db_auth import get_user_profile
 from services.positioning_advice_service import generate_positioning_advice_for_company
 from services.career_intelligence_service import compute_full_intelligence
 from config.settings import settings
-from typing import Dict, List, Optional
+from typing import Dict, List
 import logging
 
 logger = logging.getLogger(__name__)

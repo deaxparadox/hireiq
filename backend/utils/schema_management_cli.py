@@ -6,11 +6,10 @@ Run: python -m utils.schema_management_cli
 
 import click
 import json
-from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Optional
 import tabulate
-from ml_pipeline.ontologies.schema_manager import industry_schema, IndustrySchemaManager
+from ml_pipeline.ontologies.schema_manager import industry_schema
 
 
 @click.group()

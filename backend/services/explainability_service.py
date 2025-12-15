@@ -4,10 +4,8 @@ Company Match Explainability Service
 Provides detailed explanations for why companies were recommended to users
 """
 
-from typing import Dict, List, Any, Tuple, Optional
+from typing import Dict, List, Any, Tuple
 import logging
-from datetime import datetime
-import re
 
 logger = logging.getLogger(__name__)
 

@@ -33,13 +33,11 @@ TECHNICAL FEATURES:
 
 from graph.state import ConversationState
 from core.llm import llm
-from core.metrics import metrics_collector, track_node_execution
+from core.metrics import metrics_collector
 from middleware.error_handler import get_error_handler
-from graph.nodes.extraction.sanitize import sanitize_extraction, STRING_FIELDS
 import json
-import re
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 from datetime import datetime
 
 # ============================================================================
@@ -70,7 +68,6 @@ from graph.nodes.extraction.extraction_llm import (
     detect_intent_patterns,
     calibrate_llm_confidence,
     parse_and_validate_json,
-    repair_json_with_llm,
     INTENT_TAXONOMY,
     EXTRACTION_SCHEMA,
     CONFIDENCE_FACTORS,

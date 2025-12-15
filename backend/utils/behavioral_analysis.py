@@ -5,8 +5,8 @@ Implements comprehensive user behavior pattern recognition and analysis
 """
 
 import logging
-from typing import Dict, Any, List, Optional
-from datetime import datetime, timedelta
+from typing import Dict, Any, List
+from datetime import datetime
 from utils.db_auth import (
     get_user_interaction_history, 
     get_user_search_patterns,

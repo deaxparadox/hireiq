@@ -6,7 +6,6 @@ from typing import Dict, Any, List, Optional
 from models.portfolio_schemas import (
     PortfolioResponse,
     PortfolioSection,
-    PortfolioTemplate,
     FIELD_DISPLAY_MAP
 )
 from core.llm import llm

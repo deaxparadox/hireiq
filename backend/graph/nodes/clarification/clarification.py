@@ -6,10 +6,10 @@ Enhanced clarification with intelligent question generation and context-aware am
 from graph.state import ConversationState
 from core.llm import llm
 from core.metrics import track_node_execution
+from core.routing_config import CLARIFICATION_CONFIDENCE_MIN
 from middleware.error_handler import get_error_handler
-from typing import Dict, List
+from typing import Dict
 import logging
-import json
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
@@ -167,8 +167,9 @@ def should_request_clarification(state: ConversationState) -> bool:
         return True
     
     # Check for very low confidence
+    # Threshold defined in core.routing_config.CLARIFICATION_CONFIDENCE_MIN
     confidence = metadata.get("confidence", 0.0)
-    if confidence < 0.4 and intent != "greeting":
+    if confidence < CLARIFICATION_CONFIDENCE_MIN and intent != "greeting":
         return True
     
     return False

@@ -24,12 +24,10 @@ Critical Business Logic:
 """
 
 import pytest
-import asyncio
 import time
 import logging
-from typing import Dict, List, Any, Optional, Union
-from httpx import AsyncClient
-from unittest.mock import patch, MagicMock
+from typing import Dict, List, Any, Optional
+from unittest.mock import MagicMock
 
 # Test setup and fixtures
 logger = logging.getLogger(__name__)

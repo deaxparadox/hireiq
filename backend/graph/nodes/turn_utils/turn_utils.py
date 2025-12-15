@@ -63,8 +63,7 @@ by other modules. They are internal implementation details.
 import logging
 import os
 import time
-import json
-from typing import Dict, Any, List, Optional, Set, Tuple
+from typing import Dict, Any, List, Optional, Set
 
 # ============================================
 # CONFIGURATION
@@ -369,7 +368,31 @@ def compute_search_field_diff(
     """
     Compute the difference between previous search and new extraction.
 
-    This is the PRIMARY signal for turn classification.
+    This is the PRIMARY signal for turn classification (Rule 1).
+    Used by classify_turn_structural() to determine if a query is:
+    - ADDITIVE (refinement): Only adding new fields, not changing existing
+    - REPLACEMENT (new_search): Core fields (industry/location) changed
+
+    INTEGRITY RULES ENFORCED:
+    - Rule 5: SearchContext is canonical. This function compares against
+              conversation_context["current_search"], the canonical source.
+    - Rule 1: Output determines turn_type classification.
+
+    FIELD CATEGORIES:
+    - CORE_FIELDS: {"industry", "target_industry", "location"}
+      Changing these = new_search (context cleared)
+    - ADDITIVE_FIELDS: {"target_company_type", "company_size", "remote", "skills"}
+      Adding these = refinement (context preserved)
+
+    SPECIAL HANDLING:
+    - Work arrangement values ("remote", "hybrid") in location field are NOT
+      treated as location changes, but as filter additions.
+    - Field name normalization (target_industry → industry) prevents false diffs.
+
+    Args:
+        previous_search: Dict from conversation_context["current_search"]
+        extracted_fields: Dict from extraction node output
+        thread_id: Thread ID for logging
 
     Returns:
         Dict with:
@@ -380,6 +403,12 @@ def compute_search_field_diff(
         - removed_fields: Set[str] - fields that were cleared
         - is_additive: bool - True if only adding, not changing/removing
         - is_replacement: bool - True if core field changed
+        - location_is_work_arrangement: bool - True if "remote" etc. in location
+
+    Example:
+        # Previous: {"industry": "fintech", "location": "Amsterdam"}
+        # New: {"target_industry": "fintech", "location": "Amsterdam", "remote": True}
+        # Result: is_additive=True, added_fields={"remote"}
     """
 
     # Core search fields (industry/location are "core" - changing them = new search)
@@ -550,20 +579,52 @@ def compute_search_field_diff(
 
 def detect_reference_patterns(message: str, thread_id: str = "") -> Dict[str, Any]:
     """
-    Detect reference patterns in the message.
+    Detect reference patterns in the message using pattern matching.
 
-    This is a SECONDARY signal - used when state diff is ambiguous.
+    This is a SECONDARY signal - used when state diff is ambiguous (Rule 1).
+    Supports the primary classify_turn_structural() function.
+
+    INTEGRITY RULES ENFORCED:
+    - Rule 1: Pattern matching is internal implementation. Other nodes MUST NOT
+              import or use these patterns directly. Use helper functions instead.
+    - Rule 6: Subset patterns (has_subset_reference) strongly imply that
+              shown_companies should be preserved (refinement over current list).
+
+    PATTERN CATEGORIES:
+    1. FILTER PATTERNS: "which ones", "those in", "of these" → refinement
+    2. CONTINUATION PATTERNS: "show me more", "what else" → continuation
+    3. SUBSET PATTERNS: "out of these", "from the ones" → refinement + preserve_shown
+    4. EXCLUSION PATTERNS: "not the", "exclude" → refinement (tightens results)
+    5. PREFERENCE PATTERNS: "sorted by", "best ones" → re-ranking
+    6. POSITIONAL PATTERNS: "the first one", "second company" → specific reference
+
+    CONFIDENCE SCORING:
+    - Multiple pattern matches increase confidence
+    - Subset patterns: +0.5 (strong signal)
+    - Positional patterns: +0.5 (strong signal)
+    - Filter patterns: +0.4 per match (max 3)
+    - Max confidence capped at 1.0
+
+    Args:
+        message: User's raw message text
+        thread_id: Thread ID for logging
 
     Returns:
         Dict with:
-        - has_filter_reference: bool
-        - has_continuation_reference: bool
-        - has_subset_reference: bool (strongly implies preserve_shown)
-        - has_exclusion: bool (refinement that removes)
-        - has_preference: bool (re-ranking request)
-        - has_positional: bool (specific company reference)
-        - matched_patterns: List[str]
-        - confidence: float
+        - has_filter_reference: bool - triggers refinement path
+        - has_continuation_reference: bool - triggers continuation path
+        - has_subset_reference: bool - strongly implies preserve_shown=True
+        - has_exclusion: bool - refinement that tightens results
+        - has_preference: bool - re-ranking request
+        - has_positional: bool - specific company reference (resolve later)
+        - filter_matches: List[str] - matched filter patterns
+        - continuation_matches: List[str] - matched continuation patterns
+        - confidence: float (0.0-1.0)
+
+    Example:
+        # "Which ones offer remote work?"
+        # Result: has_filter_reference=True, filter_matches=["which ones"],
+        #         confidence=0.4
     """
 
     message_lower = message.lower().strip()
@@ -759,9 +820,19 @@ def classify_turn_structural(
     """
     Classify the conversation turn using STRUCTURAL signals.
 
-    This is the SINGLE SOURCE OF TRUTH for turn classification.
+    INTEGRITY RULES ENFORCED:
+    - Rule 1: This is the SINGLE SOURCE OF TRUTH for turn classification.
+              Routing nodes MUST consume extraction_metadata["turn_classification"],
+              not re-implement classification logic.
+    - Rule 9: Preserve flags (preserve_context, preserve_shown) are set here and
+              MUST be respected by downstream nodes.
 
-    Signal Priority:
+    EXPECTED STATE INPUTS (from extraction node):
+    - extracted_fields: Dict containing target_industry, location, etc.
+    - conversation_context["current_search"]: Previous search parameters
+    - conversation_context["shown_companies"]: Previously displayed companies
+
+    SIGNAL PRIORITY (deterministic where possible):
     1. CLARIFICATION_ANSWER: Open clarification + short message
     2. GREETING: Greeting pattern + short message
     3. STATE DIFF: Compare previous vs new search fields
@@ -772,13 +843,33 @@ def classify_turn_structural(
        - continuation reference → continuation
     5. INTENT: Use extraction's intent as tiebreaker
 
+    PRESERVE FLAG SEMANTICS (Rule 9):
+    | Turn Type          | preserve_context | preserve_shown |
+    |--------------------|------------------|----------------|
+    | new_search         | False            | False          |
+    | refinement         | True             | True           |
+    | continuation       | True             | True           |
+    | clarification_answer| True            | True           |
+
+    Args:
+        message: User's raw message text
+        intent: Intent from extraction node (e.g., "search_companies")
+        extracted_fields: Extracted entities from extraction node
+        conversation_context: Current context including current_search, shown_companies
+        pending_clarifications: List of open/answered clarification questions
+        shown_companies: List of company dicts currently displayed to user
+        thread_id: Thread ID for logging
+
     Returns:
         Dict with:
-        - turn_type: str
-        - preserve_context: bool
-        - preserve_shown: bool
-        - reasoning: str
+        - turn_type: str ("new_search", "refinement", "continuation", etc.)
+        - preserve_context: bool - if True, SearchContext accumulates (Rule 9)
+        - preserve_shown: bool - if True, shown_companies preserved (Rule 9)
+        - reasoning: str - human-readable explanation
         - signals: Dict[str, Any] - debugging info
+        - target_company_id: Optional[str] - if positional reference resolved
+        - target_company_name: Optional[str] - if positional reference resolved
+        - positional_resolved: bool - True if "the second one" → specific company
     """
 
     message_lower = message.lower().strip()
