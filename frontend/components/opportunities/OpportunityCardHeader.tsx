@@ -30,7 +30,7 @@ export default function OpportunityCardHeader({
 
   // Industry/focus tags (compact pills)
   const getIndustryTags = () => {
-    const tags: JSX.Element[] = [];
+    const tags: React.ReactElement[] = [];
 
     if (isCompany && company) {
       // Hiring badge if applicable
@@ -64,7 +64,7 @@ export default function OpportunityCardHeader({
 
   // Work-style & lifestyle badges (separate row)
   const getLifestyleBadges = () => {
-    const badges: JSX.Element[] = [];
+    const badges: React.ReactElement[] = [];
 
     if (isCompany && company) {
       // Work setup badge (Hybrid/Remote/On-site/Flexible) - data-driven
@@ -128,22 +128,6 @@ export default function OpportunityCardHeader({
                   <span className="inline-flex items-center gap-0.5 truncate">
                     <MapPin className="w-3 h-3" />
                     {company.location}
-                  </span>
-                </>
-              )}
-            </>
-          ) : recruiter ? (
-            <>
-              <span className="inline-flex items-center gap-0.5 font-medium text-emerald-700">
-                <Users className="w-3 h-3" />
-                Recruiter
-              </span>
-              {recruiter.city && (
-                <>
-                  <span>·</span>
-                  <span className="inline-flex items-center gap-0.5 truncate">
-                    <MapPin className="w-3 h-3" />
-                    {recruiter.city}
                   </span>
                 </>
               )}

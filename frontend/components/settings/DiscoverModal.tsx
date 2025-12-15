@@ -13,55 +13,13 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
-import type { Company as OpportunityCompany } from '../opportunities/types';
+import type { Company } from '../../types';
 
 interface DiscoverModalProps {
   isOpen: boolean;
   onClose: () => void;
   onNewChat: () => void;
   onOpenCompanies: () => void;
-}
-
-interface Company {
-  id: string;
-  name: string;
-  industry?: string;
-  location?: string;
-  description?: string;
-  website?: string;
-  size?: string;
-  company_type?: string;
-  founded?: number;
-  is_trending?: boolean;
-  is_new?: boolean;
-  // Rich data fields
-  tech_stack?: string[];
-  perks?: string[];
-  funding_type?: string;
-  salary_summary?: string;
-  work_env_type?: string;
-  active_job_count?: number;
-  review_scores?: {
-    glassdoor?: number;
-    blind?: number;
-    builtin?: number;
-  };
-  // Enrichment fields (from backend enrichment service)
-  match_reasons?: string[];
-  positioning_advice?: string[];
-  career_intelligence?: {
-    skill_gaps?: string[];
-    career_paths?: string[];
-    industry_fit?: string;
-  };
-  featured_job?: {
-    title: string;
-    description: string;
-    link: string;
-    source?: string;
-    salary?: string;
-    posted_date?: string;
-  };
 }
 
 type ViewMode = 'lists' | 'companies';
@@ -453,7 +411,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
                           // Map enrichment fields
                           whyYouFit: company.match_reasons?.[0],
                           positioningAdvice: company.positioning_advice,
-                        } as OpportunityCompany}
+                        } as Company}
                         onCardClick={() => {
                           if (company.website) {
                             window.open(

@@ -42,6 +42,22 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
     salary?: string;
     posted_date?: string;
   };
+  // Discover/browse fields
+  is_trending?: boolean;
+  is_new?: boolean;
+  perks?: string[];
+  funding_type?: string;
+  salary_summary?: string;
+  review_scores?: {
+    glassdoor?: number;
+    blind?: number;
+    builtin?: number;
+  };
+  career_intelligence?: {
+    skill_gaps?: string[];
+    career_paths?: string[];
+    industry_fit?: string;
+  };
 }
 
 export type Opportunity = Company;

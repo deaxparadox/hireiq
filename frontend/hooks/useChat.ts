@@ -1,62 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from './useAuth';
-
-interface Message {
-  id: number;
-  type: 'user' | 'bot';
-  content: string;
-  panel_data?: PanelData;
-}
-
-interface Profile {
-  [key: string]: any;
-}
-
-// Company interface with all fields
-interface Company {
-  id?: string;
-  name: string;
-  industry: string;
-  location?: string;
-  company_type?: string;
-  size?: string;
-  description?: string;
-  website?: string;
-  employee_count?: string;
-  founded?: number;
-  match_reasons?: string[];
-  relevance_score?: number;
-  source?: string;
-}
-
-// Panel data interface
-interface PanelData {
-  action: 'show_companies';
-  companies: Company[];
-  inline_display_count?: number;
-  isNewSearch?: boolean;
-  totalShown?: number;
-}
-
-// Progress event from backend SSE
-interface ProgressEvent {
-  type: 'progress' | 'complete' | 'ping';
-  node?: string;
-  display_name?: string;
-  step_index?: number;
-  total_steps?: number;
-  timestamp?: string;
-}
-
-interface ChatState {
-  messages: Message[];
-  isTyping: boolean;
-  isLoading: boolean;
-  profile: Profile;
-  sessionId: string | null;
-  isReturningUser: boolean;
-  progress: ProgressEvent | null;
-}
+import type {
+  Message,
+  PanelData,
+  ProfileData,
+  ProgressEvent,
+  ChatState,
+  Company,
+} from '../types';
 
 // EventSource reference for SSE cleanup
 let progressEventSource: EventSource | null = null;
@@ -66,7 +17,7 @@ export const useChat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [profile, setProfile] = useState<Profile>({});
+  const [profile, setProfile] = useState<ProfileData>({});
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isReturningUser, setIsReturningUser] = useState(false);
   const [checkingExistingSession, setCheckingExistingSession] = useState(false);
@@ -245,17 +196,18 @@ export const useChat = () => {
   };
 
   // PRESERVED: Your helper functions
-  const filterProfile = (rawProfile: any) => {
-    const filteredProfile: Profile = {};
+  const filterProfile = (rawProfile: Record<string, unknown>): ProfileData => {
+    const filteredProfile: ProfileData = {};
     const excludeFields = ['extraction_metadata', 'skills_categorized'];
-    
+
     for (const [key, value] of Object.entries(rawProfile)) {
       if (excludeFields.includes(key)) continue;
       if (value === null || value === undefined || value === '') continue;
       if (typeof value === 'object' && !Array.isArray(value)) continue;
-      filteredProfile[key] = value;
+      // Type assertion safe here as we filter out non-primitive values above
+      filteredProfile[key] = value as string | number | undefined;
     }
-    
+
     return filteredProfile;
   };
 

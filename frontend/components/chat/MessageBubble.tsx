@@ -5,37 +5,7 @@ import { Copy, Pencil, Check, X } from 'lucide-react';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
 import InlineCompanyCard from './InlineCompanyCard';
-
-interface Company {
-  id?: string;
-  name: string;
-  industry: string;
-  location?: string;
-  company_type?: string;
-  size?: string;
-  description?: string;
-  website?: string;
-  employee_count?: string;
-  founded?: number;
-  match_reasons?: string[];
-  relevance_score?: number;
-  source?: string;
-}
-
-interface PanelData {
-  action: 'show_companies';
-  companies: Company[];
-  inline_display_count?: number;
-  isNewSearch?: boolean;
-  totalShown?: number;
-}
-
-interface Message {
-  id: number;
-  type: 'user' | 'bot';
-  content: string;
-  panel_data?: PanelData;
-}
+import type { Company, Message, PanelData } from '../../types';
 
 interface MessageBubbleProps {
   message: Message;

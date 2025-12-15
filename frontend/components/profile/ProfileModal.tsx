@@ -9,13 +9,14 @@ import {
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
+import type { ProfileData } from '../../types';
 
 interface ProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   sessionId: string;
-  currentProfile?: Record<string, any>;
-  onProfileUpdate?: (profile: Record<string, any>) => void;
+  currentProfile?: ProfileData;
+  onProfileUpdate?: (profile: ProfileData) => void;
   userToken?: string;
 }
 
@@ -112,7 +113,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   userToken
 }) => {
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
-  const [profileData, setProfileData] = useState<Record<string, any>>({});
+  const [profileData, setProfileData] = useState<ProfileData>({});
   const [isSaving, setIsSaving] = useState(false);
   const [showAssessment, setShowAssessment] = useState(false);
 
