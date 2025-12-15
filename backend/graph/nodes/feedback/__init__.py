@@ -1,12 +1,9 @@
 # graph/nodes/feedback/__init__.py
 """
-Feedback module.
+SHIM: This module re-exports from domains/response.
+Implementation moved to: backend/domains/response/feedback.py
 """
 
-from graph.nodes.feedback.feedback import (
-    process_feedback,
-)
+from domains.response import process_feedback
 
-__all__ = [
-    'process_feedback',
-]
+__all__ = ['process_feedback']

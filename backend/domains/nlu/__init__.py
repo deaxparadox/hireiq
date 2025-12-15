@@ -2,16 +2,19 @@
 """
 NLU Domain - Natural Language Understanding
 
-Re-exports from existing graph/nodes/* locations.
-After migration, implementations will live here directly.
+FACADE: Re-exports from graph/nodes/* (implementations not moved).
+
+Like the Search domain, NLU stays in place due to complexity.
+The extraction and normalization modules have deep internal
+dependencies that make physical migration risky.
 
 Contains:
-- Extraction (extraction)
-- Normalization (normalization)
+- Extraction (graph/nodes/extraction/)
+- Normalization (graph/nodes/normalization/)
 """
 
-# Re-export from existing locations (Phase 3 - bridge layer)
-# These imports will be updated in Phase 5 when files are moved
+# FACADE: Re-export from existing locations
+# NLU stays in place due to internal complexity (similar to Search domain)
 
 # Extraction
 from graph.nodes.extraction import (

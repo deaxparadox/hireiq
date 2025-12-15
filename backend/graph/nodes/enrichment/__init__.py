@@ -1,12 +1,9 @@
 # graph/nodes/enrichment/__init__.py
 """
-Enrichment module.
+SHIM: This module re-exports from domains/response.
+Implementation moved to: backend/domains/response/enrichment.py
 """
 
-from graph.nodes.enrichment.enrichment import (
-    enrich_results,
-)
+from domains.response import enrich_results
 
-__all__ = [
-    'enrich_results',
-]
+__all__ = ['enrich_results']

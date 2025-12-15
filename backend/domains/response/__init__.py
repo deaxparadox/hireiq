@@ -2,37 +2,36 @@
 """
 Response Domain - Response Generation + Telemetry
 
-Re-exports from existing graph/nodes/* locations.
-After migration, implementations will live here directly.
+Contains logic previously in:
+- graph/nodes/response/ -> response.py
+- graph/nodes/enrichment/ -> enrichment.py
+- graph/nodes/feedback/ -> feedback.py
+- graph/nodes/clarification/ -> clarification.py
 
-Contains:
-- Response generation (response)
-- Enrichment (enrichment)
-- Feedback/telemetry (feedback)
-- Clarification (clarification)
+Phase 5: Implementations now live here directly.
+Old graph/nodes/*/ locations contain shims that re-export from here.
 """
 
-# Re-export from existing locations (Phase 3 - bridge layer)
-# These imports will be updated in Phase 5 when files are moved
-
 # Response generation
-from graph.nodes.response import (
+from domains.response.response import (
     generate_contextual_response,
 )
 
 # Enrichment
-from graph.nodes.enrichment import (
+from domains.response.enrichment import (
     enrich_results,
 )
 
 # Feedback/telemetry
-from graph.nodes.feedback import (
+from domains.response.feedback import (
     process_feedback,
 )
 
 # Clarification
-from graph.nodes.clarification import (
+from domains.response.clarification import (
     generate_clarification,
+    generate_contextual_clarification,
+    should_request_clarification,
 )
 
 __all__ = [
@@ -44,4 +43,6 @@ __all__ = [
     "process_feedback",
     # Clarification
     "generate_clarification",
+    "generate_contextual_clarification",
+    "should_request_clarification",
 ]
