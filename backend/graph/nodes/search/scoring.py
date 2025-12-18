@@ -12,9 +12,13 @@ Scores companies based on REAL data fields that exist in the database:
 
 PHASE 2 REFACTOR: Replaced 14-dimension scoring system with simple scoring
 based on fields that actually exist in the database.
+
+PHASE 3 ENHANCEMENT (2025-12): Added ontology-powered bonuses:
+- Employment-share bonus: Uses profession→industry weights from ontology
+- Confidence-weighted synonym bonus: Weights search matches by normalization confidence
 """
 
-from typing import Dict, Any
+from typing import Dict, Any, Optional, List
 from datetime import datetime
 import logging
 
@@ -25,13 +29,207 @@ logger = logging.getLogger(__name__)
 
 
 # ============================================
+# ONTOLOGY-POWERED SCORING HELPERS
+# ============================================
+
+def _get_ontology_cache():
+    """Lazy import to avoid circular dependencies"""
+    try:
+        from core.ontology_cache import get_ontology_cache
+        return get_ontology_cache()
+    except Exception as e:
+        logger.warning(f"Could not load ontology cache for scoring: {e}")
+        return None
+
+
+def _normalize_to_industry_key(industry_name: str) -> str:
+    """
+    Normalize an industry name to a canonical key format.
+
+    Matches the key format used in ontology JSON files:
+    "Professional, Scientific & Technical Services" → "professional_scientific_technical_services"
+    "Finance & Insurance" → "finance_insurance"
+    "Information" → "information"
+    """
+    if not industry_name:
+        return ""
+    # Remove special characters, convert to lowercase, replace spaces with underscores
+    key = industry_name.lower()
+    # Remove common punctuation
+    for char in [",", "&", "/", "-", "."]:
+        key = key.replace(char, " ")
+    # Collapse multiple spaces and convert to underscores
+    key = "_".join(key.split())
+    return key
+
+
+def _calculate_employment_share_bonus(
+    company: Dict[str, Any],
+    profile: Dict[str, Any],
+    ontology_cache: Any
+) -> float:
+    """
+    Calculate employment-share bonus based on profession→industry mapping.
+
+    Uses real employment distribution data to boost companies in industries
+    where the user's profession is commonly employed.
+
+    Max bonus: 0.15 (significant but not dominant)
+
+    FIXED (2025-12): Uses canonical key comparison instead of substring matching
+    to prevent false positives (e.g., "IT" matching "Hospitality").
+
+    Example: If user is "Mechanical Engineer" and company is in "Manufacturing":
+    - Manufacturing has 35% employment share for Mech Eng → bonus = 0.35 * 0.15 = 0.0525
+    - If company is in "Professional Services" (25% share) → bonus = 0.25 * 0.15 = 0.0375
+    """
+    if not ontology_cache:
+        return 0.0
+
+    # Get user's profession (current role)
+    user_profession = profile.get("current_role") or profile.get("profession")
+    if not user_profession:
+        return 0.0
+
+    # Get company's industry
+    company_industry = company.get("industry", "")
+    if not company_industry:
+        return 0.0
+
+    try:
+        # Normalize profession to lookup key
+        prof_lookup = ontology_cache.lookup_term(user_profession, "profession")
+        if not prof_lookup:
+            return 0.0
+
+        prof_key = prof_lookup.get("key", "")
+        if not prof_key:
+            return 0.0
+
+        # FIXED: Normalize company industry to canonical key via ontology lookup
+        # This prevents false positives from substring matching
+        company_ind_lookup = ontology_cache.lookup_term(company_industry, "industry")
+        if company_ind_lookup:
+            company_ind_key = company_ind_lookup.get("key", "")
+        else:
+            # Fallback: normalize directly if not found in ontology
+            company_ind_key = _normalize_to_industry_key(company_industry)
+
+        if not company_ind_key:
+            return 0.0
+
+        # Get profession→industry mappings
+        mappings = ontology_cache.profession_to_industry.get("mappings", {})
+        prof_mapping = mappings.get(prof_key)
+
+        if not prof_mapping:
+            return 0.0
+
+        industry_distribution = prof_mapping.get("industry_distribution", {})
+
+        # Check primary industries (higher weight)
+        primary_industries = industry_distribution.get("primary_industries", [])
+        for ind in primary_industries:
+            ind_name = ind.get("industry", "")
+            # FIXED: Use canonical key comparison instead of substring matching
+            ind_key = _normalize_to_industry_key(ind_name)
+
+            if ind_key and ind_key == company_ind_key:
+                employment_share = ind.get("employment_share", 0.0)
+                confidence = ind.get("confidence", 0.8)
+                # Bonus = employment_share * confidence * max_bonus
+                bonus = employment_share * confidence * 0.15
+                logger.debug(f"Employment bonus for {prof_key} in {company_industry} (key={company_ind_key}): "
+                           f"{bonus:.4f} (share={employment_share}, confidence={confidence})")
+                return bonus
+
+        # Check secondary industries (lower tier)
+        secondary_industries = industry_distribution.get("secondary_industries", [])
+        for ind in secondary_industries:
+            ind_name = ind.get("industry", "")
+            # FIXED: Use canonical key comparison instead of substring matching
+            ind_key = _normalize_to_industry_key(ind_name)
+
+            if ind_key and ind_key == company_ind_key:
+                employment_share = ind.get("employment_share", 0.0)
+                confidence = ind.get("confidence", 0.7)
+                # Secondary industries get 80% of the bonus calculation
+                bonus = employment_share * confidence * 0.15 * 0.8
+                logger.debug(f"Employment bonus (secondary) for {prof_key} in {company_industry} (key={company_ind_key}): "
+                           f"{bonus:.4f}")
+                return bonus
+
+    except Exception as e:
+        logger.warning(f"Error calculating employment share bonus: {e}")
+
+    return 0.0
+
+
+def _calculate_confidence_weighted_bonus(
+    company: Dict[str, Any],
+    profile: Dict[str, Any],
+    normalization_metadata: Optional[Dict[str, Any]] = None
+) -> float:
+    """
+    Calculate bonus based on normalization confidence.
+
+    When a search term was normalized with high confidence, matches
+    against that term should score higher than ambiguous normalizations.
+
+    Max bonus: 0.08
+
+    This rewards:
+    - Exact ontology matches (confidence 0.95) → higher bonus
+    - Fuzzy/LLM matches (confidence 0.70) → lower bonus
+    """
+    if not normalization_metadata:
+        return 0.0
+
+    field_results = normalization_metadata.get("field_results", {})
+    if not field_results:
+        return 0.0
+
+    total_bonus = 0.0
+    matched_fields = 0
+
+    # Check industry match confidence
+    industry_result = field_results.get("target_industry", {})
+    if industry_result.get("success"):
+        confidence = industry_result.get("confidence", 0.5)
+        canonical = industry_result.get("canonical", "")
+        company_industry = safe_lower(company.get("industry", ""))
+
+        if canonical and safe_lower(canonical) in company_industry:
+            # High confidence matches get full bonus, low confidence get partial
+            field_bonus = confidence * 0.04  # Max 0.04 per field
+            total_bonus += field_bonus
+            matched_fields += 1
+
+    # Check location match confidence
+    location_result = field_results.get("location", {})
+    if location_result.get("success"):
+        confidence = location_result.get("confidence", 0.5)
+        canonical = location_result.get("canonical", "")
+        company_location = safe_lower(company.get("location", ""))
+
+        if canonical and safe_lower(canonical) in company_location:
+            field_bonus = confidence * 0.04  # Max 0.04 per field
+            total_bonus += field_bonus
+            matched_fields += 1
+
+    # Cap total bonus at 0.08
+    return min(0.08, total_bonus)
+
+
+# ============================================
 # SIMPLE SCORING SYSTEM
 # ============================================
 
 def calculate_simple_score(
     company: Dict[str, Any],
     profile: Dict[str, Any],
-    thread_id: str
+    thread_id: str,
+    normalization_metadata: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any]:
     """
     Calculate company match score based on REAL data fields.
@@ -45,10 +243,15 @@ def calculate_simple_score(
     - Company maturity: +0.05
     - Base score: 0.20
 
+    PHASE 3 ONTOLOGY BONUSES:
+    - Employment share bonus: +0.15 max (profession→industry weights)
+    - Confidence weighted bonus: +0.08 max (normalization quality)
+
     Returns dict with overall_score, dimension_scores, match_quality, explanation
     """
     score = 0.20  # Base score
     score_breakdown = {}
+    ontology_bonuses = {}
 
     # 1. Industry match (+0.25)
     industry_score = _calculate_industry_match(company, profile)
@@ -80,20 +283,41 @@ def calculate_simple_score(
     score += maturity_score
     score_breakdown["company_maturity"] = maturity_score
 
+    # ============================================
+    # PHASE 3: ONTOLOGY-POWERED BONUSES
+    # ============================================
+
+    # 7. Employment share bonus (+0.15 max)
+    # Uses profession→industry weights from ontology to boost companies
+    # in industries where user's profession is commonly employed
+    ontology_cache = _get_ontology_cache()
+    employment_bonus = _calculate_employment_share_bonus(company, profile, ontology_cache)
+    score += employment_bonus
+    ontology_bonuses["employment_share_bonus"] = employment_bonus
+
+    # 8. Confidence weighted bonus (+0.08 max)
+    # Rewards high-confidence normalization matches over ambiguous ones
+    confidence_bonus = _calculate_confidence_weighted_bonus(company, profile, normalization_metadata)
+    score += confidence_bonus
+    ontology_bonuses["confidence_bonus"] = confidence_bonus
+
     # Cap at 1.0
     overall_score = min(1.0, max(0.0, score))
 
     # Determine match quality
     match_quality = determine_match_quality(overall_score)
 
-    # Generate explanation
-    explanation = generate_score_explanation(score_breakdown, overall_score)
+    # Generate explanation (include ontology bonuses)
+    all_scores = {**score_breakdown, **ontology_bonuses}
+    explanation = generate_score_explanation(all_scores, overall_score)
 
     # Return compatible structure
     return {
         "overall_score": overall_score,
         "dimension_scores": score_breakdown,
+        "ontology_bonuses": ontology_bonuses,  # NEW: Track ontology contributions
         "active_dimensions": len([s for s in score_breakdown.values() if s > 0]),
+        "ontology_bonus_total": employment_bonus + confidence_bonus,  # NEW: Easy access
         "multi_dimension_bonus": 0.0,  # Deprecated
         "profile_alignment_bonus": 0.0,  # Deprecated
         "match_quality": match_quality,
@@ -101,8 +325,9 @@ def calculate_simple_score(
         "scoring_metadata": {
             "thread_id": thread_id,
             "timestamp": datetime.now().isoformat(),
-            "scoring_version": "simple_v1",
-            "base_score": 0.20
+            "scoring_version": "simple_v2_ontology",  # Updated version
+            "base_score": 0.20,
+            "ontology_enabled": True
         }
     }
 

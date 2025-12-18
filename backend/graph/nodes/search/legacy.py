@@ -1353,9 +1353,15 @@ def _rank_companies(
     """
     REFACTORED: Rank companies using multi-dimensional scoring system
     Enhanced with semantic similarity scoring using embeddings
+
+    PHASE 3 (2025-12): Added ontology-powered bonuses:
+    - Employment-share bonus from profession→industry weights
+    - Confidence-weighted synonym bonus from normalization quality
     """
 
     profile = context.get("user_profile", {})
+    # PHASE 3 (2025-12): Get normalization metadata for ontology-powered scoring
+    normalization_metadata = context.get("normalization_metadata", {})
 
     logger.info(f"[{thread_id}] Applying simple scoring to {len(companies)} companies")
 
@@ -1370,8 +1376,9 @@ def _rank_companies(
 
     for i, company in enumerate(companies):
         try:
+            # PHASE 3 (2025-12): Pass normalization_metadata for ontology-powered bonuses
             scoring_result = calculate_simple_score(
-                company, profile, thread_id
+                company, profile, thread_id, normalization_metadata
             )
 
             # Get base multi-dimensional score
@@ -1405,6 +1412,9 @@ def _rank_companies(
                     "multi_dimension_bonus": scoring_result["multi_dimension_bonus"],
                     "profile_alignment_bonus": scoring_result["profile_alignment_bonus"],
                     "semantic_similarity_bonus": semantic_bonus,  # NEW: Semantic bonus contribution
+                    # PHASE 3 (2025-12): Ontology-powered bonuses
+                    "ontology_bonuses": scoring_result.get("ontology_bonuses", {}),
+                    "ontology_bonus_total": scoring_result.get("ontology_bonus_total", 0.0),
                     "final_combined_score": final_score
                 },
                 "scoring_metadata": scoring_result["scoring_metadata"]
@@ -1589,6 +1599,9 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
     thread_id = state.get("thread_id", "unknown")
     user_profile = state.get("profile", {})  # FIX (2024-12-04): Missing variable causing NameError on lines 2354 and 2533
 
+    # PHASE 3 (2025-12): Include normalization_metadata for ontology-powered scoring
+    normalization_metadata = state.get("normalization_metadata", {})
+
     # NEW: Read cross-industry enrichments from normalization state
     cross_industry_enrichments = _extract_cross_industry_enrichments(state, thread_id)
     
@@ -1653,6 +1666,8 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "thread_id": state.get("thread_id"),
             "timestamp": datetime.now().isoformat(),
             "cross_industry_enrichments": cross_industry_enrichments,
+            # PHASE 3 (2025-12): Normalization metadata for ontology-powered scoring
+            "normalization_metadata": normalization_metadata,
             # PHASE 2: Add turn classification for downstream decisions
             "turn_classification": turn_classification,
             "turn_type": turn_type,
@@ -1723,6 +1738,8 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "thread_id": state.get("thread_id"),
                 "timestamp": datetime.now().isoformat(),
                 "cross_industry_enrichments": cross_industry_enrichments,
+                # PHASE 3 (2025-12): Normalization metadata for ontology-powered scoring
+                "normalization_metadata": normalization_metadata,
                 # PHASE 2: Turn classification
                 "turn_classification": turn_classification,
                 "turn_type": turn_type,
@@ -1763,6 +1780,8 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "thread_id": state.get("thread_id"),
                 "timestamp": datetime.now().isoformat(),
                 "cross_industry_enrichments": cross_industry_enrichments,
+                # PHASE 3 (2025-12): Normalization metadata for ontology-powered scoring
+                "normalization_metadata": normalization_metadata,
                 # PHASE 2: Turn classification (fresh search resets context)
                 "turn_classification": turn_classification,
                 "turn_type": "new_search",  # Override - fresh search is always new
@@ -1838,6 +1857,8 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "thread_id": state.get("thread_id"),
                 "timestamp": datetime.now().isoformat(),
                 "cross_industry_enrichments": cross_industry_enrichments,
+                # PHASE 3 (2025-12): Normalization metadata for ontology-powered scoring
+                "normalization_metadata": normalization_metadata,
                 # PHASE 2: Turn classification
                 "turn_classification": turn_classification,
                 "turn_type": turn_type,
