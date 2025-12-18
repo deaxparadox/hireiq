@@ -62,8 +62,29 @@ async def generate_response_node(
         # Step 1: Enrich results if we have companies from search
         query_results = state.get("query_results", {})
         companies = query_results.get("companies", [])
+        existing_enriched = state.get("enriched_results", [])
 
-        if companies and not state.get("enriched_results"):
+        # FIX: Check if companies have CHANGED (not just if enriched_results exists)
+        # When force_fresh_search=True, we have NEW companies that need enrichment
+        context = state.get("conversation_context", {})
+        force_fresh_search = context.get("force_fresh_search", False)
+
+        # Detect if companies changed by comparing names
+        existing_names = {c.get("name", "") for c in existing_enriched} if existing_enriched else set()
+        current_names = {c.get("name", "") for c in companies} if companies else set()
+        companies_changed = existing_names != current_names
+
+        needs_enrichment = companies and (
+            not existing_enriched or          # No previous enrichment
+            force_fresh_search or             # Force fresh search flag
+            companies_changed                 # Company list changed
+        )
+
+        if needs_enrichment:
+            if existing_enriched:
+                logger.info(f"[{thread_id}]   Re-enriching: companies changed ({len(existing_enriched)} -> {len(companies)})")
+                # Clear stale enriched results before re-enriching
+                state["enriched_results"] = []
             logger.info(f"[{thread_id}]   Enriching {len(companies)} companies")
             state = await enrich_results(state)
             enriched = state.get("enriched_results", [])

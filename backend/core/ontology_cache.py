@@ -25,6 +25,14 @@ import time
 
 logger = logging.getLogger(__name__)
 
+# ============================================
+# SEMANTIC FALLBACK CONFIGURATION
+# When exact ontology match fails, use embeddings
+# ============================================
+SEMANTIC_FALLBACK_ENABLED = True
+SEMANTIC_SIMILARITY_THRESHOLD = 0.70  # Minimum similarity for fallback match
+SEMANTIC_FALLBACK_CONFIDENCE = 0.75   # Confidence score for semantic matches
+
 
 # ============================================
 # FIELD MAPPING CONFIGURATION
@@ -1150,8 +1158,93 @@ class OntologyCache:
             }.get(result.get('method', 'synonym'), 0.85)
             result = dict(result)  # Copy to avoid modifying cached data
             result['confidence'] = confidence
+            return result
 
-        return result
+        # ============================================
+        # SEMANTIC FALLBACK (Modern 2025 approach)
+        # When exact match fails, use embedding similarity
+        # ============================================
+        if SEMANTIC_FALLBACK_ENABLED and ontology_type:
+            semantic_result = self._semantic_lookup(term, ontology_type)
+            if semantic_result:
+                logger.info(f"[SEMANTIC_FALLBACK] '{term}' → '{semantic_result['canonical']}' "
+                           f"(similarity: {semantic_result.get('similarity', 0):.2f})")
+                return semantic_result
+
+        return None
+
+    def _semantic_lookup(self, term: str, ontology_type: str) -> Optional[Dict[str, Any]]:
+        """
+        Semantic fallback lookup using embedding similarity.
+
+        When exact ontology match fails, find the most similar canonical term
+        using sentence embeddings. This handles:
+        - Typos: "Qualty Engineer" → "Quality Engineer"
+        - Variations: "QA Engineer" → "Quality Assurance Manager"
+        - Novel terms: "MLOps Engineer" → "ML Engineer"
+
+        Returns match if similarity > SEMANTIC_SIMILARITY_THRESHOLD
+        """
+        try:
+            # Lazy import to avoid circular dependencies
+            from core.embeddings import find_similar_texts
+
+            # Get all canonical terms for this ontology type
+            canonical_terms = self._get_canonical_terms(ontology_type)
+            if not canonical_terms:
+                return None
+
+            # Find most similar term using embeddings
+            matches = find_similar_texts(
+                query=term,
+                candidates=canonical_terms,
+                threshold=SEMANTIC_SIMILARITY_THRESHOLD
+            )
+
+            if matches:
+                # matches is list of (index, text, similarity)
+                best_idx, best_term, similarity = matches[0]
+
+                # Look up the canonical entry to get full metadata
+                canonical_lookup = self.lookup_term(best_term, ontology_type)
+                if canonical_lookup:
+                    # Return with semantic match metadata
+                    result = dict(canonical_lookup)
+                    result['method'] = 'semantic'
+                    result['confidence'] = min(similarity, SEMANTIC_FALLBACK_CONFIDENCE)
+                    result['similarity'] = similarity
+                    result['original_term'] = term
+                    return result
+
+        except ImportError:
+            logger.debug("Embeddings not available for semantic fallback")
+        except Exception as e:
+            logger.warning(f"Semantic lookup failed for '{term}': {e}")
+
+        return None
+
+    def _get_canonical_terms(self, ontology_type: str) -> List[str]:
+        """Get all canonical term names for an ontology type."""
+        if ontology_type == 'profession':
+            return list(self.profession_to_industry.get('mappings', {}).keys())
+        elif ontology_type == 'industry':
+            # Get industry names from taxonomy
+            industries = []
+            for key, data in self.industry_taxonomy.items():
+                if isinstance(data, dict):
+                    industries.append(data.get('canonical_name', key))
+            return industries
+        elif ontology_type == 'skill':
+            skills = []
+            for category, category_data in self.skills.items():
+                if isinstance(category_data, dict):
+                    skills.extend(category_data.get('skills', []))
+            return skills
+        elif ontology_type == 'education':
+            return list(self.education_taxonomy.keys())
+        elif ontology_type == 'location':
+            return list(self.locations.keys())
+        return []
 
     def get_synonyms_for_term(self, term: str, ontology_type: Optional[str] = None) -> List[str]:
         """

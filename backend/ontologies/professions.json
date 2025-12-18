@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
     "version": "4.0.0",
-    "last_updated": "2025-11-29T14:51:27.132118",
+    "last_updated": "2025-12-18T15:18:48.376105",
     "total_professions": 550,
     "total_categories": 52,
     "total_subcategories": 180,
@@ -1346,6 +1346,976 @@
             "fashion purchasing manager"
           ],
           "confidence": 0.93
+        },
+        "optometrists": {
+          "canonical_name": "Optometrists",
+          "description": "Examine eyes and diagnose vision problems",
+          "isco_unit_group": "2267",
+          "synonyms": [
+            "optometrist",
+            "eye doctor",
+            "vision specialist",
+            "OD"
+          ],
+          "confidence": 0.95
+        },
+        "occupational_therapists": {
+          "canonical_name": "Occupational Therapists",
+          "description": "Help patients develop, recover, and improve skills for daily living",
+          "isco_unit_group": "2269",
+          "synonyms": [
+            "occupational therapist",
+            "OT",
+            "rehabilitation therapist"
+          ],
+          "confidence": 0.95
+        },
+        "speech_pathologists": {
+          "canonical_name": "Speech-Language Pathologists",
+          "description": "Diagnose and treat speech, language, and swallowing disorders",
+          "isco_unit_group": "2266",
+          "synonyms": [
+            "speech pathologist",
+            "speech therapist",
+            "SLP",
+            "language therapist"
+          ],
+          "confidence": 0.95
+        },
+        "radiologists": {
+          "canonical_name": "Radiologists",
+          "description": "Diagnose diseases using medical imaging",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "radiologist",
+            "diagnostic radiologist",
+            "interventional radiologist",
+            "medical imaging specialist"
+          ],
+          "confidence": 0.95
+        },
+        "anesthesiologists": {
+          "canonical_name": "Anesthesiologists",
+          "description": "Administer anesthesia and monitor patients during surgery",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "anesthesiologist",
+            "anesthetist",
+            "pain management specialist"
+          ],
+          "confidence": 0.95
+        },
+        "pathologists": {
+          "canonical_name": "Pathologists",
+          "description": "Diagnose diseases by examining tissues and body fluids",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "pathologist",
+            "clinical pathologist",
+            "anatomical pathologist",
+            "forensic pathologist"
+          ],
+          "confidence": 0.95
+        },
+        "psychiatrists": {
+          "canonical_name": "Psychiatrists",
+          "description": "Diagnose and treat mental health disorders",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "psychiatrist",
+            "mental health physician",
+            "psychiatric specialist"
+          ],
+          "confidence": 0.95
+        },
+        "surgeons": {
+          "canonical_name": "Surgeons",
+          "description": "Perform surgical operations to treat injuries and diseases",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "surgeon",
+            "general surgeon",
+            "orthopedic surgeon",
+            "cardiovascular surgeon",
+            "neurosurgeon",
+            "plastic surgeon"
+          ],
+          "confidence": 0.95
+        },
+        "medical_technologists": {
+          "canonical_name": "Medical Laboratory Scientists",
+          "description": "Perform complex medical laboratory tests",
+          "isco_unit_group": "3212",
+          "synonyms": [
+            "medical technologist",
+            "clinical laboratory scientist",
+            "lab technician",
+            "MLS",
+            "MLT"
+          ],
+          "confidence": 0.92
+        },
+        "health_informatics": {
+          "canonical_name": "Health Informatics Specialists",
+          "description": "Manage health information systems and data",
+          "isco_unit_group": "2529",
+          "synonyms": [
+            "health informatics specialist",
+            "clinical informatics",
+            "healthcare IT specialist",
+            "health data analyst"
+          ],
+          "confidence": 0.92
+        },
+        "medical_coders": {
+          "canonical_name": "Medical Coders",
+          "description": "Assign diagnostic and procedural codes to medical records",
+          "isco_unit_group": "3252",
+          "synonyms": [
+            "medical coder",
+            "clinical coder",
+            "health information coder",
+            "medical billing specialist",
+            "CPC",
+            "CCS"
+          ],
+          "confidence": 0.92
+        },
+        "animators": {
+          "canonical_name": "Animators",
+          "description": "Create animated images and visual effects",
+          "isco_unit_group": "2166",
+          "synonyms": [
+            "animator",
+            "2D animator",
+            "3D animator",
+            "motion designer",
+            "character animator",
+            "visual effects artist",
+            "VFX artist"
+          ],
+          "confidence": 0.92
+        },
+        "game_designers": {
+          "canonical_name": "Game Designers",
+          "description": "Design gameplay, rules, and storylines for video games",
+          "isco_unit_group": "2166",
+          "synonyms": [
+            "game designer",
+            "level designer",
+            "gameplay designer",
+            "game developer",
+            "narrative designer"
+          ],
+          "confidence": 0.92
+        },
+        "sound_engineers": {
+          "canonical_name": "Sound Engineers",
+          "description": "Record, edit, and mix audio for various media",
+          "isco_unit_group": "3521",
+          "synonyms": [
+            "sound engineer",
+            "audio engineer",
+            "recording engineer",
+            "mixing engineer",
+            "mastering engineer",
+            "sound technician"
+          ],
+          "confidence": 0.92
+        },
+        "video_editors": {
+          "canonical_name": "Video Editors",
+          "description": "Edit and assemble recorded footage into finished productions",
+          "isco_unit_group": "2166",
+          "synonyms": [
+            "video editor",
+            "film editor",
+            "post-production editor",
+            "multimedia editor",
+            "content editor"
+          ],
+          "confidence": 0.92
+        },
+        "music_producers": {
+          "canonical_name": "Music Producers",
+          "description": "Oversee and manage the recording and production of music",
+          "isco_unit_group": "2652",
+          "synonyms": [
+            "music producer",
+            "record producer",
+            "beat maker",
+            "audio producer"
+          ],
+          "confidence": 0.92
+        },
+        "copywriters": {
+          "canonical_name": "Copywriters",
+          "description": "Write persuasive text for advertising and marketing",
+          "isco_unit_group": "2641",
+          "synonyms": [
+            "copywriter",
+            "advertising writer",
+            "content writer",
+            "creative writer",
+            "marketing writer"
+          ],
+          "confidence": 0.92
+        },
+        "content_strategists": {
+          "canonical_name": "Content Strategists",
+          "description": "Plan and manage content creation and distribution",
+          "isco_unit_group": "2431",
+          "synonyms": [
+            "content strategist",
+            "content manager",
+            "editorial strategist",
+            "content director"
+          ],
+          "confidence": 0.92
+        },
+        "prompt_engineers": {
+          "canonical_name": "Prompt Engineers",
+          "description": "Design and optimize prompts for large language models",
+          "isco_unit_group": "2512",
+          "synonyms": [
+            "prompt engineer",
+            "AI prompt specialist",
+            "LLM engineer",
+            "prompt designer"
+          ],
+          "confidence": 0.88
+        },
+        "ai_ethics_officers": {
+          "canonical_name": "AI Ethics Officers",
+          "description": "Ensure responsible and ethical AI development and deployment",
+          "isco_unit_group": "2529",
+          "synonyms": [
+            "AI ethics officer",
+            "responsible AI lead",
+            "AI governance",
+            "ethics in AI specialist"
+          ],
+          "confidence": 0.85
+        },
+        "sustainability_managers": {
+          "canonical_name": "Sustainability Managers",
+          "description": "Develop and implement environmental sustainability programs",
+          "isco_unit_group": "1213",
+          "synonyms": [
+            "sustainability manager",
+            "ESG manager",
+            "environmental manager",
+            "CSR manager",
+            "sustainability director"
+          ],
+          "confidence": 0.92
+        },
+        "blockchain_developers": {
+          "canonical_name": "Blockchain Developers",
+          "description": "Design and implement blockchain-based solutions",
+          "isco_unit_group": "2512",
+          "synonyms": [
+            "blockchain developer",
+            "web3 developer",
+            "smart contract developer",
+            "DeFi developer",
+            "crypto developer"
+          ],
+          "confidence": 0.88
+        },
+        "vr_ar_developers": {
+          "canonical_name": "VR/AR Developers",
+          "description": "Create virtual and augmented reality applications",
+          "isco_unit_group": "2512",
+          "synonyms": [
+            "VR developer",
+            "AR developer",
+            "XR developer",
+            "immersive tech developer",
+            "metaverse developer"
+          ],
+          "confidence": 0.88
+        },
+        "iot_engineers": {
+          "canonical_name": "IoT Engineers",
+          "description": "Design and develop Internet of Things solutions",
+          "isco_unit_group": "2152",
+          "synonyms": [
+            "IoT engineer",
+            "IoT developer",
+            "embedded systems engineer",
+            "connected devices engineer"
+          ],
+          "confidence": 0.88
+        },
+        "quantum_computing": {
+          "canonical_name": "Quantum Computing Scientists",
+          "description": "Research and develop quantum computing algorithms and systems",
+          "isco_unit_group": "2111",
+          "synonyms": [
+            "quantum scientist",
+            "quantum engineer",
+            "quantum researcher",
+            "quantum computing specialist"
+          ],
+          "confidence": 0.85
+        },
+        "geologists": {
+          "canonical_name": "Geologists",
+          "description": "Study the Earth's structure, processes, and history",
+          "isco_unit_group": "2114",
+          "synonyms": [
+            "geologist",
+            "geoscientist",
+            "petroleum geologist",
+            "environmental geologist",
+            "mining geologist"
+          ],
+          "confidence": 0.95
+        },
+        "meteorologists": {
+          "canonical_name": "Meteorologists",
+          "description": "Study atmospheric conditions and forecast weather",
+          "isco_unit_group": "2112",
+          "synonyms": [
+            "meteorologist",
+            "weather forecaster",
+            "climatologist",
+            "atmospheric scientist"
+          ],
+          "confidence": 0.95
+        },
+        "marine_biologists": {
+          "canonical_name": "Marine Biologists",
+          "description": "Study organisms in the ocean and other marine bodies of water",
+          "isco_unit_group": "2131",
+          "synonyms": [
+            "marine biologist",
+            "oceanographer",
+            "marine scientist",
+            "aquatic biologist"
+          ],
+          "confidence": 0.92
+        },
+        "environmental_scientists": {
+          "canonical_name": "Environmental Scientists",
+          "description": "Study and protect the natural environment",
+          "isco_unit_group": "2133",
+          "synonyms": [
+            "environmental scientist",
+            "ecologist",
+            "conservation scientist",
+            "environmental consultant"
+          ],
+          "confidence": 0.92
+        },
+        "biostatisticians": {
+          "canonical_name": "Biostatisticians",
+          "description": "Apply statistical methods to biological and health research",
+          "isco_unit_group": "2120",
+          "synonyms": [
+            "biostatistician",
+            "statistical geneticist",
+            "epidemiologist",
+            "clinical statistician"
+          ],
+          "confidence": 0.92
+        },
+        "bioinformatics": {
+          "canonical_name": "Bioinformatics Scientists",
+          "description": "Apply computational methods to analyze biological data",
+          "isco_unit_group": "2131",
+          "synonyms": [
+            "bioinformatics scientist",
+            "computational biologist",
+            "genomics analyst",
+            "bioinformatician"
+          ],
+          "confidence": 0.92
+        },
+        "cardiologists": {
+          "canonical_name": "Cardiologists",
+          "description": "Diagnose and treat heart and cardiovascular conditions",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "cardiologist",
+            "heart doctor",
+            "cardiovascular specialist"
+          ],
+          "confidence": 0.95
+        },
+        "dermatologists": {
+          "canonical_name": "Dermatologists",
+          "description": "Diagnose and treat skin conditions",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "dermatologist",
+            "skin doctor",
+            "skin specialist"
+          ],
+          "confidence": 0.95
+        },
+        "neurologists": {
+          "canonical_name": "Neurologists",
+          "description": "Diagnose and treat nervous system disorders",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "neurologist",
+            "brain doctor",
+            "nervous system specialist"
+          ],
+          "confidence": 0.95
+        },
+        "oncologists": {
+          "canonical_name": "Oncologists",
+          "description": "Diagnose and treat cancer",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "oncologist",
+            "cancer specialist",
+            "cancer doctor"
+          ],
+          "confidence": 0.95
+        },
+        "pediatricians": {
+          "canonical_name": "Pediatricians",
+          "description": "Provide medical care for infants, children, and adolescents",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "pediatrician",
+            "children's doctor",
+            "child specialist"
+          ],
+          "confidence": 0.95
+        },
+        "obstetricians": {
+          "canonical_name": "Obstetricians & Gynecologists",
+          "description": "Provide healthcare for women's reproductive health",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "OB-GYN",
+            "obstetrician",
+            "gynecologist",
+            "women's health specialist"
+          ],
+          "confidence": 0.95
+        },
+        "nurse_practitioners": {
+          "canonical_name": "Nurse Practitioners",
+          "description": "Provide primary and specialty healthcare services",
+          "isco_unit_group": "2221",
+          "synonyms": [
+            "NP",
+            "nurse practitioner",
+            "advanced practice nurse",
+            "APRN"
+          ],
+          "confidence": 0.95
+        },
+        "physician_assistants": {
+          "canonical_name": "Physician Assistants",
+          "description": "Practice medicine under physician supervision",
+          "isco_unit_group": "2240",
+          "synonyms": [
+            "PA",
+            "physician assistant",
+            "PA-C"
+          ],
+          "confidence": 0.95
+        },
+        "clinical_psychologists": {
+          "canonical_name": "Clinical Psychologists",
+          "description": "Assess and treat mental health disorders",
+          "isco_unit_group": "2634",
+          "synonyms": [
+            "clinical psychologist",
+            "psychologist",
+            "mental health psychologist"
+          ],
+          "confidence": 0.95
+        },
+        "corporate_lawyers": {
+          "canonical_name": "Corporate Lawyers",
+          "description": "Handle legal matters for businesses and corporations",
+          "isco_unit_group": "2611",
+          "synonyms": [
+            "corporate attorney",
+            "business lawyer",
+            "corporate counsel",
+            "transactional attorney"
+          ],
+          "confidence": 0.95
+        },
+        "litigation_attorneys": {
+          "canonical_name": "Litigation Attorneys",
+          "description": "Represent clients in civil lawsuits",
+          "isco_unit_group": "2611",
+          "synonyms": [
+            "litigator",
+            "trial lawyer",
+            "litigation attorney",
+            "trial attorney"
+          ],
+          "confidence": 0.95
+        },
+        "patent_attorneys": {
+          "canonical_name": "Patent Attorneys",
+          "description": "Handle intellectual property and patent matters",
+          "isco_unit_group": "2611",
+          "synonyms": [
+            "IP attorney",
+            "patent lawyer",
+            "intellectual property lawyer"
+          ],
+          "confidence": 0.95
+        },
+        "paralegals": {
+          "canonical_name": "Paralegals",
+          "description": "Assist lawyers with legal research and documentation",
+          "isco_unit_group": "3411",
+          "synonyms": [
+            "paralegal",
+            "legal assistant",
+            "legal secretary"
+          ],
+          "confidence": 0.92
+        },
+        "compliance_officers": {
+          "canonical_name": "Compliance Officers",
+          "description": "Ensure organizational compliance with laws and regulations",
+          "isco_unit_group": "2421",
+          "synonyms": [
+            "compliance manager",
+            "regulatory compliance officer",
+            "compliance analyst"
+          ],
+          "confidence": 0.92
+        },
+        "contract_managers": {
+          "canonical_name": "Contract Managers",
+          "description": "Manage contract lifecycle and negotiations",
+          "isco_unit_group": "2421",
+          "synonyms": [
+            "contracts manager",
+            "contract administrator",
+            "contract specialist"
+          ],
+          "confidence": 0.92
+        },
+        "investment_bankers": {
+          "canonical_name": "Investment Bankers",
+          "description": "Advise on financial transactions and capital raising",
+          "isco_unit_group": "2412",
+          "synonyms": [
+            "investment banker",
+            "IB analyst",
+            "M&A analyst",
+            "deal analyst"
+          ],
+          "confidence": 0.95
+        },
+        "portfolio_managers": {
+          "canonical_name": "Portfolio Managers",
+          "description": "Manage investment portfolios for clients",
+          "isco_unit_group": "2412",
+          "synonyms": [
+            "portfolio manager",
+            "asset manager",
+            "fund manager",
+            "PM"
+          ],
+          "confidence": 0.95
+        },
+        "quantitative_analysts": {
+          "canonical_name": "Quantitative Analysts",
+          "description": "Develop mathematical models for financial analysis",
+          "isco_unit_group": "2120",
+          "synonyms": [
+            "quant",
+            "quantitative analyst",
+            "quant developer",
+            "quantitative researcher"
+          ],
+          "confidence": 0.92
+        },
+        "risk_analysts": {
+          "canonical_name": "Risk Analysts",
+          "description": "Assess and manage financial and operational risks",
+          "isco_unit_group": "2412",
+          "synonyms": [
+            "risk analyst",
+            "risk manager",
+            "credit risk analyst"
+          ],
+          "confidence": 0.92
+        },
+        "actuaries": {
+          "canonical_name": "Actuaries",
+          "description": "Analyze financial costs of risk and uncertainty",
+          "isco_unit_group": "2120",
+          "synonyms": [
+            "actuary",
+            "actuarial analyst",
+            "pricing actuary"
+          ],
+          "confidence": 0.95
+        },
+        "auditors": {
+          "canonical_name": "Auditors",
+          "description": "Examine and verify financial records",
+          "isco_unit_group": "2411",
+          "synonyms": [
+            "auditor",
+            "internal auditor",
+            "external auditor",
+            "CPA"
+          ],
+          "confidence": 0.95
+        },
+        "tax_specialists": {
+          "canonical_name": "Tax Specialists",
+          "description": "Prepare and review tax returns and provide tax advice",
+          "isco_unit_group": "2411",
+          "synonyms": [
+            "tax accountant",
+            "tax advisor",
+            "tax consultant",
+            "tax preparer"
+          ],
+          "confidence": 0.92
+        },
+        "financial_planners": {
+          "canonical_name": "Financial Planners",
+          "description": "Help individuals plan for financial goals",
+          "isco_unit_group": "2412",
+          "synonyms": [
+            "CFP",
+            "financial advisor",
+            "wealth advisor",
+            "financial planner"
+          ],
+          "confidence": 0.92
+        },
+        "treasury_analysts": {
+          "canonical_name": "Treasury Analysts",
+          "description": "Manage organizational cash and investments",
+          "isco_unit_group": "2412",
+          "synonyms": [
+            "treasury analyst",
+            "cash management analyst",
+            "corporate treasury"
+          ],
+          "confidence": 0.9
+        },
+        "structural_engineers": {
+          "canonical_name": "Structural Engineers",
+          "description": "Design and analyze structural systems",
+          "isco_unit_group": "2142",
+          "synonyms": [
+            "structural engineer",
+            "SE",
+            "building engineer"
+          ],
+          "confidence": 0.95
+        },
+        "petroleum_engineers": {
+          "canonical_name": "Petroleum Engineers",
+          "description": "Design methods for extracting oil and gas",
+          "isco_unit_group": "2146",
+          "synonyms": [
+            "petroleum engineer",
+            "reservoir engineer",
+            "drilling engineer"
+          ],
+          "confidence": 0.95
+        },
+        "nuclear_engineers": {
+          "canonical_name": "Nuclear Engineers",
+          "description": "Research and develop nuclear energy processes",
+          "isco_unit_group": "2149",
+          "synonyms": [
+            "nuclear engineer",
+            "reactor engineer"
+          ],
+          "confidence": 0.92
+        },
+        "systems_engineers": {
+          "canonical_name": "Systems Engineers",
+          "description": "Design and manage complex engineering systems",
+          "isco_unit_group": "2149",
+          "synonyms": [
+            "systems engineer",
+            "systems architect",
+            "integration engineer"
+          ],
+          "confidence": 0.92
+        },
+        "controls_engineers": {
+          "canonical_name": "Controls Engineers",
+          "description": "Design and implement control systems",
+          "isco_unit_group": "2152",
+          "synonyms": [
+            "controls engineer",
+            "automation engineer",
+            "control systems engineer"
+          ],
+          "confidence": 0.92
+        },
+        "manufacturing_engineers": {
+          "canonical_name": "Manufacturing Engineers",
+          "description": "Design and improve manufacturing processes",
+          "isco_unit_group": "2141",
+          "synonyms": [
+            "manufacturing engineer",
+            "process engineer",
+            "production engineer"
+          ],
+          "confidence": 0.92
+        },
+        "motion_graphics_designers": {
+          "canonical_name": "Motion Graphics Designers",
+          "description": "Create animated visual elements for media",
+          "isco_unit_group": "2166",
+          "synonyms": [
+            "motion designer",
+            "motion graphics artist",
+            "animation designer"
+          ],
+          "confidence": 0.92
+        },
+        "interior_designers": {
+          "canonical_name": "Interior Designers",
+          "description": "Design functional and aesthetic interior spaces",
+          "isco_unit_group": "2161",
+          "synonyms": [
+            "interior designer",
+            "space designer",
+            "interior decorator"
+          ],
+          "confidence": 0.92
+        },
+        "landscape_architects": {
+          "canonical_name": "Landscape Architects",
+          "description": "Design outdoor public spaces and gardens",
+          "isco_unit_group": "2162",
+          "synonyms": [
+            "landscape architect",
+            "landscape designer"
+          ],
+          "confidence": 0.92
+        },
+        "art_directors": {
+          "canonical_name": "Art Directors",
+          "description": "Lead visual style and imagery in media productions",
+          "isco_unit_group": "2166",
+          "synonyms": [
+            "art director",
+            "AD",
+            "visual director"
+          ],
+          "confidence": 0.92
+        },
+        "illustrators": {
+          "canonical_name": "Illustrators",
+          "description": "Create visual representations and artwork",
+          "isco_unit_group": "2651",
+          "synonyms": [
+            "illustrator",
+            "digital illustrator",
+            "commercial illustrator"
+          ],
+          "confidence": 0.92
+        },
+        "technical_writers": {
+          "canonical_name": "Technical Writers",
+          "description": "Create technical documentation and manuals",
+          "isco_unit_group": "2641",
+          "synonyms": [
+            "technical writer",
+            "documentation specialist",
+            "tech writer"
+          ],
+          "confidence": 0.92
+        },
+        "microbiologists": {
+          "canonical_name": "Microbiologists",
+          "description": "Study microscopic organisms",
+          "isco_unit_group": "2131",
+          "synonyms": [
+            "microbiologist",
+            "bacteriologist",
+            "virologist"
+          ],
+          "confidence": 0.92
+        },
+        "geneticists": {
+          "canonical_name": "Geneticists",
+          "description": "Study genes and heredity",
+          "isco_unit_group": "2131",
+          "synonyms": [
+            "geneticist",
+            "genetic scientist",
+            "genomics researcher"
+          ],
+          "confidence": 0.92
+        },
+        "epidemiologists": {
+          "canonical_name": "Epidemiologists",
+          "description": "Study disease patterns and causes in populations",
+          "isco_unit_group": "2212",
+          "synonyms": [
+            "epidemiologist",
+            "disease detective",
+            "public health scientist"
+          ],
+          "confidence": 0.92
+        },
+        "food_scientists": {
+          "canonical_name": "Food Scientists",
+          "description": "Develop and test food products",
+          "isco_unit_group": "2131",
+          "synonyms": [
+            "food scientist",
+            "food technologist",
+            "food researcher"
+          ],
+          "confidence": 0.92
+        },
+        "management_consultants": {
+          "canonical_name": "Management Consultants",
+          "description": "Advise organizations on business strategy and operations",
+          "isco_unit_group": "2421",
+          "synonyms": [
+            "management consultant",
+            "business consultant",
+            "strategy consultant"
+          ],
+          "confidence": 0.95
+        },
+        "operations_managers": {
+          "canonical_name": "Operations Managers",
+          "description": "Oversee daily operations and processes",
+          "isco_unit_group": "1219",
+          "synonyms": [
+            "operations manager",
+            "ops manager",
+            "operations director"
+          ],
+          "confidence": 0.95
+        },
+        "supply_chain_managers": {
+          "canonical_name": "Supply Chain Managers",
+          "description": "Manage supply chain operations and logistics",
+          "isco_unit_group": "1324",
+          "synonyms": [
+            "supply chain manager",
+            "SCM manager",
+            "logistics manager"
+          ],
+          "confidence": 0.95
+        },
+        "purchasing_managers": {
+          "canonical_name": "Purchasing Managers",
+          "description": "Oversee procurement and vendor relationships",
+          "isco_unit_group": "1324",
+          "synonyms": [
+            "purchasing manager",
+            "procurement manager",
+            "sourcing manager"
+          ],
+          "confidence": 0.92
+        },
+        "business_analysts": {
+          "canonical_name": "Business Analysts",
+          "description": "Analyze business processes and requirements",
+          "isco_unit_group": "2421",
+          "synonyms": [
+            "business analyst",
+            "BA",
+            "requirements analyst"
+          ],
+          "confidence": 0.95
+        },
+        "growth_hackers": {
+          "canonical_name": "Growth Marketers",
+          "description": "Drive rapid business growth through experimentation",
+          "isco_unit_group": "2431",
+          "synonyms": [
+            "growth hacker",
+            "growth marketer",
+            "growth manager",
+            "growth lead"
+          ],
+          "confidence": 0.88
+        },
+        "customer_success_managers": {
+          "canonical_name": "Customer Success Managers",
+          "description": "Ensure customer satisfaction and retention",
+          "isco_unit_group": "2431",
+          "synonyms": [
+            "CSM",
+            "customer success manager",
+            "client success manager"
+          ],
+          "confidence": 0.92
+        },
+        "real_estate_agents": {
+          "canonical_name": "Real Estate Agents",
+          "description": "Help clients buy, sell, or rent properties",
+          "isco_unit_group": "3334",
+          "synonyms": [
+            "real estate agent",
+            "realtor",
+            "property agent",
+            "real estate broker"
+          ],
+          "confidence": 0.92
+        },
+        "instructional_designers": {
+          "canonical_name": "Instructional Designers",
+          "description": "Design educational programs and materials",
+          "isco_unit_group": "2351",
+          "synonyms": [
+            "instructional designer",
+            "ID",
+            "learning designer",
+            "curriculum designer"
+          ],
+          "confidence": 0.92
+        },
+        "academic_advisors": {
+          "canonical_name": "Academic Advisors",
+          "description": "Guide students on academic paths and requirements",
+          "isco_unit_group": "2351",
+          "synonyms": [
+            "academic advisor",
+            "student advisor",
+            "academic counselor"
+          ],
+          "confidence": 0.9
+        },
+        "training_specialists": {
+          "canonical_name": "Training Specialists",
+          "description": "Develop and deliver training programs",
+          "isco_unit_group": "2351",
+          "synonyms": [
+            "training specialist",
+            "corporate trainer",
+            "learning specialist"
+          ],
+          "confidence": 0.92
+        },
+        "school_administrators": {
+          "canonical_name": "School Administrators",
+          "description": "Manage school operations and staff",
+          "isco_unit_group": "1345",
+          "synonyms": [
+            "principal",
+            "school administrator",
+            "head teacher",
+            "dean"
+          ],
+          "confidence": 0.95
         }
       },
       "confidence": 0.95
@@ -2548,6 +3518,180 @@
             "fundraising manager nonprofit"
           ],
           "confidence": 0.9
+        }
+      }
+    },
+    "technicians_trades": {
+      "canonical_name": "Technicians Trades",
+      "description": "Professional roles in technicians_trades",
+      "subcategories": {
+        "electricians": {
+          "canonical_name": "Electricians",
+          "description": "Install, maintain, and repair electrical systems",
+          "isco_unit_group": "7411",
+          "synonyms": [
+            "electrician",
+            "electrical technician",
+            "journeyman electrician",
+            "master electrician",
+            "industrial electrician"
+          ],
+          "confidence": 0.95
+        },
+        "plumbers": {
+          "canonical_name": "Plumbers",
+          "description": "Install and repair piping systems for water, gas, and drainage",
+          "isco_unit_group": "7126",
+          "synonyms": [
+            "plumber",
+            "pipefitter",
+            "steamfitter",
+            "plumbing technician"
+          ],
+          "confidence": 0.95
+        },
+        "hvac_technicians": {
+          "canonical_name": "HVAC Technicians",
+          "description": "Install and maintain heating, ventilation, and air conditioning systems",
+          "isco_unit_group": "7127",
+          "synonyms": [
+            "HVAC technician",
+            "HVAC installer",
+            "refrigeration technician",
+            "heating technician",
+            "AC technician"
+          ],
+          "confidence": 0.95
+        },
+        "carpenters": {
+          "canonical_name": "Carpenters",
+          "description": "Construct, install, and repair structures made of wood",
+          "isco_unit_group": "7115",
+          "synonyms": [
+            "carpenter",
+            "finish carpenter",
+            "rough carpenter",
+            "cabinet maker",
+            "woodworker"
+          ],
+          "confidence": 0.95
+        },
+        "welders": {
+          "canonical_name": "Welders",
+          "description": "Join metal parts using heat and pressure",
+          "isco_unit_group": "7212",
+          "synonyms": [
+            "welder",
+            "welding technician",
+            "MIG welder",
+            "TIG welder",
+            "pipe welder",
+            "structural welder"
+          ],
+          "confidence": 0.95
+        },
+        "machinists": {
+          "canonical_name": "Machinists",
+          "description": "Produce precision metal parts using machine tools",
+          "isco_unit_group": "7223",
+          "synonyms": [
+            "machinist",
+            "CNC machinist",
+            "precision machinist",
+            "tool and die maker",
+            "machine operator"
+          ],
+          "confidence": 0.95
+        },
+        "automotive_technicians": {
+          "canonical_name": "Automotive Service Technicians",
+          "description": "Diagnose and repair automobiles and light trucks",
+          "isco_unit_group": "7231",
+          "synonyms": [
+            "auto mechanic",
+            "automotive technician",
+            "car mechanic",
+            "ASE certified technician",
+            "vehicle technician"
+          ],
+          "confidence": 0.95
+        },
+        "industrial_maintenance": {
+          "canonical_name": "Industrial Maintenance Technicians",
+          "description": "Maintain and repair industrial machinery and equipment",
+          "isco_unit_group": "7233",
+          "synonyms": [
+            "maintenance technician",
+            "industrial mechanic",
+            "equipment technician",
+            "plant maintenance"
+          ],
+          "confidence": 0.92
+        },
+        "cnc_operators": {
+          "canonical_name": "CNC Operators",
+          "description": "Operate computer-controlled machine tools",
+          "isco_unit_group": "7223",
+          "synonyms": [
+            "CNC operator",
+            "CNC machinist",
+            "CNC programmer"
+          ],
+          "confidence": 0.92
+        },
+        "sheet_metal_workers": {
+          "canonical_name": "Sheet Metal Workers",
+          "description": "Fabricate and install sheet metal products",
+          "isco_unit_group": "7213",
+          "synonyms": [
+            "sheet metal worker",
+            "sheet metal fabricator"
+          ],
+          "confidence": 0.92
+        },
+        "construction_managers": {
+          "canonical_name": "Construction Managers",
+          "description": "Plan and oversee construction projects",
+          "isco_unit_group": "1323",
+          "synonyms": [
+            "construction manager",
+            "site manager",
+            "project manager construction"
+          ],
+          "confidence": 0.95
+        },
+        "heavy_equipment_operators": {
+          "canonical_name": "Heavy Equipment Operators",
+          "description": "Operate heavy construction and industrial equipment",
+          "isco_unit_group": "8342",
+          "synonyms": [
+            "heavy equipment operator",
+            "crane operator",
+            "excavator operator"
+          ],
+          "confidence": 0.92
+        },
+        "solar_installers": {
+          "canonical_name": "Solar Panel Installers",
+          "description": "Install and maintain solar energy systems",
+          "isco_unit_group": "7411",
+          "synonyms": [
+            "solar installer",
+            "solar technician",
+            "PV installer"
+          ],
+          "confidence": 0.92
+        },
+        "wind_turbine_technicians": {
+          "canonical_name": "Wind Turbine Technicians",
+          "description": "Install and maintain wind turbines",
+          "isco_unit_group": "7412",
+          "synonyms": [
+            "wind technician",
+            "wind turbine tech",
+            "wind energy technician"
+          ],
+          "confidence": 0.92
         }
       }
     }
