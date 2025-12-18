@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
     "version": "3.0.0",
-    "last_updated": "2025-12-18T15:18:48.386867",
+    "last_updated": "2025-12-18T16:10:51.157215",
     "total_mappings": 569,
     "total_professions": 411,
     "total_industry_connections": 234,
@@ -3829,14 +3829,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "strategy_consulting",
             "description": "Corporate Strategy Manager roles in Professional Scientific sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "strategy_consulting",
@@ -3861,14 +3861,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "strategy_consulting",
             "description": "Management Consultant roles in Professional Scientific sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "strategy_consulting",
@@ -3885,7 +3885,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "business_development",
@@ -3933,7 +3933,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Transportation Warehousing",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "operations",
@@ -3949,7 +3949,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "project_management",
@@ -3981,7 +3981,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "investment_banking",
@@ -3998,7 +3998,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "investment_management",
@@ -4015,7 +4015,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "investment_management",
@@ -4032,14 +4032,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "corporate_finance",
             "description": "FP&A Manager roles in Finance Insurance sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "corporate_finance",
@@ -4064,7 +4064,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "corporate_finance",
@@ -4088,7 +4088,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "risk_management",
@@ -4105,7 +4105,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "insurance",
@@ -4122,7 +4122,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "insurance",
@@ -4139,14 +4139,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "accounting",
             "description": "Tax Manager roles in Professional Scientific sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "accounting",
@@ -4163,14 +4163,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "accounting",
             "description": "Auditor roles in Professional Scientific sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "accounting",
@@ -4187,14 +4187,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "human_resources",
             "description": "HR Business Partner roles in Professional Scientific sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "human_resources",
@@ -4219,7 +4219,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "human_resources",
@@ -4243,14 +4243,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "human_resources",
             "description": "Compensation & Benefits Manager roles in Professional Scientific sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "human_resources",
@@ -4267,7 +4267,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "learning_development",
@@ -4291,7 +4291,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "human_resources",
@@ -4308,7 +4308,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "marketing",
@@ -4364,7 +4364,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "marketing",
@@ -4396,7 +4396,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "marketing",
@@ -4420,7 +4420,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "communications",
@@ -4437,14 +4437,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "communications",
             "description": "Corporate Communications Manager roles in Professional Scientific sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "communications",
@@ -4461,7 +4461,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "marketing",
@@ -4478,7 +4478,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "marketing",
@@ -4502,14 +4502,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "legal",
             "description": "Corporate Lawyer roles in Professional Scientific sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "legal",
@@ -4526,14 +4526,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "compliance",
             "description": "Compliance Manager roles in Finance Insurance sector"
           },
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "compliance",
@@ -4550,7 +4550,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "legal",
@@ -4574,7 +4574,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "legal",
@@ -4598,7 +4598,7 @@
             "description": "Policy Analyst roles in Public Administration sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "policy",
@@ -4622,7 +4622,7 @@
             "description": "Government Relations Manager roles in Public Administration sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "policy",
@@ -4639,14 +4639,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "sustainability",
             "description": "ESG Manager roles in Professional Scientific sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "sustainability",
@@ -4663,14 +4663,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "research",
             "description": "Research Scientist roles in Professional Scientific sector"
           },
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "research",
@@ -4695,14 +4695,14 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "clinical_research",
             "description": "Clinical Research Associate roles in Health Care Social sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "clinical_research",
@@ -4719,7 +4719,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "regulatory",
@@ -4750,7 +4750,7 @@
             "description": "Economist roles in Public Administration sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "economics",
@@ -4759,7 +4759,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "economics",
@@ -4775,7 +4775,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "quantitative_finance",
@@ -4792,7 +4792,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "healthcare_admin",
@@ -4809,7 +4809,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "healthcare_admin",
@@ -4826,7 +4826,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "health_it",
@@ -4850,7 +4850,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "drug_safety",
@@ -4867,7 +4867,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "quality",
@@ -4898,7 +4898,7 @@
             "description": "Production quality control, supplier quality, process validation, continuous improvement"
           },
           {
-            "industry": "Medical Device, Life Sciences",
+            "industry": "Manufacturing",
             "employment_share": 0.25,
             "confidence": 0.95,
             "role_type": "quality",
@@ -4921,7 +4921,7 @@
             "description": "AS9100, aerospace quality systems, supplier audits"
           },
           {
-            "industry": "High-Tech",
+            "industry": "Information",
             "employment_share": 0.08,
             "confidence": 0.88,
             "role_type": "quality",
@@ -4935,7 +4935,7 @@
             "description": "GMP compliance, validation protocols, regulatory affairs"
           },
           {
-            "industry": "Food & Beverage",
+            "industry": "Accommodation & Food Services",
             "employment_share": 0.04,
             "confidence": 0.82,
             "role_type": "quality",
@@ -4958,7 +4958,7 @@
             "description": "Industrial Engineer roles in Manufacturing sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "engineering",
@@ -5008,7 +5008,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Transportation Warehousing",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "supply_chain",
@@ -5080,7 +5080,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "architecture",
@@ -5111,7 +5111,7 @@
             "description": "Urban Planner roles in Public Administration sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "planning",
@@ -5128,7 +5128,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "design",
@@ -5152,7 +5152,7 @@
             "description": "UX Researcher roles in Information sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "ux_design",
@@ -5176,7 +5176,7 @@
             "description": "UX Designer roles in Information sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "ux_design",
@@ -5200,7 +5200,7 @@
             "description": "Corporate Trainer roles in Educational Services sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "training",
@@ -5241,7 +5241,7 @@
             "description": "Education Consultant roles in Educational Services sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "education",
@@ -5306,7 +5306,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "psychology",
@@ -5323,7 +5323,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "psychology",
@@ -5347,7 +5347,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "social_services",
@@ -5378,7 +5378,7 @@
             "description": "Data Analyst roles in Information sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "data_analytics",
@@ -5387,7 +5387,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "data_analytics",
@@ -5410,7 +5410,7 @@
             "description": "Data Scientist roles in Information sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "data_science",
@@ -5434,7 +5434,7 @@
             "description": "Business Intelligence Analyst roles in Information sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "data_analytics",
@@ -5443,7 +5443,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "data_analytics",
@@ -5616,7 +5616,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "sustainability",
@@ -5656,7 +5656,7 @@
             "description": "Mining Investment Analyst roles in Mining & Metals sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "investment_analysis",
@@ -5772,7 +5772,7 @@
             "description": "Air Cargo Manager roles in Aviation Management sector"
           },
           {
-            "industry": "Transportation Warehousing",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "cargo",
@@ -5830,7 +5830,7 @@
             "description": "Port Manager roles in Maritime, Ports & Shipping sector"
           },
           {
-            "industry": "Transportation Warehousing",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "port_operations",
@@ -5878,7 +5878,7 @@
             "description": "Maritime Claims Handler roles in Maritime, Ports & Shipping sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "maritime_legal",
@@ -6284,7 +6284,7 @@
             "description": "Wealth Manager roles in Retail Banking, Wealth Management & Private Banking sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "wealth_management",
@@ -6308,7 +6308,7 @@
             "description": "Private Banker roles in Retail Banking, Wealth Management & Private Banking sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "private_banking",
@@ -6332,7 +6332,7 @@
             "description": "Retail Banking Product Manager roles in Retail Banking, Wealth Management & Private Banking sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "product_management",
@@ -6356,7 +6356,7 @@
             "description": "Branch Manager roles in Retail Banking, Wealth Management & Private Banking sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "branch_banking",
@@ -6380,7 +6380,7 @@
             "description": "Financial Advisor roles in Retail Banking, Wealth Management & Private Banking sector"
           },
           {
-            "industry": "Finance Insurance",
+            "industry": "Finance & Insurance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "financial_advisory",
@@ -6622,7 +6622,7 @@
             "description": "Fundraising Manager (Nonprofit) roles in Religious / Cultural Institutions Administration sector"
           },
           {
-            "industry": "Health Care Social",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "fundraising",
@@ -6639,7 +6639,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.45,
             "confidence": 0.95,
             "role_type": "core"
@@ -6665,7 +6665,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.05,
             "confidence": 0.82,
             "role_type": "support"
@@ -6687,7 +6687,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -6699,7 +6699,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.12,
             "confidence": 0.85,
             "role_type": "core"
@@ -6728,7 +6728,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -6748,7 +6748,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -6769,7 +6769,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.48,
             "confidence": 0.95,
             "role_type": "core"
@@ -6795,7 +6795,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -6810,7 +6810,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.55,
             "confidence": 0.95,
             "role_type": "core"
@@ -6830,7 +6830,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
@@ -6851,7 +6851,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.6,
             "confidence": 0.95,
             "role_type": "core"
@@ -6871,7 +6871,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -6892,7 +6892,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.58,
             "confidence": 0.95,
             "role_type": "core"
@@ -6918,7 +6918,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.06,
             "confidence": 0.8,
             "role_type": "support"
@@ -6933,7 +6933,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.52,
             "confidence": 0.95,
             "role_type": "core"
@@ -6953,7 +6953,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -6974,7 +6974,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -6994,7 +6994,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
@@ -7016,7 +7016,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.45,
             "confidence": 0.95,
             "role_type": "core"
@@ -7042,7 +7042,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.8,
             "role_type": "support"
@@ -7057,7 +7057,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.4,
             "confidence": 0.95,
             "role_type": "core"
@@ -7077,7 +7077,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -7098,7 +7098,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core"
@@ -7110,7 +7110,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.15,
             "confidence": 0.88,
             "role_type": "core"
@@ -7118,7 +7118,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.12,
             "confidence": 0.85,
             "role_type": "support"
@@ -7130,7 +7130,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.08,
             "confidence": 0.8,
             "role_type": "support"
@@ -7146,7 +7146,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core"
@@ -7166,19 +7166,19 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.07,
             "confidence": 0.8,
             "role_type": "support"
@@ -7194,7 +7194,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.42,
             "confidence": 0.95,
             "role_type": "core"
@@ -7206,7 +7206,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.15,
             "confidence": 0.9,
             "role_type": "core"
@@ -7214,7 +7214,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -7236,7 +7236,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.45,
             "confidence": 0.95,
             "role_type": "core"
@@ -7256,7 +7256,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -7278,7 +7278,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -7298,7 +7298,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -7325,7 +7325,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.52,
             "confidence": 0.95,
             "role_type": "core"
@@ -7345,7 +7345,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.08,
             "confidence": 0.85,
             "role_type": "support"
@@ -7372,7 +7372,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -7392,7 +7392,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -7420,7 +7420,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.48,
             "confidence": 0.95,
             "role_type": "core"
@@ -7446,7 +7446,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Medical Device",
+            "industry": "Manufacturing",
             "employment_share": 0.05,
             "confidence": 0.82,
             "role_type": "support"
@@ -7467,7 +7467,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.4,
             "confidence": 0.95,
             "role_type": "core"
@@ -7514,13 +7514,13 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.52,
             "confidence": 0.95,
             "role_type": "core"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.18,
             "confidence": 0.9,
             "role_type": "core"
@@ -7540,13 +7540,13 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
           },
           {
-            "industry": "Transportation",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -7561,13 +7561,13 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.55,
             "confidence": 0.95,
             "role_type": "core"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.18,
             "confidence": 0.9,
             "role_type": "core"
@@ -7587,13 +7587,13 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
           },
           {
-            "industry": "Transportation",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.04,
             "confidence": 0.78,
             "role_type": "support"
@@ -7608,13 +7608,13 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.55,
             "confidence": 0.95,
             "role_type": "core"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.18,
             "confidence": 0.9,
             "role_type": "core"
@@ -7634,13 +7634,13 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
           },
           {
-            "industry": "Transportation",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.04,
             "confidence": 0.78,
             "role_type": "support"
@@ -7675,7 +7675,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Medical Device",
+            "industry": "Manufacturing",
             "employment_share": 0.12,
             "confidence": 0.88,
             "role_type": "support"
@@ -7722,7 +7722,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Medical Device",
+            "industry": "Manufacturing",
             "employment_share": 0.12,
             "confidence": 0.88,
             "role_type": "support"
@@ -7734,7 +7734,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Industrial Automation",
+            "industry": "Manufacturing",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
@@ -7749,7 +7749,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.45,
             "confidence": 0.95,
             "role_type": "core"
@@ -7769,13 +7769,13 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Supply Chain",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.07,
             "confidence": 0.8,
             "role_type": "support"
@@ -7790,19 +7790,19 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.65,
             "confidence": 0.95,
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.2,
             "confidence": 0.88,
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -7816,7 +7816,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.03,
             "confidence": 0.75,
             "role_type": "support"
@@ -7831,7 +7831,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.3,
             "confidence": 0.95,
             "role_type": "core"
@@ -7843,7 +7843,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.15,
             "confidence": 0.88,
             "role_type": "support"
@@ -7851,13 +7851,13 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.12,
             "confidence": 0.85,
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
@@ -7885,7 +7885,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core"
@@ -7911,7 +7911,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
@@ -7923,7 +7923,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -7951,7 +7951,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.18,
             "confidence": 0.9,
             "role_type": "core"
@@ -7959,7 +7959,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -7987,7 +7987,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.28,
             "confidence": 0.95,
             "role_type": "core"
@@ -8007,7 +8007,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -8035,7 +8035,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core"
@@ -8055,13 +8055,13 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -8109,13 +8109,13 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -8131,7 +8131,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Marketing & Advertising",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core"
@@ -8143,7 +8143,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.15,
             "confidence": 0.88,
             "role_type": "support"
@@ -8163,7 +8163,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.08,
             "confidence": 0.8,
             "role_type": "support"
@@ -8191,7 +8191,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -8199,7 +8199,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
@@ -8211,7 +8211,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Energy",
+            "industry": "Utilities",
             "employment_share": 0.03,
             "confidence": 0.78,
             "role_type": "support"
@@ -8233,7 +8233,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.22,
             "confidence": 0.92,
             "role_type": "core"
@@ -8259,7 +8259,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.06,
             "confidence": 0.8,
             "role_type": "support"
@@ -8275,7 +8275,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.4,
             "confidence": 0.95,
             "role_type": "core"
@@ -8323,7 +8323,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -8343,7 +8343,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -8364,7 +8364,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.55,
             "confidence": 0.95,
             "role_type": "core"
@@ -8384,7 +8384,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
@@ -8411,7 +8411,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.45,
             "confidence": 0.95,
             "role_type": "core"
@@ -8437,7 +8437,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.8,
             "role_type": "support"
@@ -8452,7 +8452,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.58,
             "confidence": 0.95,
             "role_type": "core"
@@ -8472,7 +8472,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
@@ -8499,7 +8499,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.18,
             "confidence": 0.92,
             "role_type": "core"
@@ -8525,19 +8525,19 @@
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.08,
             "confidence": 0.8,
             "role_type": "support"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -8559,13 +8559,13 @@
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.2,
             "confidence": 0.92,
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.15,
             "confidence": 0.88,
             "role_type": "support"
@@ -8591,7 +8591,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -8607,7 +8607,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.4,
             "confidence": 0.95,
             "role_type": "core"
@@ -8633,7 +8633,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Medical Device",
+            "industry": "Manufacturing",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -8661,13 +8661,13 @@
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.25,
             "confidence": 0.92,
             "role_type": "core"
           },
           {
-            "industry": "Marketing & Advertising",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.18,
             "confidence": 0.9,
             "role_type": "core"
@@ -8681,7 +8681,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
@@ -8708,13 +8708,13 @@
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.22,
             "confidence": 0.92,
             "role_type": "core"
           },
           {
-            "industry": "Marketing & Advertising",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.15,
             "confidence": 0.9,
             "role_type": "core"
@@ -8740,7 +8740,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -8755,7 +8755,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.55,
             "confidence": 0.95,
             "role_type": "core"
@@ -8775,13 +8775,13 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Marketing & Advertising",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.06,
             "confidence": 0.8,
             "role_type": "support"
@@ -8796,7 +8796,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -8808,7 +8808,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.12,
             "confidence": 0.85,
             "role_type": "core"
@@ -8837,19 +8837,19 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Marketing & Advertising",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.25,
             "confidence": 0.92,
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.18,
             "confidence": 0.88,
             "role_type": "core"
@@ -8884,7 +8884,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.38,
             "confidence": 0.95,
             "role_type": "core"
@@ -8904,7 +8904,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -8916,7 +8916,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.07,
             "confidence": 0.8,
             "role_type": "support"
@@ -8932,19 +8932,19 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.75,
             "confidence": 0.98,
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.1,
             "confidence": 0.9,
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.08,
             "confidence": 0.85,
             "role_type": "support"
@@ -8974,19 +8974,19 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.85,
             "confidence": 0.98,
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.08,
             "confidence": 0.9,
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.05,
             "confidence": 0.85,
             "role_type": "support"
@@ -9010,19 +9010,19 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.8,
             "confidence": 0.98,
             "role_type": "core"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
@@ -9030,7 +9030,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Sports & Recreation",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -9046,7 +9046,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -9066,7 +9066,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
@@ -9082,13 +9082,13 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.75,
             "confidence": 0.95,
             "role_type": "core"
           },
           {
-            "industry": "Medical Research",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.15,
             "confidence": 0.9,
             "role_type": "core"
@@ -9102,7 +9102,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
@@ -9130,7 +9130,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "core"
@@ -9144,7 +9144,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Transportation",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
@@ -9186,13 +9186,13 @@
             "role_type": "support"
           },
           {
-            "industry": "Energy",
+            "industry": "Utilities",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
           },
           {
-            "industry": "Medical Device",
+            "industry": "Manufacturing",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
@@ -9268,7 +9268,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Energy",
+            "industry": "Utilities",
             "employment_share": 0.18,
             "confidence": 0.9,
             "role_type": "core"
@@ -9288,7 +9288,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Paper & Pulp",
+            "industry": "Manufacturing",
             "employment_share": 0.07,
             "confidence": 0.8,
             "role_type": "support"
@@ -9310,7 +9310,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.25,
             "confidence": 0.92,
             "role_type": "core"
@@ -9352,13 +9352,13 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Medical Device",
+            "industry": "Manufacturing",
             "employment_share": 0.4,
             "confidence": 0.95,
             "role_type": "core"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.25,
             "confidence": 0.92,
             "role_type": "core"
@@ -9378,13 +9378,13 @@
             "role_type": "support"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
           },
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -9412,7 +9412,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.12,
             "confidence": 0.88,
             "role_type": "support"
@@ -9426,7 +9426,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Transportation",
+            "industry": "Transportation & Warehousing",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
@@ -9448,7 +9448,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.2,
             "confidence": 0.92,
             "role_type": "core"
@@ -9468,7 +9468,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
@@ -9490,19 +9490,19 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.85,
             "confidence": 0.98,
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.1,
             "confidence": 0.9,
             "role_type": "support"
           },
           {
-            "industry": "Non-Profit",
+            "industry": "Other Services (Except Public Administration)",
             "employment_share": 0.05,
             "confidence": 0.85,
             "role_type": "support"
@@ -9519,19 +9519,19 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Education",
+            "industry": "Educational Services",
             "employment_share": 0.9,
             "confidence": 0.98,
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.05,
             "confidence": 0.85,
             "role_type": "support"
           },
           {
-            "industry": "Research Institutions",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.05,
             "confidence": 0.85,
             "role_type": "support"
@@ -9568,7 +9568,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -9616,7 +9616,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
@@ -9650,7 +9650,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -9700,7 +9700,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -9712,7 +9712,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.05,
             "confidence": 0.76,
             "role_type": "support"
@@ -9748,7 +9748,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Shipbuilding",
+            "industry": "Manufacturing",
             "employment_share": 0.05,
             "confidence": 0.82,
             "role_type": "support"
@@ -9760,7 +9760,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Oil & Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.03,
             "confidence": 0.78,
             "role_type": "support"
@@ -9808,7 +9808,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
@@ -9856,7 +9856,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.8,
             "role_type": "support"
@@ -9912,7 +9912,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.6,
             "confidence": 0.95,
             "role_type": "core"
@@ -9932,7 +9932,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
@@ -9954,7 +9954,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -9974,7 +9974,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -10003,7 +10003,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.28,
             "confidence": 0.95,
             "role_type": "core"
@@ -10023,7 +10023,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -10052,7 +10052,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.42,
             "confidence": 0.95,
             "role_type": "core"
@@ -10064,7 +10064,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.15,
             "confidence": 0.9,
             "role_type": "core"
@@ -10072,7 +10072,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -10095,7 +10095,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -10115,7 +10115,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
@@ -10138,7 +10138,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -10158,7 +10158,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -10186,7 +10186,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.55,
             "confidence": 0.95,
             "role_type": "core"
@@ -10206,7 +10206,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
@@ -10254,13 +10254,13 @@
             "role_type": "support"
           },
           {
-            "industry": "Energy",
+            "industry": "Utilities",
             "employment_share": 0.08,
             "confidence": 0.82,
             "role_type": "support"
           },
           {
-            "industry": "Medical Device",
+            "industry": "Manufacturing",
             "employment_share": 0.05,
             "confidence": 0.8,
             "role_type": "support"
@@ -10277,7 +10277,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -10297,7 +10297,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -10332,7 +10332,7 @@
             "description": "UX Researcher roles in Information sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "ux_design",
@@ -10357,7 +10357,7 @@
             "description": "UX Researcher roles in Information sector"
           },
           {
-            "industry": "Professional Scientific",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.2,
             "confidence": 0.9,
             "role_type": "ux_design",
@@ -10375,7 +10375,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.5,
             "confidence": 0.95,
             "role_type": "core"
@@ -10387,7 +10387,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.12,
             "confidence": 0.85,
             "role_type": "core"
@@ -10417,7 +10417,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.45,
             "confidence": 0.95,
             "role_type": "core"
@@ -10443,7 +10443,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.8,
             "role_type": "support"
@@ -10459,7 +10459,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.45,
             "confidence": 0.95,
             "role_type": "core"
@@ -10485,7 +10485,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.8,
             "role_type": "support"
@@ -10501,7 +10501,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.58,
             "confidence": 0.95,
             "role_type": "core"
@@ -10527,7 +10527,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.06,
             "confidence": 0.8,
             "role_type": "support"
@@ -10543,7 +10543,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.55,
             "confidence": 0.95,
             "role_type": "core"
@@ -10563,7 +10563,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.07,
             "confidence": 0.82,
             "role_type": "support"
@@ -10591,7 +10591,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Marketing & Advertising",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core"
@@ -10603,7 +10603,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.15,
             "confidence": 0.88,
             "role_type": "support"
@@ -10623,7 +10623,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.08,
             "confidence": 0.8,
             "role_type": "support"
@@ -10640,7 +10640,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Marketing & Advertising",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core"
@@ -10652,7 +10652,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.15,
             "confidence": 0.88,
             "role_type": "support"
@@ -10672,7 +10672,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.08,
             "confidence": 0.8,
             "role_type": "support"
@@ -10689,7 +10689,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Marketing & Advertising",
+            "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.35,
             "confidence": 0.95,
             "role_type": "core"
@@ -10701,7 +10701,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.15,
             "confidence": 0.88,
             "role_type": "support"
@@ -10721,7 +10721,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Media & Entertainment",
+            "industry": "Arts, Entertainment & Recreation",
             "employment_share": 0.08,
             "confidence": 0.8,
             "role_type": "support"
@@ -10738,7 +10738,7 @@
       "industry_distribution": {
         "primary_industries": [
           {
-            "industry": "Information Technology",
+            "industry": "Information",
             "employment_share": 0.42,
             "confidence": 0.95,
             "role_type": "core"
@@ -10750,7 +10750,7 @@
             "role_type": "core"
           },
           {
-            "industry": "Government",
+            "industry": "Public Administration",
             "employment_share": 0.15,
             "confidence": 0.9,
             "role_type": "core"
@@ -10758,7 +10758,7 @@
         ],
         "secondary_industries": [
           {
-            "industry": "Health Care",
+            "industry": "Health Care & Social Assistance",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -12427,7 +12427,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -12474,7 +12474,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -12521,7 +12521,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -12568,7 +12568,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -12615,7 +12615,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -12662,7 +12662,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.05,
             "confidence": 0.78,
             "role_type": "support"
@@ -13662,7 +13662,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -13709,7 +13709,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -13756,7 +13756,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -13803,7 +13803,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -13850,7 +13850,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -13897,7 +13897,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -13944,7 +13944,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -13991,7 +13991,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -14038,7 +14038,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -14085,7 +14085,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.85,
             "role_type": "support"
@@ -15134,7 +15134,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
@@ -15175,7 +15175,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
@@ -15216,7 +15216,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
@@ -15257,7 +15257,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
@@ -15298,7 +15298,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
@@ -15339,7 +15339,7 @@
             "role_type": "support"
           },
           {
-            "industry": "Mining, Quarrying & Oil/Gas",
+            "industry": "Mining, Quarrying & Oil/Gas Extraction",
             "employment_share": 0.1,
             "confidence": 0.82,
             "role_type": "support"
