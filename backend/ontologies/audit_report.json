@@ -1,0 +1,57 @@
+{
+  "generated": "2025-12-19T20:01:23.817917",
+  "checks_passed": 8,
+  "checks_failed": 0,
+  "checks_warning": 3,
+  "issues": [
+    {
+      "severity": "warning",
+      "category": "bidirectional",
+      "message": "High asymmetry ratio (90.4%) - I2P may need expansion",
+      "fix": "Add more profession entries to industry_to_professions.json"
+    },
+    {
+      "severity": "warning",
+      "category": "skill_coverage",
+      "message": "Large imbalance in skill coverage across career levels",
+      "fix": null
+    },
+    {
+      "severity": "warning",
+      "category": "scenarios",
+      "message": "Only 2 professions have Python skill mapped",
+      "fix": "Add Python skill to more tech professions in SPM"
+    }
+  ],
+  "metrics": {
+    "bidirectional": {
+      "p2i_edges": 1775,
+      "i2p_edges": 435,
+      "asymmetric_ratio": 0.903661971830986
+    },
+    "orphans": {
+      "total": 382,
+      "connected": 260,
+      "orphan_count": 122,
+      "orphan_ratio": 0.3193717277486911
+    },
+    "key_consistency": {
+      "overlap": 254,
+      "p2i_only": 177,
+      "spm_only": 2,
+      "mismatches": 0,
+      "coverage": 0.5893271461716937
+    },
+    "entropy": {
+      "average": 1.4910008158394548
+    },
+    "standards": {
+      "isco_pct": 92.42819843342036,
+      "naics_pct": 97.22222222222221
+    },
+    "synonyms": {
+      "prof_avg": 4.274869109947644,
+      "ind_avg": 4.3046875
+    }
+  }
+}

@@ -20,22 +20,22 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Set
 
-# Baseline counts - Updated 2025-12-19 after fixing duplicate healthcare_social key
+# Baseline counts - Updated 2025-12-19 after cross-domain expansion
 BASELINE = {
     "nodes": {
         "professions": 20,
-        "industries": 36,  # was 37, removed duplicate health_care_social
+        "industries": 36,
         "skills": 1197,
         "career_levels": 12,
         "total": 1265,
     },
     "edges": {
-        "profession_to_industries": 1721,
-        "industry_to_professions": 467,
-        "skill_profession_mappings": 2960,
+        "profession_to_industries": 1793,  # +72 edges (20 new professions + key aliases)
+        "industry_to_professions": 488,    # +21 edges for underserved sectors
+        "skill_profession_mappings": 3004, # +44 domain-specific skill mappings
         "education_to_professions": 145,
         "education_to_industries": 0,
-        "total": 5293,
+        "total": 5430,
     },
 }
 

@@ -198,122 +198,185 @@
         "airline_operations_manager": {
           "canonical_name": "Airline Operations Manager",
           "description": "Manage airline flight operations, scheduling, and crew management",
-          "synonyms": ["flight operations manager", "airline ops"],
-          "confidence": 0.90
+          "synonyms": [
+            "flight operations manager",
+            "airline ops"
+          ],
+          "confidence": 0.9
         },
         "airline_revenue_manager": {
           "canonical_name": "Airline Revenue Manager",
           "description": "Optimize airline pricing and revenue through demand forecasting",
-          "synonyms": ["revenue management", "yield manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "revenue management",
+            "yield manager"
+          ],
+          "confidence": 0.9
         },
         "airport_manager": {
           "canonical_name": "Airport Manager",
           "description": "Oversee airport operations, facilities, and safety compliance",
-          "synonyms": ["airport operations manager", "aerodrome manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "airport operations manager",
+            "aerodrome manager"
+          ],
+          "confidence": 0.9
         },
         "aviation_safety_manager": {
           "canonical_name": "Aviation Safety Manager",
           "description": "Ensure aviation safety compliance and risk management",
-          "synonyms": ["flight safety manager", "SMS manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "flight safety manager",
+            "SMS manager"
+          ],
+          "confidence": 0.9
         },
         "air_cargo_manager": {
           "canonical_name": "Air Cargo Manager",
           "description": "Manage air freight operations and logistics",
-          "synonyms": ["cargo operations manager", "freight manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "cargo operations manager",
+            "freight manager"
+          ],
+          "confidence": 0.9
         },
         "branch_manager": {
           "canonical_name": "Branch Manager",
           "description": "Manage retail or bank branch operations and staff",
-          "synonyms": ["store manager", "retail manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "store manager",
+            "retail manager"
+          ],
+          "confidence": 0.9
         },
         "club_general_manager": {
           "canonical_name": "Club General Manager",
           "description": "Manage hospitality club operations and member services",
-          "synonyms": ["club manager", "GM"],
-          "confidence": 0.90
+          "synonyms": [
+            "club manager",
+            "GM"
+          ],
+          "confidence": 0.9
         },
         "clienteling_manager": {
           "canonical_name": "Clienteling Manager",
           "description": "Build luxury retail client relationships and personalized service",
-          "synonyms": ["client relations manager", "VIP manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "client relations manager",
+            "VIP manager"
+          ],
+          "confidence": 0.9
         },
         "community_relations_manager": {
           "canonical_name": "Community Relations Manager",
           "description": "Manage corporate community engagement and CSR programs",
-          "synonyms": ["community manager", "CSR manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "community manager",
+            "CSR manager"
+          ],
+          "confidence": 0.9
         },
         "content_acquisition_manager": {
           "canonical_name": "Content Acquisition Manager",
           "description": "Acquire and license media content for streaming platforms",
-          "synonyms": ["content licensing", "media acquisitions"],
-          "confidence": 0.90
+          "synonyms": [
+            "content licensing",
+            "media acquisitions"
+          ],
+          "confidence": 0.9
         },
         "customer_value_manager": {
           "canonical_name": "Customer Value Manager",
           "description": "Maximize customer lifetime value through retention strategies",
-          "synonyms": ["CLV manager", "customer success manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "CLV manager",
+            "customer success manager"
+          ],
+          "confidence": 0.9
         },
         "destination_marketing_manager": {
           "canonical_name": "Destination Marketing Manager",
           "description": "Promote tourism destinations and travel experiences",
-          "synonyms": ["tourism marketing manager", "DMO manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "tourism marketing manager",
+            "DMO manager"
+          ],
+          "confidence": 0.9
         },
         "energy_commercial_manager": {
           "canonical_name": "Energy Commercial Manager",
           "description": "Manage commercial energy contracts and trading relationships",
-          "synonyms": ["energy sales manager", "power commercial"],
-          "confidence": 0.90
+          "synonyms": [
+            "energy sales manager",
+            "power commercial"
+          ],
+          "confidence": 0.9
         },
         "energy_regulatory_affairs_manager": {
           "canonical_name": "Energy Regulatory Affairs Manager",
           "description": "Navigate energy sector regulations and compliance",
-          "synonyms": ["regulatory manager", "energy policy manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "regulatory manager",
+            "energy policy manager"
+          ],
+          "confidence": 0.9
         },
         "energy_trader": {
           "canonical_name": "Energy Trader",
           "description": "Trade energy commodities including power, gas, and oil",
-          "synonyms": ["power trader", "gas trader", "commodity trader"],
-          "confidence": 0.90
+          "synonyms": [
+            "power trader",
+            "gas trader",
+            "commodity trader"
+          ],
+          "confidence": 0.9
         },
         "agri_commodity_trader": {
           "canonical_name": "Agricultural Commodity Trader",
           "description": "Trade agricultural commodities and manage supply chain",
-          "synonyms": ["grain trader", "soft commodities trader"],
-          "confidence": 0.90
+          "synonyms": [
+            "grain trader",
+            "soft commodities trader"
+          ],
+          "confidence": 0.9
         },
         "agribusiness_strategy_manager": {
           "canonical_name": "Agribusiness Strategy Manager",
           "description": "Develop strategic plans for agricultural enterprises",
-          "synonyms": ["agri strategy", "farm business manager"],
-          "confidence": 0.90
+          "synonyms": [
+            "agri strategy",
+            "farm business manager"
+          ],
+          "confidence": 0.9
         },
         "bunker_trader": {
           "canonical_name": "Bunker Trader",
           "description": "Trade marine fuel and ship bunkering services",
-          "synonyms": ["marine fuel trader", "shipping fuel"],
-          "confidence": 0.90
+          "synonyms": [
+            "marine fuel trader",
+            "shipping fuel"
+          ],
+          "confidence": 0.9
         },
         "carbon_ghg_analyst": {
           "canonical_name": "Carbon & GHG Analyst",
           "description": "Analyze greenhouse gas emissions and carbon footprint",
-          "synonyms": ["carbon analyst", "sustainability analyst", "GHG specialist"],
-          "confidence": 0.90
+          "synonyms": [
+            "carbon analyst",
+            "sustainability analyst",
+            "GHG specialist"
+          ],
+          "confidence": 0.9
         },
         "fashion_buyer": {
           "canonical_name": "Fashion Buyer",
           "description": "Select and purchase fashion merchandise for retail",
-          "synonyms": ["retail buyer", "merchandise buyer", "apparel buyer"],
-          "confidence": 0.90
+          "synonyms": [
+            "retail buyer",
+            "merchandise buyer",
+            "apparel buyer"
+          ],
+          "confidence": 0.9
         }
       },
       "confidence": 0.95
@@ -5919,7 +5982,7 @@
           "canonical_name": "Content Creators & Social Media Specialists",
           "description": "Create and manage digital content for social media and marketing",
           "isco_unit_group": "2431",
-          "confidence": 0.90
+          "confidence": 0.9
         },
         "strategy_manager": {
           "canonical_name": "Corporate Strategy Manager",
@@ -5931,7 +5994,7 @@
           "canonical_name": "Environmental Consultants",
           "description": "Advise on environmental regulations and sustainability practices",
           "isco_unit_group": "2133",
-          "confidence": 0.90
+          "confidence": 0.9
         },
         "environmental_analysts": {
           "canonical_name": "Environmental Analysts",
@@ -5955,7 +6018,7 @@
           "canonical_name": "Policy Analysts",
           "description": "Research and analyze public policy issues",
           "isco_unit_group": "2422",
-          "confidence": 0.90
+          "confidence": 0.9
         },
         "public_affairs_managers": {
           "canonical_name": "Public Affairs Managers",
@@ -5973,7 +6036,7 @@
           "canonical_name": "Change Management Consultants",
           "description": "Guide organizational change and transformation initiatives",
           "isco_unit_group": "2421",
-          "confidence": 0.90
+          "confidence": 0.9
         }
       }
     }

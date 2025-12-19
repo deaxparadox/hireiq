@@ -590,6 +590,32 @@
               "to_key": "mle"
             }
           ]
+        },
+        "core_professions": {
+          "professions": [
+            {
+              "to_key": "journalist",
+              "to_name": "Reporters and Correspondents",
+              "weight": 0.08,
+              "employment_share": 0.08
+            }
+          ]
+        },
+        "support_professions": {
+          "professions": [
+            {
+              "to_key": "video_editor",
+              "to_name": "Film and Video Editors",
+              "weight": 0.05,
+              "employment_share": 0.05
+            },
+            {
+              "to_key": "broadcast_technician",
+              "to_name": "Broadcast Technicians",
+              "weight": 0.04,
+              "employment_share": 0.04
+            }
+          ]
         }
       },
       "confidence": 0.93
@@ -1392,402 +1418,70 @@
       "confidence": 0.91
     },
     "healthcare_social": {
-      "canonical_name": "Health Care & Social Assistance",
-      "description": "Medical services, hospitals, social services, and healthcare support",
+      "canonical_name": "Healthcare & Social Assistance",
+      "description": "Industry mapping for Healthcare & Social Assistance",
       "profession_opportunities": {
-        "medical_professionals": {
-          "category_name": "Medical & Healthcare Professionals",
+        "core_professions": {
+          "category_name": "Core Professions",
           "professions": [
             {
               "profession": "Health Professionals",
-              "demand_level": "very_high",
-              "growth_trend": "strong_growth",
-              "salary_range": "very_high",
-              "employment_share": 0.35,
-              "entry_paths": [
-                "Medicine",
-                "Healthcare",
-                "Medical Sciences"
-              ],
-              "description": "Doctors, specialists, advanced practice nurses",
+              "to_key": "health_professionals",
               "to_name": "Health Professionals",
-              "to_key": "health_professionals"
-            },
-            {
-              "profession": "Health Associate Professionals",
-              "demand_level": "very_high",
-              "growth_trend": "strong_growth",
-              "salary_range": "medium",
-              "employment_share": 0.28,
-              "entry_paths": [
-                "Nursing",
-                "Allied Health",
-                "Medical Technology"
-              ],
-              "description": "Nurses, medical technicians, therapists",
-              "to_name": "Health Associate Professionals",
-              "to_key": "health_associate"
-            }
-          ]
-        },
-        "care_support": {
-          "category_name": "Care & Support Services",
-          "professions": [
-            {
-              "profession": "Personal Care Workers",
-              "demand_level": "high",
-              "growth_trend": "strong_growth",
-              "salary_range": "low",
-              "employment_share": 0.15,
-              "entry_paths": [
-                "Healthcare Support",
-                "Social Services",
-                "Personal Care"
-              ],
-              "description": "Home health aides, personal care assistants, childcare",
-              "to_name": "Personal Care Workers",
-              "to_key": "eldercare_workers"
-            },
-            {
-              "profession": "Legal, Social & Cultural Professionals",
               "demand_level": "moderate",
-              "growth_trend": "moderate_growth",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Health Professionals"
+            },
+            {
+              "profession": "Nurses",
+              "to_key": "nurses",
+              "to_name": "Nurses",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Nurses"
+            },
+            {
+              "profession": "Healthcare Administrators",
+              "to_key": "healthcare_administrator",
+              "to_name": "Healthcare Administrators",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Healthcare Administrators"
+            },
+            {
+              "profession": "Medical Technologists",
+              "to_key": "medical_technologists",
+              "to_name": "Medical Technologists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
               "salary_range": "medium",
               "employment_share": 0.08,
-              "entry_paths": [
-                "Social Work",
-                "Psychology",
-                "Counseling"
-              ],
-              "description": "Social workers, counselors, community health workers",
-              "to_name": "Legal, Social & Cultural Professionals",
-              "to_key": "legal_professionals"
-            }
-          ]
-        },
-        "healthcare_administration": {
-          "category_name": "Healthcare Administration",
-          "professions": [
-            {
-              "profession": "Administrative & Commercial Managers",
-              "demand_level": "moderate",
-              "growth_trend": "moderate_growth",
-              "salary_range": "high",
-              "employment_share": 0.06,
-              "entry_paths": [
-                "Healthcare Administration",
-                "Business",
-                "Health Services Management"
-              ],
-              "description": "Healthcare administrators, hospital managers",
-              "to_name": "Administrative & Commercial Managers",
-              "to_key": "administrative_managers"
+              "entry_paths": [],
+              "description": "Common profession in Medical Technologists"
             },
             {
-              "profession": "Business & Administration Associate Professionals",
+              "profession": "Social Workers",
+              "to_key": "social_worker",
+              "to_name": "Social Workers",
               "demand_level": "moderate",
-              "growth_trend": "moderate_growth",
+              "growth_trend": "stable",
               "salary_range": "medium",
-              "employment_share": 0.05,
-              "entry_paths": [
-                "Healthcare Administration",
-                "Business",
-                "Health Information"
-              ],
-              "description": "Medical records, healthcare coordination, administrative support",
-              "to_name": "Business & Administration Associate Professionals",
-              "to_key": "business_admin_associate"
-            }
-          ]
-        },
-        "health_technology": {
-          "category_name": "Health Technology & Innovation",
-          "professions": [
-            {
-              "profession": "Software & Applications Developers",
-              "demand_level": "high",
-              "growth_trend": "explosive_growth",
-              "salary_range": "high",
-              "employment_share": 0.02,
-              "entry_paths": [
-                "Health Informatics",
-                "Computer Science",
-                "Biomedical Engineering"
-              ],
-              "description": "Electronic health records, medical software, telemedicine platforms",
-              "to_name": "Software & Applications Developers",
-              "to_key": "software_developers"
-            },
-            {
-              "profession": "Data Scientists & Analysts",
-              "demand_level": "high",
-              "growth_trend": "explosive_growth",
-              "salary_range": "high",
-              "employment_share": 0.01,
-              "entry_paths": [
-                "Health Informatics",
-                "Data Science",
-                "Biostatistics"
-              ],
-              "description": "Healthcare analytics, clinical research, population health",
-              "to_name": "Data Scientists & Analysts",
-              "to_key": "data_scientists"
-            }
-          ]
-        },
-        "clinical_research": {
-          "category_name": "Clinical & Regulatory",
-          "professions": [
-            {
-              "profession": "Clinical Research Associate",
-              "demand_level": "high",
-              "growth_trend": "strong_growth",
-              "salary_range": "high",
-              "employment_share": 0.04,
-              "entry_paths": [
-                "Life Sciences",
-                "Clinical Research"
-              ],
-              "description": "Clinical trial monitoring and management",
-              "to_name": "Clinical Research Associate",
-              "to_key": "clinical_research_associate"
-            },
-            {
-              "profession": "Drug Safety Specialist",
-              "demand_level": "high",
-              "growth_trend": "strong_growth",
-              "salary_range": "high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Pharmacology",
-                "Life Sciences"
-              ],
-              "description": "Pharmacovigilance and drug safety",
-              "to_name": "Drug Safety Specialist",
-              "to_key": "pharmacovigilance_specialist"
-            },
-            {
-              "profession": "RA Specialist",
-              "demand_level": "high",
-              "growth_trend": "strong_growth",
-              "salary_range": "high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Life Sciences",
-                "Regulatory Affairs"
-              ],
-              "description": "Regulatory submissions and compliance",
-              "to_name": "RA Specialist",
-              "to_key": "regulatory_affairs_specialist"
-            },
-            {
-              "profession": "Healthcare Administrator",
-              "demand_level": "high",
-              "growth_trend": "strong_growth",
-              "salary_range": "high",
-              "employment_share": 0.05,
-              "entry_paths": [
-                "Healthcare Administration",
-                "MBA Healthcare"
-              ],
-              "description": "Hospital and healthcare operations management",
-              "to_name": "Healthcare Administrator",
-              "to_key": "healthcare_administrator"
-            }
-          ]
-        },
-        "compliance": {
-          "category_name": "Compliance",
-          "professions": [
-            {
-              "profession": "Compliance Manager",
-              "demand_level": "very_high",
-              "growth_trend": "strong_growth",
-              "salary_range": "high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Relevant Experience"
-              ],
-              "description": "Compliance Manager in Health Care Social sector",
-              "to_name": "Compliance Manager",
-              "to_key": "compliance_manager"
-            }
-          ]
-        },
-        "research": {
-          "category_name": "Research",
-          "professions": [
-            {
-              "profession": "Research Scientist",
-              "demand_level": "high",
-              "growth_trend": "moderate_growth",
-              "salary_range": "high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Relevant Experience"
-              ],
-              "description": "Research Scientist in Health Care Social sector",
-              "to_name": "Research Scientist",
-              "to_key": "research_scientist"
-            }
-          ]
-        },
-        "regulatory": {
-          "category_name": "Regulatory",
-          "professions": [
-            {
-              "profession": "Regulatory Affairs Specialist",
-              "demand_level": "high",
-              "growth_trend": "moderate_growth",
-              "salary_range": "high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Relevant Experience"
-              ],
-              "description": "Regulatory Affairs Specialist in Health Care Social sector",
-              "to_name": "Regulatory Affairs Specialist",
-              "to_key": "regulatory_affairs_specialist"
-            }
-          ]
-        },
-        "healthcare_admin": {
-          "category_name": "Healthcare Admin",
-          "professions": [
-            {
-              "profession": "Medical Affairs Manager",
-              "demand_level": "high",
-              "growth_trend": "strong_growth",
-              "salary_range": "very_high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Relevant Experience"
-              ],
-              "description": "Medical Affairs Manager in Health Care Social sector",
-              "to_name": "Medical Affairs Manager",
-              "to_key": "medical_affairs_manager"
-            }
-          ]
-        },
-        "health_it": {
-          "category_name": "Health It",
-          "professions": [
-            {
-              "profession": "Health Informatics Specialist",
-              "demand_level": "very_high",
-              "growth_trend": "strong_growth",
-              "salary_range": "high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Relevant Experience"
-              ],
-              "description": "Health Informatics Specialist in Health Care Social sector",
-              "to_name": "Health Informatics Specialist",
-              "to_key": "health_informatics_specialist"
-            }
-          ]
-        },
-        "drug_safety": {
-          "category_name": "Drug Safety",
-          "professions": [
-            {
-              "profession": "Pharmacovigilance Specialist",
-              "demand_level": "high",
-              "growth_trend": "moderate_growth",
-              "salary_range": "high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Relevant Experience"
-              ],
-              "description": "Pharmacovigilance Specialist in Health Care Social sector",
-              "to_name": "Pharmacovigilance Specialist",
-              "to_key": "pharmacovigilance_specialist"
-            }
-          ]
-        },
-        "quality": {
-          "category_name": "Quality",
-          "professions": [
-            {
-              "profession": "Quality Assurance Manager",
-              "demand_level": "high",
-              "growth_trend": "moderate_growth",
-              "salary_range": "high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Relevant Experience"
-              ],
-              "description": "Quality Assurance Manager in Health Care Social sector",
-              "to_name": "Quality Assurance Manager",
-              "to_key": "quality_assurance_manager"
-            }
-          ]
-        },
-        "psychology": {
-          "category_name": "Psychology",
-          "professions": [
-            {
-              "profession": "Counseling Psychologist",
-              "demand_level": "high",
-              "growth_trend": "strong_growth",
-              "salary_range": "high",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Relevant Experience"
-              ],
-              "description": "Counseling Psychologist in Health Care Social sector",
-              "to_name": "Counseling Psychologist",
-              "to_key": "counseling_psychologist"
-            }
-          ]
-        },
-        "social_services": {
-          "category_name": "Social Services",
-          "professions": [
-            {
-              "profession": "Social Worker",
-              "demand_level": "high",
-              "growth_trend": "moderate_growth",
-              "salary_range": "moderate",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Relevant Experience"
-              ],
-              "description": "Social Worker in Health Care Social sector",
-              "to_name": "Social Worker",
-              "to_key": "social_worker"
-            }
-          ]
-        },
-        "fundraising": {
-          "category_name": "Fundraising",
-          "professions": [
-            {
-              "profession": "Fundraising Manager (Nonprofit)",
-              "demand_level": "moderate",
-              "growth_trend": "moderate_growth",
-              "salary_range": "moderate",
-              "employment_share": 0.03,
-              "entry_paths": [
-                "Bachelor's Degree",
-                "Industry Experience"
-              ],
-              "description": "Fundraising Manager (Nonprofit) in healthcare_social sector",
-              "to_name": "Fundraising Manager (Nonprofit)",
-              "to_key": "nonprofit"
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Social Workers"
             }
           ]
         }
-      },
-      "confidence": 0.94
+      }
     },
     "manufacturing": {
       "canonical_name": "Manufacturing",
@@ -3807,6 +3501,32 @@
               "to_key": "fashion_luxury"
             }
           ]
+        },
+        "core_professions": {
+          "professions": [
+            {
+              "to_key": "retail_store_manager",
+              "to_name": "Retail Store Managers",
+              "weight": 0.18,
+              "employment_share": 0.18
+            },
+            {
+              "to_key": "retail_buyer",
+              "to_name": "Buyers and Purchasing Agents",
+              "weight": 0.08,
+              "employment_share": 0.08
+            }
+          ]
+        },
+        "support_professions": {
+          "professions": [
+            {
+              "to_key": "visual_merchandiser",
+              "to_name": "Visual Merchandisers",
+              "weight": 0.05,
+              "employment_share": 0.05
+            }
+          ]
         }
       },
       "confidence": 0.85
@@ -4439,6 +4159,38 @@
               "description": "Port Manager in transportation_warehousing sector",
               "to_name": "Port Manager",
               "to_key": "maritime"
+            }
+          ]
+        },
+        "core_professions": {
+          "professions": [
+            {
+              "to_key": "logistics_manager",
+              "to_name": "Logisticians",
+              "weight": 0.12,
+              "employment_share": 0.12
+            },
+            {
+              "to_key": "fleet_manager",
+              "to_name": "Fleet Managers",
+              "weight": 0.08,
+              "employment_share": 0.08
+            },
+            {
+              "to_key": "warehouse_manager",
+              "to_name": "Warehouse Managers",
+              "weight": 0.1,
+              "employment_share": 0.1
+            }
+          ]
+        },
+        "support_professions": {
+          "professions": [
+            {
+              "to_key": "supply_chain_analyst",
+              "to_name": "Supply Chain Analysts",
+              "weight": 0.06,
+              "employment_share": 0.06
             }
           ]
         }
@@ -6371,72 +6123,6 @@
         }
       }
     },
-    "healthcare_social": {
-      "canonical_name": "Healthcare & Social Assistance",
-      "description": "Industry mapping for Healthcare & Social Assistance",
-      "profession_opportunities": {
-        "core_professions": {
-          "category_name": "Core Professions",
-          "professions": [
-            {
-              "profession": "Health Professionals",
-              "to_key": "health_professionals",
-              "to_name": "Health Professionals",
-              "demand_level": "moderate",
-              "growth_trend": "stable",
-              "salary_range": "medium",
-              "employment_share": 0.095,
-              "entry_paths": [],
-              "description": "Common profession in Health Professionals"
-            },
-            {
-              "profession": "Nurses",
-              "to_key": "nurses",
-              "to_name": "Nurses",
-              "demand_level": "moderate",
-              "growth_trend": "stable",
-              "salary_range": "medium",
-              "employment_share": 0.09,
-              "entry_paths": [],
-              "description": "Common profession in Nurses"
-            },
-            {
-              "profession": "Healthcare Administrators",
-              "to_key": "healthcare_administrator",
-              "to_name": "Healthcare Administrators",
-              "demand_level": "moderate",
-              "growth_trend": "stable",
-              "salary_range": "medium",
-              "employment_share": 0.085,
-              "entry_paths": [],
-              "description": "Common profession in Healthcare Administrators"
-            },
-            {
-              "profession": "Medical Technologists",
-              "to_key": "medical_technologists",
-              "to_name": "Medical Technologists",
-              "demand_level": "moderate",
-              "growth_trend": "stable",
-              "salary_range": "medium",
-              "employment_share": 0.08,
-              "entry_paths": [],
-              "description": "Common profession in Medical Technologists"
-            },
-            {
-              "profession": "Social Workers",
-              "to_key": "social_worker",
-              "to_name": "Social Workers",
-              "demand_level": "moderate",
-              "growth_trend": "stable",
-              "salary_range": "medium",
-              "employment_share": 0.08,
-              "entry_paths": [],
-              "description": "Common profession in Social Workers"
-            }
-          ]
-        }
-      }
-    },
     "accommodation_food": {
       "canonical_name": "Accommodation & Food Services",
       "description": "Industry mapping for Accommodation & Food Services",
@@ -6498,6 +6184,40 @@
               "employment_share": 0.075,
               "entry_paths": [],
               "description": "Common profession in Bartenders"
+            },
+            {
+              "to_key": "chef",
+              "to_name": "Chefs and Head Cooks",
+              "weight": 0.15,
+              "employment_share": 0.15
+            },
+            {
+              "to_key": "hotel_manager",
+              "to_name": "Lodging Managers",
+              "weight": 0.08,
+              "employment_share": 0.08
+            },
+            {
+              "to_key": "restaurant_manager",
+              "to_name": "Food Service Managers",
+              "weight": 0.12,
+              "employment_share": 0.12
+            }
+          ]
+        },
+        "support_professions": {
+          "professions": [
+            {
+              "to_key": "event_coordinator",
+              "to_name": "Event Planners",
+              "weight": 0.05,
+              "employment_share": 0.05
+            },
+            {
+              "to_key": "tour_guide",
+              "to_name": "Tour Guides",
+              "weight": 0.04,
+              "employment_share": 0.04
             }
           ]
         }
@@ -6630,6 +6350,22 @@
               "employment_share": 0.07,
               "entry_paths": [],
               "description": "Common profession in Environmental Scientists"
+            },
+            {
+              "to_key": "farm_manager",
+              "to_name": "Farm Managers",
+              "weight": 0.25,
+              "employment_share": 0.25
+            }
+          ]
+        },
+        "support_professions": {
+          "professions": [
+            {
+              "to_key": "veterinarian",
+              "to_name": "Veterinarians",
+              "weight": 0.03,
+              "employment_share": 0.03
             }
           ]
         }
@@ -6773,6 +6509,34 @@
               "employment_share": 0.075,
               "entry_paths": [],
               "description": "Common profession in Animators"
+            },
+            {
+              "to_key": "musician",
+              "to_name": "Musicians and Singers",
+              "weight": 0.1,
+              "employment_share": 0.1
+            },
+            {
+              "to_key": "film_director",
+              "to_name": "Producers and Directors",
+              "weight": 0.08,
+              "employment_share": 0.08
+            }
+          ]
+        },
+        "support_professions": {
+          "professions": [
+            {
+              "to_key": "photographer",
+              "to_name": "Photographers",
+              "weight": 0.05,
+              "employment_share": 0.05
+            },
+            {
+              "to_key": "tour_guide",
+              "to_name": "Tour Guides",
+              "weight": 0.06,
+              "employment_share": 0.06
             }
           ]
         }

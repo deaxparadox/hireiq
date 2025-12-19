@@ -1,14 +1,14 @@
 {
-  "generated_at": "2025-12-19T16:50:35.242700",
+  "generated_at": "2025-12-19T20:03:01.579015",
   "design_md_version": "2.0.0",
   "hops": {
     "P_to_I": {
       "description": "Profession → Industry join",
-      "total_professions_in_p2i": 412,
-      "traversable": 412,
-      "explainable": 258,
+      "total_professions_in_p2i": 431,
+      "traversable": 431,
+      "explainable": 260,
       "traversable_pct": 100.0,
-      "explainable_pct": 62.6
+      "explainable_pct": 60.3
     },
     "I_to_P": {
       "description": "Industry → Profession join",
@@ -17,25 +17,25 @@
       "explainable": 57,
       "traversable_pct": 100.0,
       "explainable_pct": 100.0,
-      "profession_refs_total": 467,
-      "profession_refs_traversable": 465,
+      "profession_refs_total": 488,
+      "profession_refs_traversable": 486,
       "profession_refs_explainable": 451,
       "profession_traversable_pct": 99.6,
-      "profession_explainable_pct": 96.6
+      "profession_explainable_pct": 92.4
     },
     "P_to_S": {
       "description": "Profession → Skill join",
-      "total_professions_in_spm": 249,
-      "traversable": 249,
+      "total_professions_in_spm": 256,
+      "traversable": 256,
       "explainable": 209,
       "traversable_pct": 100.0,
-      "explainable_pct": 83.9,
-      "skill_refs_total": 2958,
-      "skill_refs_resolved": 2445,
-      "skill_resolution_by_id": 1480,
-      "skill_resolution_by_name": 965,
-      "skill_refs_unresolved": 513,
-      "skill_resolution_pct": 82.7
+      "explainable_pct": 81.6,
+      "skill_refs_total": 3002,
+      "skill_refs_resolved": 2465,
+      "skill_resolution_by_id": 1486,
+      "skill_resolution_by_name": 979,
+      "skill_refs_unresolved": 537,
+      "skill_resolution_pct": 82.1
     }
   },
   "walks": {
@@ -44,7 +44,7 @@
         "P_to_I"
       ],
       "traversable_pct": 100.0,
-      "explainable_pct": 62.6
+      "explainable_pct": 60.3
     },
     "industry_to_professions": {
       "hops_required": [
@@ -58,7 +58,7 @@
         "P_to_S"
       ],
       "traversable_pct": 100.0,
-      "explainable_pct": 83.9
+      "explainable_pct": 81.6
     },
     "multi_hop_prof_ind_prof": {
       "description": "Profession → Industry → Profession (multi-hop)",
@@ -66,15 +66,30 @@
         "P_to_I",
         "I_to_P"
       ],
-      "total_start_professions": 412,
-      "traversable": 412,
-      "explainable": 258,
+      "total_start_professions": 431,
+      "traversable": 431,
+      "explainable": 260,
       "traversable_pct": 100.0,
-      "explainable_pct": 62.6
+      "explainable_pct": 60.3
     }
   },
   "top_missing_for_explainability": {
     "professions": [
+      {
+        "key": "journalist",
+        "frequency": 3,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "logistics_manager",
+        "frequency": 3,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "tour_guide",
+        "frequency": 3,
+        "note": "Add to professions.json for explainability"
+      },
       {
         "key": "strategy_manager",
         "frequency": 3,
@@ -86,7 +101,22 @@
         "note": "Add to professions.json for explainability"
       },
       {
+        "key": "broadcast_technician",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "chef",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
         "key": "content_creators",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "farm_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
@@ -111,6 +141,11 @@
         "note": "Add to professions.json for explainability"
       },
       {
+        "key": "fleet_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
         "key": "food_safety_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
@@ -131,47 +166,12 @@
         "note": "Add to professions.json for explainability"
       },
       {
+        "key": "hotel_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
         "key": "hotel_revenue_manager",
-        "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "hse_manager",
-        "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "licensing_manager",
-        "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "line_producer",
-        "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "luxury_brand_manager",
-        "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "maritime_claims_handler",
-        "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "media_rights_manager",
-        "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "merchandising_manager",
-        "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "mice_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       }
@@ -282,12 +282,12 @@
   },
   "baseline_comparison": {
     "status": "compared",
-    "baseline_date": "2025-12-19T10:37:29.898376",
+    "baseline_date": "2025-12-19T16:50:35.242700",
     "changes": {
       "P_to_I_explainable": {
-        "baseline": 62.8,
-        "current": 62.6,
-        "delta": -0.2,
+        "baseline": 62.6,
+        "current": 60.3,
+        "delta": -2.3,
         "status": "regressed"
       },
       "I_to_P_explainable": {
@@ -298,9 +298,9 @@
       },
       "P_to_S_explainable": {
         "baseline": 83.9,
-        "current": 83.9,
-        "delta": 0.0,
-        "status": "unchanged"
+        "current": 81.6,
+        "delta": -2.3,
+        "status": "regressed"
       }
     }
   }
