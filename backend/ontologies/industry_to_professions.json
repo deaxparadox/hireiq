@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
     "version": "3.0.0",
-    "last_updated": "2025-12-18T18:53:17.747784",
+    "last_updated": "2025-12-19T10:28:15.386067",
     "total_mappings": 651,
     "total_industries": 52,
     "total_profession_opportunities": 289,
@@ -19,7 +19,8 @@
     ],
     "coverage": "Complete industry-to-profession opportunity mapping with employment distribution and growth trends",
     "mapping_logic": "Industries mapped to professions based on employment patterns, skill demands, and career opportunities",
-    "normalization_note": "Added profession_key fields for graph traversal"
+    "normalization_note": "Added profession_key fields for graph traversal",
+    "edge_format": "to_key/to_name"
   },
   "mappings": {
     "information": {
@@ -41,7 +42,8 @@
                 "Information Technology"
               ],
               "description": "Primary profession in technology companies",
-              "profession_key": "software_developers"
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers"
             },
             {
               "profession": "Web & Multimedia Developers",
@@ -55,7 +57,8 @@
                 "Digital Media"
               ],
               "description": "Web development and digital content creation",
-              "profession_key": "web_developers"
+              "to_name": "Web & Multimedia Developers",
+              "to_key": "web_developers"
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -70,7 +73,8 @@
                 "Mathematics"
               ],
               "description": "Data analysis and machine learning specialists",
-              "profession_key": "data_scientists"
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             },
             {
               "profession": "AI Specialists",
@@ -85,7 +89,8 @@
                 "Mathematics"
               ],
               "description": "Artificial intelligence and machine learning engineers",
-              "profession_key": "professionals"
+              "to_name": "AI Specialists",
+              "to_key": "professionals"
             },
             {
               "profession": "Cybersecurity Specialists",
@@ -99,7 +104,8 @@
                 "Information Security"
               ],
               "description": "Information security and cyber defense specialists",
-              "profession_key": "cybersecurity_specialists"
+              "to_name": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists"
             }
           ]
         },
@@ -118,7 +124,8 @@
                 "Psychology"
               ],
               "description": "User experience and interface design",
-              "profession_key": "ux_designers"
+              "to_name": "UX/UI Designers",
+              "to_key": "ux_designers"
             },
             {
               "profession": "Product Managers",
@@ -132,7 +139,8 @@
                 "Engineering"
               ],
               "description": "Product strategy and development management",
-              "profession_key": "product_managers"
+              "to_name": "Product Managers",
+              "to_key": "product_managers"
             }
           ]
         },
@@ -151,7 +159,8 @@
                 "Business"
               ],
               "description": "Digital marketing and growth specialists",
-              "profession_key": "digital_marketers"
+              "to_name": "Digital Marketing Specialists",
+              "to_key": "digital_marketers"
             },
             {
               "profession": "Project Managers",
@@ -165,7 +174,8 @@
                 "Engineering"
               ],
               "description": "Technology project management",
-              "profession_key": "project_managers"
+              "to_name": "Project Managers",
+              "to_key": "project_managers"
             },
             {
               "profession": "Content Creators & Social Media Specialists",
@@ -179,7 +189,8 @@
                 "Digital Media"
               ],
               "description": "Content creation and social media management",
-              "profession_key": "professionals"
+              "to_name": "Content Creators & Social Media Specialists",
+              "to_key": "professionals"
             }
           ]
         },
@@ -197,7 +208,8 @@
                 "Computer Science"
               ],
               "description": "IT systems and infrastructure management",
-              "profession_key": "systems_administrators"
+              "to_name": "Systems Administrators",
+              "to_key": "systems_administrators"
             },
             {
               "profession": "DevOps Engineers",
@@ -211,7 +223,8 @@
                 "Software Engineering"
               ],
               "description": "Development operations and automation",
-              "profession_key": "devops_engineers"
+              "to_name": "DevOps Engineers",
+              "to_key": "devops_engineers"
             },
             {
               "profession": "Cloud Architects & Engineers",
@@ -225,7 +238,8 @@
                 "Systems Architecture"
               ],
               "description": "Cloud infrastructure design and implementation",
-              "profession_key": "cloud_architects"
+              "to_name": "Cloud Architects & Engineers",
+              "to_key": "cloud_architects"
             }
           ]
         },
@@ -244,7 +258,8 @@
                 "Computer Science"
               ],
               "description": "Technology company executives and leadership",
-              "profession_key": "chief_executives"
+              "to_name": "Chief Executives, Senior Officials & Legislators",
+              "to_key": "chief_executives"
             },
             {
               "profession": "Administrative & Commercial Managers",
@@ -258,7 +273,8 @@
                 "Operations"
               ],
               "description": "Technology operations and business management",
-              "profession_key": "administrative_managers"
+              "to_name": "Administrative & Commercial Managers",
+              "to_key": "administrative_managers"
             }
           ]
         },
@@ -276,7 +292,8 @@
                 "Relevant Experience"
               ],
               "description": "Corporate Strategy Manager in Information sector",
-              "profession_key": "professionals"
+              "to_name": "Corporate Strategy Manager",
+              "to_key": "professionals"
             }
           ]
         },
@@ -294,7 +311,8 @@
                 "Relevant Experience"
               ],
               "description": "Business Development Manager in Information sector",
-              "profession_key": "business_executives"
+              "to_name": "Business Development Manager",
+              "to_key": "business_executives"
             }
           ]
         },
@@ -312,7 +330,8 @@
                 "Relevant Experience"
               ],
               "description": "Project Manager in Information sector",
-              "profession_key": "project_manager"
+              "to_name": "Project Manager",
+              "to_key": "project_manager"
             }
           ]
         },
@@ -330,7 +349,8 @@
                 "Relevant Experience"
               ],
               "description": "Talent Acquisition Specialist in Information sector",
-              "profession_key": "talent_acquisition_specialist"
+              "to_name": "Talent Acquisition Specialist",
+              "to_key": "talent_acquisition_specialist"
             }
           ]
         },
@@ -348,7 +368,8 @@
                 "Relevant Experience"
               ],
               "description": "Product Marketing Manager in Information sector",
-              "profession_key": "product_marketing_manager"
+              "to_name": "Product Marketing Manager",
+              "to_key": "product_marketing_manager"
             },
             {
               "profession": "Digital Marketing Manager",
@@ -361,7 +382,8 @@
                 "Relevant Experience"
               ],
               "description": "Digital Marketing Manager in Information sector",
-              "profession_key": "digital_marketing_manager"
+              "to_name": "Digital Marketing Manager",
+              "to_key": "digital_marketing_manager"
             },
             {
               "profession": "Content Strategist",
@@ -374,7 +396,8 @@
                 "Relevant Experience"
               ],
               "description": "Content Strategist in Information sector",
-              "profession_key": "content_strategist"
+              "to_name": "Content Strategist",
+              "to_key": "content_strategist"
             },
             {
               "profession": "Social Media Manager",
@@ -387,7 +410,8 @@
                 "Relevant Experience"
               ],
               "description": "Social Media Manager in Information sector",
-              "profession_key": "social_media_manager"
+              "to_name": "Social Media Manager",
+              "to_key": "social_media_manager"
             }
           ]
         },
@@ -405,7 +429,8 @@
                 "Relevant Experience"
               ],
               "description": "Health Informatics Specialist in Information sector",
-              "profession_key": "health_informatics_specialist"
+              "to_name": "Health Informatics Specialist",
+              "to_key": "health_informatics_specialist"
             }
           ]
         },
@@ -423,7 +448,8 @@
                 "Relevant Experience"
               ],
               "description": "UX Researcher in Information sector",
-              "profession_key": "ux_researcher"
+              "to_name": "UX Researcher",
+              "to_key": "ux_researcher"
             },
             {
               "profession": "UX Designer",
@@ -436,7 +462,8 @@
                 "Relevant Experience"
               ],
               "description": "UX Designer in Information sector",
-              "profession_key": "ux_designer"
+              "to_name": "UX Designer",
+              "to_key": "ux_designer"
             }
           ]
         },
@@ -454,7 +481,8 @@
                 "Relevant Experience"
               ],
               "description": "Instructional Designer in Information sector",
-              "profession_key": "instructional_designer"
+              "to_name": "Instructional Designer",
+              "to_key": "instructional_designer"
             },
             {
               "profession": "EdTech Specialist",
@@ -467,7 +495,8 @@
                 "Relevant Experience"
               ],
               "description": "EdTech Specialist in Information sector",
-              "profession_key": "edtech_specialist"
+              "to_name": "EdTech Specialist",
+              "to_key": "edtech_specialist"
             }
           ]
         },
@@ -485,7 +514,8 @@
                 "Relevant Experience"
               ],
               "description": "Data Analyst in Information sector",
-              "profession_key": "data_analyst"
+              "to_name": "Data Analyst",
+              "to_key": "data_analyst"
             },
             {
               "profession": "Business Intelligence Analyst",
@@ -498,7 +528,8 @@
                 "Relevant Experience"
               ],
               "description": "Business Intelligence Analyst in Information sector",
-              "profession_key": "bi_analyst"
+              "to_name": "Business Intelligence Analyst",
+              "to_key": "bi_analyst"
             }
           ]
         },
@@ -516,7 +547,8 @@
                 "Relevant Experience"
               ],
               "description": "Data Scientist in Information sector",
-              "profession_key": "data_scientist"
+              "to_name": "Data Scientist",
+              "to_key": "data_scientist"
             }
           ]
         },
@@ -534,7 +566,8 @@
                 "Relevant Experience"
               ],
               "description": "Data Engineer in Information sector",
-              "profession_key": "data_engineer"
+              "to_name": "Data Engineer",
+              "to_key": "data_engineer"
             }
           ]
         },
@@ -552,7 +585,8 @@
                 "Relevant Experience"
               ],
               "description": "Machine Learning Engineer in Information sector",
-              "profession_key": "mle"
+              "to_name": "Machine Learning Engineer",
+              "to_key": "mle"
             }
           ]
         }
@@ -579,7 +613,8 @@
                 "Accounting"
               ],
               "description": "Financial analysts, investment advisors, business consultants",
-              "profession_key": "business_admin"
+              "to_name": "Business & Administration Professionals",
+              "to_key": "business_admin"
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -594,7 +629,8 @@
                 "Economics"
               ],
               "description": "Quantitative analysts, risk modelers, algorithmic trading",
-              "profession_key": "data_scientists"
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             }
           ]
         },
@@ -613,7 +649,8 @@
                 "Finance Technology"
               ],
               "description": "Fintech development, trading systems, banking platforms",
-              "profession_key": "software_developers"
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers"
             },
             {
               "profession": "Cybersecurity Specialists",
@@ -627,7 +664,8 @@
                 "Computer Science"
               ],
               "description": "Financial cybersecurity, fraud prevention, compliance",
-              "profession_key": "cybersecurity_specialists"
+              "to_name": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists"
             }
           ]
         },
@@ -647,7 +685,8 @@
                 "MBA"
               ],
               "description": "Financial services executives and senior leadership",
-              "profession_key": "chief_executives"
+              "to_name": "Chief Executives, Senior Officials & Legislators",
+              "to_key": "chief_executives"
             },
             {
               "profession": "Administrative & Commercial Managers",
@@ -661,7 +700,8 @@
                 "Management"
               ],
               "description": "Financial operations and commercial management",
-              "profession_key": "administrative_managers"
+              "to_name": "Administrative & Commercial Managers",
+              "to_key": "administrative_managers"
             },
             {
               "profession": "Product Managers",
@@ -675,7 +715,8 @@
                 "Technology"
               ],
               "description": "Financial product development and strategy",
-              "profession_key": "product_managers"
+              "to_name": "Product Managers",
+              "to_key": "product_managers"
             }
           ]
         },
@@ -694,7 +735,8 @@
                 "Sales"
               ],
               "description": "Financial product sales, insurance agents, investment sales",
-              "profession_key": "sales_workers"
+              "to_name": "Sales Workers",
+              "to_key": "sales_workers"
             },
             {
               "profession": "Customer Services Clerks",
@@ -708,7 +750,8 @@
                 "Finance"
               ],
               "description": "Banking customer service, financial support",
-              "profession_key": "customer_service"
+              "to_name": "Customer Services Clerks",
+              "to_key": "customer_service"
             }
           ]
         },
@@ -727,7 +770,8 @@
                 "Compliance"
               ],
               "description": "Financial law, regulatory compliance, corporate counsel",
-              "profession_key": "legal_professionals"
+              "to_name": "Legal, Social & Cultural Professionals",
+              "to_key": "legal_professionals"
             },
             {
               "profession": "Compliance & Risk Management Specialists",
@@ -742,7 +786,8 @@
                 "Business"
               ],
               "description": "Risk management, regulatory compliance, audit",
-              "profession_key": "managers"
+              "to_name": "Compliance & Risk Management Specialists",
+              "to_key": "managers"
             }
           ]
         },
@@ -761,7 +806,8 @@
                 "MBA"
               ],
               "description": "Financial advisory and capital markets",
-              "profession_key": "investment_banking_associate"
+              "to_name": "Investment Banking Associate",
+              "to_key": "investment_banking_associate"
             },
             {
               "profession": "PE Analyst",
@@ -775,7 +821,8 @@
                 "MBA"
               ],
               "description": "Private equity deal analysis and portfolio monitoring",
-              "profession_key": "professionals"
+              "to_name": "PE Analyst",
+              "to_key": "professionals"
             },
             {
               "profession": "Treasury Manager",
@@ -789,7 +836,8 @@
                 "Treasury Certification"
               ],
               "description": "Corporate treasury and cash management",
-              "profession_key": "treasury_manager"
+              "to_name": "Treasury Manager",
+              "to_key": "treasury_manager"
             },
             {
               "profession": "Credit Risk Analyst",
@@ -803,7 +851,8 @@
                 "Statistics"
               ],
               "description": "Credit risk modeling and assessment",
-              "profession_key": "credit_risk_analyst"
+              "to_name": "Credit Risk Analyst",
+              "to_key": "credit_risk_analyst"
             },
             {
               "profession": "Market Risk Analyst",
@@ -817,7 +866,8 @@
                 "Quantitative Finance"
               ],
               "description": "Market risk modeling and VaR analysis",
-              "profession_key": "professionals"
+              "to_name": "Market Risk Analyst",
+              "to_key": "professionals"
             }
           ]
         },
@@ -836,7 +886,8 @@
                 "Statistics"
               ],
               "description": "Risk assessment and pricing for insurance",
-              "profession_key": "actuary"
+              "to_name": "Actuary",
+              "to_key": "actuary"
             },
             {
               "profession": "Underwriter",
@@ -850,7 +901,8 @@
                 "Risk Management"
               ],
               "description": "Insurance risk evaluation and policy underwriting",
-              "profession_key": "underwriter"
+              "to_name": "Underwriter",
+              "to_key": "underwriter"
             }
           ]
         },
@@ -869,7 +921,8 @@
                 "MBA"
               ],
               "description": "Financial planning, budgeting, and forecasting",
-              "profession_key": "fpa_manager"
+              "to_name": "FP&A Manager",
+              "to_key": "fpa_manager"
             },
             {
               "profession": "Business Controller",
@@ -883,7 +936,8 @@
                 "CPA"
               ],
               "description": "Financial control and management reporting",
-              "profession_key": "professionals"
+              "to_name": "Business Controller",
+              "to_key": "professionals"
             },
             {
               "profession": "Internal Auditor",
@@ -896,7 +950,8 @@
                 "CIA Certification"
               ],
               "description": "Internal audit and controls assessment",
-              "profession_key": "auditor"
+              "to_name": "Internal Auditor",
+              "to_key": "auditor"
             },
             {
               "profession": "Tax Manager",
@@ -910,7 +965,8 @@
                 "CPA"
               ],
               "description": "Corporate tax planning and compliance",
-              "profession_key": "tax_manager"
+              "to_name": "Tax Manager",
+              "to_key": "tax_manager"
             }
           ]
         },
@@ -928,7 +984,8 @@
                 "Relevant Experience"
               ],
               "description": "Corporate Strategy Manager in Finance Insurance sector",
-              "profession_key": "professionals"
+              "to_name": "Corporate Strategy Manager",
+              "to_key": "professionals"
             },
             {
               "profession": "Management Consultant",
@@ -941,7 +998,8 @@
                 "Relevant Experience"
               ],
               "description": "Management Consultant in Finance Insurance sector",
-              "profession_key": "technical_product_manager"
+              "to_name": "Management Consultant",
+              "to_key": "technical_product_manager"
             }
           ]
         },
@@ -959,7 +1017,8 @@
                 "Relevant Experience"
               ],
               "description": "Private Equity Associate in Finance Insurance sector",
-              "profession_key": "private_equity_associate"
+              "to_name": "Private Equity Associate",
+              "to_key": "private_equity_associate"
             },
             {
               "profession": "Equity Research Analyst",
@@ -972,7 +1031,8 @@
                 "Relevant Experience"
               ],
               "description": "Equity Research Analyst in Finance Insurance sector",
-              "profession_key": "equity_research_analyst"
+              "to_name": "Equity Research Analyst",
+              "to_key": "equity_research_analyst"
             }
           ]
         },
@@ -990,7 +1050,8 @@
                 "Relevant Experience"
               ],
               "description": "Auditor in Finance Insurance sector",
-              "profession_key": "auditor"
+              "to_name": "Auditor",
+              "to_key": "auditor"
             }
           ]
         },
@@ -1008,7 +1069,8 @@
                 "Relevant Experience"
               ],
               "description": "HR Business Partner in Finance Insurance sector",
-              "profession_key": "hr_business_partner"
+              "to_name": "HR Business Partner",
+              "to_key": "hr_business_partner"
             },
             {
               "profession": "Compensation & Benefits Manager",
@@ -1021,7 +1083,8 @@
                 "Relevant Experience"
               ],
               "description": "Compensation & Benefits Manager in Finance Insurance sector",
-              "profession_key": "compensation_benefits_manager"
+              "to_name": "Compensation & Benefits Manager",
+              "to_key": "compensation_benefits_manager"
             }
           ]
         },
@@ -1039,7 +1102,8 @@
                 "Relevant Experience"
               ],
               "description": "Corporate Communications Manager in Finance Insurance sector",
-              "profession_key": "corporate_communications_manager"
+              "to_name": "Corporate Communications Manager",
+              "to_key": "corporate_communications_manager"
             }
           ]
         },
@@ -1057,7 +1121,8 @@
                 "Relevant Experience"
               ],
               "description": "Corporate Lawyer in Finance Insurance sector",
-              "profession_key": "corporate_lawyer"
+              "to_name": "Corporate Lawyer",
+              "to_key": "corporate_lawyer"
             }
           ]
         },
@@ -1075,7 +1140,8 @@
                 "Relevant Experience"
               ],
               "description": "Compliance Manager in Finance Insurance sector",
-              "profession_key": "compliance_manager"
+              "to_name": "Compliance Manager",
+              "to_key": "compliance_manager"
             }
           ]
         },
@@ -1093,7 +1159,8 @@
                 "Relevant Experience"
               ],
               "description": "ESG Manager in Finance Insurance sector",
-              "profession_key": "esg_manager"
+              "to_name": "ESG Manager",
+              "to_key": "esg_manager"
             }
           ]
         },
@@ -1111,7 +1178,8 @@
                 "Relevant Experience"
               ],
               "description": "Economist in Finance Insurance sector",
-              "profession_key": "economist"
+              "to_name": "Economist",
+              "to_key": "economist"
             }
           ]
         },
@@ -1129,7 +1197,8 @@
                 "Relevant Experience"
               ],
               "description": "Quantitative Analyst in Finance Insurance sector",
-              "profession_key": "quantitative_analyst"
+              "to_name": "Quantitative Analyst",
+              "to_key": "quantitative_analyst"
             }
           ]
         },
@@ -1147,7 +1216,8 @@
                 "Relevant Experience"
               ],
               "description": "Data Analyst in Finance Insurance sector",
-              "profession_key": "data_analyst"
+              "to_name": "Data Analyst",
+              "to_key": "data_analyst"
             },
             {
               "profession": "Business Intelligence Analyst",
@@ -1160,7 +1230,8 @@
                 "Relevant Experience"
               ],
               "description": "Business Intelligence Analyst in Finance Insurance sector",
-              "profession_key": "bi_analyst"
+              "to_name": "Business Intelligence Analyst",
+              "to_key": "bi_analyst"
             }
           ]
         },
@@ -1178,7 +1249,8 @@
                 "Relevant Experience"
               ],
               "description": "Data Scientist in Finance Insurance sector",
-              "profession_key": "data_scientist"
+              "to_name": "Data Scientist",
+              "to_key": "data_scientist"
             }
           ]
         },
@@ -1196,7 +1268,8 @@
                 "Industry Experience"
               ],
               "description": "Mining Investment Analyst in finance_insurance sector",
-              "profession_key": "mining_metals"
+              "to_name": "Mining Investment Analyst",
+              "to_key": "mining_metals"
             }
           ]
         },
@@ -1214,7 +1287,8 @@
                 "Industry Experience"
               ],
               "description": "Maritime Claims Handler in finance_insurance sector",
-              "profession_key": "maritime"
+              "to_name": "Maritime Claims Handler",
+              "to_key": "maritime"
             }
           ]
         },
@@ -1232,7 +1306,8 @@
                 "Industry Experience"
               ],
               "description": "Wealth Manager in finance_insurance sector",
-              "profession_key": "wealth_management"
+              "to_name": "Wealth Manager",
+              "to_key": "wealth_management"
             }
           ]
         },
@@ -1250,7 +1325,8 @@
                 "Industry Experience"
               ],
               "description": "Private Banker in finance_insurance sector",
-              "profession_key": "wealth_management"
+              "to_name": "Private Banker",
+              "to_key": "wealth_management"
             }
           ]
         },
@@ -1268,7 +1344,8 @@
                 "Industry Experience"
               ],
               "description": "Retail Banking Product Manager in finance_insurance sector",
-              "profession_key": "wealth_management"
+              "to_name": "Retail Banking Product Manager",
+              "to_key": "wealth_management"
             }
           ]
         },
@@ -1286,7 +1363,8 @@
                 "Industry Experience"
               ],
               "description": "Branch Manager in finance_insurance sector",
-              "profession_key": "wealth_management"
+              "to_name": "Branch Manager",
+              "to_key": "wealth_management"
             }
           ]
         },
@@ -1304,7 +1382,8 @@
                 "Industry Experience"
               ],
               "description": "Financial Advisor in finance_insurance sector",
-              "profession_key": "wealth_management"
+              "to_name": "Financial Advisor",
+              "to_key": "wealth_management"
             }
           ]
         }
@@ -1330,7 +1409,8 @@
                 "Medical Sciences"
               ],
               "description": "Doctors, specialists, advanced practice nurses",
-              "profession_key": "health_professionals"
+              "to_name": "Health Professionals",
+              "to_key": "health_professionals"
             },
             {
               "profession": "Health Associate Professionals",
@@ -1344,7 +1424,8 @@
                 "Medical Technology"
               ],
               "description": "Nurses, medical technicians, therapists",
-              "profession_key": "health_associate"
+              "to_name": "Health Associate Professionals",
+              "to_key": "health_associate"
             }
           ]
         },
@@ -1363,7 +1444,8 @@
                 "Personal Care"
               ],
               "description": "Home health aides, personal care assistants, childcare",
-              "profession_key": "eldercare_workers"
+              "to_name": "Personal Care Workers",
+              "to_key": "eldercare_workers"
             },
             {
               "profession": "Legal, Social & Cultural Professionals",
@@ -1377,7 +1459,8 @@
                 "Counseling"
               ],
               "description": "Social workers, counselors, community health workers",
-              "profession_key": "legal_professionals"
+              "to_name": "Legal, Social & Cultural Professionals",
+              "to_key": "legal_professionals"
             }
           ]
         },
@@ -1396,7 +1479,8 @@
                 "Health Services Management"
               ],
               "description": "Healthcare administrators, hospital managers",
-              "profession_key": "administrative_managers"
+              "to_name": "Administrative & Commercial Managers",
+              "to_key": "administrative_managers"
             },
             {
               "profession": "Business & Administration Associate Professionals",
@@ -1410,7 +1494,8 @@
                 "Health Information"
               ],
               "description": "Medical records, healthcare coordination, administrative support",
-              "profession_key": "business_admin_associate"
+              "to_name": "Business & Administration Associate Professionals",
+              "to_key": "business_admin_associate"
             }
           ]
         },
@@ -1429,7 +1514,8 @@
                 "Biomedical Engineering"
               ],
               "description": "Electronic health records, medical software, telemedicine platforms",
-              "profession_key": "software_developers"
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers"
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -1443,7 +1529,8 @@
                 "Biostatistics"
               ],
               "description": "Healthcare analytics, clinical research, population health",
-              "profession_key": "data_scientists"
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             }
           ]
         },
@@ -1461,7 +1548,8 @@
                 "Clinical Research"
               ],
               "description": "Clinical trial monitoring and management",
-              "profession_key": "clinical_research_associate"
+              "to_name": "Clinical Research Associate",
+              "to_key": "clinical_research_associate"
             },
             {
               "profession": "Drug Safety Specialist",
@@ -1474,7 +1562,8 @@
                 "Life Sciences"
               ],
               "description": "Pharmacovigilance and drug safety",
-              "profession_key": "pharmacovigilance_specialist"
+              "to_name": "Drug Safety Specialist",
+              "to_key": "pharmacovigilance_specialist"
             },
             {
               "profession": "RA Specialist",
@@ -1487,7 +1576,8 @@
                 "Regulatory Affairs"
               ],
               "description": "Regulatory submissions and compliance",
-              "profession_key": "regulatory_affairs_specialist"
+              "to_name": "RA Specialist",
+              "to_key": "regulatory_affairs_specialist"
             },
             {
               "profession": "Healthcare Administrator",
@@ -1500,7 +1590,8 @@
                 "MBA Healthcare"
               ],
               "description": "Hospital and healthcare operations management",
-              "profession_key": "healthcare_administrator"
+              "to_name": "Healthcare Administrator",
+              "to_key": "healthcare_administrator"
             }
           ]
         },
@@ -1518,7 +1609,8 @@
                 "Relevant Experience"
               ],
               "description": "Compliance Manager in Health Care Social sector",
-              "profession_key": "compliance_manager"
+              "to_name": "Compliance Manager",
+              "to_key": "compliance_manager"
             }
           ]
         },
@@ -1536,7 +1628,8 @@
                 "Relevant Experience"
               ],
               "description": "Research Scientist in Health Care Social sector",
-              "profession_key": "research_scientist"
+              "to_name": "Research Scientist",
+              "to_key": "research_scientist"
             }
           ]
         },
@@ -1554,7 +1647,8 @@
                 "Relevant Experience"
               ],
               "description": "Regulatory Affairs Specialist in Health Care Social sector",
-              "profession_key": "regulatory_affairs_specialist"
+              "to_name": "Regulatory Affairs Specialist",
+              "to_key": "regulatory_affairs_specialist"
             }
           ]
         },
@@ -1572,7 +1666,8 @@
                 "Relevant Experience"
               ],
               "description": "Medical Affairs Manager in Health Care Social sector",
-              "profession_key": "medical_affairs_manager"
+              "to_name": "Medical Affairs Manager",
+              "to_key": "medical_affairs_manager"
             }
           ]
         },
@@ -1590,7 +1685,8 @@
                 "Relevant Experience"
               ],
               "description": "Health Informatics Specialist in Health Care Social sector",
-              "profession_key": "health_informatics_specialist"
+              "to_name": "Health Informatics Specialist",
+              "to_key": "health_informatics_specialist"
             }
           ]
         },
@@ -1608,7 +1704,8 @@
                 "Relevant Experience"
               ],
               "description": "Pharmacovigilance Specialist in Health Care Social sector",
-              "profession_key": "pharmacovigilance_specialist"
+              "to_name": "Pharmacovigilance Specialist",
+              "to_key": "pharmacovigilance_specialist"
             }
           ]
         },
@@ -1626,7 +1723,8 @@
                 "Relevant Experience"
               ],
               "description": "Quality Assurance Manager in Health Care Social sector",
-              "profession_key": "quality_assurance_manager"
+              "to_name": "Quality Assurance Manager",
+              "to_key": "quality_assurance_manager"
             }
           ]
         },
@@ -1644,7 +1742,8 @@
                 "Relevant Experience"
               ],
               "description": "Counseling Psychologist in Health Care Social sector",
-              "profession_key": "counseling_psychologist"
+              "to_name": "Counseling Psychologist",
+              "to_key": "counseling_psychologist"
             }
           ]
         },
@@ -1662,7 +1761,8 @@
                 "Relevant Experience"
               ],
               "description": "Social Worker in Health Care Social sector",
-              "profession_key": "social_worker"
+              "to_name": "Social Worker",
+              "to_key": "social_worker"
             }
           ]
         },
@@ -1680,7 +1780,8 @@
                 "Industry Experience"
               ],
               "description": "Fundraising Manager (Nonprofit) in health_care_social sector",
-              "profession_key": "nonprofit"
+              "to_name": "Fundraising Manager (Nonprofit)",
+              "to_key": "nonprofit"
             }
           ]
         }
@@ -1706,7 +1807,8 @@
                 "Industrial Engineering"
               ],
               "description": "Process engineers, quality engineers, design engineers",
-              "profession_key": "science_engineering"
+              "to_name": "Science & Engineering Professionals",
+              "to_key": "science_engineering"
             },
             {
               "profession": "Science & Engineering Associate Professionals",
@@ -1719,7 +1821,8 @@
                 "Technical Training"
               ],
               "description": "Engineering technicians, quality technicians",
-              "profession_key": "science_engineering_technicians"
+              "to_name": "Science & Engineering Associate Professionals",
+              "to_key": "science_engineering_technicians"
             }
           ]
         },
@@ -1738,7 +1841,8 @@
                 "Industrial Arts"
               ],
               "description": "Machine operators, production workers, equipment operators",
-              "profession_key": "stationary_operators"
+              "to_name": "Stationary Plant & Machine Operators",
+              "to_key": "stationary_operators"
             },
             {
               "profession": "Assemblers",
@@ -1751,7 +1855,8 @@
                 "Manufacturing"
               ],
               "description": "Assembly line workers, product assemblers",
-              "profession_key": "assemblers"
+              "to_name": "Assemblers",
+              "to_key": "assemblers"
             }
           ]
         },
@@ -1770,7 +1875,8 @@
                 "Industrial Management"
               ],
               "description": "Production managers, operations managers, plant managers",
-              "profession_key": "production_managers"
+              "to_name": "Production & Specialized Services Managers",
+              "to_key": "production_managers"
             },
             {
               "profession": "Project Managers",
@@ -1784,7 +1890,8 @@
                 "Business"
               ],
               "description": "Manufacturing project management, process improvement",
-              "profession_key": "project_managers"
+              "to_name": "Project Managers",
+              "to_key": "project_managers"
             }
           ]
         },
@@ -1803,7 +1910,8 @@
                 "Manufacturing"
               ],
               "description": "Quality control, quality assurance, testing specialists",
-              "profession_key": "professionals"
+              "to_name": "Quality Assurance & Control Specialists",
+              "to_key": "professionals"
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -1817,7 +1925,8 @@
                 "Research"
               ],
               "description": "Product development, process innovation, R&D",
-              "profession_key": "professionals"
+              "to_name": "Innovation & R&D Specialists",
+              "to_key": "professionals"
             }
           ]
         },
@@ -1836,7 +1945,8 @@
                 "Operations"
               ],
               "description": "Supply chain analysts, operations coordinators, business analysts",
-              "profession_key": "business_admin"
+              "to_name": "Business & Administration Professionals",
+              "to_key": "business_admin"
             },
             {
               "profession": "Sales Workers",
@@ -1850,7 +1960,8 @@
                 "Sales"
               ],
               "description": "Technical sales, industrial sales, account management",
-              "profession_key": "sales_workers"
+              "to_name": "Sales Workers",
+              "to_key": "sales_workers"
             }
           ]
         },
@@ -1868,7 +1979,8 @@
                 "Manufacturing Engineering"
               ],
               "description": "Process optimization and industrial planning",
-              "profession_key": "industrial_engineer"
+              "to_name": "Industrial Engineer",
+              "to_key": "industrial_engineer"
             },
             {
               "profession": "Quality Engineer",
@@ -1881,7 +1993,8 @@
                 "Quality Management"
               ],
               "description": "Quality assurance and management systems",
-              "profession_key": "quality_engineer"
+              "to_name": "Quality Engineer",
+              "to_key": "quality_engineer"
             },
             {
               "profession": "Electrical Engineer",
@@ -1893,7 +2006,8 @@
                 "Electrical Engineering"
               ],
               "description": "Electrical design and systems engineering",
-              "profession_key": "electrical_engineers"
+              "to_name": "Electrical Engineer",
+              "to_key": "electrical_engineers"
             },
             {
               "profession": "Civil Engineer",
@@ -1905,7 +2019,8 @@
                 "Civil Engineering"
               ],
               "description": "Structural and civil engineering",
-              "profession_key": "civil_engineers"
+              "to_name": "Civil Engineer",
+              "to_key": "civil_engineers"
             },
             {
               "profession": "Manufacturing Engineer",
@@ -1918,7 +2033,8 @@
                 "Relevant Experience"
               ],
               "description": "Manufacturing Engineer in Manufacturing sector",
-              "profession_key": "manufacturing_engineer"
+              "to_name": "Manufacturing Engineer",
+              "to_key": "manufacturing_engineer"
             }
           ]
         },
@@ -1936,7 +2052,8 @@
                 "Operations Management"
               ],
               "description": "Demand planning and supply chain optimization",
-              "profession_key": "supply_chain_planner"
+              "to_name": "Supply Chain Planner",
+              "to_key": "supply_chain_planner"
             },
             {
               "profession": "Procurement Manager",
@@ -1949,7 +2066,8 @@
                 "Business"
               ],
               "description": "Strategic sourcing and supplier management",
-              "profession_key": "procurement_manager"
+              "to_name": "Procurement Manager",
+              "to_key": "procurement_manager"
             },
             {
               "profession": "Supply Chain Manager",
@@ -1962,7 +2080,8 @@
                 "Relevant Experience"
               ],
               "description": "Supply Chain Manager in Manufacturing sector",
-              "profession_key": "supply_chain_manager"
+              "to_name": "Supply Chain Manager",
+              "to_key": "supply_chain_manager"
             }
           ]
         },
@@ -1980,7 +2099,8 @@
                 "Relevant Experience"
               ],
               "description": "Business Development Manager in Manufacturing sector",
-              "profession_key": "business_executives"
+              "to_name": "Business Development Manager",
+              "to_key": "business_executives"
             }
           ]
         },
@@ -1998,7 +2118,8 @@
                 "Relevant Experience"
               ],
               "description": "Operations Manager in Manufacturing sector",
-              "profession_key": "operations_managers"
+              "to_name": "Operations Manager",
+              "to_key": "operations_managers"
             }
           ]
         },
@@ -2016,7 +2137,8 @@
                 "Relevant Experience"
               ],
               "description": "FP&A Manager in Manufacturing sector",
-              "profession_key": "fpa_manager"
+              "to_name": "FP&A Manager",
+              "to_key": "fpa_manager"
             },
             {
               "profession": "Treasury Manager",
@@ -2029,7 +2151,8 @@
                 "Relevant Experience"
               ],
               "description": "Treasury Manager in Manufacturing sector",
-              "profession_key": "treasury_manager"
+              "to_name": "Treasury Manager",
+              "to_key": "treasury_manager"
             }
           ]
         },
@@ -2047,7 +2170,8 @@
                 "Relevant Experience"
               ],
               "description": "HR Business Partner in Manufacturing sector",
-              "profession_key": "hr_business_partner"
+              "to_name": "HR Business Partner",
+              "to_key": "hr_business_partner"
             }
           ]
         },
@@ -2065,7 +2189,8 @@
                 "Relevant Experience"
               ],
               "description": "Brand Manager in Manufacturing sector",
-              "profession_key": "brand_manager"
+              "to_name": "Brand Manager",
+              "to_key": "brand_manager"
             },
             {
               "profession": "Product Marketing Manager",
@@ -2078,7 +2203,8 @@
                 "Relevant Experience"
               ],
               "description": "Product Marketing Manager in Manufacturing sector",
-              "profession_key": "product_marketing_manager"
+              "to_name": "Product Marketing Manager",
+              "to_key": "product_marketing_manager"
             }
           ]
         },
@@ -2096,7 +2222,8 @@
                 "Relevant Experience"
               ],
               "description": "Research Scientist in Manufacturing sector",
-              "profession_key": "research_scientist"
+              "to_name": "Research Scientist",
+              "to_key": "research_scientist"
             }
           ]
         },
@@ -2114,7 +2241,8 @@
                 "Relevant Experience"
               ],
               "description": "Regulatory Affairs Specialist in Manufacturing sector",
-              "profession_key": "regulatory_affairs_specialist"
+              "to_name": "Regulatory Affairs Specialist",
+              "to_key": "regulatory_affairs_specialist"
             }
           ]
         },
@@ -2132,7 +2260,8 @@
                 "Relevant Experience"
               ],
               "description": "Quality Assurance Manager in Manufacturing sector",
-              "profession_key": "quality_assurance_manager"
+              "to_name": "Quality Assurance Manager",
+              "to_key": "quality_assurance_manager"
             },
             {
               "profession": "Food Safety Manager",
@@ -2145,7 +2274,8 @@
                 "Industry Experience"
               ],
               "description": "Food Safety Manager in manufacturing sector",
-              "profession_key": "agribusiness"
+              "to_name": "Food Safety Manager",
+              "to_key": "agribusiness"
             }
           ]
         },
@@ -2163,7 +2293,8 @@
                 "Industry Experience"
               ],
               "description": "HSE Manager in manufacturing sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "HSE Manager",
+              "to_key": "energy_oil_gas"
             }
           ]
         }
@@ -2190,7 +2321,8 @@
                 "Management"
               ],
               "description": "Management consultants, business analysts, strategy advisors",
-              "profession_key": "business_admin"
+              "to_name": "Business & Administration Professionals",
+              "to_key": "business_admin"
             },
             {
               "profession": "Legal, Social & Cultural Professionals",
@@ -2203,7 +2335,8 @@
                 "Legal Studies"
               ],
               "description": "Lawyers, legal advisors, corporate counsel",
-              "profession_key": "legal_professionals"
+              "to_name": "Legal, Social & Cultural Professionals",
+              "to_key": "legal_professionals"
             }
           ]
         },
@@ -2222,7 +2355,8 @@
                 "Technical Sciences"
               ],
               "description": "Consulting engineers, architects, technical specialists",
-              "profession_key": "science_engineering"
+              "to_name": "Science & Engineering Professionals",
+              "to_key": "science_engineering"
             },
             {
               "profession": "Software & Applications Developers",
@@ -2235,7 +2369,8 @@
                 "Software Engineering"
               ],
               "description": "Custom software development, technical consulting",
-              "profession_key": "software_developers"
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers"
             }
           ]
         },
@@ -2254,7 +2389,8 @@
                 "Digital Media"
               ],
               "description": "Digital marketing agencies, advertising services",
-              "profession_key": "digital_marketers"
+              "to_name": "Digital Marketing Specialists",
+              "to_key": "digital_marketers"
             },
             {
               "profession": "UX/UI Designers",
@@ -2268,7 +2404,8 @@
                 "Psychology"
               ],
               "description": "Design agencies, user experience consulting",
-              "profession_key": "ux_designers"
+              "to_name": "UX/UI Designers",
+              "to_key": "ux_designers"
             }
           ]
         },
@@ -2287,7 +2424,8 @@
                 "Analytics"
               ],
               "description": "Data consulting, analytics services, research",
-              "profession_key": "data_scientists"
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             },
             {
               "profession": "Cybersecurity Specialists",
@@ -2300,7 +2438,8 @@
                 "Information Security"
               ],
               "description": "Cybersecurity consulting, security auditing",
-              "profession_key": "cybersecurity_specialists"
+              "to_name": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists"
             },
             {
               "profession": "Data Analyst",
@@ -2313,7 +2452,8 @@
                 "Relevant Experience"
               ],
               "description": "Data Analyst in Professional Scientific sector",
-              "profession_key": "data_analyst"
+              "to_name": "Data Analyst",
+              "to_key": "data_analyst"
             },
             {
               "profession": "Business Intelligence Analyst",
@@ -2326,7 +2466,8 @@
                 "Relevant Experience"
               ],
               "description": "Business Intelligence Analyst in Professional Scientific sector",
-              "profession_key": "bi_analyst"
+              "to_name": "Business Intelligence Analyst",
+              "to_key": "bi_analyst"
             }
           ]
         },
@@ -2345,7 +2486,8 @@
                 "Management"
               ],
               "description": "Organizational change and transformation consulting",
-              "profession_key": "managers"
+              "to_name": "Change Management Specialists",
+              "to_key": "managers"
             }
           ]
         },
@@ -2364,7 +2506,8 @@
                 "Business"
               ],
               "description": "Corporate strategy and M&A advisory",
-              "profession_key": "professionals"
+              "to_name": "Corporate Strategy Manager",
+              "to_key": "professionals"
             },
             {
               "profession": "ESG Manager",
@@ -2378,7 +2521,8 @@
                 "Business"
               ],
               "description": "Environmental, Social, and Governance consulting",
-              "profession_key": "esg_manager"
+              "to_name": "ESG Manager",
+              "to_key": "esg_manager"
             },
             {
               "profession": "Sustainability Consultant",
@@ -2392,7 +2536,8 @@
                 "Engineering"
               ],
               "description": "Sustainability strategy and reporting",
-              "profession_key": "professionals"
+              "to_name": "Sustainability Consultant",
+              "to_key": "professionals"
             }
           ]
         },
@@ -2410,7 +2555,8 @@
                 "Bar Admission"
               ],
               "description": "Corporate legal advisory and contracts",
-              "profession_key": "corporate_lawyer"
+              "to_name": "Corporate Lawyer",
+              "to_key": "corporate_lawyer"
             },
             {
               "profession": "Compliance Manager",
@@ -2424,7 +2570,8 @@
                 "Compliance Certification"
               ],
               "description": "Regulatory compliance and governance",
-              "profession_key": "compliance_manager"
+              "to_name": "Compliance Manager",
+              "to_key": "compliance_manager"
             },
             {
               "profession": "Company Secretary",
@@ -2437,7 +2584,8 @@
                 "Governance Qualification"
               ],
               "description": "Corporate governance and board management",
-              "profession_key": "physician_assistants"
+              "to_name": "Company Secretary",
+              "to_key": "physician_assistants"
             },
             {
               "profession": "Contracts Manager",
@@ -2450,7 +2598,8 @@
                 "Relevant Experience"
               ],
               "description": "Contracts Manager in Professional Scientific sector",
-              "profession_key": "contracts_manager"
+              "to_name": "Contracts Manager",
+              "to_key": "contracts_manager"
             },
             {
               "profession": "Paralegal",
@@ -2463,7 +2612,8 @@
                 "Relevant Experience"
               ],
               "description": "Paralegal in Professional Scientific sector",
-              "profession_key": "paralegal"
+              "to_name": "Paralegal",
+              "to_key": "paralegal"
             }
           ]
         },
@@ -2481,7 +2631,8 @@
                 "Masters in Sciences"
               ],
               "description": "Scientific research and development",
-              "profession_key": "research_scientist"
+              "to_name": "Research Scientist",
+              "to_key": "research_scientist"
             },
             {
               "profession": "Environmental Scientist",
@@ -2494,7 +2645,8 @@
                 "Engineering"
               ],
               "description": "Environmental assessment and sustainability",
-              "profession_key": "environmental_scientists"
+              "to_name": "Environmental Scientist",
+              "to_key": "environmental_scientists"
             },
             {
               "profession": "Economist",
@@ -2507,7 +2659,8 @@
                 "PhD Economics"
               ],
               "description": "Economic analysis and forecasting",
-              "profession_key": "economist"
+              "to_name": "Economist",
+              "to_key": "economist"
             }
           ]
         },
@@ -2525,7 +2678,8 @@
                 "Licensed Architect"
               ],
               "description": "Building design and construction oversight",
-              "profession_key": "architect"
+              "to_name": "Architect",
+              "to_key": "architect"
             },
             {
               "profession": "Urban Planner",
@@ -2538,7 +2692,8 @@
                 "Architecture"
               ],
               "description": "Urban and regional planning",
-              "profession_key": "urban_planner"
+              "to_name": "Urban Planner",
+              "to_key": "urban_planner"
             }
           ]
         },
@@ -2556,7 +2711,8 @@
                 "Relevant Experience"
               ],
               "description": "Management Consultant in Professional Scientific sector",
-              "profession_key": "technical_product_manager"
+              "to_name": "Management Consultant",
+              "to_key": "technical_product_manager"
             }
           ]
         },
@@ -2574,7 +2730,8 @@
                 "Relevant Experience"
               ],
               "description": "Business Development Manager in Professional Scientific sector",
-              "profession_key": "business_executives"
+              "to_name": "Business Development Manager",
+              "to_key": "business_executives"
             }
           ]
         },
@@ -2592,7 +2749,8 @@
                 "Relevant Experience"
               ],
               "description": "Project Manager in Professional Scientific sector",
-              "profession_key": "project_manager"
+              "to_name": "Project Manager",
+              "to_key": "project_manager"
             }
           ]
         },
@@ -2610,7 +2768,8 @@
                 "Relevant Experience"
               ],
               "description": "FP&A Manager in Professional Scientific sector",
-              "profession_key": "fpa_manager"
+              "to_name": "FP&A Manager",
+              "to_key": "fpa_manager"
             }
           ]
         },
@@ -2628,7 +2787,8 @@
                 "Relevant Experience"
               ],
               "description": "Tax Manager in Professional Scientific sector",
-              "profession_key": "tax_manager"
+              "to_name": "Tax Manager",
+              "to_key": "tax_manager"
             },
             {
               "profession": "Auditor",
@@ -2641,7 +2801,8 @@
                 "Relevant Experience"
               ],
               "description": "Auditor in Professional Scientific sector",
-              "profession_key": "auditor"
+              "to_name": "Auditor",
+              "to_key": "auditor"
             }
           ]
         },
@@ -2659,7 +2820,8 @@
                 "Relevant Experience"
               ],
               "description": "HR Business Partner in Professional Scientific sector",
-              "profession_key": "hr_business_partner"
+              "to_name": "HR Business Partner",
+              "to_key": "hr_business_partner"
             },
             {
               "profession": "Talent Acquisition Specialist",
@@ -2672,7 +2834,8 @@
                 "Relevant Experience"
               ],
               "description": "Talent Acquisition Specialist in Professional Scientific sector",
-              "profession_key": "talent_acquisition_specialist"
+              "to_name": "Talent Acquisition Specialist",
+              "to_key": "talent_acquisition_specialist"
             },
             {
               "profession": "Compensation & Benefits Manager",
@@ -2685,7 +2848,8 @@
                 "Relevant Experience"
               ],
               "description": "Compensation & Benefits Manager in Professional Scientific sector",
-              "profession_key": "compensation_benefits_manager"
+              "to_name": "Compensation & Benefits Manager",
+              "to_key": "compensation_benefits_manager"
             },
             {
               "profession": "Organizational Development Consultant",
@@ -2698,7 +2862,8 @@
                 "Relevant Experience"
               ],
               "description": "Organizational Development Consultant in Professional Scientific sector",
-              "profession_key": "organizational_development_consultant"
+              "to_name": "Organizational Development Consultant",
+              "to_key": "organizational_development_consultant"
             }
           ]
         },
@@ -2716,7 +2881,8 @@
                 "Relevant Experience"
               ],
               "description": "L&D Specialist in Professional Scientific sector",
-              "profession_key": null
+              "to_name": "L&D Specialist",
+              "to_key": null
             }
           ]
         },
@@ -2734,7 +2900,8 @@
                 "Relevant Experience"
               ],
               "description": "Brand Manager in Professional Scientific sector",
-              "profession_key": "brand_manager"
+              "to_name": "Brand Manager",
+              "to_key": "brand_manager"
             },
             {
               "profession": "Digital Marketing Manager",
@@ -2747,7 +2914,8 @@
                 "Relevant Experience"
               ],
               "description": "Digital Marketing Manager in Professional Scientific sector",
-              "profession_key": "digital_marketing_manager"
+              "to_name": "Digital Marketing Manager",
+              "to_key": "digital_marketing_manager"
             },
             {
               "profession": "Content Strategist",
@@ -2760,7 +2928,8 @@
                 "Relevant Experience"
               ],
               "description": "Content Strategist in Professional Scientific sector",
-              "profession_key": "content_strategist"
+              "to_name": "Content Strategist",
+              "to_key": "content_strategist"
             },
             {
               "profession": "Market Research Analyst",
@@ -2773,7 +2942,8 @@
                 "Relevant Experience"
               ],
               "description": "Market Research Analyst in Professional Scientific sector",
-              "profession_key": "market_research_analyst"
+              "to_name": "Market Research Analyst",
+              "to_key": "market_research_analyst"
             },
             {
               "profession": "Social Media Manager",
@@ -2786,7 +2956,8 @@
                 "Relevant Experience"
               ],
               "description": "Social Media Manager in Professional Scientific sector",
-              "profession_key": "social_media_manager"
+              "to_name": "Social Media Manager",
+              "to_key": "social_media_manager"
             }
           ]
         },
@@ -2804,7 +2975,8 @@
                 "Relevant Experience"
               ],
               "description": "Public Relations Manager in Professional Scientific sector",
-              "profession_key": "public_relations_manager"
+              "to_name": "Public Relations Manager",
+              "to_key": "public_relations_manager"
             },
             {
               "profession": "Corporate Communications Manager",
@@ -2817,7 +2989,8 @@
                 "Relevant Experience"
               ],
               "description": "Corporate Communications Manager in Professional Scientific sector",
-              "profession_key": "corporate_communications_manager"
+              "to_name": "Corporate Communications Manager",
+              "to_key": "corporate_communications_manager"
             }
           ]
         },
@@ -2835,7 +3008,8 @@
                 "Relevant Experience"
               ],
               "description": "Policy Analyst in Professional Scientific sector",
-              "profession_key": "policy_analyst"
+              "to_name": "Policy Analyst",
+              "to_key": "policy_analyst"
             },
             {
               "profession": "Government Relations Manager",
@@ -2848,7 +3022,8 @@
                 "Relevant Experience"
               ],
               "description": "Government Relations Manager in Professional Scientific sector",
-              "profession_key": "government_relations_manager"
+              "to_name": "Government Relations Manager",
+              "to_key": "government_relations_manager"
             }
           ]
         },
@@ -2866,7 +3041,8 @@
                 "Relevant Experience"
               ],
               "description": "Clinical Research Associate in Professional Scientific sector",
-              "profession_key": "clinical_research_associate"
+              "to_name": "Clinical Research Associate",
+              "to_key": "clinical_research_associate"
             }
           ]
         },
@@ -2884,7 +3060,8 @@
                 "Relevant Experience"
               ],
               "description": "Industrial Engineer in Professional Scientific sector",
-              "profession_key": "industrial_engineer"
+              "to_name": "Industrial Engineer",
+              "to_key": "industrial_engineer"
             }
           ]
         },
@@ -2902,7 +3079,8 @@
                 "Relevant Experience"
               ],
               "description": "Interior Designer in Professional Scientific sector",
-              "profession_key": "interior_designer"
+              "to_name": "Interior Designer",
+              "to_key": "interior_designer"
             }
           ]
         },
@@ -2920,7 +3098,8 @@
                 "Relevant Experience"
               ],
               "description": "UX Researcher in Professional Scientific sector",
-              "profession_key": "ux_researcher"
+              "to_name": "UX Researcher",
+              "to_key": "ux_researcher"
             },
             {
               "profession": "UX Designer",
@@ -2933,7 +3112,8 @@
                 "Relevant Experience"
               ],
               "description": "UX Designer in Professional Scientific sector",
-              "profession_key": "ux_designer"
+              "to_name": "UX Designer",
+              "to_key": "ux_designer"
             }
           ]
         },
@@ -2951,7 +3131,8 @@
                 "Relevant Experience"
               ],
               "description": "Corporate Trainer in Professional Scientific sector",
-              "profession_key": "corporate_trainer"
+              "to_name": "Corporate Trainer",
+              "to_key": "corporate_trainer"
             }
           ]
         },
@@ -2969,7 +3150,8 @@
                 "Relevant Experience"
               ],
               "description": "Education Consultant in Professional Scientific sector",
-              "profession_key": "education_consultant"
+              "to_name": "Education Consultant",
+              "to_key": "education_consultant"
             }
           ]
         },
@@ -2987,7 +3169,8 @@
                 "Relevant Experience"
               ],
               "description": "Industrial-Organizational Psychologist in Professional Scientific sector",
-              "profession_key": "clinical_psychologists"
+              "to_name": "Industrial-Organizational Psychologist",
+              "to_key": "clinical_psychologists"
             }
           ]
         },
@@ -3005,7 +3188,8 @@
                 "Industry Experience"
               ],
               "description": "Carbon & GHG Analyst in professional_scientific sector",
-              "profession_key": "professionals"
+              "to_name": "Carbon & GHG Analyst",
+              "to_key": "professionals"
             }
           ]
         }
@@ -3031,7 +3215,8 @@
                 "Subject Specialization"
               ],
               "description": "Teachers, professors, instructors at all levels",
-              "profession_key": "teaching_professionals"
+              "to_name": "Teaching Professionals",
+              "to_key": "teaching_professionals"
             },
             {
               "profession": "Business & Administration Associate Professionals",
@@ -3044,7 +3229,8 @@
                 "Educational Administration"
               ],
               "description": "Educational coordinators, student services, academic support",
-              "profession_key": "business_admin_associate"
+              "to_name": "Business & Administration Associate Professionals",
+              "to_key": "business_admin_associate"
             }
           ]
         },
@@ -3063,7 +3249,8 @@
                 "Business"
               ],
               "description": "School administrators, academic deans, educational managers",
-              "profession_key": "administrative_managers"
+              "to_name": "Administrative & Commercial Managers",
+              "to_key": "administrative_managers"
             }
           ]
         },
@@ -3081,7 +3268,8 @@
                 "Educational Technology"
               ],
               "description": "Educational software, learning management systems",
-              "profession_key": "software_developers"
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers"
             },
             {
               "profession": "Information & Communications Technicians",
@@ -3094,7 +3282,8 @@
                 "Educational Technology"
               ],
               "description": "IT support, educational technology specialists",
-              "profession_key": "ict_technicians"
+              "to_name": "Information & Communications Technicians",
+              "to_key": "ict_technicians"
             }
           ]
         },
@@ -3113,7 +3302,8 @@
                 "Social Work"
               ],
               "description": "Student counselors, academic advisors, student affairs",
-              "profession_key": "legal_social_associate"
+              "to_name": "Legal, Social, Cultural & Related Associate Professionals",
+              "to_key": "legal_social_associate"
             },
             {
               "profession": "Customer Services Clerks",
@@ -3126,7 +3316,8 @@
                 "Communications"
               ],
               "description": "Student services, admissions, registrar support",
-              "profession_key": "customer_service"
+              "to_name": "Customer Services Clerks",
+              "to_key": "customer_service"
             }
           ]
         },
@@ -3144,7 +3335,8 @@
                 "Masters"
               ],
               "description": "University teaching and research",
-              "profession_key": "professionals"
+              "to_name": "Lecturer",
+              "to_key": "professionals"
             },
             {
               "profession": "Education Administrator",
@@ -3157,7 +3349,8 @@
                 "Administration"
               ],
               "description": "Academic program administration",
-              "profession_key": "professionals"
+              "to_name": "Education Administrator",
+              "to_key": "professionals"
             }
           ]
         },
@@ -3175,7 +3368,8 @@
                 "Relevant Experience"
               ],
               "description": "L&D Specialist in Educational Services sector",
-              "profession_key": null
+              "to_name": "L&D Specialist",
+              "to_key": null
             },
             {
               "profession": "Instructional Designer",
@@ -3188,7 +3382,8 @@
                 "Relevant Experience"
               ],
               "description": "Instructional Designer in Educational Services sector",
-              "profession_key": "instructional_designer"
+              "to_name": "Instructional Designer",
+              "to_key": "instructional_designer"
             },
             {
               "profession": "EdTech Specialist",
@@ -3201,7 +3396,8 @@
                 "Relevant Experience"
               ],
               "description": "EdTech Specialist in Educational Services sector",
-              "profession_key": "edtech_specialist"
+              "to_name": "EdTech Specialist",
+              "to_key": "edtech_specialist"
             }
           ]
         },
@@ -3219,7 +3415,8 @@
                 "Relevant Experience"
               ],
               "description": "Corporate Trainer in Educational Services sector",
-              "profession_key": "corporate_trainer"
+              "to_name": "Corporate Trainer",
+              "to_key": "corporate_trainer"
             }
           ]
         },
@@ -3237,7 +3434,8 @@
                 "Relevant Experience"
               ],
               "description": "Academic Advisor in Educational Services sector",
-              "profession_key": "academic_advisor"
+              "to_name": "Academic Advisor",
+              "to_key": "academic_advisor"
             },
             {
               "profession": "Education Consultant",
@@ -3250,7 +3448,8 @@
                 "Relevant Experience"
               ],
               "description": "Education Consultant in Educational Services sector",
-              "profession_key": "education_consultant"
+              "to_name": "Education Consultant",
+              "to_key": "education_consultant"
             }
           ]
         },
@@ -3268,7 +3467,8 @@
                 "Relevant Experience"
               ],
               "description": "Counseling Psychologist in Educational Services sector",
-              "profession_key": "counseling_psychologist"
+              "to_name": "Counseling Psychologist",
+              "to_key": "counseling_psychologist"
             }
           ]
         }
@@ -3294,7 +3494,8 @@
                 "General Education"
               ],
               "description": "Sales associates, retail workers, customer service",
-              "profession_key": "sales_workers"
+              "to_name": "Sales Workers",
+              "to_key": "sales_workers"
             },
             {
               "profession": "Customer Services Clerks",
@@ -3308,7 +3509,8 @@
                 "General Education"
               ],
               "description": "Customer service representatives, call center workers",
-              "profession_key": "customer_service"
+              "to_name": "Customer Services Clerks",
+              "to_key": "customer_service"
             }
           ]
         },
@@ -3327,7 +3529,8 @@
                 "Marketing"
               ],
               "description": "Store managers, retail supervisors, department managers",
-              "profession_key": "hospitality_managers"
+              "to_name": "Hospitality, Retail & Other Services Managers",
+              "to_key": "hospitality_managers"
             },
             {
               "profession": "Administrative & Commercial Managers",
@@ -3341,7 +3544,8 @@
                 "Operations"
               ],
               "description": "Retail operations managers, regional managers",
-              "profession_key": "administrative_managers"
+              "to_name": "Administrative & Commercial Managers",
+              "to_key": "administrative_managers"
             }
           ]
         },
@@ -3360,7 +3564,8 @@
                 "E-commerce"
               ],
               "description": "E-commerce marketing, online customer acquisition",
-              "profession_key": "digital_marketers"
+              "to_name": "Digital Marketing Specialists",
+              "to_key": "digital_marketers"
             },
             {
               "profession": "Web & Multimedia Developers",
@@ -3374,7 +3579,8 @@
                 "Digital Media"
               ],
               "description": "E-commerce platforms, retail websites",
-              "profession_key": "web_developers"
+              "to_name": "Web & Multimedia Developers",
+              "to_key": "web_developers"
             }
           ]
         },
@@ -3393,7 +3599,8 @@
                 "Operations"
               ],
               "description": "Inventory coordinators, operations support, purchasing",
-              "profession_key": "business_admin_associate"
+              "to_name": "Business & Administration Associate Professionals",
+              "to_key": "business_admin_associate"
             },
             {
               "profession": "Numerical & Material Recording Clerks",
@@ -3406,7 +3613,8 @@
                 "General Education"
               ],
               "description": "Inventory clerks, stock workers, cashiers",
-              "profession_key": "numerical_clerks"
+              "to_name": "Numerical & Material Recording Clerks",
+              "to_key": "numerical_clerks"
             }
           ]
         },
@@ -3424,7 +3632,8 @@
                 "Retail Management"
               ],
               "description": "Product assortment and category planning",
-              "profession_key": "professionals"
+              "to_name": "Merchandiser",
+              "to_key": "professionals"
             },
             {
               "profession": "Category Planner",
@@ -3437,7 +3646,8 @@
                 "Analytics"
               ],
               "description": "Category strategy and performance analysis",
-              "profession_key": "professionals"
+              "to_name": "Category Planner",
+              "to_key": "professionals"
             },
             {
               "profession": "Merchandising Manager",
@@ -3450,7 +3660,8 @@
                 "Industry Experience"
               ],
               "description": "Merchandising Manager in retail_trade sector",
-              "profession_key": "fashion_luxury"
+              "to_name": "Merchandising Manager",
+              "to_key": "fashion_luxury"
             }
           ]
         },
@@ -3468,7 +3679,8 @@
                 "Relevant Experience"
               ],
               "description": "Operations Manager in Retail Trade sector",
-              "profession_key": "operations_managers"
+              "to_name": "Operations Manager",
+              "to_key": "operations_managers"
             }
           ]
         },
@@ -3486,7 +3698,8 @@
                 "Relevant Experience"
               ],
               "description": "Brand Manager in Retail Trade sector",
-              "profession_key": "brand_manager"
+              "to_name": "Brand Manager",
+              "to_key": "brand_manager"
             },
             {
               "profession": "Digital Marketing Manager",
@@ -3499,7 +3712,8 @@
                 "Relevant Experience"
               ],
               "description": "Digital Marketing Manager in Retail Trade sector",
-              "profession_key": "digital_marketing_manager"
+              "to_name": "Digital Marketing Manager",
+              "to_key": "digital_marketing_manager"
             }
           ]
         },
@@ -3517,7 +3731,8 @@
                 "Relevant Experience"
               ],
               "description": "Supply Chain Manager in Retail Trade sector",
-              "profession_key": "supply_chain_manager"
+              "to_name": "Supply Chain Manager",
+              "to_key": "supply_chain_manager"
             },
             {
               "profession": "Supply Chain Planner",
@@ -3530,7 +3745,8 @@
                 "Relevant Experience"
               ],
               "description": "Supply Chain Planner in Retail Trade sector",
-              "profession_key": "supply_chain_planner"
+              "to_name": "Supply Chain Planner",
+              "to_key": "supply_chain_planner"
             }
           ]
         },
@@ -3548,7 +3764,8 @@
                 "Relevant Experience"
               ],
               "description": "Procurement Manager in Retail Trade sector",
-              "profession_key": "procurement_manager"
+              "to_name": "Procurement Manager",
+              "to_key": "procurement_manager"
             }
           ]
         },
@@ -3566,7 +3783,8 @@
                 "Industry Experience"
               ],
               "description": "Luxury Brand Manager in retail_trade sector",
-              "profession_key": "fashion_luxury"
+              "to_name": "Luxury Brand Manager",
+              "to_key": "fashion_luxury"
             }
           ]
         },
@@ -3584,7 +3802,8 @@
                 "Industry Experience"
               ],
               "description": "Fashion Buyer in retail_trade sector",
-              "profession_key": "fashion_luxury"
+              "to_name": "Fashion Buyer",
+              "to_key": "fashion_luxury"
             }
           ]
         }
@@ -3610,7 +3829,8 @@
                 "Structural Engineering"
               ],
               "description": "Civil engineers, structural engineers, architects",
-              "profession_key": "science_engineering"
+              "to_name": "Science & Engineering Professionals",
+              "to_key": "science_engineering"
             },
             {
               "profession": "Project Managers",
@@ -3624,7 +3844,8 @@
                 "Project Management"
               ],
               "description": "Construction project managers, site managers",
-              "profession_key": "project_managers"
+              "to_name": "Project Managers",
+              "to_key": "project_managers"
             }
           ]
         },
@@ -3643,7 +3864,8 @@
                 "Apprenticeships"
               ],
               "description": "Carpenters, electricians, plumbers, masons",
-              "profession_key": "building_construction"
+              "to_name": "Building & Related Trades Workers",
+              "to_key": "building_construction"
             },
             {
               "profession": "Electrical & Electronic Trades Workers",
@@ -3657,7 +3879,8 @@
                 "Apprenticeships"
               ],
               "description": "Electricians, electrical technicians",
-              "profession_key": "electrical_electronic"
+              "to_name": "Electrical & Electronic Trades Workers",
+              "to_key": "electrical_electronic"
             }
           ]
         },
@@ -3676,7 +3899,8 @@
                 "Business"
               ],
               "description": "Construction supervisors, operations managers",
-              "profession_key": "production_managers"
+              "to_name": "Production & Specialized Services Managers",
+              "to_key": "production_managers"
             },
             {
               "profession": "Business & Administration Associate Professionals",
@@ -3690,7 +3914,8 @@
                 "Administration"
               ],
               "description": "Construction coordinators, estimators, schedulers",
-              "profession_key": "business_admin_associate"
+              "to_name": "Business & Administration Associate Professionals",
+              "to_key": "business_admin_associate"
             }
           ]
         },
@@ -3709,7 +3934,8 @@
                 "Hydraulic Engineering"
               ],
               "description": "Water systems engineering, flood management (Netherlands specialty)",
-              "profession_key": "managers"
+              "to_name": "Water Management & Hydraulic Engineers",
+              "to_key": "managers"
             },
             {
               "profession": "Environmental Engineering Specialists",
@@ -3723,7 +3949,8 @@
                 "Green Construction"
               ],
               "description": "Sustainable construction, environmental compliance",
-              "profession_key": "professionals"
+              "to_name": "Environmental Engineering Specialists",
+              "to_key": "professionals"
             }
           ]
         },
@@ -3741,7 +3968,8 @@
                 "Relevant Experience"
               ],
               "description": "Project Manager in Construction sector",
-              "profession_key": "project_manager"
+              "to_name": "Project Manager",
+              "to_key": "project_manager"
             }
           ]
         },
@@ -3759,7 +3987,8 @@
                 "Relevant Experience"
               ],
               "description": "Contracts Manager in Construction sector",
-              "profession_key": "contracts_manager"
+              "to_name": "Contracts Manager",
+              "to_key": "contracts_manager"
             }
           ]
         },
@@ -3777,7 +4006,8 @@
                 "Relevant Experience"
               ],
               "description": "Architect in Construction sector",
-              "profession_key": "architect"
+              "to_name": "Architect",
+              "to_key": "architect"
             }
           ]
         }
@@ -3803,7 +4033,8 @@
                 "Policy Studies"
               ],
               "description": "Policy analysts, program administrators, government analysts",
-              "profession_key": "business_admin"
+              "to_name": "Business & Administration Professionals",
+              "to_key": "business_admin"
             },
             {
               "profession": "Legal, Social & Cultural Professionals",
@@ -3817,7 +4048,8 @@
                 "Public Policy"
               ],
               "description": "Government lawyers, legal counsel, policy advisors",
-              "profession_key": "legal_professionals"
+              "to_name": "Legal, Social & Cultural Professionals",
+              "to_key": "legal_professionals"
             }
           ]
         },
@@ -3836,7 +4068,8 @@
                 "Law Enforcement"
               ],
               "description": "Police officers, firefighters, security officers",
-              "profession_key": "protective_services"
+              "to_name": "Protective Services Workers",
+              "to_key": "protective_services"
             },
             {
               "profession": "Administrative & Commercial Managers",
@@ -3850,7 +4083,8 @@
                 "Government"
               ],
               "description": "Government managers, department heads",
-              "profession_key": "administrative_managers"
+              "to_name": "Administrative & Commercial Managers",
+              "to_key": "administrative_managers"
             }
           ]
         },
@@ -3869,7 +4103,8 @@
                 "Technical Fields"
               ],
               "description": "Government engineers, environmental specialists, technical advisors",
-              "profession_key": "science_engineering"
+              "to_name": "Science & Engineering Professionals",
+              "to_key": "science_engineering"
             },
             {
               "profession": "Cybersecurity Specialists",
@@ -3883,7 +4118,8 @@
                 "Computer Science"
               ],
               "description": "Government cybersecurity, national security technology",
-              "profession_key": "cybersecurity_specialists"
+              "to_name": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists"
             }
           ]
         },
@@ -3901,7 +4137,8 @@
                 "Administrative Training"
               ],
               "description": "Government clerks, administrative assistants",
-              "profession_key": "general_office"
+              "to_name": "General & Keyboard Clerks",
+              "to_key": "general_office"
             },
             {
               "profession": "Customer Services Clerks",
@@ -3914,7 +4151,8 @@
                 "Communications"
               ],
               "description": "Government service representatives, public information",
-              "profession_key": "customer_service"
+              "to_name": "Customer Services Clerks",
+              "to_key": "customer_service"
             }
           ]
         },
@@ -3933,7 +4171,8 @@
                 "Economics"
               ],
               "description": "Policy analysis and research",
-              "profession_key": "professionals"
+              "to_name": "Policy Researcher",
+              "to_key": "professionals"
             },
             {
               "profession": "Public Affairs Manager",
@@ -3946,7 +4185,8 @@
                 "Communications"
               ],
               "description": "Government relations and public affairs",
-              "profession_key": "professionals"
+              "to_name": "Public Affairs Manager",
+              "to_key": "professionals"
             },
             {
               "profession": "Policy Analyst",
@@ -3959,7 +4199,8 @@
                 "Relevant Experience"
               ],
               "description": "Policy Analyst in Public Administration sector",
-              "profession_key": "policy_analyst"
+              "to_name": "Policy Analyst",
+              "to_key": "policy_analyst"
             },
             {
               "profession": "Government Relations Manager",
@@ -3972,7 +4213,8 @@
                 "Relevant Experience"
               ],
               "description": "Government Relations Manager in Public Administration sector",
-              "profession_key": "government_relations_manager"
+              "to_name": "Government Relations Manager",
+              "to_key": "government_relations_manager"
             }
           ]
         },
@@ -3990,7 +4232,8 @@
                 "Relevant Experience"
               ],
               "description": "Economist in Public Administration sector",
-              "profession_key": "economist"
+              "to_name": "Economist",
+              "to_key": "economist"
             }
           ]
         },
@@ -4008,7 +4251,8 @@
                 "Relevant Experience"
               ],
               "description": "Procurement Manager in Public Administration sector",
-              "profession_key": "procurement_manager"
+              "to_name": "Procurement Manager",
+              "to_key": "procurement_manager"
             }
           ]
         },
@@ -4026,7 +4270,8 @@
                 "Relevant Experience"
               ],
               "description": "Urban Planner in Public Administration sector",
-              "profession_key": "urban_planner"
+              "to_name": "Urban Planner",
+              "to_key": "urban_planner"
             }
           ]
         },
@@ -4044,7 +4289,8 @@
                 "Relevant Experience"
               ],
               "description": "Social Worker in Public Administration sector",
-              "profession_key": "social_worker"
+              "to_name": "Social Worker",
+              "to_key": "social_worker"
             }
           ]
         },
@@ -4062,7 +4308,8 @@
                 "Industry Experience"
               ],
               "description": "Destination Marketing Manager in public_administration sector",
-              "profession_key": "hospitality"
+              "to_name": "Destination Marketing Manager",
+              "to_key": "hospitality"
             }
           ]
         },
@@ -4080,7 +4327,8 @@
                 "Industry Experience"
               ],
               "description": "Heritage Site Manager in public_administration sector",
-              "profession_key": "nonprofit"
+              "to_name": "Heritage Site Manager",
+              "to_key": "nonprofit"
             }
           ]
         }
@@ -4106,7 +4354,8 @@
                 "Economics"
               ],
               "description": "Real estate financial analysis and valuation",
-              "profession_key": "professionals"
+              "to_name": "RE Analyst",
+              "to_key": "professionals"
             }
           ]
         }
@@ -4130,7 +4379,8 @@
                 "Relevant Experience"
               ],
               "description": "Operations Manager in Transportation Warehousing sector",
-              "profession_key": "operations_managers"
+              "to_name": "Operations Manager",
+              "to_key": "operations_managers"
             }
           ]
         },
@@ -4148,7 +4398,8 @@
                 "Relevant Experience"
               ],
               "description": "Supply Chain Manager in Transportation Warehousing sector",
-              "profession_key": "supply_chain_manager"
+              "to_name": "Supply Chain Manager",
+              "to_key": "supply_chain_manager"
             }
           ]
         },
@@ -4166,7 +4417,8 @@
                 "Industry Experience"
               ],
               "description": "Air Cargo Manager in transportation_warehousing sector",
-              "profession_key": "aviation"
+              "to_name": "Air Cargo Manager",
+              "to_key": "aviation"
             }
           ]
         },
@@ -4184,7 +4436,8 @@
                 "Industry Experience"
               ],
               "description": "Port Manager in transportation_warehousing sector",
-              "profession_key": "maritime"
+              "to_name": "Port Manager",
+              "to_key": "maritime"
             }
           ]
         }
@@ -4208,7 +4461,8 @@
                 "Industry Experience"
               ],
               "description": "Energy Commercial Manager in Energy, Oil & Gas sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Energy Commercial Manager",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -4226,7 +4480,8 @@
                 "Industry Experience"
               ],
               "description": "Energy Trader in Energy, Oil & Gas sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Energy Trader",
+              "to_key": "energy_oil_gas"
             },
             {
               "profession": "Bunker Trader",
@@ -4239,7 +4494,8 @@
                 "Industry Experience"
               ],
               "description": "Bunker Trader in Energy, Oil & Gas sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Bunker Trader",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -4257,7 +4513,8 @@
                 "Industry Experience"
               ],
               "description": "Pipeline Scheduler in Energy, Oil & Gas sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Pipeline Scheduler",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -4275,7 +4532,8 @@
                 "Industry Experience"
               ],
               "description": "HSE Manager in Energy, Oil & Gas sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "HSE Manager",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -4293,7 +4551,8 @@
                 "Industry Experience"
               ],
               "description": "Energy Regulatory Affairs Manager in Energy, Oil & Gas sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Energy Regulatory Affairs Manager",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -4311,7 +4570,8 @@
                 "Industry Experience"
               ],
               "description": "Carbon & GHG Analyst in Energy, Oil & Gas sector",
-              "profession_key": "professionals"
+              "to_name": "Carbon & GHG Analyst",
+              "to_key": "professionals"
             }
           ]
         },
@@ -4329,7 +4589,8 @@
                 "Industry Experience"
               ],
               "description": "Community Relations Manager in Energy, Oil & Gas sector",
-              "profession_key": "mining_metals"
+              "to_name": "Community Relations Manager",
+              "to_key": "mining_metals"
             }
           ]
         }
@@ -4353,7 +4614,8 @@
                 "Industry Experience"
               ],
               "description": "Energy Commercial Manager in Mining & Metals sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Energy Commercial Manager",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -4371,7 +4633,8 @@
                 "Industry Experience"
               ],
               "description": "HSE Manager in Mining & Metals sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "HSE Manager",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -4389,7 +4652,8 @@
                 "Industry Experience"
               ],
               "description": "Carbon & GHG Analyst in Mining & Metals sector",
-              "profession_key": "professionals"
+              "to_name": "Carbon & GHG Analyst",
+              "to_key": "professionals"
             }
           ]
         },
@@ -4407,7 +4671,8 @@
                 "Industry Experience"
               ],
               "description": "Mine Planner in Mining & Metals sector",
-              "profession_key": "mining_metals"
+              "to_name": "Mine Planner",
+              "to_key": "mining_metals"
             }
           ]
         },
@@ -4425,7 +4690,8 @@
                 "Industry Experience"
               ],
               "description": "Mining Investment Analyst in Mining & Metals sector",
-              "profession_key": "mining_metals"
+              "to_name": "Mining Investment Analyst",
+              "to_key": "mining_metals"
             }
           ]
         },
@@ -4443,7 +4709,8 @@
                 "Industry Experience"
               ],
               "description": "Community Relations Manager in Mining & Metals sector",
-              "profession_key": "mining_metals"
+              "to_name": "Community Relations Manager",
+              "to_key": "mining_metals"
             }
           ]
         }
@@ -4467,7 +4734,8 @@
                 "Industry Experience"
               ],
               "description": "Airline Operations Manager in Aviation Management sector",
-              "profession_key": "aviation"
+              "to_name": "Airline Operations Manager",
+              "to_key": "aviation"
             }
           ]
         },
@@ -4485,7 +4753,8 @@
                 "Industry Experience"
               ],
               "description": "Airline Revenue Manager in Aviation Management sector",
-              "profession_key": "aviation"
+              "to_name": "Airline Revenue Manager",
+              "to_key": "aviation"
             }
           ]
         },
@@ -4503,7 +4772,8 @@
                 "Industry Experience"
               ],
               "description": "Airport Manager in Aviation Management sector",
-              "profession_key": "aviation"
+              "to_name": "Airport Manager",
+              "to_key": "aviation"
             }
           ]
         },
@@ -4521,7 +4791,8 @@
                 "Industry Experience"
               ],
               "description": "Aviation Safety Manager in Aviation Management sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Aviation Safety Manager",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -4539,7 +4810,8 @@
                 "Industry Experience"
               ],
               "description": "Air Cargo Manager in Aviation Management sector",
-              "profession_key": "aviation"
+              "to_name": "Air Cargo Manager",
+              "to_key": "aviation"
             }
           ]
         }
@@ -4563,7 +4835,8 @@
                 "Industry Experience"
               ],
               "description": "Ship Manager in Maritime, Ports & Shipping sector",
-              "profession_key": "maritime"
+              "to_name": "Ship Manager",
+              "to_key": "maritime"
             }
           ]
         },
@@ -4581,7 +4854,8 @@
                 "Industry Experience"
               ],
               "description": "Shipbroker in Maritime, Ports & Shipping sector",
-              "profession_key": "maritime"
+              "to_name": "Shipbroker",
+              "to_key": "maritime"
             }
           ]
         },
@@ -4599,7 +4873,8 @@
                 "Industry Experience"
               ],
               "description": "Port Manager in Maritime, Ports & Shipping sector",
-              "profession_key": "maritime"
+              "to_name": "Port Manager",
+              "to_key": "maritime"
             }
           ]
         },
@@ -4617,7 +4892,8 @@
                 "Industry Experience"
               ],
               "description": "Bunker Trader in Maritime, Ports & Shipping sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Bunker Trader",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -4635,7 +4911,8 @@
                 "Industry Experience"
               ],
               "description": "Maritime Claims Handler in Maritime, Ports & Shipping sector",
-              "profession_key": "maritime"
+              "to_name": "Maritime Claims Handler",
+              "to_key": "maritime"
             }
           ]
         }
@@ -4659,7 +4936,8 @@
                 "Industry Experience"
               ],
               "description": "Sports Marketing Manager in Sports Business & Management sector",
-              "profession_key": "sports"
+              "to_name": "Sports Marketing Manager",
+              "to_key": "sports"
             }
           ]
         },
@@ -4677,7 +4955,8 @@
                 "Industry Experience"
               ],
               "description": "Sports Event Manager in Sports Business & Management sector",
-              "profession_key": "sports"
+              "to_name": "Sports Event Manager",
+              "to_key": "sports"
             }
           ]
         },
@@ -4695,7 +4974,8 @@
                 "Industry Experience"
               ],
               "description": "Sports Agent in Sports Business & Management sector",
-              "profession_key": "entertainment"
+              "to_name": "Sports Agent",
+              "to_key": "entertainment"
             }
           ]
         },
@@ -4713,7 +4993,8 @@
                 "Industry Experience"
               ],
               "description": "Club General Manager in Sports Business & Management sector",
-              "profession_key": "sports"
+              "to_name": "Club General Manager",
+              "to_key": "sports"
             }
           ]
         },
@@ -4731,7 +5012,8 @@
                 "Industry Experience"
               ],
               "description": "Media Rights Manager in Sports Business & Management sector",
-              "profession_key": "entertainment"
+              "to_name": "Media Rights Manager",
+              "to_key": "entertainment"
             }
           ]
         }
@@ -4755,7 +5037,8 @@
                 "Industry Experience"
               ],
               "description": "Media Rights Manager in Entertainment, Media Production & Film Business sector",
-              "profession_key": "entertainment"
+              "to_name": "Media Rights Manager",
+              "to_key": "entertainment"
             }
           ]
         },
@@ -4773,7 +5056,8 @@
                 "Industry Experience"
               ],
               "description": "Film Producer in Entertainment, Media Production & Film Business sector",
-              "profession_key": "entertainment"
+              "to_name": "Film Producer",
+              "to_key": "entertainment"
             },
             {
               "profession": "Line Producer",
@@ -4786,7 +5070,8 @@
                 "Industry Experience"
               ],
               "description": "Line Producer in Entertainment, Media Production & Film Business sector",
-              "profession_key": "entertainment"
+              "to_name": "Line Producer",
+              "to_key": "entertainment"
             }
           ]
         },
@@ -4804,7 +5089,8 @@
                 "Industry Experience"
               ],
               "description": "Talent Manager in Entertainment, Media Production & Film Business sector",
-              "profession_key": "entertainment"
+              "to_name": "Talent Manager",
+              "to_key": "entertainment"
             }
           ]
         },
@@ -4822,7 +5108,8 @@
                 "Industry Experience"
               ],
               "description": "Content Acquisition Manager in Entertainment, Media Production & Film Business sector",
-              "profession_key": "entertainment"
+              "to_name": "Content Acquisition Manager",
+              "to_key": "entertainment"
             }
           ]
         },
@@ -4840,7 +5127,8 @@
                 "Industry Experience"
               ],
               "description": "Distribution Manager (Film) in Entertainment, Media Production & Film Business sector",
-              "profession_key": "entertainment"
+              "to_name": "Distribution Manager (Film)",
+              "to_key": "entertainment"
             }
           ]
         },
@@ -4858,7 +5146,8 @@
                 "Industry Experience"
               ],
               "description": "Licensing Manager in Entertainment, Media Production & Film Business sector",
-              "profession_key": "fashion_luxury"
+              "to_name": "Licensing Manager",
+              "to_key": "fashion_luxury"
             }
           ]
         }
@@ -4882,7 +5171,8 @@
                 "Industry Experience"
               ],
               "description": "Luxury Brand Manager in Fashion, Luxury & Lifestyle sector",
-              "profession_key": "fashion_luxury"
+              "to_name": "Luxury Brand Manager",
+              "to_key": "fashion_luxury"
             }
           ]
         },
@@ -4900,7 +5190,8 @@
                 "Industry Experience"
               ],
               "description": "Fashion Buyer in Fashion, Luxury & Lifestyle sector",
-              "profession_key": "fashion_luxury"
+              "to_name": "Fashion Buyer",
+              "to_key": "fashion_luxury"
             }
           ]
         },
@@ -4918,7 +5209,8 @@
                 "Industry Experience"
               ],
               "description": "Merchandising Manager in Fashion, Luxury & Lifestyle sector",
-              "profession_key": "fashion_luxury"
+              "to_name": "Merchandising Manager",
+              "to_key": "fashion_luxury"
             }
           ]
         },
@@ -4936,7 +5228,8 @@
                 "Industry Experience"
               ],
               "description": "Clienteling Manager in Fashion, Luxury & Lifestyle sector",
-              "profession_key": "fashion_luxury"
+              "to_name": "Clienteling Manager",
+              "to_key": "fashion_luxury"
             }
           ]
         },
@@ -4954,7 +5247,8 @@
                 "Industry Experience"
               ],
               "description": "Licensing Manager in Fashion, Luxury & Lifestyle sector",
-              "profession_key": "fashion_luxury"
+              "to_name": "Licensing Manager",
+              "to_key": "fashion_luxury"
             }
           ]
         }
@@ -4978,7 +5272,8 @@
                 "Industry Experience"
               ],
               "description": "Hotel Revenue Manager in Hospitality & Tourism sector",
-              "profession_key": "aviation"
+              "to_name": "Hotel Revenue Manager",
+              "to_key": "aviation"
             }
           ]
         },
@@ -4996,7 +5291,8 @@
                 "Industry Experience"
               ],
               "description": "Hotel General Manager in Hospitality & Tourism sector",
-              "profession_key": "hospitality"
+              "to_name": "Hotel General Manager",
+              "to_key": "hospitality"
             }
           ]
         },
@@ -5014,7 +5310,8 @@
                 "Industry Experience"
               ],
               "description": "MICE Manager in Hospitality & Tourism sector",
-              "profession_key": "hospitality"
+              "to_name": "MICE Manager",
+              "to_key": "hospitality"
             }
           ]
         },
@@ -5032,7 +5329,8 @@
                 "Industry Experience"
               ],
               "description": "Travel Product Manager in Hospitality & Tourism sector",
-              "profession_key": "hospitality"
+              "to_name": "Travel Product Manager",
+              "to_key": "hospitality"
             }
           ]
         },
@@ -5050,7 +5348,8 @@
                 "Industry Experience"
               ],
               "description": "Destination Marketing Manager in Hospitality & Tourism sector",
-              "profession_key": "hospitality"
+              "to_name": "Destination Marketing Manager",
+              "to_key": "hospitality"
             }
           ]
         }
@@ -5074,7 +5373,8 @@
                 "Industry Experience"
               ],
               "description": "Wealth Manager in Retail Banking, Wealth Management & Private Banking sector",
-              "profession_key": "wealth_management"
+              "to_name": "Wealth Manager",
+              "to_key": "wealth_management"
             }
           ]
         },
@@ -5092,7 +5392,8 @@
                 "Industry Experience"
               ],
               "description": "Private Banker in Retail Banking, Wealth Management & Private Banking sector",
-              "profession_key": "wealth_management"
+              "to_name": "Private Banker",
+              "to_key": "wealth_management"
             }
           ]
         },
@@ -5110,7 +5411,8 @@
                 "Industry Experience"
               ],
               "description": "Retail Banking Product Manager in Retail Banking, Wealth Management & Private Banking sector",
-              "profession_key": "wealth_management"
+              "to_name": "Retail Banking Product Manager",
+              "to_key": "wealth_management"
             }
           ]
         },
@@ -5128,7 +5430,8 @@
                 "Industry Experience"
               ],
               "description": "Branch Manager in Retail Banking, Wealth Management & Private Banking sector",
-              "profession_key": "wealth_management"
+              "to_name": "Branch Manager",
+              "to_key": "wealth_management"
             }
           ]
         },
@@ -5146,7 +5449,8 @@
                 "Industry Experience"
               ],
               "description": "Financial Advisor in Retail Banking, Wealth Management & Private Banking sector",
-              "profession_key": "wealth_management"
+              "to_name": "Financial Advisor",
+              "to_key": "wealth_management"
             }
           ]
         }
@@ -5170,7 +5474,8 @@
                 "Industry Experience"
               ],
               "description": "Telecom Product Manager in Telecom, Connectivity & Network Operators sector",
-              "profession_key": "telecom"
+              "to_name": "Telecom Product Manager",
+              "to_key": "telecom"
             }
           ]
         },
@@ -5188,7 +5493,8 @@
                 "Industry Experience"
               ],
               "description": "Pricing Manager (Telecom) in Telecom, Connectivity & Network Operators sector",
-              "profession_key": "telecom"
+              "to_name": "Pricing Manager (Telecom)",
+              "to_key": "telecom"
             }
           ]
         },
@@ -5206,7 +5512,8 @@
                 "Industry Experience"
               ],
               "description": "Wholesale Manager (Telecom) in Telecom, Connectivity & Network Operators sector",
-              "profession_key": "telecom"
+              "to_name": "Wholesale Manager (Telecom)",
+              "to_key": "telecom"
             }
           ]
         },
@@ -5224,7 +5531,8 @@
                 "Industry Experience"
               ],
               "description": "Customer Value Manager in Telecom, Connectivity & Network Operators sector",
-              "profession_key": "telecom"
+              "to_name": "Customer Value Manager",
+              "to_key": "telecom"
             }
           ]
         },
@@ -5242,7 +5550,8 @@
                 "Industry Experience"
               ],
               "description": "Spectrum Manager in Telecom, Connectivity & Network Operators sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Spectrum Manager",
+              "to_key": "energy_oil_gas"
             }
           ]
         }
@@ -5266,7 +5575,8 @@
                 "Industry Experience"
               ],
               "description": "Commodity Trader (Agri) in Agribusiness & Food Industry sector",
-              "profession_key": "energy_oil_gas"
+              "to_name": "Commodity Trader (Agri)",
+              "to_key": "energy_oil_gas"
             }
           ]
         },
@@ -5284,7 +5594,8 @@
                 "Industry Experience"
               ],
               "description": "Agribusiness Strategy Manager in Agribusiness & Food Industry sector",
-              "profession_key": "agribusiness"
+              "to_name": "Agribusiness Strategy Manager",
+              "to_key": "agribusiness"
             }
           ]
         },
@@ -5302,7 +5613,8 @@
                 "Industry Experience"
               ],
               "description": "Rural Marketing Manager in Agribusiness & Food Industry sector",
-              "profession_key": "agribusiness"
+              "to_name": "Rural Marketing Manager",
+              "to_key": "agribusiness"
             }
           ]
         },
@@ -5320,7 +5632,8 @@
                 "Industry Experience"
               ],
               "description": "Food Safety Manager in Agribusiness & Food Industry sector",
-              "profession_key": "agribusiness"
+              "to_name": "Food Safety Manager",
+              "to_key": "agribusiness"
             }
           ]
         },
@@ -5338,7 +5651,8 @@
                 "Industry Experience"
               ],
               "description": "Seed Business Manager in Agribusiness & Food Industry sector",
-              "profession_key": "agribusiness"
+              "to_name": "Seed Business Manager",
+              "to_key": "agribusiness"
             }
           ]
         }
@@ -5362,7 +5676,8 @@
                 "Industry Experience"
               ],
               "description": "Religious Institution Administrator in Religious / Cultural Institutions Administration sector",
-              "profession_key": "nonprofit"
+              "to_name": "Religious Institution Administrator",
+              "to_key": "nonprofit"
             }
           ]
         },
@@ -5380,7 +5695,8 @@
                 "Industry Experience"
               ],
               "description": "Heritage Site Manager in Religious / Cultural Institutions Administration sector",
-              "profession_key": "nonprofit"
+              "to_name": "Heritage Site Manager",
+              "to_key": "nonprofit"
             }
           ]
         },
@@ -5398,7 +5714,8 @@
                 "Industry Experience"
               ],
               "description": "Fundraising Manager (Nonprofit) in Religious / Cultural Institutions Administration sector",
-              "profession_key": "nonprofit"
+              "to_name": "Fundraising Manager (Nonprofit)",
+              "to_key": "nonprofit"
             }
           ]
         }

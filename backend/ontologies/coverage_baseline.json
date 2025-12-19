@@ -1,5 +1,5 @@
 {
-  "generated_at": "2025-12-19T10:01:15.196484",
+  "generated_at": "2025-12-19T10:37:29.898376",
   "design_md_version": "2.0.0",
   "hops": {
     "P_to_I": {
@@ -282,7 +282,7 @@
   },
   "baseline_comparison": {
     "status": "compared",
-    "baseline_date": "2025-12-19T09:51:21.230287",
+    "baseline_date": "2025-12-19T10:01:15.196484",
     "changes": {
       "P_to_I_explainable": {
         "baseline": 62.8,
@@ -291,10 +291,10 @@
         "status": "unchanged"
       },
       "I_to_P_explainable": {
-        "baseline": 91.3,
+        "baseline": 100.0,
         "current": 100.0,
-        "delta": 8.7,
-        "status": "improved"
+        "delta": 0.0,
+        "status": "unchanged"
       },
       "P_to_S_explainable": {
         "baseline": 83.9,

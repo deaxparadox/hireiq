@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
     "version": "4.0.0",
-    "last_updated": "2025-11-29T14:59:59.492067Z",
+    "last_updated": "2025-12-19T10:28:15.412497",
     "total_mappings": 465,
     "total_education_fields": 71,
     "total_industry_connections": 195,
@@ -18,7 +18,8 @@
       "North America"
     ],
     "coverage": "Complete education-to-industry pathway mapping showing direct employment opportunities",
-    "mapping_logic": "Educational fields mapped to industries based on graduate employment patterns and skill relevance"
+    "mapping_logic": "Educational fields mapped to industries based on graduate employment patterns and skill relevance",
+    "edge_format": "to_key/to_name"
   },
   "mappings": {
     "generic_programmes": {
@@ -37,7 +38,9 @@
                 "Customer service",
                 "Cashier"
               ],
-              "description": "Entry-level retail and customer service positions"
+              "description": "Entry-level retail and customer service positions",
+              "to_name": "Retail Trade",
+              "to_key": "retail_trade"
             },
             {
               "industry": "Accommodation & Food Services",
@@ -48,7 +51,9 @@
                 "Host",
                 "Food service worker"
               ],
-              "description": "Hospitality and food service positions"
+              "description": "Hospitality and food service positions",
+              "to_name": "Accommodation & Food Services",
+              "to_key": "accommodation_food"
             },
             {
               "industry": "Administrative & Support Services",
@@ -59,7 +64,9 @@
                 "Data entry",
                 "Reception"
               ],
-              "description": "General administrative and clerical support"
+              "description": "General administrative and clerical support",
+              "to_name": "Administrative & Support Services",
+              "to_key": "administrative_services"
             }
           ]
         }
@@ -82,7 +89,9 @@
                 "Educational administrator",
                 "Curriculum specialist"
               ],
-              "description": "Primary career path for education graduates"
+              "description": "Primary career path for education graduates",
+              "to_name": "Educational Services",
+              "to_key": "educational_services"
             },
             {
               "industry": "Public Administration",
@@ -92,7 +101,9 @@
                 "Education policy analyst",
                 "Government education specialist"
               ],
-              "description": "Government education and policy roles"
+              "description": "Government education and policy roles",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -102,7 +113,9 @@
                 "Educational consultant",
                 "Training specialist"
               ],
-              "description": "Educational consulting and corporate training"
+              "description": "Educational consulting and corporate training",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         },
@@ -118,7 +131,9 @@
                 "Content developer",
                 "Learning designer"
               ],
-              "description": "Educational technology and online learning platforms"
+              "description": "Educational technology and online learning platforms",
+              "to_name": "Information",
+              "to_key": "information"
             }
           ]
         }
@@ -141,7 +156,9 @@
                 "UX designer",
                 "Digital marketer"
               ],
-              "description": "Digital media, content creation, and user experience"
+              "description": "Digital media, content creation, and user experience",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -152,7 +169,9 @@
                 "Marketing specialist",
                 "Brand strategist"
               ],
-              "description": "Creative services, advertising, and marketing"
+              "description": "Creative services, advertising, and marketing",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             },
             {
               "industry": "Arts, Entertainment & Recreation",
@@ -163,7 +182,9 @@
                 "Performer",
                 "Cultural coordinator"
               ],
-              "description": "Entertainment, cultural institutions, and arts organizations"
+              "description": "Entertainment, cultural institutions, and arts organizations",
+              "to_name": "Arts, Entertainment & Recreation",
+              "to_key": "arts_entertainment"
             }
           ]
         },
@@ -179,7 +200,9 @@
                 "Industrial designer",
                 "Design engineer"
               ],
-              "description": "Product development and industrial design in manufacturing"
+              "description": "Product development and industrial design in manufacturing",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             },
             {
               "industry": "Information",
@@ -190,7 +213,9 @@
                 "UX designer",
                 "Interaction designer"
               ],
-              "description": "Digital product design and user experience"
+              "description": "Digital product design and user experience",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Electric Vehicle Manufacturing",
@@ -201,7 +226,9 @@
                 "Automotive designer",
                 "Vehicle interface designer"
               ],
-              "description": "Electric vehicle design and automotive innovation"
+              "description": "Electric vehicle design and automotive innovation",
+              "to_name": "Electric Vehicle Manufacturing",
+              "to_key": "electric_vehicle_manufacturing"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -212,7 +239,9 @@
                 "Product strategist",
                 "Innovation specialist"
               ],
-              "description": "Design consulting and product strategy services"
+              "description": "Design consulting and product strategy services",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         },
@@ -228,7 +257,9 @@
                 "Arts teacher",
                 "Cultural historian"
               ],
-              "description": "Museums, cultural education, and heritage preservation"
+              "description": "Museums, cultural education, and heritage preservation",
+              "to_name": "Educational Services",
+              "to_key": "educational_services"
             },
             {
               "industry": "Public Administration",
@@ -238,7 +269,9 @@
                 "Cultural affairs coordinator",
                 "Arts administrator"
               ],
-              "description": "Government cultural programs and arts administration"
+              "description": "Government cultural programs and arts administration",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             }
           ]
         }
@@ -261,7 +294,9 @@
                 "Policy researcher",
                 "Social researcher"
               ],
-              "description": "Research consulting, policy analysis, and social research"
+              "description": "Research consulting, policy analysis, and social research",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             },
             {
               "industry": "Information",
@@ -272,7 +307,9 @@
                 "Market researcher",
                 "Content strategist"
               ],
-              "description": "Data analysis, market research, and content strategy"
+              "description": "Data analysis, market research, and content strategy",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Public Administration",
@@ -283,7 +320,9 @@
                 "Government researcher",
                 "Program evaluator"
               ],
-              "description": "Government research, policy development, and program evaluation"
+              "description": "Government research, policy development, and program evaluation",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             }
           ]
         },
@@ -299,7 +338,9 @@
                 "Content creator",
                 "Social media manager"
               ],
-              "description": "Media companies, digital platforms, and content creation"
+              "description": "Media companies, digital platforms, and content creation",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -310,7 +351,9 @@
                 "PR coordinator",
                 "Marketing researcher"
               ],
-              "description": "Public relations, communications, and marketing research"
+              "description": "Public relations, communications, and marketing research",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         },
@@ -326,7 +369,9 @@
                 "Community coordinator",
                 "Case manager"
               ],
-              "description": "Social services, community programs, and healthcare support"
+              "description": "Social services, community programs, and healthcare support",
+              "to_name": "Health Care & Social Assistance",
+              "to_key": "healthcare_social"
             },
             {
               "industry": "Non-Profit & Social Impact",
@@ -337,7 +382,9 @@
                 "Community organizer",
                 "Advocacy specialist"
               ],
-              "description": "Non-profit organizations and social impact initiatives"
+              "description": "Non-profit organizations and social impact initiatives",
+              "to_name": "Non-Profit & Social Impact",
+              "to_key": "nonprofit_social"
             }
           ]
         }
@@ -360,7 +407,9 @@
                 "Investment advisor",
                 "Insurance agent"
               ],
-              "description": "Primary destination for business and finance graduates"
+              "description": "Primary destination for business and finance graduates",
+              "to_name": "Finance & Insurance",
+              "to_key": "finance_insurance"
             },
             {
               "industry": "Real Estate & Rental/Leasing",
@@ -371,7 +420,9 @@
                 "Property manager",
                 "Investment advisor"
               ],
-              "description": "Real estate finance and property management"
+              "description": "Real estate finance and property management",
+              "to_name": "Real Estate & Rental/Leasing",
+              "to_key": "real_estate"
             }
           ]
         },
@@ -387,7 +438,9 @@
                 "Digital banking specialist",
                 "Payment systems analyst"
               ],
-              "description": "Financial technology and digital banking innovation"
+              "description": "Financial technology and digital banking innovation",
+              "to_name": "Finance & Insurance",
+              "to_key": "finance_insurance"
             },
             {
               "industry": "Information",
@@ -398,7 +451,9 @@
                 "Blockchain developer",
                 "Payment platform engineer"
               ],
-              "description": "Financial technology platforms and cryptocurrency systems"
+              "description": "Financial technology platforms and cryptocurrency systems",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -409,7 +464,9 @@
                 "Financial technology strategist",
                 "Digital finance advisor"
               ],
-              "description": "Fintech consulting and financial innovation services"
+              "description": "Fintech consulting and financial innovation services",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         },
@@ -425,7 +482,9 @@
                 "Management analyst",
                 "Operations specialist"
               ],
-              "description": "Consulting, business services, and professional advisory"
+              "description": "Consulting, business services, and professional advisory",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             },
             {
               "industry": "Administrative & Support Services",
@@ -436,7 +495,9 @@
                 "Business coordinator",
                 "Administrative manager"
               ],
-              "description": "Business operations and administrative management"
+              "description": "Business operations and administrative management",
+              "to_name": "Administrative & Support Services",
+              "to_key": "administrative_services"
             }
           ]
         },
@@ -452,7 +513,9 @@
                 "Supply chain coordinator",
                 "Business analyst"
               ],
-              "description": "Business functions in manufacturing companies"
+              "description": "Business functions in manufacturing companies",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             },
             {
               "industry": "Information",
@@ -463,7 +526,9 @@
                 "Product manager",
                 "Operations coordinator"
               ],
-              "description": "Business roles in technology companies"
+              "description": "Business roles in technology companies",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Health Care & Social Assistance",
@@ -474,7 +539,9 @@
                 "Operations coordinator",
                 "Business analyst"
               ],
-              "description": "Healthcare administration and business operations"
+              "description": "Healthcare administration and business operations",
+              "to_name": "Health Care & Social Assistance",
+              "to_key": "healthcare_social"
             }
           ]
         },
@@ -490,7 +557,9 @@
                 "Legal advisor",
                 "Paralegal"
               ],
-              "description": "Law firms and legal service providers"
+              "description": "Law firms and legal service providers",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             },
             {
               "industry": "Public Administration",
@@ -501,7 +570,9 @@
                 "Legal counsel",
                 "Policy advisor"
               ],
-              "description": "Government legal services and policy development"
+              "description": "Government legal services and policy development",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             },
             {
               "industry": "Finance & Insurance",
@@ -512,7 +583,9 @@
                 "Compliance officer",
                 "Legal advisor"
               ],
-              "description": "Corporate legal and compliance roles"
+              "description": "Corporate legal and compliance roles",
+              "to_name": "Finance & Insurance",
+              "to_key": "finance_insurance"
             }
           ]
         }
@@ -535,7 +608,9 @@
                 "Research scientist",
                 "AI specialist"
               ],
-              "description": "Technology companies, data platforms, and AI development"
+              "description": "Technology companies, data platforms, and AI development",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -546,7 +621,9 @@
                 "Data analyst",
                 "Technical consultant"
               ],
-              "description": "Scientific consulting, research services, and analytics"
+              "description": "Scientific consulting, research services, and analytics",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             },
             {
               "industry": "Finance & Insurance",
@@ -557,7 +634,9 @@
                 "Risk analyst",
                 "Financial modeler"
               ],
-              "description": "Quantitative finance, risk modeling, and algorithmic trading"
+              "description": "Quantitative finance, risk modeling, and algorithmic trading",
+              "to_name": "Finance & Insurance",
+              "to_key": "finance_insurance"
             }
           ]
         },
@@ -573,7 +652,9 @@
                 "Quality control analyst",
                 "Process engineer"
               ],
-              "description": "Product development, quality control, and manufacturing R&D"
+              "description": "Product development, quality control, and manufacturing R&D",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             },
             {
               "industry": "Health Care & Social Assistance",
@@ -584,7 +665,9 @@
                 "Biostatistician",
                 "Research coordinator"
               ],
-              "description": "Medical research, clinical trials, and healthcare analytics"
+              "description": "Medical research, clinical trials, and healthcare analytics",
+              "to_name": "Health Care & Social Assistance",
+              "to_key": "healthcare_social"
             },
             {
               "industry": "Educational Services",
@@ -595,7 +678,9 @@
                 "Academic researcher",
                 "Science educator"
               ],
-              "description": "Academic research and scientific education"
+              "description": "Academic research and scientific education",
+              "to_name": "Educational Services",
+              "to_key": "educational_services"
             }
           ]
         },
@@ -611,7 +696,9 @@
                 "Sustainability analyst",
                 "Climate researcher"
               ],
-              "description": "Environmental consulting and sustainability services"
+              "description": "Environmental consulting and sustainability services",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             },
             {
               "industry": "Public Administration",
@@ -622,7 +709,9 @@
                 "Policy analyst",
                 "Research coordinator"
               ],
-              "description": "Government environmental agencies and research"
+              "description": "Government environmental agencies and research",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             },
             {
               "industry": "Energy & Utilities",
@@ -633,7 +722,9 @@
                 "Sustainability coordinator",
                 "Research scientist"
               ],
-              "description": "Energy sector environmental compliance and sustainability"
+              "description": "Energy sector environmental compliance and sustainability",
+              "to_name": "Energy & Utilities",
+              "to_key": "utilities"
             }
           ]
         }
@@ -656,7 +747,9 @@
                 "Systems engineer",
                 "Data engineer"
               ],
-              "description": "Primary destination for IT graduates - software companies, tech platforms"
+              "description": "Primary destination for IT graduates - software companies, tech platforms",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -667,7 +760,9 @@
                 "Systems architect",
                 "Technical analyst"
               ],
-              "description": "Technology consulting, system integration, and IT services"
+              "description": "Technology consulting, system integration, and IT services",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         },
@@ -683,7 +778,9 @@
                 "Cybersecurity analyst",
                 "IT specialist"
               ],
-              "description": "Fintech, digital banking, and financial technology"
+              "description": "Fintech, digital banking, and financial technology",
+              "to_name": "Finance & Insurance",
+              "to_key": "finance_insurance"
             },
             {
               "industry": "Health Care & Social Assistance",
@@ -694,7 +791,9 @@
                 "Software developer",
                 "Data analyst"
               ],
-              "description": "Healthcare IT, electronic health records, digital health"
+              "description": "Healthcare IT, electronic health records, digital health",
+              "to_name": "Health Care & Social Assistance",
+              "to_key": "healthcare_social"
             },
             {
               "industry": "Manufacturing",
@@ -705,7 +804,9 @@
                 "Automation engineer",
                 "Systems analyst"
               ],
-              "description": "Industrial automation, smart manufacturing, IoT systems"
+              "description": "Industrial automation, smart manufacturing, IoT systems",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             },
             {
               "industry": "Retail Trade",
@@ -716,7 +817,9 @@
                 "IT coordinator",
                 "Systems analyst"
               ],
-              "description": "E-commerce platforms, retail technology, digital commerce"
+              "description": "E-commerce platforms, retail technology, digital commerce",
+              "to_name": "Retail Trade",
+              "to_key": "retail_trade"
             }
           ]
         },
@@ -732,7 +835,9 @@
                 "IT systems administrator",
                 "Security engineer"
               ],
-              "description": "Government IT, cybersecurity, and digital infrastructure"
+              "description": "Government IT, cybersecurity, and digital infrastructure",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             },
             {
               "industry": "Educational Services",
@@ -743,7 +848,9 @@
                 "Systems administrator",
                 "EdTech coordinator"
               ],
-              "description": "Educational technology support and digital learning infrastructure"
+              "description": "Educational technology support and digital learning infrastructure",
+              "to_name": "Educational Services",
+              "to_key": "educational_services"
             }
           ]
         }
@@ -766,7 +873,9 @@
                 "Quality engineer",
                 "Production manager"
               ],
-              "description": "Primary destination for engineering graduates"
+              "description": "Primary destination for engineering graduates",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -777,7 +886,9 @@
                 "Consulting engineer",
                 "Technical specialist"
               ],
-              "description": "Engineering consulting and technical services"
+              "description": "Engineering consulting and technical services",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         },
@@ -793,7 +904,9 @@
                 "Project engineer",
                 "Construction manager"
               ],
-              "description": "Infrastructure, building construction, and civil engineering projects"
+              "description": "Infrastructure, building construction, and civil engineering projects",
+              "to_name": "Construction",
+              "to_key": "construction"
             },
             {
               "industry": "Public Administration",
@@ -804,7 +917,9 @@
                 "Infrastructure planner",
                 "Public works engineer"
               ],
-              "description": "Government infrastructure projects and public works"
+              "description": "Government infrastructure projects and public works",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             }
           ]
         },
@@ -820,7 +935,9 @@
                 "Renewable energy engineer",
                 "Utilities engineer"
               ],
-              "description": "Power generation, renewable energy, and utility infrastructure"
+              "description": "Power generation, renewable energy, and utility infrastructure",
+              "to_name": "Energy & Utilities",
+              "to_key": "utilities"
             },
             {
               "industry": "Mining, Quarrying & Oil/Gas Extraction",
@@ -831,7 +948,9 @@
                 "Mining engineer",
                 "Extraction specialist"
               ],
-              "description": "Oil & gas, mining, and natural resource extraction"
+              "description": "Oil & gas, mining, and natural resource extraction",
+              "to_name": "Mining, Quarrying & Oil/Gas Extraction",
+              "to_key": "mining_quarrying_oil_gas"
             }
           ]
         },
@@ -847,7 +966,9 @@
                 "Solar systems engineer",
                 "Wind energy specialist"
               ],
-              "description": "Primary destination for renewable energy engineering graduates"
+              "description": "Primary destination for renewable energy engineering graduates",
+              "to_name": "Energy & Utilities",
+              "to_key": "utilities"
             },
             {
               "industry": "Battery Energy Storage",
@@ -858,7 +979,9 @@
                 "Battery systems engineer",
                 "Grid integration specialist"
               ],
-              "description": "Large-scale battery storage and grid energy systems"
+              "description": "Large-scale battery storage and grid energy systems",
+              "to_name": "Battery Energy Storage",
+              "to_key": "battery_energy_storage"
             },
             {
               "industry": "Manufacturing",
@@ -869,7 +992,9 @@
                 "Solar panel engineer",
                 "Wind turbine engineer"
               ],
-              "description": "Manufacturing of renewable energy equipment and systems"
+              "description": "Manufacturing of renewable energy equipment and systems",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -880,7 +1005,9 @@
                 "Sustainability engineer",
                 "Renewable energy analyst"
               ],
-              "description": "Energy consulting and renewable systems design services"
+              "description": "Energy consulting and renewable systems design services",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         },
@@ -896,7 +1023,9 @@
                 "Electric drivetrain engineer",
                 "Vehicle software engineer"
               ],
-              "description": "Primary destination for electric vehicle engineering graduates"
+              "description": "Primary destination for electric vehicle engineering graduates",
+              "to_name": "Electric Vehicle Manufacturing",
+              "to_key": "electric_vehicle_manufacturing"
             },
             {
               "industry": "EV Charging Infrastructure",
@@ -907,7 +1036,9 @@
                 "EV infrastructure engineer",
                 "Grid integration specialist"
               ],
-              "description": "Electric vehicle charging networks and infrastructure"
+              "description": "Electric vehicle charging networks and infrastructure",
+              "to_name": "EV Charging Infrastructure",
+              "to_key": "electric_vehicle_manufacturing"
             },
             {
               "industry": "Battery Energy Storage",
@@ -918,7 +1049,9 @@
                 "Energy storage specialist",
                 "Battery management engineer"
               ],
-              "description": "EV battery technology and energy storage systems"
+              "description": "EV battery technology and energy storage systems",
+              "to_name": "Battery Energy Storage",
+              "to_key": "battery_energy_storage"
             },
             {
               "industry": "Manufacturing",
@@ -929,7 +1062,9 @@
                 "Electric motor engineer",
                 "Production engineer"
               ],
-              "description": "Manufacturing of electric vehicle components and systems"
+              "description": "Manufacturing of electric vehicle components and systems",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             }
           ]
         },
@@ -945,7 +1080,9 @@
                 "Energy storage systems engineer",
                 "Battery chemistry researcher"
               ],
-              "description": "Primary destination for battery technology graduates"
+              "description": "Primary destination for battery technology graduates",
+              "to_name": "Battery Energy Storage",
+              "to_key": "battery_energy_storage"
             },
             {
               "industry": "Electric Vehicle Manufacturing",
@@ -956,7 +1093,9 @@
                 "Battery pack designer",
                 "Battery management systems engineer"
               ],
-              "description": "Electric vehicle battery systems and technology"
+              "description": "Electric vehicle battery systems and technology",
+              "to_name": "Electric Vehicle Manufacturing",
+              "to_key": "electric_vehicle_manufacturing"
             },
             {
               "industry": "Manufacturing",
@@ -967,7 +1106,9 @@
                 "Materials engineer",
                 "Quality control specialist"
               ],
-              "description": "Battery production and manufacturing processes"
+              "description": "Battery production and manufacturing processes",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -978,7 +1119,9 @@
                 "Energy storage consultant",
                 "Battery technology analyst"
               ],
-              "description": "Battery technology research and consulting services"
+              "description": "Battery technology research and consulting services",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         },
@@ -994,7 +1137,9 @@
                 "Systems architect",
                 "Technical lead"
               ],
-              "description": "Technology companies requiring engineering expertise"
+              "description": "Technology companies requiring engineering expertise",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Transportation & Warehousing",
@@ -1005,7 +1150,9 @@
                 "Logistics engineer",
                 "Systems engineer"
               ],
-              "description": "Transportation systems, logistics optimization, and mobility"
+              "description": "Transportation systems, logistics optimization, and mobility",
+              "to_name": "Transportation & Warehousing",
+              "to_key": "transportation_warehousing"
             }
           ]
         },
@@ -1021,7 +1168,9 @@
                 "Hydraulic engineer",
                 "Infrastructure engineer"
               ],
-              "description": "Water management and flood control engineering (Netherlands specialty)"
+              "description": "Water management and flood control engineering (Netherlands specialty)",
+              "to_name": "Construction",
+              "to_key": "construction"
             },
             {
               "industry": "Transportation & Warehousing",
@@ -1032,7 +1181,9 @@
                 "Port engineer",
                 "Logistics engineer"
               ],
-              "description": "Maritime engineering and port infrastructure (Netherlands specialty)"
+              "description": "Maritime engineering and port infrastructure (Netherlands specialty)",
+              "to_name": "Transportation & Warehousing",
+              "to_key": "transportation_warehousing"
             }
           ]
         }
@@ -1055,7 +1206,9 @@
                 "Farm manager",
                 "Crop specialist"
               ],
-              "description": "Primary agricultural production and farming operations"
+              "description": "Primary agricultural production and farming operations",
+              "to_name": "Agriculture, Forestry, Fishing & Hunting",
+              "to_key": "agriculture_forestry_fishing"
             },
             {
               "industry": "Manufacturing",
@@ -1066,7 +1219,9 @@
                 "Quality control specialist",
                 "Production manager"
               ],
-              "description": "Food processing, agricultural equipment, and biotechnology manufacturing"
+              "description": "Food processing, agricultural equipment, and biotechnology manufacturing",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             }
           ]
         },
@@ -1082,7 +1237,9 @@
                 "Agricultural consultant",
                 "Research specialist"
               ],
-              "description": "Agricultural consulting, food technology R&D"
+              "description": "Agricultural consulting, food technology R&D",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             },
             {
               "industry": "Health Care & Social Assistance",
@@ -1093,7 +1250,9 @@
                 "Animal health specialist",
                 "Clinical researcher"
               ],
-              "description": "Veterinary medicine and animal health services"
+              "description": "Veterinary medicine and animal health services",
+              "to_name": "Health Care & Social Assistance",
+              "to_key": "healthcare_social"
             }
           ]
         },
@@ -1109,7 +1268,9 @@
                 "Conservation officer",
                 "Agricultural inspector"
               ],
-              "description": "Government environmental agencies and agricultural regulation"
+              "description": "Government environmental agencies and agricultural regulation",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -1120,7 +1281,9 @@
                 "Sustainability specialist",
                 "Conservation biologist"
               ],
-              "description": "Environmental consulting and conservation services"
+              "description": "Environmental consulting and conservation services",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         },
@@ -1136,7 +1299,9 @@
                 "AgTech specialist",
                 "Precision farming expert"
               ],
-              "description": "Advanced agricultural technology and sustainable farming (Netherlands specialty)"
+              "description": "Advanced agricultural technology and sustainable farming (Netherlands specialty)",
+              "to_name": "Agriculture, Forestry, Fishing & Hunting",
+              "to_key": "agriculture_forestry_fishing"
             }
           ]
         }
@@ -1159,7 +1324,9 @@
                 "Healthcare specialist",
                 "Medical technician"
               ],
-              "description": "Primary destination for health and welfare graduates"
+              "description": "Primary destination for health and welfare graduates",
+              "to_name": "Health Care & Social Assistance",
+              "to_key": "healthcare_social"
             },
             {
               "industry": "Educational Services",
@@ -1170,7 +1337,9 @@
                 "Medical instructor",
                 "Nursing professor"
               ],
-              "description": "Health education and medical training"
+              "description": "Health education and medical training",
+              "to_name": "Educational Services",
+              "to_key": "educational_services"
             }
           ]
         },
@@ -1186,7 +1355,9 @@
                 "Community health coordinator",
                 "Program manager"
               ],
-              "description": "Non-profit health and social service organizations"
+              "description": "Non-profit health and social service organizations",
+              "to_name": "Non-Profit & Social Impact",
+              "to_key": "nonprofit_social"
             },
             {
               "industry": "Public Administration",
@@ -1197,7 +1368,9 @@
                 "Social service coordinator",
                 "Health policy analyst"
               ],
-              "description": "Government health services and social welfare programs"
+              "description": "Government health services and social welfare programs",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             }
           ]
         },
@@ -1213,7 +1386,9 @@
                 "Medical software developer",
                 "Digital health coordinator"
               ],
-              "description": "Digital health platforms and medical technology"
+              "description": "Digital health platforms and medical technology",
+              "to_name": "Information",
+              "to_key": "information"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
@@ -1224,7 +1399,9 @@
                 "Medical research coordinator",
                 "Health systems analyst"
               ],
-              "description": "Healthcare consulting and medical research services"
+              "description": "Healthcare consulting and medical research services",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         }
@@ -1247,7 +1424,9 @@
                 "Restaurant manager",
                 "Tourism coordinator"
               ],
-              "description": "Primary destination for hospitality and tourism graduates"
+              "description": "Primary destination for hospitality and tourism graduates",
+              "to_name": "Accommodation & Food Services",
+              "to_key": "accommodation_food"
             },
             {
               "industry": "Arts, Entertainment & Recreation",
@@ -1258,7 +1437,9 @@
                 "Recreation manager",
                 "Tourism specialist"
               ],
-              "description": "Entertainment venues, recreational facilities, and tourism services"
+              "description": "Entertainment venues, recreational facilities, and tourism services",
+              "to_name": "Arts, Entertainment & Recreation",
+              "to_key": "arts_entertainment"
             },
             {
               "industry": "Transportation & Warehousing",
@@ -1268,7 +1449,9 @@
                 "Travel coordinator",
                 "Tourism logistics specialist"
               ],
-              "description": "Travel and tourism logistics, transportation services"
+              "description": "Travel and tourism logistics, transportation services",
+              "to_name": "Transportation & Warehousing",
+              "to_key": "transportation_warehousing"
             }
           ]
         },
@@ -1284,7 +1467,9 @@
                 "Safety coordinator",
                 "Protection services"
               ],
-              "description": "Private security and protection services"
+              "description": "Private security and protection services",
+              "to_name": "Administrative & Support Services",
+              "to_key": "administrative_services"
             },
             {
               "industry": "Public Administration",
@@ -1295,7 +1480,9 @@
                 "Emergency services",
                 "Security analyst"
               ],
-              "description": "Government security and public safety services"
+              "description": "Government security and public safety services",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
             }
           ]
         },
@@ -1310,7 +1497,9 @@
                 "Personal care specialist",
                 "Consumer service coordinator"
               ],
-              "description": "Personal care, beauty, and consumer services"
+              "description": "Personal care, beauty, and consumer services",
+              "to_name": "Other Services (except Public Administration)",
+              "to_key": "other_services"
             },
             {
               "industry": "Retail Trade",
@@ -1320,7 +1509,9 @@
                 "Customer service specialist",
                 "Personal shopping coordinator"
               ],
-              "description": "Retail customer service and personal shopping"
+              "description": "Retail customer service and personal shopping",
+              "to_name": "Retail Trade",
+              "to_key": "retail_trade"
             }
           ]
         }
@@ -1337,17 +1528,23 @@
             {
               "industry": "Maritime, Ports & Shipping",
               "relevance": 0.95,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Maritime, Ports & Shipping",
+              "to_key": "maritime_shipping"
             },
             {
               "industry": "Transportation & Warehousing",
               "relevance": 0.88,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Transportation & Warehousing",
+              "to_key": "transportation_warehousing"
             },
             {
               "industry": "Wholesale Trade",
               "relevance": 0.75,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Wholesale Trade",
+              "to_key": "wholesale_trade"
             }
           ]
         }
@@ -1364,17 +1561,23 @@
             {
               "industry": "Sports Business & Management",
               "relevance": 0.95,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Sports Business & Management",
+              "to_key": "sports_business"
             },
             {
               "industry": "Arts, Entertainment & Recreation",
               "relevance": 0.9,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Arts, Entertainment & Recreation",
+              "to_key": "arts_entertainment"
             },
             {
               "industry": "Professional, Scientific & Technical Services",
               "relevance": 0.75,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_services"
             }
           ]
         }
@@ -1391,17 +1594,23 @@
             {
               "industry": "Fashion, Luxury & Lifestyle",
               "relevance": 0.95,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Fashion, Luxury & Lifestyle",
+              "to_key": "fashion_luxury"
             },
             {
               "industry": "Retail Trade",
               "relevance": 0.85,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Retail Trade",
+              "to_key": "retail_trade"
             },
             {
               "industry": "Manufacturing",
               "relevance": 0.75,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Manufacturing",
+              "to_key": "manufacturing"
             }
           ]
         }
@@ -1418,17 +1627,23 @@
             {
               "industry": "Hospitality & Tourism",
               "relevance": 0.95,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Hospitality & Tourism",
+              "to_key": "hospitality_tourism"
             },
             {
               "industry": "Accommodation & Food Services",
               "relevance": 0.92,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Accommodation & Food Services",
+              "to_key": "accommodation_food"
             },
             {
               "industry": "Arts, Entertainment & Recreation",
               "relevance": 0.8,
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Arts, Entertainment & Recreation",
+              "to_key": "arts_entertainment"
             }
           ]
         }

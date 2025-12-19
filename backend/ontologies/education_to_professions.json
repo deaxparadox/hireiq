@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
     "version": "4.0.0",
-    "last_updated": "2025-11-29T14:59:59.490429Z",
+    "last_updated": "2025-12-19T10:28:15.410513",
     "total_mappings": 928,
     "total_education_fields": 130,
     "total_profession_paths": 380,
@@ -22,7 +22,8 @@
       "education_career_paths.json",
       "domain_taxonomy.json"
     ],
-    "mapping_logic": "Education fields mapped to relevant professions with career progression paths"
+    "mapping_logic": "Education fields mapped to relevant professions with career progression paths",
+    "edge_format": "to_key/to_name"
   },
   "mappings": {
     "generic_programmes": {
@@ -38,7 +39,9 @@
               "pathway_type": "direct",
               "entry_level": "high_school",
               "experience_required": "0-1 years",
-              "description": "Basic administrative and clerical roles"
+              "description": "Basic administrative and clerical roles",
+              "to_name": "General & Keyboard Clerks",
+              "to_key": "general_office"
             },
             {
               "profession": "Customer Services Clerks",
@@ -46,7 +49,9 @@
               "pathway_type": "direct",
               "entry_level": "high_school",
               "experience_required": "0-1 years",
-              "description": "Customer service and support roles"
+              "description": "Customer service and support roles",
+              "to_name": "Customer Services Clerks",
+              "to_key": "customer_service"
             },
             {
               "profession": "Sales Workers",
@@ -54,7 +59,9 @@
               "pathway_type": "direct",
               "entry_level": "high_school",
               "experience_required": "0-1 years",
-              "description": "Retail and sales positions"
+              "description": "Retail and sales positions",
+              "to_name": "Sales Workers",
+              "to_key": "sales_workers"
             }
           ]
         }
@@ -74,7 +81,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Primary career path for education graduates"
+              "description": "Primary career path for education graduates",
+              "to_name": "Teaching Professionals",
+              "to_key": "teaching_professionals"
             },
             {
               "profession": "Training for Pre-school Teachers",
@@ -82,7 +91,9 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "0-1 years",
-              "description": "Early childhood education specialists"
+              "description": "Early childhood education specialists",
+              "to_name": "Training for Pre-school Teachers",
+              "to_key": "training_for_pre-school_teachers"
             },
             {
               "profession": "Training for Subject Teachers",
@@ -90,7 +101,9 @@
               "pathway_type": "specialized",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Secondary and subject-specific teaching"
+              "description": "Secondary and subject-specific teaching",
+              "to_name": "Training for Subject Teachers",
+              "to_key": "training_for_subject_teachers"
             }
           ]
         },
@@ -103,7 +116,9 @@
               "pathway_type": "progression",
               "entry_level": "master",
               "experience_required": "5-10 years",
-              "description": "Educational administration and management roles"
+              "description": "Educational administration and management roles",
+              "to_name": "Administrative & Commercial Managers",
+              "to_key": "administrative_managers"
             },
             {
               "profession": "Business & Administration Associate Professionals",
@@ -111,7 +126,9 @@
               "pathway_type": "alternative",
               "entry_level": "bachelor",
               "experience_required": "2-5 years",
-              "description": "Educational support and coordination roles"
+              "description": "Educational support and coordination roles",
+              "to_name": "Business & Administration Associate Professionals",
+              "to_key": "business_admin_associate"
             }
           ]
         }
@@ -131,7 +148,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "0-3 years",
-              "description": "Digital design and user experience roles"
+              "description": "Digital design and user experience roles",
+              "to_name": "UX/UI Designers",
+              "to_key": "ux_designers"
             },
             {
               "profession": "Product Designers",
@@ -139,7 +158,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Product design and user-centered design methodology"
+              "description": "Product design and user-centered design methodology",
+              "to_name": "Product Designers",
+              "to_key": "product_designers"
             },
             {
               "profession": "Industrial Designers",
@@ -147,7 +168,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-3 years",
-              "description": "Industrial and product design for manufacturing"
+              "description": "Industrial and product design for manufacturing",
+              "to_name": "Industrial Designers",
+              "to_key": "industrial_designers"
             },
             {
               "profession": "Interaction Designers",
@@ -155,7 +178,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "User interaction and interface design"
+              "description": "User interaction and interface design",
+              "to_name": "Interaction Designers",
+              "to_key": "interaction_designers"
             },
             {
               "profession": "Visual Designers",
@@ -163,7 +188,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Visual communication and graphic design"
+              "description": "Visual communication and graphic design",
+              "to_name": "Visual Designers",
+              "to_key": "visual_designers"
             },
             {
               "profession": "Brand Designers",
@@ -171,7 +198,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Brand identity and visual communication design"
+              "description": "Brand identity and visual communication design",
+              "to_name": "Brand Designers",
+              "to_key": "brand_designers"
             },
             {
               "profession": "Web & Multimedia Developers",
@@ -179,7 +208,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Web development with design focus"
+              "description": "Web development with design focus",
+              "to_name": "Web & Multimedia Developers",
+              "to_key": "web_developers"
             },
             {
               "profession": "Digital Marketing Specialists",
@@ -187,7 +218,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Content creation and digital marketing"
+              "description": "Content creation and digital marketing",
+              "to_name": "Digital Marketing Specialists",
+              "to_key": "digital_marketers"
             }
           ]
         },
@@ -200,7 +233,9 @@
               "pathway_type": "progression",
               "entry_level": "bachelor",
               "experience_required": "7-12 years",
-              "description": "Creative leadership and art direction"
+              "description": "Creative leadership and art direction",
+              "to_name": "Creative Directors",
+              "to_key": "creative_directors"
             },
             {
               "profession": "Design Managers",
@@ -208,7 +243,9 @@
               "pathway_type": "progression",
               "entry_level": "bachelor",
               "experience_required": "5-10 years",
-              "description": "Design team management and operations"
+              "description": "Design team management and operations",
+              "to_name": "Design Managers",
+              "to_key": "design_managers"
             },
             {
               "profession": "Design Strategists",
@@ -216,7 +253,9 @@
               "pathway_type": "specialized",
               "entry_level": "master",
               "experience_required": "3-7 years",
-              "description": "Strategic design thinking and business strategy"
+              "description": "Strategic design thinking and business strategy",
+              "to_name": "Design Strategists",
+              "to_key": "design_strategists"
             }
           ]
         },
@@ -229,7 +268,9 @@
               "pathway_type": "emerging",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Digital content and social media management"
+              "description": "Digital content and social media management",
+              "to_name": "Content Creators & Social Media Specialists",
+              "to_key": "content_creators_and_social_media_specialists"
             },
             {
               "profession": "Business & Administration Professionals",
@@ -237,7 +278,9 @@
               "pathway_type": "alternative",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Communications and public relations roles"
+              "description": "Communications and public relations roles",
+              "to_name": "Business & Administration Professionals",
+              "to_key": "business_admin"
             }
           ]
         },
@@ -250,7 +293,9 @@
               "pathway_type": "direct",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Cultural preservation and heritage work"
+              "description": "Cultural preservation and heritage work",
+              "to_name": "Legal, Social & Cultural Professionals",
+              "to_key": "legal_professionals"
             },
             {
               "profession": "Teaching Professionals",
@@ -258,7 +303,9 @@
               "pathway_type": "crossover",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Arts and humanities education"
+              "description": "Arts and humanities education",
+              "to_name": "Teaching Professionals",
+              "to_key": "teaching_professionals"
             }
           ]
         }
@@ -278,7 +325,9 @@
               "pathway_type": "modern",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Social data analysis and research"
+              "description": "Social data analysis and research",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             },
             {
               "profession": "Business & Administration Professionals",
@@ -286,7 +335,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-3 years",
-              "description": "Business analysis and consulting"
+              "description": "Business analysis and consulting",
+              "to_name": "Business & Administration Professionals",
+              "to_key": "business_admin"
             },
             {
               "profession": "Legal, Social & Cultural Professionals",
@@ -294,7 +345,9 @@
               "pathway_type": "direct",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Social research and policy work"
+              "description": "Social research and policy work",
+              "to_name": "Legal, Social & Cultural Professionals",
+              "to_key": "legal_professionals"
             }
           ]
         },
@@ -307,7 +360,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Digital media and content marketing"
+              "description": "Digital media and content marketing",
+              "to_name": "Digital Marketing Specialists",
+              "to_key": "digital_marketers"
             },
             {
               "profession": "Content Creators & Social Media Specialists",
@@ -315,7 +370,9 @@
               "pathway_type": "emerging",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Journalism and content creation"
+              "description": "Journalism and content creation",
+              "to_name": "Content Creators & Social Media Specialists",
+              "to_key": "content_creators_and_social_media_specialists"
             },
             {
               "profession": "Business & Administration Associate Professionals",
@@ -323,7 +380,9 @@
               "pathway_type": "alternative",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Communications and media coordination"
+              "description": "Communications and media coordination",
+              "to_name": "Business & Administration Associate Professionals",
+              "to_key": "business_admin_associate"
             }
           ]
         },
@@ -336,7 +395,9 @@
               "pathway_type": "crossover",
               "entry_level": "master",
               "experience_required": "1-3 years",
-              "description": "Information systems and data management"
+              "description": "Information systems and data management",
+              "to_name": "Database Designers & Administrators",
+              "to_key": "database_designers"
             },
             {
               "profession": "Software & Systems Analysts",
@@ -344,7 +405,9 @@
               "pathway_type": "crossover",
               "entry_level": "master",
               "experience_required": "2-4 years",
-              "description": "Information systems analysis"
+              "description": "Information systems analysis",
+              "to_name": "Software & Systems Analysts",
+              "to_key": "software_analysts"
             }
           ]
         }
@@ -364,7 +427,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "3-7 years",
-              "description": "Business management and operations"
+              "description": "Business management and operations",
+              "to_name": "Administrative & Commercial Managers",
+              "to_key": "administrative_managers"
             },
             {
               "profession": "Project Managers",
@@ -372,7 +437,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "2-5 years",
-              "description": "Project and program management"
+              "description": "Project and program management",
+              "to_name": "Project Managers",
+              "to_key": "project_managers"
             },
             {
               "profession": "Product Managers",
@@ -380,7 +447,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "3-6 years",
-              "description": "Product strategy and development"
+              "description": "Product strategy and development",
+              "to_name": "Product Managers",
+              "to_key": "product_managers"
             }
           ]
         },
@@ -393,7 +462,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-3 years",
-              "description": "Financial analysis and consulting"
+              "description": "Financial analysis and consulting",
+              "to_name": "Business & Administration Professionals",
+              "to_key": "business_admin"
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -401,7 +472,9 @@
               "pathway_type": "modern",
               "entry_level": "master",
               "experience_required": "1-3 years",
-              "description": "Financial data analysis and modeling"
+              "description": "Financial data analysis and modeling",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             },
             {
               "profession": "Numerical & Material Recording Clerks",
@@ -409,7 +482,9 @@
               "pathway_type": "entry",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Accounting and bookkeeping roles"
+              "description": "Accounting and bookkeeping roles",
+              "to_name": "Numerical & Material Recording Clerks",
+              "to_key": "numerical_clerks"
             }
           ]
         },
@@ -422,7 +497,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Financial technology development and fintech solutions"
+              "description": "Financial technology development and fintech solutions",
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers"
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -430,7 +507,9 @@
               "pathway_type": "modern",
               "entry_level": "master",
               "experience_required": "1-3 years",
-              "description": "Financial data analytics and algorithmic trading"
+              "description": "Financial data analytics and algorithmic trading",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             },
             {
               "profession": "Product Managers",
@@ -438,7 +517,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "3-6 years",
-              "description": "Financial product management and strategy"
+              "description": "Financial product management and strategy",
+              "to_name": "Product Managers",
+              "to_key": "product_managers"
             }
           ]
         },
@@ -451,7 +532,9 @@
               "pathway_type": "direct",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Legal practice and jurisprudence"
+              "description": "Legal practice and jurisprudence",
+              "to_name": "Legal, Social & Cultural Professionals",
+              "to_key": "legal_professionals"
             },
             {
               "profession": "Legal, Social, Cultural & Related Associate Professionals",
@@ -459,7 +542,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Legal support and paralegal work"
+              "description": "Legal support and paralegal work",
+              "to_name": "Legal, Social, Cultural & Related Associate Professionals",
+              "to_key": "legal_social_associate"
             },
             {
               "profession": "Compliance & Risk Management Specialists",
@@ -467,7 +552,9 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "2-5 years",
-              "description": "Corporate compliance and risk management"
+              "description": "Corporate compliance and risk management",
+              "to_name": "Compliance & Risk Management Specialists",
+              "to_key": "compliance_and_risk_management_specialists"
             }
           ]
         },
@@ -480,7 +567,9 @@
               "pathway_type": "direct",
               "entry_level": "master",
               "experience_required": "0-3 years",
-              "description": "Management consulting and advisory"
+              "description": "Management consulting and advisory",
+              "to_name": "Business & Administration Professionals",
+              "to_key": "business_admin"
             },
             {
               "profession": "Change Management Specialists",
@@ -488,7 +577,9 @@
               "pathway_type": "specialized",
               "entry_level": "master",
               "experience_required": "3-7 years",
-              "description": "Organizational change and transformation"
+              "description": "Organizational change and transformation",
+              "to_name": "Change Management Specialists",
+              "to_key": "change_management_specialists"
             }
           ]
         }
@@ -508,7 +599,9 @@
               "pathway_type": "direct",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Statistical analysis and data science"
+              "description": "Statistical analysis and data science",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             },
             {
               "profession": "AI Specialists",
@@ -516,7 +609,9 @@
               "pathway_type": "modern",
               "entry_level": "master",
               "experience_required": "1-3 years",
-              "description": "Machine learning and AI development"
+              "description": "Machine learning and AI development",
+              "to_name": "AI Specialists",
+              "to_key": "ai_specialists"
             },
             {
               "profession": "Software & Systems Analysts",
@@ -524,7 +619,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "1-4 years",
-              "description": "Quantitative analysis and modeling"
+              "description": "Quantitative analysis and modeling",
+              "to_name": "Software & Systems Analysts",
+              "to_key": "software_analysts"
             }
           ]
         },
@@ -537,7 +634,9 @@
               "pathway_type": "direct",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Scientific research and development"
+              "description": "Scientific research and development",
+              "to_name": "Science & Engineering Professionals",
+              "to_key": "science_engineering"
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -545,7 +644,9 @@
               "pathway_type": "specialized",
               "entry_level": "master",
               "experience_required": "2-5 years",
-              "description": "Innovation management and research"
+              "description": "Innovation management and research",
+              "to_name": "Innovation & R&D Specialists",
+              "to_key": "innovation_and_randd_specialists"
             },
             {
               "profession": "Quality Assurance & Control Specialists",
@@ -553,7 +654,9 @@
               "pathway_type": "alternative",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Scientific quality control and testing"
+              "description": "Scientific quality control and testing",
+              "to_name": "Quality Assurance & Control Specialists",
+              "to_key": "quality_assurance_and_control_specialists"
             }
           ]
         },
@@ -566,7 +669,9 @@
               "pathway_type": "emerging",
               "entry_level": "master",
               "experience_required": "1-3 years",
-              "description": "Environmental consulting and sustainability"
+              "description": "Environmental consulting and sustainability",
+              "to_name": "Sustainability & ESG Specialists",
+              "to_key": "sustainability_and_esg_specialists"
             },
             {
               "profession": "Science & Engineering Associate Professionals",
@@ -574,7 +679,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Environmental monitoring and analysis"
+              "description": "Environmental monitoring and analysis",
+              "to_name": "Science & Engineering Associate Professionals",
+              "to_key": "science_engineering_technicians"
             }
           ]
         }
@@ -594,7 +701,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Primary software development pathway"
+              "description": "Primary software development pathway",
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers"
             },
             {
               "profession": "Web & Multimedia Developers",
@@ -602,7 +711,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Web and multimedia development"
+              "description": "Web and multimedia development",
+              "to_name": "Web & Multimedia Developers",
+              "to_key": "web_developers"
             },
             {
               "profession": "Applications Programmers",
@@ -610,7 +721,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-1 years",
-              "description": "Application programming and coding"
+              "description": "Application programming and coding",
+              "to_name": "Applications Programmers",
+              "to_key": "applications_programmers"
             }
           ]
         },
@@ -623,7 +736,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "IT systems administration"
+              "description": "IT systems administration",
+              "to_name": "Systems Administrators",
+              "to_key": "systems_administrators"
             },
             {
               "profession": "Computer Network Professionals",
@@ -631,7 +746,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Network engineering and administration"
+              "description": "Network engineering and administration",
+              "to_name": "Computer Network Professionals",
+              "to_key": "computer_network"
             },
             {
               "profession": "DevOps Engineers",
@@ -639,7 +756,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "2-4 years",
-              "description": "DevOps and site reliability engineering"
+              "description": "DevOps and site reliability engineering",
+              "to_name": "DevOps Engineers",
+              "to_key": "devops_engineers"
             }
           ]
         },
@@ -652,7 +771,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Database design and administration"
+              "description": "Database design and administration",
+              "to_name": "Database Designers & Administrators",
+              "to_key": "database_designers"
             },
             {
               "profession": "Software & Systems Analysts",
@@ -660,7 +781,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Systems analysis and design"
+              "description": "Systems analysis and design",
+              "to_name": "Software & Systems Analysts",
+              "to_key": "software_analysts"
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -668,7 +791,9 @@
               "pathway_type": "crossover",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Data science and analytics"
+              "description": "Data science and analytics",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             }
           ]
         },
@@ -681,7 +806,9 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Information security and cybersecurity"
+              "description": "Information security and cybersecurity",
+              "to_name": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists"
             },
             {
               "profession": "Information & Communications Technicians",
@@ -689,7 +816,9 @@
               "pathway_type": "entry",
               "entry_level": "associate",
               "experience_required": "0-2 years",
-              "description": "IT security support roles"
+              "description": "IT security support roles",
+              "to_name": "Information & Communications Technicians",
+              "to_key": "ict_technicians"
             }
           ]
         },
@@ -702,7 +831,9 @@
               "pathway_type": "modern",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Artificial intelligence and machine learning"
+              "description": "Artificial intelligence and machine learning",
+              "to_name": "AI Specialists",
+              "to_key": "ai_specialists"
             },
             {
               "profession": "Cloud Architects & Engineers",
@@ -710,7 +841,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "3-6 years",
-              "description": "Cloud computing and architecture"
+              "description": "Cloud computing and architecture",
+              "to_name": "Cloud Architects & Engineers",
+              "to_key": "cloud_architects"
             },
             {
               "profession": "Blockchain Specialists",
@@ -718,7 +851,9 @@
               "pathway_type": "emerging",
               "entry_level": "bachelor",
               "experience_required": "2-5 years",
-              "description": "Blockchain and cryptocurrency systems"
+              "description": "Blockchain and cryptocurrency systems",
+              "to_name": "Blockchain Specialists",
+              "to_key": "blockchain_specialists"
             }
           ]
         }
@@ -738,7 +873,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Core engineering disciplines"
+              "description": "Core engineering disciplines",
+              "to_name": "Science & Engineering Professionals",
+              "to_key": "science_engineering"
             },
             {
               "profession": "Aerospace Engineers",
@@ -746,7 +883,9 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Aerospace and aviation engineering systems"
+              "description": "Aerospace and aviation engineering systems",
+              "to_name": "Aerospace Engineers",
+              "to_key": "aerospace_engineers"
             },
             {
               "profession": "Automotive Engineers",
@@ -754,7 +893,9 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Automotive and transportation engineering"
+              "description": "Automotive and transportation engineering",
+              "to_name": "Automotive Engineers",
+              "to_key": "automotive_engineers"
             },
             {
               "profession": "Robotics Engineers",
@@ -762,7 +903,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Robotics and automation engineering"
+              "description": "Robotics and automation engineering",
+              "to_name": "Robotics Engineers",
+              "to_key": "robotics_engineers"
             },
             {
               "profession": "Mechatronics Engineers",
@@ -770,7 +913,9 @@
               "pathway_type": "modern",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Mechatronics and integrated systems engineering"
+              "description": "Mechatronics and integrated systems engineering",
+              "to_name": "Mechatronics Engineers",
+              "to_key": "mechatronics_engineers"
             },
             {
               "profession": "Materials Engineers",
@@ -778,7 +923,9 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Materials science and engineering applications"
+              "description": "Materials science and engineering applications",
+              "to_name": "Materials Engineers",
+              "to_key": "materials_engineers"
             },
             {
               "profession": "Control Systems Engineers",
@@ -786,7 +933,9 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Control systems and automation engineering"
+              "description": "Control systems and automation engineering",
+              "to_name": "Control Systems Engineers",
+              "to_key": "control_systems_engineers"
             },
             {
               "profession": "Marine Engineers",
@@ -794,7 +943,9 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Marine and offshore engineering systems"
+              "description": "Marine and offshore engineering systems",
+              "to_name": "Marine Engineers",
+              "to_key": "marine_engineers"
             },
             {
               "profession": "Science & Engineering Associate Professionals",
@@ -802,7 +953,9 @@
               "pathway_type": "direct",
               "entry_level": "associate",
               "experience_required": "0-1 years",
-              "description": "Engineering technician roles"
+              "description": "Engineering technician roles",
+              "to_name": "Science & Engineering Associate Professionals",
+              "to_key": "science_engineering_technicians"
             },
             {
               "profession": "Cloud Architects & Engineers",
@@ -810,7 +963,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "3-6 years",
-              "description": "Technical architecture roles"
+              "description": "Technical architecture roles",
+              "to_name": "Cloud Architects & Engineers",
+              "to_key": "cloud_architects"
             }
           ]
         },
@@ -823,7 +978,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Renewable energy systems and environmental engineering"
+              "description": "Renewable energy systems and environmental engineering",
+              "to_name": "Environmental Engineers",
+              "to_key": "environmental_engineers"
             },
             {
               "profession": "Materials Engineers",
@@ -831,7 +988,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Battery materials and energy storage engineering"
+              "description": "Battery materials and energy storage engineering",
+              "to_name": "Materials Engineers",
+              "to_key": "materials_engineers"
             },
             {
               "profession": "Electrical Engineers",
@@ -839,7 +998,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Power systems and renewable energy electrical engineering"
+              "description": "Power systems and renewable energy electrical engineering",
+              "to_name": "Electrical Engineers",
+              "to_key": "electrical_engineers"
             },
             {
               "profession": "Sustainability & ESG Specialists",
@@ -847,7 +1008,9 @@
               "pathway_type": "emerging",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Sustainability consulting and environmental strategy"
+              "description": "Sustainability consulting and environmental strategy",
+              "to_name": "Sustainability & ESG Specialists",
+              "to_key": "sustainability_and_esg_specialists"
             }
           ]
         },
@@ -860,7 +1023,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Electric vehicle systems design and development"
+              "description": "Electric vehicle systems design and development",
+              "to_name": "Automotive Engineers",
+              "to_key": "automotive_engineers"
             },
             {
               "profession": "Electrical Engineers",
@@ -868,7 +1033,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "EV electrical systems and power electronics"
+              "description": "EV electrical systems and power electronics",
+              "to_name": "Electrical Engineers",
+              "to_key": "electrical_engineers"
             },
             {
               "profession": "Materials Engineers",
@@ -876,7 +1043,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Battery technology and vehicle materials engineering"
+              "description": "Battery technology and vehicle materials engineering",
+              "to_name": "Materials Engineers",
+              "to_key": "materials_engineers"
             },
             {
               "profession": "Software & Applications Developers",
@@ -884,7 +1053,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "2-4 years",
-              "description": "EV software systems and autonomous driving technology"
+              "description": "EV software systems and autonomous driving technology",
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers"
             }
           ]
         },
@@ -897,7 +1068,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Battery materials research and development"
+              "description": "Battery materials research and development",
+              "to_name": "Materials Engineers",
+              "to_key": "materials_engineers"
             },
             {
               "profession": "Chemists",
@@ -905,7 +1078,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Battery chemistry and electrochemistry"
+              "description": "Battery chemistry and electrochemistry",
+              "to_name": "Chemists",
+              "to_key": "chemists"
             },
             {
               "profession": "Electrical Engineers",
@@ -913,7 +1088,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Battery management systems and power electronics"
+              "description": "Battery management systems and power electronics",
+              "to_name": "Electrical Engineers",
+              "to_key": "electrical_engineers"
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -921,7 +1098,9 @@
               "pathway_type": "progression",
               "entry_level": "master",
               "experience_required": "3-6 years",
-              "description": "Battery technology research and innovation"
+              "description": "Battery technology research and innovation",
+              "to_name": "Innovation & R&D Specialists",
+              "to_key": "innovation_and_randd_specialists"
             }
           ]
         },
@@ -934,7 +1113,9 @@
               "pathway_type": "direct",
               "entry_level": "technical",
               "experience_required": "0-2 years",
-              "description": "Construction trades and building"
+              "description": "Construction trades and building",
+              "to_name": "Building & Related Trades Workers",
+              "to_key": "building_construction"
             },
             {
               "profession": "Production & Specialized Services Managers",
@@ -942,7 +1123,9 @@
               "pathway_type": "progression",
               "entry_level": "bachelor",
               "experience_required": "5-8 years",
-              "description": "Construction and infrastructure management"
+              "description": "Construction and infrastructure management",
+              "to_name": "Production & Specialized Services Managers",
+              "to_key": "production_managers"
             },
             {
               "profession": "Project Managers",
@@ -950,7 +1133,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "3-7 years",
-              "description": "Engineering project management"
+              "description": "Engineering project management",
+              "to_name": "Project Managers",
+              "to_key": "project_managers"
             }
           ]
         },
@@ -963,7 +1148,9 @@
               "pathway_type": "direct",
               "entry_level": "technical",
               "experience_required": "0-2 years",
-              "description": "Manufacturing operations"
+              "description": "Manufacturing operations",
+              "to_name": "Stationary Plant & Machine Operators",
+              "to_key": "stationary_operators"
             },
             {
               "profession": "Quality Assurance & Control Specialists",
@@ -971,7 +1158,9 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Manufacturing quality control"
+              "description": "Manufacturing quality control",
+              "to_name": "Quality Assurance & Control Specialists",
+              "to_key": "quality_assurance_and_control_specialists"
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -979,7 +1168,9 @@
               "pathway_type": "specialized",
               "entry_level": "master",
               "experience_required": "3-6 years",
-              "description": "Manufacturing R&D and process improvement"
+              "description": "Manufacturing R&D and process improvement",
+              "to_name": "Innovation & R&D Specialists",
+              "to_key": "innovation_and_randd_specialists"
             }
           ]
         },
@@ -992,7 +1183,9 @@
               "pathway_type": "regional",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Water systems and hydraulic engineering (Netherlands)"
+              "description": "Water systems and hydraulic engineering (Netherlands)",
+              "to_name": "Water Management & Hydraulic Engineers",
+              "to_key": "water_management_and_hydraulic_engineers"
             },
             {
               "profession": "Maritime & Offshore Engineers",
@@ -1000,7 +1193,9 @@
               "pathway_type": "regional",
               "entry_level": "master",
               "experience_required": "0-3 years",
-              "description": "Maritime and offshore engineering (Netherlands)"
+              "description": "Maritime and offshore engineering (Netherlands)",
+              "to_name": "Maritime & Offshore Engineers",
+              "to_key": "maritime_and_offshore_engineers"
             },
             {
               "profession": "Sustainability & ESG Specialists",
@@ -1008,7 +1203,9 @@
               "pathway_type": "emerging",
               "entry_level": "bachelor",
               "experience_required": "1-4 years",
-              "description": "Sustainable engineering and environmental"
+              "description": "Sustainable engineering and environmental",
+              "to_name": "Sustainability & ESG Specialists",
+              "to_key": "sustainability_and_esg_specialists"
             }
           ]
         }
@@ -1028,7 +1225,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Commercial farming and crop production"
+              "description": "Commercial farming and crop production",
+              "to_name": "Market-Oriented Skilled Agricultural Workers",
+              "to_key": "market_gardeners"
             },
             {
               "profession": "Market-Oriented Skilled Animal Producers",
@@ -1036,7 +1235,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Livestock and animal production"
+              "description": "Livestock and animal production",
+              "to_name": "Market-Oriented Skilled Animal Producers",
+              "to_key": "animal_producers"
             },
             {
               "profession": "Sustainable Agriculture & Food Innovation Specialists",
@@ -1044,7 +1245,9 @@
               "pathway_type": "regional",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Sustainable agriculture (Netherlands specialization)"
+              "description": "Sustainable agriculture (Netherlands specialization)",
+              "to_name": "Sustainable Agriculture & Food Innovation Specialists",
+              "to_key": "sustainable_agriculture_and_food_innovation_specialists"
             }
           ]
         },
@@ -1057,7 +1260,9 @@
               "pathway_type": "crossover",
               "entry_level": "master",
               "experience_required": "0-3 years",
-              "description": "Food science and technology development"
+              "description": "Food science and technology development",
+              "to_name": "Science & Engineering Professionals",
+              "to_key": "science_engineering"
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -1065,7 +1270,9 @@
               "pathway_type": "specialized",
               "entry_level": "master",
               "experience_required": "2-5 years",
-              "description": "Food innovation and product development"
+              "description": "Food innovation and product development",
+              "to_name": "Innovation & R&D Specialists",
+              "to_key": "innovation_and_randd_specialists"
             },
             {
               "profession": "Quality Assurance & Control Specialists",
@@ -1073,7 +1280,9 @@
               "pathway_type": "alternative",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Food safety and quality control"
+              "description": "Food safety and quality control",
+              "to_name": "Quality Assurance & Control Specialists",
+              "to_key": "quality_assurance_and_control_specialists"
             }
           ]
         },
@@ -1086,7 +1295,9 @@
               "pathway_type": "direct",
               "entry_level": "doctoral",
               "experience_required": "0-1 years",
-              "description": "Veterinary medicine and animal health"
+              "description": "Veterinary medicine and animal health",
+              "to_name": "Health Professionals",
+              "to_key": "health_professionals"
             },
             {
               "profession": "Health Associate Professionals",
@@ -1094,7 +1305,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Veterinary technician and support roles"
+              "description": "Veterinary technician and support roles",
+              "to_name": "Health Associate Professionals",
+              "to_key": "health_associate"
             }
           ]
         },
@@ -1107,7 +1320,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Forest management and conservation"
+              "description": "Forest management and conservation",
+              "to_name": "Forestry & Related Workers",
+              "to_key": "forestry_workers"
             },
             {
               "profession": "Sustainability & ESG Specialists",
@@ -1115,7 +1330,9 @@
               "pathway_type": "emerging",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Environmental sustainability and conservation"
+              "description": "Environmental sustainability and conservation",
+              "to_name": "Sustainability & ESG Specialists",
+              "to_key": "sustainability_and_esg_specialists"
             }
           ]
         }
@@ -1135,7 +1352,9 @@
               "pathway_type": "direct",
               "entry_level": "doctoral",
               "experience_required": "0-1 years",
-              "description": "Medical doctors and healthcare professionals"
+              "description": "Medical doctors and healthcare professionals",
+              "to_name": "Health Professionals",
+              "to_key": "health_professionals"
             },
             {
               "profession": "Health Associate Professionals",
@@ -1143,7 +1362,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Nurses, therapists, and medical technicians"
+              "description": "Nurses, therapists, and medical technicians",
+              "to_name": "Health Associate Professionals",
+              "to_key": "health_associate"
             },
             {
               "profession": "Personal Care Workers",
@@ -1151,7 +1372,9 @@
               "pathway_type": "direct",
               "entry_level": "certificate",
               "experience_required": "0-1 years",
-              "description": "Healthcare support and personal care"
+              "description": "Healthcare support and personal care",
+              "to_name": "Personal Care Workers",
+              "to_key": "eldercare_workers"
             }
           ]
         },
@@ -1164,7 +1387,9 @@
               "pathway_type": "direct",
               "entry_level": "master",
               "experience_required": "0-2 years",
-              "description": "Social work and community services"
+              "description": "Social work and community services",
+              "to_name": "Legal, Social & Cultural Professionals",
+              "to_key": "legal_professionals"
             },
             {
               "profession": "Legal, Social, Cultural & Related Associate Professionals",
@@ -1172,7 +1397,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "0-2 years",
-              "description": "Social service support and coordination"
+              "description": "Social service support and coordination",
+              "to_name": "Legal, Social, Cultural & Related Associate Professionals",
+              "to_key": "legal_social_associate"
             },
             {
               "profession": "Personal Care Workers",
@@ -1180,7 +1407,9 @@
               "pathway_type": "direct",
               "entry_level": "certificate",
               "experience_required": "0-1 years",
-              "description": "Social care and support services"
+              "description": "Social care and support services",
+              "to_name": "Personal Care Workers",
+              "to_key": "eldercare_workers"
             }
           ]
         },
@@ -1193,7 +1422,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "2-4 years",
-              "description": "Health technology and medical software"
+              "description": "Health technology and medical software",
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers"
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -1201,7 +1432,9 @@
               "pathway_type": "crossover",
               "entry_level": "master",
               "experience_required": "1-3 years",
-              "description": "Healthcare data analysis and informatics"
+              "description": "Healthcare data analysis and informatics",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
             }
           ]
         }
@@ -1221,7 +1454,9 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "experience_required": "2-5 years",
-              "description": "Hotel and tourism management"
+              "description": "Hotel and tourism management",
+              "to_name": "Hospitality, Retail & Other Services Managers",
+              "to_key": "hospitality_managers"
             },
             {
               "profession": "Personal Service Workers",
@@ -1229,7 +1464,9 @@
               "pathway_type": "direct",
               "entry_level": "certificate",
               "experience_required": "0-2 years",
-              "description": "Tourism and hospitality services"
+              "description": "Tourism and hospitality services",
+              "to_name": "Personal Service Workers",
+              "to_key": "personal_service"
             },
             {
               "profession": "International Trade & Logistics Specialists",
@@ -1237,7 +1474,9 @@
               "pathway_type": "regional",
               "entry_level": "bachelor",
               "experience_required": "1-3 years",
-              "description": "Tourism and international services (Netherlands)"
+              "description": "Tourism and international services (Netherlands)",
+              "to_name": "International Trade & Logistics Specialists",
+              "to_key": "international_trade_and_logistics_specialists"
             }
           ]
         },
@@ -1250,7 +1489,9 @@
               "pathway_type": "direct",
               "entry_level": "certificate",
               "experience_required": "0-2 years",
-              "description": "Security and protective services"
+              "description": "Security and protective services",
+              "to_name": "Protective Services Workers",
+              "to_key": "protective_services"
             },
             {
               "profession": "Cybersecurity Specialists",
@@ -1258,7 +1499,9 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "experience_required": "2-5 years",
-              "description": "Digital security and cyber protection"
+              "description": "Digital security and cyber protection",
+              "to_name": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists"
             }
           ]
         },
@@ -1271,7 +1514,9 @@
               "pathway_type": "direct",
               "entry_level": "certificate",
               "experience_required": "0-1 years",
-              "description": "Beauty, wellness, and personal care services"
+              "description": "Beauty, wellness, and personal care services",
+              "to_name": "Personal Service Workers",
+              "to_key": "personal_service"
             },
             {
               "profession": "Sales Workers",
@@ -1279,7 +1524,9 @@
               "pathway_type": "alternative",
               "entry_level": "high_school",
               "experience_required": "0-2 years",
-              "description": "Personal service sales and retail"
+              "description": "Personal service sales and retail",
+              "to_name": "Sales Workers",
+              "to_key": "sales_workers"
             }
           ]
         }
@@ -1297,25 +1544,33 @@
               "profession": "Business Analyst",
               "confidence": 0.95,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Business Analyst",
+              "to_key": "business_analysts"
             },
             {
               "profession": "Data Analyst",
               "confidence": 0.92,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Data Analyst",
+              "to_key": "data_analyst"
             },
             {
               "profession": "Business Intelligence Analyst",
               "confidence": 0.9,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Business Intelligence Analyst",
+              "to_key": "bi_analyst"
             },
             {
               "profession": "Management Consultant",
               "confidence": 0.85,
               "pathway_type": "progression",
-              "entry_level": "master"
+              "entry_level": "master",
+              "to_name": "Management Consultant",
+              "to_key": "technical_product_manager"
             }
           ]
         }
@@ -1333,25 +1588,33 @@
               "profession": "Sports Manager",
               "confidence": 0.95,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Sports Manager",
+              "to_key": "sports_manager"
             },
             {
               "profession": "Athletic Director",
               "confidence": 0.88,
               "pathway_type": "progression",
-              "entry_level": "master"
+              "entry_level": "master",
+              "to_name": "Athletic Director",
+              "to_key": "athletic_director"
             },
             {
               "profession": "Sports Marketing Manager",
               "confidence": 0.85,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Sports Marketing Manager",
+              "to_key": "sports"
             },
             {
               "profession": "Event Manager",
               "confidence": 0.82,
               "pathway_type": "crossover",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Event Manager",
+              "to_key": "event_manager"
             }
           ]
         }
@@ -1369,25 +1632,33 @@
               "profession": "Shipping Manager",
               "confidence": 0.95,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Shipping Manager",
+              "to_key": "shipping_manager"
             },
             {
               "profession": "Port Operations Manager",
               "confidence": 0.92,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Port Operations Manager",
+              "to_key": "port_operations_manager"
             },
             {
               "profession": "Maritime Logistics Specialist",
               "confidence": 0.9,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Maritime Logistics Specialist",
+              "to_key": "maritime_logistics_specialist"
             },
             {
               "profession": "Chartering Broker",
               "confidence": 0.88,
               "pathway_type": "specialized",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Chartering Broker",
+              "to_key": "chartering_broker"
             }
           ]
         }
@@ -1405,25 +1676,33 @@
               "profession": "Diplomat",
               "confidence": 0.9,
               "pathway_type": "direct",
-              "entry_level": "master"
+              "entry_level": "master",
+              "to_name": "Diplomat",
+              "to_key": "diplomat"
             },
             {
               "profession": "Policy Analyst",
               "confidence": 0.88,
               "pathway_type": "direct",
-              "entry_level": "master"
+              "entry_level": "master",
+              "to_name": "Policy Analyst",
+              "to_key": "policy_analyst"
             },
             {
               "profession": "International Affairs Specialist",
               "confidence": 0.92,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "International Affairs Specialist",
+              "to_key": "international_affairs_specialist"
             },
             {
               "profession": "NGO Program Manager",
               "confidence": 0.85,
               "pathway_type": "crossover",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "NGO Program Manager",
+              "to_key": "ngo_program_manager"
             }
           ]
         }
@@ -1441,25 +1720,33 @@
               "profession": "Game Designer",
               "confidence": 0.95,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Game Designer",
+              "to_key": "game_designers"
             },
             {
               "profession": "Game Developer",
               "confidence": 0.92,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Game Developer",
+              "to_key": "game_designers"
             },
             {
               "profession": "Level Designer",
               "confidence": 0.88,
               "pathway_type": "direct",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Level Designer",
+              "to_key": "game_designers"
             },
             {
               "profession": "Narrative Designer",
               "confidence": 0.85,
               "pathway_type": "specialized",
-              "entry_level": "bachelor"
+              "entry_level": "bachelor",
+              "to_name": "Narrative Designer",
+              "to_key": "game_designers"
             }
           ]
         }

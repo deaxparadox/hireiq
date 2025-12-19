@@ -228,7 +228,8 @@ def calculate_i_to_p_coverage(
             professions = cat_data.get('professions', [])
             for prof_entry in professions:
                 total_prof_refs += 1
-                prof_key = prof_entry.get('profession_key')
+                # Use unified to_key field (was profession_key)
+                prof_key = prof_entry.get('to_key', prof_entry.get('profession_key'))
 
                 if prof_key:
                     traversable_prof_refs += 1
@@ -296,10 +297,10 @@ def calculate_p_to_s_coverage(
             # Required skills
             for skill_entry in level_data.get('required_skills', []):
                 total_skill_refs += 1
-                # skill_entry can be a dict with skill_id/skill_name or a string
+                # skill_entry uses unified to_key/to_name (was skill_id/skill_name)
                 if isinstance(skill_entry, dict):
-                    skill_id = skill_entry.get('skill_id', '')
-                    skill_name = skill_entry.get('skill_name', '')
+                    skill_id = skill_entry.get('to_key', skill_entry.get('skill_id', ''))
+                    skill_name = skill_entry.get('to_name', skill_entry.get('skill_name', ''))
                     # Try ID first, then name fallback
                     _, source = resolve_skill(skill_id, skills_index)
                     if source == "unresolved" and skill_name:
@@ -315,15 +316,15 @@ def calculate_p_to_s_coverage(
                     resolved_by_name += 1
                 else:
                     unresolved += 1
-                    skill_ref = skill_entry.get('skill_name', skill_entry) if isinstance(skill_entry, dict) else skill_entry
+                    skill_ref = skill_entry.get('to_name', skill_entry.get('skill_name', skill_entry)) if isinstance(skill_entry, dict) else skill_entry
                     unresolved_skills[skill_ref] += 1
 
             # Preferred/optional skills
             for skill_entry in level_data.get('preferred_skills', []):
                 total_skill_refs += 1
                 if isinstance(skill_entry, dict):
-                    skill_id = skill_entry.get('skill_id', '')
-                    skill_name = skill_entry.get('skill_name', '')
+                    skill_id = skill_entry.get('to_key', skill_entry.get('skill_id', ''))
+                    skill_name = skill_entry.get('to_name', skill_entry.get('skill_name', ''))
                     # Try ID first, then name fallback
                     _, source = resolve_skill(skill_id, skills_index)
                     if source == "unresolved" and skill_name:
@@ -339,7 +340,7 @@ def calculate_p_to_s_coverage(
                     resolved_by_name += 1
                 else:
                     unresolved += 1
-                    skill_ref = skill_entry.get('skill_name', skill_entry) if isinstance(skill_entry, dict) else skill_entry
+                    skill_ref = skill_entry.get('to_name', skill_entry.get('skill_name', skill_entry)) if isinstance(skill_entry, dict) else skill_entry
                     unresolved_skills[skill_ref] += 1
 
     resolved_total = resolved_by_id + resolved_by_name
@@ -408,9 +409,11 @@ def calculate_multi_hop_coverage(
             can_explain = False
 
         for ind_entry in primary_industries:
-            # p2i uses industry NAME, need to resolve to key
-            ind_name = ind_entry.get('industry', '')
-            ind_key = resolve_industry_name(ind_name, industry_name_to_key, industry_index)
+            # p2i now has unified to_key (fallback to name resolution for backwards compat)
+            ind_key = ind_entry.get('to_key')
+            if not ind_key:
+                ind_name = ind_entry.get('industry', '')
+                ind_key = resolve_industry_name(ind_name, industry_name_to_key, industry_index)
 
             if ind_key and ind_key in i2p_mappings:
                 can_traverse = True
