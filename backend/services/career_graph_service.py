@@ -64,29 +64,19 @@ class CareerGraphService:
 
     def _resolve_profession_key(self, key: str) -> Tuple[str, Optional[str]]:
         """
-        Resolve input to canonical profession key and name.
-        Returns (canonical_key, display_name) or (original_key, None) if not found.
+        Look up canonical profession key and get display name.
+
+        Expects a canonical key that has already been normalized by the
+        normalization layer. Does not handle aliases - that's the
+        normalization layer's responsibility.
+
+        Returns (key, display_name) or (key, None) if not found.
         """
         cache = self._load_ontologies()
         mappings = cache.p2i.get("mappings", {})
 
-        # Direct match
         if key in mappings:
             return key, self._get_profession_name(key)
-
-        # Common aliases
-        aliases = {
-            "software_engineer": "software_developers",
-            "software_developer": "software_developers",
-            "data_scientist": "data_scientists",
-            "data_analyst": "data_scientists",
-            "product_manager": "product_managers",
-            "project_manager": "project_managers",
-        }
-        if key in aliases:
-            canonical = aliases[key]
-            if canonical in mappings:
-                return canonical, self._get_profession_name(canonical)
 
         return key, None
 
