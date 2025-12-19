@@ -1770,6 +1770,15 @@
       },
       "confidence": 0.95
     },
+    "professional_scientific": {
+      "canonical_name": "Professional, Scientific & Technical Services",
+      "description": "Consulting, legal, accounting, engineering, and specialized professional services",
+      "naics_codes": ["54"],
+      "nace_codes": ["M"],
+      "synonyms": ["professional scientific", "professional technical", "scientific services"],
+      "alias_of": "professional_services",
+      "confidence": 0.95
+    },
     "professional_services": {
       "canonical_name": "Professional, Scientific & Technical Services",
       "description": "Professional, scientific, and technical service activities",
@@ -2413,6 +2422,15 @@
           "confidence": 0.95
         }
       },
+      "confidence": 0.95
+    },
+    "health_care_social": {
+      "canonical_name": "Health Care & Social Assistance",
+      "description": "Medical services, hospitals, social services, and healthcare support",
+      "naics_codes": ["62"],
+      "nace_codes": ["Q"],
+      "synonyms": ["healthcare", "health care", "medical services", "social services"],
+      "alias_of": "healthcare_social",
       "confidence": 0.95
     },
     "healthcare_social": {

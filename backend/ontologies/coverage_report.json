@@ -1,5 +1,5 @@
 {
-  "generated_at": "2025-12-19T09:51:21.230287",
+  "generated_at": "2025-12-19T10:01:15.196484",
   "design_md_version": "2.0.0",
   "hops": {
     "P_to_I": {
@@ -14,9 +14,9 @@
       "description": "Industry → Profession join",
       "total_industries_in_i2p": 23,
       "traversable": 23,
-      "explainable": 21,
+      "explainable": 23,
       "traversable_pct": 100.0,
-      "explainable_pct": 91.3,
+      "explainable_pct": 100.0,
       "profession_refs_total": 316,
       "profession_refs_traversable": 314,
       "profession_refs_explainable": 314,
@@ -51,7 +51,7 @@
         "I_to_P"
       ],
       "traversable_pct": 100.0,
-      "explainable_pct": 91.3
+      "explainable_pct": 100.0
     },
     "profession_to_skills": {
       "hops_required": [
@@ -176,18 +176,7 @@
         "note": "Add to professions.json for explainability"
       }
     ],
-    "industries": [
-      {
-        "key": "health_care_social",
-        "frequency": 1,
-        "note": "Add to industries.json for explainability"
-      },
-      {
-        "key": "professional_scientific",
-        "frequency": 1,
-        "note": "Add to industries.json for explainability"
-      }
-    ],
+    "industries": [],
     "skills": [
       {
         "name": "Logistics",
@@ -293,25 +282,25 @@
   },
   "baseline_comparison": {
     "status": "compared",
-    "baseline_date": "2025-12-19T09:39:59.620532",
+    "baseline_date": "2025-12-19T09:51:21.230287",
     "changes": {
       "P_to_I_explainable": {
-        "baseline": 57.9,
+        "baseline": 62.8,
         "current": 62.8,
-        "delta": 4.9,
-        "status": "improved"
-      },
-      "I_to_P_explainable": {
-        "baseline": 91.3,
-        "current": 91.3,
         "delta": 0.0,
         "status": "unchanged"
       },
-      "P_to_S_explainable": {
-        "baseline": 75.9,
-        "current": 83.9,
-        "delta": 8.0,
+      "I_to_P_explainable": {
+        "baseline": 91.3,
+        "current": 100.0,
+        "delta": 8.7,
         "status": "improved"
+      },
+      "P_to_S_explainable": {
+        "baseline": 83.9,
+        "current": 83.9,
+        "delta": 0.0,
+        "status": "unchanged"
       }
     }
   }
