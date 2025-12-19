@@ -1,0 +1,42 @@
+name: Ontology CI
+
+on:
+  pull_request:
+    paths:
+      - 'backend/ontologies/**'
+      - 'backend/scripts/graph_walk_harness.py'
+      - 'backend/scripts/validate_ontology_edges.py'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/ontologies/**'
+
+jobs:
+  validate-ontology:
+    name: Validate Ontology
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Edge Validator
+        working-directory: backend
+        run: python scripts/validate_ontology_edges.py
+
+      - name: Run Graph Walk Harness
+        working-directory: backend
+        run: python scripts/graph_walk_harness.py
+
+      - name: Validate JSON Syntax
+        working-directory: backend
+        run: |
+          for f in ontologies/*.json; do
+            echo "Validating $f..."
+            python -c "import json; json.load(open('$f'))" || exit 1
+          done
+          echo "All JSON files valid"
