@@ -56,8 +56,56 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   career_intelligence?: {
     skill_gaps?: string[];
     career_paths?: string[];
-    industry_fit?: string;
+    industry_fit?: IndustryFit;
   };
+}
+
+/**
+ * Industry fit data from ontology.
+ *
+ * IMPORTANT: employment_share can be null for qualitative edges
+ * (education paths, language skills, etc.). UI must handle gracefully.
+ */
+export interface IndustryFit {
+  fit_category: 'primary' | 'secondary' | 'cross_industry' | 'unknown';
+  fit_score?: number;           // 0.0 to 1.0, may be null
+  employment_share?: number | null;  // Percentage (0.0-1.0), CAN BE NULL
+  confidence?: number;
+  explanation?: string;
+}
+
+/**
+ * Format industry fit for display.
+ *
+ * WORDING: Use "Employment share" or "Industry prevalence", NOT "match %"
+ * This is a statistical measure, not a compatibility score.
+ *
+ * @param fit - IndustryFit object from backend
+ * @returns Formatted display string
+ */
+export function formatIndustryFit(fit: IndustryFit | undefined): string {
+  if (!fit) return '';
+
+  const share = fit.employment_share;
+
+  // Handle null/undefined weight gracefully
+  if (share === null || share === undefined) {
+    // Qualitative fallback - no percentage
+    switch (fit.fit_category) {
+      case 'primary':
+        return 'Commonly associated';
+      case 'secondary':
+        return 'Growing opportunity';
+      case 'cross_industry':
+        return 'Cross-industry move';
+      default:
+        return '';
+    }
+  }
+
+  // Numeric weight - show as employment share (NOT "match %")
+  const pct = Math.round(share * 100);
+  return `${pct}% employment share`;
 }
 
 export type Opportunity = Company;
