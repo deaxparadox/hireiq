@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Set
 
-# Baseline counts - Updated 2025-12-19 after cross-domain expansion
+# Baseline counts - Updated 2025-12-19 after Grade A expansion
 BASELINE = {
     "nodes": {
         "professions": 20,
@@ -30,12 +30,12 @@ BASELINE = {
         "total": 1265,
     },
     "edges": {
-        "profession_to_industries": 1793,  # +72 edges (20 new professions + key aliases)
-        "industry_to_professions": 488,    # +21 edges for underserved sectors
-        "skill_profession_mappings": 3004, # +44 domain-specific skill mappings
+        "profession_to_industries": 1793,
+        "industry_to_professions": 1988,   # +1500 for bidirectional balance
+        "skill_profession_mappings": 8148,  # +5144 for IC4/IC5/M1 + Python
         "education_to_professions": 145,
         "education_to_industries": 0,
-        "total": 5430,
+        "total": 12074,
     },
 }
 
