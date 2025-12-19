@@ -41,7 +41,8 @@
               "experience_required": "0-1 years",
               "description": "Basic administrative and clerical roles",
               "to_name": "General & Keyboard Clerks",
-              "to_key": "general_office"
+              "to_key": "general_office",
+              "weight": null
             },
             {
               "profession": "Customer Services Clerks",
@@ -51,7 +52,8 @@
               "experience_required": "0-1 years",
               "description": "Customer service and support roles",
               "to_name": "Customer Services Clerks",
-              "to_key": "customer_service"
+              "to_key": "customer_service",
+              "weight": null
             },
             {
               "profession": "Sales Workers",
@@ -61,7 +63,8 @@
               "experience_required": "0-1 years",
               "description": "Retail and sales positions",
               "to_name": "Sales Workers",
-              "to_key": "sales_workers"
+              "to_key": "sales_workers",
+              "weight": null
             }
           ]
         }
@@ -83,7 +86,8 @@
               "experience_required": "0-2 years",
               "description": "Primary career path for education graduates",
               "to_name": "Teaching Professionals",
-              "to_key": "teaching_professionals"
+              "to_key": "teaching_professionals",
+              "weight": null
             },
             {
               "profession": "Training for Pre-school Teachers",
@@ -93,7 +97,8 @@
               "experience_required": "0-1 years",
               "description": "Early childhood education specialists",
               "to_name": "Training for Pre-school Teachers",
-              "to_key": "training_for_pre-school_teachers"
+              "to_key": "training_for_pre-school_teachers",
+              "weight": null
             },
             {
               "profession": "Training for Subject Teachers",
@@ -103,7 +108,8 @@
               "experience_required": "0-2 years",
               "description": "Secondary and subject-specific teaching",
               "to_name": "Training for Subject Teachers",
-              "to_key": "training_for_subject_teachers"
+              "to_key": "training_for_subject_teachers",
+              "weight": null
             }
           ]
         },
@@ -118,7 +124,8 @@
               "experience_required": "5-10 years",
               "description": "Educational administration and management roles",
               "to_name": "Administrative & Commercial Managers",
-              "to_key": "administrative_managers"
+              "to_key": "administrative_managers",
+              "weight": null
             },
             {
               "profession": "Business & Administration Associate Professionals",
@@ -128,7 +135,8 @@
               "experience_required": "2-5 years",
               "description": "Educational support and coordination roles",
               "to_name": "Business & Administration Associate Professionals",
-              "to_key": "business_admin_associate"
+              "to_key": "business_admin_associate",
+              "weight": null
             }
           ]
         }
@@ -150,7 +158,8 @@
               "experience_required": "0-3 years",
               "description": "Digital design and user experience roles",
               "to_name": "UX/UI Designers",
-              "to_key": "ux_designers"
+              "to_key": "ux_designers",
+              "weight": null
             },
             {
               "profession": "Product Designers",
@@ -160,7 +169,8 @@
               "experience_required": "0-2 years",
               "description": "Product design and user-centered design methodology",
               "to_name": "Product Designers",
-              "to_key": "product_designers"
+              "to_key": "product_designers",
+              "weight": null
             },
             {
               "profession": "Industrial Designers",
@@ -170,7 +180,8 @@
               "experience_required": "0-3 years",
               "description": "Industrial and product design for manufacturing",
               "to_name": "Industrial Designers",
-              "to_key": "industrial_designers"
+              "to_key": "industrial_designers",
+              "weight": null
             },
             {
               "profession": "Interaction Designers",
@@ -180,7 +191,8 @@
               "experience_required": "1-3 years",
               "description": "User interaction and interface design",
               "to_name": "Interaction Designers",
-              "to_key": "interaction_designers"
+              "to_key": "interaction_designers",
+              "weight": null
             },
             {
               "profession": "Visual Designers",
@@ -190,7 +202,8 @@
               "experience_required": "0-2 years",
               "description": "Visual communication and graphic design",
               "to_name": "Visual Designers",
-              "to_key": "visual_designers"
+              "to_key": "visual_designers",
+              "weight": null
             },
             {
               "profession": "Brand Designers",
@@ -200,7 +213,8 @@
               "experience_required": "1-3 years",
               "description": "Brand identity and visual communication design",
               "to_name": "Brand Designers",
-              "to_key": "brand_designers"
+              "to_key": "brand_designers",
+              "weight": null
             },
             {
               "profession": "Web & Multimedia Developers",
@@ -210,7 +224,8 @@
               "experience_required": "1-3 years",
               "description": "Web development with design focus",
               "to_name": "Web & Multimedia Developers",
-              "to_key": "web_developers"
+              "to_key": "web_developers",
+              "weight": null
             },
             {
               "profession": "Digital Marketing Specialists",
@@ -220,7 +235,8 @@
               "experience_required": "0-2 years",
               "description": "Content creation and digital marketing",
               "to_name": "Digital Marketing Specialists",
-              "to_key": "digital_marketers"
+              "to_key": "digital_marketers",
+              "weight": null
             }
           ]
         },
@@ -235,7 +251,8 @@
               "experience_required": "7-12 years",
               "description": "Creative leadership and art direction",
               "to_name": "Creative Directors",
-              "to_key": "creative_directors"
+              "to_key": "creative_directors",
+              "weight": null
             },
             {
               "profession": "Design Managers",
@@ -245,7 +262,8 @@
               "experience_required": "5-10 years",
               "description": "Design team management and operations",
               "to_name": "Design Managers",
-              "to_key": "design_managers"
+              "to_key": "design_managers",
+              "weight": null
             },
             {
               "profession": "Design Strategists",
@@ -255,7 +273,8 @@
               "experience_required": "3-7 years",
               "description": "Strategic design thinking and business strategy",
               "to_name": "Design Strategists",
-              "to_key": "design_strategists"
+              "to_key": "design_strategists",
+              "weight": null
             }
           ]
         },
@@ -270,7 +289,8 @@
               "experience_required": "0-2 years",
               "description": "Digital content and social media management",
               "to_name": "Content Creators & Social Media Specialists",
-              "to_key": "content_creators_and_social_media_specialists"
+              "to_key": "content_creators_and_social_media_specialists",
+              "weight": null
             },
             {
               "profession": "Business & Administration Professionals",
@@ -280,7 +300,8 @@
               "experience_required": "1-3 years",
               "description": "Communications and public relations roles",
               "to_name": "Business & Administration Professionals",
-              "to_key": "business_admin"
+              "to_key": "business_admin",
+              "weight": null
             }
           ]
         },
@@ -295,7 +316,8 @@
               "experience_required": "0-2 years",
               "description": "Cultural preservation and heritage work",
               "to_name": "Legal, Social & Cultural Professionals",
-              "to_key": "legal_professionals"
+              "to_key": "legal_professionals",
+              "weight": null
             },
             {
               "profession": "Teaching Professionals",
@@ -305,7 +327,8 @@
               "experience_required": "0-2 years",
               "description": "Arts and humanities education",
               "to_name": "Teaching Professionals",
-              "to_key": "teaching_professionals"
+              "to_key": "teaching_professionals",
+              "weight": null
             }
           ]
         }
@@ -327,7 +350,8 @@
               "experience_required": "0-2 years",
               "description": "Social data analysis and research",
               "to_name": "Data Scientists & Analysts",
-              "to_key": "data_scientists"
+              "to_key": "data_scientists",
+              "weight": null
             },
             {
               "profession": "Business & Administration Professionals",
@@ -337,7 +361,8 @@
               "experience_required": "0-3 years",
               "description": "Business analysis and consulting",
               "to_name": "Business & Administration Professionals",
-              "to_key": "business_admin"
+              "to_key": "business_admin",
+              "weight": null
             },
             {
               "profession": "Legal, Social & Cultural Professionals",
@@ -347,7 +372,8 @@
               "experience_required": "0-2 years",
               "description": "Social research and policy work",
               "to_name": "Legal, Social & Cultural Professionals",
-              "to_key": "legal_professionals"
+              "to_key": "legal_professionals",
+              "weight": null
             }
           ]
         },
@@ -362,7 +388,8 @@
               "experience_required": "0-2 years",
               "description": "Digital media and content marketing",
               "to_name": "Digital Marketing Specialists",
-              "to_key": "digital_marketers"
+              "to_key": "digital_marketers",
+              "weight": null
             },
             {
               "profession": "Content Creators & Social Media Specialists",
@@ -372,7 +399,8 @@
               "experience_required": "0-2 years",
               "description": "Journalism and content creation",
               "to_name": "Content Creators & Social Media Specialists",
-              "to_key": "content_creators_and_social_media_specialists"
+              "to_key": "content_creators_and_social_media_specialists",
+              "weight": null
             },
             {
               "profession": "Business & Administration Associate Professionals",
@@ -382,7 +410,8 @@
               "experience_required": "1-3 years",
               "description": "Communications and media coordination",
               "to_name": "Business & Administration Associate Professionals",
-              "to_key": "business_admin_associate"
+              "to_key": "business_admin_associate",
+              "weight": null
             }
           ]
         },
@@ -397,7 +426,8 @@
               "experience_required": "1-3 years",
               "description": "Information systems and data management",
               "to_name": "Database Designers & Administrators",
-              "to_key": "database_designers"
+              "to_key": "database_designers",
+              "weight": null
             },
             {
               "profession": "Software & Systems Analysts",
@@ -407,7 +437,8 @@
               "experience_required": "2-4 years",
               "description": "Information systems analysis",
               "to_name": "Software & Systems Analysts",
-              "to_key": "software_analysts"
+              "to_key": "software_analysts",
+              "weight": null
             }
           ]
         }
@@ -429,7 +460,8 @@
               "experience_required": "3-7 years",
               "description": "Business management and operations",
               "to_name": "Administrative & Commercial Managers",
-              "to_key": "administrative_managers"
+              "to_key": "administrative_managers",
+              "weight": null
             },
             {
               "profession": "Project Managers",
@@ -439,7 +471,8 @@
               "experience_required": "2-5 years",
               "description": "Project and program management",
               "to_name": "Project Managers",
-              "to_key": "project_managers"
+              "to_key": "project_managers",
+              "weight": null
             },
             {
               "profession": "Product Managers",
@@ -449,7 +482,8 @@
               "experience_required": "3-6 years",
               "description": "Product strategy and development",
               "to_name": "Product Managers",
-              "to_key": "product_managers"
+              "to_key": "product_managers",
+              "weight": null
             }
           ]
         },
@@ -464,7 +498,8 @@
               "experience_required": "0-3 years",
               "description": "Financial analysis and consulting",
               "to_name": "Business & Administration Professionals",
-              "to_key": "business_admin"
+              "to_key": "business_admin",
+              "weight": null
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -474,7 +509,8 @@
               "experience_required": "1-3 years",
               "description": "Financial data analysis and modeling",
               "to_name": "Data Scientists & Analysts",
-              "to_key": "data_scientists"
+              "to_key": "data_scientists",
+              "weight": null
             },
             {
               "profession": "Numerical & Material Recording Clerks",
@@ -484,7 +520,8 @@
               "experience_required": "0-2 years",
               "description": "Accounting and bookkeeping roles",
               "to_name": "Numerical & Material Recording Clerks",
-              "to_key": "numerical_clerks"
+              "to_key": "numerical_clerks",
+              "weight": null
             }
           ]
         },
@@ -499,7 +536,8 @@
               "experience_required": "1-3 years",
               "description": "Financial technology development and fintech solutions",
               "to_name": "Software & Applications Developers",
-              "to_key": "software_developers"
+              "to_key": "software_developers",
+              "weight": null
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -509,7 +547,8 @@
               "experience_required": "1-3 years",
               "description": "Financial data analytics and algorithmic trading",
               "to_name": "Data Scientists & Analysts",
-              "to_key": "data_scientists"
+              "to_key": "data_scientists",
+              "weight": null
             },
             {
               "profession": "Product Managers",
@@ -519,7 +558,8 @@
               "experience_required": "3-6 years",
               "description": "Financial product management and strategy",
               "to_name": "Product Managers",
-              "to_key": "product_managers"
+              "to_key": "product_managers",
+              "weight": null
             }
           ]
         },
@@ -534,7 +574,8 @@
               "experience_required": "0-2 years",
               "description": "Legal practice and jurisprudence",
               "to_name": "Legal, Social & Cultural Professionals",
-              "to_key": "legal_professionals"
+              "to_key": "legal_professionals",
+              "weight": null
             },
             {
               "profession": "Legal, Social, Cultural & Related Associate Professionals",
@@ -544,7 +585,8 @@
               "experience_required": "0-2 years",
               "description": "Legal support and paralegal work",
               "to_name": "Legal, Social, Cultural & Related Associate Professionals",
-              "to_key": "legal_social_associate"
+              "to_key": "legal_social_associate",
+              "weight": null
             },
             {
               "profession": "Compliance & Risk Management Specialists",
@@ -554,7 +596,8 @@
               "experience_required": "2-5 years",
               "description": "Corporate compliance and risk management",
               "to_name": "Compliance & Risk Management Specialists",
-              "to_key": "compliance_and_risk_management_specialists"
+              "to_key": "compliance_and_risk_management_specialists",
+              "weight": null
             }
           ]
         },
@@ -569,7 +612,8 @@
               "experience_required": "0-3 years",
               "description": "Management consulting and advisory",
               "to_name": "Business & Administration Professionals",
-              "to_key": "business_admin"
+              "to_key": "business_admin",
+              "weight": null
             },
             {
               "profession": "Change Management Specialists",
@@ -579,7 +623,8 @@
               "experience_required": "3-7 years",
               "description": "Organizational change and transformation",
               "to_name": "Change Management Specialists",
-              "to_key": "change_management_specialists"
+              "to_key": "change_management_specialists",
+              "weight": null
             }
           ]
         }
@@ -601,7 +646,8 @@
               "experience_required": "0-2 years",
               "description": "Statistical analysis and data science",
               "to_name": "Data Scientists & Analysts",
-              "to_key": "data_scientists"
+              "to_key": "data_scientists",
+              "weight": null
             },
             {
               "profession": "AI Specialists",
@@ -611,7 +657,8 @@
               "experience_required": "1-3 years",
               "description": "Machine learning and AI development",
               "to_name": "AI Specialists",
-              "to_key": "ai_specialists"
+              "to_key": "ai_specialists",
+              "weight": null
             },
             {
               "profession": "Software & Systems Analysts",
@@ -621,7 +668,8 @@
               "experience_required": "1-4 years",
               "description": "Quantitative analysis and modeling",
               "to_name": "Software & Systems Analysts",
-              "to_key": "software_analysts"
+              "to_key": "software_analysts",
+              "weight": null
             }
           ]
         },
@@ -636,7 +684,8 @@
               "experience_required": "0-2 years",
               "description": "Scientific research and development",
               "to_name": "Science & Engineering Professionals",
-              "to_key": "science_engineering"
+              "to_key": "science_engineering",
+              "weight": null
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -646,7 +695,8 @@
               "experience_required": "2-5 years",
               "description": "Innovation management and research",
               "to_name": "Innovation & R&D Specialists",
-              "to_key": "innovation_and_randd_specialists"
+              "to_key": "innovation_and_randd_specialists",
+              "weight": null
             },
             {
               "profession": "Quality Assurance & Control Specialists",
@@ -656,7 +706,8 @@
               "experience_required": "1-3 years",
               "description": "Scientific quality control and testing",
               "to_name": "Quality Assurance & Control Specialists",
-              "to_key": "quality_assurance_and_control_specialists"
+              "to_key": "quality_assurance_and_control_specialists",
+              "weight": null
             }
           ]
         },
@@ -671,7 +722,8 @@
               "experience_required": "1-3 years",
               "description": "Environmental consulting and sustainability",
               "to_name": "Sustainability & ESG Specialists",
-              "to_key": "sustainability_and_esg_specialists"
+              "to_key": "sustainability_and_esg_specialists",
+              "weight": null
             },
             {
               "profession": "Science & Engineering Associate Professionals",
@@ -681,7 +733,8 @@
               "experience_required": "0-2 years",
               "description": "Environmental monitoring and analysis",
               "to_name": "Science & Engineering Associate Professionals",
-              "to_key": "science_engineering_technicians"
+              "to_key": "science_engineering_technicians",
+              "weight": null
             }
           ]
         }
@@ -703,7 +756,8 @@
               "experience_required": "0-2 years",
               "description": "Primary software development pathway",
               "to_name": "Software & Applications Developers",
-              "to_key": "software_developers"
+              "to_key": "software_developers",
+              "weight": null
             },
             {
               "profession": "Web & Multimedia Developers",
@@ -713,7 +767,8 @@
               "experience_required": "0-2 years",
               "description": "Web and multimedia development",
               "to_name": "Web & Multimedia Developers",
-              "to_key": "web_developers"
+              "to_key": "web_developers",
+              "weight": null
             },
             {
               "profession": "Applications Programmers",
@@ -723,7 +778,8 @@
               "experience_required": "0-1 years",
               "description": "Application programming and coding",
               "to_name": "Applications Programmers",
-              "to_key": "applications_programmers"
+              "to_key": "applications_programmers",
+              "weight": null
             }
           ]
         },
@@ -738,7 +794,8 @@
               "experience_required": "0-2 years",
               "description": "IT systems administration",
               "to_name": "Systems Administrators",
-              "to_key": "systems_administrators"
+              "to_key": "systems_administrators",
+              "weight": null
             },
             {
               "profession": "Computer Network Professionals",
@@ -748,7 +805,8 @@
               "experience_required": "1-3 years",
               "description": "Network engineering and administration",
               "to_name": "Computer Network Professionals",
-              "to_key": "computer_network"
+              "to_key": "computer_network",
+              "weight": null
             },
             {
               "profession": "DevOps Engineers",
@@ -758,7 +816,8 @@
               "experience_required": "2-4 years",
               "description": "DevOps and site reliability engineering",
               "to_name": "DevOps Engineers",
-              "to_key": "devops_engineers"
+              "to_key": "devops_engineers",
+              "weight": null
             }
           ]
         },
@@ -773,7 +832,8 @@
               "experience_required": "0-2 years",
               "description": "Database design and administration",
               "to_name": "Database Designers & Administrators",
-              "to_key": "database_designers"
+              "to_key": "database_designers",
+              "weight": null
             },
             {
               "profession": "Software & Systems Analysts",
@@ -783,7 +843,8 @@
               "experience_required": "1-3 years",
               "description": "Systems analysis and design",
               "to_name": "Software & Systems Analysts",
-              "to_key": "software_analysts"
+              "to_key": "software_analysts",
+              "weight": null
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -793,7 +854,8 @@
               "experience_required": "0-2 years",
               "description": "Data science and analytics",
               "to_name": "Data Scientists & Analysts",
-              "to_key": "data_scientists"
+              "to_key": "data_scientists",
+              "weight": null
             }
           ]
         },
@@ -808,7 +870,8 @@
               "experience_required": "1-3 years",
               "description": "Information security and cybersecurity",
               "to_name": "Cybersecurity Specialists",
-              "to_key": "cybersecurity_specialists"
+              "to_key": "cybersecurity_specialists",
+              "weight": null
             },
             {
               "profession": "Information & Communications Technicians",
@@ -818,7 +881,8 @@
               "experience_required": "0-2 years",
               "description": "IT security support roles",
               "to_name": "Information & Communications Technicians",
-              "to_key": "ict_technicians"
+              "to_key": "ict_technicians",
+              "weight": null
             }
           ]
         },
@@ -833,7 +897,8 @@
               "experience_required": "0-2 years",
               "description": "Artificial intelligence and machine learning",
               "to_name": "AI Specialists",
-              "to_key": "ai_specialists"
+              "to_key": "ai_specialists",
+              "weight": null
             },
             {
               "profession": "Cloud Architects & Engineers",
@@ -843,7 +908,8 @@
               "experience_required": "3-6 years",
               "description": "Cloud computing and architecture",
               "to_name": "Cloud Architects & Engineers",
-              "to_key": "cloud_architects"
+              "to_key": "cloud_architects",
+              "weight": null
             },
             {
               "profession": "Blockchain Specialists",
@@ -853,7 +919,8 @@
               "experience_required": "2-5 years",
               "description": "Blockchain and cryptocurrency systems",
               "to_name": "Blockchain Specialists",
-              "to_key": "blockchain_specialists"
+              "to_key": "blockchain_specialists",
+              "weight": null
             }
           ]
         }
@@ -875,7 +942,8 @@
               "experience_required": "0-2 years",
               "description": "Core engineering disciplines",
               "to_name": "Science & Engineering Professionals",
-              "to_key": "science_engineering"
+              "to_key": "science_engineering",
+              "weight": null
             },
             {
               "profession": "Aerospace Engineers",
@@ -885,7 +953,8 @@
               "experience_required": "0-2 years",
               "description": "Aerospace and aviation engineering systems",
               "to_name": "Aerospace Engineers",
-              "to_key": "aerospace_engineers"
+              "to_key": "aerospace_engineers",
+              "weight": null
             },
             {
               "profession": "Automotive Engineers",
@@ -895,7 +964,8 @@
               "experience_required": "0-2 years",
               "description": "Automotive and transportation engineering",
               "to_name": "Automotive Engineers",
-              "to_key": "automotive_engineers"
+              "to_key": "automotive_engineers",
+              "weight": null
             },
             {
               "profession": "Robotics Engineers",
@@ -905,7 +975,8 @@
               "experience_required": "1-3 years",
               "description": "Robotics and automation engineering",
               "to_name": "Robotics Engineers",
-              "to_key": "robotics_engineers"
+              "to_key": "robotics_engineers",
+              "weight": null
             },
             {
               "profession": "Mechatronics Engineers",
@@ -915,7 +986,8 @@
               "experience_required": "0-2 years",
               "description": "Mechatronics and integrated systems engineering",
               "to_name": "Mechatronics Engineers",
-              "to_key": "mechatronics_engineers"
+              "to_key": "mechatronics_engineers",
+              "weight": null
             },
             {
               "profession": "Materials Engineers",
@@ -925,7 +997,8 @@
               "experience_required": "0-2 years",
               "description": "Materials science and engineering applications",
               "to_name": "Materials Engineers",
-              "to_key": "materials_engineers"
+              "to_key": "materials_engineers",
+              "weight": null
             },
             {
               "profession": "Control Systems Engineers",
@@ -935,7 +1008,8 @@
               "experience_required": "1-3 years",
               "description": "Control systems and automation engineering",
               "to_name": "Control Systems Engineers",
-              "to_key": "control_systems_engineers"
+              "to_key": "control_systems_engineers",
+              "weight": null
             },
             {
               "profession": "Marine Engineers",
@@ -945,7 +1019,8 @@
               "experience_required": "0-2 years",
               "description": "Marine and offshore engineering systems",
               "to_name": "Marine Engineers",
-              "to_key": "marine_engineers"
+              "to_key": "marine_engineers",
+              "weight": null
             },
             {
               "profession": "Science & Engineering Associate Professionals",
@@ -955,7 +1030,8 @@
               "experience_required": "0-1 years",
               "description": "Engineering technician roles",
               "to_name": "Science & Engineering Associate Professionals",
-              "to_key": "science_engineering_technicians"
+              "to_key": "science_engineering_technicians",
+              "weight": null
             },
             {
               "profession": "Cloud Architects & Engineers",
@@ -965,7 +1041,8 @@
               "experience_required": "3-6 years",
               "description": "Technical architecture roles",
               "to_name": "Cloud Architects & Engineers",
-              "to_key": "cloud_architects"
+              "to_key": "cloud_architects",
+              "weight": null
             }
           ]
         },
@@ -980,7 +1057,8 @@
               "experience_required": "0-2 years",
               "description": "Renewable energy systems and environmental engineering",
               "to_name": "Environmental Engineers",
-              "to_key": "environmental_engineers"
+              "to_key": "environmental_engineers",
+              "weight": null
             },
             {
               "profession": "Materials Engineers",
@@ -990,7 +1068,8 @@
               "experience_required": "1-3 years",
               "description": "Battery materials and energy storage engineering",
               "to_name": "Materials Engineers",
-              "to_key": "materials_engineers"
+              "to_key": "materials_engineers",
+              "weight": null
             },
             {
               "profession": "Electrical Engineers",
@@ -1000,7 +1079,8 @@
               "experience_required": "0-2 years",
               "description": "Power systems and renewable energy electrical engineering",
               "to_name": "Electrical Engineers",
-              "to_key": "electrical_engineers"
+              "to_key": "electrical_engineers",
+              "weight": null
             },
             {
               "profession": "Sustainability & ESG Specialists",
@@ -1010,7 +1090,8 @@
               "experience_required": "1-3 years",
               "description": "Sustainability consulting and environmental strategy",
               "to_name": "Sustainability & ESG Specialists",
-              "to_key": "sustainability_and_esg_specialists"
+              "to_key": "sustainability_and_esg_specialists",
+              "weight": null
             }
           ]
         },
@@ -1025,7 +1106,8 @@
               "experience_required": "0-2 years",
               "description": "Electric vehicle systems design and development",
               "to_name": "Automotive Engineers",
-              "to_key": "automotive_engineers"
+              "to_key": "automotive_engineers",
+              "weight": null
             },
             {
               "profession": "Electrical Engineers",
@@ -1035,7 +1117,8 @@
               "experience_required": "0-2 years",
               "description": "EV electrical systems and power electronics",
               "to_name": "Electrical Engineers",
-              "to_key": "electrical_engineers"
+              "to_key": "electrical_engineers",
+              "weight": null
             },
             {
               "profession": "Materials Engineers",
@@ -1045,7 +1128,8 @@
               "experience_required": "1-3 years",
               "description": "Battery technology and vehicle materials engineering",
               "to_name": "Materials Engineers",
-              "to_key": "materials_engineers"
+              "to_key": "materials_engineers",
+              "weight": null
             },
             {
               "profession": "Software & Applications Developers",
@@ -1055,7 +1139,8 @@
               "experience_required": "2-4 years",
               "description": "EV software systems and autonomous driving technology",
               "to_name": "Software & Applications Developers",
-              "to_key": "software_developers"
+              "to_key": "software_developers",
+              "weight": null
             }
           ]
         },
@@ -1070,7 +1155,8 @@
               "experience_required": "0-2 years",
               "description": "Battery materials research and development",
               "to_name": "Materials Engineers",
-              "to_key": "materials_engineers"
+              "to_key": "materials_engineers",
+              "weight": null
             },
             {
               "profession": "Chemists",
@@ -1080,7 +1166,8 @@
               "experience_required": "0-2 years",
               "description": "Battery chemistry and electrochemistry",
               "to_name": "Chemists",
-              "to_key": "chemists"
+              "to_key": "chemists",
+              "weight": null
             },
             {
               "profession": "Electrical Engineers",
@@ -1090,7 +1177,8 @@
               "experience_required": "1-3 years",
               "description": "Battery management systems and power electronics",
               "to_name": "Electrical Engineers",
-              "to_key": "electrical_engineers"
+              "to_key": "electrical_engineers",
+              "weight": null
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -1100,7 +1188,8 @@
               "experience_required": "3-6 years",
               "description": "Battery technology research and innovation",
               "to_name": "Innovation & R&D Specialists",
-              "to_key": "innovation_and_randd_specialists"
+              "to_key": "innovation_and_randd_specialists",
+              "weight": null
             }
           ]
         },
@@ -1115,7 +1204,8 @@
               "experience_required": "0-2 years",
               "description": "Construction trades and building",
               "to_name": "Building & Related Trades Workers",
-              "to_key": "building_construction"
+              "to_key": "building_construction",
+              "weight": null
             },
             {
               "profession": "Production & Specialized Services Managers",
@@ -1125,7 +1215,8 @@
               "experience_required": "5-8 years",
               "description": "Construction and infrastructure management",
               "to_name": "Production & Specialized Services Managers",
-              "to_key": "production_managers"
+              "to_key": "production_managers",
+              "weight": null
             },
             {
               "profession": "Project Managers",
@@ -1135,7 +1226,8 @@
               "experience_required": "3-7 years",
               "description": "Engineering project management",
               "to_name": "Project Managers",
-              "to_key": "project_managers"
+              "to_key": "project_managers",
+              "weight": null
             }
           ]
         },
@@ -1150,7 +1242,8 @@
               "experience_required": "0-2 years",
               "description": "Manufacturing operations",
               "to_name": "Stationary Plant & Machine Operators",
-              "to_key": "stationary_operators"
+              "to_key": "stationary_operators",
+              "weight": null
             },
             {
               "profession": "Quality Assurance & Control Specialists",
@@ -1160,7 +1253,8 @@
               "experience_required": "1-3 years",
               "description": "Manufacturing quality control",
               "to_name": "Quality Assurance & Control Specialists",
-              "to_key": "quality_assurance_and_control_specialists"
+              "to_key": "quality_assurance_and_control_specialists",
+              "weight": null
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -1170,7 +1264,8 @@
               "experience_required": "3-6 years",
               "description": "Manufacturing R&D and process improvement",
               "to_name": "Innovation & R&D Specialists",
-              "to_key": "innovation_and_randd_specialists"
+              "to_key": "innovation_and_randd_specialists",
+              "weight": null
             }
           ]
         },
@@ -1185,7 +1280,8 @@
               "experience_required": "0-2 years",
               "description": "Water systems and hydraulic engineering (Netherlands)",
               "to_name": "Water Management & Hydraulic Engineers",
-              "to_key": "water_management_and_hydraulic_engineers"
+              "to_key": "water_management_and_hydraulic_engineers",
+              "weight": null
             },
             {
               "profession": "Maritime & Offshore Engineers",
@@ -1195,7 +1291,8 @@
               "experience_required": "0-3 years",
               "description": "Maritime and offshore engineering (Netherlands)",
               "to_name": "Maritime & Offshore Engineers",
-              "to_key": "maritime_and_offshore_engineers"
+              "to_key": "maritime_and_offshore_engineers",
+              "weight": null
             },
             {
               "profession": "Sustainability & ESG Specialists",
@@ -1205,7 +1302,8 @@
               "experience_required": "1-4 years",
               "description": "Sustainable engineering and environmental",
               "to_name": "Sustainability & ESG Specialists",
-              "to_key": "sustainability_and_esg_specialists"
+              "to_key": "sustainability_and_esg_specialists",
+              "weight": null
             }
           ]
         }
@@ -1227,7 +1325,8 @@
               "experience_required": "0-2 years",
               "description": "Commercial farming and crop production",
               "to_name": "Market-Oriented Skilled Agricultural Workers",
-              "to_key": "market_gardeners"
+              "to_key": "market_gardeners",
+              "weight": null
             },
             {
               "profession": "Market-Oriented Skilled Animal Producers",
@@ -1237,7 +1336,8 @@
               "experience_required": "0-2 years",
               "description": "Livestock and animal production",
               "to_name": "Market-Oriented Skilled Animal Producers",
-              "to_key": "animal_producers"
+              "to_key": "animal_producers",
+              "weight": null
             },
             {
               "profession": "Sustainable Agriculture & Food Innovation Specialists",
@@ -1247,7 +1347,8 @@
               "experience_required": "0-2 years",
               "description": "Sustainable agriculture (Netherlands specialization)",
               "to_name": "Sustainable Agriculture & Food Innovation Specialists",
-              "to_key": "sustainable_agriculture_and_food_innovation_specialists"
+              "to_key": "sustainable_agriculture_and_food_innovation_specialists",
+              "weight": null
             }
           ]
         },
@@ -1262,7 +1363,8 @@
               "experience_required": "0-3 years",
               "description": "Food science and technology development",
               "to_name": "Science & Engineering Professionals",
-              "to_key": "science_engineering"
+              "to_key": "science_engineering",
+              "weight": null
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -1272,7 +1374,8 @@
               "experience_required": "2-5 years",
               "description": "Food innovation and product development",
               "to_name": "Innovation & R&D Specialists",
-              "to_key": "innovation_and_randd_specialists"
+              "to_key": "innovation_and_randd_specialists",
+              "weight": null
             },
             {
               "profession": "Quality Assurance & Control Specialists",
@@ -1282,7 +1385,8 @@
               "experience_required": "1-3 years",
               "description": "Food safety and quality control",
               "to_name": "Quality Assurance & Control Specialists",
-              "to_key": "quality_assurance_and_control_specialists"
+              "to_key": "quality_assurance_and_control_specialists",
+              "weight": null
             }
           ]
         },
@@ -1297,7 +1401,8 @@
               "experience_required": "0-1 years",
               "description": "Veterinary medicine and animal health",
               "to_name": "Health Professionals",
-              "to_key": "health_professionals"
+              "to_key": "health_professionals",
+              "weight": null
             },
             {
               "profession": "Health Associate Professionals",
@@ -1307,7 +1412,8 @@
               "experience_required": "0-2 years",
               "description": "Veterinary technician and support roles",
               "to_name": "Health Associate Professionals",
-              "to_key": "health_associate"
+              "to_key": "health_associate",
+              "weight": null
             }
           ]
         },
@@ -1322,7 +1428,8 @@
               "experience_required": "0-2 years",
               "description": "Forest management and conservation",
               "to_name": "Forestry & Related Workers",
-              "to_key": "forestry_workers"
+              "to_key": "forestry_workers",
+              "weight": null
             },
             {
               "profession": "Sustainability & ESG Specialists",
@@ -1332,7 +1439,8 @@
               "experience_required": "1-3 years",
               "description": "Environmental sustainability and conservation",
               "to_name": "Sustainability & ESG Specialists",
-              "to_key": "sustainability_and_esg_specialists"
+              "to_key": "sustainability_and_esg_specialists",
+              "weight": null
             }
           ]
         }
@@ -1354,7 +1462,8 @@
               "experience_required": "0-1 years",
               "description": "Medical doctors and healthcare professionals",
               "to_name": "Health Professionals",
-              "to_key": "health_professionals"
+              "to_key": "health_professionals",
+              "weight": null
             },
             {
               "profession": "Health Associate Professionals",
@@ -1364,7 +1473,8 @@
               "experience_required": "0-2 years",
               "description": "Nurses, therapists, and medical technicians",
               "to_name": "Health Associate Professionals",
-              "to_key": "health_associate"
+              "to_key": "health_associate",
+              "weight": null
             },
             {
               "profession": "Personal Care Workers",
@@ -1374,7 +1484,8 @@
               "experience_required": "0-1 years",
               "description": "Healthcare support and personal care",
               "to_name": "Personal Care Workers",
-              "to_key": "eldercare_workers"
+              "to_key": "eldercare_workers",
+              "weight": null
             }
           ]
         },
@@ -1389,7 +1500,8 @@
               "experience_required": "0-2 years",
               "description": "Social work and community services",
               "to_name": "Legal, Social & Cultural Professionals",
-              "to_key": "legal_professionals"
+              "to_key": "legal_professionals",
+              "weight": null
             },
             {
               "profession": "Legal, Social, Cultural & Related Associate Professionals",
@@ -1399,7 +1511,8 @@
               "experience_required": "0-2 years",
               "description": "Social service support and coordination",
               "to_name": "Legal, Social, Cultural & Related Associate Professionals",
-              "to_key": "legal_social_associate"
+              "to_key": "legal_social_associate",
+              "weight": null
             },
             {
               "profession": "Personal Care Workers",
@@ -1409,7 +1522,8 @@
               "experience_required": "0-1 years",
               "description": "Social care and support services",
               "to_name": "Personal Care Workers",
-              "to_key": "eldercare_workers"
+              "to_key": "eldercare_workers",
+              "weight": null
             }
           ]
         },
@@ -1424,7 +1538,8 @@
               "experience_required": "2-4 years",
               "description": "Health technology and medical software",
               "to_name": "Software & Applications Developers",
-              "to_key": "software_developers"
+              "to_key": "software_developers",
+              "weight": null
             },
             {
               "profession": "Data Scientists & Analysts",
@@ -1434,7 +1549,8 @@
               "experience_required": "1-3 years",
               "description": "Healthcare data analysis and informatics",
               "to_name": "Data Scientists & Analysts",
-              "to_key": "data_scientists"
+              "to_key": "data_scientists",
+              "weight": null
             }
           ]
         }
@@ -1456,7 +1572,8 @@
               "experience_required": "2-5 years",
               "description": "Hotel and tourism management",
               "to_name": "Hospitality, Retail & Other Services Managers",
-              "to_key": "hospitality_managers"
+              "to_key": "hospitality_managers",
+              "weight": null
             },
             {
               "profession": "Personal Service Workers",
@@ -1466,7 +1583,8 @@
               "experience_required": "0-2 years",
               "description": "Tourism and hospitality services",
               "to_name": "Personal Service Workers",
-              "to_key": "personal_service"
+              "to_key": "personal_service",
+              "weight": null
             },
             {
               "profession": "International Trade & Logistics Specialists",
@@ -1476,7 +1594,8 @@
               "experience_required": "1-3 years",
               "description": "Tourism and international services (Netherlands)",
               "to_name": "International Trade & Logistics Specialists",
-              "to_key": "international_trade_and_logistics_specialists"
+              "to_key": "international_trade_and_logistics_specialists",
+              "weight": null
             }
           ]
         },
@@ -1491,7 +1610,8 @@
               "experience_required": "0-2 years",
               "description": "Security and protective services",
               "to_name": "Protective Services Workers",
-              "to_key": "protective_services"
+              "to_key": "protective_services",
+              "weight": null
             },
             {
               "profession": "Cybersecurity Specialists",
@@ -1501,7 +1621,8 @@
               "experience_required": "2-5 years",
               "description": "Digital security and cyber protection",
               "to_name": "Cybersecurity Specialists",
-              "to_key": "cybersecurity_specialists"
+              "to_key": "cybersecurity_specialists",
+              "weight": null
             }
           ]
         },
@@ -1516,7 +1637,8 @@
               "experience_required": "0-1 years",
               "description": "Beauty, wellness, and personal care services",
               "to_name": "Personal Service Workers",
-              "to_key": "personal_service"
+              "to_key": "personal_service",
+              "weight": null
             },
             {
               "profession": "Sales Workers",
@@ -1526,7 +1648,8 @@
               "experience_required": "0-2 years",
               "description": "Personal service sales and retail",
               "to_name": "Sales Workers",
-              "to_key": "sales_workers"
+              "to_key": "sales_workers",
+              "weight": null
             }
           ]
         }
@@ -1546,7 +1669,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Business Analyst",
-              "to_key": "business_analysts"
+              "to_key": "business_analysts",
+              "weight": null
             },
             {
               "profession": "Data Analyst",
@@ -1554,7 +1678,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Data Analyst",
-              "to_key": "data_analyst"
+              "to_key": "data_analyst",
+              "weight": null
             },
             {
               "profession": "Business Intelligence Analyst",
@@ -1562,7 +1687,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Business Intelligence Analyst",
-              "to_key": "bi_analyst"
+              "to_key": "bi_analyst",
+              "weight": null
             },
             {
               "profession": "Management Consultant",
@@ -1570,7 +1696,8 @@
               "pathway_type": "progression",
               "entry_level": "master",
               "to_name": "Management Consultant",
-              "to_key": "technical_product_manager"
+              "to_key": "technical_product_manager",
+              "weight": null
             }
           ]
         }
@@ -1590,7 +1717,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Sports Manager",
-              "to_key": "sports_manager"
+              "to_key": "sports_manager",
+              "weight": null
             },
             {
               "profession": "Athletic Director",
@@ -1598,7 +1726,8 @@
               "pathway_type": "progression",
               "entry_level": "master",
               "to_name": "Athletic Director",
-              "to_key": "athletic_director"
+              "to_key": "athletic_director",
+              "weight": null
             },
             {
               "profession": "Sports Marketing Manager",
@@ -1606,7 +1735,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Sports Marketing Manager",
-              "to_key": "sports"
+              "to_key": "sports",
+              "weight": null
             },
             {
               "profession": "Event Manager",
@@ -1614,7 +1744,8 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "to_name": "Event Manager",
-              "to_key": "event_manager"
+              "to_key": "event_manager",
+              "weight": null
             }
           ]
         }
@@ -1634,7 +1765,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Shipping Manager",
-              "to_key": "shipping_manager"
+              "to_key": "shipping_manager",
+              "weight": null
             },
             {
               "profession": "Port Operations Manager",
@@ -1642,7 +1774,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Port Operations Manager",
-              "to_key": "port_operations_manager"
+              "to_key": "port_operations_manager",
+              "weight": null
             },
             {
               "profession": "Maritime Logistics Specialist",
@@ -1650,7 +1783,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Maritime Logistics Specialist",
-              "to_key": "maritime_logistics_specialist"
+              "to_key": "maritime_logistics_specialist",
+              "weight": null
             },
             {
               "profession": "Chartering Broker",
@@ -1658,7 +1792,8 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "to_name": "Chartering Broker",
-              "to_key": "chartering_broker"
+              "to_key": "chartering_broker",
+              "weight": null
             }
           ]
         }
@@ -1678,7 +1813,8 @@
               "pathway_type": "direct",
               "entry_level": "master",
               "to_name": "Diplomat",
-              "to_key": "diplomat"
+              "to_key": "diplomat",
+              "weight": null
             },
             {
               "profession": "Policy Analyst",
@@ -1686,7 +1822,8 @@
               "pathway_type": "direct",
               "entry_level": "master",
               "to_name": "Policy Analyst",
-              "to_key": "policy_analyst"
+              "to_key": "policy_analyst",
+              "weight": null
             },
             {
               "profession": "International Affairs Specialist",
@@ -1694,7 +1831,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "International Affairs Specialist",
-              "to_key": "international_affairs_specialist"
+              "to_key": "international_affairs_specialist",
+              "weight": null
             },
             {
               "profession": "NGO Program Manager",
@@ -1702,7 +1840,8 @@
               "pathway_type": "crossover",
               "entry_level": "bachelor",
               "to_name": "NGO Program Manager",
-              "to_key": "ngo_program_manager"
+              "to_key": "ngo_program_manager",
+              "weight": null
             }
           ]
         }
@@ -1722,7 +1861,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Game Designer",
-              "to_key": "game_designers"
+              "to_key": "game_designers",
+              "weight": null
             },
             {
               "profession": "Game Developer",
@@ -1730,7 +1870,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Game Developer",
-              "to_key": "game_designers"
+              "to_key": "game_designers",
+              "weight": null
             },
             {
               "profession": "Level Designer",
@@ -1738,7 +1879,8 @@
               "pathway_type": "direct",
               "entry_level": "bachelor",
               "to_name": "Level Designer",
-              "to_key": "game_designers"
+              "to_key": "game_designers",
+              "weight": null
             },
             {
               "profession": "Narrative Designer",
@@ -1746,7 +1888,8 @@
               "pathway_type": "specialized",
               "entry_level": "bachelor",
               "to_name": "Narrative Designer",
-              "to_key": "game_designers"
+              "to_key": "game_designers",
+              "weight": null
             }
           ]
         }

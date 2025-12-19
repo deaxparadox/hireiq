@@ -1,6 +1,6 @@
 # Ontology System Overview
 
-**Version:** 1.0.0
+**Version:** 2.0.0
 **Last Updated:** 2025-12-19
 **Audience:** Junior engineers, new team members
 
@@ -12,8 +12,43 @@
 |---------|------------|---------|
 | **Taxonomy** | Nouns - things that exist | "Software Engineer", "Finance Industry", "Python" |
 | **Mapping** | Edges - connections between things | "Software Engineer → Information Industry" |
-| **Key** | Stable identifier for traversal | `software_engineer`, `information`, `SK001` |
-| **Name** | Human-readable label for UI | "Software Engineer", "Information Technology" |
+| **Key** | Stable identifier for traversal | `software_developer`, `information`, `SK001` |
+| **Name** | Human-readable label for UI | "Software Developers", "Information Technology" |
+
+---
+
+## The Two Invariants (Holistic Standard)
+
+### Invariant 1: Node Standard (Taxonomy Files)
+
+Every taxonomy entry MUST have:
+
+```json
+{
+  "key": "software_developers",      // stable ID for joins (implicit as dict key)
+  "canonical_name": "Software Developers",  // display name
+  "synonyms": [],                    // optional
+  "description": "",                 // optional
+  "external_ids": {}                 // optional (ISCO, NAICS, etc.)
+}
+```
+
+### Invariant 2: Edge Standard (Mapping Files)
+
+Every mapping edge MUST have:
+
+```json
+{
+  "to_key": "information",           // REQUIRED - join key
+  "to_name": "Information Tech",     // optional - display
+  "weight": 0.35,                    // REQUIRED field (nullable if unknown)
+}
+```
+
+**Weight Rule:**
+- `weight` field is REQUIRED on every edge (can be `null`)
+- If numeric → UI shows "35% of X work in Y"
+- If null → UI shows "commonly linked" (no percentage)
 
 ---
 
@@ -22,8 +57,8 @@
 ### 1. Keys Drive Traversal, Names Drive UI
 
 ```
-Graph code uses: profession_key, industry_key, skill_id
-UI displays: canonical_name, skill_name
+Graph code uses: to_key, profession_key, industry_key, skill_id
+UI displays: to_name, canonical_name, skill_name
 ```
 
 **Why?** Names can change. Keys are stable. Multi-hop traversal needs stability.
@@ -33,7 +68,7 @@ UI displays: canonical_name, skill_name
 | File Type | Contains | Does NOT Contain |
 |-----------|----------|------------------|
 | **Taxonomy files** | key, canonical_name, description, synonyms | Weights, relationships, traversal logic |
-| **Mapping files** | from_key → to_key, weight, confidence | Descriptions, canonical_names (use keys to look these up) |
+| **Mapping files** | to_key, to_name, weight, confidence | Descriptions (use keys to look these up) |
 
 ### 3. Missing Taxonomy ≠ Broken System
 
@@ -113,12 +148,44 @@ All edges use unified `to_key`/`to_name` format:
 
 ### CI Validation
 
-Run edge validation before committing:
+Run validation before committing:
+
 ```bash
+# Edge-level validation (to_key exists)
 python scripts/validate_ontology_edges.py
+
+# Holistic invariant validation (to_key + weight on all edges)
+python scripts/validate_ontology_invariants.py
+
+# Graph walk correctness
+python scripts/graph_walk_harness.py
 ```
 
-This ensures every edge has `to_key`.
+**CI Pipeline:** All three run on every PR touching `ontologies/`.
+
+### CareerGraphService
+
+The `CareerGraphService` (`services/career_graph_service.py`) provides graph-walk features:
+
+```python
+from services.career_graph_service import CareerGraphService
+
+service = CareerGraphService()
+
+# P→I: Which industries hire this profession?
+industries = service.get_industries("software_developers", limit=5)
+
+# P→I→Company: Rank companies by industry fit
+companies = service.rank_companies("software_developers", company_list)
+
+# P→I→P: What adjacent roles exist?
+adjacent = service.get_adjacent_roles("software_developers", limit=5)
+
+# Full response (all three)
+response = service.get_career_graph("software_developers", companies)
+```
+
+**Response contract:** `models/career_graph_response.py`
 
 ### Finding a Key
 

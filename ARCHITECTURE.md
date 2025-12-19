@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.2 (Multi-Hop Ready Ontology)
-**Last Updated:** 2025-12-18
+**Version:** 3.3 (Holistic Ontology Invariants)
+**Last Updated:** 2025-12-19
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -1273,6 +1273,33 @@ Total synonym entries: 9,204
 ### 6.6 Ontology Design Contract v2.0 (Multi-Hop Ready)
 
 **Design Document:** `backend/ontologies/DESIGN.md`
+**Quick Reference:** `backend/ontologies/ONTOLOGY.md`
+
+#### Holistic Invariants
+
+Two invariants enforced across ALL ontology files:
+
+```
+INVARIANT 1: NODE STANDARD (Taxonomy Files)
+┌─────────────────────────────────────────┐
+│  key: "software_developers"             │  ← stable join key
+│  canonical_name: "Software Developers"  │  ← display name
+│  synonyms?: [...]                       │
+│  external_ids?: {isco: "2512"}          │
+└─────────────────────────────────────────┘
+
+INVARIANT 2: EDGE STANDARD (Mapping Files)
+┌─────────────────────────────────────────┐
+│  to_key: "information"                  │  ← REQUIRED (join)
+│  to_name?: "Information Technology"     │  ← optional (display)
+│  weight: 0.35                           │  ← REQUIRED (nullable)
+└─────────────────────────────────────────┘
+```
+
+**Weight Rule:**
+- `weight` field REQUIRED on every edge (can be `null`)
+- If numeric → UI shows "35% of X work in Y"
+- If null → UI shows "commonly linked"
 
 #### Authority Model
 
@@ -1307,25 +1334,44 @@ This separation maximizes graph coverage while flagging metadata gaps.
 
 #### Multi-Hop Graph Walks
 
-Four planned traversal patterns for GTM (go-to-market) reasoning:
+Four traversal patterns for GTM (go-to-market) reasoning:
 
-| Walk | Path | Use Case |
-|------|------|----------|
-| **P→I** | Profession → Industries | "Which industries hire this role?" |
-| **I→P** | Industry → Professions | "What roles exist in this industry?" |
-| **P→I→P** | Profession → Industry → Profession | "What other roles work alongside mine?" |
-| **P→S** | Profession → Skills | "What skills does this role require?" |
+| Walk | Path | Use Case | Service Method |
+|------|------|----------|----------------|
+| **P→I** | Profession → Industries | "Which industries hire this role?" | `get_industries()` |
+| **I→P** | Industry → Professions | "What roles exist in this industry?" | - |
+| **P→I→P** | Profession → Industry → Profession | "What other roles work alongside mine?" | `get_adjacent_roles()` |
+| **P→I→Company** | Profession → Industry → Company | "Rank companies by industry fit" | `rank_companies()` |
+
+**Service:** `backend/services/career_graph_service.py`
+**Response Contract:** `backend/models/career_graph_response.py`
 
 #### Current Coverage Metrics (v2.0)
 
+| Metric | Count |
+|--------|-------|
+| Taxonomy nodes | 1,266 |
+| Mapping edges | 5,301 |
+| Professions in P→I | 411 |
+| Industries in I→P | 58 |
+| Professions in P→S | 249 |
+
 | Hop | Traversable | Explainable |
 |-----|-------------|-------------|
-| P→I (411 professions) | 100% | 57.9% |
-| I→P (23 industries) | 100% | 91.3% |
-| P→S (249 professions) | 100% | 75.9% |
-| Multi-hop P→I→P | 92.7% | 54.5% |
+| P→I | 100% | 62.8% |
+| I→P | 100% | 100% |
+| P→S | 100% | 83.9% |
+| Multi-hop P→I→P | 100% | 62.8% |
 
-**Validator:** `backend/scripts/graph_walk_coverage.py`
+#### CI Validation Pipeline
+
+```yaml
+# .github/workflows/ontology-ci.yml
+- validate_ontology_edges.py      # Edge integrity (to_key exists)
+- validate_ontology_invariants.py # Holistic invariants (to_key + weight)
+- graph_walk_harness.py           # Walk correctness
+```
+
 **Baseline:** `backend/ontologies/coverage_baseline.json`
 
 #### Orphaned Keys Policy

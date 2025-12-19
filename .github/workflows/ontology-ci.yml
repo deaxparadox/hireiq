@@ -28,6 +28,10 @@ jobs:
         working-directory: backend
         run: python scripts/validate_ontology_edges.py
 
+      - name: Validate Ontology Invariants
+        working-directory: backend
+        run: python scripts/validate_ontology_invariants.py
+
       - name: Run Graph Walk Harness
         working-directory: backend
         run: python scripts/graph_walk_harness.py
