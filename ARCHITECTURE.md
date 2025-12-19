@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.1 (Hexagonal Architecture - Domain Separation)
-**Last Updated:** 2024-12-15
+**Version:** 3.2 (Multi-Hop Ready Ontology)
+**Last Updated:** 2025-12-18
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -1270,6 +1270,73 @@ Total synonym entries: 9,204
 - Intent alignment validation catches irrelevant LLM hallucinations
 - Unified quality standards for database queries and LLM-generated companies
 
+### 6.6 Ontology Design Contract v2.0 (Multi-Hop Ready)
+
+**Design Document:** `backend/ontologies/DESIGN.md`
+
+#### Authority Model
+
+```
+MAPPING FILES (Authoritative)              TAXONOMY FILES (Descriptive)
+├── profession_to_industries.json          ├── professions.json
+├── industry_to_professions.json    →→→    ├── industries.json
+├── skill_profession_mappings.json         ├── skills.json
+└── education_to_professions.json          └── education.json
+       │                                          │
+       │ Define system behavior                   │ Provide UI metadata
+       │ (relationships, traversals)              │ (names, synonyms, codes)
+       ▼                                          ▼
+```
+
+**Key Principle:** Mapping files define what relationships exist. Taxonomy files provide rich metadata for display.
+
+#### Two-Tier Support Model
+
+| Tier | Purpose | Requirement |
+|------|---------|-------------|
+| **TRAVERSABLE** | Graph-walk logic | Keys exist in mapping files and join cleanly |
+| **EXPLAINABLE** | UI/explanations | TRAVERSABLE + resolves in taxonomy files |
+
+**Critical Rule:**
+```
+Graph-walk code must use TRAVERSABLE only.
+UI/explanations may require EXPLAINABLE.
+```
+
+This separation maximizes graph coverage while flagging metadata gaps.
+
+#### Multi-Hop Graph Walks
+
+Four planned traversal patterns for GTM (go-to-market) reasoning:
+
+| Walk | Path | Use Case |
+|------|------|----------|
+| **P→I** | Profession → Industries | "Which industries hire this role?" |
+| **I→P** | Industry → Professions | "What roles exist in this industry?" |
+| **P→I→P** | Profession → Industry → Profession | "What other roles work alongside mine?" |
+| **P→S** | Profession → Skills | "What skills does this role require?" |
+
+#### Current Coverage Metrics (v2.0)
+
+| Hop | Traversable | Explainable |
+|-----|-------------|-------------|
+| P→I (411 professions) | 100% | 57.9% |
+| I→P (23 industries) | 100% | 91.3% |
+| P→S (249 professions) | 100% | 75.9% |
+| Multi-hop P→I→P | 92.7% | 54.5% |
+
+**Validator:** `backend/scripts/graph_walk_coverage.py`
+**Baseline:** `backend/ontologies/coverage_baseline.json`
+
+#### Orphaned Keys Policy
+
+Keys in mapping files that don't exist in taxonomy are **acceptable**:
+- They are TRAVERSABLE (participate in graph-walks)
+- They are NOT EXPLAINABLE (limited UI metadata)
+- They are NOT removed (mapping files are authoritative)
+
+Future taxonomy backfill improves explainability without breaking traversal.
+
 ---
 
 ## 7. Data Flow Example
@@ -2124,9 +2191,10 @@ response = ChatResponse(
 - **Changelog:** `CHANGELOG.md`
 - **Workflow Details:** `backend/graph/CLAUDE.md`
 - **Services:** `backend/services/CLAUDE.md`
+- **Ontology Design Contract:** `backend/ontologies/DESIGN.md`
 - **Architecture Audit:** `backend/ARCHITECTURE_AUDIT_REPORT.md`
 
 ---
 
-**Last Updated:** 2024-12-15
-**Version:** 3.1 (Hexagonal Architecture - Domain Separation)
+**Last Updated:** 2025-12-18
+**Version:** 3.2 (Multi-Hop Ready Ontology)
