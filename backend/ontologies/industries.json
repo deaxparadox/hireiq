@@ -1773,9 +1773,17 @@
     "professional_scientific": {
       "canonical_name": "Professional, Scientific & Technical Services",
       "description": "Consulting, legal, accounting, engineering, and specialized professional services",
-      "naics_codes": ["54"],
-      "nace_codes": ["M"],
-      "synonyms": ["professional scientific", "professional technical", "scientific services"],
+      "naics_codes": [
+        "54"
+      ],
+      "nace_codes": [
+        "M"
+      ],
+      "synonyms": [
+        "professional scientific",
+        "professional technical",
+        "scientific services"
+      ],
       "alias_of": "professional_services",
       "confidence": 0.95
     },
@@ -2424,15 +2432,6 @@
       },
       "confidence": 0.95
     },
-    "health_care_social": {
-      "canonical_name": "Health Care & Social Assistance",
-      "description": "Medical services, hospitals, social services, and healthcare support",
-      "naics_codes": ["62"],
-      "nace_codes": ["Q"],
-      "synonyms": ["healthcare", "health care", "medical services", "social services"],
-      "alias_of": "healthcare_social",
-      "confidence": 0.95
-    },
     "healthcare_social": {
       "canonical_name": "Health Care & Social Assistance",
       "description": "Health care and social assistance services",
@@ -2452,7 +2451,9 @@
         "acute care",
         "hospital systems",
         "health systems",
-        "Pharmaceuticals"
+        "Pharmaceuticals",
+        "health care",
+        "medical services"
       ],
       "subcategories": {
         "ambulatory_healthcare": {
@@ -6729,8 +6730,12 @@
     "computer_systems": {
       "canonical_name": "Computer Systems Design & Related Services",
       "description": "Custom computer programming, systems design, and IT consulting services",
-      "naics_codes": ["5415"],
-      "nace_codes": ["J62"],
+      "naics_codes": [
+        "5415"
+      ],
+      "nace_codes": [
+        "J62"
+      ],
       "synonyms": [
         "computer systems design",
         "IT services",
@@ -6738,6 +6743,81 @@
         "systems design",
         "custom programming",
         "IT consulting"
+      ],
+      "confidence": 0.95
+    },
+    "automotive": {
+      "canonical_name": "Automotive Manufacturing & Services",
+      "description": "Motor vehicle and parts manufacturing, automotive retail and services",
+      "naics_codes": [
+        "3361",
+        "3362",
+        "3363",
+        "4411"
+      ],
+      "nace_codes": [
+        "C29",
+        "G45"
+      ],
+      "synonyms": [
+        "auto industry",
+        "automobile",
+        "motor vehicles",
+        "car manufacturing",
+        "automotive sector"
+      ],
+      "confidence": 0.95
+    },
+    "publishing": {
+      "canonical_name": "Publishing Industries",
+      "description": "Book, newspaper, magazine, and digital content publishing",
+      "naics_codes": [
+        "511"
+      ],
+      "nace_codes": [
+        "J58"
+      ],
+      "synonyms": [
+        "book publishing",
+        "magazine publishing",
+        "newspaper publishing",
+        "digital publishing"
+      ],
+      "confidence": 0.95
+    },
+    "architectural_engineering": {
+      "canonical_name": "Architectural & Engineering Services",
+      "description": "Architecture, engineering design, and technical consulting services",
+      "naics_codes": [
+        "5413"
+      ],
+      "nace_codes": [
+        "M71"
+      ],
+      "synonyms": [
+        "architecture",
+        "engineering services",
+        "structural engineering",
+        "civil engineering"
+      ],
+      "confidence": 0.95
+    },
+    "clothing_accessories": {
+      "canonical_name": "Clothing & Accessories Retail",
+      "description": "Retail sale of clothing, footwear, and fashion accessories",
+      "naics_codes": [
+        "4481",
+        "4482",
+        "4483"
+      ],
+      "nace_codes": [
+        "G47.7"
+      ],
+      "synonyms": [
+        "apparel retail",
+        "fashion retail",
+        "clothing stores",
+        "fashion industry"
       ],
       "confidence": 0.95
     }

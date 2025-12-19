@@ -1391,7 +1391,7 @@
       },
       "confidence": 0.91
     },
-    "health_care_social": {
+    "healthcare_social": {
       "canonical_name": "Health Care & Social Assistance",
       "description": "Medical services, hospitals, social services, and healthcare support",
       "profession_opportunities": {
@@ -1780,7 +1780,7 @@
                 "Bachelor's Degree",
                 "Industry Experience"
               ],
-              "description": "Fundraising Manager (Nonprofit) in health_care_social sector",
+              "description": "Fundraising Manager (Nonprofit) in healthcare_social sector",
               "to_name": "Fundraising Manager (Nonprofit)",
               "to_key": "nonprofit"
             }

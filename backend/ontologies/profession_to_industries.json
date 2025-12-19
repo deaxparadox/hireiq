@@ -422,7 +422,7 @@
           {
             "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.05,
-            "confidence": 0.80,
+            "confidence": 0.8,
             "role_type": "support",
             "description": "Tech consulting, R&D services, professional software solutions",
             "to_name": "Professional, Scientific & Technical Services",
@@ -772,7 +772,7 @@
           {
             "industry": "Professional, Scientific & Technical Services",
             "employment_share": 0.06,
-            "confidence": 0.80,
+            "confidence": 0.8,
             "role_type": "support",
             "description": "AI consulting, R&D services, technical advisory",
             "to_name": "Professional, Scientific & Technical Services",
@@ -4914,15 +4914,25 @@
         "primary_industries": [
           {
             "industry": "Finance & Insurance",
-            "employment_share": 0.3,
-            "confidence": 0.95,
+            "employment_share": 0.85,
+            "confidence": 0.92,
             "role_type": "investment_banking",
-            "description": "Investment Banking Associate roles in Finance Insurance sector",
+            "description": "Investment Banking Associate in Finance & Insurance",
             "to_name": "Finance & Insurance",
             "to_key": "finance_insurance"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Professional Services",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "advisory",
+            "description": "Investment Banking Associate in Professional Services",
+            "to_name": "Professional Services",
+            "to_key": "professional_services"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -4933,15 +4943,25 @@
         "primary_industries": [
           {
             "industry": "Finance & Insurance",
-            "employment_share": 0.3,
-            "confidence": 0.95,
+            "employment_share": 0.88,
+            "confidence": 0.92,
             "role_type": "investment_management",
-            "description": "Private Equity Associate roles in Finance Insurance sector",
+            "description": "Private Equity Associate in Finance & Insurance",
             "to_name": "Finance & Insurance",
             "to_key": "finance_insurance"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Professional Services",
+            "employment_share": 0.08,
+            "confidence": 0.85,
+            "role_type": "advisory",
+            "description": "Private Equity Associate in Professional Services",
+            "to_name": "Professional Services",
+            "to_key": "professional_services"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -4952,15 +4972,25 @@
         "primary_industries": [
           {
             "industry": "Finance & Insurance",
-            "employment_share": 0.3,
-            "confidence": 0.95,
-            "role_type": "investment_management",
-            "description": "Equity Research Analyst roles in Finance Insurance sector",
+            "employment_share": 0.82,
+            "confidence": 0.92,
+            "role_type": "research",
+            "description": "Equity Research Analyst in Finance & Insurance",
             "to_name": "Finance & Insurance",
             "to_key": "finance_insurance"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Professional Services",
+            "employment_share": 0.12,
+            "confidence": 0.85,
+            "role_type": "advisory",
+            "description": "Equity Research Analyst in Professional Services",
+            "to_name": "Professional Services",
+            "to_key": "professional_services"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -5037,15 +5067,34 @@
         "primary_industries": [
           {
             "industry": "Finance & Insurance",
-            "employment_share": 0.3,
-            "confidence": 0.95,
+            "employment_share": 0.8,
+            "confidence": 0.92,
             "role_type": "risk_management",
-            "description": "Credit Risk Analyst roles in Finance Insurance sector",
+            "description": "Credit Risk Analyst in Finance & Insurance",
             "to_name": "Finance & Insurance",
             "to_key": "finance_insurance"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Professional Services",
+            "employment_share": 0.12,
+            "confidence": 0.85,
+            "role_type": "consulting",
+            "description": "Credit Risk Analyst in Professional Services",
+            "to_name": "Professional Services",
+            "to_key": "professional_services"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.05,
+            "confidence": 0.85,
+            "role_type": "fintech",
+            "description": "Credit Risk Analyst in Information",
+            "to_name": "Information",
+            "to_key": "information"
+          }
+        ]
       },
       "confidence": 0.9
     },
