@@ -298,34 +298,48 @@ def calculate_p_to_s_coverage(
                 total_skill_refs += 1
                 # skill_entry can be a dict with skill_id/skill_name or a string
                 if isinstance(skill_entry, dict):
-                    skill_ref = skill_entry.get('skill_id') or skill_entry.get('skill_name', '')
+                    skill_id = skill_entry.get('skill_id', '')
+                    skill_name = skill_entry.get('skill_name', '')
+                    # Try ID first, then name fallback
+                    _, source = resolve_skill(skill_id, skills_index)
+                    if source == "unresolved" and skill_name:
+                        _, source = resolve_skill(skill_name, skills_index)
+                        if source != "unresolved":
+                            source = "name_fallback"  # Mark as name fallback
                 else:
-                    skill_ref = skill_entry
+                    _, source = resolve_skill(skill_entry, skills_index)
 
-                _, source = resolve_skill(skill_ref, skills_index)
                 if source == "id":
                     resolved_by_id += 1
                 elif source == "name_fallback":
                     resolved_by_name += 1
                 else:
                     unresolved += 1
+                    skill_ref = skill_entry.get('skill_name', skill_entry) if isinstance(skill_entry, dict) else skill_entry
                     unresolved_skills[skill_ref] += 1
 
             # Preferred/optional skills
             for skill_entry in level_data.get('preferred_skills', []):
                 total_skill_refs += 1
                 if isinstance(skill_entry, dict):
-                    skill_ref = skill_entry.get('skill_id') or skill_entry.get('skill_name', '')
+                    skill_id = skill_entry.get('skill_id', '')
+                    skill_name = skill_entry.get('skill_name', '')
+                    # Try ID first, then name fallback
+                    _, source = resolve_skill(skill_id, skills_index)
+                    if source == "unresolved" and skill_name:
+                        _, source = resolve_skill(skill_name, skills_index)
+                        if source != "unresolved":
+                            source = "name_fallback"
                 else:
-                    skill_ref = skill_entry
+                    _, source = resolve_skill(skill_entry, skills_index)
 
-                _, source = resolve_skill(skill_ref, skills_index)
                 if source == "id":
                     resolved_by_id += 1
                 elif source == "name_fallback":
                     resolved_by_name += 1
                 else:
                     unresolved += 1
+                    skill_ref = skill_entry.get('skill_name', skill_entry) if isinstance(skill_entry, dict) else skill_entry
                     unresolved_skills[skill_ref] += 1
 
     resolved_total = resolved_by_id + resolved_by_name

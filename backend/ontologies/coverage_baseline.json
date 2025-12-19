@@ -1,5 +1,5 @@
 {
-  "generated_at": "2025-12-18T19:07:25.104193",
+  "generated_at": "2025-12-19T09:39:59.620532",
   "design_md_version": "2.0.0",
   "hops": {
     "P_to_I": {
@@ -31,11 +31,11 @@
       "traversable_pct": 100.0,
       "explainable_pct": 75.9,
       "skill_refs_total": 2958,
-      "skill_refs_resolved": 1480,
+      "skill_refs_resolved": 2382,
       "skill_resolution_by_id": 1480,
-      "skill_resolution_by_name": 0,
-      "skill_refs_unresolved": 1478,
-      "skill_resolution_pct": 50.0
+      "skill_resolution_by_name": 902,
+      "skill_refs_unresolved": 576,
+      "skill_resolution_pct": 80.5
     }
   },
   "walks": {
@@ -190,110 +190,110 @@
     ],
     "skills": [
       {
-        "name": "SK_STAKEHOLDER_",
-        "frequency": 12,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "SK_RISK_ASSESSM",
-        "frequency": 9,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "SK_POLICY_ANALY",
-        "frequency": 9,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "SK_DATA_ANALYSI",
-        "frequency": 9,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "SK_PROCUREMENT",
-        "frequency": 9,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "SK_CONTRACT_NEG",
-        "frequency": 9,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "SK_EXCEL",
-        "frequency": 7,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "SK_MANDA",
+        "name": "Client Relationship",
         "frequency": 6,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_DUE_DILIGENC",
+        "name": "Case Management",
         "frequency": 6,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_NEGOTIATION",
+        "name": "EdTech",
         "frequency": 6,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_CLIENT_RELAT",
+        "name": "Assessment Design",
         "frequency": 6,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_LEAN",
-        "frequency": 6,
+        "name": "Logistics",
+        "frequency": 4,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_SIX_SIGMA",
-        "frequency": 6,
+        "name": "Equity Research",
+        "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_RISK_MANAGEM",
-        "frequency": 6,
+        "name": "Sector Analysis",
+        "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_VALUATION",
-        "frequency": 6,
+        "name": "Liquidity",
+        "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_BUDGETING",
-        "frequency": 6,
+        "name": "FX",
+        "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_FORECASTING",
-        "frequency": 6,
+        "name": "Underwriting",
+        "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_INSTRUCTIONA",
-        "frequency": 6,
+        "name": "Insurance Products",
+        "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_COMPETITIVE_",
-        "frequency": 6,
+        "name": "Tax Law",
+        "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "SK_SEO",
-        "frequency": 6,
+        "name": "Auditing",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Learning & Development",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "OD",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Culture Transformation",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Product Marketing",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Positioning",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Public Relations",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Press Release",
+        "frequency": 3,
         "note": "Add to skills.json or fix reference"
       }
     ]
   },
   "baseline_comparison": {
     "status": "compared",
-    "baseline_date": "2025-12-18T18:53:25.039521",
+    "baseline_date": "2025-12-18T19:07:25.104193",
     "changes": {
       "P_to_I_explainable": {
         "baseline": 57.9,
@@ -308,10 +308,10 @@
         "status": "unchanged"
       },
       "P_to_S_explainable": {
-        "baseline": 0,
+        "baseline": 75.9,
         "current": 75.9,
-        "delta": 75.9,
-        "status": "improved"
+        "delta": 0.0,
+        "status": "unchanged"
       }
     }
   }
