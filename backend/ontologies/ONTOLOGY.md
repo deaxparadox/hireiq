@@ -1,6 +1,76 @@
+# Ontology Structural Contract (Authoritative)
+
+## Canonical Ontology Contract
+
+All ontology and mapping files MUST comply with the rules defined in:
+
+**[`ontologies/CONTRACT.md`](./CONTRACT.md)**
+
+This contract is enforced by CI and validators.
+If a file violates the contract, the build will fail.
+
+---
+
+> **This ontology is graph-ready by design.**
+> All taxonomy and mapping files MUST follow the rules below.
+> These rules are enforced in CI. Violations are bugs, not design discussions.
+
+---
+
+## Universal Node Rule (All Taxonomy Files)
+
+Every taxonomy entry (profession, industry, skill, education, location, language, career level, future types):
+
+**MUST expose:**
+- `key` → stable join identifier (never renamed, never deleted)
+- `name` → display only (legacy files may use `canonical_name`)
+
+**Optional:**
+- `synonyms`, `description`, `parent_key`, `external_ids`
+
+No taxonomy is special. Career levels are nodes like everything else.
+
+---
+
+## Universal Edge Rule (All Mapping Files)
+
+Every mapping edge (any A → B):
+
+**MUST expose:**
+- `to_key` → required join key
+- `weight` → required field (nullable allowed)
+
+**Optional:**
+- `to_name`, `confidence`, `evidence`, `metadata`
+
+No mapping file defines its own schema.
+
+---
+
+## Weight Semantics (UI + Reasoning Rule)
+
+| Weight | Meaning | UI Display |
+|--------|---------|------------|
+| `weight != null` | Quantitative (share / prevalence / relevance) | "35% of X work in Y" |
+| `weight == null` | Qualitative only | "commonly associated" |
+
+**UI must never show percentages when weight is null.**
+
+---
+
+## Why This Contract Exists
+
+- Prevent schema drift
+- Enable multi-hop traversal
+- Avoid late-stage surprises
+- Keep the system production-safe
+
+---
+---
+
 # Ontology System Overview
 
-**Version:** 2.0.0
+**Version:** 2.1.0
 **Last Updated:** 2025-12-19
 **Audience:** Junior engineers, new team members
 
@@ -21,12 +91,12 @@
 
 ### Invariant 1: Node Standard (Taxonomy Files)
 
-Every taxonomy entry MUST have:
+Every taxonomy entry follows this structure:
 
 ```json
 {
   "key": "software_developers",      // stable ID for joins (implicit as dict key)
-  "canonical_name": "Software Developers",  // display name
+  "name": "Software Developers",     // display name (legacy: canonical_name)
   "synonyms": [],                    // optional
   "description": "",                 // optional
   "external_ids": {}                 // optional (ISCO, NAICS, etc.)
@@ -58,7 +128,7 @@ Every mapping edge MUST have:
 
 ```
 Graph code uses: to_key, profession_key, industry_key, skill_id
-UI displays: to_name, canonical_name, skill_name
+UI displays: to_name, name (legacy: canonical_name)
 ```
 
 **Why?** Names can change. Keys are stable. Multi-hop traversal needs stability.
@@ -67,7 +137,7 @@ UI displays: to_name, canonical_name, skill_name
 
 | File Type | Contains | Does NOT Contain |
 |-----------|----------|------------------|
-| **Taxonomy files** | key, canonical_name, description, synonyms | Weights, relationships, traversal logic |
+| **Taxonomy files** | key, name, description, synonyms | Weights, relationships, traversal logic |
 | **Mapping files** | to_key, to_name, weight, confidence | Descriptions (use keys to look these up) |
 
 ### 3. Missing Taxonomy ≠ Broken System

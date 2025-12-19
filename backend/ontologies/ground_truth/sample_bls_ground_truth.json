@@ -1,0 +1,73 @@
+{
+  "source": "BLS OES 2023 (Sample - Estimated)",
+  "description": "Sample ground truth data based on BLS Occupational Employment Statistics patterns. Replace with actual BLS data for production use.",
+  "methodology": "Employment shares estimated from BLS industry-occupation matrices",
+  "last_updated": "2025-12-19",
+  "confidence": 0.85,
+  "notes": [
+    "These are SAMPLE values for demonstration",
+    "Download actual data from https://www.bls.gov/oes/",
+    "Convert employment counts to shares: share = industry_employment / total_employment"
+  ],
+  "mappings": {
+    "software_developers": [
+      {"to_key": "information", "weight": 0.33, "confidence": 0.95},
+      {"to_key": "computer_systems", "weight": 0.22, "confidence": 0.95},
+      {"to_key": "finance_insurance", "weight": 0.12, "confidence": 0.90},
+      {"to_key": "manufacturing", "weight": 0.09, "confidence": 0.85},
+      {"to_key": "professional_services", "weight": 0.08, "confidence": 0.85}
+    ],
+    "data_scientists": [
+      {"to_key": "information", "weight": 0.28, "confidence": 0.90},
+      {"to_key": "finance_insurance", "weight": 0.18, "confidence": 0.90},
+      {"to_key": "professional_services", "weight": 0.15, "confidence": 0.85},
+      {"to_key": "healthcare_social", "weight": 0.10, "confidence": 0.80}
+    ],
+    "management_consultant": [
+      {"to_key": "management_consulting", "weight": 0.48, "confidence": 0.95},
+      {"to_key": "professional_services", "weight": 0.22, "confidence": 0.90},
+      {"to_key": "finance_insurance", "weight": 0.12, "confidence": 0.85}
+    ],
+    "strategy_consultant": [
+      {"to_key": "management_consulting", "weight": 0.52, "confidence": 0.95},
+      {"to_key": "professional_services", "weight": 0.28, "confidence": 0.90},
+      {"to_key": "finance_insurance", "weight": 0.10, "confidence": 0.85}
+    ],
+    "project_managers": [
+      {"to_key": "professional_services", "weight": 0.20, "confidence": 0.90},
+      {"to_key": "information", "weight": 0.18, "confidence": 0.90},
+      {"to_key": "construction", "weight": 0.15, "confidence": 0.85},
+      {"to_key": "manufacturing", "weight": 0.12, "confidence": 0.85},
+      {"to_key": "finance_insurance", "weight": 0.10, "confidence": 0.80}
+    ],
+    "administrative_managers": [
+      {"to_key": "healthcare_social", "weight": 0.15, "confidence": 0.85},
+      {"to_key": "professional_services", "weight": 0.14, "confidence": 0.85},
+      {"to_key": "finance_insurance", "weight": 0.12, "confidence": 0.85},
+      {"to_key": "manufacturing", "weight": 0.10, "confidence": 0.80},
+      {"to_key": "education", "weight": 0.09, "confidence": 0.80}
+    ],
+    "health_professionals": [
+      {"to_key": "healthcare_social", "weight": 0.85, "confidence": 0.98},
+      {"to_key": "government", "weight": 0.08, "confidence": 0.85},
+      {"to_key": "education", "weight": 0.04, "confidence": 0.80}
+    ],
+    "teaching_professionals": [
+      {"to_key": "education", "weight": 0.88, "confidence": 0.98},
+      {"to_key": "government", "weight": 0.05, "confidence": 0.85},
+      {"to_key": "healthcare_social", "weight": 0.03, "confidence": 0.75}
+    ],
+    "cybersecurity_specialists": [
+      {"to_key": "information", "weight": 0.30, "confidence": 0.90},
+      {"to_key": "finance_insurance", "weight": 0.20, "confidence": 0.90},
+      {"to_key": "professional_services", "weight": 0.18, "confidence": 0.85},
+      {"to_key": "government", "weight": 0.15, "confidence": 0.85}
+    ],
+    "ai_specialists": [
+      {"to_key": "information", "weight": 0.35, "confidence": 0.90},
+      {"to_key": "professional_services", "weight": 0.20, "confidence": 0.85},
+      {"to_key": "finance_insurance", "weight": 0.15, "confidence": 0.85},
+      {"to_key": "healthcare_social", "weight": 0.10, "confidence": 0.80}
+    ]
+  }
+}

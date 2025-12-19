@@ -2,7 +2,7 @@
   "schema_metadata": {
     "version": "4.0.0",
     "last_updated": "2025-12-19T10:28:15.410513",
-    "total_mappings": 928,
+    "total_mappings": 930,
     "total_education_fields": 130,
     "total_profession_paths": 380,
     "description": "Comprehensive mapping from educational fields to career professions",
@@ -604,6 +604,28 @@
         "consulting_advisory": {
           "canonical_name": "Consulting & Advisory Services",
           "professions": [
+            {
+              "profession": "Strategy Consultant",
+              "confidence": 0.92,
+              "pathway_type": "direct",
+              "entry_level": "master",
+              "experience_required": "0-3 years",
+              "description": "Strategy consulting at top-tier firms (MBB, Big 4 strategy)",
+              "to_name": "Strategy Consultant",
+              "to_key": "strategy_consultant",
+              "weight": null
+            },
+            {
+              "profession": "Management Consultant",
+              "confidence": 0.90,
+              "pathway_type": "direct",
+              "entry_level": "master",
+              "experience_required": "0-3 years",
+              "description": "Management consulting and business advisory",
+              "to_name": "Management Consultant",
+              "to_key": "management_consultant",
+              "weight": null
+            },
             {
               "profession": "Business & Administration Professionals",
               "confidence": 0.93,

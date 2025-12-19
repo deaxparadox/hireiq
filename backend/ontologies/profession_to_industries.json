@@ -418,6 +418,15 @@
             "description": "Educational software, learning management systems",
             "to_name": "Educational Services",
             "to_key": "educational_services"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.05,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "Tech consulting, R&D services, professional software solutions",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
           }
         ]
       },
@@ -584,6 +593,15 @@
             "description": "Energy consumption analysis, grid optimization",
             "to_name": "Energy & Utilities",
             "to_key": "utilities"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.08,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Data consulting, analytics services, R&D",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
           }
         ]
       },
@@ -750,6 +768,15 @@
             "description": "Personalized learning, educational AI",
             "to_name": "Educational Services",
             "to_key": "educational_services"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.06,
+            "confidence": 0.80,
+            "role_type": "support",
+            "description": "AI consulting, R&D services, technical advisory",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
           }
         ]
       },
@@ -4692,14 +4719,60 @@
       },
       "confidence": 0.9
     },
+    "strategy_consultant": {
+      "canonical_name": "Strategy Consultant",
+      "description": "Strategy Consultant - Strategic advisory professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Management Consulting",
+            "employment_share": 0.55,
+            "confidence": 0.95,
+            "role_type": "strategy_consulting",
+            "description": "Strategy consulting at top-tier firms (MBB, Big 4 strategy)",
+            "to_name": "Management Consulting",
+            "to_key": "management_consulting"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.25,
+            "confidence": 0.9,
+            "role_type": "strategy_consulting",
+            "description": "Strategy roles in professional services",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.12,
+            "confidence": 0.85,
+            "role_type": "strategy_consulting",
+            "description": "Strategy consulting in financial services",
+            "to_name": "Finance & Insurance",
+            "to_key": "finance_insurance"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "confidence": 0.9
+    },
     "management_consultant": {
       "canonical_name": "Management Consultant",
       "description": "Management Consultant - Strategy Consulting professional",
       "industry_distribution": {
         "primary_industries": [
           {
+            "industry": "Management Consulting",
+            "employment_share": 0.45,
+            "confidence": 0.95,
+            "role_type": "strategy_consulting",
+            "description": "Core management consulting firms (McKinsey, BCG, Bain, etc.)",
+            "to_name": "Management Consulting",
+            "to_key": "management_consulting"
+          },
+          {
             "industry": "Professional, Scientific & Technical Services",
-            "employment_share": 0.3,
+            "employment_share": 0.25,
             "confidence": 0.95,
             "role_type": "strategy_consulting",
             "description": "Management Consultant roles in Professional Scientific sector",
@@ -4708,7 +4781,7 @@
           },
           {
             "industry": "Finance & Insurance",
-            "employment_share": 0.2,
+            "employment_share": 0.15,
             "confidence": 0.9,
             "role_type": "strategy_consulting",
             "description": "Management Consultant roles in Finance Insurance sector",
