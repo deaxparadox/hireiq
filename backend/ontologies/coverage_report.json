@@ -1,14 +1,14 @@
 {
-  "generated_at": "2025-12-19T09:39:59.620532",
+  "generated_at": "2025-12-19T09:51:21.230287",
   "design_md_version": "2.0.0",
   "hops": {
     "P_to_I": {
       "description": "Profession → Industry join",
       "total_professions_in_p2i": 411,
       "traversable": 411,
-      "explainable": 238,
+      "explainable": 258,
       "traversable_pct": 100.0,
-      "explainable_pct": 57.9
+      "explainable_pct": 62.8
     },
     "I_to_P": {
       "description": "Industry → Profession join",
@@ -27,15 +27,15 @@
       "description": "Profession → Skill join",
       "total_professions_in_spm": 249,
       "traversable": 249,
-      "explainable": 189,
+      "explainable": 209,
       "traversable_pct": 100.0,
-      "explainable_pct": 75.9,
+      "explainable_pct": 83.9,
       "skill_refs_total": 2958,
-      "skill_refs_resolved": 2382,
+      "skill_refs_resolved": 2445,
       "skill_resolution_by_id": 1480,
-      "skill_resolution_by_name": 902,
-      "skill_refs_unresolved": 576,
-      "skill_resolution_pct": 80.5
+      "skill_resolution_by_name": 965,
+      "skill_refs_unresolved": 513,
+      "skill_resolution_pct": 82.7
     }
   },
   "walks": {
@@ -44,7 +44,7 @@
         "P_to_I"
       ],
       "traversable_pct": 100.0,
-      "explainable_pct": 57.9
+      "explainable_pct": 62.8
     },
     "industry_to_professions": {
       "hops_required": [
@@ -58,7 +58,7 @@
         "P_to_S"
       ],
       "traversable_pct": 100.0,
-      "explainable_pct": 75.9
+      "explainable_pct": 83.9
     },
     "multi_hop_prof_ind_prof": {
       "description": "Profession → Industry → Profession (multi-hop)",
@@ -68,111 +68,111 @@
       ],
       "total_start_professions": 411,
       "traversable": 381,
-      "explainable": 224,
+      "explainable": 244,
       "traversable_pct": 92.7,
-      "explainable_pct": 54.5
+      "explainable_pct": 59.4
     }
   },
   "top_missing_for_explainability": {
     "professions": [
       {
-        "key": "agri_commodity_trader",
+        "key": "film_distribution_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "agribusiness_strategy_manager",
+        "key": "film_producer",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "air_cargo_manager",
+        "key": "financial_advisor",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "airline_operations_manager",
+        "key": "financial_analyst",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "airline_revenue_manager",
+        "key": "food_safety_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "airport_manager",
+        "key": "fundraising_manager_nonprofit",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "aviation_safety_manager",
+        "key": "heritage_site_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "branch_manager",
+        "key": "hotel_general_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "bunker_trader",
+        "key": "hotel_revenue_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "carbon_ghg_analyst",
+        "key": "hse_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "clienteling_manager",
+        "key": "licensing_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "club_general_manager",
+        "key": "line_producer",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "community_relations_manager",
+        "key": "luxury_brand_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "content_acquisition_manager",
+        "key": "maritime_claims_handler",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "customer_value_manager",
+        "key": "media_rights_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "destination_marketing_manager",
+        "key": "merchandising_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "energy_commercial_manager",
+        "key": "mice_manager",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "energy_regulatory_affairs_manager",
+        "key": "mine_planner",
         "frequency": 2,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "energy_trader",
-        "frequency": 2,
+        "key": "account_executive",
+        "frequency": 1,
         "note": "Add to professions.json for explainability"
       },
       {
-        "key": "fashion_buyer",
-        "frequency": 2,
+        "key": "account_manager",
+        "frequency": 1,
         "note": "Add to professions.json for explainability"
       }
     ],
@@ -190,82 +190,12 @@
     ],
     "skills": [
       {
-        "name": "Client Relationship",
-        "frequency": 6,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "Case Management",
-        "frequency": 6,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "EdTech",
-        "frequency": 6,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "Assessment Design",
-        "frequency": 6,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
         "name": "Logistics",
         "frequency": 4,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "Equity Research",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "Sector Analysis",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "Liquidity",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "FX",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
         "name": "Underwriting",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "Insurance Products",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "Tax Law",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "Auditing",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "Learning & Development",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "OD",
-        "frequency": 3,
-        "note": "Add to skills.json or fix reference"
-      },
-      {
-        "name": "Culture Transformation",
         "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
@@ -275,17 +205,87 @@
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "Positioning",
+        "name": "Corporate Communications",
         "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "Public Relations",
+        "name": "Internal Communications",
         "frequency": 3,
         "note": "Add to skills.json or fix reference"
       },
       {
-        "name": "Press Release",
+        "name": "Executive Communications",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Social Media Management",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Community Management",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Corporate Law",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Legal Due Diligence",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Legal Research",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Legal Writing",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Public Policy",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Research",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Policy Writing",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Government Relations",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Lobbying",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Public Affairs",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "Regulatory Strategy",
+        "frequency": 3,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "CSR",
         "frequency": 3,
         "note": "Add to skills.json or fix reference"
       }
@@ -293,13 +293,13 @@
   },
   "baseline_comparison": {
     "status": "compared",
-    "baseline_date": "2025-12-18T19:07:25.104193",
+    "baseline_date": "2025-12-19T09:39:59.620532",
     "changes": {
       "P_to_I_explainable": {
         "baseline": 57.9,
-        "current": 57.9,
-        "delta": 0.0,
-        "status": "unchanged"
+        "current": 62.8,
+        "delta": 4.9,
+        "status": "improved"
       },
       "I_to_P_explainable": {
         "baseline": 91.3,
@@ -309,9 +309,9 @@
       },
       "P_to_S_explainable": {
         "baseline": 75.9,
-        "current": 75.9,
-        "delta": 0.0,
-        "status": "unchanged"
+        "current": 83.9,
+        "delta": 8.0,
+        "status": "improved"
       }
     }
   }

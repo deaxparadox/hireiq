@@ -9710,12 +9710,109 @@
               "synonyms": [
                 "client management",
                 "client relations",
-                "account management"
+                "account management",
+                "Client Relationship"
               ],
               "related_skills": [
                 "Communication",
                 "Sales"
               ]
+            },
+            {
+              "id": "SK700",
+              "name": "Case Management",
+              "synonyms": ["case management", "casework"],
+              "related_skills": ["Documentation"]
+            },
+            {
+              "id": "SK701",
+              "name": "EdTech",
+              "synonyms": ["edtech", "educational technology"],
+              "related_skills": ["E-learning"]
+            },
+            {
+              "id": "SK702",
+              "name": "Assessment Design",
+              "synonyms": ["assessment design", "test development"],
+              "related_skills": ["EdTech"]
+            },
+            {
+              "id": "SK703",
+              "name": "Equity Research",
+              "synonyms": ["equity research", "stock analysis"],
+              "related_skills": ["Financial Analysis"]
+            },
+            {
+              "id": "SK704",
+              "name": "Sector Analysis",
+              "synonyms": ["sector analysis", "industry analysis"],
+              "related_skills": ["Market Research"]
+            },
+            {
+              "id": "SK705",
+              "name": "Liquidity",
+              "synonyms": ["liquidity management", "cash management"],
+              "related_skills": ["Treasury"]
+            },
+            {
+              "id": "SK706",
+              "name": "FX",
+              "synonyms": ["foreign exchange", "forex", "FX trading"],
+              "related_skills": ["Trading"]
+            },
+            {
+              "id": "SK707",
+              "name": "Insurance Products",
+              "synonyms": ["insurance products", "policy products"],
+              "related_skills": ["Underwriting"]
+            },
+            {
+              "id": "SK708",
+              "name": "Tax Law",
+              "synonyms": ["tax law", "tax legislation"],
+              "related_skills": ["Legal"]
+            },
+            {
+              "id": "SK709",
+              "name": "Auditing",
+              "synonyms": ["auditing", "audit", "internal audit"],
+              "related_skills": ["Accounting"]
+            },
+            {
+              "id": "SK710",
+              "name": "Learning & Development",
+              "synonyms": ["L&D", "learning and development", "talent development"],
+              "related_skills": ["Training"]
+            },
+            {
+              "id": "SK711",
+              "name": "OD",
+              "synonyms": ["organization development", "organizational development"],
+              "related_skills": ["Change Management"]
+            },
+            {
+              "id": "SK712",
+              "name": "Culture Transformation",
+              "synonyms": ["culture transformation", "cultural change"],
+              "related_skills": ["Change Management"]
+            },
+            {
+              "id": "SK713",
+              "name": "Positioning",
+              "synonyms": ["positioning", "market positioning"],
+              "related_skills": ["Marketing Strategy"]
+            },
+            {
+              "id": "SK714",
+              "name": "Public Relations",
+              "synonyms": ["PR", "public relations", "media relations"],
+              "related_skills": ["Communications"]
+            },
+            {
+              "id": "SK715",
+              "name": "Press Release",
+              "synonyms": ["press release", "media release"],
+              "related_skills": ["Public Relations"]
             }
           ]
         },
