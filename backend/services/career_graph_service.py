@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import List, Dict, Optional, Tuple
 from dataclasses import dataclass
 
-from graph.contracts.career_graph_response import (
+from models.career_graph_response import (
     CareerGraphResponse,
     IndustryMatch,
     CompanyMatch,
