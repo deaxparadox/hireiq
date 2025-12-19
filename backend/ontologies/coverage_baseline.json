@@ -1,0 +1,318 @@
+{
+  "generated_at": "2025-12-18T19:07:25.104193",
+  "design_md_version": "2.0.0",
+  "hops": {
+    "P_to_I": {
+      "description": "Profession → Industry join",
+      "total_professions_in_p2i": 411,
+      "traversable": 411,
+      "explainable": 238,
+      "traversable_pct": 100.0,
+      "explainable_pct": 57.9
+    },
+    "I_to_P": {
+      "description": "Industry → Profession join",
+      "total_industries_in_i2p": 23,
+      "traversable": 23,
+      "explainable": 21,
+      "traversable_pct": 100.0,
+      "explainable_pct": 91.3,
+      "profession_refs_total": 316,
+      "profession_refs_traversable": 314,
+      "profession_refs_explainable": 314,
+      "profession_traversable_pct": 99.4,
+      "profession_explainable_pct": 99.4
+    },
+    "P_to_S": {
+      "description": "Profession → Skill join",
+      "total_professions_in_spm": 249,
+      "traversable": 249,
+      "explainable": 189,
+      "traversable_pct": 100.0,
+      "explainable_pct": 75.9,
+      "skill_refs_total": 2958,
+      "skill_refs_resolved": 1480,
+      "skill_resolution_by_id": 1480,
+      "skill_resolution_by_name": 0,
+      "skill_refs_unresolved": 1478,
+      "skill_resolution_pct": 50.0
+    }
+  },
+  "walks": {
+    "profession_to_industries": {
+      "hops_required": [
+        "P_to_I"
+      ],
+      "traversable_pct": 100.0,
+      "explainable_pct": 57.9
+    },
+    "industry_to_professions": {
+      "hops_required": [
+        "I_to_P"
+      ],
+      "traversable_pct": 100.0,
+      "explainable_pct": 91.3
+    },
+    "profession_to_skills": {
+      "hops_required": [
+        "P_to_S"
+      ],
+      "traversable_pct": 100.0,
+      "explainable_pct": 75.9
+    },
+    "multi_hop_prof_ind_prof": {
+      "description": "Profession → Industry → Profession (multi-hop)",
+      "hops_required": [
+        "P_to_I",
+        "I_to_P"
+      ],
+      "total_start_professions": 411,
+      "traversable": 381,
+      "explainable": 224,
+      "traversable_pct": 92.7,
+      "explainable_pct": 54.5
+    }
+  },
+  "top_missing_for_explainability": {
+    "professions": [
+      {
+        "key": "agri_commodity_trader",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "agribusiness_strategy_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "air_cargo_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "airline_operations_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "airline_revenue_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "airport_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "aviation_safety_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "branch_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "bunker_trader",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "carbon_ghg_analyst",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "clienteling_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "club_general_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "community_relations_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "content_acquisition_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "customer_value_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "destination_marketing_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "energy_commercial_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "energy_regulatory_affairs_manager",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "energy_trader",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "fashion_buyer",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      }
+    ],
+    "industries": [
+      {
+        "key": "health_care_social",
+        "frequency": 1,
+        "note": "Add to industries.json for explainability"
+      },
+      {
+        "key": "professional_scientific",
+        "frequency": 1,
+        "note": "Add to industries.json for explainability"
+      }
+    ],
+    "skills": [
+      {
+        "name": "SK_STAKEHOLDER_",
+        "frequency": 12,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_RISK_ASSESSM",
+        "frequency": 9,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_POLICY_ANALY",
+        "frequency": 9,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_DATA_ANALYSI",
+        "frequency": 9,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_PROCUREMENT",
+        "frequency": 9,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_CONTRACT_NEG",
+        "frequency": 9,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_EXCEL",
+        "frequency": 7,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_MANDA",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_DUE_DILIGENC",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_NEGOTIATION",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_CLIENT_RELAT",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_LEAN",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_SIX_SIGMA",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_RISK_MANAGEM",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_VALUATION",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_BUDGETING",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_FORECASTING",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_INSTRUCTIONA",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_COMPETITIVE_",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      },
+      {
+        "name": "SK_SEO",
+        "frequency": 6,
+        "note": "Add to skills.json or fix reference"
+      }
+    ]
+  },
+  "baseline_comparison": {
+    "status": "compared",
+    "baseline_date": "2025-12-18T18:53:25.039521",
+    "changes": {
+      "P_to_I_explainable": {
+        "baseline": 57.9,
+        "current": 57.9,
+        "delta": 0.0,
+        "status": "unchanged"
+      },
+      "I_to_P_explainable": {
+        "baseline": 91.3,
+        "current": 91.3,
+        "delta": 0.0,
+        "status": "unchanged"
+      },
+      "P_to_S_explainable": {
+        "baseline": 0,
+        "current": 75.9,
+        "delta": 75.9,
+        "status": "improved"
+      }
+    }
+  }
+}
