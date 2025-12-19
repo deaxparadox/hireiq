@@ -1,5 +1,5 @@
 {
-  "generated_at": "2025-12-19T11:03:26.070424",
+  "generated_at": "2025-12-19T11:56:52.765342",
   "design_md_version": "2.0.0",
   "hops": {
     "P_to_I": {
@@ -19,9 +19,9 @@
       "explainable_pct": 100.0,
       "profession_refs_total": 489,
       "profession_refs_traversable": 487,
-      "profession_refs_explainable": 487,
+      "profession_refs_explainable": 473,
       "profession_traversable_pct": 99.6,
-      "profession_explainable_pct": 99.6
+      "profession_explainable_pct": 96.7
     },
     "P_to_S": {
       "description": "Profession → Skill join",
@@ -75,6 +75,21 @@
   },
   "top_missing_for_explainability": {
     "professions": [
+      {
+        "key": "strategy_manager",
+        "frequency": 3,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "environmental_analysts",
+        "frequency": 3,
+        "note": "Add to professions.json for explainability"
+      },
+      {
+        "key": "content_creators",
+        "frequency": 2,
+        "note": "Add to professions.json for explainability"
+      },
       {
         "key": "film_distribution_manager",
         "frequency": 2,
@@ -158,21 +173,6 @@
       {
         "key": "mice_manager",
         "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "mine_planner",
-        "frequency": 2,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "account_executive",
-        "frequency": 1,
-        "note": "Add to professions.json for explainability"
-      },
-      {
-        "key": "account_manager",
-        "frequency": 1,
         "note": "Add to professions.json for explainability"
       }
     ],

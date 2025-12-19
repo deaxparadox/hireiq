@@ -91,7 +91,7 @@
               ],
               "description": "Artificial intelligence and machine learning engineers",
               "to_name": "AI Specialists",
-              "to_key": "professionals"
+              "to_key": "ai_specialists"
             },
             {
               "profession": "Cybersecurity Specialists",
@@ -191,7 +191,7 @@
               ],
               "description": "Content creation and social media management",
               "to_name": "Content Creators & Social Media Specialists",
-              "to_key": "professionals"
+              "to_key": "content_creators"
             }
           ]
         },
@@ -294,7 +294,7 @@
               ],
               "description": "Corporate Strategy Manager in Information sector",
               "to_name": "Corporate Strategy Manager",
-              "to_key": "professionals"
+              "to_key": "strategy_manager"
             }
           ]
         },
@@ -788,7 +788,7 @@
               ],
               "description": "Risk management, regulatory compliance, audit",
               "to_name": "Compliance & Risk Management Specialists",
-              "to_key": "managers"
+              "to_key": "compliance_officers"
             }
           ]
         },
@@ -823,7 +823,7 @@
               ],
               "description": "Private equity deal analysis and portfolio monitoring",
               "to_name": "PE Analyst",
-              "to_key": "professionals"
+              "to_key": "financial_analysts"
             },
             {
               "profession": "Treasury Manager",
@@ -868,7 +868,7 @@
               ],
               "description": "Market risk modeling and VaR analysis",
               "to_name": "Market Risk Analyst",
-              "to_key": "professionals"
+              "to_key": "risk_analysts"
             }
           ]
         },
@@ -938,7 +938,7 @@
               ],
               "description": "Financial control and management reporting",
               "to_name": "Business Controller",
-              "to_key": "professionals"
+              "to_key": "financial_analysts"
             },
             {
               "profession": "Internal Auditor",
@@ -986,7 +986,7 @@
               ],
               "description": "Corporate Strategy Manager in Finance Insurance sector",
               "to_name": "Corporate Strategy Manager",
-              "to_key": "professionals"
+              "to_key": "strategy_manager"
             },
             {
               "profession": "Management Consultant",
@@ -1912,7 +1912,7 @@
               ],
               "description": "Quality control, quality assurance, testing specialists",
               "to_name": "Quality Assurance & Control Specialists",
-              "to_key": "professionals"
+              "to_key": "quality_engineer"
             },
             {
               "profession": "Innovation & R&D Specialists",
@@ -1927,7 +1927,7 @@
               ],
               "description": "Product development, process innovation, R&D",
               "to_name": "Innovation & R&D Specialists",
-              "to_key": "professionals"
+              "to_key": "research_scientists"
             }
           ]
         },
@@ -2488,7 +2488,7 @@
               ],
               "description": "Organizational change and transformation consulting",
               "to_name": "Change Management Specialists",
-              "to_key": "managers"
+              "to_key": "change_management_consultants"
             }
           ]
         },
@@ -2508,7 +2508,7 @@
               ],
               "description": "Corporate strategy and M&A advisory",
               "to_name": "Corporate Strategy Manager",
-              "to_key": "professionals"
+              "to_key": "strategy_manager"
             },
             {
               "profession": "ESG Manager",
@@ -2538,7 +2538,7 @@
               ],
               "description": "Sustainability strategy and reporting",
               "to_name": "Sustainability Consultant",
-              "to_key": "professionals"
+              "to_key": "environmental_consultants"
             }
           ]
         },
@@ -3190,7 +3190,7 @@
               ],
               "description": "Carbon & GHG Analyst in professional_scientific sector",
               "to_name": "Carbon & GHG Analyst",
-              "to_key": "professionals"
+              "to_key": "environmental_analysts"
             }
           ]
         }
@@ -3337,7 +3337,7 @@
               ],
               "description": "University teaching and research",
               "to_name": "Lecturer",
-              "to_key": "professionals"
+              "to_key": "teaching_professionals"
             },
             {
               "profession": "Education Administrator",
@@ -3351,7 +3351,7 @@
               ],
               "description": "Academic program administration",
               "to_name": "Education Administrator",
-              "to_key": "professionals"
+              "to_key": "education_administrators"
             }
           ]
         },
@@ -3634,7 +3634,7 @@
               ],
               "description": "Product assortment and category planning",
               "to_name": "Merchandiser",
-              "to_key": "professionals"
+              "to_key": "merchandising_specialists"
             },
             {
               "profession": "Category Planner",
@@ -3648,7 +3648,7 @@
               ],
               "description": "Category strategy and performance analysis",
               "to_name": "Category Planner",
-              "to_key": "professionals"
+              "to_key": "business_analysts"
             },
             {
               "profession": "Merchandising Manager",
@@ -3936,7 +3936,7 @@
               ],
               "description": "Water systems engineering, flood management (Netherlands specialty)",
               "to_name": "Water Management & Hydraulic Engineers",
-              "to_key": "managers"
+              "to_key": "civil_engineers"
             },
             {
               "profession": "Environmental Engineering Specialists",
@@ -3951,7 +3951,7 @@
               ],
               "description": "Sustainable construction, environmental compliance",
               "to_name": "Environmental Engineering Specialists",
-              "to_key": "professionals"
+              "to_key": "environmental_engineers"
             }
           ]
         },
@@ -4173,7 +4173,7 @@
               ],
               "description": "Policy analysis and research",
               "to_name": "Policy Researcher",
-              "to_key": "professionals"
+              "to_key": "policy_analysts"
             },
             {
               "profession": "Public Affairs Manager",
@@ -4187,7 +4187,7 @@
               ],
               "description": "Government relations and public affairs",
               "to_name": "Public Affairs Manager",
-              "to_key": "professionals"
+              "to_key": "public_affairs_managers"
             },
             {
               "profession": "Policy Analyst",
@@ -4356,7 +4356,7 @@
               ],
               "description": "Real estate financial analysis and valuation",
               "to_name": "RE Analyst",
-              "to_key": "professionals"
+              "to_key": "real_estate_analysts"
             }
           ]
         }
@@ -4572,7 +4572,7 @@
               ],
               "description": "Carbon & GHG Analyst in Energy, Oil & Gas sector",
               "to_name": "Carbon & GHG Analyst",
-              "to_key": "professionals"
+              "to_key": "environmental_analysts"
             }
           ]
         },
@@ -4654,7 +4654,7 @@
               ],
               "description": "Carbon & GHG Analyst in Mining & Metals sector",
               "to_name": "Carbon & GHG Analyst",
-              "to_key": "professionals"
+              "to_key": "environmental_analysts"
             }
           ]
         },

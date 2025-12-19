@@ -6725,6 +6725,21 @@
       ],
       "maps_to": "scientific_rd",
       "confidence": 0.95
+    },
+    "computer_systems": {
+      "canonical_name": "Computer Systems Design & Related Services",
+      "description": "Custom computer programming, systems design, and IT consulting services",
+      "naics_codes": ["5415"],
+      "nace_codes": ["J62"],
+      "synonyms": [
+        "computer systems design",
+        "IT services",
+        "software development services",
+        "systems design",
+        "custom programming",
+        "IT consulting"
+      ],
+      "confidence": 0.95
     }
   }
 }

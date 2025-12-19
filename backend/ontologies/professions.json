@@ -5914,6 +5914,66 @@
           "canonical_name": "Maritime & Offshore Engineers",
           "description": "Engineers specializing in maritime technology and offshore systems",
           "global_relevance": 0.85
+        },
+        "content_creators": {
+          "canonical_name": "Content Creators & Social Media Specialists",
+          "description": "Create and manage digital content for social media and marketing",
+          "isco_unit_group": "2431",
+          "confidence": 0.90
+        },
+        "strategy_manager": {
+          "canonical_name": "Corporate Strategy Manager",
+          "description": "Develop and implement corporate strategy and business planning",
+          "isco_unit_group": "1213",
+          "confidence": 0.92
+        },
+        "environmental_consultants": {
+          "canonical_name": "Environmental Consultants",
+          "description": "Advise on environmental regulations and sustainability practices",
+          "isco_unit_group": "2133",
+          "confidence": 0.90
+        },
+        "environmental_analysts": {
+          "canonical_name": "Environmental Analysts",
+          "description": "Analyze environmental data including carbon emissions and GHG",
+          "isco_unit_group": "2133",
+          "confidence": 0.88
+        },
+        "education_administrators": {
+          "canonical_name": "Education Administrators",
+          "description": "Manage educational programs and academic institutions",
+          "isco_unit_group": "1345",
+          "confidence": 0.92
+        },
+        "merchandising_specialists": {
+          "canonical_name": "Merchandising Specialists",
+          "description": "Plan and manage product assortment and retail displays",
+          "isco_unit_group": "3323",
+          "confidence": 0.88
+        },
+        "policy_analysts": {
+          "canonical_name": "Policy Analysts",
+          "description": "Research and analyze public policy issues",
+          "isco_unit_group": "2422",
+          "confidence": 0.90
+        },
+        "public_affairs_managers": {
+          "canonical_name": "Public Affairs Managers",
+          "description": "Manage government relations and public affairs",
+          "isco_unit_group": "1222",
+          "confidence": 0.88
+        },
+        "real_estate_analysts": {
+          "canonical_name": "Real Estate Analysts",
+          "description": "Analyze real estate investments and market conditions",
+          "isco_unit_group": "2413",
+          "confidence": 0.88
+        },
+        "change_management_consultants": {
+          "canonical_name": "Change Management Consultants",
+          "description": "Guide organizational change and transformation initiatives",
+          "isco_unit_group": "2421",
+          "confidence": 0.90
         }
       }
     }
