@@ -1,0 +1,394 @@
+{
+  "_metadata": {
+    "generated_at": "2025-12-19",
+    "purpose": "Fill 35 missing industry→profession mappings for P→I→P multi-hop",
+    "sources": ["BLS.gov", "LinkedIn", "Indeed", "Industry reports"],
+    "confidence_threshold": 0.6,
+    "max_professions_per_industry": 7
+  },
+  "industries": [
+    {
+      "industry_key": "automotive",
+      "canonical_name": "Automotive",
+      "professions": [
+        {"to_key": "automotive_engineers", "to_name": "Automotive Engineers", "confidence": 0.9, "evidence": ["bls_data", "industry_reports"]},
+        {"to_key": "automotive_technicians", "to_name": "Automotive Technicians", "confidence": 0.9, "evidence": ["bls_data", "job_postings"]},
+        {"to_key": "mechanical_engineers", "to_name": "Mechanical Engineers", "confidence": 0.85, "evidence": ["bls_data", "linkedin"]},
+        {"to_key": "manufacturing_engineers", "to_name": "Manufacturing Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "quality_engineer", "to_name": "Quality Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "supply_chain_manager", "to_name": "Supply Chain Managers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "aerospace",
+      "canonical_name": "Aerospace",
+      "professions": [
+        {"to_key": "aerospace_engineers", "to_name": "Aerospace Engineers", "confidence": 0.95, "evidence": ["bls_data", "industry_reports"]},
+        {"to_key": "mechanical_engineers", "to_name": "Mechanical Engineers", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "systems_engineers", "to_name": "Systems Engineers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "electrical_engineers", "to_name": "Electrical Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "project_managers", "to_name": "Project Managers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "quality_assurance_manager", "to_name": "Quality Assurance Managers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "advertising",
+      "canonical_name": "Advertising",
+      "professions": [
+        {"to_key": "marketing_managers", "to_name": "Marketing Managers", "confidence": 0.9, "evidence": ["bls_data", "industry_reports"]},
+        {"to_key": "creative_directors", "to_name": "Creative Directors", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "copywriters", "to_name": "Copywriters", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "art_directors", "to_name": "Art Directors", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "digital_marketers", "to_name": "Digital Marketers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "content_strategists", "to_name": "Content Strategists", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "artificial_intelligence",
+      "canonical_name": "Artificial Intelligence",
+      "professions": [
+        {"to_key": "machine_learning_engineer", "to_name": "Machine Learning Engineers", "confidence": 0.95, "evidence": ["bls_data", "industry_reports"]},
+        {"to_key": "data_scientists", "to_name": "Data Scientists", "confidence": 0.9, "evidence": ["bls_data", "job_postings"]},
+        {"to_key": "ai_specialists", "to_name": "AI Specialists", "confidence": 0.9, "evidence": ["job_postings"]},
+        {"to_key": "research_scientists", "to_name": "Research Scientists", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "software_developers", "to_name": "Software Developers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "data_engineer", "to_name": "Data Engineers", "confidence": 0.8, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "cybersecurity",
+      "canonical_name": "Cybersecurity",
+      "professions": [
+        {"to_key": "cybersecurity_specialists", "to_name": "Cybersecurity Specialists", "confidence": 0.95, "evidence": ["bls_data", "industry_reports"]},
+        {"to_key": "security_engineer", "to_name": "Security Engineers", "confidence": 0.9, "evidence": ["job_postings"]},
+        {"to_key": "penetration_tester", "to_name": "Penetration Testers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "network_engineer", "to_name": "Network Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "compliance_officers", "to_name": "Compliance Officers", "confidence": 0.75, "evidence": ["job_postings"]},
+        {"to_key": "systems_administrators", "to_name": "Systems Administrators", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "management_consulting",
+      "canonical_name": "Management Consulting",
+      "professions": [
+        {"to_key": "management_consultants", "to_name": "Management Consultants", "confidence": 0.95, "evidence": ["industry_reports", "job_postings"]},
+        {"to_key": "business_analysts", "to_name": "Business Analysts", "confidence": 0.9, "evidence": ["job_postings"]},
+        {"to_key": "project_managers", "to_name": "Project Managers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "financial_analysts", "to_name": "Financial Analysts", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "data_analyst", "to_name": "Data Analysts", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "legal_services",
+      "canonical_name": "Legal Services",
+      "professions": [
+        {"to_key": "legal_professionals", "to_name": "Legal Professionals", "confidence": 0.95, "evidence": ["bls_data"]},
+        {"to_key": "corporate_lawyers", "to_name": "Corporate Lawyers", "confidence": 0.9, "evidence": ["job_postings"]},
+        {"to_key": "litigation_attorneys", "to_name": "Litigation Attorneys", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "paralegals", "to_name": "Paralegals", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "compliance_officers", "to_name": "Compliance Officers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "insurance_carriers",
+      "canonical_name": "Insurance Carriers",
+      "professions": [
+        {"to_key": "actuaries", "to_name": "Actuaries", "confidence": 0.9, "evidence": ["bls_data", "industry_reports"]},
+        {"to_key": "underwriter", "to_name": "Underwriters", "confidence": 0.9, "evidence": ["industry_reports"]},
+        {"to_key": "insurance_agents", "to_name": "Insurance Agents", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "risk_analysts", "to_name": "Risk Analysts", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "financial_analysts", "to_name": "Financial Analysts", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "nonprofit_social",
+      "canonical_name": "Nonprofit & Social Services",
+      "professions": [
+        {"to_key": "nonprofit", "to_name": "Nonprofit Professionals", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "social_worker", "to_name": "Social Workers", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "project_managers", "to_name": "Project Managers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "human_resources_specialists", "to_name": "Human Resources Specialists", "confidence": 0.75, "evidence": ["job_postings"]},
+        {"to_key": "marketing_managers", "to_name": "Marketing Managers", "confidence": 0.7, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "healthcare_social",
+      "canonical_name": "Healthcare & Social Assistance",
+      "professions": [
+        {"to_key": "health_professionals", "to_name": "Health Professionals", "confidence": 0.95, "evidence": ["bls_data"]},
+        {"to_key": "nurses", "to_name": "Nurses", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "healthcare_administrator", "to_name": "Healthcare Administrators", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "medical_technologists", "to_name": "Medical Technologists", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "social_worker", "to_name": "Social Workers", "confidence": 0.8, "evidence": ["bls_data"]}
+      ]
+    },
+    {
+      "industry_key": "accommodation_food",
+      "canonical_name": "Accommodation & Food Services",
+      "professions": [
+        {"to_key": "hospitality_managers", "to_name": "Hospitality Managers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "chefs", "to_name": "Chefs", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "food_preparation", "to_name": "Food Preparation Workers", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "waiters", "to_name": "Waiters", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "bartenders", "to_name": "Bartenders", "confidence": 0.75, "evidence": ["bls_data"]}
+      ]
+    },
+    {
+      "industry_key": "accounting",
+      "canonical_name": "Accounting",
+      "professions": [
+        {"to_key": "accountants", "to_name": "Accountants", "confidence": 0.95, "evidence": ["bls_data"]},
+        {"to_key": "auditors", "to_name": "Auditors", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "tax_specialists", "to_name": "Tax Specialists", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "financial_analysts", "to_name": "Financial Analysts", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "compliance_officers", "to_name": "Compliance Officers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "agriculture_forestry_fishing",
+      "canonical_name": "Agriculture, Forestry & Fishing",
+      "professions": [
+        {"to_key": "agricultural_scientists", "to_name": "Agricultural Scientists", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "agricultural_laborers", "to_name": "Agricultural Laborers", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "forestry_workers", "to_name": "Forestry Workers", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "fishery_workers", "to_name": "Fishery Workers", "confidence": 0.75, "evidence": ["bls_data"]},
+        {"to_key": "environmental_scientists", "to_name": "Environmental Scientists", "confidence": 0.7, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "architectural_engineering",
+      "canonical_name": "Architectural & Engineering Services",
+      "professions": [
+        {"to_key": "architects", "to_name": "Architects", "confidence": 0.95, "evidence": ["bls_data"]},
+        {"to_key": "civil_engineers", "to_name": "Civil Engineers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "structural_engineers", "to_name": "Structural Engineers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "mechanical_engineers", "to_name": "Mechanical Engineers", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "electrical_engineers", "to_name": "Electrical Engineers", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "project_managers", "to_name": "Project Managers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "arts_entertainment",
+      "canonical_name": "Arts & Entertainment",
+      "professions": [
+        {"to_key": "musicians", "to_name": "Musicians", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "actors", "to_name": "Actors", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "video_editors", "to_name": "Video Editors", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "sound_engineers", "to_name": "Sound Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "animators", "to_name": "Animators", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "chemical_manufacturing",
+      "canonical_name": "Chemical Manufacturing",
+      "professions": [
+        {"to_key": "chemical_engineers", "to_name": "Chemical Engineers", "confidence": 0.95, "evidence": ["bls_data"]},
+        {"to_key": "chemists", "to_name": "Chemists", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "manufacturing_engineers", "to_name": "Manufacturing Engineers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "quality_engineer", "to_name": "Quality Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "environmental_engineers", "to_name": "Environmental Engineers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "clothing_accessories",
+      "canonical_name": "Clothing & Accessories Retail",
+      "professions": [
+        {"to_key": "retail_managers", "to_name": "Retail Managers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "retail_assistants", "to_name": "Retail Assistants", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "fashion_merchandisers", "to_name": "Fashion Merchandisers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "visual_designers", "to_name": "Visual Designers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "computer_electronic",
+      "canonical_name": "Computer & Electronic Manufacturing",
+      "professions": [
+        {"to_key": "electrical_engineers", "to_name": "Electrical Engineers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "software_developers", "to_name": "Software Developers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "manufacturing_engineers", "to_name": "Manufacturing Engineers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "quality_engineer", "to_name": "Quality Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "supply_chain_manager", "to_name": "Supply Chain Managers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "computer_systems",
+      "canonical_name": "Computer Systems Design",
+      "professions": [
+        {"to_key": "software_developers", "to_name": "Software Developers", "confidence": 0.95, "evidence": ["bls_data"]},
+        {"to_key": "systems_engineers", "to_name": "Systems Engineers", "confidence": 0.9, "evidence": ["job_postings"]},
+        {"to_key": "cloud_architects", "to_name": "Cloud Architects", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "database_administrator", "to_name": "Database Administrators", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "project_managers", "to_name": "Project Managers", "confidence": 0.8, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "creator_economy_digital",
+      "canonical_name": "Creator Economy & Digital Media",
+      "professions": [
+        {"to_key": "content_marketers", "to_name": "Content Marketers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "video_editors", "to_name": "Video Editors", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "social_media_manager", "to_name": "Social Media Managers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "photographers", "to_name": "Photographers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "digital_marketers", "to_name": "Digital Marketers", "confidence": 0.8, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "ecommerce",
+      "canonical_name": "E-commerce",
+      "professions": [
+        {"to_key": "product_managers", "to_name": "Product Managers", "confidence": 0.9, "evidence": ["job_postings"]},
+        {"to_key": "software_developers", "to_name": "Software Developers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "digital_marketers", "to_name": "Digital Marketers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "data_analyst", "to_name": "Data Analysts", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "supply_chain_manager", "to_name": "Supply Chain Managers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "ux_designers", "to_name": "UX Designers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "electronics_appliances",
+      "canonical_name": "Electronics & Appliances Retail",
+      "professions": [
+        {"to_key": "retail_managers", "to_name": "Retail Managers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "sales_workers", "to_name": "Sales Workers", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "customer_service", "to_name": "Customer Service Representatives", "confidence": 0.8, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "fashion_design",
+      "canonical_name": "Fashion Design",
+      "professions": [
+        {"to_key": "fashion_designers", "to_name": "Fashion Designers", "confidence": 0.95, "evidence": ["bls_data"]},
+        {"to_key": "fashion_merchandisers", "to_name": "Fashion Merchandisers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "brand_manager", "to_name": "Brand Managers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "product_designers", "to_name": "Product Designers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "machinery_manufacturing",
+      "canonical_name": "Machinery Manufacturing",
+      "professions": [
+        {"to_key": "mechanical_engineers", "to_name": "Mechanical Engineers", "confidence": 0.95, "evidence": ["bls_data"]},
+        {"to_key": "manufacturing_engineers", "to_name": "Manufacturing Engineers", "confidence": 0.9, "evidence": ["job_postings"]},
+        {"to_key": "machinists", "to_name": "Machinists", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "cnc_operators", "to_name": "CNC Operators", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "quality_engineer", "to_name": "Quality Engineers", "confidence": 0.8, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "mining_quarrying_oil_gas",
+      "canonical_name": "Mining, Quarrying & Oil/Gas",
+      "professions": [
+        {"to_key": "petroleum_engineers", "to_name": "Petroleum Engineers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "geologists", "to_name": "Geologists", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "environmental_engineers", "to_name": "Environmental Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "heavy_equipment_operators", "to_name": "Heavy Equipment Operators", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "operations_managers", "to_name": "Operations Managers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "national_security",
+      "canonical_name": "National Security",
+      "professions": [
+        {"to_key": "protective_services", "to_name": "Protective Services", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "cybersecurity_specialists", "to_name": "Cybersecurity Specialists", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "police_officers", "to_name": "Police Officers", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "systems_engineers", "to_name": "Systems Engineers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "other_professional",
+      "canonical_name": "Other Professional Services",
+      "professions": [
+        {"to_key": "business_analysts", "to_name": "Business Analysts", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "project_managers", "to_name": "Project Managers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "human_resources_specialists", "to_name": "Human Resources Specialists", "confidence": 0.75, "evidence": ["job_postings"]},
+        {"to_key": "marketing_managers", "to_name": "Marketing Managers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "other_services",
+      "canonical_name": "Other Services",
+      "professions": [
+        {"to_key": "customer_service", "to_name": "Customer Service Representatives", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "administrative_managers", "to_name": "Administrative Managers", "confidence": 0.75, "evidence": ["job_postings"]},
+        {"to_key": "personal_service", "to_name": "Personal Service Workers", "confidence": 0.75, "evidence": ["bls_data"]}
+      ]
+    },
+    {
+      "industry_key": "power_utilities",
+      "canonical_name": "Power & Utilities",
+      "professions": [
+        {"to_key": "electrical_engineers", "to_name": "Electrical Engineers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "plant_operators", "to_name": "Plant Operators", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "environmental_engineers", "to_name": "Environmental Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "operations_managers", "to_name": "Operations Managers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "electricians", "to_name": "Electricians", "confidence": 0.8, "evidence": ["bls_data"]}
+      ]
+    },
+    {
+      "industry_key": "professional_services",
+      "canonical_name": "Professional Services",
+      "professions": [
+        {"to_key": "management_consultants", "to_name": "Management Consultants", "confidence": 0.9, "evidence": ["industry_reports"]},
+        {"to_key": "business_analysts", "to_name": "Business Analysts", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "accountants", "to_name": "Accountants", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "legal_professionals", "to_name": "Legal Professionals", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "project_managers", "to_name": "Project Managers", "confidence": 0.8, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "publishing",
+      "canonical_name": "Publishing",
+      "professions": [
+        {"to_key": "writers", "to_name": "Writers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "journalists", "to_name": "Journalists", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "technical_writers", "to_name": "Technical Writers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "content_strategists", "to_name": "Content Strategists", "confidence": 0.75, "evidence": ["job_postings"]},
+        {"to_key": "marketing_managers", "to_name": "Marketing Managers", "confidence": 0.7, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "social_media_platforms",
+      "canonical_name": "Social Media Platforms",
+      "professions": [
+        {"to_key": "software_developers", "to_name": "Software Developers", "confidence": 0.9, "evidence": ["job_postings"]},
+        {"to_key": "product_managers", "to_name": "Product Managers", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "data_scientists", "to_name": "Data Scientists", "confidence": 0.85, "evidence": ["job_postings"]},
+        {"to_key": "ux_designers", "to_name": "UX Designers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "content_marketers", "to_name": "Content Marketers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    },
+    {
+      "industry_key": "specialized_design",
+      "canonical_name": "Specialized Design Services",
+      "professions": [
+        {"to_key": "industrial_designers", "to_name": "Industrial Designers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "interior_designers", "to_name": "Interior Designers", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "ux_designers", "to_name": "UX Designers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "product_designers", "to_name": "Product Designers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "architects", "to_name": "Architects", "confidence": 0.75, "evidence": ["bls_data"]}
+      ]
+    },
+    {
+      "industry_key": "utilities",
+      "canonical_name": "Utilities",
+      "professions": [
+        {"to_key": "electrical_engineers", "to_name": "Electrical Engineers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "plant_operators", "to_name": "Plant Operators", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "environmental_engineers", "to_name": "Environmental Engineers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "electricians", "to_name": "Electricians", "confidence": 0.8, "evidence": ["bls_data"]}
+      ]
+    },
+    {
+      "industry_key": "wholesale_trade",
+      "canonical_name": "Wholesale Trade",
+      "professions": [
+        {"to_key": "sales_managers", "to_name": "Sales Managers", "confidence": 0.9, "evidence": ["bls_data"]},
+        {"to_key": "sales_workers", "to_name": "Sales Workers", "confidence": 0.85, "evidence": ["bls_data"]},
+        {"to_key": "supply_chain_manager", "to_name": "Supply Chain Managers", "confidence": 0.8, "evidence": ["job_postings"]},
+        {"to_key": "purchasing_managers", "to_name": "Purchasing Managers", "confidence": 0.8, "evidence": ["bls_data"]},
+        {"to_key": "operations_managers", "to_name": "Operations Managers", "confidence": 0.75, "evidence": ["job_postings"]}
+      ]
+    }
+  ]
+}

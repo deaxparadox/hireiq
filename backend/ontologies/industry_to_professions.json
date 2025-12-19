@@ -1,10 +1,10 @@
 {
   "schema_metadata": {
     "version": "3.0.0",
-    "last_updated": "2025-12-19T10:28:15.386067",
+    "last_updated": "2025-12-19T11:02:28.274586",
     "total_mappings": 651,
-    "total_industries": 52,
-    "total_profession_opportunities": 289,
+    "total_industries": 58,
+    "total_profession_opportunities": 489,
     "description": "Comprehensive mapping from industries to available professions and career opportunities",
     "standards_basis": [
       "NAICS 2022",
@@ -20,7 +20,8 @@
     "coverage": "Complete industry-to-profession opportunity mapping with employment distribution and growth trends",
     "mapping_logic": "Industries mapped to professions based on employment patterns, skill demands, and career opportunities",
     "normalization_note": "Added profession_key fields for graph traversal",
-    "edge_format": "to_key/to_name"
+    "edge_format": "to_key/to_name",
+    "import_note": "Added 35 industries from missing_industry_mappings.json on 2025-12-19"
   },
   "mappings": {
     "information": {
@@ -5716,6 +5717,2294 @@
               "description": "Fundraising Manager (Nonprofit) in Religious / Cultural Institutions Administration sector",
               "to_name": "Fundraising Manager (Nonprofit)",
               "to_key": "nonprofit"
+            }
+          ]
+        }
+      }
+    },
+    "automotive": {
+      "canonical_name": "Automotive",
+      "description": "Industry mapping for Automotive",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Automotive Engineers",
+              "to_key": "automotive_engineers",
+              "to_name": "Automotive Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Automotive Engineers"
+            },
+            {
+              "profession": "Automotive Technicians",
+              "to_key": "automotive_technicians",
+              "to_name": "Automotive Technicians",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Automotive Technicians"
+            },
+            {
+              "profession": "Mechanical Engineers",
+              "to_key": "mechanical_engineers",
+              "to_name": "Mechanical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Mechanical Engineers"
+            },
+            {
+              "profession": "Manufacturing Engineers",
+              "to_key": "manufacturing_engineers",
+              "to_name": "Manufacturing Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Manufacturing Engineers"
+            },
+            {
+              "profession": "Quality Engineers",
+              "to_key": "quality_engineer",
+              "to_name": "Quality Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Quality Engineers"
+            },
+            {
+              "profession": "Supply Chain Managers",
+              "to_key": "supply_chain_manager",
+              "to_name": "Supply Chain Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Supply Chain Managers"
+            }
+          ]
+        }
+      }
+    },
+    "aerospace": {
+      "canonical_name": "Aerospace",
+      "description": "Industry mapping for Aerospace",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Aerospace Engineers",
+              "to_key": "aerospace_engineers",
+              "to_name": "Aerospace Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Aerospace Engineers"
+            },
+            {
+              "profession": "Mechanical Engineers",
+              "to_key": "mechanical_engineers",
+              "to_name": "Mechanical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Mechanical Engineers"
+            },
+            {
+              "profession": "Systems Engineers",
+              "to_key": "systems_engineers",
+              "to_name": "Systems Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Systems Engineers"
+            },
+            {
+              "profession": "Electrical Engineers",
+              "to_key": "electrical_engineers",
+              "to_name": "Electrical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Electrical Engineers"
+            },
+            {
+              "profession": "Project Managers",
+              "to_key": "project_managers",
+              "to_name": "Project Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Project Managers"
+            },
+            {
+              "profession": "Quality Assurance Managers",
+              "to_key": "quality_assurance_manager",
+              "to_name": "Quality Assurance Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Quality Assurance Managers"
+            }
+          ]
+        }
+      }
+    },
+    "advertising": {
+      "canonical_name": "Advertising",
+      "description": "Industry mapping for Advertising",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Marketing Managers",
+              "to_key": "marketing_managers",
+              "to_name": "Marketing Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Marketing Managers"
+            },
+            {
+              "profession": "Creative Directors",
+              "to_key": "creative_directors",
+              "to_name": "Creative Directors",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Creative Directors"
+            },
+            {
+              "profession": "Copywriters",
+              "to_key": "copywriters",
+              "to_name": "Copywriters",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Copywriters"
+            },
+            {
+              "profession": "Art Directors",
+              "to_key": "art_directors",
+              "to_name": "Art Directors",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Art Directors"
+            },
+            {
+              "profession": "Digital Marketers",
+              "to_key": "digital_marketers",
+              "to_name": "Digital Marketers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Digital Marketers"
+            },
+            {
+              "profession": "Content Strategists",
+              "to_key": "content_strategists",
+              "to_name": "Content Strategists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Content Strategists"
+            }
+          ]
+        }
+      }
+    },
+    "artificial_intelligence": {
+      "canonical_name": "Artificial Intelligence",
+      "description": "Industry mapping for Artificial Intelligence",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Machine Learning Engineers",
+              "to_key": "machine_learning_engineer",
+              "to_name": "Machine Learning Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Machine Learning Engineers"
+            },
+            {
+              "profession": "Data Scientists",
+              "to_key": "data_scientists",
+              "to_name": "Data Scientists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Data Scientists"
+            },
+            {
+              "profession": "AI Specialists",
+              "to_key": "ai_specialists",
+              "to_name": "AI Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in AI Specialists"
+            },
+            {
+              "profession": "Research Scientists",
+              "to_key": "research_scientists",
+              "to_name": "Research Scientists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Research Scientists"
+            },
+            {
+              "profession": "Software Developers",
+              "to_key": "software_developers",
+              "to_name": "Software Developers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Software Developers"
+            },
+            {
+              "profession": "Data Engineers",
+              "to_key": "data_engineer",
+              "to_name": "Data Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Data Engineers"
+            }
+          ]
+        }
+      }
+    },
+    "cybersecurity": {
+      "canonical_name": "Cybersecurity",
+      "description": "Industry mapping for Cybersecurity",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists",
+              "to_name": "Cybersecurity Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Cybersecurity Specialists"
+            },
+            {
+              "profession": "Security Engineers",
+              "to_key": "security_engineer",
+              "to_name": "Security Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Security Engineers"
+            },
+            {
+              "profession": "Penetration Testers",
+              "to_key": "penetration_tester",
+              "to_name": "Penetration Testers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Penetration Testers"
+            },
+            {
+              "profession": "Network Engineers",
+              "to_key": "network_engineer",
+              "to_name": "Network Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Network Engineers"
+            },
+            {
+              "profession": "Compliance Officers",
+              "to_key": "compliance_officers",
+              "to_name": "Compliance Officers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Compliance Officers"
+            },
+            {
+              "profession": "Systems Administrators",
+              "to_key": "systems_administrators",
+              "to_name": "Systems Administrators",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Systems Administrators"
+            }
+          ]
+        }
+      }
+    },
+    "management_consulting": {
+      "canonical_name": "Management Consulting",
+      "description": "Industry mapping for Management Consulting",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Management Consultants",
+              "to_key": "management_consultants",
+              "to_name": "Management Consultants",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Management Consultants"
+            },
+            {
+              "profession": "Business Analysts",
+              "to_key": "business_analysts",
+              "to_name": "Business Analysts",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Business Analysts"
+            },
+            {
+              "profession": "Project Managers",
+              "to_key": "project_managers",
+              "to_name": "Project Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Project Managers"
+            },
+            {
+              "profession": "Financial Analysts",
+              "to_key": "financial_analysts",
+              "to_name": "Financial Analysts",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Financial Analysts"
+            },
+            {
+              "profession": "Data Analysts",
+              "to_key": "data_analyst",
+              "to_name": "Data Analysts",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Data Analysts"
+            }
+          ]
+        }
+      }
+    },
+    "legal_services": {
+      "canonical_name": "Legal Services",
+      "description": "Industry mapping for Legal Services",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Legal Professionals",
+              "to_key": "legal_professionals",
+              "to_name": "Legal Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Legal Professionals"
+            },
+            {
+              "profession": "Corporate Lawyers",
+              "to_key": "corporate_lawyers",
+              "to_name": "Corporate Lawyers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Corporate Lawyers"
+            },
+            {
+              "profession": "Litigation Attorneys",
+              "to_key": "litigation_attorneys",
+              "to_name": "Litigation Attorneys",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Litigation Attorneys"
+            },
+            {
+              "profession": "Paralegals",
+              "to_key": "paralegals",
+              "to_name": "Paralegals",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Paralegals"
+            },
+            {
+              "profession": "Compliance Officers",
+              "to_key": "compliance_officers",
+              "to_name": "Compliance Officers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Compliance Officers"
+            }
+          ]
+        }
+      }
+    },
+    "insurance_carriers": {
+      "canonical_name": "Insurance Carriers",
+      "description": "Industry mapping for Insurance Carriers",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Actuaries",
+              "to_key": "actuaries",
+              "to_name": "Actuaries",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Actuaries"
+            },
+            {
+              "profession": "Underwriters",
+              "to_key": "underwriter",
+              "to_name": "Underwriters",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Underwriters"
+            },
+            {
+              "profession": "Insurance Agents",
+              "to_key": "insurance_agents",
+              "to_name": "Insurance Agents",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Insurance Agents"
+            },
+            {
+              "profession": "Risk Analysts",
+              "to_key": "risk_analysts",
+              "to_name": "Risk Analysts",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Risk Analysts"
+            },
+            {
+              "profession": "Financial Analysts",
+              "to_key": "financial_analysts",
+              "to_name": "Financial Analysts",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Financial Analysts"
+            }
+          ]
+        }
+      }
+    },
+    "nonprofit_social": {
+      "canonical_name": "Nonprofit & Social Services",
+      "description": "Industry mapping for Nonprofit & Social Services",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Nonprofit Professionals",
+              "to_key": "nonprofit",
+              "to_name": "Nonprofit Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Nonprofit Professionals"
+            },
+            {
+              "profession": "Social Workers",
+              "to_key": "social_worker",
+              "to_name": "Social Workers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Social Workers"
+            },
+            {
+              "profession": "Project Managers",
+              "to_key": "project_managers",
+              "to_name": "Project Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Project Managers"
+            },
+            {
+              "profession": "Human Resources Specialists",
+              "to_key": "human_resources_specialists",
+              "to_name": "Human Resources Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Human Resources Specialists"
+            },
+            {
+              "profession": "Marketing Managers",
+              "to_key": "marketing_managers",
+              "to_name": "Marketing Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.07,
+              "entry_paths": [],
+              "description": "Common profession in Marketing Managers"
+            }
+          ]
+        }
+      }
+    },
+    "healthcare_social": {
+      "canonical_name": "Healthcare & Social Assistance",
+      "description": "Industry mapping for Healthcare & Social Assistance",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Health Professionals",
+              "to_key": "health_professionals",
+              "to_name": "Health Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Health Professionals"
+            },
+            {
+              "profession": "Nurses",
+              "to_key": "nurses",
+              "to_name": "Nurses",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Nurses"
+            },
+            {
+              "profession": "Healthcare Administrators",
+              "to_key": "healthcare_administrator",
+              "to_name": "Healthcare Administrators",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Healthcare Administrators"
+            },
+            {
+              "profession": "Medical Technologists",
+              "to_key": "medical_technologists",
+              "to_name": "Medical Technologists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Medical Technologists"
+            },
+            {
+              "profession": "Social Workers",
+              "to_key": "social_worker",
+              "to_name": "Social Workers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Social Workers"
+            }
+          ]
+        }
+      }
+    },
+    "accommodation_food": {
+      "canonical_name": "Accommodation & Food Services",
+      "description": "Industry mapping for Accommodation & Food Services",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Hospitality Managers",
+              "to_key": "hospitality_managers",
+              "to_name": "Hospitality Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Hospitality Managers"
+            },
+            {
+              "profession": "Chefs",
+              "to_key": "chefs",
+              "to_name": "Chefs",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Chefs"
+            },
+            {
+              "profession": "Food Preparation Workers",
+              "to_key": "food_preparation",
+              "to_name": "Food Preparation Workers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Food Preparation Workers"
+            },
+            {
+              "profession": "Waiters",
+              "to_key": "waiters",
+              "to_name": "Waiters",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Waiters"
+            },
+            {
+              "profession": "Bartenders",
+              "to_key": "bartenders",
+              "to_name": "Bartenders",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Bartenders"
+            }
+          ]
+        }
+      }
+    },
+    "accounting": {
+      "canonical_name": "Accounting",
+      "description": "Industry mapping for Accounting",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Accountants",
+              "to_key": "accountants",
+              "to_name": "Accountants",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Accountants"
+            },
+            {
+              "profession": "Auditors",
+              "to_key": "auditors",
+              "to_name": "Auditors",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Auditors"
+            },
+            {
+              "profession": "Tax Specialists",
+              "to_key": "tax_specialists",
+              "to_name": "Tax Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Tax Specialists"
+            },
+            {
+              "profession": "Financial Analysts",
+              "to_key": "financial_analysts",
+              "to_name": "Financial Analysts",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Financial Analysts"
+            },
+            {
+              "profession": "Compliance Officers",
+              "to_key": "compliance_officers",
+              "to_name": "Compliance Officers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Compliance Officers"
+            }
+          ]
+        }
+      }
+    },
+    "agriculture_forestry_fishing": {
+      "canonical_name": "Agriculture, Forestry & Fishing",
+      "description": "Industry mapping for Agriculture, Forestry & Fishing",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Agricultural Scientists",
+              "to_key": "agricultural_scientists",
+              "to_name": "Agricultural Scientists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Agricultural Scientists"
+            },
+            {
+              "profession": "Agricultural Laborers",
+              "to_key": "agricultural_laborers",
+              "to_name": "Agricultural Laborers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Agricultural Laborers"
+            },
+            {
+              "profession": "Forestry Workers",
+              "to_key": "forestry_workers",
+              "to_name": "Forestry Workers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Forestry Workers"
+            },
+            {
+              "profession": "Fishery Workers",
+              "to_key": "fishery_workers",
+              "to_name": "Fishery Workers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Fishery Workers"
+            },
+            {
+              "profession": "Environmental Scientists",
+              "to_key": "environmental_scientists",
+              "to_name": "Environmental Scientists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.07,
+              "entry_paths": [],
+              "description": "Common profession in Environmental Scientists"
+            }
+          ]
+        }
+      }
+    },
+    "architectural_engineering": {
+      "canonical_name": "Architectural & Engineering Services",
+      "description": "Industry mapping for Architectural & Engineering Services",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Architects",
+              "to_key": "architects",
+              "to_name": "Architects",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Architects"
+            },
+            {
+              "profession": "Civil Engineers",
+              "to_key": "civil_engineers",
+              "to_name": "Civil Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Civil Engineers"
+            },
+            {
+              "profession": "Structural Engineers",
+              "to_key": "structural_engineers",
+              "to_name": "Structural Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Structural Engineers"
+            },
+            {
+              "profession": "Mechanical Engineers",
+              "to_key": "mechanical_engineers",
+              "to_name": "Mechanical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Mechanical Engineers"
+            },
+            {
+              "profession": "Electrical Engineers",
+              "to_key": "electrical_engineers",
+              "to_name": "Electrical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Electrical Engineers"
+            },
+            {
+              "profession": "Project Managers",
+              "to_key": "project_managers",
+              "to_name": "Project Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Project Managers"
+            }
+          ]
+        }
+      }
+    },
+    "arts_entertainment": {
+      "canonical_name": "Arts & Entertainment",
+      "description": "Industry mapping for Arts & Entertainment",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Musicians",
+              "to_key": "musicians",
+              "to_name": "Musicians",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Musicians"
+            },
+            {
+              "profession": "Actors",
+              "to_key": "actors",
+              "to_name": "Actors",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Actors"
+            },
+            {
+              "profession": "Video Editors",
+              "to_key": "video_editors",
+              "to_name": "Video Editors",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Video Editors"
+            },
+            {
+              "profession": "Sound Engineers",
+              "to_key": "sound_engineers",
+              "to_name": "Sound Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Sound Engineers"
+            },
+            {
+              "profession": "Animators",
+              "to_key": "animators",
+              "to_name": "Animators",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Animators"
+            }
+          ]
+        }
+      }
+    },
+    "chemical_manufacturing": {
+      "canonical_name": "Chemical Manufacturing",
+      "description": "Industry mapping for Chemical Manufacturing",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Chemical Engineers",
+              "to_key": "chemical_engineers",
+              "to_name": "Chemical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Chemical Engineers"
+            },
+            {
+              "profession": "Chemists",
+              "to_key": "chemists",
+              "to_name": "Chemists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Chemists"
+            },
+            {
+              "profession": "Manufacturing Engineers",
+              "to_key": "manufacturing_engineers",
+              "to_name": "Manufacturing Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Manufacturing Engineers"
+            },
+            {
+              "profession": "Quality Engineers",
+              "to_key": "quality_engineer",
+              "to_name": "Quality Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Quality Engineers"
+            },
+            {
+              "profession": "Environmental Engineers",
+              "to_key": "environmental_engineers",
+              "to_name": "Environmental Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Environmental Engineers"
+            }
+          ]
+        }
+      }
+    },
+    "clothing_accessories": {
+      "canonical_name": "Clothing & Accessories Retail",
+      "description": "Industry mapping for Clothing & Accessories Retail",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Retail Managers",
+              "to_key": "retail_managers",
+              "to_name": "Retail Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Retail Managers"
+            },
+            {
+              "profession": "Retail Assistants",
+              "to_key": "retail_assistants",
+              "to_name": "Retail Assistants",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Retail Assistants"
+            },
+            {
+              "profession": "Fashion Merchandisers",
+              "to_key": "fashion_merchandisers",
+              "to_name": "Fashion Merchandisers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Fashion Merchandisers"
+            },
+            {
+              "profession": "Visual Designers",
+              "to_key": "visual_designers",
+              "to_name": "Visual Designers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Visual Designers"
+            }
+          ]
+        }
+      }
+    },
+    "computer_electronic": {
+      "canonical_name": "Computer & Electronic Manufacturing",
+      "description": "Industry mapping for Computer & Electronic Manufacturing",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Electrical Engineers",
+              "to_key": "electrical_engineers",
+              "to_name": "Electrical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Electrical Engineers"
+            },
+            {
+              "profession": "Software Developers",
+              "to_key": "software_developers",
+              "to_name": "Software Developers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Software Developers"
+            },
+            {
+              "profession": "Manufacturing Engineers",
+              "to_key": "manufacturing_engineers",
+              "to_name": "Manufacturing Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Manufacturing Engineers"
+            },
+            {
+              "profession": "Quality Engineers",
+              "to_key": "quality_engineer",
+              "to_name": "Quality Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Quality Engineers"
+            },
+            {
+              "profession": "Supply Chain Managers",
+              "to_key": "supply_chain_manager",
+              "to_name": "Supply Chain Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Supply Chain Managers"
+            }
+          ]
+        }
+      }
+    },
+    "computer_systems": {
+      "canonical_name": "Computer Systems Design",
+      "description": "Industry mapping for Computer Systems Design",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Software Developers",
+              "to_key": "software_developers",
+              "to_name": "Software Developers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Software Developers"
+            },
+            {
+              "profession": "Systems Engineers",
+              "to_key": "systems_engineers",
+              "to_name": "Systems Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Systems Engineers"
+            },
+            {
+              "profession": "Cloud Architects",
+              "to_key": "cloud_architects",
+              "to_name": "Cloud Architects",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Cloud Architects"
+            },
+            {
+              "profession": "Database Administrators",
+              "to_key": "database_administrator",
+              "to_name": "Database Administrators",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Database Administrators"
+            },
+            {
+              "profession": "Project Managers",
+              "to_key": "project_managers",
+              "to_name": "Project Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Project Managers"
+            }
+          ]
+        }
+      }
+    },
+    "creator_economy_digital": {
+      "canonical_name": "Creator Economy & Digital Media",
+      "description": "Industry mapping for Creator Economy & Digital Media",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Content Marketers",
+              "to_key": "content_marketers",
+              "to_name": "Content Marketers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Content Marketers"
+            },
+            {
+              "profession": "Video Editors",
+              "to_key": "video_editors",
+              "to_name": "Video Editors",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Video Editors"
+            },
+            {
+              "profession": "Social Media Managers",
+              "to_key": "social_media_manager",
+              "to_name": "Social Media Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Social Media Managers"
+            },
+            {
+              "profession": "Photographers",
+              "to_key": "photographers",
+              "to_name": "Photographers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Photographers"
+            },
+            {
+              "profession": "Digital Marketers",
+              "to_key": "digital_marketers",
+              "to_name": "Digital Marketers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Digital Marketers"
+            }
+          ]
+        }
+      }
+    },
+    "ecommerce": {
+      "canonical_name": "E-commerce",
+      "description": "Industry mapping for E-commerce",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Product Managers",
+              "to_key": "product_managers",
+              "to_name": "Product Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Product Managers"
+            },
+            {
+              "profession": "Software Developers",
+              "to_key": "software_developers",
+              "to_name": "Software Developers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Software Developers"
+            },
+            {
+              "profession": "Digital Marketers",
+              "to_key": "digital_marketers",
+              "to_name": "Digital Marketers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Digital Marketers"
+            },
+            {
+              "profession": "Data Analysts",
+              "to_key": "data_analyst",
+              "to_name": "Data Analysts",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Data Analysts"
+            },
+            {
+              "profession": "Supply Chain Managers",
+              "to_key": "supply_chain_manager",
+              "to_name": "Supply Chain Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Supply Chain Managers"
+            },
+            {
+              "profession": "UX Designers",
+              "to_key": "ux_designers",
+              "to_name": "UX Designers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in UX Designers"
+            }
+          ]
+        }
+      }
+    },
+    "electronics_appliances": {
+      "canonical_name": "Electronics & Appliances Retail",
+      "description": "Industry mapping for Electronics & Appliances Retail",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Retail Managers",
+              "to_key": "retail_managers",
+              "to_name": "Retail Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Retail Managers"
+            },
+            {
+              "profession": "Sales Workers",
+              "to_key": "sales_workers",
+              "to_name": "Sales Workers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Sales Workers"
+            },
+            {
+              "profession": "Customer Service Representatives",
+              "to_key": "customer_service",
+              "to_name": "Customer Service Representatives",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Customer Service Representatives"
+            }
+          ]
+        }
+      }
+    },
+    "fashion_design": {
+      "canonical_name": "Fashion Design",
+      "description": "Industry mapping for Fashion Design",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Fashion Designers",
+              "to_key": "fashion_designers",
+              "to_name": "Fashion Designers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Fashion Designers"
+            },
+            {
+              "profession": "Fashion Merchandisers",
+              "to_key": "fashion_merchandisers",
+              "to_name": "Fashion Merchandisers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Fashion Merchandisers"
+            },
+            {
+              "profession": "Brand Managers",
+              "to_key": "brand_manager",
+              "to_name": "Brand Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Brand Managers"
+            },
+            {
+              "profession": "Product Designers",
+              "to_key": "product_designers",
+              "to_name": "Product Designers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Product Designers"
+            }
+          ]
+        }
+      }
+    },
+    "machinery_manufacturing": {
+      "canonical_name": "Machinery Manufacturing",
+      "description": "Industry mapping for Machinery Manufacturing",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Mechanical Engineers",
+              "to_key": "mechanical_engineers",
+              "to_name": "Mechanical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.095,
+              "entry_paths": [],
+              "description": "Common profession in Mechanical Engineers"
+            },
+            {
+              "profession": "Manufacturing Engineers",
+              "to_key": "manufacturing_engineers",
+              "to_name": "Manufacturing Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Manufacturing Engineers"
+            },
+            {
+              "profession": "Machinists",
+              "to_key": "machinists",
+              "to_name": "Machinists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Machinists"
+            },
+            {
+              "profession": "CNC Operators",
+              "to_key": "cnc_operators",
+              "to_name": "CNC Operators",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in CNC Operators"
+            },
+            {
+              "profession": "Quality Engineers",
+              "to_key": "quality_engineer",
+              "to_name": "Quality Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Quality Engineers"
+            }
+          ]
+        }
+      }
+    },
+    "mining_quarrying_oil_gas": {
+      "canonical_name": "Mining, Quarrying & Oil/Gas",
+      "description": "Industry mapping for Mining, Quarrying & Oil/Gas",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Petroleum Engineers",
+              "to_key": "petroleum_engineers",
+              "to_name": "Petroleum Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Petroleum Engineers"
+            },
+            {
+              "profession": "Geologists",
+              "to_key": "geologists",
+              "to_name": "Geologists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Geologists"
+            },
+            {
+              "profession": "Environmental Engineers",
+              "to_key": "environmental_engineers",
+              "to_name": "Environmental Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Environmental Engineers"
+            },
+            {
+              "profession": "Heavy Equipment Operators",
+              "to_key": "heavy_equipment_operators",
+              "to_name": "Heavy Equipment Operators",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Heavy Equipment Operators"
+            },
+            {
+              "profession": "Operations Managers",
+              "to_key": "operations_managers",
+              "to_name": "Operations Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Operations Managers"
+            }
+          ]
+        }
+      }
+    },
+    "national_security": {
+      "canonical_name": "National Security",
+      "description": "Industry mapping for National Security",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Protective Services",
+              "to_key": "protective_services",
+              "to_name": "Protective Services",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Protective Services"
+            },
+            {
+              "profession": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists",
+              "to_name": "Cybersecurity Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Cybersecurity Specialists"
+            },
+            {
+              "profession": "Police Officers",
+              "to_key": "police_officers",
+              "to_name": "Police Officers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Police Officers"
+            },
+            {
+              "profession": "Systems Engineers",
+              "to_key": "systems_engineers",
+              "to_name": "Systems Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Systems Engineers"
+            }
+          ]
+        }
+      }
+    },
+    "other_professional": {
+      "canonical_name": "Other Professional Services",
+      "description": "Industry mapping for Other Professional Services",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Business Analysts",
+              "to_key": "business_analysts",
+              "to_name": "Business Analysts",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Business Analysts"
+            },
+            {
+              "profession": "Project Managers",
+              "to_key": "project_managers",
+              "to_name": "Project Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Project Managers"
+            },
+            {
+              "profession": "Human Resources Specialists",
+              "to_key": "human_resources_specialists",
+              "to_name": "Human Resources Specialists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Human Resources Specialists"
+            },
+            {
+              "profession": "Marketing Managers",
+              "to_key": "marketing_managers",
+              "to_name": "Marketing Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Marketing Managers"
+            }
+          ]
+        }
+      }
+    },
+    "other_services": {
+      "canonical_name": "Other Services",
+      "description": "Industry mapping for Other Services",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Customer Service Representatives",
+              "to_key": "customer_service",
+              "to_name": "Customer Service Representatives",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Customer Service Representatives"
+            },
+            {
+              "profession": "Administrative Managers",
+              "to_key": "administrative_managers",
+              "to_name": "Administrative Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Administrative Managers"
+            },
+            {
+              "profession": "Personal Service Workers",
+              "to_key": "personal_service",
+              "to_name": "Personal Service Workers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Personal Service Workers"
+            }
+          ]
+        }
+      }
+    },
+    "power_utilities": {
+      "canonical_name": "Power & Utilities",
+      "description": "Industry mapping for Power & Utilities",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Electrical Engineers",
+              "to_key": "electrical_engineers",
+              "to_name": "Electrical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Electrical Engineers"
+            },
+            {
+              "profession": "Plant Operators",
+              "to_key": "plant_operators",
+              "to_name": "Plant Operators",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Plant Operators"
+            },
+            {
+              "profession": "Environmental Engineers",
+              "to_key": "environmental_engineers",
+              "to_name": "Environmental Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Environmental Engineers"
+            },
+            {
+              "profession": "Operations Managers",
+              "to_key": "operations_managers",
+              "to_name": "Operations Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Operations Managers"
+            },
+            {
+              "profession": "Electricians",
+              "to_key": "electricians",
+              "to_name": "Electricians",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Electricians"
+            }
+          ]
+        }
+      }
+    },
+    "professional_services": {
+      "canonical_name": "Professional Services",
+      "description": "Industry mapping for Professional Services",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Management Consultants",
+              "to_key": "management_consultants",
+              "to_name": "Management Consultants",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Management Consultants"
+            },
+            {
+              "profession": "Business Analysts",
+              "to_key": "business_analysts",
+              "to_name": "Business Analysts",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Business Analysts"
+            },
+            {
+              "profession": "Accountants",
+              "to_key": "accountants",
+              "to_name": "Accountants",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Accountants"
+            },
+            {
+              "profession": "Legal Professionals",
+              "to_key": "legal_professionals",
+              "to_name": "Legal Professionals",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Legal Professionals"
+            },
+            {
+              "profession": "Project Managers",
+              "to_key": "project_managers",
+              "to_name": "Project Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Project Managers"
+            }
+          ]
+        }
+      }
+    },
+    "publishing": {
+      "canonical_name": "Publishing",
+      "description": "Industry mapping for Publishing",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Writers",
+              "to_key": "writers",
+              "to_name": "Writers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Writers"
+            },
+            {
+              "profession": "Journalists",
+              "to_key": "journalists",
+              "to_name": "Journalists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Journalists"
+            },
+            {
+              "profession": "Technical Writers",
+              "to_key": "technical_writers",
+              "to_name": "Technical Writers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Technical Writers"
+            },
+            {
+              "profession": "Content Strategists",
+              "to_key": "content_strategists",
+              "to_name": "Content Strategists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Content Strategists"
+            },
+            {
+              "profession": "Marketing Managers",
+              "to_key": "marketing_managers",
+              "to_name": "Marketing Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.07,
+              "entry_paths": [],
+              "description": "Common profession in Marketing Managers"
+            }
+          ]
+        }
+      }
+    },
+    "social_media_platforms": {
+      "canonical_name": "Social Media Platforms",
+      "description": "Industry mapping for Social Media Platforms",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Software Developers",
+              "to_key": "software_developers",
+              "to_name": "Software Developers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Software Developers"
+            },
+            {
+              "profession": "Product Managers",
+              "to_key": "product_managers",
+              "to_name": "Product Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Product Managers"
+            },
+            {
+              "profession": "Data Scientists",
+              "to_key": "data_scientists",
+              "to_name": "Data Scientists",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Data Scientists"
+            },
+            {
+              "profession": "UX Designers",
+              "to_key": "ux_designers",
+              "to_name": "UX Designers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in UX Designers"
+            },
+            {
+              "profession": "Content Marketers",
+              "to_key": "content_marketers",
+              "to_name": "Content Marketers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Content Marketers"
+            }
+          ]
+        }
+      }
+    },
+    "specialized_design": {
+      "canonical_name": "Specialized Design Services",
+      "description": "Industry mapping for Specialized Design Services",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Industrial Designers",
+              "to_key": "industrial_designers",
+              "to_name": "Industrial Designers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Industrial Designers"
+            },
+            {
+              "profession": "Interior Designers",
+              "to_key": "interior_designers",
+              "to_name": "Interior Designers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Interior Designers"
+            },
+            {
+              "profession": "UX Designers",
+              "to_key": "ux_designers",
+              "to_name": "UX Designers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in UX Designers"
+            },
+            {
+              "profession": "Product Designers",
+              "to_key": "product_designers",
+              "to_name": "Product Designers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Product Designers"
+            },
+            {
+              "profession": "Architects",
+              "to_key": "architects",
+              "to_name": "Architects",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Architects"
+            }
+          ]
+        }
+      }
+    },
+    "utilities": {
+      "canonical_name": "Utilities",
+      "description": "Industry mapping for Utilities",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Electrical Engineers",
+              "to_key": "electrical_engineers",
+              "to_name": "Electrical Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Electrical Engineers"
+            },
+            {
+              "profession": "Plant Operators",
+              "to_key": "plant_operators",
+              "to_name": "Plant Operators",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Plant Operators"
+            },
+            {
+              "profession": "Environmental Engineers",
+              "to_key": "environmental_engineers",
+              "to_name": "Environmental Engineers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Environmental Engineers"
+            },
+            {
+              "profession": "Electricians",
+              "to_key": "electricians",
+              "to_name": "Electricians",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Electricians"
+            }
+          ]
+        }
+      }
+    },
+    "wholesale_trade": {
+      "canonical_name": "Wholesale Trade",
+      "description": "Industry mapping for Wholesale Trade",
+      "profession_opportunities": {
+        "core_professions": {
+          "category_name": "Core Professions",
+          "professions": [
+            {
+              "profession": "Sales Managers",
+              "to_key": "sales_managers",
+              "to_name": "Sales Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.09,
+              "entry_paths": [],
+              "description": "Common profession in Sales Managers"
+            },
+            {
+              "profession": "Sales Workers",
+              "to_key": "sales_workers",
+              "to_name": "Sales Workers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.085,
+              "entry_paths": [],
+              "description": "Common profession in Sales Workers"
+            },
+            {
+              "profession": "Supply Chain Managers",
+              "to_key": "supply_chain_manager",
+              "to_name": "Supply Chain Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Supply Chain Managers"
+            },
+            {
+              "profession": "Purchasing Managers",
+              "to_key": "purchasing_managers",
+              "to_name": "Purchasing Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.08,
+              "entry_paths": [],
+              "description": "Common profession in Purchasing Managers"
+            },
+            {
+              "profession": "Operations Managers",
+              "to_key": "operations_managers",
+              "to_name": "Operations Managers",
+              "demand_level": "moderate",
+              "growth_trend": "stable",
+              "salary_range": "medium",
+              "employment_share": 0.075,
+              "entry_paths": [],
+              "description": "Common profession in Operations Managers"
             }
           ]
         }

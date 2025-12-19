@@ -1,5 +1,5 @@
 {
-  "generated_at": "2025-12-19T10:37:29.898376",
+  "generated_at": "2025-12-19T11:03:26.070424",
   "design_md_version": "2.0.0",
   "hops": {
     "P_to_I": {
@@ -12,16 +12,16 @@
     },
     "I_to_P": {
       "description": "Industry → Profession join",
-      "total_industries_in_i2p": 23,
-      "traversable": 23,
-      "explainable": 23,
+      "total_industries_in_i2p": 58,
+      "traversable": 58,
+      "explainable": 58,
       "traversable_pct": 100.0,
       "explainable_pct": 100.0,
-      "profession_refs_total": 316,
-      "profession_refs_traversable": 314,
-      "profession_refs_explainable": 314,
-      "profession_traversable_pct": 99.4,
-      "profession_explainable_pct": 99.4
+      "profession_refs_total": 489,
+      "profession_refs_traversable": 487,
+      "profession_refs_explainable": 487,
+      "profession_traversable_pct": 99.6,
+      "profession_explainable_pct": 99.6
     },
     "P_to_S": {
       "description": "Profession → Skill join",
@@ -67,10 +67,10 @@
         "I_to_P"
       ],
       "total_start_professions": 411,
-      "traversable": 381,
-      "explainable": 244,
-      "traversable_pct": 92.7,
-      "explainable_pct": 59.4
+      "traversable": 411,
+      "explainable": 258,
+      "traversable_pct": 100.0,
+      "explainable_pct": 62.8
     }
   },
   "top_missing_for_explainability": {
@@ -282,7 +282,7 @@
   },
   "baseline_comparison": {
     "status": "compared",
-    "baseline_date": "2025-12-19T10:01:15.196484",
+    "baseline_date": "2025-12-19T10:37:29.898376",
     "changes": {
       "P_to_I_explainable": {
         "baseline": 62.8,
