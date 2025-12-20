@@ -2228,6 +2228,15 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     params["filters"] = {k: v for k, v in params["filters"].items() if v}
 
     # ═══════════════════════════════════════════════════════════════
+    # PHASE 1A: Pass normalized_keys to search strategies for key-first lookup
+    # Keys come from normalization node and enable consistent ontology-based search
+    # ═══════════════════════════════════════════════════════════════
+    normalized_keys = state.get("normalized_keys", {})
+    if normalized_keys:
+        params["filters"]["_normalized_keys"] = normalized_keys
+        logger.info(f"[{thread_id}] 🔑 PHASE1A: Added normalized_keys to filters: {normalized_keys}")
+
+    # ═══════════════════════════════════════════════════════════════
     # INTENT-AWARE SEARCH: Extract raw_user_term for post-retrieval filtering
     # The raw term (e.g., "semiconductor") is needed to verify that results
     # match the user's actual intent, not just the canonical form (e.g., "Computer & Electronic Product Manufacturing")

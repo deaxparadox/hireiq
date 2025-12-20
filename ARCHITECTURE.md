@@ -1,6 +1,6 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.4 (Key-Based Normalization + GTM Workflow)
+**Version:** 3.5 (Key-First Search + GTM Workflow)
 **Last Updated:** 2025-12-20
 **Status:** Production-Ready ✅ Audited
 
@@ -376,7 +376,53 @@ When you send a message, it flows through 7 processing nodes:
 
 **Legacy Node Mapping:** For detailed mapping of original 16 nodes to 7 composite nodes, see `docs/NODE_REDUCTION_IMPLEMENTATION.md`
 
-### 4.3 Hexagonal Architecture (v3.1 - Domain Separation)
+### 4.3 ConversationState Architecture
+
+**File:** `backend/graph/state.py`
+
+The `ConversationState` TypedDict defines all fields that flow through the workflow. Fields are grouped by the node that writes them:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      CONVERSATIONSTATE FIELD OWNERSHIP                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  EXTRACTION NODE WRITES:                                                     │
+│  ───────────────────────                                                     │
+│  raw_extractions          List of {term, type_hint, field_hint, confidence} │
+│  extracted_fields         LEGACY - use normalized_fields instead            │
+│  extraction_metadata      {intent, confidence, dimensions}                   │
+│                                                                              │
+│  NORMALIZATION NODE WRITES:                                                  │
+│  ──────────────────────────                                                  │
+│  normalized_fields        Canonical display names (e.g., "Finance & Insurance") │
+│  normalized_keys          Ontology keys for graph joins (e.g., "finance_insurance") │
+│  normalization_metadata   {field_results, synonyms_for_search, standard_codes}    │
+│                                                                              │
+│  SEARCH NODE WRITES:                                                         │
+│  ────────────────────                                                        │
+│  query_results            Raw database results                               │
+│  enriched_results         Companies with match scores, reasons               │
+│  shown_companies          Quick-access list for reference resolution        │
+│                                                                              │
+│  RESPONSE NODE WRITES:                                                       │
+│  ─────────────────────                                                       │
+│  response                 Natural language response text                     │
+│  panel_data               Structured data for UI company panel               │
+│  response_metadata        Quality metrics, timing                            │
+│                                                                              │
+│  CONTEXT (Cross-Node):                                                       │
+│  ─────────────────────                                                       │
+│  conversation_context     Accumulated context across turns                   │
+│  active_context           Current working memory (sticky location/industry)  │
+│  profile                  User profile data                                  │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Key Design Principle:** `normalized_keys` contains ontology dictionary keys (e.g., `"finance_insurance"`), not values computed from canonical names. This guarantees graph join correctness.
+
+### 4.4 Hexagonal Architecture (v3.1 - Domain Separation)
 
 **v3.1** introduces a clean **Hexagonal Architecture** (Ports & Adapters) pattern, separating LangGraph orchestration from business logic. This follows enterprise best practices for workflow systems.
 
@@ -676,6 +722,12 @@ The search system uses multi-strategy cascade with parallel orchestration:
 │                                                             │
 │  EXACT → FUZZY → SEMANTIC → BROAD → LLM FALLBACK           │
 │  (tries each until results found)                           │
+│                                                             │
+│  + KEY-FIRST LOOKUP (Phase 1A, 2024-12-20)                  │
+│    If normalized_keys.target_industry exists:               │
+│      → get_db_label_terms(key) returns canonical names      │
+│      → Uses ONLY canonical names for DB search (no synonyms)│
+│    Else: Falls back to string-based search (backward compat)│
 │                                                             │
 │  + filters.py (location, enriched filters)                  │
 │  + helpers.py (industry variations, semantic keywords)      │
@@ -1134,6 +1186,25 @@ Total synonym entries: 9,204
 3. `fast_*_synonym` - Synonym match (confidence: 0.90)
 4. `fast_*_fallback` - No match found (success: False, key: None)
 
+**Key-to-DB-Labels (Phase 1A, 2024-12-20):**
+```python
+get_db_label_terms(key: str, taxonomy_type: str, limit: int = 15) -> List[str]
+```
+Returns ONLY canonical names that could appear in DB labels:
+- For parent industry: Returns own canonical + all subcategory canonicals
+- For subcategory: Returns own canonical + parent's canonical
+- **NO synonyms** - synonyms are for normalization, not DB search
+- **NO .title() transformations** - prevents fake labels
+
+Example:
+```python
+cache.get_db_label_terms("finance_insurance", "industry")
+# Returns: ["Finance & Insurance", "Monetary Authorities...", "Credit Intermediation...", ...]
+
+cache.get_db_label_terms("fintech", "industry")
+# Returns: ["Financial Technology", "Finance & Insurance"]  # subcategory + parent
+```
+
 **Context-Aware Inference:**
 - "I work as X" → `current_role` field
 - "Looking for X" → `target_role` field
@@ -1154,7 +1225,11 @@ Total synonym entries: 9,204
    - Returns `normalized_key`: `"finance_insurance"` (ontology node key, not computed)
    - Retrieves metadata: NAICS codes, synonyms, relationships
    - Writes to state: `normalized_fields` + `normalized_keys`
-3. **Search** node: Uses canonical term + all synonyms for comprehensive queries
+3. **Search** node (Phase 1A key-first lookup):
+   - Receives `normalized_keys` via filters
+   - Calls `get_db_label_terms(key)` → returns only canonical names (no synonyms)
+   - Searches DB with canonical names from ontology
+   - Falls back to string-based search if no key available
 4. **Graph Service**: Uses `normalized_keys` for guaranteed P→I→P traversals
 
 #### Extraction → Normalization Contract (2024-12)
@@ -1301,22 +1376,21 @@ Four traversal patterns for GTM (go-to-market) reasoning:
 **Service:** `backend/services/career_graph_service.py`
 **Response Contract:** `backend/models/career_graph_response.py`
 
-#### Current Coverage Metrics (v2.0)
+#### Current Coverage Metrics (v2.0 - December 2024)
 
 | Metric | Count |
 |--------|-------|
-| Taxonomy nodes | 1,266 |
-| Mapping edges | 5,301 |
-| Professions in P→I | 411 |
-| Industries in I→P | 58 |
-| Professions in P→S | 249 |
+| Professions in P→I | 431 |
+| Industries in I→P | 57 |
+| Professions in P→S | 256 |
+| Skill references | 3,002 (82% resolved) |
 
 | Hop | Traversable | Explainable |
 |-----|-------------|-------------|
-| P→I | 100% | 62.8% |
+| P→I | 100% | 60.3% |
 | I→P | 100% | 100% |
-| P→S | 100% | 83.9% |
-| Multi-hop P→I→P | 100% | 62.8% |
+| P→S | 100% | 81.6% |
+| Multi-hop P→I→P | 100% | 60.3% |
 
 #### CI Validation Pipeline
 
@@ -1502,26 +1576,45 @@ The system implements a complete career management workflow with persistent save
 
 ### 8.2 GTM (Go-To-Market) Workflow
 
-Three-stage kanban workflow for career progression:
+The sidebar's **Saved** section provides a progressive kanban-style workflow that guides users from company discovery to job application and networking. Each column represents a stage in the career search process, with actions that advance items to the next stage.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                          GTM WORKFLOW PIPELINE                               │
+│                     SAVED SECTION - KANBAN UI FLOW                           │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│  ┌──────────────┐    ┌──────────────┐    ┌───────────────────┐              │
-│  │  INTERESTED  │───▶│  SHORTLIST   │───▶│ CONNECT & ENGAGE  │              │
-│  │  (Companies) │    │    (Jobs)    │    │   (Networking)    │              │
-│  └──────────────┘    └──────────────┘    └───────────────────┘              │
-│        │                    │                     │                          │
-│        ▼                    ▼                     ▼                          │
-│  • Saved from chat    • Jobs discovered    • Target connections             │
-│  • Status tracking    • Per-company list   • Industry recruiters            │
-│  • Match scores       • Application URLs   • Connection strategies          │
-│                       • Relevance reasons  • Industry events                │
+│  COLUMN 1              COLUMN 2              COLUMN 3                        │
+│  ┌──────────────┐      ┌──────────────┐      ┌───────────────────┐          │
+│  │  INTERESTED  │      │  SHORTLIST   │      │ CONNECT & ENGAGE  │          │
+│  │  (Companies) │      │    (Jobs)    │      │   (Networking)    │          │
+│  └──────────────┘      └──────────────┘      └───────────────────┘          │
+│        │                     │                      │                        │
+│        │ Click               │ Click                │ Shows:                 │
+│        │ "View Jobs"         │ "Add to             │                        │
+│        │                     │  Shortlist"          │ • People at company    │
+│        ▼                     ▼                      │ • External recruiters  │
+│  ┌──────────────┐      ┌──────────────┐            │ • Industry events      │
+│  │ Jobs panel   │ ───▶ │ Shortlisted  │ ──────────▶│ • Connection tips      │
+│  │ expands with │      │ jobs appear  │            │                        │
+│  │ real listings│      │ here         │ Click      └───────────────────────┘│
+│  └──────────────┘      └──────────────┘ "Connect"                            │
+│                                                                              │
+│  UI BEHAVIOR:                                                                │
+│  • Click company card → Jobs panel slides in from right                     │
+│  • Click job's "+" → Job moves to Shortlist column                         │
+│  • Click "Connect" on shortlisted job → Networking column populates         │
+│  • All columns visible simultaneously (kanban board layout)                  │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
+
+**Column Details:**
+
+| Column | Content | User Actions |
+|--------|---------|--------------|
+| **Interested** | Companies saved from chat | "View Jobs" → expands job listings |
+| **Shortlist** | Jobs user wants to pursue | "Connect" → generates networking guidance |
+| **Connect & Engage** | Per-job networking intel | People, recruiters, events, strategies |
 
 ### 8.3 Database Schema
 
@@ -1973,6 +2066,9 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | **v3.0 Node Reduction** | 2024-12-14 | 16 → 7 nodes (56% reduction) |
 | **v3.1 Hexagonal** | 2024-12-15 | Clean separation: workflow → orchestration → domains |
 | **Scoring Simplification** | 2024-12-14 | 14-dim → 6-factor, 1200 lines deleted |
+| **Key-Based Normalization** | 2024-12-19 | `normalized_keys` for guaranteed graph joins |
+| **Ontology Expansion** | 2024-12-19 | 431 P→I mappings, 57 I→P industries, balanced coverage |
+| **Key-First Search (Phase 1A)** | 2024-12-20 | Search uses `get_db_label_terms(key)` for consistent lookups |
 
 ### 12.2 v3.1 Hexagonal Architecture
 

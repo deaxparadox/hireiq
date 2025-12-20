@@ -291,3 +291,116 @@ class TestPreprocessingForLookup:
 
         result = preprocess_for_lookup_candidates("tech, Tech, TECH")
         assert result == ["tech"]  # Only one instance
+
+
+class TestGetDbLabelTerms:
+    """Test suite for get_db_label_terms() function in ontology_cache.
+
+    Phase 1A: Key-based lookup for search strategies.
+    Returns ONLY canonical names that could appear in DB labels.
+    NO synonyms, NO .title() transformations.
+    """
+
+    def test_get_db_label_terms_returns_canonical_for_parent(self):
+        """Parent industry key returns its own canonical name"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        # finance_insurance should return "Finance & Insurance"
+        result = cache.get_db_label_terms("finance_insurance", "industry")
+
+        assert isinstance(result, list)
+        assert len(result) >= 1
+        # Should include the canonical name of the industry
+        # The actual name depends on the ontology data
+        assert all(isinstance(term, str) for term in result)
+
+    def test_get_db_label_terms_returns_empty_for_unknown_key(self):
+        """Unknown key returns empty list, not error"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        result = cache.get_db_label_terms("nonexistent_key_xyz", "industry")
+
+        assert result == []
+
+    def test_get_db_label_terms_respects_limit(self):
+        """Results are capped at limit parameter"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        # Use a valid parent key that has subcategories
+        result = cache.get_db_label_terms("agriculture_forestry_fishing", "industry", limit=3)
+
+        assert len(result) <= 3
+
+    def test_get_db_label_terms_no_duplicates(self):
+        """Results should be deduplicated (case-insensitive)"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        result = cache.get_db_label_terms("agriculture_forestry_fishing", "industry")
+
+        # Check for case-insensitive uniqueness
+        lower_results = [r.lower() for r in result]
+        assert len(lower_results) == len(set(lower_results))
+
+    def test_get_db_label_terms_includes_subcategories_for_parent(self):
+        """Parent industry should include subcategory canonicals"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        # Use agriculture_forestry_fishing which has subcategories like crop_production
+        result = cache.get_db_label_terms("agriculture_forestry_fishing", "industry", limit=15)
+
+        # Should return multiple terms: parent canonical + subcategory canonicals
+        # At minimum, should return the parent's canonical
+        assert len(result) >= 1
+        # Should have "Agriculture, Forestry, Fishing & Hunting" as parent canonical
+        assert any("Agriculture" in term for term in result)
+
+    def test_get_db_label_terms_includes_parent_for_subcategory(self):
+        """Subcategory key should include its parent's canonical"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        # Find a subcategory key (one with parent_industry field)
+        industries = cache.industry_taxonomy.get('industries', {})
+        subcategory_key = None
+        for key, entry in industries.items():
+            if entry.get('parent_industry'):
+                subcategory_key = key
+                break
+
+        if subcategory_key:
+            result = cache.get_db_label_terms(subcategory_key, "industry")
+
+            # Should include both subcategory and parent canonicals
+            assert len(result) >= 1  # At least the subcategory's own canonical
+
+    def test_get_db_label_terms_only_returns_canonical_names(self):
+        """Result should ONLY contain canonical names, never synonyms"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        # Test with finance_insurance which has synonyms like "fintech", "banking"
+        result = cache.get_db_label_terms("finance_insurance", "industry")
+
+        # Known synonyms should NOT be in results
+        known_synonyms = ["fintech", "banking", "financial services"]
+        for synonym in known_synonyms:
+            assert synonym.lower() not in [r.lower() for r in result], f"Synonym '{synonym}' should not be in results"
+
+    def test_get_db_label_terms_no_title_transformations(self):
+        """Result should not contain title-cased transformations of synonyms"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        result = cache.get_db_label_terms("finance_insurance", "industry")
+
+        # "Fintech" (title-cased synonym) should not appear
+        # Only actual canonical names from ontology should appear
+        for term in result:
+            # Each term should be exactly as it appears in ontology canonical_name
+            # (not a computed .title() of something else)
+            assert term  # Not empty

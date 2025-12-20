@@ -46,16 +46,36 @@ async def supabase_fuzzy_match(
     """
     companies = []
 
-    # Support both single industry and multiple industries (cross-industry search)
+    # ═══════════════════════════════════════════════════════════════
+    # PHASE 1A: Key-first lookup - use ontology key if available
+    # Keys provide consistent DB-matchable canonical names
+    # Fallback: Use industry string as before (backward compatible)
+    # ═══════════════════════════════════════════════════════════════
     industry_terms = []
-    if filters.get("industries"):
-        # Multiple industries from cross-industry enrichment
-        industry_terms = filters["industries"]
-        logger.info(f"[{thread_id}] Cross-industry fuzzy search: {len(industry_terms)} industries")
-    elif filters.get("industry"):
-        # Single industry (backward compatibility)
-        industry_terms = [filters["industry"]]
-        logger.info(f"[{thread_id}] Single industry fuzzy search: {filters['industry']}")
+    normalized_keys = filters.get("_normalized_keys", {})
+    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+
+    if industry_key:
+        # Key exists - get DB-matchable canonical names from ontology
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        db_labels = cache.get_db_label_terms(industry_key, "industry", limit=15)
+        if db_labels:
+            industry_terms = db_labels
+            logger.info(f"[{thread_id}] 🔑 PHASE1A: Fuzzy key-first: key='{industry_key}' → {len(db_labels)} DB labels")
+        else:
+            logger.warning(f"[{thread_id}] 🔑 PHASE1A: Key '{industry_key}' returned no DB labels, falling back to string")
+
+    # Fallback: Use industry strings as before (backward compatible)
+    if not industry_terms:
+        if filters.get("industries"):
+            # Multiple industries from cross-industry enrichment
+            industry_terms = filters["industries"]
+            logger.info(f"[{thread_id}] Cross-industry fuzzy search: {len(industry_terms)} industries")
+        elif filters.get("industry"):
+            # Single industry (backward compatibility)
+            industry_terms = [filters["industry"]]
+            logger.info(f"[{thread_id}] Single industry fuzzy search: {filters['industry']}")
 
     if not industry_terms:
         return []

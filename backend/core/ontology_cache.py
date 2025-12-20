@@ -1289,6 +1289,132 @@ class OntologyCache:
             }
 
     # ============================================
+    # DB LABEL LOOKUP METHODS
+    # For key-based search in downstream nodes
+    # Added as part of key-based lookup implementation (2024-12-20)
+    # ============================================
+
+    def _find_industry_entry_with_parent(self, key: str) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+        """
+        Find industry entry by key, return (entry, parent_entry).
+
+        Since industry_taxonomy is flattened, subcategories have a 'parent_industry'
+        field pointing to their parent's key.
+
+        Returns:
+            (entry, None) if top-level industry (no parent_industry field)
+            (entry, parent) if subcategory (has parent_industry field)
+            (None, None) if not found
+        """
+        industries = self.industry_taxonomy.get('industries', {})
+
+        # Check if key exists
+        entry = industries.get(key)
+        if not entry:
+            return None, None
+
+        # Check if this entry has a parent (meaning it's a subcategory)
+        parent_key = entry.get('parent_industry')
+        if parent_key:
+            parent_entry = industries.get(parent_key)
+            return entry, parent_entry
+
+        # No parent - this is a top-level entry
+        return entry, None
+
+    def get_db_label_terms(self, key: str, taxonomy_type: str = "industry", limit: int = 15) -> List[str]:
+        """
+        Get DB-matchable terms for an ontology key.
+
+        Returns ONLY canonical names that could appear in DB labels.
+        NO synonyms, NO .title() transformations.
+
+        For industries:
+          - Matched entry canonical name
+          - Subcategory canonicals (if this is a parent entry)
+          - Parent canonical (if this is a subcategory)
+
+        Args:
+            key: Ontology key (e.g., "finance_insurance")
+            taxonomy_type: "industry" or "profession"
+            limit: Max terms to return (default 15)
+
+        Returns:
+            List of canonical names, e.g., ["Finance & Insurance", "Financial Technology", ...]
+
+        Note (documented limitation):
+            Only matches DB labels present as canonicals (parent/subcategories).
+            No synonym-based label expansion. "Investment Banking" won't be found
+            via "banking" unless it's an ontology canonical.
+        """
+        terms = []
+
+        if taxonomy_type == "industry":
+            entry, parent_entry = self._find_industry_entry_with_parent(key)
+            if entry:
+                # 1. Matched entry canonical
+                canonical = entry.get("canonical_name")
+                if canonical:
+                    terms.append(canonical)
+
+                # 2. If this is a parent, add subcategory canonicals
+                # Since taxonomy is flattened, find all entries with parent_industry == key
+                if not entry.get('parent_industry'):
+                    # This is a top-level entry - find children
+                    industries = self.industry_taxonomy.get('industries', {})
+                    for child_key, child_entry in industries.items():
+                        if child_entry.get('parent_industry') == key:
+                            child_canonical = child_entry.get('canonical_name')
+                            if child_canonical:
+                                terms.append(child_canonical)
+
+                # 3. If this is a subcategory, add parent canonical
+                if parent_entry:
+                    parent_canonical = parent_entry.get("canonical_name")
+                    if parent_canonical:
+                        terms.append(parent_canonical)
+
+                # NO SYNONYMS - they're for normalization, not DB search
+
+        elif taxonomy_type == "profession":
+            professions = self.profession_taxonomy.get('professions', {})
+            entry = professions.get(key)
+            if entry:
+                canonical = entry.get("canonical_name")
+                if canonical:
+                    terms.append(canonical)
+
+                # Check for parent profession
+                parent_key = entry.get('parent_profession')
+                if parent_key:
+                    parent_entry = professions.get(parent_key)
+                    if parent_entry:
+                        parent_canonical = parent_entry.get("canonical_name")
+                        if parent_canonical:
+                            terms.append(parent_canonical)
+
+                # Find children (if this is a parent)
+                if not entry.get('parent_profession'):
+                    for child_key, child_entry in professions.items():
+                        if child_entry.get('parent_profession') == key:
+                            child_canonical = child_entry.get('canonical_name')
+                            if child_canonical:
+                                terms.append(child_canonical)
+
+                # NO SYNONYMS
+
+        # Dedupe while preserving order
+        seen = set()
+        unique = []
+        for t in terms:
+            t_lower = t.lower()
+            if t_lower not in seen:
+                seen.add(t_lower)
+                unique.append(t)
+
+        return unique[:limit]
+
+    # ============================================
     # FIELD MAPPING METHODS
     # Replaces KNOWN_PHRASES/KNOWN_ACRONYMS with configurable system
     # Added as part of architecture audit (2024-11-29)
