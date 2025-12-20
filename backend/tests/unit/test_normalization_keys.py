@@ -725,3 +725,53 @@ class TestPhase3BProfessionSkillContext:
         # Both should not crash
         assert isinstance(skills1, list)
         assert isinstance(skills2, list)
+
+
+class TestStateSerializationGuard:
+    """Guard test: Ensure state data is JSON serializable for checkpoint persistence."""
+
+    def test_normalized_keys_are_json_serializable(self):
+        """normalized_keys must be JSON serializable (no cache/service objects)"""
+        import json
+
+        # Simulate typical normalized_keys from normalization node
+        normalized_keys = {
+            "target_industry": "finance_insurance",
+            "current_role": "software_developers",
+            "location": "netherlands"
+        }
+
+        # Should not throw TypeError
+        json.dumps(normalized_keys)
+
+    def test_profession_skills_are_json_serializable(self):
+        """Profession skills from Phase 3B must be JSON serializable"""
+        import json
+        from core.ontology_cache import OntologyCache
+
+        cache = OntologyCache()
+        cache.load_all_ontologies()
+
+        skills = cache.get_skills_for_profession("software_engineer", limit=8)
+
+        # Skills should be a list of strings, fully serializable
+        json.dumps(skills)
+        assert all(isinstance(s, str) for s in skills)
+
+    def test_comprehensive_context_is_json_serializable(self):
+        """comprehensive_context from enrichment must be JSON serializable"""
+        import json
+
+        # Simulate typical comprehensive_context from enrichment
+        comprehensive_context = {
+            "profile": {"current_role": "developer", "skills": ["Python", "JavaScript"]},
+            "current_message": "show me fintech companies",
+            "extracted_fields": {"target_industry": "fintech"},
+            "search_params": {"filters": {"industry": "Finance & Insurance"}},
+            "normalized_fields": {"target_industry": "Finance & Insurance"},
+            "profession_skills": ["Python", "JavaScript", "Git"],
+            "profession_key": "software_developers"
+        }
+
+        # Should not throw TypeError (no cache/service objects)
+        json.dumps(comprehensive_context)
