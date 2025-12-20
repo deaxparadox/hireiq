@@ -2245,7 +2245,9 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     profession_key = normalized_keys.get("target_role") or normalized_keys.get("current_role") if normalized_keys else None
 
     # Only expand if: profession exists, no industry specified, and no industry in filters
-    if profession_key and not industry_key and not params["filters"].get("industry"):
+    # Check BOTH singular and plural forms to respect user's explicit industry intent
+    has_industry_filter = params["filters"].get("industry") or params["filters"].get("industries")
+    if profession_key and not industry_key and not has_industry_filter:
         try:
             from services.career_graph_service import CareerGraphService
             service = CareerGraphService()
