@@ -9,6 +9,7 @@ from core.llm import llm
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import log_workflow_summary
+from config.settings import Settings
 # NOTE: search_recruiters import removed - recruiters now come from parallel search in search node
 from typing import Dict, Any, List
 import json
@@ -16,6 +17,9 @@ import logging
 import statistics
 from collections import Counter
 from datetime import datetime
+
+# Load settings for feature flags
+_settings = Settings()
 
 # Configure detailed logging
 logger = logging.getLogger(__name__)
@@ -369,6 +373,10 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
                 "continuation": is_continuation,
                 "total_available": len(companies_to_display),
                 "query_override_info": query_results.get("query_override_info", {})
+            },
+            # Server-driven feature flags for frontend UI elements
+            "features": {
+                "show_graph_enrich": _settings.enable_graph_enrich
             }
         }
         

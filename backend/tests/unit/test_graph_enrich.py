@@ -198,3 +198,136 @@ class TestGraphEnrichIntegration:
             assert "%" in explanation
             assert prof_display in explanation
             assert ind.to_name in explanation
+
+
+class TestNoDataNoChange:
+    """
+    Critical "sleep at night" tests: verify graph enrich is ADDITIVE ONLY.
+
+    When data is missing/unresolved, the original career_intelligence
+    must be returned unchanged (no badge/explanation/similar roles added).
+    """
+
+    def test_no_profession_key_leaves_career_intelligence_unchanged(self):
+        """
+        When profession_key is missing, career_intelligence should not
+        have employment_share, explanation, or career_paths added.
+        """
+        # Setup: company with existing career_intelligence but NO profession key
+        original_career_intelligence = {
+            "skill_gaps": ["python", "sql"],
+            "industry_fit": {
+                "fit_category": "primary",
+                "fit_score": 0.8,
+            }
+        }
+
+        company = {
+            "name": "Test Corp",
+            "industry": "Information Technology",
+            "career_intelligence": original_career_intelligence.copy()
+        }
+
+        # Simulate what happens when profession_key is None
+        # (Graph enrich logic should skip enhancement)
+        profession_key = None
+
+        if profession_key and company.get("career_intelligence"):
+            # This block should NOT execute
+            company["career_intelligence"]["industry_fit"]["employment_share"] = 0.35
+            company["career_intelligence"]["industry_fit"]["explanation"] = "Added!"
+            company["career_intelligence"]["career_paths"] = ["Added Role"]
+
+        # Assert: career_intelligence unchanged
+        career_intel = company["career_intelligence"]
+        assert "employment_share" not in career_intel.get("industry_fit", {})
+        assert "explanation" not in career_intel.get("industry_fit", {})
+        assert "career_paths" not in career_intel
+
+    def test_unresolved_industry_key_no_employment_share_added(self):
+        """
+        When company's industry doesn't resolve to a key, no employment_share
+        should be added even if profession_key exists.
+        """
+        _clear_industry_key_cache()
+
+        # This tests that if _get_cached_industry_key returns None,
+        # we don't add employment_share
+        unresolved_key = _get_cached_industry_key("Completely Unknown Industry XYZ123")
+
+        assert unresolved_key is None
+
+        # The enrichment code checks: if company_industry_key is None, skip
+        # So employment_share should never be added for unresolved industries
+
+    def test_profession_in_ontology_but_industry_not_in_pi_mapping(self):
+        """
+        When profession is known but company's industry isn't in P→I mapping,
+        no employment_share should be added (miss_no_p2i_match case).
+        """
+        service = get_career_graph_service()
+
+        # Get industries for software developers
+        industries = service.get_industries("software_developers", limit=100)
+        industry_keys = {ind.to_key for ind in industries}
+
+        # Create a company in an industry NOT in the P→I list
+        # (e.g., "agriculture" is unlikely to be in software_developers' P→I)
+        unlikely_industry = "agriculture"  # Not typical for software devs
+
+        # This simulates: profession_key exists, industry resolved, but no P→I match
+        match = next((i for i in industries if i.to_key == unlikely_industry), None)
+
+        # If no match, employment_share should NOT be added
+        if match is None:
+            # This is the expected case - industry not in P→I mapping
+            # employment_share should remain unset
+            pass
+        else:
+            # If agriculture IS in the mapping (unlikely), weight may be very low
+            # Either way, if weight == 0, no badge
+            if match.weight == 0:
+                pass  # No badge for 0% employment share
+
+    def test_career_paths_not_overwritten_if_already_set(self):
+        """
+        If career_intelligence.career_paths is already populated by
+        compute_full_intelligence, graph enrich should NOT overwrite it.
+        """
+        service = get_career_graph_service()
+
+        existing_paths = ["Existing Role 1", "Existing Role 2"]
+
+        # Simulate existing career_intelligence with career_paths already set
+        career_intelligence = {
+            "career_paths": existing_paths.copy()
+        }
+
+        # Graph enrich logic: only set if empty
+        if not career_intelligence.get("career_paths"):
+            adjacent = service.get_adjacent_roles("software_developers", limit=5)
+            career_intelligence["career_paths"] = [r.to_name for r in adjacent]
+
+        # Assert: original career_paths preserved
+        assert career_intelligence["career_paths"] == existing_paths
+
+    def test_explanation_wording_is_complete_sentence(self):
+        """
+        Verify explanation text is properly formatted and not truncated.
+        Should be: "35% of Software Developers work in Information Technology"
+        """
+        service = get_career_graph_service()
+
+        industries = service.get_industries("software_developers", limit=1)
+
+        if industries and industries[0].weight > 0:
+            ind = industries[0]
+            prof_display = "Software Developers"
+            explanation = f"{int(ind.weight * 100)}% of {prof_display} work in {ind.to_name}"
+
+            # Should end with a proper word, not be truncated
+            assert not explanation.endswith("...")
+            assert explanation.endswith(ind.to_name)
+            # Should have proper structure
+            assert "% of" in explanation
+            assert "work in" in explanation

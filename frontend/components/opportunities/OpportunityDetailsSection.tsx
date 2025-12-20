@@ -6,14 +6,17 @@ import React from 'react';
 import { ChevronDown, ChevronUp, Mail, Phone, Linkedin, Globe, ArrowRight, Users } from 'lucide-react';
 import type { OpportunityDetailsSectionProps, Company } from './types';
 
-// Feature flag for graph enrich UI elements
-const SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
+// Environment variable fallback for graph enrich UI elements
+const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
 
 export default function OpportunityDetailsSection({
   opportunity,
   isExpanded,
   onToggle,
+  showGraphEnrich,
 }: OpportunityDetailsSectionProps) {
+  // Use server-driven flag if provided, otherwise fall back to env var
+  const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
   const isCompany = 'industry' in opportunity;
   const company = isCompany ? (opportunity as Company) : null;
 
@@ -81,7 +84,7 @@ export default function OpportunityDetailsSection({
       {isExpanded && (
         <div className="mt-4 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
           {/* Similar roles (graph enrich) - P→I→P adjacent roles */}
-          {SHOW_GRAPH_ENRICH && isCompany && company?.career_intelligence?.career_paths &&
+          {shouldShowGraphEnrich && isCompany && company?.career_intelligence?.career_paths &&
            company.career_intelligence.career_paths.length > 0 && (
             <div className="flex items-start gap-2 text-xs text-gray-600">
               <Users className="w-3.5 h-3.5 text-gray-400 mt-0.5 flex-shrink-0" />

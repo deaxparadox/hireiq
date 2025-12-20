@@ -115,6 +115,7 @@ export interface OpportunityCardProps {
   onSave?: (opportunity: Opportunity) => void;
   isSaved?: boolean;
   onCardClick?: () => void;
+  showGraphEnrich?: boolean;  // Server-driven feature flag (overrides env var)
 }
 
 export interface OpportunityCardHeaderProps {
@@ -123,6 +124,7 @@ export interface OpportunityCardHeaderProps {
   onSave?: (opportunity: Opportunity) => void;
   isSaved?: boolean;
   isSaving?: boolean;
+  showGraphEnrich?: boolean;  // Server-driven feature flag
 }
 
 export interface OpportunityValueSectionProps {
@@ -132,10 +134,12 @@ export interface OpportunityValueSectionProps {
   // Graph enrich: industry fit explanation (e.g., "35% of Software Developers work in Information")
   industryFitExplanation?: string;
   industryFitShare?: number;
+  showGraphEnrich?: boolean;  // Server-driven feature flag
 }
 
 export interface OpportunityDetailsSectionProps {
   opportunity: Opportunity;
   isExpanded: boolean;
   onToggle: () => void;
+  showGraphEnrich?: boolean;  // Server-driven feature flag
 }

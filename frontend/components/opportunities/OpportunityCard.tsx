@@ -13,6 +13,7 @@ export default function OpportunityCard({
   onSave,
   isSaved = false,
   onCardClick,
+  showGraphEnrich,
 }: OpportunityCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -135,6 +136,7 @@ export default function OpportunityCard({
         onSave={onSave ? handleSave : undefined}
         isSaved={isSaved}
         isSaving={isSaving}
+        showGraphEnrich={showGraphEnrich}
       />
 
       {/* Value Section */}
@@ -144,6 +146,7 @@ export default function OpportunityCard({
         accentColor={accentColor}
         industryFitExplanation={industryFitExplanation}
         industryFitShare={industryFitShare}
+        showGraphEnrich={showGraphEnrich}
       />
 
       {/* Collapsible Details */}
@@ -151,6 +154,7 @@ export default function OpportunityCard({
         opportunity={opportunity}
         isExpanded={isExpanded}
         onToggle={() => setIsExpanded(!isExpanded)}
+        showGraphEnrich={showGraphEnrich}
       />
     </div>
   );

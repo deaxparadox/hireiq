@@ -29,6 +29,13 @@ export interface Message {
 }
 
 /**
+ * Server-driven feature flags returned from backend
+ */
+export interface PanelFeatures {
+  show_graph_enrich?: boolean;  // P→I employment share, P→I→P similar roles
+}
+
+/**
  * PanelData interface - data structure returned from /chat API
  * Contains company results and display metadata
  */
@@ -38,6 +45,7 @@ export interface PanelData {
   inline_display_count?: number;
   isNewSearch?: boolean;
   totalShown?: number;
+  features?: PanelFeatures;  // Server-driven feature flags
 }
 
 /**

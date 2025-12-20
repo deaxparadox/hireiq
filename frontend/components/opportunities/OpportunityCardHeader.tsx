@@ -6,8 +6,8 @@ import React from 'react';
 import { Building2, Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
 import type { OpportunityCardHeaderProps, Company } from './types';
 
-// Feature flag for graph enrich UI elements (Industry Fit badge, explanation, similar roles)
-const SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
+// Environment variable fallback for graph enrich UI elements
+const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
 
 export default function OpportunityCardHeader({
   opportunity,
@@ -15,7 +15,10 @@ export default function OpportunityCardHeader({
   onSave,
   isSaved = false,
   isSaving = false,
+  showGraphEnrich,
 }: OpportunityCardHeaderProps) {
+  // Use server-driven flag if provided, otherwise fall back to env var
+  const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
   const isCompany = 'industry' in opportunity;
   const company = isCompany ? (opportunity as Company) : null;
 
@@ -92,7 +95,7 @@ export default function OpportunityCardHeader({
 
       // Industry Fit badge (from graph enrich) - only if employment_share > 0
       // Shows what percentage of professionals in this role work in this industry
-      if (SHOW_GRAPH_ENRICH) {
+      if (shouldShowGraphEnrich) {
         const employmentShare = company.career_intelligence?.industry_fit?.employment_share;
         if (employmentShare && employmentShare > 0) {
           badges.push(

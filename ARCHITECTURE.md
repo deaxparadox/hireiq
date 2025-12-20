@@ -1,6 +1,6 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.6 (Key-Based Downstream Nodes + GTM Workflow)
+**Version:** 3.7 (Graph Enrich Integration)
 **Last Updated:** 2025-12-20
 **Status:** Production-Ready ✅ Audited
 
@@ -1424,6 +1424,118 @@ Keys in mapping files that don't exist in taxonomy are **acceptable**:
 
 Future taxonomy backfill improves explainability without breaking traversal.
 
+### 6.7 Graph Enrich Integration (December 2024)
+
+**Purpose:** Enhance company cards with statistical career intelligence from P→I and P→I→P graph walks.
+
+#### Data Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                     GRAPH ENRICH PIPELINE                                │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  Enrichment Node (after compute_full_intelligence)                       │
+│       │                                                                  │
+│       ▼                                                                  │
+│  ┌─────────────────────────────────────────────────────────────────┐    │
+│  │  1. GET PROFESSION KEY                                          │    │
+│  │     normalized_keys.current_role OR profile.target_role         │    │
+│  └─────────────────────────────────────────────────────────────────┘    │
+│       │                                                                  │
+│       ▼                                                                  │
+│  ┌─────────────────────────────────────────────────────────────────┐    │
+│  │  2. GET INDUSTRY KEY (with per-batch caching)                   │    │
+│  │     company.industry → ontology_cache.lookup_term()             │    │
+│  │     Cache hit: O(1) | Cache miss: ontology lookup               │    │
+│  └─────────────────────────────────────────────────────────────────┘    │
+│       │                                                                  │
+│       ▼                                                                  │
+│  ┌─────────────────────────────────────────────────────────────────┐    │
+│  │  3. P→I EMPLOYMENT SHARE                                        │    │
+│  │     CareerGraphService.get_industries(profession_key)           │    │
+│  │     Find match for company's industry_key                       │    │
+│  │     If weight > 0:                                              │    │
+│  │       career_intelligence.industry_fit.employment_share = weight│    │
+│  │       career_intelligence.industry_fit.explanation =            │    │
+│  │         "35% of Software Developers work in Information Technology"│  │
+│  └─────────────────────────────────────────────────────────────────┘    │
+│       │                                                                  │
+│       ▼                                                                  │
+│  ┌─────────────────────────────────────────────────────────────────┐    │
+│  │  4. P→I→P ADJACENT ROLES (only if career_paths empty)           │    │
+│  │     CareerGraphService.get_adjacent_roles(profession_key)       │    │
+│  │     career_intelligence.career_paths = [role.to_name, ...]      │    │
+│  └─────────────────────────────────────────────────────────────────┘    │
+│                                                                          │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+#### Backend Integration
+
+**File:** `backend/graph/nodes/enrichment/enrichment.py`
+**Service:** `backend/services/career_graph_service.py`
+
+```python
+# Enrich existing career_intelligence with graph data
+if profession_key and career_intelligence:
+    graph_service = get_career_graph_service()
+
+    # P→I: Get employment share for company's industry
+    industries = graph_service.get_industries(profession_key, limit=10)
+    company_industry_key = _get_cached_industry_key(company_industry)
+
+    if match and match.weight > 0:
+        career_intelligence["industry_fit"]["employment_share"] = match.weight
+        career_intelligence["industry_fit"]["explanation"] = (
+            f"{int(match.weight * 100)}% of {prof_display} work in {match.to_name}"
+        )
+
+    # P→I→P: Get adjacent roles (preserve existing if set)
+    if not career_intelligence.get("career_paths"):
+        adjacent = graph_service.get_adjacent_roles(profession_key, limit=5)
+        career_intelligence["career_paths"] = [r.to_name for r in adjacent]
+```
+
+#### Frontend Display
+
+**Feature Flag:** `NEXT_PUBLIC_SHOW_GRAPH_ENRICH=true`
+
+| Component | Element | Condition |
+|-----------|---------|-----------|
+| `OpportunityCardHeader.tsx` | Industry Fit badge ("Industry fit: 35%") | `employment_share > 0` |
+| `OpportunityValueSection.tsx` | Explanation line (italic, muted) | `employment_share > 0` AND `explanation` exists |
+| `OpportunityDetailsSection.tsx` | Similar roles (comma-separated, max 3) | `career_paths.length > 0` |
+
+**UX Rules:**
+- No fallback text ("Unknown", "Common") - omit entirely if no data
+- Badge only shows percentage, no qualitative labels
+- Similar roles capped at 3 for visual density
+- All elements hidden when flag is OFF
+
+#### Metrics (Granular MISS Breakdown)
+
+```python
+GRAPH_ENRICH_METRICS = {
+    "hit": 0,                    # employment_share OR career_paths set
+    "miss_no_profession": 0,     # No profession_key available
+    "miss_industry_unresolved": 0,  # Industry key lookup failed
+    "miss_no_p2i_match": 0,      # Industry resolved but not in P→I list
+    "error": 0,                  # Service threw exception
+}
+```
+
+**Logging:**
+```
+[thread_id] GraphEnrich: HIT=7 MISS(prof=0, ind=2, p2i=1) ERROR=0 latency=12ms
+```
+
+#### Performance
+
+- **Industry key cache:** Per-enrichment-batch, avoids repeated ontology lookups
+- **Expected latency:** <5ms per company (in-memory graph service)
+- **Graceful degradation:** Service failures leave existing `career_intelligence` unchanged
+
 ---
 
 ## 7. Data Flow Example
@@ -2085,6 +2197,7 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | **Context Filter Keys (Phase 2)** | 2024-12-20 | Location filtering uses `database_locations` from ontology |
 | **Routing Key Confidence (Phase 3A)** | 2024-12-20 | Route to clarification when key lookup fails (unmapped terms) |
 | **Enrichment Skill Context (Phase 3B)** | 2024-12-20 | Profession key → core skills for richer match explanations |
+| **Graph Enrich Integration** | 2024-12-20 | P→I employment share + P→I→P adjacent roles in enrichment |
 
 ### 12.2 v3.1 Hexagonal Architecture
 
@@ -2122,6 +2235,7 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | **Preference Filtering** | Visa, salary, language across all search systems |
 | **Quality Filtering** | 8-10 best matches, not 20 |
 | **Profile Alignment** | 27-field profile with priorities |
+| **Graph Enrich UI** | Industry fit badge, explanation line, similar roles in company cards |
 
 **Full Details:** See `docs/` folder for implementation specifics
 

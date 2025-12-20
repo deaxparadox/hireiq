@@ -61,6 +61,9 @@ class Settings(BaseSettings):
     job_verification_timeout: int = int(os.getenv("JOB_VERIFICATION_TIMEOUT", "5"))  # seconds per company
     min_companies_with_jobs: int = int(os.getenv("MIN_COMPANIES_WITH_JOBS", "3"))  # expand search if below this
 
+    # Feature Flags for UI Elements
+    enable_graph_enrich: bool = os.getenv("ENABLE_GRAPH_ENRICH", "True").lower() == "true"
+
     # Grounded Job Verification Settings (replaces snippet-based verification)
     enable_grounded_job_verification: bool = os.getenv("ENABLE_GROUNDED_JOB_VERIFICATION", "False").lower() == "true"
     enable_llm_job_verification: bool = os.getenv("ENABLE_LLM_JOB_VERIFICATION", "False").lower() == "true"  # Optional LLM verify top jobs

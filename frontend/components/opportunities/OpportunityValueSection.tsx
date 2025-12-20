@@ -6,8 +6,8 @@ import React from 'react';
 import { Lightbulb, Target } from 'lucide-react';
 import type { OpportunityValueSectionProps } from './types';
 
-// Feature flag for graph enrich UI elements
-const SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
+// Environment variable fallback for graph enrich UI elements
+const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
 
 export default function OpportunityValueSection({
   whyYouFit,
@@ -15,14 +15,17 @@ export default function OpportunityValueSection({
   accentColor,
   industryFitExplanation,
   industryFitShare,
+  showGraphEnrich,
 }: OpportunityValueSectionProps) {
+  // Use server-driven flag if provided, otherwise fall back to env var
+  const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
   // Don't render if no content
   if (!whyYouFit && (!positioningAdvice || positioningAdvice.length === 0)) {
     return null;
   }
 
   // Only show explanation if flag is on, share > 0, AND explanation exists
-  const showIndustryFitExplanation = SHOW_GRAPH_ENRICH &&
+  const showIndustryFitExplanation = shouldShowGraphEnrich &&
     industryFitShare &&
     industryFitShare > 0 &&
     industryFitExplanation;
