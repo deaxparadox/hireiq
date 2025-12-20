@@ -1,6 +1,6 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.5 (Key-First Search + GTM Workflow)
+**Version:** 3.6 (Key-Based Downstream Nodes + GTM Workflow)
 **Last Updated:** 2025-12-20
 **Status:** Production-Ready ✅ Audited
 
@@ -1230,7 +1230,19 @@ cache.get_db_label_terms("fintech", "industry")
    - Phase 1B: If profession key exists but no industry → P→I graph walk via `CareerGraphService`
    - Searches DB with canonical names from ontology
    - Falls back to string-based search if no key available
-4. **Graph Service**: Uses `normalized_keys` for guaranteed P→I→P traversals
+4. **Context Filter** node (Phase 2 key-first location):
+   - If `location` key exists → `get_db_label_terms(key, "location")` for `database_locations`
+   - Filters shown companies using exact DB label matching
+   - Falls back to substring matching if no key available
+5. **Routing** node (Phase 3A key confidence):
+   - If `normalized_fields[X]` exists but `normalized_keys[X]` is None → key lookup failed
+   - Routes to clarification for unmapped terms (e.g., misspelled "clean energee")
+   - Guardrails: Don't penalize missing fields, don't override high-confidence intent
+6. **Enrichment** node (Phase 3B profession skill context):
+   - If `current_role` or `target_role` key exists → `get_skills_for_profession(key)`
+   - Uses profession skills to enrich match explanations when user skills sparse
+   - Falls back gracefully (empty list) if mapping not found
+7. **Graph Service**: Uses `normalized_keys` for guaranteed P→I→P traversals
 
 #### Extraction → Normalization Contract (2024-12)
 
@@ -2070,6 +2082,9 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | **Ontology Expansion** | 2024-12-19 | 431 P→I mappings, 57 I→P industries, balanced coverage |
 | **Key-First Search (Phase 1A)** | 2024-12-20 | Search uses `get_db_label_terms(key)` for consistent lookups |
 | **P→I Graph Walk (Phase 1B)** | 2024-12-20 | Profession-based industry expansion via `CareerGraphService` |
+| **Context Filter Keys (Phase 2)** | 2024-12-20 | Location filtering uses `database_locations` from ontology |
+| **Routing Key Confidence (Phase 3A)** | 2024-12-20 | Route to clarification when key lookup fails (unmapped terms) |
+| **Enrichment Skill Context (Phase 3B)** | 2024-12-20 | Profession key → core skills for richer match explanations |
 
 ### 12.2 v3.1 Hexagonal Architecture
 
