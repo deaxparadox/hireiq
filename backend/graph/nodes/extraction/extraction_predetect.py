@@ -591,6 +591,9 @@ def detect_terms_with_ontology(message: str) -> Dict[str, str]:
         # Only set if not already set (first match wins for each field)
         if field_name not in extracted:
             extracted[field_name] = detected.canonical
+            # TEMP: _raw_*_token is used only for LLM hinting.
+            # Remove once hinting reads from raw_extractions directly.
+            extracted[f'_raw_{field_name}_token'] = detected.term
             logger.info(
                 f"✅ Ontology detected: '{detected.term}' → {field_name}: '{detected.canonical}' "
                 f"(confidence: {detected.confidence:.2f}, method: {detected.match_method})"

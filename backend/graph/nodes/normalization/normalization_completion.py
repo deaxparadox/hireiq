@@ -11,9 +11,67 @@ Handles:
 import json
 import logging
 import os
+import re
 from typing import Dict, Any, List, Tuple, Optional
 
 logger = logging.getLogger(__name__)
+
+
+# =====================================================
+# PREPROCESSING FOR ONTOLOGY LOOKUP
+# =====================================================
+
+# Noise words that should never be returned as candidates
+NOISE_WORDS = {'the', 'a', 'an', 'in', 'of', 'for', 'to', 'and', 'or'}
+
+
+def preprocess_for_lookup_candidates(value: str) -> List[str]:
+    """
+    Prepare lookup candidates for ontology matching.
+
+    For ontology lookup only - not for display or other purposes.
+    Cleans noise, splits multi-values, caps at 5 candidates.
+
+    Returns list of candidates to try in order.
+    - Splits on: comma, and, or, slash (NOT & to preserve "R&D", "Finance & Insurance")
+    - Strips: companies, industry, sector, jobs, roles, field, firms
+    - Lowercases for matching
+    - NEVER returns empty strings or pure noise words
+    """
+    if not value:
+        return []
+
+    # Split on common separators
+    # NOTE: Do NOT split on & - would mangle "R&D", "Sales & Marketing", "Finance & Insurance"
+    parts = re.split(r'\s*[,/]\s*|\s+and\s+|\s+or\s+', value, flags=re.IGNORECASE)
+
+    candidates = []
+    noise_suffixes = [' companies', ' company', ' sector', ' industry', ' field',
+                      ' firms', ' jobs', ' roles', ' positions', ' opportunities']
+    noise_prefixes = ['the ', 'a ']
+
+    for part in parts:
+        cleaned = part.lower().strip()
+        if not cleaned:
+            continue
+
+        # Strip trailing noise
+        for suffix in noise_suffixes:
+            if cleaned.endswith(suffix):
+                cleaned = cleaned[:-len(suffix)].strip()
+                break
+
+        # Strip leading noise
+        for prefix in noise_prefixes:
+            if cleaned.startswith(prefix):
+                cleaned = cleaned[len(prefix):]
+                break
+
+        # SAFETY: Never return empty or pure noise words
+        if cleaned and cleaned not in NOISE_WORDS and cleaned not in candidates:
+            candidates.append(cleaned)
+
+    return candidates
 
 
 def determine_field_name(type_hint: str, field_hint: str) -> str:
@@ -99,15 +157,44 @@ async def normalize_raw_extractions(
             # Industry/profession/education terms
             field_name = determine_field_name(type_hint, field_hint)
 
+            # =====================================================
+            # PREPROCESSING CONTRACT (2024-12-20)
+            # =====================================================
+            # We preserve surface forms in extraction, but run
+            # lightweight cleanup before ontology lookup:
+            # - Split on: comma, and, or, slash
+            # - Strip noise suffixes: companies, industry, sector
+            # - Cap at 5 candidates (performance guard)
+            # - First valid match wins
+            # =====================================================
+
             # Look up canonical form in ontology
             if ontology_cache and ontology_cache.is_loaded():
-                lookup_result = ontology_cache.lookup_term(term, type_hint)
+                # Preprocess and try candidates in order (max 5 to prevent slowdowns)
+                candidates = preprocess_for_lookup_candidates(term)[:5]
+                lookup_result = None
+
+                for candidate in candidates:
+                    result = ontology_cache.lookup_term(candidate, type_hint)
+                    # IMPORTANT: Check success explicitly - lookup_term may return dict on miss
+                    if result and result.get('canonical'):
+                        lookup_result = result
+                        break  # First successful match wins
+
+                # Fallback only if no candidates were generated (empty input edge case)
+                if not lookup_result and not candidates and term:
+                    lookup_result = ontology_cache.lookup_term(term.lower().strip(), type_hint)
+
                 if lookup_result:
                     canonical = lookup_result['canonical']
                     # Get synonyms for query expansion
                     synonyms = lookup_result.get('synonyms', [])
                 else:
-                    # No match in ontology - use term as-is with title case
+                    # No match in ontology - log for future synonym improvement
+                    logger.info(
+                        f"[{thread_id}] NORMALIZATION_MISS: "
+                        f"term='{term}' candidates={candidates} type={type_hint}"
+                    )
                     canonical = term.title()
                     synonyms = []
             else:
@@ -154,7 +241,7 @@ async def normalize_raw_extractions(
                 'normalized_value': canonical,
                 'raw_input': term,
                 'canonical': canonical,
-                'ontology_key': ontology_key,
+                'normalized_key': ontology_key,  # Use normalized_key for consistency with batch processing
                 'type_hint': type_hint,
                 'field_hint': field_hint,
                 'detection_method': detection_method,

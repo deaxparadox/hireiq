@@ -575,8 +575,10 @@ async def _perform_primary_extraction(message: str, context: str, thread_id: str
     # Safe access - only add hint if we specifically detected an industry
     detected_industry = pre_detected.get('target_industry')
     if detected_industry:
-        acronym_hint = f"\n\n🔍 CRITICAL: Detected technical term '{detected_industry}' in query - MUST extract as target_industry"
-        logger.info(f"[{thread_id}] Injecting acronym hint into LLM prompt: {detected_industry}")
+        # Use raw token for hint (preserves surface form like "fintech" instead of "Financial Technology")
+        raw_token = pre_detected.get('_raw_target_industry_token', detected_industry)
+        acronym_hint = f"\n\n🔍 CRITICAL: Detected '{raw_token}' in query - MUST extract as target_industry"
+        logger.info(f"[{thread_id}] Injecting acronym hint into LLM prompt: {raw_token}")
 
     # Pre-detect career transition patterns before LLM call
     # This helps ensure accurate extraction of both current_role and target_role
