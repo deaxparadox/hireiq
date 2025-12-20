@@ -129,6 +129,9 @@ export interface OpportunityValueSectionProps {
   whyYouFit?: string;
   positioningAdvice?: string[];
   accentColor: 'indigo' | 'emerald';
+  // Graph enrich: industry fit explanation (e.g., "35% of Software Developers work in Information")
+  industryFitExplanation?: string;
+  industryFitShare?: number;
 }
 
 export interface OpportunityDetailsSectionProps {

@@ -6,6 +6,9 @@ import React from 'react';
 import { Building2, Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
 import type { OpportunityCardHeaderProps, Company } from './types';
 
+// Feature flag for graph enrich UI elements (Industry Fit badge, explanation, similar roles)
+const SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
+
 export default function OpportunityCardHeader({
   opportunity,
   accentColor,
@@ -82,6 +85,22 @@ export default function OpportunityCardHeader({
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100"
             >
               {workStyle}
+            </span>
+          );
+        }
+      }
+
+      // Industry Fit badge (from graph enrich) - only if employment_share > 0
+      // Shows what percentage of professionals in this role work in this industry
+      if (SHOW_GRAPH_ENRICH) {
+        const employmentShare = company.career_intelligence?.industry_fit?.employment_share;
+        if (employmentShare && employmentShare > 0) {
+          badges.push(
+            <span
+              key="industry-fit"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-medium border border-indigo-100"
+            >
+              Industry fit: {Math.round(employmentShare * 100)}%
             </span>
           );
         }

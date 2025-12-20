@@ -6,15 +6,26 @@ import React from 'react';
 import { Lightbulb, Target } from 'lucide-react';
 import type { OpportunityValueSectionProps } from './types';
 
+// Feature flag for graph enrich UI elements
+const SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
+
 export default function OpportunityValueSection({
   whyYouFit,
   positioningAdvice,
   accentColor,
+  industryFitExplanation,
+  industryFitShare,
 }: OpportunityValueSectionProps) {
   // Don't render if no content
   if (!whyYouFit && (!positioningAdvice || positioningAdvice.length === 0)) {
     return null;
   }
+
+  // Only show explanation if flag is on, share > 0, AND explanation exists
+  const showIndustryFitExplanation = SHOW_GRAPH_ENRICH &&
+    industryFitShare &&
+    industryFitShare > 0 &&
+    industryFitExplanation;
 
   const bgColor = accentColor === 'indigo' ? 'bg-blue-50/40' : 'bg-emerald-50/40';
   const borderColor = accentColor === 'indigo' ? 'border-blue-100/60' : 'border-emerald-100/60';
@@ -47,6 +58,12 @@ export default function OpportunityValueSection({
           <p className={`text-sm ${adviceText} leading-relaxed max-w-3xl`}>
             {whyYouFit}
           </p>
+          {/* Industry fit explanation (graph enrich) - muted italic line */}
+          {showIndustryFitExplanation && (
+            <p className="text-xs text-gray-500 italic mt-2">
+              {industryFitExplanation}
+            </p>
+          )}
         </div>
       )}
 

@@ -62,6 +62,18 @@ export default function OpportunityCard({
   const whyYouFit = getWhyYouFit();
   const positioningAdvice = getPositioningAdvice();
 
+  // Extract industry fit data for graph enrich display
+  const getIndustryFitData = () => {
+    if (!isCompany) return { explanation: undefined, share: undefined };
+    const company = opportunity as Company;
+    const industryFit = company.career_intelligence?.industry_fit;
+    return {
+      explanation: industryFit?.explanation,
+      share: industryFit?.employment_share ?? undefined,
+    };
+  };
+  const { explanation: industryFitExplanation, share: industryFitShare } = getIndustryFitData();
+
   // Handle save with loading state
   const handleSave = async (opp: typeof opportunity) => {
     if (!onSave) return;
@@ -130,6 +142,8 @@ export default function OpportunityCard({
         whyYouFit={whyYouFit}
         positioningAdvice={positioningAdvice}
         accentColor={accentColor}
+        industryFitExplanation={industryFitExplanation}
+        industryFitShare={industryFitShare}
       />
 
       {/* Collapsible Details */}
