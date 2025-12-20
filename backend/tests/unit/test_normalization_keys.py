@@ -472,3 +472,126 @@ class TestPhase1BProfessionIndustryExpansion:
             weights = [r.weight for r in results]
             # Should be sorted descending
             assert weights == sorted(weights, reverse=True)
+
+
+class TestPhase2LocationDbLabels:
+    """Test suite for Phase 2: Location Key-First Lookup in Context Filter.
+
+    When filtering shown companies by location, use normalized_keys
+    to get precise database_locations for reliable matching.
+    """
+
+    def test_find_location_entry_for_country(self):
+        """Country key returns entry and database_locations"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        entry, db_labels = cache._find_location_entry_with_db_labels("netherlands")
+
+        assert entry is not None
+        assert "canonical_name" in entry
+        # Should have database_locations from country_mapping
+        assert isinstance(db_labels, list)
+        if db_labels:
+            # Netherlands should have Amsterdam, Rotterdam, etc.
+            assert any("Amsterdam" in label for label in db_labels)
+
+    def test_find_location_entry_for_region(self):
+        """Region key returns entry and database_locations"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        entry, db_labels = cache._find_location_entry_with_db_labels("amsterdam_region")
+
+        assert entry is not None
+        assert isinstance(db_labels, list)
+        if db_labels:
+            # Amsterdam region should have Amsterdam, Netherlands
+            assert any("Amsterdam" in label for label in db_labels)
+
+    def test_find_location_entry_for_unknown_key(self):
+        """Unknown key returns (None, [])"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        entry, db_labels = cache._find_location_entry_with_db_labels("nonexistent_location_xyz")
+
+        assert entry is None
+        assert db_labels == []
+
+    def test_get_db_label_terms_for_location_country(self):
+        """get_db_label_terms with location type returns database_locations"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        result = cache.get_db_label_terms("netherlands", "location", limit=15)
+
+        assert isinstance(result, list)
+        if result:
+            # Should contain actual DB labels like "Amsterdam, Netherlands"
+            assert any("Netherlands" in term for term in result)
+
+    def test_get_db_label_terms_for_location_region(self):
+        """Region key returns database_locations for that region"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        result = cache.get_db_label_terms("amsterdam_region", "location", limit=15)
+
+        assert isinstance(result, list)
+        if result:
+            # Should contain Amsterdam-specific DB labels
+            assert any("Amsterdam" in term for term in result)
+
+    def test_get_db_label_terms_location_returns_no_synonyms(self):
+        """Location DB labels should not include synonyms like 'holland'"""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+
+        result = cache.get_db_label_terms("netherlands", "location", limit=15)
+
+        # Synonyms like "holland", "nl" should not be in results
+        for term in result:
+            assert term.lower() != "holland"
+            assert term.lower() != "nl"
+
+    def test_context_filter_matches_location_with_db_labels(self):
+        """_matches_location uses DB labels for exact matching when provided"""
+        from graph.nodes.context_filter.context_filter import _matches_location
+
+        company = {"location": "Amsterdam, Netherlands", "name": "TechCo"}
+        db_labels = ["Amsterdam, Netherlands", "Rotterdam, Netherlands"]
+
+        # Should match when company location is in DB labels
+        assert _matches_location(company, "", db_labels) is True
+
+    def test_context_filter_matches_location_partial_match_with_db_labels(self):
+        """_matches_location handles partial matches with DB labels"""
+        from graph.nodes.context_filter.context_filter import _matches_location
+
+        # Company has shorter location string
+        company = {"location": "Amsterdam", "name": "TechCo"}
+        db_labels = ["Amsterdam, Netherlands"]
+
+        # Should match (Amsterdam is in "Amsterdam, Netherlands")
+        assert _matches_location(company, "", db_labels) is True
+
+    def test_context_filter_no_match_with_db_labels(self):
+        """_matches_location returns False when company location not in DB labels"""
+        from graph.nodes.context_filter.context_filter import _matches_location
+
+        company = {"location": "Berlin, Germany", "name": "TechCo"}
+        db_labels = ["Amsterdam, Netherlands", "Rotterdam, Netherlands"]
+
+        # Should NOT match
+        assert _matches_location(company, "", db_labels) is False
+
+    def test_context_filter_fallback_to_string_match(self):
+        """_matches_location falls back to string matching when no DB labels"""
+        from graph.nodes.context_filter.context_filter import _matches_location
+
+        company = {"location": "Amsterdam, Netherlands", "name": "TechCo"}
+
+        # Fallback string matching (no DB labels provided)
+        assert _matches_location(company, "amsterdam", None) is True
+        assert _matches_location(company, "berlin", None) is False

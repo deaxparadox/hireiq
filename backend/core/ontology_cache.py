@@ -1322,6 +1322,44 @@ class OntologyCache:
         # No parent - this is a top-level entry
         return entry, None
 
+    def _find_location_entry_with_db_labels(self, key: str) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+        """
+        Find location entry by key, return (entry, database_locations).
+
+        Searches through hierarchical locations structure:
+        - Country level: has 'regions' and optionally 'country_mapping.database_locations'
+        - Region level: has 'database_locations' directly
+
+        Args:
+            key: Location key (e.g., "netherlands", "amsterdam_region")
+
+        Returns:
+            (entry, db_labels) if found
+            (None, []) if not found
+
+        Note: For countries, returns the 'country_mapping.database_locations' which
+        includes all cities in that country. For regions, returns direct 'database_locations'.
+        """
+        locations = self.locations.get('locations', {})
+
+        # Check top-level (countries)
+        if key in locations:
+            entry = locations[key]
+            # Countries have country_mapping.database_locations
+            country_mapping = entry.get('country_mapping', {})
+            db_labels = country_mapping.get('database_locations', [])
+            return entry, db_labels
+
+        # Check regions within each country
+        for country_key, country_entry in locations.items():
+            regions = country_entry.get('regions', {})
+            if key in regions:
+                region_entry = regions[key]
+                db_labels = region_entry.get('database_locations', [])
+                return region_entry, db_labels
+
+        return None, []
+
     def get_db_label_terms(self, key: str, taxonomy_type: str = "industry", limit: int = 15) -> List[str]:
         """
         Get DB-matchable terms for an ontology key.
@@ -1334,9 +1372,14 @@ class OntologyCache:
           - Subcategory canonicals (if this is a parent entry)
           - Parent canonical (if this is a subcategory)
 
+        For locations (Phase 2):
+          - database_locations from the entry (e.g., ["Amsterdam, Netherlands", ...])
+          - For countries: all cities in country_mapping.database_locations
+          - For regions: direct database_locations array
+
         Args:
-            key: Ontology key (e.g., "finance_insurance")
-            taxonomy_type: "industry" or "profession"
+            key: Ontology key (e.g., "finance_insurance", "netherlands", "amsterdam_region")
+            taxonomy_type: "industry", "profession", or "location"
             limit: Max terms to return (default 15)
 
         Returns:
@@ -1402,6 +1445,14 @@ class OntologyCache:
                                 terms.append(child_canonical)
 
                 # NO SYNONYMS
+
+        elif taxonomy_type == "location":
+            # PHASE 2: Location key → database_locations for context filter
+            # Uses the actual DB labels from locations.json (not synonyms)
+            entry, db_labels = self._find_location_entry_with_db_labels(key)
+            if db_labels:
+                terms.extend(db_labels)
+                logger.debug(f"Location key '{key}' → {len(db_labels)} DB labels")
 
         # Dedupe while preserving order
         seen = set()

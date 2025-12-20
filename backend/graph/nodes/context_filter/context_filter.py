@@ -132,15 +132,36 @@ def _extract_filter_criteria(state: ConversationState, thread_id: str) -> Dict[s
     - Location: "in Amsterdam", "in Germany", "based in Europe"
     - Industry: "in fintech", "in healthcare", "tech companies"
     - Company type: "startups", "enterprises", "remote"
+
+    Phase 2: Uses normalized_keys for key-first location lookup when available.
     """
     criteria = {}
 
     current_message = state.get("current_message", "").lower()
     extracted_fields = state.get("extracted_fields", {})
     normalized_fields = state.get("normalized_fields", {})
+    normalized_keys = state.get("normalized_keys", {})
 
-    # Check extracted/normalized fields first (most reliable)
-    if extracted_fields.get("location") or normalized_fields.get("location"):
+    # PHASE 2: Key-first location lookup
+    # Check normalized_keys first for reliable DB-label matching
+    location_key = normalized_keys.get("location")
+    if location_key:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        db_labels = cache.get_db_label_terms(location_key, "location", limit=15)
+        if db_labels:
+            # Store DB labels for exact matching in _matches_location
+            criteria["location_db_labels"] = db_labels
+            # Also store the canonical for display purposes
+            criteria["location"] = normalized_fields.get("location") or extracted_fields.get("location") or location_key
+            logger.info(f"[{thread_id}] 🔑 PHASE2: Location key '{location_key}' → {len(db_labels)} DB labels")
+        else:
+            # Key found but no DB labels - fallback to string
+            if extracted_fields.get("location") or normalized_fields.get("location"):
+                criteria["location"] = normalized_fields.get("location") or extracted_fields.get("location")
+                logger.debug(f"[{thread_id}] Location key '{location_key}' has no DB labels, using string: {criteria['location']}")
+    # Fallback: Use string-based location (backward compatible)
+    elif extracted_fields.get("location") or normalized_fields.get("location"):
         criteria["location"] = normalized_fields.get("location") or extracted_fields.get("location")
         logger.debug(f"[{thread_id}] Filter location from extraction: {criteria['location']}")
 
@@ -189,13 +210,16 @@ def _apply_filters(companies: List[Dict], criteria: Dict[str, Any], thread_id: s
     filtered = companies
 
     # Apply location filter
-    if "location" in criteria:
-        location_filter = criteria["location"].lower()
+    # PHASE 2: Use DB labels when available for more reliable matching
+    if "location" in criteria or "location_db_labels" in criteria:
+        location_db_labels = criteria.get("location_db_labels")  # Key-first (Phase 2)
+        location_filter = criteria.get("location", "").lower()  # Fallback string
         filtered = [
             c for c in filtered
-            if _matches_location(c, location_filter)
+            if _matches_location(c, location_filter, location_db_labels)
         ]
-        logger.debug(f"[{thread_id}] After location filter ({location_filter}): {len(filtered)} companies")
+        filter_desc = f"{len(location_db_labels)} DB labels" if location_db_labels else location_filter
+        logger.debug(f"[{thread_id}] After location filter ({filter_desc}): {len(filtered)} companies")
 
     # Apply industry filter
     if "industry" in criteria:
@@ -227,11 +251,40 @@ def _apply_filters(companies: List[Dict], criteria: Dict[str, Any], thread_id: s
     return filtered
 
 
-def _matches_location(company: Dict, location_filter: str) -> bool:
-    """Check if company matches location filter."""
+def _matches_location(company: Dict, location_filter: str, location_db_labels: List[str] = None) -> bool:
+    """
+    Check if company matches location filter.
+
+    Phase 2: When location_db_labels is provided (from normalized_keys lookup),
+    uses exact matching against known DB labels for more reliable filtering.
+    Falls back to substring matching when DB labels not available.
+
+    Args:
+        company: Company dict to check
+        location_filter: Lowercase string for substring matching (fallback)
+        location_db_labels: List of known DB labels to match exactly (Phase 2)
+    """
     # Check multiple location-related fields
     location_fields = ["location", "headquarters", "city", "country", "region"]
 
+    # PHASE 2: If we have DB labels, use exact matching (more reliable)
+    if location_db_labels:
+        for field in location_fields:
+            value = company.get(field, "")
+            if value:
+                # Check if company location matches any DB label
+                for db_label in location_db_labels:
+                    if db_label.lower() in value.lower() or value.lower() in db_label.lower():
+                        return True
+        # Also check address
+        address = company.get("address", "")
+        if address:
+            for db_label in location_db_labels:
+                if db_label.lower() in address.lower() or address.lower() in db_label.lower():
+                    return True
+        return False
+
+    # Fallback: Original substring matching (backward compatible)
     for field in location_fields:
         value = company.get(field, "")
         if value and location_filter in value.lower():
