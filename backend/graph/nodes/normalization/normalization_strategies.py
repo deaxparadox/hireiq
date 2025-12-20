@@ -462,6 +462,7 @@ async def normalize_single_field(field_name: str, field_value: Any, context: Dic
         "success": False,
         "original_value": field_value,
         "normalized_value": field_value,
+        "normalized_key": None,  # Key for graph joins (from ontology node key)
         "confidence": 0.0,
         "strategy_used": None,
         "strategies_attempted": [],
@@ -489,6 +490,7 @@ async def normalize_single_field(field_name: str, field_value: Any, context: Dic
                 result.update({
                     "success": True,
                     "normalized_value": strategy_result["normalized_value"],
+                    "normalized_key": strategy_result.get("normalized_key"),  # Propagate key from strategy
                     "confidence": strategy_result["confidence"],
                     "strategy_used": strategy_name,
                     "metadata": strategy_result.get("metadata", {})

@@ -169,6 +169,28 @@ def mock_conversation_context():
 
 
 # ============================================================================
+# Ontology Cache Fixtures
+# ============================================================================
+
+@pytest.fixture(scope="session", autouse=True)
+def initialize_ontology_cache():
+    """
+    Initialize the global ontology cache for tests that need it.
+
+    This is session-scoped so the cache is loaded once per test session,
+    not for each test. This significantly speeds up e2e tests that rely
+    on ontology lookups.
+    """
+    from core.ontology_cache import init_ontology_cache
+    try:
+        stats = init_ontology_cache()
+        print(f"\n[conftest] Ontology cache initialized: {stats}")
+    except Exception as e:
+        print(f"\n[conftest] Warning: Could not initialize ontology cache: {e}")
+    yield
+
+
+# ============================================================================
 # Workflow Fixtures
 # ============================================================================
 
@@ -180,7 +202,7 @@ async def workflow():
 
 
 @pytest.fixture
-async def test_workflow():
+async def test_workflow(initialize_ontology_cache):
     """
     Create a fresh workflow with its own checkpointer for each test.
 

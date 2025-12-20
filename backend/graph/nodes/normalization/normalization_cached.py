@@ -89,6 +89,23 @@ def fast_industry_lookup(field_value_lower: str, original_value: Any, industries
         canonical_name = industry_data.get('canonical_name', '')
         synonyms = industry_data.get('synonyms', [])
 
+        # Direct key hit (user gives "finance_insurance" or "finance insurance")
+        if field_value_lower.replace(" ", "_") == industry_key or field_value_lower.replace("_", " ") == industry_key.replace("_", " "):
+            naics_codes = industry_data.get('naics_codes', [])
+            nace_codes = industry_data.get('nace_codes', [])
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "normalized_key": industry_key,  # From dict key, NOT computed
+                "confidence": 0.98,
+                "metadata": {
+                    "method": "fast_industry_key_hit",
+                    "naics_code": naics_codes[0] if naics_codes else None,
+                    "nace_code": nace_codes[0] if nace_codes else None,
+                    "synonyms": synonyms
+                }
+            }
+
         if canonical_name.lower() == field_value_lower:
             # Safely get first element of naics_codes/nace_codes, handling empty lists
             naics_codes = industry_data.get('naics_codes', [])
@@ -96,6 +113,7 @@ def fast_industry_lookup(field_value_lower: str, original_value: Any, industries
             return {
                 "success": True,
                 "normalized_value": canonical_name,
+                "normalized_key": industry_key,  # From dict key, NOT computed
                 "confidence": 0.95,
                 "metadata": {
                     "method": "fast_industry_exact",
@@ -111,6 +129,7 @@ def fast_industry_lookup(field_value_lower: str, original_value: Any, industries
                 return {
                     "success": True,
                     "normalized_value": canonical_name,
+                    "normalized_key": industry_key,  # From dict key, NOT computed
                     "confidence": 0.90,
                     "metadata": {
                         "method": "fast_industry_synonym",
@@ -122,6 +141,7 @@ def fast_industry_lookup(field_value_lower: str, original_value: Any, industries
     return {
         "success": False,
         "normalized_value": original_value,  # Preserve original value when no match
+        "normalized_key": None,  # No key found
         "confidence": 0.5,
         "metadata": {"method": "fast_industry_fallback", "reason": "No fast industry match found"}
     }
@@ -133,10 +153,26 @@ def fast_education_lookup(field_value_lower: str, original_value: Any, education
     # Direct exact match
     for field_key, field_data in education_fields.items():
         canonical_name = field_data.get('canonical_name', '')
+        synonyms = field_data.get('synonyms', [])
+
+        # Direct key hit (user gives "computer_science" or "computer science")
+        if field_value_lower.replace(" ", "_") == field_key or field_value_lower.replace("_", " ") == field_key.replace("_", " "):
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "normalized_key": field_key,  # From dict key, NOT computed
+                "confidence": 0.98,
+                "metadata": {
+                    "method": "fast_education_key_hit",
+                    "isced_code": field_data.get('isced_code')
+                }
+            }
+
         if canonical_name.lower() == field_value_lower:
             return {
                 "success": True,
                 "normalized_value": canonical_name,
+                "normalized_key": field_key,  # From dict key, NOT computed
                 "confidence": 0.95,
                 "metadata": {
                     "method": "fast_education_exact",
@@ -145,12 +181,12 @@ def fast_education_lookup(field_value_lower: str, original_value: Any, education
             }
 
         # Check synonyms
-        synonyms = field_data.get('synonyms', [])
         for synonym in synonyms:
             if synonym.lower() == field_value_lower:
                 return {
                     "success": True,
                     "normalized_value": canonical_name,
+                    "normalized_key": field_key,  # From dict key, NOT computed
                     "confidence": 0.90,
                     "metadata": {
                         "method": "fast_education_synonym",
@@ -161,6 +197,7 @@ def fast_education_lookup(field_value_lower: str, original_value: Any, education
     return {
         "success": False,
         "normalized_value": original_value,  # Preserve original value when no match
+        "normalized_key": None,  # No key found
         "confidence": 0.5,
         "metadata": {"method": "fast_education_fallback", "reason": "No fast education match found"}
     }
@@ -172,10 +209,27 @@ def fast_profession_lookup(field_value_lower: str, original_value: Any, professi
     # Direct exact match
     for profession_key, profession_data in professions.items():
         canonical_name = profession_data.get('canonical_name', '')
+        synonyms = profession_data.get('synonyms', [])
+
+        # Direct key hit (user gives "software_developer" or "software developer")
+        if field_value_lower.replace(" ", "_") == profession_key or field_value_lower.replace("_", " ") == profession_key.replace("_", " "):
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "normalized_key": profession_key,  # From dict key, NOT computed
+                "confidence": 0.98,
+                "metadata": {
+                    "method": "fast_profession_key_hit",
+                    "isco_major_group": profession_data.get('isco_major_group'),
+                    "isco_minor_group": profession_data.get('isco_minor_group')
+                }
+            }
+
         if canonical_name.lower() == field_value_lower:
             return {
                 "success": True,
                 "normalized_value": canonical_name,
+                "normalized_key": profession_key,  # From dict key, NOT computed
                 "confidence": 0.95,
                 "metadata": {
                     "method": "fast_profession_exact",
@@ -185,12 +239,12 @@ def fast_profession_lookup(field_value_lower: str, original_value: Any, professi
             }
 
         # Check synonyms
-        synonyms = profession_data.get('synonyms', [])
         for synonym in synonyms:
             if synonym.lower() == field_value_lower:
                 return {
                     "success": True,
                     "normalized_value": canonical_name,
+                    "normalized_key": profession_key,  # From dict key, NOT computed
                     "confidence": 0.90,
                     "metadata": {
                         "method": "fast_profession_synonym",
@@ -201,6 +255,7 @@ def fast_profession_lookup(field_value_lower: str, original_value: Any, professi
     return {
         "success": False,
         "normalized_value": original_value,  # Preserve original value when no match
+        "normalized_key": None,  # No key found
         "confidence": 0.5,
         "metadata": {"method": "fast_profession_fallback", "reason": "No fast profession match found"}
     }
@@ -281,10 +336,27 @@ async def cached_industry_normalization(field_value_lower: str, original_value: 
     # Direct exact match
     for industry_key, industry_data in industries.items():
         canonical_name = industry_data.get('canonical_name', '')
+        synonyms = industry_data.get('synonyms', [])
+
+        # Direct key hit (user gives "finance_insurance" or "finance insurance")
+        if field_value_lower.replace(" ", "_") == industry_key or field_value_lower.replace("_", " ") == industry_key.replace("_", " "):
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "normalized_key": industry_key,  # From dict key, NOT computed
+                "confidence": 0.98,
+                "metadata": {
+                    "method": "cached_industry_key_hit",
+                    "naics_code": industry_data.get('naics_codes', [])[0] if industry_data.get('naics_codes') else None,
+                    "nace_code": industry_data.get('nace_codes', [])[0] if industry_data.get('nace_codes') else None
+                }
+            }
+
         if canonical_name.lower() == field_value_lower:
             return {
                 "success": True,
                 "normalized_value": canonical_name,
+                "normalized_key": industry_key,  # From dict key, NOT computed
                 "confidence": 0.95,
                 "metadata": {
                     "method": "cached_industry_exact",
@@ -295,12 +367,12 @@ async def cached_industry_normalization(field_value_lower: str, original_value: 
             }
 
         # Check synonyms
-        synonyms = industry_data.get('synonyms', [])
         for synonym in synonyms:
             if synonym.lower() == field_value_lower:
                 return {
                     "success": True,
                     "normalized_value": canonical_name,
+                    "normalized_key": industry_key,  # From dict key, NOT computed
                     "confidence": 0.90,
                     "metadata": {
                         "method": "cached_industry_synonym",
@@ -308,7 +380,7 @@ async def cached_industry_normalization(field_value_lower: str, original_value: 
                     }
                 }
 
-    return {"success": False, "reason": "No cached industry match found"}
+    return {"success": False, "normalized_key": None, "reason": "No cached industry match found"}
 
 
 async def cached_education_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
@@ -320,10 +392,26 @@ async def cached_education_normalization(field_value_lower: str, original_value:
     # Direct exact match
     for field_key, field_data in fields.items():
         canonical_name = field_data.get('canonical_name', '')
+        synonyms = field_data.get('synonyms', [])
+
+        # Direct key hit (user gives "computer_science" or "computer science")
+        if field_value_lower.replace(" ", "_") == field_key or field_value_lower.replace("_", " ") == field_key.replace("_", " "):
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "normalized_key": field_key,  # From dict key, NOT computed
+                "confidence": 0.98,
+                "metadata": {
+                    "method": "cached_education_key_hit",
+                    "isced_code": field_data.get('isced_code')
+                }
+            }
+
         if canonical_name.lower() == field_value_lower:
             return {
                 "success": True,
                 "normalized_value": canonical_name,
+                "normalized_key": field_key,  # From dict key, NOT computed
                 "confidence": 0.95,
                 "metadata": {
                     "method": "cached_education_exact",
@@ -332,12 +420,12 @@ async def cached_education_normalization(field_value_lower: str, original_value:
             }
 
         # Check synonyms
-        synonyms = field_data.get('synonyms', [])
         for synonym in synonyms:
             if synonym.lower() == field_value_lower:
                 return {
                     "success": True,
                     "normalized_value": canonical_name,
+                    "normalized_key": field_key,  # From dict key, NOT computed
                     "confidence": 0.90,
                     "metadata": {
                         "method": "cached_education_synonym",
@@ -345,7 +433,7 @@ async def cached_education_normalization(field_value_lower: str, original_value:
                     }
                 }
 
-    return {"success": False, "reason": "No cached education match found"}
+    return {"success": False, "normalized_key": None, "reason": "No cached education match found"}
 
 
 async def cached_profession_normalization(field_value_lower: str, original_value: Any, ontology_cache) -> Dict[str, Any]:
@@ -357,10 +445,27 @@ async def cached_profession_normalization(field_value_lower: str, original_value
     # Direct exact match
     for profession_key, profession_data in professions.items():
         canonical_name = profession_data.get('canonical_name', '')
+        synonyms = profession_data.get('synonyms', [])
+
+        # Direct key hit (user gives "software_developer" or "software developer")
+        if field_value_lower.replace(" ", "_") == profession_key or field_value_lower.replace("_", " ") == profession_key.replace("_", " "):
+            return {
+                "success": True,
+                "normalized_value": canonical_name,
+                "normalized_key": profession_key,  # From dict key, NOT computed
+                "confidence": 0.98,
+                "metadata": {
+                    "method": "cached_profession_key_hit",
+                    "isco_major_group": profession_data.get('isco_major_group'),
+                    "isco_minor_group": profession_data.get('isco_minor_group')
+                }
+            }
+
         if canonical_name.lower() == field_value_lower:
             return {
                 "success": True,
                 "normalized_value": canonical_name,
+                "normalized_key": profession_key,  # From dict key, NOT computed
                 "confidence": 0.95,
                 "metadata": {
                     "method": "cached_profession_exact",
@@ -370,12 +475,12 @@ async def cached_profession_normalization(field_value_lower: str, original_value
             }
 
         # Check synonyms
-        synonyms = profession_data.get('synonyms', [])
         for synonym in synonyms:
             if synonym.lower() == field_value_lower:
                 return {
                     "success": True,
                     "normalized_value": canonical_name,
+                    "normalized_key": profession_key,  # From dict key, NOT computed
                     "confidence": 0.90,
                     "metadata": {
                         "method": "cached_profession_synonym",
@@ -383,7 +488,7 @@ async def cached_profession_normalization(field_value_lower: str, original_value
                     }
                 }
 
-    return {"success": False, "reason": "No cached profession match found"}
+    return {"success": False, "normalized_key": None, "reason": "No cached profession match found"}
 
 
 async def cached_skills_normalization(field_value: Any, ontology_cache) -> Dict[str, Any]:

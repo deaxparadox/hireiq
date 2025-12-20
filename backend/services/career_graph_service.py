@@ -168,14 +168,22 @@ class CareerGraphService:
             ind_key = company.get("industry_key")
             if ind_key and ind_key in industry_weights:
                 ind_match = industry_weights[ind_key]
-                weight_pct = int(ind_match.weight * 100)
+
+                # Build explanation based on weight availability
+                if ind_match.weight is not None and ind_match.weight > 0:
+                    weight_pct = int(ind_match.weight * 100)
+                    why = f"{weight_pct}% of {prof_display} work in {ind_match.to_name}"
+                    score = round(ind_match.weight, 4)
+                else:
+                    why = f"{prof_display} are commonly associated with {ind_match.to_name}"
+                    score = 0.0
 
                 ranked.append(CompanyMatch(
                     company_id=company["company_id"],
                     company_name=company["company_name"],
                     industry_key=ind_key,
-                    score=round(ind_match.weight, 4),
-                    why=f"{weight_pct}% of {prof_display} work in {ind_match.to_name}"
+                    score=score,
+                    why=why
                 ))
 
         # Sort by score
@@ -257,12 +265,15 @@ class CareerGraphService:
         self,
         role_name: str,
         industry_name: str,
-        industry_weight: float,
+        industry_weight: Optional[float],
         source_profession: str
     ) -> str:
         """Build human-readable explanation for role adjacency."""
-        weight_pct = int(industry_weight * 100)
-        return f"{role_name} also work in {industry_name} (where {weight_pct}% of {source_profession} work)"
+        if industry_weight is not None and industry_weight > 0:
+            weight_pct = int(industry_weight * 100)
+            return f"{role_name} also work in {industry_name} (where {weight_pct}% of {source_profession} work)"
+        else:
+            return f"{role_name} also work in {industry_name} (commonly associated with {source_profession})"
 
     def get_career_graph(
         self,

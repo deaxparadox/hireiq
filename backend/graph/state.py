@@ -178,6 +178,11 @@ class ConversationState(TypedDict):
     # Canonical forms produced by normalization (e.g., "fintech" → "Financial Technology")
     normalized_fields: Dict[str, Any]  # Includes: normalized versions of extracted fields
 
+    # Canonical keys for guaranteed graph joins (e.g., "finance_insurance")
+    # Keys come directly from ontology node keys, NOT computed from names
+    # Can be None for fields that failed to map to ontology
+    normalized_keys: Optional[Dict[str, Optional[str]]]
+
     # Normalization metadata with knowledge graph readiness data
     # Includes: raw_input, canonical, match_method, confidence, synonyms_for_search,
     #           standard_codes (NAICS, NACE, ISCO), relationships, provenance

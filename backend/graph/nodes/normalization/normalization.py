@@ -63,10 +63,14 @@ def _log_normalization_completion(results: Dict, metadata: Dict, thread_id: str)
         logger.info(f"Phase 2 Fields Filled: {len(metadata['phase2_filled_fields'])}")
 
     if results:
-        logger.info(f"\nNormalized Fields (with sources):")
+        logger.info(f"\nNormalized Fields (with keys and sources):")
         field_sources = metadata.get("field_sources", {})
+        field_results = metadata.get("field_results", {})
         for field_name, normalized_value in results.items():
             source = field_sources.get(field_name, "unknown")
+            # Get the key from field_results
+            field_result = field_results.get(field_name, {})
+            normalized_key = field_result.get("normalized_key", "NO_KEY")
 
             # Use emoji indicators for sources
             if source == "explicit_user_input":
@@ -78,7 +82,7 @@ def _log_normalization_completion(results: Dict, metadata: Dict, thread_id: str)
             else:
                 source_indicator = "other"  # Other source
 
-            logger.info(f"  [{source_indicator}] {field_name}: '{normalized_value}' (source: {source})")
+            logger.info(f"  [{source_indicator}] {field_name}: '{normalized_value}' (key: {normalized_key}, source: {source})")
 
     if metadata["validation_errors"]:
         logger.warning(f"\nValidation Errors: {len(metadata['validation_errors'])}")
@@ -256,8 +260,16 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         logger.info(f"🔍 [{thread_id}]   - current_role: {normalization_results.get('current_role', 'NONE')}")
         logger.info(f"🔍 [{thread_id}] ================================================")
 
+        # Build normalized_keys dict for graph joins
+        # CRITICAL: Store None keys for traceability (don't filter them out)
+        normalized_keys = {}
+        for field_name, result in normalization_metadata["field_results"].items():
+            # Store key even if None - preserves visibility of failed mappings
+            normalized_keys[field_name] = result.get("normalized_key")
+
         # Update state
         state["normalized_fields"] = normalization_results
+        state["normalized_keys"] = normalized_keys  # Keys for guaranteed graph joins
         state["normalization_metadata"] = normalization_metadata
 
         # ============================================================================
