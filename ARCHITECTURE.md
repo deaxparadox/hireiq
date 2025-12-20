@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.3 (Holistic Ontology Invariants)
-**Last Updated:** 2025-12-19
+**Version:** 3.4 (Key-Based Normalization + GTM Workflow)
+**Last Updated:** 2025-12-20
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -65,12 +65,11 @@
 5. [Memory Architecture](#5-memory-architecture)
 6. [Ontology System](#6-ontology-system)
 7. [Data Flow Example](#7-data-flow-example)
-8. [File Structure](#8-file-structure)
-9. [API Reference](#9-api-reference)
-10. [Quick Start Guide](#10-quick-start-guide)
-11. [Backend Refactors](#11-backend-refactors)
-12. [Architecture Audit](#12-architecture-audit)
-13. [Bug Fixes & Quality Improvements](#13-bug-fixes--quality-improvements)
+8. [User Profile & GTM Workflow](#8-user-profile--gtm-workflow)
+9. [File Structure](#9-file-structure)
+10. [API Reference](#10-api-reference)
+11. [Quick Start Guide](#11-quick-start-guide)
+12. [Architecture Evolution](#12-architecture-evolution-december-2024)
 
 ---
 
@@ -358,12 +357,17 @@ When you send a message, it flows through 7 processing nodes:
 | # | Composite Node | Original Nodes Merged | What It Does | LLM Usage |
 |---|----------------|----------------------|--------------|-----------|
 | 1 | `ingest_and_prepare` | check_user + clear_turn_state | Entry point, user ID, state init | None |
-| 2 | `extract_and_normalize` | extraction + normalization + context_memory | Entity extraction, ontology mapping, context | Gemini Flash |
+| 2 | `extract_and_normalize` | extraction + normalization + context_memory | Extract raw tokens → canonicalize with keys → update context | Gemini Flash |
 | 3 | `decide_route` | semantic_parser + action_inference + reference_resolver + hybrid_routing | Determine next action | None (95%), Gemini (5%) |
 | 4 | `execute_search` | search + post_search_context | Multi-strategy search cascade | Gemini (grounded) |
 | 5 | `filter_context` | context_filter | Filter shown companies for refinements | None |
 | 6 | `clarify_user` | clarification | Generate clarification questions | Gemini Flash |
 | 7 | `generate_response` | enrichment + response_generation + feedback | Enrich, respond, log telemetry | Gemini Flash |
+
+**Node 2 Detail (`extract_and_normalize`):**
+- **Extraction**: Preserves raw tokens in `raw_extractions` (e.g., "fintech")
+- **Normalization**: Canonicalizes to `normalized_fields` + returns `normalized_keys` for graph joins
+- **Context Memory**: Updates search context for multi-turn refinement
 
 **v3.0 Benefits:**
 - **56% fewer nodes** (7 vs 16) with clearer execution paths
@@ -600,6 +604,15 @@ telemetry = get_turn_telemetry()
 │  DATA                      CANONICAL LOCATION              WRITTEN BY       │
 │  ────                      ──────────────────              ──────────       │
 │                                                                              │
+│  Raw Extractions     →     raw_extractions                 extraction.py    │
+│  (surface forms)           {"target_industry": "fintech"}                   │
+│                                                                              │
+│  Normalized Values   →     normalized_fields               normalization.py │
+│  (canonical names)         {"target_industry": "Finance..."}                │
+│                                                                              │
+│  Normalized Keys     →     normalized_keys                 normalization.py │
+│  (ontology node keys)      {"target_industry": "finance_insurance"}         │
+│                                                                              │
 │  Shown Companies     →     conversation_context            post_search_     │
 │  (full objects)            ["shown_companies"]             context.py       │
 │                                                                              │
@@ -783,168 +796,35 @@ STAGE 2: Job Search (SPECIFIC - Role/Skills at each company)
 
 ---
 
-### 4.9 Preference Filtering Architecture (2024-12-04) ✅
+### 4.9 Preference Filtering Architecture ✅
 
-The system implements comprehensive preference filtering across all three search systems following 2025 industry best practices.
+Three-tier preference filtering across all search systems:
 
-**Three-Tier Filtering System:**
+| Tier | System | Implementation |
+|------|--------|----------------|
+| **Database** | Supabase | WHERE clauses: visa, salary, language |
+| **Grounded LLM** | Gemini | Prompt constraints: "MUST offer..." |
+| **Job Verification** | Serper | Keywords: "visa sponsorship", "€80k+" |
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│           USER PREFERENCE FILTERING PIPELINE                    │
-│                                                                 │
-│  User Query: "fintech companies in Amsterdam,                  │
-│               visa sponsorship, €80k+, English"                │
-│                          │                                      │
-│                          ▼                                      │
-│              ┌───────────────────────┐                         │
-│              │ EXTRACTION & NORMALIZE │                         │
-│              │ (Gemini LLM + Ontology)│                         │
-│              └──────────┬─────────────┘                         │
-│                         │                                       │
-│                         ▼                                       │
-│              search_params['filters'] = {                       │
-│                  visa_sponsorship: "yes",                       │
-│                  min_salary: 80000,                            │
-│                  working_language: "English"                    │
-│              }                                                  │
-│                         │                                       │
-│        ┌────────────────┼────────────────┐                     │
-│        │                │                │                     │
-│        ▼                ▼                ▼                     │
-│  ┌──────────┐   ┌──────────┐   ┌──────────┐                  │
-│  │DATABASE  │   │GROUNDED  │   │   JOB    │                  │
-│  │ FILTER   │   │LLM PROMPT│   │VERIFICATION│                │
-│  │          │   │CONSTRAINT│   │ KEYWORDS  │                  │
-│  └──────────┘   └──────────┘   └──────────┘                  │
-│       │              │              │                          │
-│       ▼              ▼              ▼                          │
-│  WHERE:         MUST offer     "visa sponsorship"            │
-│  relocation_    visa sponsor   "English speaking"            │
-│  support IS     MUST pay       "€80k+"                       │
-│  NOT NULL       €80,000+                                      │
-│  salary_ranges  MUST work in                                  │
-│  IS NOT NULL    English                                       │
-│  working_lang                                                  │
-│  ILIKE '%Eng%'                                                │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
+**Preferences Supported:** `visa_sponsorship`, `min_salary`, `working_language`
 
-**Tier 1: Database Filtering (Supabase)**
-- **File:** `backend/graph/nodes/search/strategies/filters.py:158-256`
-- **Implementation:** Query builder chaining with WHERE clauses
-- **Filters Applied:**
-  - Visa: `relocation_support IS NOT NULL`
-  - Salary: `salary_ranges IS NOT NULL`
-  - Language: `working_language ILIKE '%language%'`
-- **Best Practices:** Graceful NULL handling, JSONB querying, conditional application
+**Profile Fallback:** Query values override profile values (query > profile)
 
-**Tier 2: Grounded LLM Search (Google Gemini)**
-- **File:** `backend/graph/nodes/search/legacy.py:1655-1847`
-- **Implementation:** Structured prompt constraints
-- **Constraints Added:**
-  ```
-  PREFERENCE CONSTRAINTS (prioritize companies meeting these):
-  - MUST offer visa sponsorship or relocation support
-  - MUST offer minimum salary of €80,000 or equivalent
-  - MUST operate in English as working language
-  ```
-- **Best Practices:** Objective measurable constraints, crisp numeric values, clear MUST requirements
-
-**Tier 3: Job Verification (Serper API)**
-- **File:** `backend/services/serper_service.py:104-149`
-- **Implementation:** Keyword-based query enhancement
-- **Keywords Added:**
-  - `"visa sponsorship"` (if required)
-  - `"{language} speaking"` (e.g., "English speaking")
-  - `"€{rounded}k+"` (e.g., "€80k+", if salary >= €50k)
-- **Best Practices:** Google Jobs API standards, salary rounding for better matching
-
-**Data Flow:**
-```
-1. Extraction: visa_sponsorship="yes", min_salary=80000, working_language="English"
-2. Normalization: Validates and canonicalizes values
-3. Search Context: Adds to search_context dict
-4. Search Params: Adds to search_params['filters']
-5. Three Systems: Each applies preferences in their domain-specific way
-```
-
-**Profile Fallback Logic:**
-```python
-# Query values OVERRIDE profile values
-visa = context.get("visa_sponsorship") or profile.get("visa_sponsorship_required")
-salary = context.get("min_salary") or profile.get("min_salary_fulltime")
-language = context.get("working_language") or profile.get("working_language_pref")
-```
-
-**Test Coverage:**
-- **File:** `backend/test_preference_filtering_e2e.py`
-- **Status:** ✅ ALL TESTS PASSED
-- Verifies all three systems use preferences correctly
-
-**Documentation:**
-- Full implementation details: `backend/PREFERENCE_FILTERING_COMPLETE.md`
-- Parameter flow analysis: `backend/PARAMETER_FLOW_ANALYSIS.md`
-
-**Future Enhancements:**
-1. Supabase RPC function for precise JSONB numeric salary comparison
-2. Granular visa sponsorship field checking
-3. Post-search job description filtering
+**Files:** `filters.py`, `legacy.py:1655-1847`, `serper_service.py:104-149`
 
 ---
 
 ### 4.10 Intent-Aware Search Pipeline
 
-The search system distinguishes between companies that **PRODUCE** vs **USE** a technology.
+Distinguishes companies that **PRODUCE** vs **USE** a technology (e.g., Intel vs Dell for "semiconductor").
 
-**3-Stage Architecture:**
+| Stage | Component | Function |
+|-------|-----------|----------|
+| 1 | `llm_fallback.py` | Intent-aware prompt: "INCLUDE producers, EXCLUDE users" |
+| 2 | `intent_filter.py` | Post-retrieval: KNOWN_PRODUCERS/USERS lookup + description analysis |
+| 3 | `metrics.py` | Telemetry: Alert if match_rate < 50% (concept drift) |
 
-**STAGE 1: Intent-Aware Prompt** (`llm_fallback.py`)
-```
-OLD: "Find companies for: Computer & Electronic Product Manufacturing"
-NEW: "Find companies whose PRIMARY BUSINESS is semiconductor.
-      ✅ INCLUDE: Companies that PRODUCE/CREATE/DESIGN semiconductors
-      ❌ EXCLUDE: Companies that merely USE/CONSUME semiconductors
-      Example: Include Intel, NVIDIA. Exclude Dell, Lenovo."
-```
-
-**STAGE 2: Post-Retrieval Verification** (`intent_filter.py`)
-```python
-filter_by_intent(companies, raw_term="semiconductor")
-1. Quick check: KNOWN_PRODUCERS ("intel" ✅) vs KNOWN_USERS ("dell" ❌)
-2. Description analysis: Count producer vs user signals
-3. Optional: LLM verification for unclear cases
-```
-
-**STAGE 3: Telemetry & Alerting** (`metrics.py`)
-```python
-track_concept_accuracy(
-    raw_term="semiconductor",
-    match_rate=0.85,  # 85% of results are actual chip makers
-    filtered_out=["Dell", "Lenovo"]
-)
-# Alert rules:
-# match_rate < 30%: 🚨 SEVERE CONCEPT DRIFT
-# match_rate < 50%: ⚠️ CONCEPT DRIFT DETECTED
-# match_rate >= 50%: ✅ Concept accuracy OK
-```
-
-**Known Producers Lists:**
-```python
-KNOWN_PRODUCERS = {
-    "semiconductor": {
-        "producers": ["tsmc", "intel", "nvidia", "amd", "qualcomm", ...],
-        "users": ["dell", "lenovo", "hp", "cisco", ...]
-    },
-    "ai": {
-        "producers": ["openai", "anthropic", "deepmind", ...],
-        "users": ["salesforce", "adobe", "sap", ...]
-    }
-}
-```
-
-**Test Coverage:** 23 regression tests in `tests/integration/test_concept_accuracy.py`
+**Test Coverage:** 23 tests in `tests/integration/test_concept_accuracy.py`
 
 ---
 
@@ -1226,10 +1106,33 @@ Total synonym entries: 9,204
 
 #### Features
 
+**Lookup Result Contract:**
+```python
+{
+    "success": True,
+    "normalized_value": "Finance & Insurance",    # Canonical display name
+    "normalized_key": "finance_insurance",        # Ontology node key (for graph joins)
+    "confidence": 0.95,
+    "metadata": {
+        "method": "fast_industry_synonym",        # How the match was found
+        "naics_code": "52",
+        "nace_code": "K"
+    }
+}
+```
+
+**Key Principle:** `normalized_key` comes from the dictionary key in the ontology file, never computed from canonical name. This ensures guaranteed graph joins.
+
 **Bidirectional Mapping:**
-- Term → Canonical: `"fintech"` → `"Financial Technology"`
-- Canonical → Synonyms: `"Financial Technology"` → `["fintech", "fin-tech", "financial tech"]`
+- Term → Canonical + Key: `"fintech"` → `"Finance & Insurance"` + `"finance_insurance"`
+- Canonical → Synonyms: `"Finance & Insurance"` → `["fintech", "fin-tech", "financial services"]`
 - Canonical → Metadata: Includes NAICS codes, NACE codes, ISCO codes, descriptions
+
+**Match Methods (in priority order):**
+1. `fast_*_key_hit` - Direct ontology key match (highest confidence: 0.98)
+2. `fast_*_exact` - Canonical name exact match (confidence: 0.95)
+3. `fast_*_synonym` - Synonym match (confidence: 0.90)
+4. `fast_*_fallback` - No match found (success: False, key: None)
 
 **Context-Aware Inference:**
 - "I work as X" → `current_role` field
@@ -1244,12 +1147,64 @@ Total synonym entries: 9,204
 
 #### Workflow Usage
 
-1. **Extraction** node: Extracts raw user term `"fintech"`
+1. **Extraction** node: Extracts raw user term `"fintech"` → `raw_extractions`
 2. **Normalization** node:
-   - Looks up in cache: `"fintech"` → `"Financial Technology"`
+   - Preprocesses input: splits multi-values, strips noise suffixes
+   - Looks up in cache: `"fintech"` → `"Financial Technology"` (canonical)
+   - Returns `normalized_key`: `"finance_insurance"` (ontology node key, not computed)
    - Retrieves metadata: NAICS codes, synonyms, relationships
-   - Returns normalized field with provenance
+   - Writes to state: `normalized_fields` + `normalized_keys`
 3. **Search** node: Uses canonical term + all synonyms for comprehensive queries
+4. **Graph Service**: Uses `normalized_keys` for guaranteed P→I→P traversals
+
+#### Extraction → Normalization Contract (2024-12)
+
+Two-phase architecture following the EDC (Extract–Define–Canonicalize) pattern:
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                   EXTRACTION → NORMALIZATION PIPELINE                   │
+├────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  User Input: "Show me fintech companies"                                │
+│       │                                                                 │
+│       ▼                                                                 │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │  EXTRACTION (preserves surface forms)                           │   │
+│  │  ─────────────────────────────────────────────────────────────  │   │
+│  │  raw_extractions: {"target_industry": "fintech"}                │   │
+│  │  _raw_target_industry_token: "fintech" (for LLM hints)          │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│       │                                                                 │
+│       ▼                                                                 │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │  NORMALIZATION (canonicalizes with preprocessing)               │   │
+│  │  ─────────────────────────────────────────────────────────────  │   │
+│  │  1. Preprocess: "fintech companies" → ["fintech"]               │   │
+│  │     - Splits on: comma, and, or, slash                          │   │
+│  │     - Strips: "companies", "industry", "sector" suffixes        │   │
+│  │     - Max 5 candidates (performance guard)                      │   │
+│  │                                                                 │   │
+│  │  2. Lookup: Try candidates until first match                    │   │
+│  │     ontology_cache.lookup_term("fintech", "industry")           │   │
+│  │                                                                 │   │
+│  │  3. Output:                                                     │   │
+│  │     normalized_fields: {"target_industry": "Finance & Insurance"}│   │
+│  │     normalized_keys: {"target_industry": "finance_insurance"}   │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│       │                                                                 │
+│       ▼                                                                 │
+│  Graph Service uses normalized_keys for joins (not string matching)    │
+│                                                                         │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+**Key Principles:**
+- **Extraction preserves raw tokens** - no canonicalization at extraction time
+- **Normalization returns `normalized_key`** - from ontology node key, never computed from canonical name
+- **Keys enable guaranteed graph joins** - `P→I→P` traversals use keys, not string matching
+- **Preprocessing handles noise** - "fintech companies" → "fintech" before lookup
+- **First valid match wins** - multi-value inputs resolved left-to-right
 
 ### 6.5 Quality Control Pipeline
 
@@ -1412,10 +1367,12 @@ Future taxonomy backfill improves explainability without breaking traversal.
 │  STEP 2: Extraction Node (Gemini AI)                                         │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│  extracted_fields = {                                                        │
+│  raw_extractions = {                                                         │
+│    "target_industry": "fintech",     ← Raw term preserved                   │
+│    "location": "Amsterdam"                                                   │
+│  }                                                                           │
+│  extraction_metadata = {                                                     │
 │    "intent": "search_companies",                                             │
-│    "target_industry": "fintech",     ← Raw term from user                   │
-│    "location": "Amsterdam",                                                  │
 │    "confidence": 0.92                                                        │
 │  }                                                                           │
 │                                                                              │
@@ -1429,11 +1386,12 @@ Future taxonomy backfill improves explainability without breaking traversal.
 │  "fintech" → Ontology lookup                                                │
 │                                                                              │
 │  normalized_fields = {                                                       │
-│    "target_industry": "Financial Technology",  ← Canonical term             │
-│    "location": "Amsterdam"                                                   │
+│    "target_industry": "Finance & Insurance"    ← Canonical display name    │
 │  }                                                                           │
-│                                                                              │
-│  synonyms_for_search = ["fintech", "fin-tech", "financial tech"]            │
+│  normalized_keys = {                                                         │
+│    "target_industry": "finance_insurance"      ← Ontology key for joins    │
+│  }                                                                           │
+│  synonyms_for_search = ["fintech", "fin-tech", "financial services"]        │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
@@ -1501,9 +1459,180 @@ Future taxonomy backfill improves explainability without breaking traversal.
 
 ---
 
-## 8. File Structure
+## 8. User Profile & GTM Workflow
 
-### 8.1 Backend Organization
+The system implements a complete career management workflow with persistent saved items, job discovery, and networking intelligence.
+
+### 8.1 User Profile System
+
+**Model:** `backend/models/profile.py` (27 fields across 4 sections)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           USER PROFILE STRUCTURE                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ESSENTIAL INFO (10 fields)                                                  │
+│  ─────────────────────────                                                   │
+│  target_role, target_industry, target_company_type, target_location         │
+│  min_salary_fulltime, min_salary_parttime, availability_to_start            │
+│  preferred_hours_per_week, visa_sponsorship_required, working_language_pref │
+│                                                                              │
+│  CAREER PRIORITIES (6 fields, 1-5 scale)                                     │
+│  ───────────────────────────────────────                                     │
+│  purpose_culture_priority, diversity_inclusion_priority                      │
+│  career_growth_priority, work_life_balance_priority                          │
+│  tech_stack_priority, location_flexibility_priority                          │
+│                                                                              │
+│  SOFT SKILLS (4 fields)                                                      │
+│  ─────────────────────                                                       │
+│  communication_style, teamwork_leadership                                    │
+│  adaptability_creativity, personality_type                                   │
+│                                                                              │
+│  RESUME DATA (7 fields, JSONB)                                               │
+│  ─────────────────────────────                                               │
+│  current_role, resume_full_name, resume_email                                │
+│  resume_education[], resume_work_experience[]                                │
+│  resume_skills[], resume_certifications[]                                    │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Profile Completeness:** Calculated dynamically, displayed as % in sidebar.
+
+### 8.2 GTM (Go-To-Market) Workflow
+
+Three-stage kanban workflow for career progression:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          GTM WORKFLOW PIPELINE                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────┐    ┌──────────────┐    ┌───────────────────┐              │
+│  │  INTERESTED  │───▶│  SHORTLIST   │───▶│ CONNECT & ENGAGE  │              │
+│  │  (Companies) │    │    (Jobs)    │    │   (Networking)    │              │
+│  └──────────────┘    └──────────────┘    └───────────────────┘              │
+│        │                    │                     │                          │
+│        ▼                    ▼                     ▼                          │
+│  • Saved from chat    • Jobs discovered    • Target connections             │
+│  • Status tracking    • Per-company list   • Industry recruiters            │
+│  • Match scores       • Application URLs   • Connection strategies          │
+│                       • Relevance reasons  • Industry events                │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 8.3 Database Schema
+
+**Tables** (with Row-Level Security):
+
+| Table | Purpose | Key Fields |
+|-------|---------|------------|
+| `saved_companies` | Companies user is interested in | user_id, company_id, company_data, status, search_context |
+| `shortlisted_jobs` | Jobs user wants to apply to | user_id, job_id, job_data, company_name, source |
+| `user_profiles` | Extended profile fields | 27 fields from profile model |
+
+**Company Status Flow:**
+```
+interested → applied → interviewing → offer/rejected
+```
+
+### 8.4 API Endpoints
+
+```
+SAVED COMPANIES
+───────────────
+POST   /api/companies/save                    Save company from chat
+GET    /api/companies/saved                   Get all saved companies
+PATCH  /api/companies/saved/{id}/status       Update company status
+
+JOBS DISCOVERY & SHORTLISTING
+─────────────────────────────
+POST   /api/companies/{name}/jobs             Discover jobs (Grounded Search)
+POST   /api/jobs/shortlist                    Add job to shortlist
+GET    /api/jobs/shortlist                    Get shortlisted jobs
+DELETE /api/jobs/shortlist/{id}               Remove from shortlist
+
+NETWORKING INTELLIGENCE
+───────────────────────
+POST   /api/jobs/connect-engage               Generate networking guidance
+       Returns: target_connections, recruiters, strategies, events
+```
+
+### 8.5 Frontend Components
+
+```
+frontend/components/
+├── sidebar/
+│   └── Sidebar.tsx                    # Navigation with Saved button
+│
+├── dashboard/
+│   ├── SavedCompaniesKanban.tsx       # Three-column kanban orchestrator
+│   ├── KanbanCompanyList.tsx          # Interested companies column
+│   ├── KanbanJobsPanel.tsx            # Jobs discovery panel
+│   ├── KanbanShortlistPanel.tsx       # Shortlisted jobs column
+│   └── KanbanNetworkingPanel.tsx      # Connect & Engage column
+│
+└── profile/
+    └── ProfileModal.tsx               # Profile editing modal
+```
+
+### 8.6 Complete User Journey
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           USER JOURNEY                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  1. DISCOVER                                                                 │
+│     User: "Show me fintech companies in Amsterdam"                           │
+│     System: Returns companies with match scores                              │
+│                                                                              │
+│  2. SAVE                                                                     │
+│     User: Clicks "Save" on company card                                      │
+│     System: Stores in saved_companies (status: interested)                   │
+│                                                                              │
+│  3. EXPLORE JOBS                                                             │
+│     User: Opens Saved → clicks "Jobs" on company                             │
+│     System: Grounded search for real job listings                            │
+│     Context: Uses profile (seniority, role family) for relevance             │
+│                                                                              │
+│  4. SHORTLIST                                                                │
+│     User: Clicks "Add to Shortlist" on job                                   │
+│     System: Stores in shortlisted_jobs with full data                        │
+│                                                                              │
+│  5. CONNECT & ENGAGE                                                         │
+│     User: Clicks "Generate Networking Guidance"                              │
+│     System: Returns per-job:                                                 │
+│       • Target connections (specific people at company)                      │
+│       • Industry recruiters/headhunters                                      │
+│       • Connection strategies (LinkedIn, email)                              │
+│       • Industry events and conferences                                      │
+│                                                                              │
+│  6. TRACK PROGRESS                                                           │
+│     User: Updates company status as they apply                               │
+│     System: Tracks: interested → applied → interviewing → offer              │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 8.7 Key Architectural Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| **Row-Level Security (RLS)** | User data isolation without app-level filtering |
+| **JSONB for company_data** | Preserves full card data for offline access |
+| **search_context tracking** | Links saved items to original conversation |
+| **source field (db/llm)** | Distinguishes database vs AI-generated results |
+| **Grounded Search for jobs** | Real listings, not hallucinated job posts |
+| **Profile-aware job matching** | Seniority and role family inform relevance |
+
+---
+
+## 9. File Structure
+
+### 9.1 Backend Organization
 
 ```
 backend/
@@ -1563,7 +1692,7 @@ backend/
     └── ... (8 more files)
 ```
 
-### 8.2 Frontend Organization
+### 9.2 Frontend Organization
 
 ```
 frontend/
@@ -1583,7 +1712,7 @@ frontend/
 └── lib/supabase.ts
 ```
 
-### 8.3 Services Architecture
+### 9.3 Services Architecture
 
 The `/backend/services/` directory has grown to 12 files. Here's how company enrichment services are organized:
 
@@ -1657,9 +1786,9 @@ These services are called by BOTH flows:
 
 ---
 
-## 9. API Reference
+## 10. API Reference
 
-### 9.1 Core Endpoints
+### 10.1 Core Endpoints
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1706,7 +1835,7 @@ These services are called by BOTH flows:
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 9.2 Example: Chat Request
+### 10.2 Example: Chat Request
 
 ```bash
 # Initialize conversation
@@ -1720,7 +1849,7 @@ curl -X POST http://localhost:8000/chat \
   -d '{"session_id": "my-session", "content": "Show me AI companies in Berlin"}'
 ```
 
-### 9.3 Example: Browse Companies (Quality-Filtered)
+### 10.3 Example: Browse Companies (Quality-Filtered)
 
 ```bash
 # Browse companies (returns 8-10 best matches based on user profile)
@@ -1765,9 +1894,9 @@ curl -X GET "http://localhost:8000/api/companies/browse?limit=10&search=fintech"
 
 ---
 
-## 10. Quick Start Guide
+## 11. Quick Start Guide
 
-### 10.1 Starting the Application
+### 11.1 Starting the Application
 
 ```bash
 # ============================================
@@ -1787,7 +1916,7 @@ npm run dev
 # App: http://localhost:3000
 ```
 
-### 10.2 Environment Variables
+### 11.2 Environment Variables
 
 Create `backend/.env`:
 ```env
@@ -1803,7 +1932,7 @@ DEBUG=true
 LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 ```
 
-### 10.3 Quick Reference Card
+### 11.3 Quick Reference Card
 
 ```
 START BACKEND:     cd backend && source venv/bin/activate && python main.py
@@ -1830,417 +1959,69 @@ IMPORTANT RULES:
 
 ---
 
-## 11. Backend Refactors (December 2024)
+## 12. Architecture Evolution (December 2024)
 
-### 11.1 SearchContext - Single Source of Truth (2024-12-02) ✅
+This section summarizes key architectural improvements. For detailed changelogs, see `CHANGELOG_ARCHITECTURE.md` and `CHANGELOG_CURRENT.md`.
 
-**Problem:** Context loss on "show me more" queries due to scattered search state across 6+ locations.
+### 12.1 Major Refactors
 
-**Solution:** Introduced `backend/core/search_context.py` with canonical `SearchContext` dataclass:
-```python
-state["search_context"] = SearchContext(
-    industry="Financial Technology",  # Canonical field names
-    location="Amsterdam",
-    role="Software Developer",
-    turn_number=5,
-    source="search_companies"
-)
-```
+| Refactor | Date | Impact |
+|----------|------|--------|
+| **SearchContext SSOT** | 2024-12-02 | Eliminated context loss, unified state location |
+| **Filter Priority Hierarchy** | 2024-12-02 | Industry > Role > Company Type precedence |
+| **Dual-Term Search** | 2024-12-02 | Raw terms for DB, canonical for LLM |
+| **v3.0 Node Reduction** | 2024-12-14 | 16 → 7 nodes (56% reduction) |
+| **v3.1 Hexagonal** | 2024-12-15 | Clean separation: workflow → orchestration → domains |
+| **Scoring Simplification** | 2024-12-14 | 14-dim → 6-factor, 1200 lines deleted |
 
-**Impact:**
-- Eliminated 3-4 level fallback chains in search node
-- Unified key names (no more `target_industry` vs `industry` chaos)
-- Context loss bug FIXED (3 integration tests passing)
+### 12.2 v3.1 Hexagonal Architecture
 
-**See:** `backend/SEARCHCONTEXT_REFACTOR_COMPLETE.md`
-
----
-
-### 11.2 Search Filter Priority Architecture (2024-12-02) ✅
-
-**Principle:** When multiple filters present, establish clear hierarchy.
-
-**Filter Priority Hierarchy:**
-```
-Priority: Industry > Role > Company Type > Fallback
-          (what they DO) > (who they HIRE) > (their STRUCTURE)
-```
-
-**Why This Matters:**
-Distinguish between primary search focus vs secondary constraints.
-
-**Example:**
-```
-Turn 1: "Show me fintech companies"
-  → Primary: industry="Financial Technology"
-
-Turn 4: "Only startups please"
-  → Primary: industry="Financial Technology" (preserved)
-  → Constraint: company_type="startup"
-  → Result: Search for "fintech startups" (not "startup studios")
-```
-
-**Hybrid Search Strategy:**
-- Stage 1: Database Search (Supabase) - Uses normalized synonyms, filter priority via query logic
-- Stage 2: Grounded Search (Google API) - Uses LLM with semantic understanding, filter priority determines search term + constraints
-
-**Implementation:**
-- `backend/graph/nodes/search/legacy.py` - Filter priority logic for grounded search
-- `backend/graph/nodes/search/companies.py` - Database search query construction
-
----
-
-### 11.3 Dual-Term Search & Priority-Based Term Selection (2024-12-02) ✅
-
-**Principle:** Balance user intent (raw terms) with ontology consistency (canonical terms) via priority-based selection (not OR-logic combination).
-
-**The Challenge:**
-Preserve BOTH:
-1. Raw user terms ("fintech") - specific intent
-2. Canonical ontology terms ("Financial Technology") - consistency
-
-**Failed Approach (OR Logic):**
-```sql
-WHERE (description ILIKE '%Financial Technology%' OR description ILIKE '%fintech%')
-Problem: Matches tangential mentions → "Healthcare company using fintech for payments" ❌
-```
-
-**Correct Approach (Priority-Based Selection):**
-```python
-# Priority: Raw user term > Canonical term
-primary_search_term = original_term if original_term else industry_term
-WHERE description ILIKE '%fintech%'  # User's specific intent ✅
-```
-
-**Implementation Strategy:**
-
-**Extraction → Normalization Flow:**
-```
-EXTRACTION:      raw_extractions = {"target_industry": "fintech"}
-NORMALIZATION:   normalized_fields = {"target_industry": "Financial Technology"}
-                 metadata = {"raw_input": "fintech", "canonical": "Financial Technology"}
-SEARCH CONTEXT:  original_target_industry = "fintech" (raw)
-                 target_industry = "Financial Technology" (canonical)
-DATABASE:        Uses raw term (more specific)
-GROUNDED:        Uses canonical (LLM handles synonyms semantically)
-```
-
-**Multi-Turn Context Preservation:**
-```
-Turn 1: "fintech"
-  → raw_input: "fintech", canonical: "Financial Technology"
-  → search_context preserves BOTH
-
-Turn 4: "only startups"
-  → Context STILL contains BOTH terms from Turn 1
-  → Database uses: "fintech", Grounded uses: "Financial Technology"
-```
-
-**Benefits:**
-- ✅ User Intent Preserved
-- ✅ No Result Pollution
-- ✅ Ontology Consistency
-- ✅ Multi-Turn Aware
-- ✅ Research-Backed (2024 hybrid search best practices)
-
-**Implementation:**
-- `backend/graph/nodes/search/legacy.py:2472-2537` - Dual-term extraction
-- `backend/graph/nodes/search/strategies/exact.py:71-114` - Priority-based selection
-- `backend/graph/nodes/normalization/normalization_completion.py:155` - raw_input preservation
-
----
-
-### 11.4 P0+P1 Backend Improvements (2025-12-01)
-
-| Task | Description | Files Modified |
-|------|-------------|----------------|
-| **P0-1** | Thread-safe singleton initialization with double-check locking | `memory.py`, `store.py` |
-| **P0-2** | Turn classification as single source of truth | `turn_utils.py`, `context_memory.py` |
-| **P0-3** | Field mappings for search context preservation | `turn_utils.py` |
-| **P1-1** | Strict state validation in workflow | `workflow_v3.py` |
-| **P1-2** | Replace CircularBuffer with BoundedList (JSON-serializable) | `state.py` |
-| **P1-3** | Batch fuzzy queries (N+1 → 1 query, 3-5s savings) | `strategies/fuzzy.py` |
-| **P1-4** | Preserve raw_user_term in LLM search | `legacy.py` |
-
-**Thread-Safe Singleton Pattern:**
-```python
-# Used in memory.py and store.py
-_checkpointer = None
-_init_lock = asyncio.Lock()
-
-async def get_checkpointer():
-    global _checkpointer
-    if _checkpointer is not None:
-        return _checkpointer
-    async with _init_lock:
-        if _checkpointer is None:
-            _checkpointer = await _initialize_checkpointer()
-    return _checkpointer
-```
-
-**Test Results (2025-12-01):**
-- Unit Tests: 74/74 PASSED
-- Core E2E Tests: 4/4 functional behaviors validated
-- ✅ Refinement preserves search context
-- ✅ Reference filtering works
-- ✅ Positional references work
-- ✅ Clarification answers trigger search
-
----
-
-## 12. Architecture Audit & v3.1 Refactor (2024-12-15)
-
-**Status:** ✅ ARCHITECTURE IS SOUND - v3.1 Hexagonal Architecture
-
-### v3.0 Node Reduction Refactor (2024-12-14):
-- **Node Count:** Reduced from 16 nodes to 7 composite nodes (56% reduction)
-- **Approach:** Composite node pattern - preserves existing function implementations
-- **Breaking Changes:** Zero - all v2.14 state semantics preserved
-
-### v3.1 Hexagonal Architecture (2024-12-15):
-- **Pattern:** Ports & Adapters (Hexagonal Architecture)
-- **Layers:** `workflow_v3.py` → `nodes_v3/` (orchestration) → `domains/` (business logic)
-- **Benefit:** Business logic now framework-agnostic and independently testable
-- **Tests:** Import boundary invariant tests enforce layer separation
-
-**Three-Layer Architecture:**
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  WORKFLOW LAYER: graph/workflow_v3.py                           │
-│  (LangGraph StateGraph, routing edges, compilation)             │
+│  WORKFLOW: graph/workflow_v3.py (LangGraph StateGraph)          │
 └───────────────────────────────┬─────────────────────────────────┘
-                                │ imports
                                 ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│  ORCHESTRATION LAYER: graph/nodes_v3/                           │
-│  (7 thin wrappers: read state → call domain → write state)     │
-│  NO BUSINESS LOGIC - only coordination                          │
+│  ORCHESTRATION: graph/nodes_v3/ (7 thin wrappers, no logic)     │
 └───────────────────────────────┬─────────────────────────────────┘
-                                │ imports
                                 ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│  DOMAIN LAYER: domains/                                          │
-│  (Pure business logic, framework-agnostic, testable)            │
-│  • conversation/ - context, turn classification, user check      │
-│  • response/ - generation, feedback, enrichment                  │
-│  • nlu/ - extraction, normalization (facade)                     │
-│  • search/ - search strategies (facade)                          │
+│  DOMAINS: domains/ (pure business logic, framework-agnostic)    │
+│  conversation/ | response/ | nlu/ | search/                     │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**Key State Locations (Unchanged from v2.14):**
-- `SearchContext` dataclass → Canonical search parameters
-- `conversation_context["shown_companies"]` → Companies displayed to user
-- `extraction_metadata["turn_classification"]` → Authoritative turn type
-- `routing_decision` → Final routing choice
+**Benefits:** Business logic testable without mocking LangGraph.
 
-**Full Details:**
-- Hexagonal Analysis: `docs/BACKEND_REFACTOR_ANALYSIS.md`
-- Node Reduction Implementation: `docs/NODE_REDUCTION_IMPLEMENTATION.md`
-- Original Plan: `docs/NODE_REDUCTION_REFACTOR_PLAN.md`
-- Audit: `backend/ARCHITECTURE_AUDIT_REPORT.md`
+### 12.3 Key Bug Fixes
 
----
+| Issue | Solution |
+|-------|----------|
+| Context loss on refinements | SearchContext dataclass as SSOT |
+| Multi-turn constraint loss | ADDITIVE_FIELDS merge in context_memory |
+| Location type mismatch | Pydantic Union types with coercion |
+| Intent filter over-removal | LLM-as-a-Judge for validated results |
 
-## 13. Bug Fixes & Quality Improvements
+### 12.4 Feature Additions
 
-### Response Generation & Quality (2024-12-08)
+| Feature | Description |
+|---------|-------------|
+| **Career Intelligence** | Skill gaps, career paths, industry fit (pure ontology, <10ms) |
+| **Preference Filtering** | Visa, salary, language across all search systems |
+| **Quality Filtering** | 8-10 best matches, not 20 |
+| **Profile Alignment** | 27-field profile with priorities |
 
-**Response Generation:**
-- Enhanced from 2-sentence constraint to structured 5-8 sentence format
-- Four-part structure: Opening → Standout Companies → Positioning Tips → Next Steps
-- Leverages existing enrichment data with zero new dependencies
-
-**Extraction Validation:**
-- Added stem matching to prevent false rejections (bank→banking, tech→technology)
-- Multi-strategy validation pipeline maintains quality
-
-**LLM Output Quality:**
-- Positioning advice: Enforced plain-text, added regex cleanup
-- Match reasons: Banned 50+ corporate buzzwords, added specificity requirements
-- Response grammar: Fixed broken patterns, eliminated filler phrases
-
-**User Experience:**
-- Unified welcome message across backend and frontend
-- Improved messaging emphasizing visa sponsorship, culture fit, actionable next steps
-
-### Job Verification Bug Fix (2024-12-03)
-
-**Issue:** "Fintech companies in Amsterdam" returned 0 companies instead of 9.
-
-**Root Causes:**
-1. **Location Type Mismatch** (`serper_service.py:68-78`): List vs string handling caused TypeError crashes
-2. **Intent Filter Over-removal** (`intent_filter.py:263-285`): Removed LLM-validated companies incorrectly
-
-**Solutions:**
-1. Added type checking with graceful coercion for location fields (Pydantic Union types)
-2. Implemented "LLM-as-a-Judge" approach - trust LLM-validated outputs without re-verification
-3. Source-aware processing: Different validation for DB vs LLM results
-
-**Results:** ✅ 9 companies returned correctly (5 DB + 4 LLM validated)
-
-### Multi-Turn Constraint Accumulation (2024-12-05)
-
-**Problem:** Bot failed to accumulate constraints across turns like ChatGPT/Claude.
-
-**Example:**
-```
-Turn 1: "fintech in Amsterdam with visa" → Returns companies
-Turn 2: "Only startups, min €70k" → Lost previous constraints ❌
-```
-
-**Solution:** Added ADDITIVE_FIELDS loop to merge rules in `context_memory.py:822-875`:
-```python
-ADDITIVE_FIELDS = ["min_salary", "max_salary", "visa_sponsorship",
-                   "working_language", "remote_friendly"]
-for field in ADDITIVE_FIELDS:
-    new_val = normalized.get(field) or extracted.get(field)
-    if new_val:
-        merged[field] = new_val
-    elif existing.get(field):
-        merged[field] = existing[field]
-```
-
-**Results:** ✅ 4/4 constraints accumulated correctly across turns
-
-### ChatResponse API Compatibility (2024-12-05)
-
-**Problem:** ChatResponse model has two fields (`panel_data` and `companies`), but only `panel_data` was populated.
-
-**Solution:** Populate both fields for universal API compatibility:
-```python
-response = ChatResponse(
-    ...
-    panel_data=panel_data,
-    companies=panel_data.get('companies') if panel_data else None
-)
-```
-
-**Status:** ✅ FIXED - Both fields now populated
-
----
-
-## Recent Features
-
-### Scoring Simplification & Database Cleanup (2024-12-14) ✅
-
-**Status:** COMPLETE - Simplified scoring system, cleaned database schema
-
-**Changes:**
-1. **Scoring System:** Replaced 14-dimension scoring (~700 lines) with simple 6-factor scoring (~360 lines)
-2. **Database Cleanup:** Removed 19 phantom columns (48 → 29 columns)
-3. **Code Reduction:** ~1,200 lines of legacy scoring code deleted
-
-**Scoring Factors:** Industry match (0.25), Location (0.15), Tech stack (0.15), Reviews (0.10), Work environment (0.10), Maturity (0.05), Base (0.20)
-
-**Design Principle:** Only score on fields that actually exist in the database.
-
-**Documentation:** `docs/SCORING_SIMPLIFICATION_EXECUTION.md`
-
----
-
-### Career Intelligence Service (Phase 3 - 2024-12-08) ✅
-
-**Status:** COMPLETE - Data-driven career analysis integrated
-
-**What Was Added:**
-1. **Skill Gap Analysis** - Multi-strategy matching (exact, fuzzy, normalized), identifies priority skills
-2. **Career Path Projection** - IC/Management track progression with timeline estimates
-3. **Industry Fit Scoring** - Role-industry alignment with confidence scoring
-
-**Architecture:**
-- **Pure Data-Driven:** Ontology lookups only (no LLM calls)
-- **Fast Performance:** <10ms per company
-- **Graceful Degradation:** Returns neutral 0.5 scores for missing data
-
-**Data Sources:**
-- `skill_profession_mappings.json` - 450 mappings, 80 professions
-- `career_levels.json` - IC (6 levels) + Management (6 levels)
-- `profession_to_industries.json` - 569 mappings, 153 professions
-
-**Sample Output:**
-```json
-{
-  "overall_match_score": 0.32,
-  "skill_gap": {
-    "skill_match_percentage": 0.14,
-    "has_skills": ["Stakeholder Management"],
-    "missing_required": ["Product Discovery", "User Research"],
-    "recommendation": "Growth opportunity. Focus on building: Product Discovery, User Research"
-  },
-  "career_path": {
-    "current_level": "IC3",
-    "next_level": "IC4",
-    "years_to_next_level": "3-5 years"
-  },
-  "industry_fit": {
-    "fit_category": "primary",
-    "fit_score": 0.85
-  }
-}
-```
-
-### Quality-Based Result Filtering (2024-12-05)
-
-**Decision:** Limit browse results to 8-10 most relevant matches (not 20).
-
-**Rationale:** Research shows 7-10 items optimal for decision-making. Quality over quantity.
-
-**Implementation:**
-- Two-tier threshold system (15 = minimum, 40 = ideal)
-- Adaptive result count based on quality
-- Profile-based scoring with transparent logging
-
-**Impact:** 5x improvement in result relevance
-
-### UI Terminology & Design (2024-12-05)
-
-**Changes:**
-- Rebranded "Best Bets" → "Matches" (clearer, more professional)
-- LinkedIn-style minimalist design system
-- Better information hierarchy with pill badges, rounded borders
-- Expandable sections with progressive disclosure
-
-### Data Quality & URL Handling (2024-12-05)
-
-**Decision:** Defensive sanitization at both backend and frontend layers.
-
-**Approach:**
-- Regex-based cleaning (backend) + fallback sanitization (frontend)
-- Job board metadata cleanup
-- Missing URL protocol fixes
-
-### Preference Filtering (2024-12-04) ✅
-
-**Status:** FULLY IMPLEMENTED across all three search systems
-
-**Coverage:** Database (Supabase), Grounded LLM (Gemini), Job verification (Serper)
-
-**Preferences Supported:** Visa sponsorship, minimum salary, working language
-
-**Architecture:** Three-tier system with profile fallback (query > profile)
-
-**Test Coverage:** ✅ ALL TESTS PASSED
-
-### Profile Field Alignment (2024-12-04)
-
-**Changes:**
-- **Field Rename:** `target_company` → `target_company_type` across all layers
-- **Priority Migration:** INTEGER (1-5) → VARCHAR(50) with text labels
-- **Fields Affected:** 6 priority fields (purpose_culture, diversity_inclusion, career_growth, etc.)
+**Full Details:** See `docs/` folder for implementation specifics
 
 ---
 
 ## Related Documentation
 
-- **Development Guide:** `CLAUDE.md`
-- **Changelog:** `CHANGELOG.md`
-- **Workflow Details:** `backend/graph/CLAUDE.md`
-- **Services:** `backend/services/CLAUDE.md`
-- **Ontology Design Contract:** `backend/ontologies/DESIGN.md`
-- **Architecture Audit:** `backend/ARCHITECTURE_AUDIT_REPORT.md`
-
----
-
-**Last Updated:** 2025-12-18
-**Version:** 3.2 (Multi-Hop Ready Ontology)
+| Document | Purpose |
+|----------|---------|
+| `CLAUDE.md` | Development guide |
+| `CHANGELOG.md` | Version history |
+| `backend/graph/CLAUDE.md` | Workflow details |
+| `backend/services/CLAUDE.md` | Services architecture |
+| `backend/ontologies/DESIGN.md` | Ontology design contract |
+| `docs/` | Detailed implementation docs |

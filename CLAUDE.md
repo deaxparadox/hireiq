@@ -128,7 +128,7 @@ This is a sophisticated career advisor bot built with LangGraph, Google Gemini L
 - **Frontend**: Next.js 15 React application with TypeScript and Tailwind CSS
 - **Database**: Supabase PostgreSQL with local SQLite fallback for conversation state
 - **LLM**: Google Gemini 2.5 Flash for entity extraction, natural language understanding, and grounded search
-- **Workflow**: LangGraph StateGraph with 15+ specialized nodes including contextual routing system
+- **Workflow**: LangGraph StateGraph v3 with 7 consolidated nodes
 - **Semantic Processing**: Sentence-transformers for contextual understanding and reference resolution
 
 ### Key Architecture Files
@@ -232,45 +232,32 @@ npm run dev
 
 ## Workflow Architecture
 
-The application uses a sophisticated LangGraph workflow with contextual routing and multi-factor decision making:
+The application uses LangGraph Workflow v3 with 7 consolidated nodes:
 
 ```
-check_user → extraction → normalization → context_memory → semantic_parser → action_inference → reference_resolver → hybrid_routing → [search|context_filter|enrichment|clarification|response_generation] → response_generation → feedback → END
+ingest_and_prepare → [extract_and_normalize | generate_response]
+extract_and_normalize → decide_route
+decide_route → [execute_search | filter_context | clarify_user | generate_response]
+[execute_search | filter_context | clarify_user] → generate_response → END
 ```
 
-### Key Workflow Nodes
+### Workflow v3 Nodes
 
-#### Core Processing Nodes
-1. **check_user** (`backend/graph/nodes/user_check.py`) - Identify returning vs new users
-2. **extraction** (`backend/graph/nodes/extraction.py`) - Extract intent and entities using Gemini
-3. **normalization** (`backend/graph/nodes/normalization.py`) - Normalize fields using schema manager
-4. **context_memory** (`backend/graph/nodes/context_memory.py`) - Manage conversation state
+| Node | Consolidates | Purpose |
+|------|-------------|---------|
+| **ingest_and_prepare** | check_user + clear_turn_state | Identify user, prepare state |
+| **extract_and_normalize** | extraction + normalization + context_memory | Extract intent/entities, normalize to canonical forms |
+| **decide_route** | semantic_parser + action_inference + reference_resolver + hybrid_routing | Multi-factor routing decision |
+| **execute_search** | search + post_search_context | Company search execution |
+| **filter_context** | context_filter | Apply filters to existing results |
+| **clarify_user** | clarification | Generate clarification requests |
+| **generate_response** | enrichment + response_generation + feedback | Generate final response |
 
-#### New Contextual Routing Nodes
-5. **semantic_parser** (`backend/graph/nodes/semantic_parser.py`) - Analyze user queries using embeddings and pattern matching
-6. **action_inference** (`backend/graph/nodes/action_inference.py`) - Trajectory-based decision making from conversation history
-7. **reference_resolver** (`backend/graph/nodes/reference_resolver.py`) - Resolve user references to shown companies
-8. **hybrid_routing** (`backend/graph/nodes/hybrid_routing.py`) - Multi-factor routing combining intent, semantics, and context
+### Profile System
 
-#### Action Execution Nodes
-9. **search** (`backend/graph/nodes/search.py`) - Multi-strategy company search
-10. **context_filter** (`backend/graph/nodes/context_filter.py`) - Apply filters to existing results without re-searching
-11. **clarification** (`backend/graph/nodes/clarification.py`) - Generate clarification requests
-12. **enrichment** (`backend/graph/nodes/enrichment.py`) - Enrich search results with context
-13. **response** (`backend/graph/nodes/response.py`) - Generate contextual natural language responses
-14. **feedback** (`backend/graph/nodes/feedback.py`) - Process interaction feedback
-
-#### Legacy Nodes (Backward Compatibility)
-15. **routing** (`backend/graph/nodes/routing.py`) - Legacy intent-based routing for fallback
-
-### Profile Management System
-
-The system features a sophisticated profile management approach:
-
-- **Pending Suggestions**: Profile updates are collected as suggestions requiring user approval
-- **Intent-based Updates**: Different handling for `share_info` vs `search_companies` intents  
-- **User Approval Flow**: All profile changes require explicit user confirmation via `/profile/approve-suggestion` endpoint
-- **No Auto-sync**: Profile updates only persist to database after user approval
+- **Direct Input**: Users enter profile data via the profile modal
+- **Persona Generation**: System generates user persona from profile inputs
+- **Database Sync**: Profile updates via `PUT /user/profile` endpoint
 
 ## Configuration
 
@@ -347,7 +334,6 @@ For conversation checkpointing:
 
 - `POST /chat/initialize` - Initialize or resume conversation
 - `POST /chat` - Process chat messages with workflow execution
-- `POST /profile/approve-suggestion` - Approve or dismiss profile suggestions
 
 ### User Management
 
@@ -372,10 +358,9 @@ For conversation checkpointing:
 
 ### Modifying Profile Fields
 
-1. Update schema in `backend/models/profile.py` 
-2. Modify profile management logic in `backend/graph/nodes/profile_management.py`
-3. Update frontend forms and validation
-4. Run database migrations if needed
+1. Update schema in `backend/models/profile.py`
+2. Update frontend ProfileModal forms and validation
+3. Run database migrations if needed
 
 ### Adding New API Endpoints
 
@@ -429,7 +414,6 @@ The application can be deployed to any cloud platform that supports Node.js and 
 
 #### Request Models
 - **`InitializeRequest`** - Model for conversation initialization
-- **`ApproveSuggestionRequest`** - Model for profile suggestion approval
 
 #### API Endpoints
 - **`@app.on_event("startup")`** - Initialize async components, validate configuration
@@ -437,7 +421,6 @@ The application can be deployed to any cloud platform that supports Node.js and 
 - **`@app.get("/health")`** - Health check endpoint with system configuration status
 - **`@app.post("/chat/initialize")`** - Initialize or resume conversation, handles returning users
 - **`@app.post("/chat")`** - Main chat endpoint processing messages through workflow
-- **`@app.post("/profile/approve-suggestion")`** - Approve/dismiss profile suggestions
 - **`@app.get("/conversation/{thread_id}")`** - Get conversation history with access control
 - **`@app.delete("/conversation/{thread_id}")`** - Clear conversation history
 - **`@app.get("/user/profile")`** - Get authenticated user's profile
@@ -458,25 +441,18 @@ The application can be deployed to any cloud platform that supports Node.js and 
 - **`workflow_health_check()`** - Perform workflow health validation
 - **`log_integration_status()`** - Log workflow integration status
 
-#### Node Wrappers (with error handling and tracking)
-- **`check_user_node()`** - Analyze if user is new or returning
-- **`extraction_node()`** - Extract intent and entities with Gemini
-- **`normalization_node()`** - Normalize extracted fields using schema
-- **`context_memory_node()`** - Update conversation context and state
-- **`profile_management_node()`** - Handle profile updates with pending suggestions
-- **`routing_node()`** - Make intelligent routing decisions based on intent
-- **`search_node()`** - Execute company search with multiple strategies
-- **`post_search_context_node()`** - Update context after search completion
-- **`clarification_node()`** - Generate clarification requests for missing info
-- **`enrichment_node()`** - Enrich search results with additional context
-- **`response_generation_node()`** - Generate contextual natural language responses
-- **`feedback_node()`** - Process conversation completion and metrics
+#### Workflow v3 Node Functions
+- **`ingest_and_prepare()`** - Check user status and prepare turn state
+- **`extract_and_normalize()`** - Extract intent/entities with Gemini, normalize to canonical forms
+- **`decide_route()`** - Multi-factor routing decision (semantic, action inference, reference resolution)
+- **`execute_search()`** - Execute company search with multiple strategies
+- **`filter_context()`** - Apply filters to existing results
+- **`clarify_user()`** - Generate clarification requests for missing info
+- **`generate_response()`** - Enrich results and generate contextual response
 
 #### Routing Functions
-- **`route_after_check_user()`** - Route to extraction or response based on user state
-- **`route_after_profile_management()`** - Always routes to intelligent routing
-- **`route_after_routing()`** - Route to search/clarification/response based on intent
-- **`route_after_search()`** - Route to enrichment or response based on results
+- **`route_after_ingest()`** - Route to extraction or direct response
+- **`route_after_decide()`** - Route to search/filter/clarify/response based on intent
 
 #### Helper Classes
 - **`NodeTracker`** - Track node execution timing and debugging information
@@ -545,7 +521,6 @@ Each node in `backend/graph/nodes/` has a main processing function:
 - **`extract_with_gemini()`** - Entity extraction using Google Gemini LLM
 - **`normalize_fields()`** - Field normalization using schema manager
 - **`update_context_memory()`** - Context and conversation state management
-- **`manage_user_profile()`** - Profile management with pending suggestions system
 - **`intelligent_routing()`** - Intent-based routing logic with confidence scoring
 - **`search_companies_supabase()`** - Multi-strategy company search execution
 - **`update_search_context_after_search()`** - Post-search context updates
@@ -578,129 +553,21 @@ Each node in `backend/graph/nodes/` has a main processing function:
 
 ---
 
-## 🚧 CURRENT WORK IN PROGRESS (2024-11-29)
+## Architecture Notes
 
-### Architecture Refactor: Clean Separation & Ontology Completeness
+### Ontology System
 
-**Goal:** Make the architecture so tight that it never needs fundamental changes.
+The system uses a comprehensive ontology cache (`backend/core/ontology_cache.py`) with 9,200+ synonym lookups:
 
-**Reference Document:** `backend/ARCHITECTURE_REFACTOR_PLAN.md`
+- **Industries**: 377 entries (35 top-level → 253 flattened + cross-sector themes)
+- **Professions**: 177 entries (19 top-level + 158 nested)
+- **Skills**: 1,015 skills across 66 categories
+- **Languages**: 69 languages
+- **Career Levels**: IC (6) + Management (6) = 12 levels
+- **Locations**: 74 regions
 
----
+### Clean Extraction/Normalization Pipeline
 
-### PHASE 1: Ontology Cache Completeness ✅ COMPLETED
-
-**File:** `backend/core/ontology_cache.py`
-
-**What was done:**
-1. Loaded 4 missing ontology files:
-   - `skills.json` (207KB) - 15 categories, 1267 skill synonym entries
-   - `languages.json` - 39 languages, 184 synonym entries
-   - `career_levels.json` - IC (6 levels) + Management (6 levels)
-   - `skill_profession_mappings.json` - 15 profession→skill mappings
-
-2. Removed references to 2 missing files:
-   - `domain_taxonomy.json` → removed `_load_professional_domains()`
-   - `industry_schema.json` → removed `_load_industry_schema()`
-
-3. Added synonym indexing for skills and languages with O(1) lookup
-
----
-
-### PHASE 2: Cross-Mapping Relationships ✅ COMPLETED
-
-**File:** `backend/core/ontology_cache.py` - `get_relationships()` method
-
-**What was done:**
-Fixed ALL 4 cross-mapping lookups to use correct JSON paths:
-
-| Mapping | OLD (broken) | NEW (fixed) |
-|---------|--------------|-------------|
-| Profession→Industry | `self.profession_to_industry[key]` | `self.profession_to_industry['mappings'][key]['industry_distribution']['primary_industries']` |
-| Industry→Profession | `mapping.get('common_roles', [])` | `mapping['profession_opportunities'][category]['professions']` |
-| Education→Profession | `mapping.get('leads_to', [])` | `mapping['pathways'][category]['professions']` |
-| Education→Industry | (missing) | `mapping['industry_pathways'][category]['industries']` |
-
-**Test Results:**
-- Profession→Industry: 8 relationships for `software_developers`
-- Industry→Profession: 15 relationships for `information` sector
-- Education→Profession: 53 relationships for `engineering`
-- Education→Industry: 22 relationships for `engineering`
-
----
-
-### PHASE 3: Clean Extraction ✅ COMPLETED
-
-**File:** `backend/graph/nodes/extraction.py`
-
-**What was done:**
-1. `detect_raw_extractions()` function already existed - outputs raw terms only
-2. `extract_with_gemini()` writes to `state["raw_extractions"]`
-3. **KEY FIX:** Removed merge of `pre_detected` (canonical forms) into `extracted_fields`
-   - Lines 2784-2806: Removed the code that merged canonical forms from `detect_known_acronyms()`
-   - Extraction now ONLY outputs raw terms, canonical forms come from normalization
-4. LLM hints still use canonical forms for accuracy (acceptable - doesn't pollute state)
-
----
-
-### PHASE 4: Clean Normalization ✅ COMPLETED
-
-**File:** `backend/graph/nodes/normalization.py`
-
-**What was done:**
-1. `_normalize_raw_extractions()` function exists (line 315) - reads from `raw_extractions`
-2. Converts raw terms to canonical forms with full metadata
-3. Includes knowledge graph readiness data:
-   - `standard_codes` - NAICS, NACE, ISCO codes
-   - `relationships` - for Neo4j edges
-   - `provenance` - audit trail
-
-**Normalization output structure:**
-```python
-{
-    "normalized_fields": {"target_industry": "Financial Technology"},
-    "normalization_metadata": {
-        "target_industry": {
-            "raw_input": "fintech",
-            "canonical": "Financial Technology",
-            "match_method": "synonym",
-            "confidence": 0.95,
-            "synonyms_for_search": ["fintech", "fin-tech"],
-            "standard_codes": {"NAICS": "5239", "NACE": "64.19"},
-            "relationships": [...],
-            "provenance": {...}
-        }
-    }
-}
-```
-
----
-
-### PHASE 5: State Schema Update ✅ COMPLETED
-
-**File:** `backend/graph/state.py`
-
-**What was done:**
-1. `raw_extractions` field already declared
-2. Added field ownership table documenting which node writes which fields:
-   - `raw_extractions` → extraction node
-   - `extracted_fields` → extraction node (LEGACY)
-   - `extraction_metadata` → extraction node
-   - `normalized_fields` → normalization node
-   - `normalization_metadata` → normalization node
-
----
-
-### OPTIONAL ENHANCEMENTS ✅ COMPLETED
-
-1. ✅ Handle `cross_sector_themes` in `industry_to_professions.json` (8 synonyms)
-2. ✅ Handle `emerging_roles` in `professions.json` (62 entries indexed)
-
----
-
-### ALL PHASES COMPLETE (2024-11-29)
-
-The architecture refactor is DONE. Clean separation achieved:
-- **Extraction** outputs raw terms only → `raw_extractions`
+- **Extraction** outputs raw terms → `raw_extractions`
 - **Normalization** converts to canonical forms → `normalized_fields` + `normalization_metadata`
-- **State** has documented field ownership
+- Normalization includes standard codes (NAICS, NACE, ISCO) and relationship data

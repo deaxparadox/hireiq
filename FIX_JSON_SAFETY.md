@@ -119,3 +119,17 @@ After implementing fixes, these tests should pass:
 - `test_state_json_safe_after_search`
 - `test_state_json_safe_after_refinement`
 - `test_action_inference_field_is_json_safe` (should already pass)
+
+
+
+
+
+
+
+Minimum Fixes Required (5):
+
+  1. Define authoritative source - Add a DESIGN.md declaring whether mapping files must reference taxonomy keys OR are self-contained. Currently ambiguous.
+  2. Fix skill ID references - 67% of skill IDs in skill_profession_mappings.json (500+ IDs) don't exist in skills.json. Either add the missing skills OR change to name-based lookup (names have 95%+ coverage).
+  3. Add 173 missing profession keys - The remaining orphaned profession keys in mapping files (content_creators, affiliate_marketers, etc.) need to be added to professions.json OR removed from mappings.
+  4. Normalize industry_to_professions.json - This file uses profession names (e.g., "Software & Applications Developers") while other files use keys (e.g., software_developers). Standardize to keys.
+  5. Add integrity check to CI - Run ontology_integrity_validator.py in CI to prevent future drift. Target: 0 issues for graph-walk safety.
