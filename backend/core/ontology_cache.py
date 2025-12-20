@@ -1465,6 +1465,66 @@ class OntologyCache:
 
         return unique[:limit]
 
+    def get_skills_for_profession(self, profession_key: str, limit: int = 8) -> List[str]:
+        """
+        Get core skills for a profession key from skill_profession_mappings.
+
+        Phase 3B: Used by enrichment to add skill context to match explanations.
+        Returns skill names (to_name) from required_skills across all career levels.
+
+        Args:
+            profession_key: Profession ontology key (e.g., "software_developers")
+            limit: Max skills to return (default 8, guardrail for verbosity)
+
+        Returns:
+            List of skill names (e.g., ["Python", "JavaScript", "Git"])
+            Empty list if profession not found or no skills mapped
+
+        Note: Returns skills in deterministic order (as defined in mappings).
+        Never fails - returns empty list on any error.
+        """
+        if not self._loaded:
+            return []
+
+        try:
+            mappings = self.skill_profession_mappings.get("mappings", {})
+
+            # Try exact key match first
+            profession_data = mappings.get(profession_key)
+
+            # Try with/without _s suffix (handles software_developer vs software_developers)
+            if not profession_data:
+                alt_key = profession_key.rstrip("s") if profession_key.endswith("s") else profession_key + "s"
+                profession_data = mappings.get(alt_key)
+
+            if not profession_data:
+                logger.debug(f"No skill mappings found for profession key: {profession_key}")
+                return []
+
+            # Collect required skills from all career levels
+            skills = []
+            seen_keys = set()
+            career_levels = profession_data.get("career_levels", {})
+
+            for level_name, level_data in career_levels.items():
+                for skill in level_data.get("required_skills", []):
+                    skill_key = skill.get("to_key")
+                    skill_name = skill.get("to_name")
+                    # Dedupe by key, preserve order
+                    if skill_key and skill_key not in seen_keys and skill_name:
+                        seen_keys.add(skill_key)
+                        skills.append(skill_name)
+
+            # Cap at limit (guardrail)
+            result = skills[:limit]
+            if result:
+                logger.debug(f"Profession '{profession_key}' → {len(result)} core skills")
+            return result
+
+        except Exception as e:
+            logger.warning(f"Error getting skills for profession '{profession_key}': {e}")
+            return []
+
     # ============================================
     # FIELD MAPPING METHODS
     # Replaces KNOWN_PHRASES/KNOWN_ACRONYMS with configurable system

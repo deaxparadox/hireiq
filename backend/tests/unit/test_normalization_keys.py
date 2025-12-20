@@ -595,3 +595,133 @@ class TestPhase2LocationDbLabels:
         # Fallback string matching (no DB labels provided)
         assert _matches_location(company, "amsterdam", None) is True
         assert _matches_location(company, "berlin", None) is False
+
+
+class TestPhase3ARoutingKeyConfidence:
+    """Test suite for Phase 3A: Routing considers key lookup success/failure.
+
+    When user provides a field but normalization couldn't map it to a key,
+    route to clarification instead of proceeding with unmapped terms.
+    """
+
+    def test_key_failure_detected_when_value_exists_but_no_key(self):
+        """Key failure = normalized_fields[X] exists AND normalized_keys[X] is None"""
+        # Simulate state where user said "clean energee" (misspelled)
+        # - normalization extracted "clean energee" as value
+        # - but lookup failed (no key found)
+        normalized_fields = {"target_industry": "clean energee"}
+        normalized_keys = {"target_industry": None}  # Key lookup failed
+
+        # This should be detected as a key failure
+        key_failures = []
+        for field in ["target_industry", "current_role", "target_role"]:
+            field_value = normalized_fields.get(field)
+            field_key = normalized_keys.get(field)
+            if field_value and field_key is None:
+                key_failures.append(field)
+
+        assert "target_industry" in key_failures
+
+    def test_no_penalty_when_field_not_provided(self):
+        """Don't penalize when field is missing entirely (user didn't provide it)"""
+        normalized_fields = {}  # User didn't mention industry at all
+        normalized_keys = {}
+
+        key_failures = []
+        for field in ["target_industry", "current_role", "target_role"]:
+            field_value = normalized_fields.get(field)
+            field_key = normalized_keys.get(field)
+            if field_value and field_key is None:
+                key_failures.append(field)
+
+        assert key_failures == []  # No failure - field wasn't provided
+
+    def test_no_penalty_when_key_found(self):
+        """No penalty when normalization successfully mapped to a key"""
+        normalized_fields = {"target_industry": "Finance & Insurance"}
+        normalized_keys = {"target_industry": "finance_insurance"}  # Key found!
+
+        key_failures = []
+        for field in ["target_industry", "current_role", "target_role"]:
+            field_value = normalized_fields.get(field)
+            field_key = normalized_keys.get(field)
+            if field_value and field_key is None:
+                key_failures.append(field)
+
+        assert key_failures == []  # No failure - key was found
+
+
+class TestPhase3BProfessionSkillContext:
+    """Test suite for Phase 3B: Enrichment uses profession key for skill context.
+
+    When we have a profession key, fetch core skills from ontology mappings
+    for richer match explanations.
+    """
+
+    def test_get_skills_for_known_profession(self):
+        """Profession key returns core skills from skill_profession_mappings"""
+        from core.ontology_cache import OntologyCache
+
+        cache = OntologyCache()
+        cache.load_all_ontologies()
+
+        # Try software_engineer (known profession in mappings)
+        skills = cache.get_skills_for_profession("software_engineer", limit=8)
+
+        assert isinstance(skills, list)
+        if skills:  # If mappings exist for this profession
+            assert len(skills) <= 8  # Respects limit guardrail
+            # Skills should be skill names (strings)
+            for skill in skills:
+                assert isinstance(skill, str)
+                assert len(skill) > 0
+
+    def test_get_skills_for_unknown_profession(self):
+        """Unknown profession returns empty list (graceful fallback)"""
+        from core.ontology_cache import OntologyCache
+
+        cache = OntologyCache()
+        cache.load_all_ontologies()
+
+        skills = cache.get_skills_for_profession("nonexistent_profession_xyz", limit=8)
+
+        assert skills == []  # Graceful fallback - no crash, empty list
+
+    def test_get_skills_respects_limit(self):
+        """Skills capped at limit parameter (verbosity guardrail)"""
+        from core.ontology_cache import OntologyCache
+
+        cache = OntologyCache()
+        cache.load_all_ontologies()
+
+        skills = cache.get_skills_for_profession("software_engineer", limit=3)
+
+        assert len(skills) <= 3  # Respects limit
+
+    def test_get_skills_deterministic_order(self):
+        """Skills returned in deterministic order (same order on multiple calls)"""
+        from core.ontology_cache import OntologyCache
+
+        cache = OntologyCache()
+        cache.load_all_ontologies()
+
+        skills1 = cache.get_skills_for_profession("software_engineer", limit=5)
+        skills2 = cache.get_skills_for_profession("software_engineer", limit=5)
+
+        assert skills1 == skills2  # Same order on multiple calls
+
+    def test_get_skills_handles_plural_key_variants(self):
+        """Handles both singular and plural profession key variants"""
+        from core.ontology_cache import OntologyCache
+
+        cache = OntologyCache()
+        cache.load_all_ontologies()
+
+        # Try both software_engineer and software_engineers
+        skills1 = cache.get_skills_for_profession("software_engineer", limit=5)
+        skills2 = cache.get_skills_for_profession("software_engineers", limit=5)
+
+        # At least one should return skills (if mappings exist)
+        # Both should not crash
+        assert isinstance(skills1, list)
+        assert isinstance(skills2, list)

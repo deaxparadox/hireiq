@@ -750,6 +750,42 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
             adjustments.append("search_to_clarification_no_criteria")
             logger.info(f"[{thread_id}] Vague search detected - forcing clarification (SearchContext empty: {search_ctx})")
 
+    # =========================================================================
+    # PHASE 3A: Key-failure penalty (2024-12-20)
+    # If user PROVIDED a field but normalization couldn't map it to a key,
+    # consider asking for clarification (e.g., "Clean Energee" misspelled).
+    #
+    # Guardrails:
+    # 1. Only penalize if normalized_fields[X] exists AND normalized_keys[X] is None
+    # 2. Don't penalize if field is missing entirely (user didn't provide it)
+    # 3. Don't override high-confidence intent (>0.8) or if we have other criteria
+    # 4. Only apply to search route (clarify unmapped terms before searching)
+    # =========================================================================
+    if route == "search" and confidence < 0.85:
+        normalized_fields = state.get("normalized_fields", {})
+        normalized_keys = state.get("normalized_keys", {})
+
+        # Check for key lookup failures (user provided value but no key found)
+        key_failures = []
+        for field in ["target_industry", "current_role", "target_role"]:
+            field_value = normalized_fields.get(field)
+            field_key = normalized_keys.get(field)
+            # User provided this field, but we couldn't map it to an ontology key
+            if field_value and field_key is None:
+                key_failures.append(field)
+
+        # Only trigger clarification if:
+        # - We have key failures
+        # - We don't have other strong criteria (location, company_name)
+        # - The failed field was explicitly mentioned (not inferred)
+        if key_failures and not (has_location or has_company_name):
+            decision["route"] = "clarification"
+            decision["confidence"] = 0.75
+            decision["method"] = decision.get("method", "") + "_key_lookup_failed"
+            decision["key_failures"] = key_failures
+            adjustments.append(f"search_to_clarification_key_failures:{','.join(key_failures)}")
+            logger.info(f"[{thread_id}] 🔑 PHASE3A: Key lookup failed for {key_failures} - routing to clarification")
+
     # Record adjustments
     if adjustments:
         decision["adjustments"] = adjustments

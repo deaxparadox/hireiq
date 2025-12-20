@@ -70,6 +70,28 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             return state
         
         # PERFORMANCE OPTIMIZATION: Build comprehensive context once for all companies
+        # =====================================================================
+        # PHASE 3B: Add profession-based skill context (2024-12-20)
+        # If we have a profession key, fetch core skills for richer explanations.
+        # Guardrails:
+        # - Falls back gracefully if mapping missing (returns empty list)
+        # - Used for explanations only, not filtering
+        # - Capped at 8 skills to prevent verbosity
+        # =====================================================================
+        profession_skills = []
+        normalized_keys = state.get("normalized_keys", {})
+        profession_key = normalized_keys.get("current_role") or normalized_keys.get("target_role")
+        if profession_key:
+            try:
+                from core.ontology_cache import get_ontology_cache
+                cache = get_ontology_cache()
+                profession_skills = cache.get_skills_for_profession(profession_key, limit=8)
+                if profession_skills:
+                    logger.info(f"[{thread_id}] 🔑 PHASE3B: Profession '{profession_key}' → {len(profession_skills)} core skills for enrichment")
+            except Exception as e:
+                logger.debug(f"[{thread_id}] PHASE3B: Could not fetch profession skills: {e}")
+                profession_skills = []
+
         comprehensive_context = {
             "profile": fresh_db_profile,  # SECURITY FIX: Use fresh database profile
             "current_message": current_message,
@@ -81,7 +103,10 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             "conversation_context": conversation_context,
             "active_context": state.get("active_context", {}),
             "semantic_analysis": state.get("semantic_analysis", {}),
-            "trajectory": state.get("trajectory", {})
+            "trajectory": state.get("trajectory", {}),
+            # PHASE 3B: Profession-based skill context for match explanations
+            "profession_skills": profession_skills,
+            "profession_key": profession_key
         }
 
         # FAST PATH: Skip LLM enrichment when configured (saves ~14s for tests)
@@ -228,7 +253,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
         # Fallback - use parallel processing for performance
         logger.info(f"[{thread_id}] Applying PARALLEL fallback enrichment to {len(companies)} companies")
 
-        # Build context once
+        # Build context once (PHASE 3B: Include profession skills for fallback too)
         comprehensive_context = {
             "profile": fresh_db_profile,
             "current_message": current_message,
@@ -239,7 +264,10 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             "conversation_context": conversation_context,
             "active_context": state.get("active_context", {}),
             "semantic_analysis": state.get("semantic_analysis", {}),
-            "trajectory": state.get("trajectory", {})
+            "trajectory": state.get("trajectory", {}),
+            # PHASE 3B: Profession skills (reuse from main context if available)
+            "profession_skills": profession_skills if 'profession_skills' in dir() else [],
+            "profession_key": profession_key if 'profession_key' in dir() else None
         }
 
         async def fallback_enrich_company(company: Dict) -> Dict:
@@ -408,6 +436,11 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
             "location_flexibility": profile.get("location_flexibility_priority")
         },
 
+        # PHASE 3B: Profession-based skill context (from ontology mappings)
+        # Used for enriching explanations when user skills list is sparse
+        "profession_skills": user_context.get("profession_skills", []),
+        "profession_key": user_context.get("profession_key"),
+
         # CONTEXT: From current message and search
         "current_message": current_message,
         "search_focus": {
@@ -513,7 +546,18 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
         company_description = company_info.get('description', '')[:300]  # Increased for more context
 
         # Enhanced candidate profile with more specific details
-        candidate_skills = ', '.join(complete_user_profile['skills'][:8]) if complete_user_profile['skills'] else 'Not specified'
+        # PHASE 3B: Fall back to profession_skills when user skills list is sparse
+        user_skills = complete_user_profile['skills'][:8] if complete_user_profile['skills'] else []
+        profession_skills = complete_user_profile.get('profession_skills', [])
+        if not user_skills and profession_skills:
+            # Use profession-based skills as context (from ontology mappings)
+            candidate_skills = f"(typical for {complete_user_profile.get('current_role', 'this role')}: {', '.join(profession_skills[:5])})"
+            logger.debug(f"[{company_name}] PHASE3B: Using profession skills as fallback: {profession_skills[:5]}")
+        elif user_skills:
+            candidate_skills = ', '.join(user_skills)
+        else:
+            candidate_skills = 'Not specified'
+
         candidate_role = complete_user_profile['current_role'] or 'Not specified'
         candidate_target = complete_user_profile['target_role'] or complete_user_profile['target_industry'] or 'career opportunities'
         candidate_experience = complete_user_profile.get('years_experience', 'Not specified')
@@ -523,8 +567,10 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
 
         # CRITICAL FIX: Check if we have enough profile data to personalize
         # If profile is sparse, don't fake personalization - focus on company facts
+        # PHASE 3B: Consider profession_skills as having substance for matching
         profile_has_substance = bool(
             (complete_user_profile.get('skills') and len(complete_user_profile['skills']) > 0) or
+            (complete_user_profile.get('profession_skills') and len(complete_user_profile['profession_skills']) > 0) or
             (complete_user_profile.get('current_role') and complete_user_profile['current_role'] != 'Not specified') or
             (complete_user_profile.get('target_role') and complete_user_profile['target_role'] != 'Not specified')
         )
