@@ -11,12 +11,74 @@ from utils.workflow_monitor import track_node
 from utils.db_auth import get_user_profile
 from services.positioning_advice_service import generate_positioning_advice_for_company
 from services.career_intelligence_service import compute_full_intelligence
+from services.career_graph_service import get_career_graph_service
 from config.settings import settings
-from typing import Dict, List
+from typing import Dict, List, Optional
 import logging
 
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("enrichment")
+
+# ============================================================================
+# GRAPH ENRICH METRICS (per enrichment batch)
+# Used to track P→I employment share and P→I→P adjacent roles integration
+# ============================================================================
+_graph_enrich_metrics: Dict[str, int] = {}
+
+def _reset_graph_enrich_metrics() -> None:
+    """Reset metrics at start of each enrichment batch."""
+    global _graph_enrich_metrics
+    _graph_enrich_metrics = {
+        "hit": 0,                      # employment_share set OR career_paths set
+        "miss_no_profession": 0,       # No profession_key available
+        "miss_industry_unresolved": 0, # Industry key lookup failed
+        "miss_no_p2i_match": 0,        # Industry resolved but not in P→I list
+        "error": 0,                    # Service threw exception
+    }
+
+def _log_graph_enrich_metrics(thread_id: str, latency_ms: float) -> None:
+    """Log graph enrich metrics at end of enrichment."""
+    m = _graph_enrich_metrics
+    logger.info(
+        f"[{thread_id}] GraphEnrich: HIT={m['hit']} "
+        f"MISS(prof={m['miss_no_profession']}, ind={m['miss_industry_unresolved']}, "
+        f"p2i={m['miss_no_p2i_match']}) ERROR={m['error']} latency={latency_ms:.0f}ms"
+    )
+
+# ============================================================================
+# INDUSTRY KEY CACHE (per enrichment batch)
+# Avoids repeated ontology lookups for the same industry string
+# ============================================================================
+_industry_key_cache: Dict[str, Optional[str]] = {}
+
+def _clear_industry_key_cache() -> None:
+    """Clear cache at start of each enrichment batch."""
+    global _industry_key_cache
+    _industry_key_cache = {}
+
+def _get_cached_industry_key(industry_str: str) -> Optional[str]:
+    """
+    Get canonical industry key from string, using cache.
+
+    Returns None if lookup fails (count as MISS).
+    """
+    if not industry_str:
+        return None
+
+    if industry_str in _industry_key_cache:
+        return _industry_key_cache[industry_str]
+
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        result = cache.lookup_term(industry_str, "industry")
+        key = result.get("key") if result else None
+        _industry_key_cache[industry_str] = key
+        return key
+    except Exception as e:
+        logger.debug(f"Industry key lookup failed for '{industry_str}': {e}")
+        _industry_key_cache[industry_str] = None
+        return None
 
 @track_node_execution("enrichment")
 async def enrich_results(state: ConversationState) -> ConversationState:
@@ -61,6 +123,12 @@ async def enrich_results(state: ConversationState) -> ConversationState:
     logger.info(f"[{thread_id}] Search params: {search_params}")
     
     try:
+        # Reset graph enrich metrics and industry key cache for this batch
+        import time
+        _graph_enrich_start = time.time()
+        _reset_graph_enrich_metrics()
+        _clear_industry_key_cache()
+
         if not companies:
             state["enriched_results"] = []
             # Add workflow state marker even for empty results
@@ -68,7 +136,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             state["workflow_step"] = "enrichment_complete_empty"
             logger.info(f"[{thread_id}] Enrichment complete - no companies to enrich")
             return state
-        
+
         # PERFORMANCE OPTIMIZATION: Build comprehensive context once for all companies
         # =====================================================================
         # PHASE 3B: Add profession-based skill context (2024-12-20)
@@ -184,6 +252,69 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     enriched_company["key_insights"] = career_intelligence.get("key_insights", [])
 
                     logger.debug(f"[{thread_id}] Career intelligence computed for {company_name}: score={career_intelligence.get('overall_match_score', 0):.2f}")
+
+                    # ================================================================
+                    # GRAPH ENRICH: Enhance career_intelligence with P→I and P→I→P
+                    # - P→I: Add employment_share and explanation to industry_fit
+                    # - P→I→P: Add adjacent roles to career_paths (if not already set)
+                    # ================================================================
+                    if profession_key and career_intelligence:
+                        try:
+                            graph_service = get_career_graph_service()
+
+                            # Get company's industry key (cached lookup)
+                            company_industry = company.get("industry") or (
+                                company.get("industries", [None])[0] if company.get("industries") else None
+                            )
+                            company_industry_key = _get_cached_industry_key(company_industry) if company_industry else None
+
+                            if not company_industry_key:
+                                _graph_enrich_metrics["miss_industry_unresolved"] += 1
+                                logger.debug(f"[{thread_id}] GraphEnrich MISS: Industry unresolved for {company_name} ('{company_industry}')")
+                            else:
+                                # P→I: Get industries for this profession
+                                industries = graph_service.get_industries(profession_key, limit=10)
+                                industry_match = next(
+                                    (ind for ind in industries if ind.to_key == company_industry_key),
+                                    None
+                                )
+
+                                if industry_match and industry_match.weight > 0:
+                                    # Ensure industry_fit dict exists
+                                    if "industry_fit" not in career_intelligence:
+                                        career_intelligence["industry_fit"] = {}
+
+                                    # Get profession display name for explanation
+                                    prof_display = profession_key.replace("_", " ").title()
+
+                                    career_intelligence["industry_fit"]["employment_share"] = industry_match.weight
+                                    career_intelligence["industry_fit"]["explanation"] = (
+                                        f"{int(industry_match.weight * 100)}% of {prof_display} work in {industry_match.to_name}"
+                                    )
+                                    _graph_enrich_metrics["hit"] += 1
+                                    logger.debug(f"[{thread_id}] GraphEnrich HIT: {company_name} employment_share={industry_match.weight:.2f}")
+                                else:
+                                    _graph_enrich_metrics["miss_no_p2i_match"] += 1
+                                    logger.debug(f"[{thread_id}] GraphEnrich MISS: No P→I match for {company_name} (ind_key={company_industry_key})")
+
+                            # P→I→P: Get adjacent roles (only if career_paths not already set)
+                            if not career_intelligence.get("career_paths"):
+                                adjacent_roles = graph_service.get_adjacent_roles(profession_key, limit=5)
+                                if adjacent_roles:
+                                    career_intelligence["career_paths"] = [r.to_name for r in adjacent_roles]
+                                    # Only count as hit if not already counted for employment_share
+                                    if _graph_enrich_metrics["hit"] == 0 or company_industry_key is None:
+                                        _graph_enrich_metrics["hit"] += 1
+                                    logger.debug(f"[{thread_id}] GraphEnrich: Added {len(adjacent_roles)} adjacent roles for {company_name}")
+
+                        except Exception as ge_error:
+                            _graph_enrich_metrics["error"] += 1
+                            logger.warning(f"[{thread_id}] GraphEnrich ERROR for {company_name}: {ge_error}")
+                            # Graceful degradation - existing career_intelligence unchanged
+                    else:
+                        if not profession_key:
+                            _graph_enrich_metrics["miss_no_profession"] += 1
+
                 except Exception as ci_error:
                     logger.warning(f"[{thread_id}] Career intelligence computation failed for {company_name}: {ci_error}")
                     enriched_company["career_intelligence"] = {}
@@ -243,7 +374,11 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             logger.info(f"[{thread_id}] Enrichment complete - top relevance: {enriched[0].get('relevance_score', 0):.2f}")
         else:
             logger.info(f"[{thread_id}] Enrichment complete - no companies enriched")
-        
+
+        # Log graph enrich metrics
+        _graph_enrich_latency = (time.time() - _graph_enrich_start) * 1000
+        _log_graph_enrich_metrics(thread_id, _graph_enrich_latency)
+
         return state
         
     except Exception as e:
