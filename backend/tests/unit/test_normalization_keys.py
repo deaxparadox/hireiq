@@ -404,3 +404,71 @@ class TestGetDbLabelTerms:
             # Each term should be exactly as it appears in ontology canonical_name
             # (not a computed .title() of something else)
             assert term  # Not empty
+
+
+class TestPhase1BProfessionIndustryExpansion:
+    """Test suite for Phase 1B: P→I Graph Walk.
+
+    When user mentions profession but no industry, use P→I edges
+    to find relevant industries for search expansion.
+    """
+
+    def test_career_graph_service_returns_industries_for_profession(self):
+        """CareerGraphService.get_industries() returns relevant industries"""
+        from services.career_graph_service import CareerGraphService
+
+        service = CareerGraphService()
+        # Use a profession that has P→I mappings
+        results = service.get_industries("software_developers", limit=5)
+
+        assert isinstance(results, list)
+        # Should return industries for software developers
+        if results:  # Only assert if mappings exist
+            assert hasattr(results[0], 'to_name')
+            assert hasattr(results[0], 'to_key')
+            assert hasattr(results[0], 'weight')
+
+    def test_career_graph_service_returns_empty_for_unknown_profession(self):
+        """Unknown profession returns empty list, not error"""
+        from services.career_graph_service import CareerGraphService
+
+        service = CareerGraphService()
+        results = service.get_industries("nonexistent_profession_xyz", limit=5)
+
+        assert results == []
+
+    def test_career_graph_service_respects_limit(self):
+        """Results are capped at limit parameter"""
+        from services.career_graph_service import CareerGraphService
+
+        service = CareerGraphService()
+        results = service.get_industries("software_developers", limit=2)
+
+        assert len(results) <= 2
+
+    def test_profession_expansion_returns_canonical_names(self):
+        """P→I expansion returns canonical industry names for search compatibility"""
+        from services.career_graph_service import CareerGraphService
+
+        service = CareerGraphService()
+        results = service.get_industries("software_developers", limit=3)
+
+        if results:
+            # to_name should be the canonical industry name
+            for r in results:
+                assert isinstance(r.to_name, str)
+                assert len(r.to_name) > 0
+                # Should not be a key (keys use underscores)
+                assert " " in r.to_name or "&" in r.to_name or r.to_name.istitle()
+
+    def test_profession_expansion_sorted_by_weight(self):
+        """Industries are sorted by employment share weight (descending)"""
+        from services.career_graph_service import CareerGraphService
+
+        service = CareerGraphService()
+        results = service.get_industries("software_developers", limit=5)
+
+        if len(results) >= 2:
+            weights = [r.weight for r in results]
+            # Should be sorted descending
+            assert weights == sorted(weights, reverse=True)

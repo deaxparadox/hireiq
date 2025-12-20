@@ -2237,6 +2237,33 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
         logger.info(f"[{thread_id}] 🔑 PHASE1A: Added normalized_keys to filters: {normalized_keys}")
 
     # ═══════════════════════════════════════════════════════════════
+    # PHASE 1B: P→I Graph Walk - Profession-based industry expansion
+    # When user mentions profession but NO industry, suggest relevant industries
+    # Uses existing profession_to_industries.json edges
+    # ═══════════════════════════════════════════════════════════════
+    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+    profession_key = normalized_keys.get("target_role") or normalized_keys.get("current_role") if normalized_keys else None
+
+    # Only expand if: profession exists, no industry specified, and no industry in filters
+    if profession_key and not industry_key and not params["filters"].get("industry"):
+        try:
+            from services.career_graph_service import CareerGraphService
+            service = CareerGraphService()
+            industry_matches = service.get_industries(profession_key, limit=3)
+
+            if industry_matches:
+                # Get canonical names for string search compatibility
+                suggested_industries = [ind.to_name for ind in industry_matches]
+                params["filters"]["industries"] = suggested_industries
+                logger.info(
+                    f"[{thread_id}] 🔑 PHASE1B: P→I expansion: "
+                    f"profession='{profession_key}' → industries={suggested_industries}"
+                )
+        except Exception as e:
+            # Non-blocking: if P→I lookup fails, continue without expansion
+            logger.warning(f"[{thread_id}] PHASE1B: P→I expansion failed: {e}")
+
+    # ═══════════════════════════════════════════════════════════════
     # INTENT-AWARE SEARCH: Extract raw_user_term for post-retrieval filtering
     # The raw term (e.g., "semiconductor") is needed to verify that results
     # match the user's actual intent, not just the canonical form (e.g., "Computer & Electronic Product Manufacturing")

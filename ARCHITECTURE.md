@@ -1225,9 +1225,9 @@ cache.get_db_label_terms("fintech", "industry")
    - Returns `normalized_key`: `"finance_insurance"` (ontology node key, not computed)
    - Retrieves metadata: NAICS codes, synonyms, relationships
    - Writes to state: `normalized_fields` + `normalized_keys`
-3. **Search** node (Phase 1A key-first lookup):
-   - Receives `normalized_keys` via filters
-   - Calls `get_db_label_terms(key)` → returns only canonical names (no synonyms)
+3. **Search** node (Phase 1A/1B key-first lookup):
+   - Phase 1A: If `target_industry` key exists → `get_db_label_terms(key)` for canonical names
+   - Phase 1B: If profession key exists but no industry → P→I graph walk via `CareerGraphService`
    - Searches DB with canonical names from ontology
    - Falls back to string-based search if no key available
 4. **Graph Service**: Uses `normalized_keys` for guaranteed P→I→P traversals
@@ -2069,6 +2069,7 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | **Key-Based Normalization** | 2024-12-19 | `normalized_keys` for guaranteed graph joins |
 | **Ontology Expansion** | 2024-12-19 | 431 P→I mappings, 57 I→P industries, balanced coverage |
 | **Key-First Search (Phase 1A)** | 2024-12-20 | Search uses `get_db_label_terms(key)` for consistent lookups |
+| **P→I Graph Walk (Phase 1B)** | 2024-12-20 | Profession-based industry expansion via `CareerGraphService` |
 
 ### 12.2 v3.1 Hexagonal Architecture
 
