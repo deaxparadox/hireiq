@@ -61,15 +61,16 @@
 1. [What Does This System Do?](#1-what-does-this-system-do)
 2. [Technology Stack](#2-technology-stack)
 3. [System Architecture](#3-system-architecture)
-4. [LangGraph Workflow](#4-langgraph-workflow)
-5. [Memory Architecture](#5-memory-architecture)
-6. [Ontology System](#6-ontology-system)
-7. [Data Flow Example](#7-data-flow-example)
-8. [User Profile & GTM Workflow](#8-user-profile--gtm-workflow)
-9. [File Structure](#9-file-structure)
-10. [API Reference](#10-api-reference)
-11. [Quick Start Guide](#11-quick-start-guide)
-12. [Architecture Evolution](#12-architecture-evolution-december-2024)
+4. [Cross-Surface Contracts](#4-cross-surface-contracts)
+5. [LangGraph Workflow](#5-langgraph-workflow)
+6. [Memory Architecture](#6-memory-architecture)
+7. [Ontology System](#7-ontology-system)
+8. [Data Flow Example](#8-data-flow-example)
+9. [User Profile & GTM Workflow](#9-user-profile--gtm-workflow)
+10. [File Structure](#10-file-structure)
+11. [API Reference](#11-api-reference)
+12. [Quick Start Guide](#12-quick-start-guide)
+13. [Architecture Evolution](#13-architecture-evolution-december-2024)
 
 ---
 
@@ -233,9 +234,54 @@ The Career Advisor Bot is an AI-powered career guidance platform that helps user
 
 ---
 
-## 4. LangGraph Workflow
+## 4. Cross-Surface Contracts
 
-### 4.1 The Node Pipeline (How Messages Get Processed)
+This contract applies across all user-facing surfaces.
+
+### 4.1 Tiered Company Classification (As-Built)
+
+```
+Tier computation:
+  Companies + Jobs (DB)
+          |
+          v
+  Tiering Orchestration Layer
+          |
+          v
+  TieredCompany { tier, has_open_jobs }
+```
+
+Tiers:
+  A = verified company with matching jobs
+  B = verified company without matching jobs
+      - B(open): has_open_jobs = true
+      - B(closed): has_open_jobs = false
+  C = unverified company
+
+Consumption:
+  - Matches / Browse: ordering + filtering
+  - Chat (Explore): ordering + labeling
+  - Saved / Kanban: labeling + grouping
+  - View Jobs: verified-only gate (404 otherwise)
+
+Ordering invariant (backend-authoritative):
+  A → B(open) → B(closed) → C
+
+Contract enforcement:
+  - `assert_tier_contract()` validates tier field invariants
+  - Dev (DEBUG=true): raises AssertionError on violation
+  - Prod (DEBUG=false): logs error only, does not mutate
+  - Called on: save company, browse results
+
+View Jobs gating:
+  - Tier C companies return 404 (no company_id in DB)
+  - Frontend disables "View Jobs" button preemptively
+
+---
+
+## 5. LangGraph Workflow
+
+### 5.1 The Node Pipeline (How Messages Get Processed)
 
 **Workflow v3.0:** Refactored from 16 nodes to 7 semantically coherent composite nodes, reducing complexity while preserving all v2.14 state semantics and multi-turn behaviors.
 
@@ -255,7 +301,6 @@ When you send a message, it flows through 7 processing nodes:
 │   │     ────────────                                                      │  │
 │   │     Question: Is this a new or returning user?                        │  │
 │   │     Action: Load user profile if exists                               │  │
-│   │     Time: ~50ms                                                       │  │
 │   └─────────────────────────────┬────────────────────────────────────────┘  │
 │                                 │                                            │
 │                                 ▼                                            │
@@ -264,7 +309,6 @@ When you send a message, it flows through 7 processing nodes:
 │   │     ──────────                                                        │  │
 │   │     Input: "Show me fintech companies"                                │  │
 │   │     Output: {intent: "search", industry: "fintech"}                   │  │
-│   │     Time: ~800ms                                                      │  │
 │   └─────────────────────────────┬────────────────────────────────────────┘  │
 │                                 │                                            │
 │                                 ▼                                            │
@@ -274,7 +318,6 @@ When you send a message, it flows through 7 processing nodes:
 │   │     Input: "fintech"                                                  │  │
 │   │     Output: "Financial Technology" (canonical term)                   │  │
 │   │     Also: Adds synonyms ["fintech", "fin-tech", "finance tech"]      │  │
-│   │     Time: ~10ms                                                       │  │
 │   └─────────────────────────────┬────────────────────────────────────────┘  │
 │                                 │                                            │
 │                                 ▼                                            │
@@ -283,7 +326,6 @@ When you send a message, it flows through 7 processing nodes:
 │   │     ──────────────                                                    │  │
 │   │     Action: Remember what user said before                            │  │
 │   │     Accumulates: Previous search criteria across turns               │  │
-│   │     Time: ~15ms                                                       │  │
 │   └─────────────────────────────┬────────────────────────────────────────┘  │
 │                                 │                                            │
 │                                 ▼                                            │
@@ -293,7 +335,6 @@ When you send a message, it flows through 7 processing nodes:
 │   │       Semantic: Analyze query patterns                                │  │
 │   │       Action: Predict what user wants                                 │  │
 │   │       Reference: Resolve "that company" → actual name                │  │
-│   │       Time: ~130ms combined                                           │  │
 │   └─────────────────────────────┬────────────────────────────────────────┘  │
 │                                 │                                            │
 │                                 ▼                                            │
@@ -311,7 +352,6 @@ When you send a message, it flows through 7 processing nodes:
 │   │     │   "Tell me more about Wise" ──────────▶ RESPOND           │    │  │
 │   │     │                                                           │    │  │
 │   │     └───────────────────────────────────────────────────────────┘    │  │
-│   │     Time: ~30ms                                                       │  │
 │   └─────────────────────────────┬────────────────────────────────────────┘  │
 │                                 │                                            │
 │              ┌──────────────────┼───────────────────┬────────────┐          │
@@ -333,7 +373,6 @@ When you send a message, it flows through 7 processing nodes:
 │   │  11. RESPONSE_GENERATION (Uses Google Gemini AI)                      │  │
 │   │      ───────────────────                                              │  │
 │   │      Creates: Natural language response with company recommendations │  │
-│   │      Time: ~500ms                                                     │  │
 │   └─────────────────────────────┬────────────────────────────────────────┘  │
 │                                 │                                            │
 │                                 ▼                                            │
@@ -341,18 +380,15 @@ When you send a message, it flows through 7 processing nodes:
 │   │  12. FEEDBACK                                                         │  │
 │   │      ────────                                                         │  │
 │   │      Action: Log metrics for analytics                                │  │
-│   │      Time: ~50ms                                                      │  │
 │   └─────────────────────────────┬────────────────────────────────────────┘  │
 │                                 │                                            │
 │                                 ▼                                            │
 │   END: Response sent to user with companies panel                           │
 │                                                                              │
-│   TOTAL TIME: ~1.5-2.5 seconds                                              │
-│                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 4.2 Node Quick Reference (v3.0)
+### 5.2 Node Quick Reference (v3.0)
 
 | # | Composite Node | Original Nodes Merged | What It Does | LLM Usage |
 |---|----------------|----------------------|--------------|-----------|
@@ -376,7 +412,7 @@ When you send a message, it flows through 7 processing nodes:
 
 **Legacy Node Mapping:** For detailed mapping of original 16 nodes to 7 composite nodes, see `docs/NODE_REDUCTION_IMPLEMENTATION.md`
 
-### 4.3 ConversationState Architecture
+### 5.3 ConversationState Architecture
 
 **File:** `backend/graph/state.py`
 
@@ -422,7 +458,7 @@ The `ConversationState` TypedDict defines all fields that flow through the workf
 
 **Key Design Principle:** `normalized_keys` contains ontology dictionary keys (e.g., `"finance_insurance"`), not values computed from canonical names. This guarantees graph join correctness.
 
-### 4.4 Hexagonal Architecture (v3.1 - Domain Separation)
+### 5.4 Hexagonal Architecture (v3.1 - Domain Separation)
 
 **v3.1** introduces a clean **Hexagonal Architecture** (Ports & Adapters) pattern, separating LangGraph orchestration from business logic. This follows enterprise best practices for workflow systems.
 
@@ -495,7 +531,7 @@ The `ConversationState` TypedDict defines all fields that flow through the workf
 | `nodes_v3/` | `domains/`, `core/`, `services/`, `graph/state.py` | `graph/nodes/` (old structure) |
 | `domains/` | `core/`, `services/`, `utils/` | `graph/` anything, LangGraph |
 
-**Tests:** `backend/tests/invariants/test_import_boundaries.py` (4 tests enforce these boundaries)
+**Tests:** `backend/tests/invariants/` (94 tests across 8 files enforce state, routing, and import boundaries)
 
 #### Benefits of This Architecture
 
@@ -518,19 +554,9 @@ This architecture follows patterns used in production AI/ML systems:
 
 #### Migration Notes
 
-The old `graph/nodes/` directory still exists as **backward-compatible shims** that re-export from `domains/`. This allows gradual migration without breaking existing imports:
+The old `graph/nodes/` directory contains **backward-compatible shims** that re-export from `domains/`. New code should import from `domains/` directly.
 
-```python
-# Old import (still works via shim)
-from graph.nodes.extraction import extract_with_gemini
-
-# New import (preferred)
-from domains.nlu import extract_with_gemini
-```
-
-**Full Details:** See `docs/BACKEND_REFACTOR_ANALYSIS.md` for the complete refactor analysis
-
-### 4.4 Response Generation Architecture
+### 5.5 Response Generation Architecture
 
 **Evolution:** Enhanced from 2-sentence responses to structured 5-8 sentence format.
 
@@ -547,9 +573,9 @@ from domains.nlu import extract_with_gemini
 
 **Approach:** Pure prompt engineering enhancement maintaining backward compatibility.
 
-### 4.4 Turn Classification System
+### 5.6 Turn Classification System
 
-**File:** `backend/graph/nodes/turn_utils.py`
+**File:** `backend/domains/conversation/turn_classification.py` (canonical location; `graph/nodes/turn_utils/` contains shims)
 
 The turn classification system provides a **SINGLE SOURCE OF TRUTH** for multi-turn conversation handling with a **HYBRID ARCHITECTURE** (95% deterministic, 5% LLM fallback).
 
@@ -585,7 +611,6 @@ User Message → classify_turn_with_fallback()
         │               │
         │               ▼
         │          STEP 3: LLM Fallback
-        │          (100-200 tokens, 200-400ms)
         │               │
         └───────┬───────┘
                 ▼
@@ -603,33 +628,6 @@ User Message → classify_turn_with_fallback()
 | `profile_share` | Sharing personal info | True | True |
 | `greeting` | Social interaction | True | True |
 
-**Helper Functions API:**
-```python
-is_refinement(tc) → bool
-is_continuation(tc) → bool
-is_new_search(tc) → bool
-should_preserve_context(tc) → bool
-get_target_company_id(tc) → str|None  # From positional reference
-was_llm_fallback_used(tc) → bool
-```
-
-**Configuration:**
-```python
-USE_TURN_LLM_FALLBACK = os.getenv("USE_TURN_LLM_FALLBACK", "true")
-MAX_LLM_CALLS_PER_TURN = int(os.getenv("MAX_LLM_CALLS_PER_TURN", "3"))
-```
-
-**Telemetry:**
-```python
-from graph.nodes.turn_utils import get_turn_telemetry
-telemetry = get_turn_telemetry()
-# Returns: {
-#   "turn_classifications_total": 150,
-#   "turn_llm_fallback_invocations": 8,  # Target: < 5%
-#   "turn_llm_fallback_latency_ms_sum": 2450.0
-# }
-```
-
 **Architectural Guardrails:**
 1. **SINGLE SOURCE OF TRUTH:** turn_utils.py is the ONLY place where turn logic lives
 2. **CONTRACT TESTS ENFORCE BOUNDARIES:** test_turn_utils_contract.py verifies no pattern imports in other nodes
@@ -638,7 +636,7 @@ telemetry = get_turn_telemetry()
 
 **Documentation:** See `backend/graph/nodes/TURN_CLASSIFICATION.md` for full details.
 
-### 4.5 State Management Architecture
+### 5.7 State Management Architecture
 
 **Version 2.14:** Consolidated state to eliminate fragmentation and establish single sources of truth.
 
@@ -700,7 +698,7 @@ Turn 3: "Tell me more about Wise"
 3. **Clear Ownership:** Each node writes to specific state fields (documented in state.py)
 4. **Turn Classification Drives Routing:** `extraction_metadata["turn_classification"]` is authoritative
 
-### 4.6 Search Architecture
+### 5.8 Search Architecture
 
 The search system uses multi-strategy cascade with parallel orchestration:
 
@@ -769,7 +767,7 @@ backend/graph/nodes/search/
     └── __init__.py
 ```
 
-### 4.6 Scoring System (Simplified December 2024)
+### 5.9 Scoring System (Simplified December 2024)
 
 **Architecture:** Simple 6-factor scoring based on real database fields only.
 
@@ -795,7 +793,7 @@ backend/graph/nodes/search/
 
 ---
 
-### 4.8 Search & Jobs Architecture (Updated 2024-12-24) ✅
+### 5.10 Search & Jobs Architecture (Updated 2024-12-24) ✅
 
 **Two-Stage Architecture:**
 
@@ -838,7 +836,7 @@ Jobs are sourced from the database `jobs` table, not from web search. This ensur
 
 ---
 
-### 4.9 Preference Filtering Architecture ✅
+### 5.11 Preference Filtering Architecture ✅
 
 Two-tier preference filtering:
 
@@ -855,7 +853,7 @@ Two-tier preference filtering:
 
 ---
 
-### 4.10 Intent-Aware Search Pipeline
+### 5.12 Intent-Aware Search Pipeline
 
 Distinguishes companies that **PRODUCE** vs **USE** a technology (e.g., Intel vs Dell for "semiconductor").
 
@@ -869,9 +867,9 @@ Distinguishes companies that **PRODUCE** vs **USE** a technology (e.g., Intel vs
 
 ---
 
-## 5. Memory Architecture
+## 6. Memory Architecture
 
-### 5.1 Two Types of Memory
+### 6.1 Two Types of Memory
 
 The bot has two memory systems, like human short-term and long-term memory:
 
@@ -905,7 +903,7 @@ The bot has two memory systems, like human short-term and long-term memory:
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 5.2 Long-Term Memory Namespaces (NEW in v2.0)
+### 6.2 Long-Term Memory Namespaces (NEW in v2.0)
 
 Long-term memory is organized into three namespaces:
 
@@ -937,7 +935,7 @@ Long-term memory is organized into three namespaces:
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 5.3 How Memory Works Across Sessions
+### 6.3 How Memory Works Across Sessions
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -979,9 +977,9 @@ Long-term memory is organized into three namespaces:
 
 ---
 
-## 6. Ontology System
+## 7. Ontology System
 
-### 6.1 Ontology Files
+### 7.1 Ontology Files
 
 Located in `backend/ontologies/`, JSON-based knowledge graphs:
 
@@ -995,7 +993,7 @@ Located in `backend/ontologies/`, JSON-based knowledge graphs:
 | **locations.json** | 500+ locations | ISO 3166 | Geographic coverage |
 | **career_levels.json** | 12 levels | Custom hierarchy | IC (6) + Management (6) |
 
-### 6.2 Ontology Structure Example
+### 7.2 Ontology Structure Example
 
 **Industry Entry** (from `industries.json`):
 ```json
@@ -1036,7 +1034,7 @@ Located in `backend/ontologies/`, JSON-based knowledge graphs:
 }
 ```
 
-### 6.3 Cross-Mapping System
+### 7.3 Cross-Mapping System
 
 **Profession → Industry Mapping** (`profession_to_industries.json`):
 ```json
@@ -1056,7 +1054,7 @@ Located in `backend/ontologies/`, JSON-based knowledge graphs:
 - `education_to_professions.json`: Which degrees lead to which professions
 - `education_to_industries.json`: Relevant industries for career transitions
 
-### 6.4 Ontology Cache
+### 7.4 Ontology Cache
 
 **File:** `backend/core/ontology_cache.py` (88KB, ~2,500 lines)
 
@@ -1072,95 +1070,12 @@ Source files from `backend/ontologies/`:
 - Cross-mappings: `profession_to_industries.json`, `education_to_professions.json`, etc.
 
 **2. Hierarchical Flattening:**
-
-The `_flatten_hierarchy_recursive()` method (lines 202-267) transforms nested JSON into flat dictionaries:
-
-```python
-# BEFORE (Nested JSON):
-{
-  "technology": {
-    "name": "Technology",
-    "subcategories": {
-      "software": {
-        "name": "Software Development",
-        "subcategories": {
-          "web_development": {
-            "name": "Web Development"
-          }
-        }
-      }
-    }
-  }
-}
-
-# AFTER (Flattened with parent references):
-{
-  "technology": {
-    "name": "Technology",
-    "_depth": 0
-  },
-  "software": {
-    "name": "Software Development",
-    "parent_industry": "technology",
-    "_depth": 1
-  },
-  "web_development": {
-    "name": "Web Development",
-    "parent_industry": "software",
-    "_depth": 2
-  }
-}
-```
-
-**Flattening Results (from logs):**
-- Education: 11 top-level + 231 nested = **242 total entries**
-- Industries: 35 top-level → 253 flattened + 27 themes → 109 flattened = **377 total**
-- Professions: 19 top-level + 158 nested = **177 total entries**
-- Locations: **74 regions**
+Transforms nested JSON into flat dictionaries with parent references for O(1) lookups.
 
 **3. Synonym Indexing:**
-
-After flattening, all synonyms are indexed for O(1) lookups:
-```
-Total synonym entries: 9,204
-- Industries: 2,312 synonyms
-- Professions: 1,268 synonyms (including emerging roles)
-- Skills: 3,665 synonyms
-- Locations: 640 synonyms
-- Themes: 8 synonyms
-```
-
-#### Performance Characteristics
-
-```
-✅ Ontology cache loaded successfully in 0.01s
-📊 Cache size: 1.3MB in memory
-📊 Total entries: 619 canonical terms
-📊 Expected performance gain: ~300ms per request
-```
-
-**Lookup Performance:**
-- Synonym → Canonical: O(1) hash lookup (~1ms)
-- Canonical → Metadata: O(1) dictionary access (~1ms)
-- Relationship queries: O(1) for direct relationships
-- Alternative: Without cache = file I/O + JSON parsing per request (~300ms)
+Total: 9,204 synonym entries across industries, professions, skills, and locations.
 
 #### Features
-
-**Lookup Result Contract:**
-```python
-{
-    "success": True,
-    "normalized_value": "Finance & Insurance",    # Canonical display name
-    "normalized_key": "finance_insurance",        # Ontology node key (for graph joins)
-    "confidence": 0.95,
-    "metadata": {
-        "method": "fast_industry_synonym",        # How the match was found
-        "naics_code": "52",
-        "nace_code": "K"
-    }
-}
-```
 
 **Key Principle:** `normalized_key` comes from the dictionary key in the ontology file, never computed from canonical name. This ensures guaranteed graph joins.
 
@@ -1175,24 +1090,7 @@ Total synonym entries: 9,204
 3. `fast_*_synonym` - Synonym match (confidence: 0.90)
 4. `fast_*_fallback` - No match found (success: False, key: None)
 
-**Key-to-DB-Labels (Phase 1A, 2024-12-20):**
-```python
-get_db_label_terms(key: str, taxonomy_type: str, limit: int = 15) -> List[str]
-```
-Returns ONLY canonical names that could appear in DB labels:
-- For parent industry: Returns own canonical + all subcategory canonicals
-- For subcategory: Returns own canonical + parent's canonical
-- **NO synonyms** - synonyms are for normalization, not DB search
-- **NO .title() transformations** - prevents fake labels
-
-Example:
-```python
-cache.get_db_label_terms("finance_insurance", "industry")
-# Returns: ["Finance & Insurance", "Monetary Authorities...", "Credit Intermediation...", ...]
-
-cache.get_db_label_terms("fintech", "industry")
-# Returns: ["Financial Technology", "Finance & Insurance"]  # subcategory + parent
-```
+**Key-to-DB-Labels:** `get_db_label_terms()` returns ONLY canonical names (no synonyms) for DB search.
 
 **Context-Aware Inference:**
 - "I work as X" → `current_role` field
@@ -1282,7 +1180,7 @@ Two-phase architecture following the EDC (Extract–Define–Canonicalize) patte
 - **Preprocessing handles noise** - "fintech companies" → "fintech" before lookup
 - **First valid match wins** - multi-value inputs resolved left-to-right
 
-### 6.5 Quality Control Pipeline
+### 7.5 Quality Control Pipeline
 
 **Extraction Validation:**
 - Multi-strategy validation prevents false rejections while maintaining quality
@@ -1301,7 +1199,7 @@ Two-phase architecture following the EDC (Extract–Define–Canonicalize) patte
 - Intent alignment validation catches irrelevant LLM hallucinations
 - Unified quality standards for database queries and LLM-generated companies
 
-### 6.6 Ontology Design Contract v2.0 (Multi-Hop Ready)
+### 7.6 Ontology Design Contract v2.0 (Multi-Hop Ready)
 
 **Design Document:** `backend/ontologies/DESIGN.md`
 **Quick Reference:** `backend/ontologies/ONTOLOGY.md`
@@ -1413,7 +1311,7 @@ Keys in mapping files that don't exist in taxonomy are **acceptable**:
 
 Future taxonomy backfill improves explainability without breaking traversal.
 
-### 6.7 Graph Enrich Integration (December 2024)
+### 7.7 Graph Enrich Integration (December 2024)
 
 **Purpose:** Enhance company cards with statistical career intelligence from P→I and P→I→P graph walks.
 
@@ -1527,7 +1425,7 @@ GRAPH_ENRICH_METRICS = {
 
 ---
 
-## 7. Data Flow Example
+## 8. Data Flow Example
 
 ### Complete Request/Response Flow
 
@@ -1646,11 +1544,11 @@ GRAPH_ENRICH_METRICS = {
 
 ---
 
-## 8. User Profile & GTM Workflow
+## 9. User Profile & GTM Workflow
 
 The system implements a complete career management workflow with persistent saved items, job discovery, and networking intelligence.
 
-### 8.1 User Profile System
+### 9.1 User Profile System
 
 **Model:** `backend/models/profile.py` (27 fields across 4 sections)
 
@@ -1687,7 +1585,7 @@ The system implements a complete career management workflow with persistent save
 
 **Profile Completeness:** Calculated dynamically, displayed as % in sidebar.
 
-### 8.2 GTM (Go-To-Market) Workflow
+### 9.2 GTM (Go-To-Market) Workflow
 
 The sidebar's **Saved** section provides a progressive kanban-style workflow that guides users from company discovery to job application and networking. Each column represents a stage in the career search process, with actions that advance items to the next stage.
 
@@ -1729,7 +1627,7 @@ The sidebar's **Saved** section provides a progressive kanban-style workflow tha
 | **Shortlist** | Jobs user wants to pursue | "Connect" → generates networking guidance |
 | **Connect & Engage** | Per-job networking intel | People, recruiters, events, strategies |
 
-### 8.3 Database Schema
+### 9.3 Database Schema
 
 **Tables** (with Row-Level Security):
 
@@ -1744,7 +1642,7 @@ The sidebar's **Saved** section provides a progressive kanban-style workflow tha
 interested → applied → interviewing → offer/rejected
 ```
 
-### 8.4 API Endpoints
+### 9.4 API Endpoints
 
 ```
 SAVED COMPANIES
@@ -1764,9 +1662,44 @@ NETWORKING INTELLIGENCE
 ───────────────────────
 POST   /api/jobs/connect-engage               Generate networking guidance
        Returns: target_connections, recruiters, strategies, events
+
+PORTFOLIO (prefix: /portfolio)
+──────────────────────────────
+POST   /portfolio/generate                    Generate portfolio from profile
+POST   /portfolio/regenerate                  Regenerate with new template
+GET    /portfolio/templates                   List available templates
+GET    /portfolio/field-mappings              Get field mapping config
+GET    /portfolio/preview/{user_id}           Preview portfolio
+
+USER INTERACTIONS (prefix: /api)
+────────────────────────────────
+POST   /api/feedback                          Submit feedback
+GET    /api/feedback/history                  Get feedback history
+GET    /api/feedback/analytics                Feedback analytics
+POST   /api/bookmarks                         Create bookmark
+GET    /api/bookmarks                         List bookmarks
+PUT    /api/bookmarks/{id}                    Update bookmark
+DELETE /api/bookmarks/{id}                    Delete bookmark
+POST   /api/reports                           Generate report
+GET    /api/reports/{id}/status               Report status
+GET    /api/reports                           List reports
+POST   /api/session/validate                  Validate session
+
+ADMIN (prefix: /admin)
+──────────────────────
+GET    /admin/users                           List users
+GET    /admin/audit-logs                      Get audit logs
+GET    /admin/analytics                       System analytics
+POST   /admin/set-role                        Set user role
+GET    /user/role                             Get current user role
+
+DEBUG (dev only)
+────────────────
+GET    /debug/context/{thread_id}             Inspect conversation context
+GET    /chat/progress/{session_id}            SSE progress stream
 ```
 
-### 8.5 Frontend Components
+### 9.5 Frontend Components
 
 ```
 frontend/components/
@@ -1784,7 +1717,7 @@ frontend/components/
     └── ProfileModal.tsx               # Profile editing modal
 ```
 
-### 8.6 Complete User Journey
+### 9.6 Complete User Journey
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1823,7 +1756,7 @@ frontend/components/
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 8.7 Key Architectural Decisions
+### 9.7 Key Architectural Decisions
 
 | Decision | Rationale |
 |----------|-----------|
@@ -1836,9 +1769,9 @@ frontend/components/
 
 ---
 
-## 9. File Structure
+## 10. File Structure
 
-### 9.1 Backend Organization
+### 10.1 Backend Organization
 
 ```
 backend/
@@ -1881,8 +1814,13 @@ backend/
 ├── services/
 │   ├── company_display_service.py      # Chat: Format enriched data to text
 │   ├── company_enrichment_service.py   # Browse: Parallel enrichment with caching
+│   ├── company_tiering_service.py      # Tier A/B/C classification for companies
+│   ├── company_validation_service.py   # Validate company data integrity
 │   ├── positioning_advice_service.py   # Generate positioning advice (shared)
 │   ├── career_intelligence_service.py  # Compute skill gaps, career paths (shared)
+│   ├── career_graph_service.py         # P→I, I→P, P→I→P graph traversals
+│   ├── explainability_service.py       # Generate human-readable explanations
+│   ├── job_matching_service.py         # Job-to-profile matching logic
 │   └── portfolio_service.py
 ├── utils/
 │   ├── enrichment_cache.py          # 24h TTL cache for browse enrichment
@@ -1898,7 +1836,7 @@ backend/
     └── ... (8 more files)
 ```
 
-### 9.2 Frontend Organization
+### 10.2 Frontend Organization
 
 ```
 frontend/
@@ -1918,9 +1856,9 @@ frontend/
 └── lib/supabase.ts
 ```
 
-### 9.3 Services Architecture
+### 10.3 Services Architecture
 
-The `/backend/services/` directory has grown to 12 files. Here's how company enrichment services are organized:
+The `/backend/services/` directory has grown to 11 files. Here's how company enrichment services are organized:
 
 #### Flow-Specific Services
 
@@ -1990,11 +1928,28 @@ These services are called by BOTH flows:
 └─────────────────────────────────────────────────────────────┘
 ```
 
+### 10.4 Deprecated Code
+
+```
+backend/_deprecated/
+├── README.md                      # Deprecation notes
+└── services/
+    ├── serper_service.py          # Web search via Serper API (replaced by DB)
+    ├── grounded_job_service.py    # Gemini grounded search (replaced by DB)
+    ├── live_job_checker.py        # Career page scraper (replaced by DB)
+    └── job_extraction/            # ATS extraction utilities (unused)
+```
+
+Deprecation context:
+  - All job data now comes from `jobs` table (60-day freshness)
+  - Web search/scraping replaced by verified DB companies
+  - Code preserved for reference, not imported anywhere
+
 ---
 
-## 10. API Reference
+## 11. API Reference
 
-### 10.1 Core Endpoints
+### 11.1 Core Endpoints
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -2041,7 +1996,7 @@ These services are called by BOTH flows:
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 10.2 Example: Chat Request
+### 11.2 Example: Chat Request
 
 ```bash
 # Initialize conversation
@@ -2055,7 +2010,7 @@ curl -X POST http://localhost:8000/chat \
   -d '{"session_id": "my-session", "content": "Show me AI companies in Berlin"}'
 ```
 
-### 10.3 Example: Browse Companies (Quality-Filtered)
+### 11.3 Example: Browse Companies (Quality-Filtered)
 
 ```bash
 # Browse companies (returns 8-10 best matches based on user profile)
@@ -2100,9 +2055,9 @@ curl -X GET "http://localhost:8000/api/companies/browse?limit=10&search=fintech"
 
 ---
 
-## 11. Quick Start Guide
+## 12. Quick Start Guide
 
-### 11.1 Starting the Application
+### 12.1 Starting the Application
 
 ```bash
 # ============================================
@@ -2122,7 +2077,7 @@ npm run dev
 # App: http://localhost:3000
 ```
 
-### 11.2 Environment Variables
+### 12.2 Environment Variables
 
 Create `backend/.env`:
 ```env
@@ -2138,7 +2093,7 @@ DEBUG=true
 LANGSMITH_API_KEY=your_langsmith_key  # For tracing
 ```
 
-### 11.3 Quick Reference Card
+### 12.3 Quick Reference Card
 
 ```
 START BACKEND:     cd backend && source venv/bin/activate && python main.py
@@ -2153,9 +2108,9 @@ KEY FILES:
   Orchestration:     backend/graph/nodes_v3/ (thin wrappers, no business logic)
   Domain Logic:      backend/domains/ (pure business logic, framework-agnostic)
   State Schema:      backend/graph/state.py
-  Turn Classification: backend/domains/conversation/turn_utils/ (SINGLE SOURCE!)
+  Turn Classification: backend/domains/conversation/turn_classification.py (SINGLE SOURCE!)
   LLM Config:        backend/core/llm.py (NEVER duplicate genai.configure!)
-  Invariant Tests:   backend/tests/invariants/ (52+ tests guard state/routing/imports)
+  Invariant Tests:   backend/tests/invariants/ (94 tests guard state/routing/imports)
 
 IMPORTANT RULES:
   1. ALWAYS activate venv before running Python
@@ -2165,11 +2120,11 @@ IMPORTANT RULES:
 
 ---
 
-## 12. Architecture Evolution (December 2024)
+## 13. Architecture Evolution (December 2024)
 
 This section summarizes key architectural improvements. For detailed changelogs, see `CHANGELOG_ARCHITECTURE.md` and `CHANGELOG_CURRENT.md`.
 
-### 12.1 Major Refactors
+### 13.1 Major Refactors
 
 | Refactor | Date | Impact |
 |----------|------|--------|
@@ -2189,7 +2144,7 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | **Graph Enrich Integration** | 2024-12-20 | P→I employment share + P→I→P adjacent roles in enrichment |
 | **DB-First Jobs** | 2024-12-24 | Jobs from `jobs` table, removed Serper/Gemini web search |
 
-### 12.2 v3.1 Hexagonal Architecture
+### 13.2 v3.1 Hexagonal Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -2208,7 +2163,7 @@ This section summarizes key architectural improvements. For detailed changelogs,
 
 **Benefits:** Business logic testable without mocking LangGraph.
 
-### 12.3 Key Bug Fixes
+### 13.3 Key Bug Fixes
 
 | Issue | Solution |
 |-------|----------|
@@ -2217,7 +2172,7 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | Location type mismatch | Pydantic Union types with coercion |
 | Intent filter over-removal | LLM-as-a-Judge for validated results |
 
-### 12.4 Feature Additions
+### 13.4 Feature Additions
 
 | Feature | Description |
 |---------|-------------|
@@ -2242,3 +2197,32 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | `backend/ontologies/DESIGN.md` | Ontology design contract |
 | `backend/_deprecated/README.md` | Deprecated code (Serper, grounded job search) |
 | `docs/` | Detailed implementation docs |
+
+---
+
+## Grounding Guardrail
+
+**Purpose:** This section ensures the architecture documentation reflects actual production code.
+
+**Rules for future updates:**
+1. **Evidence Required:** Every architectural claim must cite a source file (e.g., `company_tiering_service.py:156`)
+2. **No Speculation:** Document only as-built behavior, not planned or aspirational features
+3. **Verify Before Documenting:** Run grep/find to confirm code exists before adding to this document
+4. **Cross-Surface Contracts:** Any invariant that spans multiple surfaces (chat, browse, kanban) belongs in Section 4
+
+**Validation Commands:**
+```bash
+# Verify tiering tiers exist
+rg "tier.*[ABC]" backend/services/company_tiering_service.py
+
+# Verify services exist
+ls backend/services/*.py | wc -l
+
+# Verify workflow nodes
+rg "def (ingest|extract|decide|execute|filter|clarify|generate)" backend/graph/nodes_v3/
+
+# Check deprecated folder structure
+ls -la backend/_deprecated/
+```
+
+**Last Audit:** 2024-12-25

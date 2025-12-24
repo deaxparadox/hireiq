@@ -134,7 +134,7 @@ This is a sophisticated career advisor bot built with LangGraph, Google Gemini L
 ### Key Architecture Files
 
 - `backend/main.py` - FastAPI application entry point with comprehensive API endpoints
-- `backend/graph/workflow_refactored.py` - Enhanced LangGraph workflow with node execution tracking
+- `backend/graph/workflow_v3.py` - Enhanced LangGraph workflow with node execution tracking
 - `backend/graph/state.py` - Conversation state management and types
 - `backend/graph/nodes/` - Individual workflow nodes (extraction, routing, search, etc.)
 - `frontend/app/` - Next.js application structure with chat interface
@@ -352,7 +352,7 @@ For conversation checkpointing:
 ### Adding New Workflow Nodes
 
 1. Create node file in `backend/graph/nodes/`
-2. Import and add to workflow in `backend/graph/workflow_refactored.py`
+2. Import and add to workflow in `backend/graph/workflow_v3.py`
 3. Update routing logic if needed
 4. Add comprehensive logging and error handling
 
@@ -433,7 +433,7 @@ The application can be deployed to any cloud platform that supports Node.js and 
 - **`@app.get("/api/schema/industries")`** - List all normalized industries
 - **`@app.post("/api/schema/normalize")`** - Normalize an industry term
 
-### Workflow Engine (`backend/graph/workflow_refactored.py`)
+### Workflow Engine (`backend/graph/workflow_v3.py`)
 
 #### Core Functions
 - **`get_enhanced_workflow()`** - Get compiled workflow with checkpointer
@@ -490,11 +490,6 @@ The application can be deployed to any cloud platform that supports Node.js and 
 - **`generate_portfolio()`** - Generate complete user portfolio
 - **`generate_section()`** - Generate individual portfolio sections
 - **`format_for_template()`** - Format portfolio data for specific templates
-
-#### TransitionIntelligenceService (`services/transition_intelligence_service.py`)
-- **`analyze_transition()`** - Analyze potential career transitions
-- **`calculate_similarity()`** - Calculate similarities between roles
-- **`generate_recommendations()`** - Generate career transition recommendations
 
 ### Database Layer (`utils/db_auth.py`)
 
