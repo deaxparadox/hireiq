@@ -2735,9 +2735,40 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             # Return empty jobs list if jobs table doesn't exist or query fails
             jobs = []
 
-        # Step 4: Format response
+        # Step 4: Fetch user profile for personalized relevance matching
+        user_profile = None
+        try:
+            from utils.db_auth import get_user_profile
+            user_profile = await get_user_profile(current_user.id)
+            if user_profile:
+                logger.info(f"   - User profile loaded: target_role={user_profile.get('target_role', 'N/A')}, skills={len(user_profile.get('skills', []))} skills")
+        except Exception as e:
+            logger.debug(f"   - Could not load user profile: {e}")
+
+        # Determine origin from search_context for relevance matching priority
+        origin = None
+        if search_context:
+            origin = search_context.get("origin")
+            if not origin and search_context.get("query"):
+                origin = "chat"  # Has query, assume chat origin
+        if not origin and user_profile and (user_profile.get("target_role") or user_profile.get("skills")):
+            origin = "matches"  # No query but has profile, assume matches origin
+
+        logger.info(f"   - Relevance matching origin: {origin}")
+
+        # Step 5: Format response with personalized relevance_reason
+        from services.job_matching_service import compute_job_relevance_reason
+
         formatted_jobs = []
         for job in jobs:
+            # Compute personalized relevance reason (deterministic, no LLM)
+            relevance_reason = compute_job_relevance_reason(
+                job=job,
+                origin=origin,
+                search_context=search_context,
+                user_profile=user_profile
+            )
+
             formatted_jobs.append({
                 "title": job.get("title", ""),
                 "description": job.get("description", ""),
@@ -2747,7 +2778,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
                 "posting_date": job.get("posted_at", job.get("last_seen_at", "")),
                 "source": job.get("source", "database"),
                 "salary_range": job.get("salary_range", ""),
-                "relevance_reason": "Active job from company database"
+                "relevance_reason": relevance_reason
             })
 
         # Get career page URL from company data

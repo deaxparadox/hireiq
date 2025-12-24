@@ -19,6 +19,7 @@ interface SavedCompany {
     employee_count?: string;
     founded?: number;
     match_reasons?: string[];
+    positioning_advice?: string[];
     relevance_score?: number;
     source?: string;
   };
@@ -139,6 +140,26 @@ export default function KanbanCompanyList({
                       {expandedCompanyDescriptions.has(company.id) ? 'Show less' : 'Show more'}
                     </button>
                   )}
+                </div>
+              )}
+
+              {/* Why You Fit - match_reasons from enrichment */}
+              {company.company_data.match_reasons && company.company_data.match_reasons.length > 0 && (
+                <div className="mb-2 bg-blue-50 border border-blue-100 rounded p-2">
+                  <div className="text-xs font-medium text-blue-700 mb-1">Why you fit:</div>
+                  {company.company_data.match_reasons.slice(0, 2).map((reason, idx) => (
+                    <div key={idx} className="text-xs text-blue-600 leading-relaxed">• {reason}</div>
+                  ))}
+                </div>
+              )}
+
+              {/* How to Position - positioning_advice from enrichment */}
+              {company.company_data.positioning_advice && company.company_data.positioning_advice.length > 0 && (
+                <div className="mb-2 bg-green-50 border border-green-100 rounded p-2">
+                  <div className="text-xs font-medium text-green-700 mb-1">How to position:</div>
+                  {company.company_data.positioning_advice.slice(0, 2).map((advice, idx) => (
+                    <div key={idx} className="text-xs text-green-600 leading-relaxed">• {advice}</div>
+                  ))}
                 </div>
               )}
 

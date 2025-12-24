@@ -24,6 +24,7 @@ interface SavedCompany {
     employee_count?: string;
     founded?: number;
     match_reasons?: string[];
+    positioning_advice?: string[];
     relevance_score?: number;
     source?: string;
   };
@@ -31,6 +32,7 @@ interface SavedCompany {
   search_context: {
     query: string;
     intent: string;
+    origin?: 'chat' | 'matches';
     filters?: any;
   };
   status: 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected';
