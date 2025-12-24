@@ -224,12 +224,9 @@ class ConversationState(TypedDict):
     # ============================================
     shown_companies: Optional[List[Dict[str, Any]]]  # Quick access list of {name, id} for reference resolution
 
-    # ============================================
-    # JOB VERIFICATION METADATA (2024-12-02)
-    # Written by search node when ENABLE_JOB_VERIFICATION=True
-    # Tracks whether job verification was applied to search results
-    # ============================================
-    job_verification_applied: Optional[bool]  # Whether job verification filtering was applied to this search
+    # NOTE: job_verification_applied field removed (2024-12-24)
+    # Web-based job verification (Serper/Gemini) has been deprecated.
+    # Jobs are now sourced from the database 'jobs' table.
 
     # ============================================
     # RESPONSE NODE WRITES THESE (2024-12-01 FIX)

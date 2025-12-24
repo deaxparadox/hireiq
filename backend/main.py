@@ -2645,548 +2645,156 @@ async def test_db_connection():
 @app.post("/api/companies/{company_name}/jobs")
 async def get_company_jobs_with_context(company_name: str, jobs_request: JobsRequest, request: Request):
     """
-    Get targeted jobs for a specific company using Gemini with search context
+    Get jobs for a specific company from the database.
+
+    DB-first implementation (2024-12-24):
+    1. Resolve company_id from companies table (exact match, fallback to ilike)
+    2. Query jobs table for open jobs within last 60 days
+    3. Return jobs + count + source="db"
+    4. For unverified companies (no company_id): return empty + message
+
+    NOTE: Web-based job search (Gemini/Serper) has been removed.
     """
     try:
         # Extract user information
         current_user = get_current_user(request)
         if not current_user:
             raise HTTPException(status_code=401, detail="Authentication required")
-        
+
         search_context = jobs_request.search_context
-        logger.info(f"🔍 POST_COMPANY_JOBS: {company_name}")
+        logger.info(f"🔍 POST_COMPANY_JOBS (DB-first): {company_name}")
         logger.info(f"   - User: {current_user.email}")
         logger.info(f"   - Search context: {search_context}")
-        
-        # Use centralized grounded search client
-        from core.llm import grounded_search_client, grounded_search_config, grounded_search_model
 
-        # Check if we have the new client or need to use legacy model
-        if grounded_search_client and grounded_search_config:
-            use_new_client = True
-            client = grounded_search_client
-            config = grounded_search_config
-        else:
-            use_new_client = False
-            model = grounded_search_model
-        
-        # Extract search context details
-        original_query = search_context.get('query', '')
-        search_intent = search_context.get('intent', '')
-        search_filters = search_context.get('filters', {})
+        from utils.db_auth import db_auth_manager
 
-        # Build enhanced context-aware prompt with priorities and constraints
-        context_prompt = ""
-        if original_query:
-            context_prompt += f"\nUSER'S ORIGINAL SEARCH: '{original_query}'"
-        if search_intent:
-            context_prompt += f"\nSearch intent: {search_intent}"
-        
-        # Priority ranking system
-        priorities = []
-        constraints = []
-        
-        if search_filters:
-            if search_filters.get('industry'):
-                priorities.append(f"PRIMARY PRIORITY: {search_filters['industry']} related roles")
-            if search_filters.get('location'):
-                priorities.append(f"SECONDARY PRIORITY: Jobs in {search_filters['location']}")
-            if search_filters.get('company_type'):
-                priorities.append(f"Company type preference: {search_filters['company_type']} companies")
-        
-        # Add negative constraints
-        constraints.extend([
-            "EXCLUDE: Internships unless explicitly requested",
-            "EXCLUDE: Jobs requiring more than 10 years of experience unless user specified senior roles",
-            "EXCLUDE: Unpaid positions or volunteer work"
-        ])
-        
-        if priorities:
-            context_prompt += f"\n\nPRIORITIES (in order of importance):\n" + "\n".join(f"- {p}" for p in priorities)
-        
-        if constraints:
-            context_prompt += f"\n\nCONSTRAINTS:\n" + "\n".join(f"- {c}" for c in constraints)
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=503, detail="Database service unavailable")
 
-        # Smart Profile-Based Job Matching Enhancement
-        profile_context = ""
-        if current_user:
-            try:
-                user_profile = await get_user_profile(current_user.id)
-                if user_profile:
-                    # Helper function to determine seniority level
-                    def get_seniority_level(years_exp):
-                        if years_exp is None:
-                            return "any level"
-                        elif years_exp <= 2:
-                            return "entry-level to junior"
-                        elif years_exp <= 5:
-                            return "mid-level to specialist"
-                        elif years_exp <= 10:
-                            return "senior to lead"
-                        elif years_exp <= 15:
-                            return "principal to manager/director"
-                        else:
-                            return "senior leadership to executive"
+        # Step 1: Resolve company_id from companies table
+        # First try exact match, then fallback to case-insensitive partial match
+        company_result = None
+        company_id = None
 
-                    # Helper function to detect role family
-                    def get_role_family(role):
-                        if not role:
-                            return None
-                        role_lower = role.lower()
-                        if any(keyword in role_lower for keyword in ['engineer', 'developer', 'architect', 'technical', 'software', 'data scientist']):
-                            return "engineering/technical"
-                        elif any(keyword in role_lower for keyword in ['manager', 'director', 'vp', 'head', 'chief', 'lead']):
-                            return "management/leadership"
-                        elif any(keyword in role_lower for keyword in ['product', 'pm', 'strategy']):
-                            return "product/strategy"
-                        elif any(keyword in role_lower for keyword in ['sales', 'business', 'account', 'commercial']):
-                            return "business/sales"
-                        elif any(keyword in role_lower for keyword in ['marketing', 'communications', 'content']):
-                            return "marketing/communications"
-                        elif any(keyword in role_lower for keyword in ['operations', 'ops', 'supply', 'logistics']):
-                            return "operations"
-                        return "general"
-
-                    # Build profile context
-                    profile_parts = []
-
-                    if user_profile.get('current_role'):
-                        role_family = get_role_family(user_profile['current_role'])
-                        profile_parts.append(f"Current Role: {user_profile['current_role']}")
-                        if role_family:
-                            profile_parts.append(f"Role Family: {role_family}")
-
-                    if user_profile.get('years_experience') is not None:
-                        seniority = get_seniority_level(user_profile['years_experience'])
-                        profile_parts.append(f"Experience Level: {user_profile['years_experience']} years ({seniority})")
-
-                    if user_profile.get('skills'):
-                        skills_list = user_profile['skills'][:8]  # Limit to top 8 skills
-                        profile_parts.append(f"Key Skills: {', '.join(skills_list)}")
-
-                    if user_profile.get('education'):
-                        profile_parts.append(f"Education: {user_profile['education']}")
-
-                    if user_profile.get('career_goal'):
-                        profile_parts.append(f"Career Goal: {user_profile['career_goal']}")
-
-                    if profile_parts:
-                        profile_context = f"\n\nUSER PROFILE CONTEXT:\n" + "\n".join(f"- {part}" for part in profile_parts)
-
-                        # Add smart exclusion rules based on profile
-                        profile_exclusions = []
-
-                        # Experience-based exclusions
-                        years_exp = user_profile.get('years_experience', 0) or 0
-                        if years_exp >= 10:
-                            profile_exclusions.append("EXCLUDE entry-level or junior positions unless explicitly requested")
-                        elif years_exp >= 5:
-                            profile_exclusions.append("EXCLUDE intern positions and roles requiring <2 years experience")
-                        elif years_exp <= 2:
-                            profile_exclusions.append("EXCLUDE senior management roles requiring >7 years experience")
-
-                        # Role family-based exclusions
-                        current_role = user_profile.get('current_role', '').lower()
-                        if any(keyword in current_role for keyword in ['director', 'vp', 'head', 'chief']):
-                            profile_exclusions.append("EXCLUDE non-leadership roles unless transitional")
-                        elif any(keyword in current_role for keyword in ['engineer', 'developer', 'architect']):
-                            profile_exclusions.append("PRIORITIZE technical roles; DEPRIORITIZE pure management roles unless career goal indicates transition")
-
-                        if profile_exclusions:
-                            profile_context += f"\n\nPROFILE-BASED EXCLUSIONS:\n" + "\n".join(f"- {exc}" for exc in profile_exclusions)
-
-                    logger.info(f"   - Profile context built for {current_user.email}: {len(profile_parts)} profile elements")
-                else:
-                    logger.info(f"   - No profile found for {current_user.email}")
-            except Exception as e:
-                logger.warning(f"   - Failed to load profile for {current_user.email}: {e}")
-
-        # Enhanced location extraction with fallback hierarchy (prioritize search context)
-        user_location = (
-            search_context.get('filters', {}).get('location') or
-            search_context.get('location') or
-            user_profile.get('location') or
-            'global'
-        )
-        logger.info(f"   - Using location for job search: {user_location}")
-
-        # Generate enhanced prompt for structured JSON job search with improved guidance
-        prompt = f"""Search the web to find **current** and **active** job openings at {company_name}. Use the user's provided context and profile to find the best matches.
-
-{context_prompt}{profile_context}
-
-CRITICAL: YOU MUST USE WEB SEARCH TO FIND REAL JOBS AND VALIDATE EACH URL. DO NOT FABRICATE ANY LISTINGS. **ONLY INCLUDE ACTIVE POSTINGS.**
-
-MANDATORY REQUIREMENTS:
-- SEARCH THE WEB FIRST: Use your Google Search capability to find real job listings
-- **MAXIMUM AGE**: Only include job postings that can be verified to be posted within the **last 45 days**. If a posting date is not available, do not include the job.
-- URL VALIDATION & PREFERENCE:
-  * Find the direct, specific application URL for each job
-  * Prioritize official company career pages (e.g., company.com/careers) over all other sources
-  * If a posting date is older than 45 days, or if the page shows any indication of being closed or filled, **DO NOT INCLUDE IT**
-  * CRITICAL: Absolutely DO NOT use Google redirect URLs (vertexaisearch.cloud.google.com)
-- LOCATION ACCURACY:
-  * Use the user's location ({user_location}) in your search queries
-  * If no jobs are found for {user_location}, perform a broader search for the country or globally as a fallback
-- QUALITY OVER QUANTITY:
-  * Find up to 5 current, highly relevant, and active job postings
-  * If fewer than 5 relevant jobs are available, return all that are found
-  * If no real jobs are found, return an empty jobs array and explain the situation in search_status
-
-DEDUPLICATION: Include each unique job only once.
-
-OPTIMIZED SEARCH STRATEGY (Search in this order):
-1. OFFICIAL CAREERS: "{company_name} **latest** careers {user_location} open positions"
-2. LINKEDIN JOBS: "site:linkedin.com/jobs {company_name} {user_location}"
-3. GENERAL SEARCH: "{company_name} jobs {user_location}"
-
-IMPORTANT: Return your response as a valid JSON object with this exact structure:
-{{
-  "jobs": [
-    {{
-      "title": "Job Title",
-      "description": "Comprehensive summary of the role and responsibilities",
-      "requirements": "Key skills, qualifications, and experience needed",
-      "location": "Job location if available or null",
-      "application_url": "DIRECT job posting URL (NOT Google redirect links) or null",
-      "posting_date": "When posted or null",
-      "source": "Where found (LinkedIn, Indeed, Company Website, etc.)",
-      "relevance_reason": "Why this job matches the user's criteria"
-    }}
-  ],
-  "company_info": {{
-    "name": "{company_name}",
-    "career_page": "Link to the company's primary career page",
-    "general_advice": "Tips for finding and applying for jobs at this company",
-    "search_status": "Brief summary of search results"
-  }}
-}}
-
-Ensure the JSON is valid and properly formatted."""
-
-        # Enable web search for finding real job postings
-        logger.info(f"🔍 Using web search to find real job postings at {company_name}")
-
+        # Try exact match first
         try:
-            if use_new_client:
-                # Use new official Google genai client
-                response = client.models.generate_content(
-                    model=settings.llm_model,
-                    contents=prompt,
-                    config=config
-                )
-                raw_response = response.text
-                logger.info(f"✅ Grounded search successful using new client for {company_name}")
-            else:
-                # Use legacy GenerativeModel approach
-                response = model.generate_content(prompt)
-                raw_response = response.text
-                logger.info(f"✅ Grounded search successful using legacy model for {company_name}")
-        except Exception as grounded_error:
-            # Fallback to regular LLM without grounded search
-            logger.warning(f"⚠️ Grounded search failed for {company_name}: {grounded_error}")
-            logger.info(f"🔄 Falling back to regular LLM without web search")
-
-            # Use regular LLM from core/llm.py
-            from core.llm import llm
-
-            # Modify prompt to indicate no web search available
-            fallback_prompt = prompt.replace(
-                "Use web search to find",
-                "Based on your knowledge, suggest likely"
-            ).replace(
-                "Find 8-12 current, active job postings",
-                "Generate 3-5 typical job postings that would likely be available"
-            )
-
-            # Add disclaimer to the prompt
-            fallback_prompt += "\n\nNOTE: This response is based on general knowledge rather than live web search. Recommend the user visit the company's career page for current openings."
-
-            try:
-                fallback_response = await llm.ainvoke(fallback_prompt)
-                raw_response = fallback_response.content if hasattr(fallback_response, 'content') else str(fallback_response)
-                logger.info(f"✅ Fallback LLM successful for {company_name}")
-            except Exception as fallback_error:
-                logger.error(f"❌ Both grounded search and fallback LLM failed for {company_name}: {fallback_error}")
-                raise HTTPException(status_code=503, detail="Job search service temporarily unavailable")
-
-        # 🔍 ENHANCED DEBUGGING: Inspect response object structure
-        try:
-            print(f"\n🔍 RESPONSE OBJECT DEBUGGING for {company_name}:")
-            print(f"   - Response type: {type(response)}")
-            print(f"   - Response attributes: {dir(response)}")
-
-            # Check for various possible grounding metadata attributes
-            grounding_found = False
-            grounding_attrs = ['grounding_metadata', 'grounding_support', 'search_metadata', 'grounding_data']
-
-            for attr in grounding_attrs:
-                if hasattr(response, attr):
-                    attr_value = getattr(response, attr)
-                    print(f"   - Found {attr}: {attr_value}")
-                    if attr_value:
-                        grounding_found = True
-                        logger.info(f"✅ Web search was used for job search at {company_name} (via {attr})")
-                        break
-
-            if not grounding_found:
-                print(f"   - No grounding metadata found in response")
-                logger.warning(f"⚠️ Web search may not have been used for job search - no grounding metadata detected")
-
-                # Additional debugging for new Google genai client
-                if hasattr(response, '_result') and response._result:
-                    print(f"   - Response._result type: {type(response._result)}")
-                    print(f"   - Response._result attributes: {dir(response._result)}")
-
-        except NameError:
-            # response variable not defined (fallback was used)
-            logger.info(f"📝 Fallback LLM was used (no web search) for {company_name}")
-        except Exception as debug_error:
-            logger.warning(f"⚠️ Error during response debugging: {debug_error}")
-        
-        # 🔍 SYSTEM AUDIT: Complete response logging
-        print("\n" + "="*100)
-        print(f"🔍 SYSTEM AUDIT: GEMINI API RESPONSE for {company_name}")
-        print("="*100)
-        print(f"📝 FULL RAW RESPONSE:\n{raw_response}")
-        print("="*100)
-        
-        logger.info(f"🤖 Raw Gemini response length: {len(raw_response)} characters")
-        
-        # Try to parse JSON response with detailed debugging
-        structured_jobs = None
-        try:
-            # Clean the response to extract JSON
-            json_start = raw_response.find('{')
-            json_end = raw_response.rfind('}') + 1
-            
-            print(f"\n🔍 JSON EXTRACTION AUDIT:")
-            print(f"   - JSON start position: {json_start}")
-            print(f"   - JSON end position: {json_end}")
-            
-            if json_start != -1 and json_end > json_start:
-                json_text = raw_response[json_start:json_end]
-                print(f"   - Extracted JSON text length: {len(json_text)}")
-                print(f"   - Extracted JSON preview: {json_text[:200]}...")
-                
-                structured_jobs = json.loads(json_text)
-                print(f"   ✅ JSON parsing successful!")
-                print(f"   - Jobs found: {len(structured_jobs.get('jobs', []))}")
-                print(f"   - Company info available: {'company_info' in structured_jobs}")
-
-                # 🔍 VALIDATE REAL JOBS: Enhanced detection of fake/generated job listings
-                if 'jobs' in structured_jobs and structured_jobs['jobs']:
-                    original_count = len(structured_jobs['jobs'])
-                    validated_jobs = []
-
-                    # Enhanced fake job detection based on evidence from ING example
-                    for i, job in enumerate(structured_jobs['jobs']):
-                        print(f"   - Job {i+1}: {job.get('title', 'No title')}")
-
-                        # Check if job appears to be real vs generated
-                        application_url = job.get('application_url', '')
-                        posting_date = job.get('posting_date', '')
-                        description = job.get('description', '')
-
-                        is_real_job = True
-                        fake_indicators = []
-
-                        # 🚨 CRITICAL: Check for future dates (like 2025-09-01 when it's Oct 2025)
-                        if posting_date:
-                            try:
-                                if '-' in posting_date and len(posting_date) >= 10:
-                                    job_date = datetime.strptime(posting_date[:10], '%Y-%m-%d')
-                                    current_date = datetime.now()
-
-                                    # Flag jobs with future posting dates (clear sign of AI generation)
-                                    if job_date > current_date:
-                                        fake_indicators.append(f"Future posting date: {posting_date}")
-                                        is_real_job = False
-
-                                    # Flag jobs older than 6 months (likely stale or generated)
-                                    days_old = (current_date - job_date).days
-                                    if days_old > 180:
-                                        fake_indicators.append(f"Very old posting: {days_old} days old")
-                                        is_real_job = False
-                            except Exception as date_error:
-                                print(f"     - Date parsing error: {date_error}")
-
-                        # 🚨 Check for AI-generated patterns in job descriptions
-                        ai_patterns = [
-                            "contribute to making.*more sustainable",
-                            "at the heart of everything we do",
-                            "demonstrated ability to.*complex.*environment",
-                            "proactive attitude.*service-oriented.*data-driven",
-                            "strong understanding.*affinity with",
-                            "Within an Integrated.*structure.*responsible for"
-                        ]
-
-                        description_lower = description.lower()
-                        ai_pattern_matches = 0
-                        for pattern in ai_patterns:
-                            import re
-                            if re.search(pattern.lower(), description_lower):
-                                ai_pattern_matches += 1
-
-                        if ai_pattern_matches >= 3:
-                            fake_indicators.append(f"AI-generated language patterns: {ai_pattern_matches}/6")
-                            is_real_job = False
-
-                        # 🚨 Enhanced URL validation for common fake patterns
-                        url_fake_patterns = [
-                            "REQ-" in application_url and len(application_url.split('REQ-')[1].split('/')[0]) < 6,  # Short REQ IDs are often fake
-                            "derived from search query" in job.get('relevance_reason', '').lower(),
-                            application_url and not any(domain in application_url for domain in [company_name.lower().replace(' ', ''), 'careers', 'jobs'])
-                        ]
-
-                        if any(url_fake_patterns):
-                            fake_indicators.append("Suspicious application URL pattern")
-
-                        # Red flags for fake jobs - refined validation
-                        if not application_url or application_url == 'null':
-                            fake_indicators.append("No application URL")
-                            is_real_job = False
-                        else:
-                            # More nuanced URL validation - allow legitimate career pages from known companies
-                            url_lower = application_url.lower()
-
-                            # Only flag as generic if it's a completely generic career page without specificity
-                            if (url_lower.endswith('/careers') or url_lower.endswith('/jobs') or
-                                url_lower.endswith('/careers/') or url_lower.endswith('/jobs/')) and \
-                               not any(specific in url_lower for specific in ['job-search', 'search-our-jobs', 'job-details', 'apply']):
-                                fake_indicators.append("Generic career page URL")
-                                is_real_job = False
-
-                        # More sophisticated description validation
-                        description = job.get('description', '')
-                        title = job.get('title', '')
-
-                        # Flag as AI-generated only if multiple suspicious patterns exist
-                        ai_flags = 0
-                        if len(description) > 800 and description.count('the role') > 2:
-                            ai_flags += 1
-                        if len(description) > 600 and 'responsibilities include' in description.lower() and description.count('will') > 5:
-                            ai_flags += 1
-                        if 'this is a' in description.lower() and 'opportunity to' in description.lower() and len(description) > 500:
-                            ai_flags += 1
-
-                        # Only flag if multiple AI patterns detected
-                        if ai_flags >= 2:
-                            fake_indicators.append("AI-generated description pattern")
-                            is_real_job = False
-
-                        if is_real_job:
-                            validated_jobs.append(job)
-                            print(f"     ✅ VALIDATED as real job")
-                        else:
-                            print(f"     ❌ FILTERED OUT: {', '.join(fake_indicators)}")
-
-                    # 🔧 FIX GOOGLE REDIRECT URLs: Replace temporary redirect URLs with company career pages
-                    print(f"\n🔧 PROCESSING JOB URLs for Google redirect fixes...")
-                    for job in validated_jobs:
-                        original_url = job.get('application_url', '')
-                        if original_url and 'vertexaisearch.cloud.google.com/grounding-api-redirect' in original_url:
-                            print(f"   🚨 DETECTED Google redirect URL: {original_url[:80]}...")
-
-                            # Get company career page as fallback
-                            company_career_page = structured_jobs.get('company_info', {}).get('career_page', '')
-
-                            # Try to construct a better career page URL if not available
-                            if not company_career_page:
-                                company_name_clean = company_name.lower().replace(' ', '').replace('.', '')
-                                # Common career page patterns
-                                career_url_patterns = [
-                                    f"https://{company_name_clean}.com/careers",
-                                    f"https://careers.{company_name_clean}.com",
-                                    f"https://www.{company_name_clean}.com/careers",
-                                    f"https://jobs.{company_name_clean}.com"
-                                ]
-                                company_career_page = career_url_patterns[0]  # Use most common pattern
-                                print(f"   🔧 Generated fallback career page: {company_career_page}")
-
-                            # Replace the redirect URL with the company career page
-                            job['application_url'] = company_career_page
-                            job['url_note'] = f"Redirected from Google temporary link to {company_name} career page"
-
-                            print(f"   ✅ FIXED URL: {company_career_page}")
-                        elif original_url:
-                            print(f"   ✅ URL OK: {original_url[:50]}...")
-
-                    # Update structured_jobs with validated jobs
-                    structured_jobs['jobs'] = validated_jobs
-
-                    print(f"   🔍 JOB VALIDATION RESULTS:")
-                    print(f"     - Original jobs: {original_count}")
-                    print(f"     - Validated real jobs: {len(validated_jobs)}")
-                    print(f"     - Filtered out: {original_count - len(validated_jobs)}")
-
-                    if len(validated_jobs) == 0:
-                        print(f"   ⚠️ WARNING: All jobs filtered as fake/generated - may need to return empty result")
-                        structured_jobs['company_info']['search_status'] = f"No real job postings found. Filtered out {original_count} AI-generated listings."
-
-                logger.info(f"✅ Successfully parsed and validated structured jobs for {company_name}")
-            else:
-                print(f"   ❌ No valid JSON brackets found in response")
-                logger.warning(f"⚠️ No valid JSON found in response for {company_name}")
-        
-        except json.JSONDecodeError as e:
-            print(f"   ❌ JSON parsing failed: {e}")
-            print(f"   - Error at position: {getattr(e, 'pos', 'unknown')}")
-            logger.warning(f"⚠️ Failed to parse JSON response for {company_name}: {e}")
+            exact_result = db_auth_manager.supabase.table('companies').select('id, name, website, career_page_urls').eq('name', company_name).limit(1).execute()
+            if exact_result.data and len(exact_result.data) > 0:
+                company_result = exact_result.data[0]
+                company_id = company_result['id']
+                logger.info(f"   - Found exact match: {company_result['name']} (id: {company_id})")
         except Exception as e:
-            print(f"   ❌ Unexpected error: {e}")
-            logger.warning(f"⚠️ Unexpected error parsing response for {company_name}: {e}")
-        
-        print("\n" + "="*100)
-        print(f"🔍 AUDIT COMPLETE for {company_name}")
-        print("="*100 + "\n")
+            logger.debug(f"   - Exact match query failed: {e}")
 
-        # 🚨 CRITICAL: Check if grounded search is actually working or just generating fake content
-        if structured_jobs and 'jobs' in structured_jobs:
-            total_jobs_after_validation = len(structured_jobs['jobs'])
-            if total_jobs_after_validation == 0 and 'search_status' in structured_jobs.get('company_info', {}):
-                search_status = structured_jobs['company_info']['search_status']
-                if 'Filtered out' in search_status or 'AI-generated' in search_status:
-                    logger.error(f"🚨 CRITICAL: All jobs were flagged as AI-generated for {company_name}")
-                    logger.error(f"🚨 This indicates Google Gemini grounded search is NOT actually performing web searches")
+        # Fallback to ilike if no exact match
+        if not company_id:
+            try:
+                ilike_result = db_auth_manager.supabase.table('companies').select('id, name, website, career_page_urls').ilike('name', f'%{company_name}%').limit(1).execute()
+                if ilike_result.data and len(ilike_result.data) > 0:
+                    company_result = ilike_result.data[0]
+                    company_id = company_result['id']
+                    logger.info(f"   - Found ilike match: {company_result['name']} (id: {company_id})")
+            except Exception as e:
+                logger.debug(f"   - Ilike match query failed: {e}")
 
-                    # Force fallback to manual guidance
-                    structured_jobs = {
-                        "jobs": [],
-                        "company_info": {
-                            "name": company_name,
-                            "career_page": f"https://www.{company_name.lower().replace(' ', '').replace('.', '')}.com/careers",
-                            "general_advice": f"⚠️ NOTICE: Our automated job search is currently generating artificial listings instead of real jobs. Please visit {company_name}'s official career page directly to find current, authentic job openings. Look for roles like 'Director of Operations', 'Program Manager', or 'Operations Manager' that match your 15 years of experience.",
-                            "search_status": "Automated search temporarily unavailable - please search company career page directly"
-                        }
+        # Step 2: If no company found, return empty result with message
+        if not company_id:
+            logger.info(f"   - No company found for: {company_name}")
+            return {
+                "success": True,
+                "company_name": company_name,
+                "source": "db",
+                "structured_jobs": {
+                    "jobs": [],
+                    "company_info": {
+                        "name": company_name,
+                        "career_page": None,
+                        "general_advice": f"We don't have {company_name} in our database yet. Try visiting their official career page directly.",
+                        "search_status": f"Company not found in database. No job listings available."
                     }
+                },
+                "job_count": 0,
+                "timestamp": datetime.utcnow().isoformat()
+            }
 
-        logger.info(f"✅ Targeted jobs fetched for {company_name}")
+        # Step 3: Query jobs table for open jobs within last 60 days
+        # Calculate 60 days ago from now
+        from datetime import timedelta
+        cutoff_date = (datetime.utcnow() - timedelta(days=60)).isoformat()
+
+        try:
+            jobs_result = db_auth_manager.supabase.table('jobs').select(
+                'id, title, description, location, application_url, posted_at, last_seen_at, source, requirements, salary_range'
+            ).eq('company_id', company_id).eq('status', 'open').gte('last_seen_at', cutoff_date).order('last_seen_at', desc=True).limit(20).execute()
+
+            jobs = jobs_result.data if jobs_result.data else []
+            logger.info(f"   - Found {len(jobs)} open jobs for company_id: {company_id}")
+
+        except Exception as e:
+            logger.warning(f"   - Jobs query failed (table may not exist or different schema): {e}")
+            # Return empty jobs list if jobs table doesn't exist or query fails
+            jobs = []
+
+        # Step 4: Format response
+        formatted_jobs = []
+        for job in jobs:
+            formatted_jobs.append({
+                "title": job.get("title", ""),
+                "description": job.get("description", ""),
+                "requirements": job.get("requirements", ""),
+                "location": job.get("location", ""),
+                "application_url": job.get("application_url", ""),
+                "posting_date": job.get("posted_at", job.get("last_seen_at", "")),
+                "source": job.get("source", "database"),
+                "salary_range": job.get("salary_range", ""),
+                "relevance_reason": "Active job from company database"
+            })
+
+        # Get career page URL from company data
+        career_page = None
+        if company_result:
+            career_urls = company_result.get("career_page_urls")
+            if career_urls:
+                career_page = career_urls[0] if isinstance(career_urls, list) else career_urls
+            elif company_result.get("website"):
+                career_page = f"{company_result['website'].rstrip('/')}/careers"
+
+        structured_jobs = {
+            "jobs": formatted_jobs,
+            "company_info": {
+                "name": company_result.get("name", company_name) if company_result else company_name,
+                "career_page": career_page,
+                "general_advice": f"Found {len(formatted_jobs)} active job{'s' if len(formatted_jobs) != 1 else ''} at {company_name}." if formatted_jobs else f"No active jobs found for {company_name} in the last 60 days. Check their career page for latest openings.",
+                "search_status": f"Found {len(formatted_jobs)} active jobs from database" if formatted_jobs else "No active jobs in database"
+            }
+        }
+
+        logger.info(f"✅ DB jobs fetched for {company_name}: {len(formatted_jobs)} jobs")
 
         return {
             "success": True,
             "company_name": company_name,
-            "structured_jobs": structured_jobs,  # New: structured job data
-            "jobs_info": raw_response,  # Fallback: raw text for manual parsing
+            "source": "db",
+            "structured_jobs": structured_jobs,
+            "job_count": len(formatted_jobs),
             "search_context": search_context,
             "timestamp": datetime.utcnow().isoformat()
         }
-        
+
+    except HTTPException:
+        raise
     except Exception as e:
-        import traceback
-        error_traceback = traceback.format_exc()
         logger.error(f"Error fetching jobs for {company_name}: {e}")
-        logger.error(f"Full traceback: {error_traceback}")
-        print(f"🚨 DETAILED ERROR DEBUG for {company_name}:")
-        print(f"   Exception type: {type(e).__name__}")
-        print(f"   Exception message: '{str(e)}'")
-        print(f"   Exception repr: {repr(e)}")
-        print(f"   Full traceback:\n{error_traceback}")
-        raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e) if str(e) else f'{type(e).__name__}: No error message'}")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e)}")
+
 
 # ============================================
 # JOB SHORTLIST ENDPOINTS
 # ============================================
+
+# NOTE: The remaining old Gemini web search code below has been removed.
+# Old code from lines ~2784-3291 deleted (2024-12-24).
+# Job search is now DB-first. See implementation above.
 
 class ShortlistJobRequest(BaseModel):
     job_id: str = Field(..., description="Frontend-generated unique job identifier")

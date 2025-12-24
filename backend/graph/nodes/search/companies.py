@@ -7,7 +7,9 @@ Handles Supabase-based company searches with multi-strategy execution:
 - Fuzzy search
 - Semantic search
 - LLM-generated fallback
-- Optional job verification (Serper.dev)
+
+Jobs are sourced from the database 'jobs' table via the dedicated endpoint.
+The 'active_job_count' field on companies is derived from DB job counts.
 
 This module wraps the existing search_legacy.py functions for clean separation.
 """
@@ -16,7 +18,6 @@ import logging
 from typing import Dict, Any
 
 from graph.state import ConversationState
-from config.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -77,57 +78,9 @@ async def search_companies(
         companies = processed_results.get("companies", [])
         logger.info(f"[{thread_id}] Company search complete: {len(companies)} companies")
 
-        # Optional: Verify which companies have active job openings
-        # BUG FIX: Check BOTH enable_job_verification AND enable_grounded_job_verification flags
-        # When both are False, skip verification entirely and return all companies
-        if settings.enable_job_verification and settings.enable_grounded_job_verification and companies:
-            logger.info(f"[{thread_id}] Job verification enabled - verifying {len(companies)} companies")
-
-            try:
-                # Use grounded search pipeline (fetches real job pages)
-                from services.grounded_job_service import grounded_job_service
-
-                # Verify jobs for all found companies
-                companies_with_jobs = await grounded_job_service.verify_companies_have_jobs(
-                    companies=companies,
-                    search_context=search_context,
-                    thread_id=thread_id
-                )
-
-                # If too few companies have jobs, we might want to expand the search
-                # For now, we just return what we found and log a warning
-                if len(companies_with_jobs) < settings.min_companies_with_jobs:
-                    logger.warning(
-                        f"[{thread_id}] Only {len(companies_with_jobs)}/{len(companies)} companies "
-                        f"have matching jobs (threshold: {settings.min_companies_with_jobs}). "
-                        f"Consider expanding search or relaxing filters."
-                    )
-
-                # Update processed results with job-verified companies
-                processed_results["companies"] = companies_with_jobs
-                processed_results["job_verification_applied"] = True
-                processed_results["original_company_count"] = len(companies)
-                processed_results["verified_company_count"] = len(companies_with_jobs)
-
-                logger.info(
-                    f"[{thread_id}] Job verification complete: "
-                    f"{len(companies_with_jobs)}/{len(companies)} companies have matching jobs"
-                )
-
-            except Exception as job_error:
-                # Job verification is optional - don't fail the entire search if it errors
-                logger.error(f"[{thread_id}] Job verification failed: {job_error}", exc_info=True)
-                logger.warning(f"[{thread_id}] Continuing without job verification")
-                # Return original results without job filtering
-                processed_results["job_verification_applied"] = False
-                processed_results["job_verification_error"] = str(job_error)
-        else:
-            # Job verification not enabled or no companies to verify
-            if not settings.enable_job_verification:
-                logger.info(f"[{thread_id}] Job verification disabled (ENABLE_JOB_VERIFICATION=False)")
-            elif not settings.enable_grounded_job_verification:
-                logger.info(f"[{thread_id}] Grounded job verification disabled (ENABLE_GROUNDED_JOB_VERIFICATION=False)")
-            processed_results["job_verification_applied"] = False
+        # NOTE: Web-based job verification (Serper/Gemini grounded search) has been removed.
+        # Jobs are now sourced from the database 'jobs' table. See /api/companies/{name}/jobs endpoint.
+        # The 'active_job_count' field on companies is derived from DB job counts.
 
         return processed_results
 

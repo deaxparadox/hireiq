@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.7 (Graph Enrich Integration)
-**Last Updated:** 2025-12-20
+**Version:** 3.8 (DB-First Jobs)
+**Last Updated:** 2024-12-24
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -206,8 +206,8 @@ The Career Advisor Bot is an AI-powered career guidance platform that helps user
 │   ║   │  companies      │  │  checkpoints    │  │  industries     │      ║ │
 │   ║   │  user_profiles  │  │  (conversation  │  │  professions    │      ║ │
 │   ║   │  sessions       │  │   state)        │  │  skills         │      ║ │
-│   ║   │  job_postings   │  │                 │  │  locations      │      ║ │
-│   ║   │                 │  │                 │  │  career_levels  │      ║ │
+│   ║   │  jobs           │  │                 │  │  locations      │      ║ │
+│   ║   │  shortlisted_*  │  │                 │  │  career_levels  │      ║ │
 │   ║   └─────────────────┘  └─────────────────┘  └─────────────────┘      ║ │
 │   ║                                                                        ║ │
 │   ╚═══════════════════════════════════════════════════════════════════════╝ │
@@ -795,74 +795,63 @@ backend/graph/nodes/search/
 
 ---
 
-### 4.8 Search Parameter Hierarchy (2024-12-04) ✅
+### 4.8 Search & Jobs Architecture (Updated 2024-12-24) ✅
 
-**Critical Architectural Decision:** Role and skills filtering moved from company search (Stage 1) to job search (Stage 2) for better coverage and accuracy.
-
-**The Problem:**
-Companies don't have a single "role" or "skill set" - they hire for MANY roles across departments (software, operations, support, sales, etc.). Filtering companies by role/skills creates either:
-- **Over-filtering:** "Backend Developer" excludes companies hiring for that role in other departments
-- **Under-filtering:** "Python" matches nearly ALL tech companies (they all use Python somewhere)
-
-**The Solution - Two-Stage Search:**
+**Two-Stage Architecture:**
 
 ```
-STAGE 1: Company Search (BROAD - Industry/Location/Preferences)
+STAGE 1: Company Search (Chat/Matches)
 ┌─────────────────────────────────────────────────────┐
+│  Source: Supabase `companies` table                 │
 │  Filter BY: Industry + Location + Preferences       │
 │  ✅ "Financial Technology" in Amsterdam             │
 │  ✅ Offers visa sponsorship                         │
-│  ✅ Minimum salary €80k+                           │
-│  ✅ Working language: English                       │
+│  ✅ Company type, size, tech stack                  │
 │                                                     │
-│  ❌ NOT by role (companies hire MANY roles)        │
-│  ❌ NOT by skills (companies use MANY technologies)│
-│                                                     │
-│  Result: 50 fintech companies in Amsterdam          │
+│  Result: Companies matching criteria                │
 └─────────────────────────────────────────────────────┘
                     │
                     ▼
-STAGE 2: Job Search (SPECIFIC - Role/Skills at each company)
+STAGE 2: Job Discovery (View Jobs - DB-First)
 ┌─────────────────────────────────────────────────────┐
-│  For EACH company found:                            │
-│    Query: "Company jobs Amsterdam Backend Python"   │
+│  Source: Supabase `jobs` table                      │
+│  Trigger: User clicks "View Jobs" on company        │
 │                                                     │
-│  ✅ Role filtering HERE (specific job titles)      │
-│  ✅ Skills filtering HERE (job requirements)       │
+│  Query: jobs WHERE company_id = X                   │
+│         AND status = 'open'                         │
+│         AND last_seen_at > now() - 60 days          │
 │                                                     │
-│  Result: Only companies WITH matching jobs shown    │
-│  Final: 15 companies (filtered from 50)            │
+│  Result: Real job listings from database            │
 └─────────────────────────────────────────────────────┘
 ```
 
-**Implementation:**
-- **File:** `backend/graph/nodes/search/legacy.py:2914-2932`
-- **Change:** Removed role and skills from company search filters
-- **File:** `backend/services/serper_service.py:104-145`
-- **Change:** Removed redundant preference keywords from job queries (already filtered at Stage 1)
+**Key Design Decision (2024-12-24):**
+Jobs are sourced from the database `jobs` table, not from web search. This ensures:
+- ✅ **Reliability:** No hallucinated job listings or broken URLs
+- ✅ **Performance:** Fast database queries vs slow web scraping
+- ✅ **Accuracy:** Pre-verified job data with valid application URLs
 
-**Impact:**
-- ✅ **5x Better Coverage:** 15 companies instead of 3 (no over-filtering)
-- ✅ **Better Accuracy:** Only companies WITH actual matching jobs shown
-- ✅ **Clearer Separation:** Company attributes (industry/location) vs Job attributes (role/skills)
+**Implementation:**
+- **Endpoint:** `POST /api/companies/{name}/jobs`
+- **Source:** Supabase `jobs` table
+- **Freshness:** 60-day rolling window (last_seen_at filter)
 
 ---
 
 ### 4.9 Preference Filtering Architecture ✅
 
-Three-tier preference filtering across all search systems:
+Two-tier preference filtering:
 
 | Tier | System | Implementation |
 |------|--------|----------------|
 | **Database** | Supabase | WHERE clauses: visa, salary, language |
-| **Grounded LLM** | Gemini | Prompt constraints: "MUST offer..." |
-| **Job Verification** | Serper | Keywords: "visa sponsorship", "€80k+" |
+| **LLM Fallback** | Gemini | Prompt constraints: "MUST offer..." |
 
 **Preferences Supported:** `visa_sponsorship`, `min_salary`, `working_language`
 
 **Profile Fallback:** Query values override profile values (query > profile)
 
-**Files:** `filters.py`, `legacy.py:1655-1847`, `serper_service.py:104-149`
+**Files:** `filters.py`, `legacy.py`
 
 ---
 
@@ -1766,7 +1755,7 @@ PATCH  /api/companies/saved/{id}/status       Update company status
 
 JOBS DISCOVERY & SHORTLISTING
 ─────────────────────────────
-POST   /api/companies/{name}/jobs             Discover jobs (Grounded Search)
+POST   /api/companies/{name}/jobs             Get jobs from DB (60-day window)
 POST   /api/jobs/shortlist                    Add job to shortlist
 GET    /api/jobs/shortlist                    Get shortlisted jobs
 DELETE /api/jobs/shortlist/{id}               Remove from shortlist
@@ -1811,9 +1800,9 @@ frontend/components/
 │     System: Stores in saved_companies (status: interested)                   │
 │                                                                              │
 │  3. EXPLORE JOBS                                                             │
-│     User: Opens Saved → clicks "Jobs" on company                             │
-│     System: Grounded search for real job listings                            │
-│     Context: Uses profile (seniority, role family) for relevance             │
+│     User: Opens Saved → clicks "View Jobs" on company                        │
+│     System: Queries jobs table (status=open, last 60 days)                   │
+│     Result: Real job listings from database                                  │
 │                                                                              │
 │  4. SHORTLIST                                                                │
 │     User: Clicks "Add to Shortlist" on job                                   │
@@ -1842,8 +1831,8 @@ frontend/components/
 | **JSONB for company_data** | Preserves full card data for offline access |
 | **search_context tracking** | Links saved items to original conversation |
 | **source field (db/llm)** | Distinguishes database vs AI-generated results |
-| **Grounded Search for jobs** | Real listings, not hallucinated job posts |
-| **Profile-aware job matching** | Seniority and role family inform relevance |
+| **DB-first job fetching** | Real listings from `jobs` table, not web search |
+| **60-day freshness window** | Only show recent, active job postings |
 
 ---
 
@@ -2198,6 +2187,7 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | **Routing Key Confidence (Phase 3A)** | 2024-12-20 | Route to clarification when key lookup fails (unmapped terms) |
 | **Enrichment Skill Context (Phase 3B)** | 2024-12-20 | Profession key → core skills for richer match explanations |
 | **Graph Enrich Integration** | 2024-12-20 | P→I employment share + P→I→P adjacent roles in enrichment |
+| **DB-First Jobs** | 2024-12-24 | Jobs from `jobs` table, removed Serper/Gemini web search |
 
 ### 12.2 v3.1 Hexagonal Architecture
 
@@ -2250,4 +2240,5 @@ This section summarizes key architectural improvements. For detailed changelogs,
 | `backend/graph/CLAUDE.md` | Workflow details |
 | `backend/services/CLAUDE.md` | Services architecture |
 | `backend/ontologies/DESIGN.md` | Ontology design contract |
+| `backend/_deprecated/README.md` | Deprecated code (Serper, grounded job search) |
 | `docs/` | Detailed implementation docs |
