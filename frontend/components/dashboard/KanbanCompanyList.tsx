@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { MapPin, ExternalLink, Heart } from 'lucide-react';
+import TierBadge, { isViewJobsDisabled, type TierBadgeInput } from '../opportunities/TierBadge';
 
 interface SavedCompany {
   id: string;
@@ -22,6 +23,13 @@ interface SavedCompany {
     positioning_advice?: string[];
     relevance_score?: number;
     source?: string;
+    // Tier fields (from company_tiering_service)
+    tier?: 'A' | 'B' | 'C';
+    is_verified?: boolean;
+    has_matching_jobs?: boolean;
+    matching_job_count?: number;
+    has_open_jobs?: boolean;
+    origin?: 'chat' | 'matches';
   };
   chat_id: string;
   search_context: {
@@ -93,11 +101,17 @@ export default function KanbanCompanyList({
                   {company.company_data.name}
                 </h4>
                 <div className="flex items-center gap-2">
-                  {company.source === 'llm' && (
-                    <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
-                      AI Generated
-                    </span>
-                  )}
+                  {/* Tier-based hiring badge - uses shared TierBadge helper */}
+                  <TierBadge
+                    input={{
+                      tier: company.company_data.tier,
+                      is_verified: company.company_data.is_verified,
+                      has_matching_jobs: company.company_data.has_matching_jobs,
+                      matching_job_count: company.company_data.matching_job_count,
+                      has_open_jobs: company.company_data.has_open_jobs,
+                    }}
+                    size="xs"
+                  />
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -169,16 +183,29 @@ export default function KanbanCompanyList({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onViewJobs(company);
-                    }}
-                    disabled={jobsLoading === company.company_data.name}
-                    className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 disabled:opacity-50"
-                  >
-                    {jobsLoading === company.company_data.name ? 'Loading...' : 'View Jobs'}
-                  </button>
+                  {/* View Jobs disabled for Tier C (unverified) - uses shared helper */}
+                  {isViewJobsDisabled({
+                    tier: company.company_data.tier,
+                    is_verified: company.company_data.is_verified,
+                  }) ? (
+                    <span
+                      className="text-xs bg-gray-100 text-gray-400 px-2 py-1 rounded cursor-not-allowed"
+                      title="Jobs unavailable for unverified companies"
+                    >
+                      No Jobs
+                    </span>
+                  ) : (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onViewJobs(company);
+                      }}
+                      disabled={jobsLoading === company.company_data.name}
+                      className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 disabled:opacity-50"
+                    >
+                      {jobsLoading === company.company_data.name ? 'Loading...' : 'View Jobs'}
+                    </button>
+                  )}
 
                   {company.company_data.website && (
                     <a

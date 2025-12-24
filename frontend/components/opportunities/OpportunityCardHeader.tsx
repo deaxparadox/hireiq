@@ -5,6 +5,7 @@
 import React from 'react';
 import { Building2, Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
 import type { OpportunityCardHeaderProps, Company } from './types';
+import TierBadge, { getTierBadgeConfig, type TierBadgeInput } from './TierBadge';
 
 // Environment variable fallback for graph enrich UI elements
 const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
@@ -34,22 +35,51 @@ export default function OpportunityCardHeader({
     return opportunity.name.charAt(0).toUpperCase();
   };
 
+  // Get hiring status badge based on tier - uses shared TierBadge helper
+  const getHiringBadge = () => {
+    if (!isCompany || !company) return null;
+
+    // Build tier badge input from company data
+    const tierInput: TierBadgeInput = {
+      tier: company.tier,
+      is_verified: company.is_verified,
+      has_matching_jobs: company.has_matching_jobs,
+      matching_job_count: company.matching_job_count,
+      has_open_jobs: company.has_open_jobs,
+    };
+
+    // Check if we have tier data
+    const config = getTierBadgeConfig(tierInput);
+    if (config.label) {
+      return <TierBadge key="tier-badge" input={tierInput} size="xs" />;
+    }
+
+    // TODO: Remove this legacy fallback once all companies have tier fields
+    // This is a temporary safety net for companies without tiering data
+    if (company.active_job_count && company.active_job_count > 0) {
+      return (
+        <span
+          key="hiring"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          Hiring · {company.active_job_count}
+        </span>
+      );
+    }
+
+    return null;
+  };
+
   // Industry/focus tags (compact pills)
   const getIndustryTags = () => {
     const tags: React.ReactElement[] = [];
 
     if (isCompany && company) {
-      // Hiring badge if applicable
-      if (company.active_job_count && company.active_job_count > 0) {
-        tags.push(
-          <span
-            key="hiring"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            Hiring · {company.active_job_count}
-          </span>
-        );
+      // Hiring badge based on tier
+      const hiringBadge = getHiringBadge();
+      if (hiringBadge) {
+        tags.push(hiringBadge);
       }
 
       // Company type

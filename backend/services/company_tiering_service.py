@@ -1,0 +1,462 @@
+"""
+Company Tiering Service - Unified backend contract for company tiers.
+
+Implements Tier A/B/C logic that is used consistently by:
+1) Matches (browse)
+2) Chat Explore (company panel)
+3) Saved Kanban
+
+Tier Definitions:
+- Tier A: Verified company with >=1 matching job (intent-aligned)
+- Tier B: Verified company with jobs, but none match intent
+- Tier C: Unverified prospect (no company_id in DB)
+
+Created: 2024-12-24
+"""
+
+import logging
+from typing import Dict, List, Optional, Any, TypedDict, Literal
+from datetime import datetime, timedelta
+
+from services.job_matching_service import compute_job_relevance_reason
+
+logger = logging.getLogger(__name__)
+
+
+# Type definitions for the backend contract
+class MatchingContext(TypedDict, total=False):
+    """Context used for matching jobs to user intent."""
+    origin: Literal["chat", "matches"]
+    query: Optional[str]
+    intent: Optional[str]
+    filters: Optional[Dict[str, Any]]
+    user_profile: Optional[Dict[str, Any]]
+
+
+class TieredCompany(TypedDict, total=False):
+    """Backend contract for company cards with tier information."""
+    # Core company fields
+    company_id: Optional[str]
+    name: str
+    website: Optional[str]
+    location: Optional[str]
+    industries: Optional[List[str]]
+    description: Optional[str]
+
+    # Tier fields (REQUIRED)
+    tier: Literal["A", "B", "C"]
+    is_verified: bool
+    has_matching_jobs: bool
+    matching_job_count: int
+    has_open_jobs: bool  # Whether company has any open jobs (not just matching)
+
+    # Source/origin tracking
+    source: Literal["db", "llm"]
+    origin: Optional[Literal["chat", "matches"]]
+
+    # Pass-through fields (preserved from input)
+    industry: Optional[str]
+    company_type: Optional[str]
+    size: Optional[str]
+    employee_count: Optional[str]
+    founded: Optional[int]
+    tech_stack: Optional[List[str]]
+    perks: Optional[List[str]]
+    work_env_type: Optional[str]
+    active_job_count: Optional[int]
+    review_scores: Optional[Dict[str, Any]]
+    match_reasons: Optional[List[str]]
+    positioning_advice: Optional[List[str]]
+    career_intelligence: Optional[Dict[str, Any]]
+    relevance_score: Optional[float]
+
+
+# Fallback message from job_matching_service when no specific match is found
+GENERIC_JOB_FALLBACK = "Active role at this company (from our jobs database)"
+
+
+class CompanyTieringService:
+    """
+    Centralized service for computing company tiers.
+
+    Uses the SAME job matching logic as View Jobs endpoint.
+    """
+
+    def __init__(self, supabase_client=None):
+        """
+        Initialize tiering service.
+
+        Args:
+            supabase_client: Optional Supabase client. If not provided,
+                           will attempt to get from db_auth_manager.
+        """
+        self._supabase = supabase_client
+        self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
+
+    @property
+    def supabase(self):
+        """Lazy-load Supabase client."""
+        if self._supabase is None:
+            from utils.db_auth import db_auth_manager
+            if db_auth_manager.is_available():
+                self._supabase = db_auth_manager.supabase
+        return self._supabase
+
+    async def compute_company_tiers(
+        self,
+        companies: List[Dict[str, Any]],
+        matching_context: MatchingContext,
+        max_companies: int = 10
+    ) -> List[TieredCompany]:
+        """
+        Compute tiers for a list of candidate companies.
+
+        Args:
+            companies: List of company dicts (mix of DB companies + LLM fallback)
+            matching_context: Context for job matching (origin, query, profile)
+            max_companies: Maximum number of companies to return
+
+        Returns:
+            List of TieredCompany objects, sorted A -> B -> C
+        """
+        if not companies:
+            return []
+
+        origin = matching_context.get("origin", "matches")
+        user_profile = matching_context.get("user_profile")
+        search_context = {
+            "query": matching_context.get("query"),
+            "intent": matching_context.get("intent"),
+            "filters": matching_context.get("filters"),
+            "origin": origin
+        }
+
+        self.logger.info(f"Computing tiers for {len(companies)} companies (origin={origin})")
+
+        # Separate verified (DB) companies from unverified (LLM) companies
+        verified_companies = []
+        unverified_companies = []
+
+        for c in companies:
+            company_id = c.get("id") or c.get("company_id")
+            source = c.get("source", "db" if company_id else "llm")
+
+            if company_id and source == "db":
+                verified_companies.append(c)
+            else:
+                unverified_companies.append(c)
+
+        self.logger.info(f"  - Verified (DB): {len(verified_companies)}")
+        self.logger.info(f"  - Unverified (LLM): {len(unverified_companies)}")
+
+        # Batch fetch jobs for all verified companies
+        jobs_by_company = await self._batch_fetch_jobs(verified_companies)
+
+        # Compute tier for each verified company
+        # Tier A: verified + ≥1 matching job
+        # Tier B: verified + has jobs, but none match intent
+        # Note: Verified companies with 0 jobs still get Tier B (verified in DB)
+        tier_a_companies = []
+        tier_b_companies = []
+
+        for company in verified_companies:
+            company_id = str(company.get("id") or company.get("company_id"))
+            company_jobs = jobs_by_company.get(company_id, [])
+            total_job_count = len(company_jobs)
+
+            # Count matching jobs using the SAME logic as View Jobs
+            matching_count = self._count_matching_jobs(
+                jobs=company_jobs,
+                origin=origin,
+                search_context=search_context,
+                user_profile=user_profile
+            )
+
+            # Determine tier based on matching jobs
+            # Tier A: has ≥1 matching job
+            # Tier B: verified but no matching jobs (may or may not have any jobs)
+            has_matching = matching_count > 0
+
+            # Build tiered company object
+            tiered = self._build_tiered_company(
+                company=company,
+                tier="A" if has_matching else "B",
+                is_verified=True,
+                has_matching_jobs=has_matching,
+                matching_job_count=matching_count,
+                has_open_jobs=total_job_count > 0,  # NEW: Track if company has any jobs
+                source="db",
+                origin=origin
+            )
+
+            if has_matching:
+                tier_a_companies.append(tiered)
+            else:
+                tier_b_companies.append(tiered)
+
+        # Build Tier C for unverified companies
+        tier_c_companies = []
+        for company in unverified_companies:
+            tiered = self._build_tiered_company(
+                company=company,
+                tier="C",
+                is_verified=False,
+                has_matching_jobs=False,
+                matching_job_count=0,
+                has_open_jobs=False,  # Tier C companies have no verified job data
+                source="llm",
+                origin=origin
+            )
+            tier_c_companies.append(tiered)
+
+        self.logger.info(f"Tier results: A={len(tier_a_companies)}, B={len(tier_b_companies)}, C={len(tier_c_companies)}")
+
+        # Sort Tier B: companies with open jobs first, then those without
+        # This ensures: A → B(has_open_jobs=true) → B(has_open_jobs=false) → C
+        tier_b_with_jobs = [c for c in tier_b_companies if c.get("has_open_jobs")]
+        tier_b_no_jobs = [c for c in tier_b_companies if not c.get("has_open_jobs")]
+
+        self.logger.info(f"  Tier B breakdown: {len(tier_b_with_jobs)} with jobs, {len(tier_b_no_jobs)} without")
+
+        # Combine in tier order: A → B(with jobs) → B(no jobs) → C
+        result = []
+        result.extend(tier_a_companies)
+        result.extend(tier_b_with_jobs)
+        result.extend(tier_b_no_jobs)
+        result.extend(tier_c_companies)
+
+        # Apply max_companies limit
+        return result[:max_companies]
+
+    async def _batch_fetch_jobs(
+        self,
+        companies: List[Dict[str, Any]]
+    ) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        Batch-fetch jobs for all verified companies in one DB query.
+
+        Args:
+            companies: List of verified company dicts with id field
+
+        Returns:
+            Dict mapping company_id -> list of jobs
+        """
+        if not companies or not self.supabase:
+            return {}
+
+        # Extract company IDs
+        company_ids = []
+        for c in companies:
+            cid = c.get("id") or c.get("company_id")
+            if cid:
+                company_ids.append(str(cid))
+
+        if not company_ids:
+            return {}
+
+        # Calculate 60-day cutoff
+        cutoff_date = (datetime.utcnow() - timedelta(days=60)).isoformat()
+
+        try:
+            # Batch query: all open jobs for all company_ids within 60 days
+            result = self.supabase.table('jobs').select(
+                'id, company_id, title, description, requirements, location, status, last_seen_at'
+            ).in_('company_id', company_ids).eq(
+                'status', 'open'
+            ).gte(
+                'last_seen_at', cutoff_date
+            ).execute()
+
+            jobs = result.data if result.data else []
+            self.logger.info(f"Fetched {len(jobs)} jobs for {len(company_ids)} companies")
+
+            # Group by company_id
+            jobs_by_company: Dict[str, List[Dict]] = {}
+            for job in jobs:
+                cid = str(job.get("company_id", ""))
+                if cid not in jobs_by_company:
+                    jobs_by_company[cid] = []
+                jobs_by_company[cid].append(job)
+
+            return jobs_by_company
+
+        except Exception as e:
+            self.logger.error(f"Failed to batch-fetch jobs: {e}")
+            return {}
+
+    def _count_matching_jobs(
+        self,
+        jobs: List[Dict[str, Any]],
+        origin: str,
+        search_context: Dict[str, Any],
+        user_profile: Optional[Dict[str, Any]]
+    ) -> int:
+        """
+        Count how many jobs match the user intent.
+
+        Uses the SAME logic as compute_job_relevance_reason.
+        A job is considered "matching" if the relevance_reason is NOT
+        the generic fallback message.
+
+        Args:
+            jobs: List of job dicts
+            origin: "chat" or "matches"
+            search_context: Search context with query, intent, filters
+            user_profile: User's profile dict
+
+        Returns:
+            Number of matching jobs
+        """
+        if not jobs:
+            return 0
+
+        matching_count = 0
+
+        for job in jobs:
+            relevance_reason = compute_job_relevance_reason(
+                job=job,
+                origin=origin,
+                search_context=search_context,
+                user_profile=user_profile
+            )
+
+            # A job is "matching" if it has a specific match reason
+            # (not the generic fallback)
+            if relevance_reason and relevance_reason != GENERIC_JOB_FALLBACK:
+                matching_count += 1
+
+        return matching_count
+
+    def _build_tiered_company(
+        self,
+        company: Dict[str, Any],
+        tier: Literal["A", "B", "C"],
+        is_verified: bool,
+        has_matching_jobs: bool,
+        matching_job_count: int,
+        source: Literal["db", "llm"],
+        origin: Optional[str],
+        has_open_jobs: bool = False  # NEW: Whether company has any open jobs
+    ) -> TieredCompany:
+        """
+        Build a TieredCompany dict with all required fields.
+
+        Preserves pass-through fields from input company.
+        """
+        # Get company_id (None for Tier C)
+        company_id = None
+        if is_verified:
+            company_id = company.get("id") or company.get("company_id")
+            if company_id:
+                company_id = str(company_id)
+
+        # Extract industries array
+        industries = company.get("industries")
+        if not industries and company.get("industry"):
+            industries = [company["industry"]]
+
+        # Build the tiered company
+        tiered: TieredCompany = {
+            # Core fields
+            "company_id": company_id,
+            "name": company.get("name", "Unknown"),
+            "website": company.get("website"),
+            "location": company.get("location"),
+            "industries": industries,
+            "description": company.get("description"),
+
+            # Tier fields (REQUIRED by contract)
+            "tier": tier,
+            "is_verified": is_verified,
+            "has_matching_jobs": has_matching_jobs,
+            "matching_job_count": matching_job_count,
+            "has_open_jobs": has_open_jobs,
+
+            # Source/origin tracking
+            "source": source,
+            "origin": origin,
+
+            # Pass-through fields
+            "industry": company.get("industry") or (industries[0] if industries else None),
+            "company_type": company.get("company_type"),
+            "size": company.get("size") or company.get("employee_count"),
+            "employee_count": company.get("employee_count"),
+            "founded": company.get("founded"),
+            "tech_stack": company.get("tech_stack"),
+            "perks": company.get("perks"),
+            "work_env_type": company.get("work_env_type"),
+            "active_job_count": company.get("active_job_count"),
+            "review_scores": company.get("review_scores"),
+            "match_reasons": company.get("match_reasons"),
+            "positioning_advice": company.get("positioning_advice"),
+            "career_intelligence": company.get("career_intelligence"),
+            "relevance_score": company.get("relevance_score"),
+        }
+
+        # CONTRACT ASSERTION: Verify all required tier fields exist and have correct types
+        # This catches bugs at runtime before they reach the frontend
+        self._assert_tier_contract(tiered)
+
+        return tiered
+
+    def _assert_tier_contract(self, company: TieredCompany) -> None:
+        """
+        Assert that a company satisfies the tier contract invariants.
+
+        Raises AssertionError if any invariant is violated.
+        This is a runtime safety net - violations indicate bugs in the tiering logic.
+        """
+        # Required fields must exist and be non-None
+        assert company.get("tier") in ("A", "B", "C"), \
+            f"tier must be A/B/C, got: {company.get('tier')}"
+        assert isinstance(company.get("is_verified"), bool), \
+            f"is_verified must be bool, got: {type(company.get('is_verified'))}"
+        assert isinstance(company.get("has_open_jobs"), bool), \
+            f"has_open_jobs must be bool, got: {type(company.get('has_open_jobs'))}"
+        assert isinstance(company.get("has_matching_jobs"), bool), \
+            f"has_matching_jobs must be bool, got: {type(company.get('has_matching_jobs'))}"
+        assert isinstance(company.get("matching_job_count"), int) and company["matching_job_count"] >= 0, \
+            f"matching_job_count must be int >= 0, got: {company.get('matching_job_count')}"
+        assert company.get("source") in ("db", "llm"), \
+            f"source must be db/llm, got: {company.get('source')}"
+
+        # Tier semantic invariants
+        tier = company["tier"]
+        if tier == "A":
+            assert company["is_verified"] is True, "Tier A must be verified"
+            assert company["has_matching_jobs"] is True, "Tier A must have matching jobs"
+            assert company["matching_job_count"] > 0, "Tier A must have matching_job_count > 0"
+        elif tier == "B":
+            assert company["is_verified"] is True, "Tier B must be verified"
+            assert company["has_matching_jobs"] is False, "Tier B must not have matching jobs"
+        elif tier == "C":
+            assert company["is_verified"] is False, "Tier C must be unverified"
+            assert company["has_open_jobs"] is False, "Tier C must have has_open_jobs=False"
+            assert company["has_matching_jobs"] is False, "Tier C must have has_matching_jobs=False"
+
+
+# Global service instance
+company_tiering_service = CompanyTieringService()
+
+
+async def compute_company_tiers(
+    companies: List[Dict[str, Any]],
+    matching_context: MatchingContext,
+    max_companies: int = 10
+) -> List[TieredCompany]:
+    """
+    Convenience function to compute company tiers.
+
+    Args:
+        companies: List of candidate companies
+        matching_context: Context for matching (origin, query, profile)
+        max_companies: Maximum companies to return
+
+    Returns:
+        List of TieredCompany dicts, sorted A -> B -> C
+    """
+    return await company_tiering_service.compute_company_tiers(
+        companies=companies,
+        matching_context=matching_context,
+        max_companies=max_companies
+    )

@@ -26,8 +26,16 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   active_job_count?: number;
   is_hiring?: boolean;
   funding_stage?: string;
-  source?: string;
+  source?: 'db' | 'llm' | string;
   relevance_score?: number;
+  // Tier fields (from company_tiering_service)
+  tier?: 'A' | 'B' | 'C';
+  is_verified?: boolean;
+  has_matching_jobs?: boolean;
+  matching_job_count?: number;
+  has_open_jobs?: boolean;  // Has open jobs but none match intent
+  origin?: 'chat' | 'matches';
+  company_id?: string;
   // Work environment & culture fields
   work_env_type?: 'hybrid' | 'remote' | 'onsite' | 'flexible';
   culture_keywords?: string[];

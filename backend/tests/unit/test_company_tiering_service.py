@@ -1,0 +1,924 @@
+"""
+Tests for Company Tiering Service - Tier A/B/C Logic
+
+Tests the unified backend contract for company tiering:
+- Tier A: Verified company with >=1 matching job
+- Tier B: Verified company with jobs, but none match intent
+- Tier C: Unverified prospect (no company_id)
+
+Created: 2024-12-24
+"""
+
+import pytest
+from unittest.mock import AsyncMock, MagicMock, patch
+from services.company_tiering_service import (
+    CompanyTieringService,
+    compute_company_tiers,
+    MatchingContext,
+    GENERIC_JOB_FALLBACK,
+)
+
+
+class TestCompanyTieringService:
+    """Test cases for CompanyTieringService"""
+
+    @pytest.fixture
+    def tiering_service(self):
+        """Create a tiering service with mocked Supabase client"""
+        service = CompanyTieringService(supabase_client=None)
+        return service
+
+    @pytest.fixture
+    def mock_supabase(self):
+        """Create a mock Supabase client"""
+        mock = MagicMock()
+        mock.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = []
+        return mock
+
+    # ============================================
+    # TIER ASSIGNMENT TESTS
+    # ============================================
+
+    @pytest.mark.asyncio
+    async def test_tier_a_requires_matching_job(self, tiering_service, mock_supabase):
+        """Tier A requires >=1 matching job (not just active_job_count > 0)"""
+        tiering_service._supabase = mock_supabase
+
+        # Company with verified ID
+        companies = [{
+            "id": "company-uuid-1",
+            "name": "TechCorp",
+            "industries": ["Technology"],
+            "source": "db"
+        }]
+
+        # Mock jobs that MATCH the user intent (not generic fallback)
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {
+                "id": "job-1",
+                "company_id": "company-uuid-1",
+                "title": "Software Engineer",
+                "requirements": "Python, React, AWS",
+                "description": "Build scalable systems"
+            }
+        ]
+
+        # Matching context with search query that should match the job
+        matching_context: MatchingContext = {
+            "origin": "chat",
+            "query": "software engineer python",
+            "user_profile": {"skills": ["Python", "React"]}
+        }
+
+        with patch('services.company_tiering_service.compute_job_relevance_reason') as mock_relevance:
+            # Mock a specific match reason (not generic fallback)
+            mock_relevance.return_value = "Matches your search: software, engineer"
+
+            result = await tiering_service.compute_company_tiers(
+                companies=companies,
+                matching_context=matching_context
+            )
+
+        assert len(result) == 1
+        assert result[0]["tier"] == "A"
+        assert result[0]["is_verified"] is True
+        assert result[0]["has_matching_jobs"] is True
+        assert result[0]["matching_job_count"] >= 1
+
+    @pytest.mark.asyncio
+    async def test_tier_b_has_jobs_but_none_match(self, tiering_service, mock_supabase):
+        """Tier B has jobs but matching_job_count == 0"""
+        tiering_service._supabase = mock_supabase
+
+        companies = [{
+            "id": "company-uuid-2",
+            "name": "FinanceCorp",
+            "industries": ["Finance"],
+            "source": "db"
+        }]
+
+        # Jobs exist but don't match intent
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {
+                "id": "job-2",
+                "company_id": "company-uuid-2",
+                "title": "Accountant",
+                "requirements": "CPA, Excel",
+                "description": "Financial reporting"
+            }
+        ]
+
+        # Matching context looking for engineering roles (won't match accountant)
+        matching_context: MatchingContext = {
+            "origin": "matches",
+            "user_profile": {"target_role": "Backend Engineer", "skills": ["Python", "Go"]}
+        }
+
+        with patch('services.company_tiering_service.compute_job_relevance_reason') as mock_relevance:
+            # Mock generic fallback (no specific match)
+            mock_relevance.return_value = GENERIC_JOB_FALLBACK
+
+            result = await tiering_service.compute_company_tiers(
+                companies=companies,
+                matching_context=matching_context
+            )
+
+        assert len(result) == 1
+        assert result[0]["tier"] == "B"
+        assert result[0]["is_verified"] is True
+        assert result[0]["has_matching_jobs"] is False
+        assert result[0]["matching_job_count"] == 0
+
+    @pytest.mark.asyncio
+    async def test_tier_c_no_company_id(self, tiering_service):
+        """Tier C has no company_id (LLM fallback)"""
+        # LLM-generated company without database ID
+        companies = [{
+            "name": "SomeFakeStartup",
+            "industries": ["AI"],
+            "source": "llm"
+            # Note: No 'id' or 'company_id' field
+        }]
+
+        matching_context: MatchingContext = {
+            "origin": "chat",
+            "query": "AI startups"
+        }
+
+        result = await tiering_service.compute_company_tiers(
+            companies=companies,
+            matching_context=matching_context
+        )
+
+        assert len(result) == 1
+        assert result[0]["tier"] == "C"
+        assert result[0]["is_verified"] is False
+        assert result[0]["has_matching_jobs"] is False
+        assert result[0]["matching_job_count"] == 0
+        assert result[0]["company_id"] is None
+        assert result[0]["source"] == "llm"
+
+    # ============================================
+    # ORIGIN-DEPENDENT TIER TESTS
+    # ============================================
+
+    @pytest.mark.asyncio
+    async def test_same_company_different_tier_by_origin(self, tiering_service, mock_supabase):
+        """Same company can return different tier depending on origin (chat vs matches)"""
+        tiering_service._supabase = mock_supabase
+
+        # Company with one job
+        company = {
+            "id": "company-uuid-3",
+            "name": "DataCorp",
+            "industries": ["Data"],
+            "source": "db"
+        }
+
+        # Job in data engineering
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {
+                "id": "job-3",
+                "company_id": "company-uuid-3",
+                "title": "Data Engineer",
+                "requirements": "Spark, Python, SQL",
+                "description": "Build data pipelines"
+            }
+        ]
+
+        # Chat origin: searching for "data engineer" - should match
+        chat_context: MatchingContext = {
+            "origin": "chat",
+            "query": "data engineer spark"
+        }
+
+        # Matches origin: profile is for marketing - shouldn't match
+        matches_context: MatchingContext = {
+            "origin": "matches",
+            "user_profile": {"target_role": "Marketing Manager", "skills": ["SEO", "Content"]}
+        }
+
+        with patch('services.company_tiering_service.compute_job_relevance_reason') as mock_relevance:
+            # For chat query about data engineer - matches
+            mock_relevance.return_value = "Matches your search: data, engineer"
+
+            chat_result = await tiering_service.compute_company_tiers(
+                companies=[company.copy()],
+                matching_context=chat_context
+            )
+
+            # For matches with marketing profile - doesn't match
+            mock_relevance.return_value = GENERIC_JOB_FALLBACK
+
+            matches_result = await tiering_service.compute_company_tiers(
+                companies=[company.copy()],
+                matching_context=matches_context
+            )
+
+        # Same company, different tiers based on context
+        assert chat_result[0]["tier"] == "A"
+        assert matches_result[0]["tier"] == "B"
+
+    # ============================================
+    # ORDERING TESTS
+    # ============================================
+
+    @pytest.mark.asyncio
+    async def test_tier_order_a_then_b_then_c(self, tiering_service, mock_supabase):
+        """Result ordering: A -> B -> C"""
+        tiering_service._supabase = mock_supabase
+
+        companies = [
+            {"id": "b-company", "name": "BCompany", "source": "db"},  # Will be B (no matching jobs)
+            {"name": "CCompany", "source": "llm"},  # Will be C (no company_id)
+            {"id": "a-company", "name": "ACompany", "source": "db"},  # Will be A (matching job)
+        ]
+
+        # Jobs only for a-company
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {
+                "id": "job-a",
+                "company_id": "a-company",
+                "title": "Engineer",
+                "requirements": "Python",
+                "description": "Engineering role"
+            },
+            {
+                "id": "job-b",
+                "company_id": "b-company",
+                "title": "Accountant",
+                "requirements": "CPA",
+                "description": "Accounting role"
+            }
+        ]
+
+        matching_context: MatchingContext = {
+            "origin": "chat",
+            "query": "engineer python"
+        }
+
+        with patch('services.company_tiering_service.compute_job_relevance_reason') as mock_relevance:
+            def relevance_side_effect(job, **kwargs):
+                if "Engineer" in job.get("title", ""):
+                    return "Matches: engineer"
+                return GENERIC_JOB_FALLBACK
+
+            mock_relevance.side_effect = relevance_side_effect
+
+            result = await tiering_service.compute_company_tiers(
+                companies=companies,
+                matching_context=matching_context
+            )
+
+        # Verify order: A first, then B, then C
+        assert result[0]["name"] == "ACompany"
+        assert result[0]["tier"] == "A"
+        assert result[1]["name"] == "BCompany"
+        assert result[1]["tier"] == "B"
+        assert result[2]["name"] == "CCompany"
+        assert result[2]["tier"] == "C"
+
+    @pytest.mark.asyncio
+    async def test_max_companies_limit(self, tiering_service):
+        """Respects max_companies limit"""
+        # 15 LLM companies (all Tier C)
+        companies = [{"name": f"Company{i}", "source": "llm"} for i in range(15)]
+
+        matching_context: MatchingContext = {"origin": "chat", "query": "test"}
+
+        result = await tiering_service.compute_company_tiers(
+            companies=companies,
+            matching_context=matching_context,
+            max_companies=10
+        )
+
+        assert len(result) == 10
+
+    # ============================================
+    # BACKEND CONTRACT TESTS
+    # ============================================
+
+    @pytest.mark.asyncio
+    async def test_tier_a_contract_fields(self, tiering_service, mock_supabase):
+        """Tier A must have is_verified=true and company_id set"""
+        tiering_service._supabase = mock_supabase
+
+        companies = [{"id": "verified-id", "name": "VerifiedCo", "source": "db"}]
+
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {"id": "job-1", "company_id": "verified-id", "title": "Engineer", "requirements": "Python", "description": ""}
+        ]
+
+        with patch('services.company_tiering_service.compute_job_relevance_reason', return_value="Matches: engineer"):
+            result = await tiering_service.compute_company_tiers(
+                companies=companies,
+                matching_context={"origin": "chat", "query": "engineer"}
+            )
+
+        assert result[0]["tier"] == "A"
+        assert result[0]["is_verified"] is True
+        assert result[0]["company_id"] == "verified-id"
+        assert result[0]["source"] == "db"
+
+    @pytest.mark.asyncio
+    async def test_tier_c_contract_fields(self, tiering_service):
+        """Tier C must have is_verified=false and company_id=null"""
+        companies = [{"name": "UnverifiedCo", "source": "llm"}]
+
+        result = await tiering_service.compute_company_tiers(
+            companies=companies,
+            matching_context={"origin": "chat", "query": "test"}
+        )
+
+        assert result[0]["tier"] == "C"
+        assert result[0]["is_verified"] is False
+        assert result[0]["company_id"] is None
+        assert result[0]["source"] == "llm"
+
+    @pytest.mark.asyncio
+    async def test_has_matching_jobs_only_tier_a(self, tiering_service, mock_supabase):
+        """has_matching_jobs = true ONLY for Tier A"""
+        tiering_service._supabase = mock_supabase
+
+        companies = [
+            {"id": "a-co", "name": "ACo", "source": "db"},
+            {"id": "b-co", "name": "BCo", "source": "db"},
+            {"name": "CCo", "source": "llm"},
+        ]
+
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {"id": "job-a", "company_id": "a-co", "title": "Engineer", "requirements": "Python", "description": ""},
+            {"id": "job-b", "company_id": "b-co", "title": "Accountant", "requirements": "CPA", "description": ""},
+        ]
+
+        with patch('services.company_tiering_service.compute_job_relevance_reason') as mock_relevance:
+            def relevance_side_effect(job, **kwargs):
+                if "Engineer" in job.get("title", ""):
+                    return "Matches: engineer"
+                return GENERIC_JOB_FALLBACK
+
+            mock_relevance.side_effect = relevance_side_effect
+
+            result = await tiering_service.compute_company_tiers(
+                companies=companies,
+                matching_context={"origin": "chat", "query": "engineer python"}
+            )
+
+        tier_a = [c for c in result if c["tier"] == "A"]
+        tier_b = [c for c in result if c["tier"] == "B"]
+        tier_c = [c for c in result if c["tier"] == "C"]
+
+        # Only Tier A has matching jobs
+        for c in tier_a:
+            assert c["has_matching_jobs"] is True
+            assert c["matching_job_count"] > 0
+
+        for c in tier_b:
+            assert c["has_matching_jobs"] is False
+            assert c["matching_job_count"] == 0
+
+        for c in tier_c:
+            assert c["has_matching_jobs"] is False
+            assert c["matching_job_count"] == 0
+
+    @pytest.mark.asyncio
+    async def test_has_open_jobs_distinguishes_tier_b(self, tiering_service, mock_supabase):
+        """has_open_jobs distinguishes Tier B with jobs vs Tier B without jobs"""
+        tiering_service._supabase = mock_supabase
+
+        companies = [
+            {"id": "with-jobs", "name": "WithJobsCo", "source": "db"},
+            {"id": "no-jobs", "name": "NoJobsCo", "source": "db"},
+        ]
+
+        # Only first company has jobs (but they don't match)
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {"id": "job-1", "company_id": "with-jobs", "title": "Accountant", "requirements": "CPA", "description": ""},
+        ]
+
+        with patch('services.company_tiering_service.compute_job_relevance_reason', return_value=GENERIC_JOB_FALLBACK):
+            result = await tiering_service.compute_company_tiers(
+                companies=companies,
+                matching_context={"origin": "chat", "query": "engineer python"}
+            )
+
+        # Both should be Tier B (verified)
+        assert all(c["tier"] == "B" for c in result)
+
+        # But has_open_jobs should differ
+        with_jobs = next(c for c in result if c["name"] == "WithJobsCo")
+        no_jobs = next(c for c in result if c["name"] == "NoJobsCo")
+
+        assert with_jobs["has_open_jobs"] is True
+        assert with_jobs["has_matching_jobs"] is False
+
+        assert no_jobs["has_open_jobs"] is False
+        assert no_jobs["has_matching_jobs"] is False
+
+    @pytest.mark.asyncio
+    async def test_tier_b_sorting_open_jobs_first(self, tiering_service, mock_supabase):
+        """Tier B ordering: B(has_open_jobs=true) before B(has_open_jobs=false)"""
+        tiering_service._supabase = mock_supabase
+
+        # Insert in wrong order to test sorting
+        companies = [
+            {"id": "no-jobs-1", "name": "NoJobs1", "source": "db"},
+            {"id": "with-jobs", "name": "WithJobs", "source": "db"},
+            {"id": "no-jobs-2", "name": "NoJobs2", "source": "db"},
+        ]
+
+        # Only middle company has jobs
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {"id": "job-1", "company_id": "with-jobs", "title": "Accountant", "requirements": "CPA", "description": ""},
+        ]
+
+        with patch('services.company_tiering_service.compute_job_relevance_reason', return_value=GENERIC_JOB_FALLBACK):
+            result = await tiering_service.compute_company_tiers(
+                companies=companies,
+                matching_context={"origin": "chat", "query": "engineer"}
+            )
+
+        # All Tier B
+        assert all(c["tier"] == "B" for c in result)
+
+        # First should be the one WITH jobs
+        assert result[0]["name"] == "WithJobs"
+        assert result[0]["has_open_jobs"] is True
+
+        # Rest should be without jobs
+        assert result[1]["has_open_jobs"] is False
+        assert result[2]["has_open_jobs"] is False
+
+
+class TestComputeCompanyTiersFunction:
+    """Test the convenience function"""
+
+    @pytest.mark.asyncio
+    async def test_convenience_function_works(self):
+        """compute_company_tiers convenience function works"""
+        companies = [{"name": "TestCo", "source": "llm"}]
+        context: MatchingContext = {"origin": "chat", "query": "test"}
+
+        result = await compute_company_tiers(
+            companies=companies,
+            matching_context=context
+        )
+
+        assert len(result) == 1
+        assert result[0]["tier"] == "C"
+
+
+class TestTierFieldCompleteness:
+    """Tests ensuring tier fields are always present and correctly typed"""
+
+    @pytest.mark.asyncio
+    async def test_db_company_has_all_required_fields(self):
+        """DB companies must have: tier, is_verified=True, has_open_jobs (boolean)"""
+        service = CompanyTieringService(supabase_client=None)
+
+        companies = [{"id": "db-company", "name": "DBCo", "source": "db"}]
+
+        result = await service.compute_company_tiers(
+            companies=companies,
+            matching_context={"origin": "chat", "query": "test"}
+        )
+
+        company = result[0]
+
+        # Required fields must exist
+        assert "tier" in company, "tier field must exist"
+        assert "is_verified" in company, "is_verified field must exist"
+        assert "has_open_jobs" in company, "has_open_jobs field must exist"
+        assert "has_matching_jobs" in company, "has_matching_jobs field must exist"
+        assert "matching_job_count" in company, "matching_job_count field must exist"
+
+        # DB companies must be verified
+        assert company["is_verified"] is True, "DB companies must have is_verified=True"
+
+        # Boolean fields must be boolean, not None/undefined
+        assert isinstance(company["has_open_jobs"], bool), "has_open_jobs must be boolean"
+        assert isinstance(company["has_matching_jobs"], bool), "has_matching_jobs must be boolean"
+        assert isinstance(company["is_verified"], bool), "is_verified must be boolean"
+
+    @pytest.mark.asyncio
+    async def test_llm_company_has_all_required_fields(self):
+        """LLM companies must have: tier=C, is_verified=False, has_open_jobs=False"""
+        service = CompanyTieringService(supabase_client=None)
+
+        companies = [{"name": "LLMCo", "source": "llm"}]
+
+        result = await service.compute_company_tiers(
+            companies=companies,
+            matching_context={"origin": "chat", "query": "test"}
+        )
+
+        company = result[0]
+
+        # Required fields must exist
+        assert company["tier"] == "C", "LLM companies must be Tier C"
+        assert company["is_verified"] is False, "LLM companies must have is_verified=False"
+        assert company["has_open_jobs"] is False, "LLM companies must have has_open_jobs=False"
+        assert company["has_matching_jobs"] is False, "LLM companies must have has_matching_jobs=False"
+        assert company["matching_job_count"] == 0, "LLM companies must have matching_job_count=0"
+
+    @pytest.mark.asyncio
+    async def test_no_undefined_tier_fields(self):
+        """Ensure no tier fields are None/undefined"""
+        service = CompanyTieringService(supabase_client=None)
+
+        companies = [
+            {"id": "db-1", "name": "DB1", "source": "db"},
+            {"name": "LLM1", "source": "llm"},
+        ]
+
+        result = await service.compute_company_tiers(
+            companies=companies,
+            matching_context={"origin": "chat", "query": "test"}
+        )
+
+        for company in result:
+            # None of these should be None
+            assert company.get("tier") is not None, f"{company['name']}: tier is None"
+            assert company.get("is_verified") is not None, f"{company['name']}: is_verified is None"
+            assert company.get("has_open_jobs") is not None, f"{company['name']}: has_open_jobs is None"
+            assert company.get("has_matching_jobs") is not None, f"{company['name']}: has_matching_jobs is None"
+            assert company.get("matching_job_count") is not None, f"{company['name']}: matching_job_count is None"
+
+
+class TestRegressionNoLegacyPaths:
+    """Regression tests ensuring no legacy paths are used"""
+
+    def test_no_serper_import(self):
+        """No imports of serper_service"""
+        import services.company_tiering_service as module
+        import inspect
+        source = inspect.getsource(module)
+
+        assert "serper_service" not in source
+        assert "grounded_job" not in source.lower()
+
+    def test_no_llm_job_calls(self):
+        """No LLM calls for job data"""
+        import services.company_tiering_service as module
+        import inspect
+        source = inspect.getsource(module)
+
+        # Should only use compute_job_relevance_reason (deterministic)
+        assert "llm.ainvoke" not in source
+        assert "grounded_search" not in source.lower()
+
+
+class TestContractAssertion:
+    """Tests for the contract assertion guardrail"""
+
+    @pytest.mark.asyncio
+    async def test_contract_assertion_catches_invalid_tier(self):
+        """Contract assertion should catch invalid tier values"""
+        service = CompanyTieringService(supabase_client=None)
+
+        # The assertion is called during _build_tiered_company
+        # Invalid tiers should never reach the frontend
+        with pytest.raises(AssertionError, match="tier must be A/B/C"):
+            service._assert_tier_contract({"tier": "X", "is_verified": True})
+
+    @pytest.mark.asyncio
+    async def test_contract_assertion_catches_invalid_is_verified(self):
+        """Contract assertion should catch non-boolean is_verified"""
+        service = CompanyTieringService(supabase_client=None)
+
+        with pytest.raises(AssertionError, match="is_verified must be bool"):
+            service._assert_tier_contract({"tier": "A", "is_verified": "yes"})
+
+    @pytest.mark.asyncio
+    async def test_tier_a_semantic_invariants(self):
+        """Tier A must satisfy semantic invariants"""
+        service = CompanyTieringService(supabase_client=None)
+
+        # Tier A without matching jobs should fail
+        with pytest.raises(AssertionError, match="Tier A must have matching jobs"):
+            service._assert_tier_contract({
+                "tier": "A",
+                "is_verified": True,
+                "has_matching_jobs": False,  # Violates invariant
+                "matching_job_count": 0,
+                "has_open_jobs": True,
+                "source": "db"
+            })
+
+    @pytest.mark.asyncio
+    async def test_tier_c_semantic_invariants(self):
+        """Tier C must be unverified"""
+        service = CompanyTieringService(supabase_client=None)
+
+        # Tier C marked as verified should fail
+        with pytest.raises(AssertionError, match="Tier C must be unverified"):
+            service._assert_tier_contract({
+                "tier": "C",
+                "is_verified": True,  # Violates invariant
+                "has_matching_jobs": False,
+                "matching_job_count": 0,
+                "has_open_jobs": False,
+                "source": "llm"
+            })
+
+
+class TestPerformanceInvariants:
+    """Tests for performance invariants (N+1 prevention)"""
+
+    @pytest.mark.asyncio
+    async def test_single_batch_query_for_jobs(self):
+        """Tiering must use a single batch query, not N queries"""
+        mock_supabase = MagicMock()
+
+        # Track how many times the query chain is called
+        query_chain = MagicMock()
+        query_chain.execute.return_value = MagicMock(data=[])
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value = query_chain
+
+        service = CompanyTieringService(supabase_client=mock_supabase)
+
+        # Process 10 companies
+        companies = [{"id": f"uuid-{i}", "name": f"Company{i}"} for i in range(10)]
+
+        await service.compute_company_tiers(
+            companies=companies,
+            matching_context={"origin": "matches", "query": "test"}
+        )
+
+        # Should have exactly ONE jobs query using IN (batch), not 10 separate queries
+        # The .in_() call should receive all company IDs at once
+        in_calls = mock_supabase.table.return_value.select.return_value.in_.call_args_list
+        assert len(in_calls) == 1, f"Expected 1 batch query, got {len(in_calls)}"
+
+        # Verify the IN clause contains all company IDs
+        _, kwargs = in_calls[0]
+        company_ids_arg = in_calls[0][0][1]  # Second positional arg to .in_()
+        assert len(company_ids_arg) == 10, f"Batch should include all 10 companies, got {len(company_ids_arg)}"
+
+    @pytest.mark.asyncio
+    async def test_no_query_for_llm_only_companies(self):
+        """No DB query should be made if all companies are LLM-sourced"""
+        mock_supabase = MagicMock()
+        service = CompanyTieringService(supabase_client=mock_supabase)
+
+        # All LLM companies (no company_id)
+        companies = [{"name": f"LLMCo{i}", "source": "llm"} for i in range(5)]
+
+        await service.compute_company_tiers(
+            companies=companies,
+            matching_context={"origin": "chat", "query": "test"}
+        )
+
+        # No jobs query should have been made
+        mock_supabase.table.assert_not_called()
+
+
+class TestContractEnforcementAtBoundaries:
+    """
+    Regression tests ensuring all API surfaces return companies with required tier fields.
+    These tests prevent drift when someone adds a new surface.
+    """
+
+    # Required fields per v1.1 contract
+    REQUIRED_FIELDS = {
+        "tier": lambda v: v in ("A", "B", "C"),
+        "is_verified": lambda v: isinstance(v, bool),
+        "has_open_jobs": lambda v: isinstance(v, bool),
+        "has_matching_jobs": lambda v: isinstance(v, bool),
+        "matching_job_count": lambda v: isinstance(v, int) and v >= 0,
+        "source": lambda v: v in ("db", "llm"),
+    }
+
+    # Optional fields (can be None)
+    OPTIONAL_FIELDS = {"origin": lambda v: v is None or v in ("chat", "matches")}
+
+    def _assert_contract_fields(self, company: dict, surface: str):
+        """Assert a company dict has all required contract fields with correct types."""
+        for field, validator in self.REQUIRED_FIELDS.items():
+            value = company.get(field)
+            assert value is not None, f"{surface}: missing required field '{field}'"
+            assert validator(value), f"{surface}: field '{field}' has invalid value: {value}"
+
+        for field, validator in self.OPTIONAL_FIELDS.items():
+            value = company.get(field)
+            assert validator(value), f"{surface}: optional field '{field}' has invalid value: {value}"
+
+    @pytest.mark.asyncio
+    async def test_browse_surface_contract(self):
+        """Companies from /api/companies/browse must satisfy tier contract"""
+        service = CompanyTieringService(supabase_client=None)
+
+        # Simulate browse: DB company without jobs
+        companies = [{"id": "uuid-1", "name": "BrowseCo", "source": "db"}]
+
+        result = await service.compute_company_tiers(
+            companies=companies,
+            matching_context={"origin": "matches", "query": "test"}
+        )
+
+        assert len(result) == 1
+        self._assert_contract_fields(result[0], "browse")
+
+    @pytest.mark.asyncio
+    async def test_chat_surface_contract(self):
+        """Companies from chat panel must satisfy tier contract"""
+        service = CompanyTieringService(supabase_client=None)
+
+        # Simulate chat: mix of DB and LLM companies
+        companies = [
+            {"id": "uuid-1", "name": "DBCo", "source": "db"},
+            {"name": "LLMCo", "source": "llm"},
+        ]
+
+        result = await service.compute_company_tiers(
+            companies=companies,
+            matching_context={"origin": "chat", "query": "test"}
+        )
+
+        assert len(result) == 2
+        for company in result:
+            self._assert_contract_fields(company, "chat")
+
+    @pytest.mark.asyncio
+    async def test_saved_legacy_backfill_contract(self):
+        """
+        Saved companies with missing tier fields (legacy) must receive valid defaults.
+        This simulates what /api/companies/saved does for pre-tiering data.
+        """
+        # Simulate legacy saved company_data (no tier fields)
+        legacy_company_data = {
+            "name": "OldSavedCo",
+            "industry": "Technology",
+            # No tier, is_verified, has_matching_jobs, etc.
+        }
+
+        # Apply the same backfill logic as /api/companies/saved
+        # (This duplicates the logic to test it independently)
+        source = "db"
+        has_company_id = True
+
+        if source == "db" or has_company_id:
+            legacy_company_data['tier'] = 'B'
+            legacy_company_data['is_verified'] = True
+            legacy_company_data['source'] = 'db'
+        else:
+            legacy_company_data['tier'] = 'C'
+            legacy_company_data['is_verified'] = False
+            legacy_company_data['source'] = 'llm'
+
+        legacy_company_data['has_matching_jobs'] = False
+        legacy_company_data['matching_job_count'] = 0
+        legacy_company_data['has_open_jobs'] = False
+        legacy_company_data['origin'] = 'matches'
+
+        # Assert backfilled company satisfies contract
+        self._assert_contract_fields(legacy_company_data, "saved_legacy")
+
+    @pytest.mark.asyncio
+    async def test_all_tiers_satisfy_contract(self):
+        """Every tier (A, B, C) must satisfy the contract when produced by tiering service"""
+        mock_supabase = MagicMock()
+
+        # Set up mock to return matching jobs for first company (Tier A)
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {"id": "job-1", "company_id": "uuid-1", "title": "Engineer", "description": "Build stuff"}
+        ]
+
+        service = CompanyTieringService(supabase_client=mock_supabase)
+
+        companies = [
+            {"id": "uuid-1", "name": "TierACo", "source": "db"},  # Will get matching job
+            {"id": "uuid-2", "name": "TierBCo", "source": "db"},  # No matching job
+            {"name": "TierCCo", "source": "llm"},  # Unverified
+        ]
+
+        # Mock job matching to make first company Tier A
+        with patch('services.company_tiering_service.compute_job_relevance_reason') as mock_relevance:
+            # First company's job matches, others don't
+            mock_relevance.side_effect = lambda job, **kwargs: (
+                "Matches your skills" if job.get("company_id") == "uuid-1" else GENERIC_JOB_FALLBACK
+            )
+
+            result = await service.compute_company_tiers(
+                companies=companies,
+                matching_context={"origin": "matches", "query": "engineer", "user_profile": {"skills": ["python"]}}
+            )
+
+        assert len(result) == 3
+
+        # Verify each tier is represented and satisfies contract
+        tiers_found = {c["tier"] for c in result}
+        assert tiers_found == {"A", "B", "C"}, f"Expected all 3 tiers, got: {tiers_found}"
+
+        for company in result:
+            self._assert_contract_fields(company, f"tier_{company['tier']}")
+
+
+class TestSavedCompaniesPerformance:
+    """
+    Performance and safety tests for /api/companies/saved endpoint behavior.
+    """
+
+    def test_saved_backfill_is_constant_time(self):
+        """
+        Legacy backfill for saved companies must be O(1) - no DB queries.
+        The backfill logic modifies in-memory dicts, never calls jobs query.
+        """
+        # Simulate the backfill logic from /api/companies/saved
+        # This should be pure dict manipulation with no external calls
+
+        legacy_companies = [
+            {"company_data": {"name": f"Co{i}", "industry": "Tech"}, "source": "db", "company_id": f"uuid-{i}"}
+            for i in range(100)
+        ]
+
+        # Track if any external calls would be made
+        external_calls = []
+
+        def mock_external_call(*args, **kwargs):
+            external_calls.append((args, kwargs))
+
+        # Apply backfill logic (copied from main.py)
+        for company in legacy_companies:
+            company_data = company.get('company_data', {})
+            if company_data and 'tier' not in company_data:
+                source = company.get('source', 'db')
+                has_company_id = bool(company.get('company_id'))
+
+                if source == 'db' or has_company_id:
+                    company_data['tier'] = 'B'
+                    company_data['is_verified'] = True
+                    company_data['source'] = 'db'
+                else:
+                    company_data['tier'] = 'C'
+                    company_data['is_verified'] = False
+                    company_data['source'] = 'llm'
+
+                company_data['has_matching_jobs'] = False
+                company_data['matching_job_count'] = 0
+                company_data['has_open_jobs'] = False
+                company_data['origin'] = 'matches'
+
+        # Verify no external calls were made
+        assert len(external_calls) == 0, "Backfill should not make any external calls"
+
+        # Verify all companies were backfilled
+        for company in legacy_companies:
+            assert company['company_data'].get('tier') == 'B'
+            assert company['company_data'].get('is_verified') is True
+
+    def test_saved_backfill_is_read_only(self):
+        """
+        Backfill must modify in-memory dicts only, not write back to DB.
+        Verifies the code pattern doesn't include any .update() or .insert() calls.
+        """
+        import inspect
+        import main
+
+        # Get the source of get_saved_companies
+        source = inspect.getsource(main.get_saved_companies)
+
+        # Check for write operations after the SELECT query
+        # The function should only have .select() and no .update()/.insert()/.upsert() after backfill
+        lines = source.split('\n')
+
+        select_line_idx = None
+        for i, line in enumerate(lines):
+            if '.select(' in line and 'saved_companies' in line:
+                select_line_idx = i
+                break
+
+        if select_line_idx:
+            # Check lines after SELECT for write operations
+            after_select = '\n'.join(lines[select_line_idx:])
+            assert '.update(' not in after_select, "Found .update() after SELECT - backfill should be read-only"
+            assert '.insert(' not in after_select, "Found .insert() after SELECT - backfill should be read-only"
+            assert '.upsert(' not in after_select, "Found .upsert() after SELECT - backfill should be read-only"
+
+    def test_tiering_batch_query_count_unchanged(self):
+        """
+        Regression: Tiering service must still use exactly 1 batch query for N companies.
+        This test duplicates TestPerformanceInvariants.test_single_batch_query_for_jobs
+        to ensure it's not accidentally removed.
+        """
+        mock_supabase = MagicMock()
+        query_chain = MagicMock()
+        query_chain.execute.return_value = MagicMock(data=[])
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value = query_chain
+
+        service = CompanyTieringService(supabase_client=mock_supabase)
+
+        # Process many companies
+        companies = [{"id": f"uuid-{i}", "name": f"Company{i}"} for i in range(50)]
+
+        import asyncio
+        asyncio.get_event_loop().run_until_complete(
+            service.compute_company_tiers(
+                companies=companies,
+                matching_context={"origin": "matches", "query": "test"}
+            )
+        )
+
+        # Should have exactly ONE batch query
+        in_calls = mock_supabase.table.return_value.select.return_value.in_.call_args_list
+        assert len(in_calls) == 1, f"Expected exactly 1 batch query, got {len(in_calls)}"

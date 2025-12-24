@@ -134,6 +134,8 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         if state.get("response"):
             logger.info(f"[{thread_id}] Response already set by previous node")
             _check_and_add_panel_data(state, thread_id)
+            # NOTE: Tiering is now applied in execute_search node (search orchestration)
+            # Companies in panel_data are already tiered before reaching response generation
             _log_response_metrics(state, response_start_time, thread_id)
             return state
         
@@ -158,10 +160,12 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         
         # Update state with response
         _update_state_with_response(state, validated_response, response_strategy, thread_id)
-        
+
         # CRITICAL FIX: Always check and add panel_data when companies exist
         _check_and_add_panel_data(state, thread_id)
-        
+        # NOTE: Tiering is now applied in execute_search node (search orchestration)
+        # Companies in panel_data are already tiered before reaching response generation
+
         # Log response completion
         _log_response_completion(validated_response, response_start_time, thread_id)
         
@@ -256,12 +260,14 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     """
     CRITICAL FIX: Always use fresh search results when available
     This fixes state corruption where cached companies were shown instead of fresh search results
+
+    NOTE: This is a sync wrapper. Tiering is applied in the async response node.
     """
-    
+
     # Get context to check for force_fresh_search flag
     context = state.get("conversation_context", {})
     force_fresh_search = context.get("force_fresh_search", False)
-    
+
     # Get current companies from the search
     enriched_results = state.get("enriched_results", [])
     query_results = state.get("query_results", {})

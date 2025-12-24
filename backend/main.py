@@ -962,6 +962,11 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         logger.info(f"   - Chat ID: {request.chat_id}")
         logger.info(f"   - Company ID: {request.company_id}")
         logger.info(f"   - Company Data Keys: {list(request.company_data.keys())}")
+        # Log tier info for tiering contract compliance
+        logger.info(f"   - Tier: {request.company_data.get('tier', 'N/A')}")
+        logger.info(f"   - Is Verified: {request.company_data.get('is_verified', 'N/A')}")
+        logger.info(f"   - Has Matching Jobs: {request.company_data.get('has_matching_jobs', 'N/A')}")
+        logger.info(f"   - Matching Job Count: {request.company_data.get('matching_job_count', 'N/A')}")
         
         # DEBUGGING: Log full request for database companies
         if request.source == "db":
@@ -1144,24 +1149,73 @@ async def get_saved_companies(request: Request, limit: int = 100):
         
         # Query saved companies for user
         result = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).order('saved_at', desc=True).limit(limit).execute()
-        
+
         companies = result.data or []
-        
+
         logger.info(f"   - Found: {len(companies)} saved companies")
-        
+
+        # Ensure tier contract fields exist on all saved companies (backfill for pre-tiering saves)
+        # This guarantees the frontend always receives complete tier data
+        # NOTE: This is READ-ONLY - we modify in-memory only, never write back to DB.
+        # DB rows remain unchanged; backfill is applied on every retrieval.
+        legacy_count = 0
+        for company in companies:
+            company_data = company.get('company_data', {})
+            if company_data and 'tier' not in company_data:
+                legacy_count += 1
+                # Infer tier from source and company_id
+                source = company.get('source', 'db')
+                has_company_id = bool(company.get('company_id') or company_data.get('id') or company_data.get('company_id'))
+
+                # Apply tier defaults for legacy saved companies
+                if source == 'db' or has_company_id:
+                    # Was a verified company when saved, but we don't know matching status
+                    company_data['tier'] = 'B'
+                    company_data['is_verified'] = True
+                    company_data['source'] = 'db'
+                else:
+                    # Was an LLM-sourced company
+                    company_data['tier'] = 'C'
+                    company_data['is_verified'] = False
+                    company_data['source'] = 'llm'
+
+                # Common defaults for legacy data
+                company_data['has_matching_jobs'] = False
+                company_data['matching_job_count'] = 0
+                company_data['has_open_jobs'] = False  # Unknown, assume false
+                company_data['origin'] = 'matches'  # Most saved were from browse
+
+                # Contract assertion: verify backfilled data satisfies tier invariants
+                assert company_data['tier'] in ('A', 'B', 'C'), f"Invalid tier: {company_data['tier']}"
+                assert isinstance(company_data['is_verified'], bool), "is_verified must be bool"
+                assert company_data['source'] in ('db', 'llm'), f"Invalid source: {company_data['source']}"
+
+        if legacy_count > 0:
+            logger.info(f"   - Applied tier defaults to {legacy_count} legacy saved companies")
+
         # Group by status for dashboard
         status_counts = {}
         for company in companies:
             status = company.get('status', 'interested')
             status_counts[status] = status_counts.get(status, 0) + 1
-        
+
+        # Count tier distribution from company_data (now includes backfilled)
+        tier_counts = {"A": 0, "B": 0, "C": 0}
+        for company in companies:
+            company_data = company.get('company_data', {})
+            tier = company_data.get('tier', 'C')
+            if tier in tier_counts:
+                tier_counts[tier] += 1
+
         logger.info(f"   - Status breakdown: {status_counts}")
-        
+        logger.info(f"   - Tier breakdown: {tier_counts}")
+
         return {
             "success": True,
             "companies": companies,
             "total": len(companies),
             "status_counts": status_counts,
+            "tier_counts": tier_counts,  # NEW: Tier distribution for dashboard
             "user_email": current_user.email
         }
         
@@ -1552,13 +1606,44 @@ async def browse_companies(
                 "key_insights": c.get("key_insights")
             })
 
-        logger.info(f"   - Found: {len(companies)} companies (after filtering)")
+        # ============================================
+        # TIER A/B/C ASSIGNMENT (Unified backend contract)
+        # Uses company_tiering_service for consistent tier assignment
+        # ============================================
+        from services.company_tiering_service import compute_company_tiers, MatchingContext
+
+        # Build matching context for tiering (origin="matches" for browse endpoint)
+        matching_context: MatchingContext = {
+            "origin": "matches",
+            "query": search,  # Search query if any
+            "user_profile": user_profile if user_profile else {}
+        }
+
+        # Compute tiers for all companies
+        tiered_companies = await compute_company_tiers(
+            companies=companies,
+            matching_context=matching_context,
+            max_companies=limit
+        )
+
+        logger.info(f"   - Found: {len(tiered_companies)} companies (after filtering and tiering)")
+
+        # Log tier distribution
+        tier_a_count = sum(1 for c in tiered_companies if c.get("tier") == "A")
+        tier_b_count = sum(1 for c in tiered_companies if c.get("tier") == "B")
+        tier_c_count = sum(1 for c in tiered_companies if c.get("tier") == "C")
+        logger.info(f"   - Tier distribution: A={tier_a_count}, B={tier_b_count}, C={tier_c_count}")
 
         return {
             "success": True,
-            "companies": companies,
-            "total": len(companies),
+            "companies": tiered_companies,
+            "total": len(tiered_companies),
             "enriched": should_enrich,  # NEW: Indicates if enrichment was applied
+            "tier_distribution": {
+                "A": tier_a_count,
+                "B": tier_b_count,
+                "C": tier_c_count
+            },
             "filters_applied": {
                 "sort": sort,
                 "industry": industry,
@@ -2697,25 +2782,18 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             except Exception as e:
                 logger.debug(f"   - Ilike match query failed: {e}")
 
-        # Step 2: If no company found, return empty result with message
+        # Step 2: REJECT unverified companies (Tier C invariant)
+        # View Jobs is only available for verified companies in our database
         if not company_id:
-            logger.info(f"   - No company found for: {company_name}")
-            return {
-                "success": True,
-                "company_name": company_name,
-                "source": "db",
-                "structured_jobs": {
-                    "jobs": [],
-                    "company_info": {
-                        "name": company_name,
-                        "career_page": None,
-                        "general_advice": f"We don't have {company_name} in our database yet. Try visiting their official career page directly.",
-                        "search_status": f"Company not found in database. No job listings available."
-                    }
-                },
-                "job_count": 0,
-                "timestamp": datetime.utcnow().isoformat()
-            }
+            logger.info(f"   - REJECTED: No company found for: {company_name} (unverified/Tier C)")
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "error": "company_not_verified",
+                    "message": f"'{company_name}' is not in our verified database. Job listings are only available for verified companies.",
+                    "suggestion": "Try visiting their official career page directly."
+                }
+            )
 
         # Step 3: Query jobs table for open jobs within last 60 days
         # Calculate 60 days ago from now

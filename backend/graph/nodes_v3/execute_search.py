@@ -2,9 +2,9 @@
 """
 Composite Node 4: EXECUTE SEARCH
 
-Multi-strategy search cascade + context update.
+Multi-strategy search cascade + context update + tiering.
 
-Merges: search + post_search_context
+Merges: search + post_search_context + tiering
 LLM: Gemini Flash (grounded search fallback)
 
 Orchestration Only - thin wrapper that calls domain functions.
@@ -12,6 +12,11 @@ Orchestration Only - thin wrapper that calls domain functions.
 Logic previously in:
 - graph/nodes/search/ -> domains/search (FACADE - implementation not moved)
 - graph/nodes/search/post_context.py -> domains/search (update_search_context_after_search)
+
+Tiering (added 2024-12-24):
+- Applies Tier A/B/C to companies AFTER search, BEFORE context update
+- Ensures tiered companies are in state BEFORE response generation
+- Uses services/company_tiering_service.py (single shared contract)
 
 Note: Search is the largest subsystem and is NOT physically moved in this refactor.
 domains/search/ is a thin facade re-exporting from graph/nodes/search/.
@@ -24,10 +29,75 @@ import logging
 # Phase 4: Import from domains/ (facade re-exports from original locations)
 from domains.search import search_companies_supabase, update_search_context_after_search
 
+# Import tiering service (single shared contract)
+from services.company_tiering_service import compute_company_tiers, MatchingContext
+
 # Import error handling
 from middleware.error_handler import global_error_handler
 
 logger = logging.getLogger(__name__)
+
+
+async def _apply_tiering(
+    state: ConversationState,
+    companies: list,
+    thread_id: str
+) -> list:
+    """
+    Apply Tier A/B/C to companies using the shared tiering service.
+
+    This is the ONLY place chat-derived companies get tiered.
+    Uses origin="chat" since this is in the chat search pipeline.
+
+    Args:
+        state: Current conversation state
+        companies: List of companies from search
+        thread_id: Thread ID for logging
+
+    Returns:
+        List of tiered companies (A -> B -> C order)
+    """
+    try:
+        # Build matching context for tiering (origin="chat" for chat pipeline)
+        context = state.get("conversation_context", {})
+        profile = state.get("profile", {})
+        search_context = context.get("search_context", {})
+
+        matching_context: MatchingContext = {
+            "origin": "chat",
+            "query": search_context.get("query", state.get("current_message", "")),
+            "intent": search_context.get("intent"),
+            "filters": search_context.get("filters", {}),
+            "user_profile": profile
+        }
+
+        # Compute tiers using the shared service (same as browse endpoint)
+        tiered_companies = await compute_company_tiers(
+            companies=companies,
+            matching_context=matching_context,
+            max_companies=10  # Chat panel limit
+        )
+
+        # Log tier distribution
+        tier_a = sum(1 for c in tiered_companies if c.get("tier") == "A")
+        tier_b = sum(1 for c in tiered_companies if c.get("tier") == "B")
+        tier_c = sum(1 for c in tiered_companies if c.get("tier") == "C")
+        logger.info(f"[{thread_id}] Tier distribution: A={tier_a}, B={tier_b}, C={tier_c}")
+
+        return tiered_companies
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Tiering failed: {e}, returning untiered companies")
+        # Fallback: Add default tier fields to avoid breaking downstream
+        for c in companies:
+            if "tier" not in c:
+                c["tier"] = "C" if not (c.get("id") or c.get("company_id")) else "B"
+                c["is_verified"] = bool(c.get("id") or c.get("company_id"))
+                c["has_matching_jobs"] = False
+                c["matching_job_count"] = 0
+                c["source"] = "db" if c.get("id") or c.get("company_id") else "llm"
+                c["origin"] = "chat"
+        return companies
 
 
 async def execute_search_node(
@@ -64,7 +134,18 @@ async def execute_search_node(
         companies = query_results.get("companies", [])
         logger.info(f"[{thread_id}]   Search found: {len(companies)} companies")
 
-        # Step 2: Update context with search results (call existing function)
+        # Step 2: Apply Tier A/B/C to companies (BEFORE context update)
+        # This ensures tiered companies are in state for all downstream consumers:
+        # - response generation (panel_data)
+        # - saved companies flow
+        # Uses the SAME tiering service as /api/companies/browse (single contract)
+        if companies:
+            tiered_companies = await _apply_tiering(state, companies, thread_id)
+            # Update query_results with tiered companies
+            state["query_results"]["companies"] = tiered_companies
+            logger.info(f"[{thread_id}]   Tiering applied: {len(tiered_companies)} companies")
+
+        # Step 3: Update context with search results (call existing function)
         state = await update_search_context_after_search(state)
 
         context = state.get("conversation_context", {})
