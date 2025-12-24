@@ -1214,7 +1214,7 @@ async def get_saved_companies(request: Request, limit: int = 100):
             "companies": companies,
             "total": len(companies),
             "status_counts": status_counts,
-            "tier_counts": tier_counts,  # NEW: Tier distribution for dashboard
+            "tier_counts": tier_counts,  # Tier distribution for dashboard
             "user_email": current_user.email
         }
         
@@ -1637,7 +1637,7 @@ async def browse_companies(
             "success": True,
             "companies": tiered_companies,
             "total": len(tiered_companies),
-            "enriched": should_enrich,  # NEW: Indicates if enrichment was applied
+            "enriched": should_enrich,
             "tier_distribution": {
                 "A": tier_a_count,
                 "B": tier_b_count,

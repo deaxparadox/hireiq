@@ -149,7 +149,7 @@ class CompanyTieringService:
         self.logger.info(f"  - Verified (DB): {len(verified_companies)}")
         self.logger.info(f"  - Unverified (LLM): {len(unverified_companies)}")
 
-        # Batch fetch jobs for all verified companies
+        # Batch fetch jobs for all verified companies (from jobs table only)
         jobs_by_company = await self._batch_fetch_jobs(verified_companies)
 
         # Compute tier for each verified company
@@ -184,7 +184,7 @@ class CompanyTieringService:
                 is_verified=True,
                 has_matching_jobs=has_matching,
                 matching_job_count=matching_count,
-                has_open_jobs=total_job_count > 0,  # NEW: Track if company has any jobs
+                has_open_jobs=total_job_count > 0,
                 source="db",
                 origin=origin
             )
@@ -234,6 +234,8 @@ class CompanyTieringService:
     ) -> Dict[str, List[Dict[str, Any]]]:
         """
         Batch-fetch jobs for all verified companies in one DB query.
+
+        Jobs come ONLY from the jobs table - no fallback to active_job_count.
 
         Args:
             companies: List of verified company dicts with id field
@@ -336,7 +338,7 @@ class CompanyTieringService:
         matching_job_count: int,
         source: Literal["db", "llm"],
         origin: Optional[str],
-        has_open_jobs: bool = False  # NEW: Whether company has any open jobs
+        has_open_jobs: bool = False
     ) -> TieredCompany:
         """
         Build a TieredCompany dict with all required fields.
@@ -393,8 +395,7 @@ class CompanyTieringService:
             "relevance_score": company.get("relevance_score"),
         }
 
-        # CONTRACT ASSERTION: Verify all required tier fields exist and have correct types
-        # This catches bugs at runtime before they reach the frontend
+        # CONTRACT ASSERTION: Verify tier fields in dev/test only
         self._assert_tier_contract(tiered)
 
         return tiered
@@ -403,36 +404,63 @@ class CompanyTieringService:
         """
         Assert that a company satisfies the tier contract invariants.
 
-        Raises AssertionError if any invariant is violated.
+        In dev/test (DEBUG=True): Raises AssertionError on violations
+        In prod (DEBUG=False): Logs error only, does NOT mutate data
+
         This is a runtime safety net - violations indicate bugs in the tiering logic.
         """
-        # Required fields must exist and be non-None
-        assert company.get("tier") in ("A", "B", "C"), \
-            f"tier must be A/B/C, got: {company.get('tier')}"
-        assert isinstance(company.get("is_verified"), bool), \
-            f"is_verified must be bool, got: {type(company.get('is_verified'))}"
-        assert isinstance(company.get("has_open_jobs"), bool), \
-            f"has_open_jobs must be bool, got: {type(company.get('has_open_jobs'))}"
-        assert isinstance(company.get("has_matching_jobs"), bool), \
-            f"has_matching_jobs must be bool, got: {type(company.get('has_matching_jobs'))}"
-        assert isinstance(company.get("matching_job_count"), int) and company["matching_job_count"] >= 0, \
-            f"matching_job_count must be int >= 0, got: {company.get('matching_job_count')}"
-        assert company.get("source") in ("db", "llm"), \
-            f"source must be db/llm, got: {company.get('source')}"
+        from config.settings import settings
+
+        errors = []
+
+        # Required field checks
+        if company.get("tier") not in ("A", "B", "C"):
+            errors.append(f"tier must be A/B/C, got: {company.get('tier')}")
+        if not isinstance(company.get("is_verified"), bool):
+            errors.append(f"is_verified must be bool, got: {type(company.get('is_verified'))}")
+        if not isinstance(company.get("has_open_jobs"), bool):
+            errors.append(f"has_open_jobs must be bool, got: {type(company.get('has_open_jobs'))}")
+        if not isinstance(company.get("has_matching_jobs"), bool):
+            errors.append(f"has_matching_jobs must be bool, got: {type(company.get('has_matching_jobs'))}")
+        if not (isinstance(company.get("matching_job_count"), int) and company.get("matching_job_count", -1) >= 0):
+            errors.append(f"matching_job_count must be int >= 0, got: {company.get('matching_job_count')}")
+        if company.get("source") not in ("db", "llm"):
+            errors.append(f"source must be db/llm, got: {company.get('source')}")
 
         # Tier semantic invariants
-        tier = company["tier"]
+        tier = company.get("tier")
         if tier == "A":
-            assert company["is_verified"] is True, "Tier A must be verified"
-            assert company["has_matching_jobs"] is True, "Tier A must have matching jobs"
-            assert company["matching_job_count"] > 0, "Tier A must have matching_job_count > 0"
+            if company.get("is_verified") is not True:
+                errors.append("Tier A must be verified")
+            if company.get("has_matching_jobs") is not True:
+                errors.append("Tier A must have matching jobs")
+            if not company.get("matching_job_count", 0) > 0:
+                errors.append("Tier A must have matching_job_count > 0")
         elif tier == "B":
-            assert company["is_verified"] is True, "Tier B must be verified"
-            assert company["has_matching_jobs"] is False, "Tier B must not have matching jobs"
+            if company.get("is_verified") is not True:
+                errors.append("Tier B must be verified")
+            if company.get("has_matching_jobs") is not False:
+                errors.append("Tier B must not have matching jobs")
         elif tier == "C":
-            assert company["is_verified"] is False, "Tier C must be unverified"
-            assert company["has_open_jobs"] is False, "Tier C must have has_open_jobs=False"
-            assert company["has_matching_jobs"] is False, "Tier C must have has_matching_jobs=False"
+            if company.get("is_verified") is not False:
+                errors.append("Tier C must be unverified")
+            if company.get("has_open_jobs") is not False:
+                errors.append("Tier C must have has_open_jobs=False")
+            if company.get("has_matching_jobs") is not False:
+                errors.append("Tier C must have has_matching_jobs=False")
+
+        if errors:
+            # Log minimal info: company_id + name + error list (no full payload/PII)
+            company_id = company.get("company_id", "unknown")
+            company_name = company.get("name", "Unknown")[:50]  # Truncate name
+            error_msg = f"company_id={company_id}, name={company_name}, errors={errors}"
+
+            if settings.debug:
+                # In dev/test: Hard crash to catch bugs early
+                raise AssertionError(f"Tier contract violations: {error_msg}")
+            else:
+                # In prod: Log error only, do NOT mutate data
+                self.logger.error(f"🚨 TIER CONTRACT VIOLATION: {error_msg}")
 
 
 # Global service instance
@@ -443,12 +471,16 @@ def assert_tier_contract(company: Dict[str, Any]) -> None:
     """
     Public function to assert tier contract invariants.
 
-    Use this to validate tier fields on companies from any source
-    (e.g., legacy backfill in saved companies endpoint).
+    IMPORTANT: Only call this on objects where tier fields have been set
+    (tier, is_verified, has_matching_jobs, matching_job_count, has_open_jobs, source).
+    Do NOT call on raw DB rows - it will produce noisy logs.
 
-    Raises AssertionError if any invariant is violated.
+    Use case: Legacy backfill in saved companies endpoint after setting tier fields.
+
+    Behavior:
+    - In dev/test (DEBUG=True): Raises AssertionError on violations
+    - In prod (DEBUG=False): Logs error only (company_id + name + errors), does NOT mutate
     """
-    # Delegate to the service's internal assertion
     company_tiering_service._assert_tier_contract(company)  # type: ignore
 
 
