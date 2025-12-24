@@ -1,0 +1,92 @@
+name: Tiering Contract CI
+
+# Run on every PR and push to main
+on:
+  pull_request:
+    paths:
+      - 'backend/services/company_tiering_service.py'
+      - 'backend/main.py'
+      - 'backend/graph/nodes_v3/execute_search.py'
+      - 'backend/tests/unit/test_company_tiering_service.py'
+      - 'frontend/components/opportunities/TierBadge.tsx'
+      - 'frontend/components/opportunities/__tests__/TierBadge.test.ts'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/services/company_tiering_service.py'
+      - 'backend/main.py'
+      - 'backend/tests/unit/test_company_tiering_service.py'
+      - 'frontend/components/opportunities/TierBadge.tsx'
+
+jobs:
+  # Backend tiering contract tests
+  backend-tiering-tests:
+    name: Backend Tiering Contract
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio
+
+      - name: Run Tiering Contract Tests
+        working-directory: backend
+        run: |
+          python -m pytest tests/unit/test_company_tiering_service.py -v --tb=short
+
+      - name: Run Golden Payload Tests
+        working-directory: backend
+        run: |
+          python -m pytest tests/unit/test_company_tiering_service.py -v -k "Golden" --tb=short
+
+      - name: Run Scalability Tests
+        working-directory: backend
+        run: |
+          python -m pytest tests/unit/test_company_tiering_service.py -v -k "Scalability" --tb=short
+
+      - name: Run No-Drift Guard Tests
+        working-directory: backend
+        run: |
+          python -m pytest tests/unit/test_company_tiering_service.py -v -k "NoDrift" --tb=short
+
+  # Frontend tier badge tests
+  frontend-tiering-tests:
+    name: Frontend TierBadge Contract
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run TierBadge Tests
+        working-directory: frontend
+        run: npm test -- --testPathPattern="TierBadge" --passWithNoTests
+
+      - name: TypeScript Check
+        working-directory: frontend
+        run: npx tsc --noEmit || true  # Report but don't fail initially
+
+      - name: ESLint Check
+        working-directory: frontend
+        run: npm run lint || true  # Report but don't fail initially

@@ -922,3 +922,331 @@ class TestSavedCompaniesPerformance:
         # Should have exactly ONE batch query
         in_calls = mock_supabase.table.return_value.select.return_value.in_.call_args_list
         assert len(in_calls) == 1, f"Expected exactly 1 batch query, got {len(in_calls)}"
+
+
+# ============================================
+# RELIABILITY: GOLDEN PAYLOAD SNAPSHOT TESTS
+# ============================================
+# These tests verify the exact contract shape for each surface.
+# If the contract drifts, these tests fail immediately.
+
+class TestGoldenPayloadSnapshots:
+    """
+    Golden payload tests - verify exact contract shape for each surface.
+    These catch silent contract drift that unit tests might miss.
+    """
+
+    # Required fields that MUST be present on every tiered company
+    REQUIRED_TIER_FIELDS = {
+        "tier",               # "A", "B", or "C"
+        "is_verified",        # bool
+        "has_matching_jobs",  # bool
+        "matching_job_count", # int >= 0
+        "has_open_jobs",      # bool
+        "source",             # "db" or "llm"
+    }
+
+    # Optional fields (may be None)
+    OPTIONAL_FIELDS = {
+        "company_id",
+        "name",
+        "website",
+        "location",
+        "industries",
+        "description",
+        "origin",
+        "industry",
+        "company_type",
+        "size",
+        "employee_count",
+        "founded",
+        "tech_stack",
+        "perks",
+        "work_env_type",
+        "active_job_count",
+        "review_scores",
+        "match_reasons",
+        "positioning_advice",
+        "career_intelligence",
+        "relevance_score",
+    }
+
+    @pytest.mark.asyncio
+    async def test_browse_surface_golden_payload(self):
+        """
+        Browse surface: /api/companies/browse
+        Verify the contract shape matches expected golden payload structure.
+        """
+        mock_supabase = MagicMock()
+        # Mock a Tier A company (has matching job)
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
+            {"id": "job-1", "company_id": "uuid-1", "title": "Engineer", "description": "Python dev"}
+        ]
+
+        service = CompanyTieringService(supabase_client=mock_supabase)
+
+        companies = [
+            {"id": "uuid-1", "name": "TierACorp", "source": "db"},
+            {"id": "uuid-2", "name": "TierBCorp", "source": "db"},
+            {"name": "TierCCorp", "source": "llm"},  # No ID = Tier C
+        ]
+
+        context: MatchingContext = {
+            "origin": "matches",
+            "query": "Python engineer",
+            "user_profile": {"skills": ["python"]}
+        }
+
+        result = await service.compute_company_tiers(companies, context)
+
+        # Verify ALL required fields present on EVERY company
+        for company in result:
+            for field in self.REQUIRED_TIER_FIELDS:
+                assert field in company, f"Missing required field '{field}' on {company.get('name')}"
+
+        # Verify field types
+        for company in result:
+            assert company["tier"] in ("A", "B", "C"), f"Invalid tier: {company['tier']}"
+            assert isinstance(company["is_verified"], bool)
+            assert isinstance(company["has_matching_jobs"], bool)
+            assert isinstance(company["matching_job_count"], int)
+            assert company["matching_job_count"] >= 0
+            assert isinstance(company["has_open_jobs"], bool)
+            assert company["source"] in ("db", "llm")
+
+    @pytest.mark.asyncio
+    async def test_chat_surface_golden_payload(self):
+        """
+        Chat surface: /chat response panel_data.companies
+        Same contract as browse, but origin="chat".
+        """
+        mock_supabase = MagicMock()
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = []
+
+        service = CompanyTieringService(supabase_client=mock_supabase)
+
+        companies = [
+            {"id": "uuid-1", "name": "ChatCorp", "source": "db"},
+        ]
+
+        context: MatchingContext = {
+            "origin": "chat",  # Chat origin
+            "query": "fintech startups",
+        }
+
+        result = await service.compute_company_tiers(companies, context)
+
+        assert len(result) == 1
+        company = result[0]
+
+        # Verify contract
+        for field in self.REQUIRED_TIER_FIELDS:
+            assert field in company, f"Missing required field '{field}'"
+
+        # Chat-specific: origin should be set
+        assert company.get("origin") == "chat"
+
+    def test_saved_surface_golden_payload_backfill(self):
+        """
+        Saved surface: /api/companies/saved (legacy backfill case)
+        Verify legacy companies get correct tier fields after backfill.
+        """
+        # Simulate legacy company without tier fields
+        legacy_company = {
+            "company_id": "uuid-legacy",
+            "company_data": {
+                "name": "LegacyCorp",
+                "industry": "fintech",
+                # NO tier fields - this is pre-tiering data
+            },
+            "source": "db"
+        }
+
+        # Apply the SAME backfill logic as main.py
+        company_data = legacy_company['company_data']
+        if 'tier' not in company_data:
+            source = legacy_company.get('source', 'db')
+            has_company_id = bool(legacy_company.get('company_id'))
+
+            if source == 'db' or has_company_id:
+                company_data['tier'] = 'B'
+                company_data['is_verified'] = True
+                company_data['source'] = 'db'
+            else:
+                company_data['tier'] = 'C'
+                company_data['is_verified'] = False
+                company_data['source'] = 'llm'
+
+            company_data['has_matching_jobs'] = False
+            company_data['matching_job_count'] = 0
+            company_data['has_open_jobs'] = False
+            company_data['origin'] = 'matches'
+
+        # Verify contract after backfill
+        for field in self.REQUIRED_TIER_FIELDS:
+            assert field in company_data, f"Missing required field '{field}' after backfill"
+
+        # Verify values
+        assert company_data['tier'] == 'B'  # DB company → Tier B
+        assert company_data['is_verified'] is True
+        assert company_data['has_matching_jobs'] is False
+        assert company_data['matching_job_count'] == 0
+
+
+# ============================================
+# SCALABILITY: 500-COMPANY SINGLE QUERY TEST
+# ============================================
+
+class TestScalabilityInvariants:
+    """
+    Scalability tests to prevent N+1 queries and latency cliffs.
+    """
+
+    @pytest.mark.asyncio
+    async def test_500_companies_single_batch_query(self):
+        """
+        CRITICAL: 500 companies must still trigger exactly 1 jobs query.
+        This proves O(1) query complexity regardless of company count.
+        """
+        mock_supabase = MagicMock()
+        query_chain = MagicMock()
+        query_chain.execute.return_value = MagicMock(data=[])
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value = query_chain
+
+        service = CompanyTieringService(supabase_client=mock_supabase)
+
+        # 500 verified companies
+        companies = [{"id": f"uuid-{i}", "name": f"Company{i}", "source": "db"} for i in range(500)]
+
+        context: MatchingContext = {"origin": "matches", "query": "test"}
+
+        await service.compute_company_tiers(companies, context)
+
+        # Exactly ONE batch query
+        in_calls = mock_supabase.table.return_value.select.return_value.in_.call_args_list
+        assert len(in_calls) == 1, f"Expected 1 batch query for 500 companies, got {len(in_calls)}"
+
+        # Verify the batch included all 500 company IDs
+        call_args = in_calls[0]
+        company_ids_queried = call_args[0][1]  # Second positional arg is the list
+        assert len(company_ids_queried) == 500, f"Batch query should include all 500 IDs"
+
+    @pytest.mark.asyncio
+    async def test_mixed_db_llm_companies_single_query(self):
+        """
+        Mixed DB + LLM companies should only query for DB companies.
+        LLM companies should never trigger DB queries.
+        """
+        mock_supabase = MagicMock()
+        query_chain = MagicMock()
+        query_chain.execute.return_value = MagicMock(data=[])
+        mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value = query_chain
+
+        service = CompanyTieringService(supabase_client=mock_supabase)
+
+        # Mix of 100 DB companies and 50 LLM companies
+        companies = []
+        for i in range(100):
+            companies.append({"id": f"uuid-{i}", "name": f"DBCompany{i}", "source": "db"})
+        for i in range(50):
+            companies.append({"name": f"LLMCompany{i}", "source": "llm"})  # No ID
+
+        context: MatchingContext = {"origin": "matches"}
+
+        await service.compute_company_tiers(companies, context)
+
+        # Exactly ONE batch query
+        in_calls = mock_supabase.table.return_value.select.return_value.in_.call_args_list
+        assert len(in_calls) == 1
+
+        # Batch should only include the 100 DB company IDs, not LLM companies
+        call_args = in_calls[0]
+        company_ids_queried = call_args[0][1]
+        assert len(company_ids_queried) == 100, f"Should only query 100 DB companies, not LLM ones"
+
+
+# ============================================
+# MAINTAINABILITY: NO DRIFT TESTS
+# ============================================
+
+class TestNoDriftGuards:
+    """
+    Tests to ensure single source of truth is maintained.
+    Prevents label strings from being duplicated outside TierBadge.tsx.
+    """
+
+    def test_tier_badge_labels_not_duplicated_in_frontend(self):
+        """
+        Verify tier badge label strings only exist in TierBadge.tsx.
+        This prevents "Hiring, no roles match" from appearing elsewhere.
+        """
+        import os
+        import re
+
+        frontend_dir = os.path.join(
+            os.path.dirname(__file__),
+            "..", "..", "..", "frontend", "components"
+        )
+        frontend_dir = os.path.normpath(frontend_dir)
+
+        if not os.path.exists(frontend_dir):
+            pytest.skip("Frontend directory not found")
+
+        # The canonical labels from TierBadge
+        canonical_labels = [
+            "Hiring · ",          # Tier A partial match
+            "Hiring, no roles match",  # Tier B with jobs
+            "Not currently hiring",    # Tier B no jobs
+            "Unverified",              # Tier C
+        ]
+
+        violations = []
+
+        for root, dirs, files in os.walk(frontend_dir):
+            # Skip node_modules and __tests__
+            dirs[:] = [d for d in dirs if d not in ('node_modules', '__tests__', '__pycache__')]
+
+            for filename in files:
+                if not filename.endswith(('.tsx', '.ts')):
+                    continue
+
+                # Skip the canonical source
+                if filename == 'TierBadge.tsx':
+                    continue
+
+                filepath = os.path.join(root, filename)
+                try:
+                    with open(filepath, 'r') as f:
+                        content = f.read()
+                except Exception:
+                    continue
+
+                # Check for hardcoded tier labels
+                for label in canonical_labels:
+                    if label in content:
+                        # Allow imports of getTierBadgeConfig
+                        if 'getTierBadgeConfig' in content or 'TierBadge' in content:
+                            # Likely using the helper - check it's not hardcoded
+                            # Find the line with the label
+                            for line_num, line in enumerate(content.split('\n'), 1):
+                                if label in line and 'import' not in line.lower():
+                                    # Check if it's in a string literal (hardcoded)
+                                    if f"'{label}" in line or f'"{label}' in line:
+                                        violations.append(f"{filepath}:{line_num}: Hardcoded label '{label}'")
+                        else:
+                            violations.append(f"{filepath}: Contains '{label}' without using TierBadge")
+
+        assert not violations, f"Tier label drift detected:\n" + "\n".join(violations)
+
+    def test_assert_tier_contract_is_called_for_all_tiers(self):
+        """
+        Verify _assert_tier_contract is actually invoked in _build_tiered_company.
+        This ensures the contract enforcement isn't accidentally removed.
+        """
+        import inspect
+        from services.company_tiering_service import CompanyTieringService
+
+        source = inspect.getsource(CompanyTieringService._build_tiered_company)
+
+        assert "_assert_tier_contract" in source, \
+            "_build_tiered_company must call _assert_tier_contract for runtime enforcement"

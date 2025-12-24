@@ -439,6 +439,19 @@ class CompanyTieringService:
 company_tiering_service = CompanyTieringService()
 
 
+def assert_tier_contract(company: Dict[str, Any]) -> None:
+    """
+    Public function to assert tier contract invariants.
+
+    Use this to validate tier fields on companies from any source
+    (e.g., legacy backfill in saved companies endpoint).
+
+    Raises AssertionError if any invariant is violated.
+    """
+    # Delegate to the service's internal assertion
+    company_tiering_service._assert_tier_contract(company)  # type: ignore
+
+
 async def compute_company_tiers(
     companies: List[Dict[str, Any]],
     matching_context: MatchingContext,

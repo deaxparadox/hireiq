@@ -1185,10 +1185,9 @@ async def get_saved_companies(request: Request, limit: int = 100):
                 company_data['has_open_jobs'] = False  # Unknown, assume false
                 company_data['origin'] = 'matches'  # Most saved were from browse
 
-                # Contract assertion: verify backfilled data satisfies tier invariants
-                assert company_data['tier'] in ('A', 'B', 'C'), f"Invalid tier: {company_data['tier']}"
-                assert isinstance(company_data['is_verified'], bool), "is_verified must be bool"
-                assert company_data['source'] in ('db', 'llm'), f"Invalid source: {company_data['source']}"
+                # Contract assertion: use shared function to ensure consistency
+                from services.company_tiering_service import assert_tier_contract
+                assert_tier_contract(company_data)
 
         if legacy_count > 0:
             logger.info(f"   - Applied tier defaults to {legacy_count} legacy saved companies")
