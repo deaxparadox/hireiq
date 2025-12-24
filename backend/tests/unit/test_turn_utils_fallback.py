@@ -10,6 +10,11 @@ Tests verify:
 
 import pytest
 from graph.nodes import turn_utils
+# NOTE: We must patch domains.conversation.turn_classification (not turn_utils)
+# because classify_turn_with_fallback() calls classify_turn_structural() via
+# local module reference. The turn_utils shim only re-exports; patching it
+# doesn't intercept calls within the actual implementation module.
+from domains.conversation import turn_classification
 
 
 @pytest.fixture
@@ -107,11 +112,11 @@ class TestFallbackNotUsed:
                 "llm_fallback_used": True,
             }
 
-        monkeypatch.setattr(turn_utils, "classify_turn_structural", fake_structural)
-        monkeypatch.setattr(turn_utils, "llm_classify_turn", fake_llm)
-        monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", True)
+        monkeypatch.setattr(turn_classification, "classify_turn_structural", fake_structural)
+        monkeypatch.setattr(turn_classification, "llm_classify_turn", fake_llm)
+        monkeypatch.setattr(turn_classification, "USE_TURN_LLM_FALLBACK", True)
 
-        result = await turn_utils.classify_turn_with_fallback(
+        result = await turn_classification.classify_turn_with_fallback(
             message="only remote ones",
             intent="search_companies",
             extracted_fields={"remote": True},
@@ -160,11 +165,11 @@ class TestFallbackNotUsed:
             calls["llm"] += 1
             return {"turn_type": "new_search", "llm_fallback_used": True}
 
-        monkeypatch.setattr(turn_utils, "classify_turn_structural", fake_structural)
-        monkeypatch.setattr(turn_utils, "llm_classify_turn", fake_llm)
-        monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", True)
+        monkeypatch.setattr(turn_classification, "classify_turn_structural", fake_structural)
+        monkeypatch.setattr(turn_classification, "llm_classify_turn", fake_llm)
+        monkeypatch.setattr(turn_classification, "USE_TURN_LLM_FALLBACK", True)
 
-        result = await turn_utils.classify_turn_with_fallback(
+        result = await turn_classification.classify_turn_with_fallback(
             message="which ones are in Amsterdam?",
             intent="search_companies",
             extracted_fields={"location": "Amsterdam"},
@@ -198,11 +203,11 @@ class TestFallbackNotUsed:
             calls["llm"] += 1
             return {"turn_type": "refinement", "llm_fallback_used": True}
 
-        monkeypatch.setattr(turn_utils, "classify_turn_structural", fake_structural)
-        monkeypatch.setattr(turn_utils, "llm_classify_turn", fake_llm)
-        monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", False)  # Disabled!
+        monkeypatch.setattr(turn_classification, "classify_turn_structural", fake_structural)
+        monkeypatch.setattr(turn_classification, "llm_classify_turn", fake_llm)
+        monkeypatch.setattr(turn_classification, "USE_TURN_LLM_FALLBACK", False)  # Disabled!
 
-        result = await turn_utils.classify_turn_with_fallback(
+        result = await turn_classification.classify_turn_with_fallback(
             message="something ambiguous here",
             intent="search_companies",
             extracted_fields={},
@@ -260,11 +265,11 @@ class TestFallbackUsed:
                 "llm_fallback_used": True,
             }
 
-        monkeypatch.setattr(turn_utils, "classify_turn_structural", fake_structural)
-        monkeypatch.setattr(turn_utils, "llm_classify_turn", fake_llm)
-        monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", True)
+        monkeypatch.setattr(turn_classification, "classify_turn_structural", fake_structural)
+        monkeypatch.setattr(turn_classification, "llm_classify_turn", fake_llm)
+        monkeypatch.setattr(turn_classification, "USE_TURN_LLM_FALLBACK", True)
 
-        result = await turn_utils.classify_turn_with_fallback(
+        result = await turn_classification.classify_turn_with_fallback(
             message="maybe filter them a bit more please",  # >3 words, no patterns
             intent="search_companies",
             extracted_fields={},
@@ -303,11 +308,11 @@ class TestFallbackUsed:
                 "llm_fallback_used": True,
             }
 
-        monkeypatch.setattr(turn_utils, "classify_turn_structural", fake_structural)
-        monkeypatch.setattr(turn_utils, "llm_classify_turn", fake_llm)
-        monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", True)
+        monkeypatch.setattr(turn_classification, "classify_turn_structural", fake_structural)
+        monkeypatch.setattr(turn_classification, "llm_classify_turn", fake_llm)
+        monkeypatch.setattr(turn_classification, "USE_TURN_LLM_FALLBACK", True)
 
-        result = await turn_utils.classify_turn_with_fallback(
+        result = await turn_classification.classify_turn_with_fallback(
             message="I want to see more fintech options please",
             intent="search_companies",
             extracted_fields={"target_industry": "fintech"},
@@ -354,12 +359,12 @@ class TestPositionalResolutionPreserved:
             }
 
         # Force ambiguity to trigger LLM
-        monkeypatch.setattr(turn_utils, "classify_turn_structural", fake_structural)
-        monkeypatch.setattr(turn_utils, "llm_classify_turn", fake_llm)
-        monkeypatch.setattr(turn_utils, "is_ambiguous", lambda *a, **k: True)
-        monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", True)
+        monkeypatch.setattr(turn_classification, "classify_turn_structural", fake_structural)
+        monkeypatch.setattr(turn_classification, "llm_classify_turn", fake_llm)
+        monkeypatch.setattr(turn_classification, "is_ambiguous", lambda *a, **k: True)
+        monkeypatch.setattr(turn_classification, "USE_TURN_LLM_FALLBACK", True)
 
-        result = await turn_utils.classify_turn_with_fallback(
+        result = await turn_classification.classify_turn_with_fallback(
             message="Tell me more about the second one",
             intent="search_companies",
             extracted_fields={},
@@ -401,12 +406,12 @@ class TestPositionalResolutionPreserved:
                 "llm_fallback_used": True,
             }
 
-        monkeypatch.setattr(turn_utils, "classify_turn_structural", fake_structural)
-        monkeypatch.setattr(turn_utils, "llm_classify_turn", fake_llm)
-        monkeypatch.setattr(turn_utils, "is_ambiguous", lambda *a, **k: True)
-        monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", True)
+        monkeypatch.setattr(turn_classification, "classify_turn_structural", fake_structural)
+        monkeypatch.setattr(turn_classification, "llm_classify_turn", fake_llm)
+        monkeypatch.setattr(turn_classification, "is_ambiguous", lambda *a, **k: True)
+        monkeypatch.setattr(turn_classification, "USE_TURN_LLM_FALLBACK", True)
 
-        result = await turn_utils.classify_turn_with_fallback(
+        result = await turn_classification.classify_turn_with_fallback(
             message="maybe filter them a bit more",
             intent="search_companies",
             extracted_fields={},
@@ -448,12 +453,12 @@ class TestSignalsPreserved:
                 "llm_fallback_used": True,
             }
 
-        monkeypatch.setattr(turn_utils, "classify_turn_structural", fake_structural)
-        monkeypatch.setattr(turn_utils, "llm_classify_turn", fake_llm)
-        monkeypatch.setattr(turn_utils, "is_ambiguous", lambda *a, **k: True)
-        monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", True)
+        monkeypatch.setattr(turn_classification, "classify_turn_structural", fake_structural)
+        monkeypatch.setattr(turn_classification, "llm_classify_turn", fake_llm)
+        monkeypatch.setattr(turn_classification, "is_ambiguous", lambda *a, **k: True)
+        monkeypatch.setattr(turn_classification, "USE_TURN_LLM_FALLBACK", True)
 
-        result = await turn_utils.classify_turn_with_fallback(
+        result = await turn_classification.classify_turn_with_fallback(
             message="something ambiguous here please",
             intent="search_companies",
             extracted_fields={},
@@ -515,9 +520,9 @@ class TestLLMUsageRateRegression:
             llm_calls += 1
             return {"turn_type": "refinement", "llm_fallback_used": True}
 
-        monkeypatch.setattr(turn_utils, "classify_turn_structural", fake_structural)
-        monkeypatch.setattr(turn_utils, "llm_classify_turn", fake_llm)
-        monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", True)
+        monkeypatch.setattr(turn_classification, "classify_turn_structural", fake_structural)
+        monkeypatch.setattr(turn_classification, "llm_classify_turn", fake_llm)
+        monkeypatch.setattr(turn_classification, "USE_TURN_LLM_FALLBACK", True)
 
         # Common patterns that should NOT trigger LLM
         common_messages = [
@@ -532,7 +537,7 @@ class TestLLMUsageRateRegression:
         ]
 
         for msg in common_messages:
-            await turn_utils.classify_turn_with_fallback(
+            await turn_classification.classify_turn_with_fallback(
                 message=msg,
                 intent="search_companies",
                 extracted_fields={"location": "Amsterdam"},
