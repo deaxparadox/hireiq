@@ -215,6 +215,119 @@ View Jobs gating:
   - Tier C companies return 404 (no company_id in DB)
   - Frontend disables "View Jobs" button preemptively
 
+### 4.2 Company Identity Contract (2024-12-25)
+
+**Purpose:** Guarantee that DB companies preserve their identity through the entire pipeline.
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                     COMPANY IDENTITY INVARIANTS                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  IF company has company_id (from DB):                                        │
+│    • source MUST be "db" (never "llm")                                      │
+│    • tier MUST be "A" or "B" (never "C")                                    │
+│    • company_id MUST be preserved through all transforms                    │
+│                                                                              │
+│  IF company has NO company_id (LLM-generated):                              │
+│    • source MUST be "llm"                                                    │
+│    • tier MUST be "C"                                                        │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+#### Source Normalization
+
+**Problem Solved:** `legacy.py` set `source="database"` but tiering checked `source=="db"`,
+causing all DB companies to be misclassified as Tier C.
+
+**Solution:** Normalize all source variants to canonical values:
+
+| Input Source | Normalized To | Notes |
+|--------------|---------------|-------|
+| `"db"` | `"db"` | Already canonical |
+| `"database"` | `"db"` | Legacy value |
+| `"grounded_search"` | `"db"` | Grounded search results |
+| `"supabase"` | `"db"` | Direct DB queries |
+| `"llm"` | `"llm"` | Already canonical |
+| `"llm_generated"` | `"llm"` | Legacy value |
+| `None` + `company_id` | `"db"` | Trust the ID |
+| `None` + no ID | `"llm"` | Assume LLM-generated |
+| `unknown` + `company_id` | `"db"` | Trust the ID |
+
+**Implementation:** `_normalize_source()` in `services/company_tiering_service.py:27-56`
+
+#### Enrichment Merge Contract
+
+**Problem Solved:** Name-based merge could lose DB identity fields when enrichment
+data overwrote original company data.
+
+**Solution:** Stable join key pattern with explicit field preservation:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      ENRICHMENT MERGE RULES                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  1. JOIN KEY PRIORITY:                                                       │
+│     • Primary: company_id or id (for DB companies)                          │
+│     • Fallback: normalized name (for LLM-only companies)                    │
+│                                                                              │
+│  2. MERGE DIRECTION:                                                         │
+│     Start with DB company dict → Overlay enrichment fields only             │
+│     NEVER replace DB dict with enriched dict                                │
+│                                                                              │
+│  3. FIELD CATEGORIES:                                                        │
+│     IDENTITY (never overwrite):                                              │
+│       id, company_id, source, name, website, location, industries,          │
+│       description, company_type, size, employee_count, founded              │
+│                                                                              │
+│     ENRICHMENT (can overlay):                                                │
+│       match_reasons, positioning_advice, career_intelligence,               │
+│       skill_match_score, industry_fit_score, key_insights                   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Implementation:** `_check_and_add_panel_data()` in `graph/nodes/response/response.py:251-350`
+
+#### Runtime Assertions
+
+Three assertion points enforce the contract:
+
+| Location | Assertion | Fires When |
+|----------|-----------|------------|
+| **Post-merge** (response.py) | `company_id` preserved after enrichment merge | `company_id` lost during merge |
+| **Post-tiering** (execute_search.py) | DB company cannot have `source="llm"` | Normalization failed |
+| **Post-tiering** (execute_search.py) | DB company cannot have `tier="C"` | Classification failed |
+
+**Behavior:**
+- **Dev (DEBUG=true):** `AssertionError` raised immediately
+- **Prod (DEBUG=false):** Error logged, assertion skipped
+
+#### Key Files
+
+| File | Purpose |
+|------|---------|
+| `services/company_tiering_service.py:27-56` | `_normalize_source()` function |
+| `services/company_tiering_service.py:185-195` | Tiering classification using normalized source |
+| `graph/nodes/response/response.py:251-350` | Stable join key merge pattern |
+| `graph/nodes_v3/execute_search.py:87-111` | Post-tiering invariant assertions |
+| `graph/nodes/search/legacy.py:1449,2351,2529` | Canonical source values at producer |
+| `tests/invariants/test_tiering_source_contract.py` | 17 regression tests |
+
+#### Verification
+
+```bash
+# Run invariant tests
+cd backend && source venv/bin/activate
+pytest tests/invariants/test_tiering_source_contract.py -v
+
+# Manual verification: search should show DB companies as Tier A/B
+# curl POST /chat with "fintech companies in amsterdam"
+# Response panel_data.companies should have tier="A"|"B", source="db", company_id=<uuid>
+```
+
 ---
 
 ## 5. LangGraph Workflow

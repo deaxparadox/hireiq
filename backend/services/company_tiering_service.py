@@ -19,8 +19,60 @@ from typing import Dict, List, Optional, Any, TypedDict, Literal
 from datetime import datetime, timedelta
 
 from services.job_matching_service import compute_job_relevance_reason
+from utils.company_size import employee_count_to_size_category
 
 logger = logging.getLogger(__name__)
+
+
+# =============================================================================
+# SOURCE NORMALIZATION (Fix for "database" vs "db" mismatch bug)
+# =============================================================================
+# Canonical source values used in the tiering contract
+DB_SOURCE = "db"
+LLM_SOURCE = "llm"
+
+# Recognized DB source variants (for backward compatibility)
+# NOTE: grounded_search kept separate to preserve provenance
+_DB_SOURCE_VARIANTS = {"db", "database", "grounded_search", "supabase"}
+
+# Explicit LLM source values (these should NEVER be treated as DB)
+_LLM_SOURCE_EXPLICIT = {"llm", "llm_generated"}
+
+
+def _normalize_source(source: str | None, has_company_id: bool = False) -> str:
+    """
+    Normalize source to canonical 'db' or 'llm'.
+
+    Logic priority:
+    1. If source explicitly indicates LLM → return 'llm'
+    2. If source is a known DB variant → return 'db'
+    3. If source is unknown + has_company_id → return 'db' (trust the ID)
+    4. If source is unknown + no company_id → return 'llm'
+    5. If source is None + has_company_id → return 'db'
+    6. If source is None + no company_id → return 'llm'
+
+    Args:
+        source: Raw source value from company dict
+        has_company_id: Whether the company has a valid company_id/id
+
+    Returns:
+        'db' or 'llm'
+    """
+    if source is None:
+        return DB_SOURCE if has_company_id else LLM_SOURCE
+
+    source_lower = source.lower()
+
+    # Explicit LLM sources always return LLM (even if company_id exists)
+    if source_lower in _LLM_SOURCE_EXPLICIT:
+        return LLM_SOURCE
+
+    # Known DB sources return DB
+    if source_lower in _DB_SOURCE_VARIANTS:
+        return DB_SOURCE
+
+    # Unknown source - trust company_id presence
+    return DB_SOURCE if has_company_id else LLM_SOURCE
 
 
 # Type definitions for the backend contract
@@ -139,9 +191,11 @@ class CompanyTieringService:
 
         for c in companies:
             company_id = c.get("id") or c.get("company_id")
-            source = c.get("source", "db" if company_id else "llm")
+            raw_source = c.get("source")
+            # Use normalization to handle "database" vs "db" mismatch
+            normalized_source = _normalize_source(raw_source, has_company_id=bool(company_id))
 
-            if company_id and source == "db":
+            if company_id and normalized_source == DB_SOURCE:
                 verified_companies.append(c)
             else:
                 unverified_companies.append(c)
@@ -381,7 +435,7 @@ class CompanyTieringService:
             # Pass-through fields
             "industry": company.get("industry") or (industries[0] if industries else None),
             "company_type": company.get("company_type"),
-            "size": company.get("size") or company.get("employee_count"),
+            "size": employee_count_to_size_category(company.get("employee_count")),
             "employee_count": company.get("employee_count"),
             "founded": company.get("founded"),
             "tech_stack": company.get("tech_stack"),

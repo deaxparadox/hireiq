@@ -565,7 +565,10 @@ class TestRegressionNoLegacyPaths:
 
         # Should only use compute_job_relevance_reason (deterministic)
         assert "llm.ainvoke" not in source
-        assert "grounded_search" not in source.lower()
+        # NOTE: "grounded_search" is allowed in _DB_SOURCE_VARIANTS for backward compatibility
+        # The guard here is against LLM-based job calls like "grounded_search_jobs"
+        assert "grounded_search_job" not in source.lower()
+        assert "generate_grounded" not in source.lower()
 
 
 class TestContractAssertion:

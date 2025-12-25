@@ -84,6 +84,32 @@ async def _apply_tiering(
         tier_c = sum(1 for c in tiered_companies if c.get("tier") == "C")
         logger.info(f"[{thread_id}] Tier distribution: A={tier_a}, B={tier_b}, C={tier_c}")
 
+        # ======================================================================
+        # POST-TIERING INVARIANT CHECK: company_id → never tier=C or source=llm
+        # ======================================================================
+        for company in tiered_companies:
+            cid = company.get("company_id") or company.get("id")
+            if cid:
+                # INVARIANT: DB company cannot have source=llm or tier=C
+                if company.get("source") == "llm":
+                    logger.error(
+                        f"[{thread_id}] 🚨 INVARIANT VIOLATION: DB company {company.get('name')} "
+                        f"has source='llm' (expected 'db')"
+                    )
+                    assert False, f"INVARIANT VIOLATION: DB company {company.get('name')} has source='llm'"
+
+                if company.get("tier") == "C":
+                    logger.error(
+                        f"[{thread_id}] 🚨 INVARIANT VIOLATION: DB company {company.get('name')} "
+                        f"has tier='C' (expected 'A' or 'B')"
+                    )
+                    assert False, f"INVARIANT VIOLATION: DB company {company.get('name')} has tier='C'"
+
+                logger.info(
+                    f"[{thread_id}] ✅ TIERING INVARIANT: {company.get('name')} "
+                    f"tier={company.get('tier')}, source={company.get('source')}, id={cid}"
+                )
+
         return tiered_companies
 
     except Exception as e:

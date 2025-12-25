@@ -258,11 +258,36 @@ def _determine_inline_display_count(
 
 def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     """
-    CRITICAL FIX: Always use fresh search results when available
-    This fixes state corruption where cached companies were shown instead of fresh search results
+    CRITICAL FIX: Merge enrichment data while preserving DB identity fields.
+
+    Uses stable join key pattern:
+    - Primary join key: company_id or id (for DB companies)
+    - Fallback join key: normalized name (for LLM-only companies)
+    - Merge = Start with DB company dict → Overlay ONLY enrichment fields
+    - NEVER overwrite DB identity fields
 
     NOTE: This is a sync wrapper. Tiering is applied in the async response node.
     """
+
+    # ==========================================================================
+    # FIELD DEFINITIONS: Identity (never overwrite) vs Enrichment (can overlay)
+    # ==========================================================================
+    DB_IDENTITY_FIELDS = {"id", "company_id", "source", "name", "website", "location",
+                          "industries", "industry", "description", "company_type",
+                          "size", "employee_count", "founded", "active_job_count"}
+
+    ENRICHMENT_FIELDS = {"match_reasons", "positioning_advice", "career_intelligence",
+                         "skill_match_score", "industry_fit_score", "overall_career_score",
+                         "key_insights", "relevance_score", "insights"}
+
+    def _get_join_key(company: dict) -> str:
+        """Get stable join key: prefer company_id/id, fallback to normalized name."""
+        cid = company.get("company_id") or company.get("id")
+        if cid:
+            return f"id:{cid}"
+        # Fallback for LLM-only companies: normalized name
+        name = (company.get("name") or "").lower().strip()
+        return f"name:{name}"
 
     # Get context to check for force_fresh_search flag
     context = state.get("conversation_context", {})
@@ -272,71 +297,81 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     enriched_results = state.get("enriched_results", [])
     query_results = state.get("query_results", {})
     companies_from_query = query_results.get("companies", [])
-    
+
     # DEBUGGING: Force logging the decision path
     logger.info(f"[{thread_id}] 🔍 RESPONSE DATA SELECTION DEBUG:")
     logger.info(f"   - force_fresh_search: {force_fresh_search}")
     logger.info(f"   - enriched_results count: {len(enriched_results)}")
     logger.info(f"   - companies_from_query count: {len(companies_from_query)}")
-    
-    # STRUCTURAL FIX: When force_fresh_search is True, ALWAYS prioritize fresh results
-    # BUT ensure we preserve match_reasons from enriched_results if available
-    if force_fresh_search and companies_from_query:
-        companies_to_display = companies_from_query.copy()
-        
-        # CRITICAL FIX: Merge match_reasons from enriched_results into fresh results
-        if enriched_results:
-            # Create a lookup map by company name for enriched results
-            enriched_lookup = {comp.get("name", ""): comp for comp in enriched_results}
-            
-            # For each fresh company, try to get match_reasons and positioning_advice from enriched version
-            for i, company in enumerate(companies_to_display):
-                company_name = company.get("name", "")
-                if company_name in enriched_lookup:
-                    enriched_version = enriched_lookup[company_name]
-                    enriched_match_reasons = enriched_version.get("match_reasons")
-                    enriched_positioning_advice = enriched_version.get("positioning_advice")
 
-                    # Only update if enriched version has better match_reasons
-                    if enriched_match_reasons and len(enriched_match_reasons) > 0:
-                        companies_to_display[i]["match_reasons"] = enriched_match_reasons
-                        logger.info(f"[{thread_id}] 🔧 Merged match_reasons for {company_name}: {enriched_match_reasons}")
+    # ==========================================================================
+    # STABLE JOIN KEY MERGE PATTERN
+    # ==========================================================================
+    # Always use this pattern regardless of force_fresh_search flag
+    # Start with DB companies, overlay enrichment fields only
+    # ==========================================================================
 
-                    # Also merge positioning_advice from enriched results
-                    if enriched_positioning_advice and len(enriched_positioning_advice) > 0:
-                        companies_to_display[i]["positioning_advice"] = enriched_positioning_advice
-                        logger.info(f"[{thread_id}] 🎯 Merged positioning_advice for {company_name}: {len(enriched_positioning_advice)} tips")
+    if companies_from_query:
+        # Build lookup of enriched companies by stable join key
+        enriched_lookup = {}
+        for comp in enriched_results:
+            key = _get_join_key(comp)
+            enriched_lookup[key] = comp
 
-                    # Career intelligence fields (Phase 3)
-                    companies_to_display[i]["career_intelligence"] = enriched_version.get("career_intelligence", {})
-                    companies_to_display[i]["skill_match_score"] = enriched_version.get("skill_match_score")
-                    companies_to_display[i]["industry_fit_score"] = enriched_version.get("industry_fit_score")
-                    companies_to_display[i]["overall_career_score"] = enriched_version.get("overall_career_score")
-                    companies_to_display[i]["key_insights"] = enriched_version.get("key_insights", [])
-        
-        logger.info(f"[{thread_id}] 🔄 FORCE FRESH SEARCH - Using fresh query results: {len(companies_from_query)} companies")
-        
-        # Log first company for debugging (safe access with bounds check)
-        if companies_from_query and companies_to_display:
-            first_company = companies_to_display[0].get('name', 'Unknown')
-            has_match_reasons = 'match_reasons' in companies_to_display[0]
-            actual_match_reasons = companies_to_display[0].get('match_reasons', [])
-            logger.info(f"[{thread_id}] 🔄 First fresh company: {first_company} (has match_reasons: {has_match_reasons}, reasons: {actual_match_reasons})")
+        # Merge: Start with DB company, overlay ONLY enrichment fields
+        companies_to_display = []
+        for company in companies_from_query:
+            # Start with full DB company dict (preserves all identity fields)
+            merged = company.copy()
+
+            # Find matching enriched version
+            key = _get_join_key(company)
+            if key in enriched_lookup:
+                enriched_version = enriched_lookup[key]
+
+                # Overlay ONLY enrichment fields (never overwrite DB identity)
+                for field in ENRICHMENT_FIELDS:
+                    enriched_value = enriched_version.get(field)
+                    if enriched_value is not None:
+                        merged[field] = enriched_value
+
+                logger.debug(f"[{thread_id}] 🔧 Merged enrichment for {company.get('name')}")
+
+            companies_to_display.append(merged)
+
+        # ==========================================================================
+        # RUNTIME INVARIANT ASSERTION: Prove DB identity fields preserved
+        # ==========================================================================
+        for company in companies_to_display:
+            original_id = None
+            # Find original company by join key
+            key = _get_join_key(company)
+            for orig in companies_from_query:
+                if _get_join_key(orig) == key:
+                    original_id = orig.get("company_id") or orig.get("id")
+                    break
+
+            if original_id:
+                # INVARIANT: DB companies must preserve identity after merge
+                preserved_id = company.get("company_id") or company.get("id")
+                assert preserved_id == original_id, \
+                    f"MERGE BUG: company_id lost for {company.get('name')}, expected {original_id}, got {preserved_id}"
+
+                logger.info(
+                    f"[{thread_id}] ✅ MERGE INVARIANT: {company.get('name')} "
+                    f"preserved company_id={original_id}, source={company.get('source')}"
+                )
+
+        logger.info(f"[{thread_id}] 🔄 Using DB-preserving merge: {len(companies_to_display)} companies")
+
+    elif enriched_results:
+        # No DB companies - use enriched_results directly (already has all fields)
+        companies_to_display = enriched_results
+        logger.info(f"[{thread_id}] ✅ Using enriched results (no DB companies): {len(enriched_results)} companies")
     else:
-        # Normal flow: Use enriched_results first, fall back to query_results
-        companies_to_display = enriched_results or companies_from_query
-        
-        # Safe access: check list has elements before indexing
-        if enriched_results and len(enriched_results) > 0:
-            first_company = enriched_results[0].get('name', 'Unknown')
-            has_match_reasons = 'match_reasons' in enriched_results[0]
-            logger.info(f"[{thread_id}] ✅ Using enriched results: {len(enriched_results)} companies")
-            logger.info(f"[{thread_id}] ✅ First enriched company: {first_company} (has match_reasons: {has_match_reasons})")
-        elif companies_from_query and len(companies_from_query) > 0:
-            first_company = companies_from_query[0].get('name', 'Unknown')
-            has_match_reasons = 'match_reasons' in companies_from_query[0]
-            logger.info(f"[{thread_id}] ✅ Using query results: {len(companies_from_query)} companies")
-            logger.info(f"[{thread_id}] ✅ First query company: {first_company} (has match_reasons: {has_match_reasons})")
+        # No companies at all
+        companies_to_display = []
+        logger.info(f"[{thread_id}] ⚠️ No companies available")
     
     if companies_to_display:
         context = state.get("conversation_context", {})

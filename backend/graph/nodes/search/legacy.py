@@ -1446,7 +1446,7 @@ def _rank_companies(
     # Sort by relevance score (with source preference as tiebreaker)
     def sort_key(company):
         score = company.get("relevance_score", 0.0)
-        source_bonus = 0.001 if company.get("source") == "database" else 0.0
+        source_bonus = 0.001 if company.get("source") == "db" else 0.0
         return score + source_bonus
     
     ranked_companies = sorted(scored_companies, key=sort_key, reverse=True)
@@ -2348,7 +2348,7 @@ async def _execute_multi_strategy_search_simplified(
                 db_companies = _apply_exclusions(db_companies, exclusions, thread_id)
                 
                 for company in db_companies:
-                    company["source"] = "database"
+                    company["source"] = "db"
                     
                     if not company.get("industry") and company.get("industries"):
                         industries_array = company.get("industries", [])
@@ -2526,13 +2526,13 @@ async def _execute_multi_strategy_search_simplified(
                 
                 for llm_company in llm_companies:
                     if not llm_company.get("source"):
-                        llm_company["source"] = "llm_generated"
+                        llm_company["source"] = "llm"
                         logger.debug(f"[{thread_id}] Fixed missing source for LLM company: {llm_company.get('name')}")
                 
                 combined_companies = db_companies + llm_companies[:needed_count]
                 
-                db_count = len([c for c in combined_companies if c.get("source") == "database"])
-                llm_count = len([c for c in combined_companies if c.get("source") == "llm_generated"])
+                db_count = len([c for c in combined_companies if c.get("source") == "db"])
+                llm_count = len([c for c in combined_companies if c.get("source") == "llm"])
                 logger.info(f"[{thread_id}] Source verification: {db_count} database, {llm_count} llm_generated companies")
                 
                 search_results["companies"] = combined_companies

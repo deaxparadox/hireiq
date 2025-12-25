@@ -401,9 +401,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
                 {/* Companies Grid with OpportunityCard */}
                 {!loading && companies.length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {companies.map((company) => (
+                    {companies.map((company, index) => (
                       <OpportunityCard
-                        key={company.id}
+                        key={company.id || company.company_id || `${company.name}-${index}`}
                         opportunity={{
                           ...company,
                           type: 'company',
