@@ -1,6 +1,6 @@
 # Career Advisor Bot - Directory Structure
 
-> **Generated:** December 15, 2024
+> **Generated:** December 25, 2024
 > **Purpose:** Complete project directory tree for developer reference
 
 ---
@@ -21,7 +21,7 @@ career-advisor-bot/
 ├── ARCHITECTURE.md             # High-level architecture overview
 ├── README.md                   # Project README
 ├── CHANGELOG.md                # Version history
-├── TODO.md                     # Active tasks
+├── directory_structure.md      # This file
 ├── requirements.txt            # Python dependencies
 ├── pyproject.toml              # Python project config
 ├── package.json                # Root npm config
@@ -40,6 +40,7 @@ backend/
 ├── core/                           # Core infrastructure
 │   ├── llm.py                      # Gemini LLM configuration (centralized)
 │   ├── ontology_cache.py           # Domain ontology (9,200+ synonyms)
+│   ├── ontology_adapter.py         # Ontology lookup utilities
 │   ├── search_context.py           # SearchContext dataclass
 │   ├── routing_config.py           # Centralized routing thresholds
 │   ├── embeddings.py               # Sentence-transformers embeddings
@@ -52,112 +53,82 @@ backend/
 │   ├── memory.py                   # Conversation memory
 │   ├── store.py                    # State persistence
 │   │
-│   └── nodes/                      # Workflow nodes
+│   ├── nodes_v3/                   # v3.1 Thin workflow wrappers (7 files)
+│   │   ├── __init__.py
+│   │   ├── ingest_and_prepare.py   # Entry point, user ID, state init
+│   │   ├── extract_and_normalize.py # Extract → normalize → context
+│   │   ├── decide_route.py         # Multi-factor routing decision
+│   │   ├── execute_search.py       # Company search execution
+│   │   ├── filter_context.py       # Filter existing results
+│   │   ├── clarify_user.py         # Generate clarifications
+│   │   └── generate_response.py    # Enrich + respond + telemetry
+│   │
+│   └── nodes/                      # Legacy node implementations
 │       ├── extraction/             # Entity extraction (Gemini)
-│       │   ├── extraction.py       # Main extraction logic
-│       │   ├── extraction_llm.py   # LLM extraction calls
-│       │   ├── extraction_predetect.py
-│       │   ├── extraction_postprocess.py
-│       │   ├── extraction_validate.py
-│       │   ├── extraction_context.py
-│       │   ├── extraction_dimensions.py
-│       │   ├── sanitize.py
-│       │   └── types.py
-│       │
 │       ├── normalization/          # Ontology normalization
-│       │   ├── normalization.py    # Main normalization
-│       │   ├── normalization_cached.py
-│       │   ├── normalization_llm.py
-│       │   ├── normalization_strategies.py
-│       │   ├── normalization_enrichment.py
-│       │   ├── normalization_completion.py
-│       │   └── normalization_types.py
-│       │
 │       ├── search/                 # Multi-strategy search
-│       │   ├── companies.py        # Main company search
-│       │   ├── config.py           # Search configuration
-│       │   ├── scoring.py          # 6-factor relevance scoring
-│       │   ├── post_context.py     # Post-search context update
-│       │   ├── events.py           # Event search
-│       │   ├── legacy.py           # Legacy search code
-│       │   ├── utils.py
-│       │   │
-│       │   ├── strategies/         # Search strategies
-│       │   │   ├── exact.py        # Exact match
-│       │   │   ├── fuzzy.py        # Fuzzy match
-│       │   │   ├── semantic.py     # pgvector semantic
-│       │   │   ├── broad.py        # Broad search
-│       │   │   ├── llm_fallback.py # Gemini grounded search
-│       │   │   ├── filters.py      # Query filters
-│       │   │   └── helpers.py
-│       │   │
-│       │   ├── processing/         # Result processing
-│       │   │   ├── dedup.py        # Deduplication
-│       │   │   └── intent_filter.py # PRODUCER vs USER intent
-│       │   │
-│       │   └── ranking/            # Result ranking
-│       │
+│       │   ├── strategies/         # exact, fuzzy, semantic, broad, llm
+│       │   ├── processing/         # dedup, intent_filter
+│       │   └── ranking/
 │       ├── enrichment/             # Career intelligence enrichment
-│       │   └── enrichment.py
-│       │
 │       ├── response/               # Response generation
-│       │   └── response.py         # NL response + panel_data
-│       │
 │       ├── context_memory/         # SearchContext management
-│       │   └── context_memory.py
-│       │
 │       ├── context_filter/         # Filter shown companies
-│       │   └── context_filter.py
-│       │
 │       ├── clarification/          # Clarification questions
-│       │   └── clarification.py
-│       │
 │       ├── turn_utils/             # Turn classification
-│       │   └── turn_utils.py       # Deterministic + LLM fallback
-│       │
 │       ├── user_check/             # User identification
-│       │   └── user_check.py
-│       │
 │       ├── hybrid_routing/         # Routing decisions
-│       │   └── hybrid_routing.py
-│       │
 │       ├── semantic_parser/        # Query analysis
-│       │   └── semantic_parser.py
-│       │
 │       ├── action_inference/       # Trajectory inference
-│       │   └── action_inference.py
-│       │
 │       ├── reference_resolver/     # "the first one" resolution
-│       │   └── reference_resolver.py
-│       │
 │       ├── feedback/               # Telemetry
-│       │   └── feedback.py
-│       │
-│       ├── state_lifecycle/        # State management
-│       │   └── state_lifecycle.py
-│       │
-│       ├── README.md
-│       └── TURN_CLASSIFICATION.md
+│       └── state_lifecycle/        # State management
+│
+├── domains/                        # v3.1 Hexagonal Architecture (business logic)
+│   ├── __init__.py
+│   │
+│   ├── conversation/               # Conversation domain (9 files)
+│   │   ├── turn_classification.py  # SINGLE SOURCE for turn type
+│   │   ├── routing.py              # Route decisions
+│   │   ├── context_memory.py       # Context management
+│   │   ├── context_filter.py       # Filter existing results
+│   │   ├── reference_resolution.py # Pronoun resolution
+│   │   ├── action_inference.py     # Intent inference
+│   │   ├── semantic_analysis.py    # Semantic parsing
+│   │   ├── user_identity.py        # User identification
+│   │   └── state_lifecycle.py      # State init/cleanup
+│   │
+│   ├── response/                   # Response domain (4 files)
+│   │   ├── response.py             # Generate responses
+│   │   ├── clarification.py        # Generate clarifications
+│   │   ├── enrichment.py           # Enrich results
+│   │   └── feedback.py             # Process feedback
+│   │
+│   ├── nlu/                        # NLU domain (placeholder)
+│   └── search/                     # Search domain (placeholder)
 │
 ├── services/                       # Business logic services
 │   ├── company_display_service.py  # Company formatting
 │   ├── company_enrichment_service.py # LLM enrichment
 │   ├── company_validation_service.py
+│   ├── company_tiering_service.py  # A/B/C tier classification
 │   ├── career_intelligence_service.py
+│   ├── career_graph_service.py     # P→I graph walks
 │   ├── explainability_service.py   # Match explanations
 │   ├── positioning_advice_service.py
 │   ├── portfolio_service.py        # Portfolio generation
-│   ├── grounded_job_service.py     # Job search
-│   ├── live_job_checker.py
-│   ├── serper_service.py           # Web search
-│   │
-│   └── job_extraction/             # Job scraping
-│       ├── ats_extractors.py
-│       ├── readability_extractor.py
-│       └── url_filters.py
+│   └── job_matching_service.py     # Job matching logic
+│
+├── _deprecated/                    # Deprecated code (preserved for reference)
+│   ├── README.md                   # Deprecation notes
+│   └── services/
+│       ├── grounded_job_service.py # Gemini grounded search (replaced by DB)
+│       ├── live_job_checker.py     # Career page scraper (replaced by DB)
+│       ├── serper_service.py       # Web search via Serper (replaced by DB)
+│       └── job_extraction/         # ATS extraction utilities
 │
 ├── models/                         # Pydantic models
-│   ├── profile.py                  # User profile schema
+│   ├── profile.py                  # User profile schema (27 fields)
 │   ├── portfolio_schemas.py
 │   └── user_interactions.py
 │
@@ -182,33 +153,37 @@ backend/
 │   └── schema_management_cli.py
 │
 ├── ontologies/                     # Domain ontologies (JSON)
-│   ├── industries.json             # 150+ industries
-│   ├── professions.json            # 200+ professions
+│   ├── industries.json             # 847 industries (NAICS, NACE)
+│   ├── professions.json            # 550 roles (ISCO-08, O*NET)
 │   ├── skills.json                 # 1,267 skill entries
-│   ├── languages.json              # 39 languages
-│   ├── locations.json              # Geographic data
-│   ├── education.json
-│   ├── career_levels.json
-│   ├── profession_to_industries.json
-│   ├── industry_to_professions.json
-│   ├── education_to_professions.json
-│   ├── education_to_industries.json
-│   ├── skill_profession_mappings.json
-│   ├── schema_manager.py
-│   ├── ontology_validator.py
-│   └── validation_report.json
+│   ├── education.json              # 380 fields (ISCED-F 2013)
+│   ├── languages.json              # 39 languages (ISO 639)
+│   ├── locations.json              # 500+ locations (ISO 3166)
+│   ├── career_levels.json          # 12 levels (IC + Management)
+│   │
+│   ├── profession_to_industries.json  # P→I graph edges
+│   ├── industry_to_professions.json   # I→P graph edges
+│   ├── education_to_professions.json  # E→P edges
+│   ├── education_to_industries.json   # E→I edges
+│   ├── skill_profession_mappings.json # S→P edges
+│   │
+│   ├── coverage_baseline.json      # Baseline coverage metrics
+│   ├── coverage_report.json        # Current coverage
+│   ├── audit_report.json           # Audit findings
+│   └── schema_manager.py           # Schema utilities
 │
 ├── tests/                          # Test suite
 │   ├── conftest.py                 # Pytest fixtures
-│   ├── README.md
 │   │
-│   ├── invariants/                 # Must-pass boundary tests
+│   ├── invariants/                 # Must-pass boundary tests (8 files)
 │   │   ├── test_clarification_boundary.py
 │   │   ├── test_turn_classification_regression.py
 │   │   ├── test_multiturn_regression.py
 │   │   ├── test_state_schema_contract.py
 │   │   ├── test_state_json_safety.py
-│   │   └── test_routing_helpers_signatures.py
+│   │   ├── test_routing_helpers_signatures.py
+│   │   ├── test_import_boundaries.py
+│   │   └── test_ontology_scoring_invariants.py
 │   │
 │   ├── unit/                       # Unit tests
 │   │   ├── test_turn_utils_contract.py
@@ -216,31 +191,21 @@ backend/
 │   │   ├── test_turn_utils_fallback.py
 │   │   ├── test_industry_change.py
 │   │   └── services/
-│   │       └── test_career_intelligence_service.py
 │   │
 │   ├── integration/                # Integration tests
 │   │   ├── test_extraction_turn_classification.py
 │   │   ├── test_context_awareness_comprehensive.py
 │   │   ├── test_bess_multiturn.py
 │   │   ├── test_concept_accuracy.py
-│   │   ├── test_comprehensive_conversations.py
 │   │   └── test_conversation_bugs.py
 │   │
 │   ├── api/                        # API contract tests
-│   │   └── test_chat_contracts.py
-│   │
 │   ├── workflow/                   # Workflow tests
-│   │   └── test_golden_conversations.py
-│   │
 │   ├── e2e/                        # End-to-end tests
-│   │   └── test_golden_smoke_flows.py
-│   │
 │   └── helpers/
-│       └── conversation_runner.py
 │
 ├── migrations/                     # SQL migrations
-│   ├── 001_delete_phantom_columns.sql
-│   └── rename_target_company_to_target_company_type.sql
+│   └── *.sql
 │
 └── scripts/                        # Utility scripts
     ├── seed_companies.py
@@ -257,7 +222,6 @@ frontend/
 │   ├── page.tsx                    # Home page (MainLayout)
 │   ├── layout.tsx                  # Root layout
 │   ├── globals.css                 # Global styles
-│   ├── CLAUDE.md
 │   │
 │   ├── auth/                       # Authentication pages
 │   │   ├── login/page.tsx
@@ -272,13 +236,12 @@ frontend/
 │       └── audit-logs/page.tsx
 │
 ├── components/                     # React components
-│   ├── CLAUDE.md
 │   │
 │   ├── chat/                       # Chat interface
 │   │   ├── ChatInterface.tsx       # Main chat orchestrator
 │   │   ├── ChatInput.tsx           # Message input
 │   │   ├── MessageBubble.tsx       # Message display
-│   │   ├── InlineCompanyCard.tsx   # Company card wrapper
+│   │   ├── InlineCompanyCard.tsx
 │   │   ├── TypingIndicator.tsx
 │   │   ├── WelcomeCard.tsx
 │   │   ├── ActionBar.tsx
@@ -292,14 +255,15 @@ frontend/
 │   │   ├── OpportunityValueSection.tsx
 │   │   ├── OpportunityDetailsSection.tsx
 │   │   ├── OpportunityCardSkeleton.tsx
-│   │   └── types.ts                # Card type definitions
+│   │   ├── TierBadge.tsx           # A/B/C tier display
+│   │   └── types.ts
 │   │
 │   ├── dashboard/                  # Kanban board
-│   │   ├── SavedCompaniesKanban.tsx # Orchestration (~855 lines)
-│   │   ├── KanbanCompanyList.tsx    # Interested column
-│   │   ├── KanbanShortlistPanel.tsx # Shortlist column
-│   │   ├── KanbanJobsPanel.tsx      # Jobs panel
-│   │   └── KanbanNetworkingPanel.tsx # Connect & Engage
+│   │   ├── SavedCompaniesKanban.tsx
+│   │   ├── KanbanCompanyList.tsx
+│   │   ├── KanbanShortlistPanel.tsx
+│   │   ├── KanbanJobsPanel.tsx
+│   │   └── KanbanNetworkingPanel.tsx
 │   │
 │   ├── layout/                     # Layout components
 │   │   └── MainLayout.tsx
@@ -322,7 +286,7 @@ frontend/
 │   │
 │   ├── settings/                   # Settings modals
 │   │   ├── SettingsModal.tsx
-│   │   ├── DiscoverModal.tsx       # Browse companies
+│   │   ├── DiscoverModal.tsx
 │   │   ├── HelpModal.tsx
 │   │   ├── TasksModal.tsx
 │   │   ├── UpgradePlanModal.tsx
@@ -345,17 +309,17 @@ frontend/
 │       └── Toast.tsx
 │
 ├── types/                          # TypeScript types
-│   └── index.ts                    # Centralized types (Company, Message, PanelData, ProfileData)
+│   └── index.ts
 │
 ├── hooks/                          # Custom React hooks
-│   ├── useChat.ts                  # Chat state management
-│   └── useAuth.ts                  # Supabase authentication
+│   ├── useChat.ts
+│   └── useAuth.ts
 │
 ├── contexts/                       # React contexts
 │   └── SettingsContext.tsx
 │
 ├── lib/                            # Utilities
-│   ├── supabase.ts                 # Supabase client
+│   ├── supabase.ts
 │   └── userInteractionsApi.ts
 │
 ├── styles/                         # CSS files
@@ -369,25 +333,15 @@ frontend/
 │
 ├── e2e/                            # Playwright E2E tests
 │   ├── smoke.spec.ts
-│   ├── examples.spec.ts
-│   ├── README.md
-│   ├── SETUP.md
-│   ├── QUICKREF.md
-│   └── TEST_SUMMARY.md
+│   └── examples.spec.ts
 │
 ├── public/                         # Static assets
-│   ├── file.svg
-│   ├── globe.svg
-│   ├── next.svg
-│   ├── vercel.svg
-│   └── window.svg
 │
 ├── package.json
 ├── tsconfig.json
 ├── next.config.ts
 ├── postcss.config.mjs
-├── playwright.config.ts
-└── README.md
+└── playwright.config.ts
 ```
 
 ---
@@ -399,31 +353,16 @@ database/
 ├── README.md
 ├── init.sql                        # Initial schema
 │
-├── 001_create_saved_companies.sql  # Saved companies table
-├── 002_create_shortlisted_jobs.sql # Shortlisted jobs table
-├── 003_add_profile_fields.sql      # Profile enhancements
+├── 001_create_saved_companies.sql
+├── 002_create_shortlisted_jobs.sql
+├── 003_add_profile_fields.sql
 │
-├── company_enhancements.sql        # Company table updates
-├── rollback_company_enhancements.sql
+├── company_enhancements.sql
 ├── job_seeker_priority_enhancements.sql
-├── job_seeker_priority_data.sql
-├── rollback_job_seeker_priorities.sql
+├── auth_migration.sql
+├── audit_functions.sql
 │
-├── auth_migration.sql              # Authentication
-├── audit_functions.sql             # Audit logging
-│
-├── add_text_columns.sql
-├── add_missing_folder_columns.sql
-├── add_conversation_foreign_keys.sql
-├── fix_conversation_function_types_v2.sql
-├── fix_interaction_logs_foreign_key.sql
-│
-├── create_conversation_functions.sql
-├── simple_conversation_fields.sql
-├── custom_enhanced_data.sql
-│
-├── SAFE_user_interactions.sql
-└── SIMPLE_user_interactions.sql
+└── *.sql                           # Additional migrations
 ```
 
 ---
@@ -437,14 +376,13 @@ docs/
 │
 ├── architecture-and-integrity/     # Architecture & test docs
 │   ├── ARCHITECTURE_STATUS_AND_TEST_STRATEGY.md
-│   ├── CODE_INTEGRITY_CHECKLIST.md
 │   ├── CODE_INTEGRITY_RULES.md
-│   ├── TEST_COVERAGE_ANALYSIS.md
-│   ├── STATIC_ANALYSIS_REPORT.md
 │   └── MAINTAINABILITY_SPOTCHECK.md
 │
-├── ADMIN_ACCESS.md                 # Admin panel docs
+├── ADMIN_ACCESS.md
 ├── ADMIN_FEATURES.md
+├── BACKEND_REFACTOR_ANALYSIS.md
+├── FUTURE_DIRECTORY_REORG_PLAN.md
 │
 ├── EVENT_AGGREGATION_IMPLEMENTATION.md  # Future proposal
 └── JOB_SCRAPING_PROPOSAL.md             # Future proposal
@@ -464,27 +402,45 @@ scripts/
 
 ---
 
-## Performance (`performance/`)
-
-```
-performance/
-└── locustfile.py                   # Load testing with Locust
-```
-
----
-
 ## Key File Counts
 
 | Directory | Files | Purpose |
 |-----------|-------|---------|
-| `backend/graph/nodes/` | 40+ | Workflow node implementations |
-| `backend/services/` | 15 | Business logic services |
-| `backend/ontologies/` | 15 | Domain ontology JSON files |
-| `backend/tests/` | 30+ | Test suite |
-| `frontend/components/` | 45+ | React components |
+| `backend/graph/nodes/` | 40+ | Legacy workflow node implementations |
+| `backend/graph/nodes_v3/` | 7 | v3.1 thin workflow wrappers |
+| `backend/domains/` | 13 | Hexagonal business logic |
+| `backend/services/` | 10 | Business logic services |
+| `backend/_deprecated/services/` | 4 | Deprecated (Serper, grounded job) |
+| `backend/ontologies/` | 18 | Domain ontology JSON files |
+| `backend/tests/invariants/` | 8 | Must-pass boundary tests |
+| `frontend/components/` | 50+ | React components |
 | `database/` | 20+ | SQL migrations |
-| `docs/` | 10+ | Documentation |
+| `docs/` | 12+ | Documentation |
 
 ---
 
-*Last updated: December 15, 2024*
+## Architecture Summary
+
+```
+v3.1 Hexagonal Architecture:
+
+  workflow_v3.py (StateGraph)
+        │
+        ▼
+  nodes_v3/ (thin wrappers, 7 files)
+        │
+        ▼
+  domains/ (pure business logic)
+  ├── conversation/ (9 files)
+  ├── response/ (4 files)
+  └── search/, nlu/ (placeholders)
+        │
+        ▼
+  core/, services/, utils/
+```
+
+**Key Principle:** `nodes_v3/` calls `domains/`, never legacy `graph/nodes/` directly.
+
+---
+
+*Last updated: December 25, 2024*
