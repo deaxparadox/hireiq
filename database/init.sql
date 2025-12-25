@@ -15,11 +15,10 @@ CREATE TABLE companies (
     industry VARCHAR(255),
     location VARCHAR(255),
     company_type VARCHAR(50) CHECK (company_type IN ('startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private')),
-    size VARCHAR(50),
+    employee_count INTEGER,
     description TEXT,
     website VARCHAR(500),
     founded INTEGER CHECK (founded >= 1800 AND founded <= EXTRACT(YEAR FROM CURRENT_DATE)),
-    employees VARCHAR(50),
     
     -- Enhanced fields for better matching
     product_or_technology_area TEXT,
@@ -46,7 +45,7 @@ CREATE INDEX idx_companies_name ON companies USING gin(to_tsvector('english', na
 CREATE INDEX idx_companies_industry ON companies(industry);
 CREATE INDEX idx_companies_location ON companies(location);
 CREATE INDEX idx_companies_company_type ON companies(company_type);
-CREATE INDEX idx_companies_size ON companies(size);
+CREATE INDEX idx_companies_employee_count ON companies(employee_count);
 
 -- Full-text search indexes
 CREATE INDEX idx_companies_description_fts ON companies USING gin(to_tsvector('english', description));
@@ -130,36 +129,36 @@ CREATE INDEX idx_interaction_logs_intent ON interaction_logs(intent);
 -- SAMPLE DATA FOR TESTING
 -- ============================================
 
-INSERT INTO companies (name, industry, location, company_type, size, description, website, founded, required_skills, tags) VALUES
+INSERT INTO companies (name, industry, location, company_type, employee_count, description, website, founded, required_skills, tags) VALUES
 -- Technology Companies
-('Adyen', 'Financial Technology', 'Amsterdam, Netherlands', 'public', 'Large', 'Global payment platform enabling businesses to accept payments anywhere', 'https://adyen.com', 2006, 
+('Adyen', 'Financial Technology', 'Amsterdam, Netherlands', 'public', 4000, 'Global payment platform enabling businesses to accept payments anywhere', 'https://adyen.com', 2006,
  ARRAY['Python', 'Java', 'Kubernetes', 'AWS'], ARRAY['fintech', 'payments', 'global']),
 
-('Booking.com', 'Travel Technology', 'Amsterdam, Netherlands', 'public', 'Large', 'Global leader in online travel and related services', 'https://booking.com', 1996,
+('Booking.com', 'Travel Technology', 'Amsterdam, Netherlands', 'public', 5800, 'Global leader in online travel and related services', 'https://booking.com', 1996,
  ARRAY['Python', 'Java', 'React', 'Machine Learning'], ARRAY['travel', 'platform', 'global']),
 
-('Spotify', 'Music Technology', 'Stockholm, Sweden', 'public', 'Large', 'Audio streaming and media services provider', 'https://spotify.com', 2006,
+('Spotify', 'Music Technology', 'Stockholm, Sweden', 'public', 9000, 'Audio streaming and media services provider', 'https://spotify.com', 2006,
  ARRAY['Python', 'Java', 'React', 'Data Science'], ARRAY['music', 'streaming', 'audio']),
 
 -- Startups
-('Monzo', 'Financial Technology', 'London, UK', 'startup', 'Medium', 'Digital bank focused on transparency and user experience', 'https://monzo.com', 2015,
+('Monzo', 'Financial Technology', 'London, UK', 'startup', 150, 'Digital bank focused on transparency and user experience', 'https://monzo.com', 2015,
  ARRAY['Go', 'React', 'Kubernetes', 'AWS'], ARRAY['fintech', 'banking', 'mobile']),
 
-('Revolut', 'Financial Technology', 'London, UK', 'scaleup', 'Large', 'Digital banking alternative with global money transfers', 'https://revolut.com', 2015,
+('Revolut', 'Financial Technology', 'London, UK', 'scaleup', 8000, 'Digital banking alternative with global money transfers', 'https://revolut.com', 2015,
  ARRAY['Java', 'Kotlin', 'React', 'AWS'], ARRAY['fintech', 'banking', 'international']),
 
 -- Clean Technology
-('Tesla', 'Electric Vehicle', 'Austin, TX, USA', 'public', 'Large', 'Electric vehicles, energy storage, and renewable energy solutions', 'https://tesla.com', 2003,
+('Tesla', 'Electric Vehicle', 'Austin, TX, USA', 'public', 140000, 'Electric vehicles, energy storage, and renewable energy solutions', 'https://tesla.com', 2003,
  ARRAY['Python', 'C++', 'Embedded Systems', 'Machine Learning'], ARRAY['cleantech', 'automotive', 'energy']),
 
-('Northvolt', 'Battery Technology', 'Stockholm, Sweden', 'scaleup', 'Large', 'European battery manufacturer for electric vehicles', 'https://northvolt.com', 2016,
+('Northvolt', 'Battery Technology', 'Stockholm, Sweden', 'scaleup', 5000, 'European battery manufacturer for electric vehicles', 'https://northvolt.com', 2016,
  ARRAY['Materials Science', 'Manufacturing', 'Engineering'], ARRAY['cleantech', 'batteries', 'manufacturing']),
 
 -- AI/ML Companies
-('DeepMind', 'Artificial Intelligence', 'London, UK', 'private', 'Medium', 'AI research company focused on solving intelligence', 'https://deepmind.com', 2010,
+('DeepMind', 'Artificial Intelligence', 'London, UK', 'private', 1000, 'AI research company focused on solving intelligence', 'https://deepmind.com', 2010,
  ARRAY['Python', 'TensorFlow', 'Research', 'Mathematics'], ARRAY['ai', 'research', 'machine-learning']),
 
-('OpenAI', 'Artificial Intelligence', 'San Francisco, CA, USA', 'private', 'Medium', 'AI research and deployment company', 'https://openai.com', 2015,
+('OpenAI', 'Artificial Intelligence', 'San Francisco, CA, USA', 'private', 1500, 'AI research and deployment company', 'https://openai.com', 2015,
  ARRAY['Python', 'PyTorch', 'Distributed Systems', 'Research'], ARRAY['ai', 'research', 'language-models']);
 
 -- ============================================

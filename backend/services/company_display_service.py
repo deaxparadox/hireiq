@@ -9,6 +9,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 @dataclass
 class DisplayConfig:
     """Configuration for company display formatting"""

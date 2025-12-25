@@ -88,6 +88,7 @@ except Exception as e:
 
 # Initialize enrichment cache for browse endpoint (24-hour TTL)
 from utils.enrichment_cache import EnrichmentCache
+from utils.company_size import employee_count_to_size_category
 from services.company_enrichment_service import CompanyEnrichmentService
 
 enrichment_cache = EnrichmentCache(ttl_hours=24)
@@ -1579,7 +1580,7 @@ async def browse_companies(
                 "location": c.get("location") or c.get("locations", [None])[0] if c.get("locations") else None,
                 "description": c.get("description"),
                 "website": c.get("website"),
-                "size": c.get("employee_count") or c.get("employees") or c.get("size"),
+                "size": employee_count_to_size_category(c.get("employee_count")),
                 "company_type": c.get("company_type"),
                 "founded": c.get("founded"),
                 # Rich data fields
