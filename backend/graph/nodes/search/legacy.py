@@ -48,6 +48,7 @@ import logging
 import time
 from supabase import create_client, Client
 from datetime import datetime
+import uuid
 import asyncio
 
 # ============================================================================
@@ -694,28 +695,48 @@ async def _supabase_broad_search(
     thread_id: str
 ) -> List[Dict]:
     """Broad search as last resort"""
-    
+
+    strict_industry = filters.get("strict_industry", False)
+
     try:
         query = client.table("companies").select("*")
-        
-        if filters.get("location"):
-            query = _apply_location_filter(query, filters["location"], thread_id)
-        elif filters.get("company_type"):
-            query = query.eq("company_type", filters["company_type"])
+
+        # STRICT MODE: Never add Technology/Software fallback in any branch
+        if strict_industry:
+            # GUARD: strict mode implies user provided industry; if missing, return empty
+            if not filters.get("industry"):
+                logger.warning(f"[{thread_id}] STRICT_BROAD_SEARCH: No industry filter, returning empty")
+                return []
+
+            # Only apply explicit filters, no broadening
+            if filters.get("location"):
+                query = _apply_location_filter(query, filters["location"], thread_id)
+            if filters.get("company_type"):
+                query = query.eq("company_type", filters["company_type"])
+            query = query.ilike("industries", f"%{filters['industry']}%")
+            # NO Technology/Software fallback
+            logger.info(f"[{thread_id}] STRICT_BROAD_SEARCH: No Technology/Software fallback")
         else:
-            query = query.or_("industries.cs.{Technology},industries.cs.{Software}")
+            # LEGACY: Original broadening behavior
+            if filters.get("location"):
+                query = _apply_location_filter(query, filters["location"], thread_id)
+            elif filters.get("company_type"):
+                query = query.eq("company_type", filters["company_type"])
+            else:
+                query = query.or_("industries.cs.{Technology},industries.cs.{Software}")
+                logger.warning(f"[{thread_id}] ⚠️ BROAD_SEARCH_BROADENING: Adding Technology/Software fallback")
 
         # Apply enriched field filters (new Supabase schema)
         query = _apply_enriched_filters(query, filters, thread_id)
 
         query = query.range(offset, offset + limit - 1)
-        
+
         result = query.execute()
         companies = result.data or []
-        
+
         logger.info(f"✅ [{thread_id}] Broad search returned {len(companies)} companies")
         return companies
-        
+
     except Exception as e:
         logger.error(f"❌ [{thread_id}] Broad search failed: {e}")
         return []
@@ -785,14 +806,17 @@ async def _search_supabase_multi_strategy(
     filters = params.get("filters", {})
     limit = min(params.get("limit", 10), MAX_COMPANIES_PER_SEARCH)
     offset = params.get("offset", 0)
-    
+
+    # Pass strict_industry to filters for strategy functions
+    filters["strict_industry"] = params.get("strict_industry", False)
+
     strategy_results = {}
     all_companies = []
-    
+
     logger.info(f"[{thread_id}] Executing Supabase strategies: {strategies}")
     logger.info(f"[{thread_id}] Filters: {filters}")
     logger.info(f"[{thread_id}] Offset: {offset}, Limit: {limit}")
-    
+
     for strategy in strategies:
         # Check if strategy is enabled
         if not SEARCH_STRATEGIES.get(strategy, {}).get("enabled", True):
@@ -838,6 +862,7 @@ async def _search_supabase_multi_strategy(
             all_companies.extend(companies)
             
             logger.info(f"✅ [{thread_id}] Strategy {strategy}: {len(companies)} results in {strategy_time:.3f}s")
+            logger.info(f"[{thread_id}] STAGE:STRATEGY:{strategy} count={len(companies)}")
             
             # REFACTORED: Early termination if we have enough companies
             if len(all_companies) >= limit:
@@ -1928,7 +1953,22 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
         },
         "exclusions": []
     }
-    
+
+    # STRICT MODE: Enabled only when USER explicitly provided industry (target_industry)
+    # NOT when industry is derived/defaulted from profile/normalization
+    target_industry = context.get("target_industry")  # User-provided only
+    strict_industry_mode = context.get("strict_industry", bool(target_industry))
+    params["strict_industry"] = strict_industry_mode
+    params["original_industry"] = target_industry  # For logging/message (None if not user-provided)
+
+    # CRITICAL: Ensure filters["industry"] is set when strict mode is on
+    # Otherwise _supabase_broad_search will return empty by guard
+    if target_industry:
+        params["filters"]["industry"] = target_industry
+
+    if strict_industry_mode:
+        logger.info(f"[{thread_id}] STRICT_INDUSTRY_MODE: enabled for '{target_industry}'")
+
     if intent == "get_more_results":
         current_search = conversation_context.get("current_search")
         
@@ -1984,8 +2024,10 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                     params["filters"]["company_type"] = search_ctx.company_type
             else:
                 # Last resort: SearchContext is empty
-                params["filters"] = {"industry": "Technology"}
-                logger.warning(f"⚠️ [{thread_id}] get_more_results: SearchContext empty ({search_ctx}), using Technology default")
+                if not strict_industry_mode:
+                    params["filters"] = {"industry": "Technology"}
+                    logger.warning(f"[{thread_id}] ⚠️ BROADENING: SearchContext empty ({search_ctx}), using Technology default")
+                # STRICT: Leave filters empty - return fewer results
 
     elif intent in ["search_companies", "new_search"]:
         if current_search and not force_fresh_search:
@@ -2138,9 +2180,12 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
                         # Last resort: Use current_role (normalization should have mapped this to industry)
                         logger.warning(f"⚠️ [{thread_id}] current_role present but no target_industry - normalization may have failed")
                     elif context.get("location") or context.get("company_type"):
-                        # Only location/company_type specified - use Technology as default
-                        filters["industry"] = "Technology"
-                        logger.info(f"🔧 [{thread_id}] DEFAULT FALLBACK: No industry specified, using Technology as default")
+                        # Only location/company_type specified
+                        if not strict_industry_mode:
+                            # LEGACY: Only default to Technology when no industry was specified
+                            filters["industry"] = "Technology"
+                            logger.warning(f"[{thread_id}] ⚠️ BROADENING: No industry, defaulting to Technology")
+                        # STRICT: Leave industry empty - return fewer results
 
             # STEP 1.1 FIX: Location with sticky_context fallback + PROFILE FALLBACK
             if context.get("location"):
@@ -3024,8 +3069,12 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
     - Cleaner separation of concerns
     """
     thread_id = state.get("thread_id", "unknown")
-    
+
+    # Generate unique request_id for this search session (for tracing)
+    request_id = str(uuid.uuid4())[:8]
+
     logger.info(f"\n{'='*80}")
+    logger.info(f"[{request_id}] 🔎 SEARCH_PIPELINE_START thread={thread_id}")
     logger.info(f"REFACTORED SEARCH NODE - MULTI-STRATEGY ENABLED")
     logger.info(f"Thread ID: {thread_id}")
     logger.info(f"Max Companies Per Search: {MAX_COMPANIES_PER_SEARCH}")
@@ -3057,9 +3106,15 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
 
         search_context = _gather_search_context(state)
         _log_search_context(search_context, thread_id)
-        
+
+        # STAGE:PARSE - Log extracted industry and location from search context
+        logger.info(f"[{request_id}] STAGE:PARSE industry={search_context.get('target_industry')} location={search_context.get('location')}")
+
         search_params = _build_search_parameters(search_context, state, thread_id)
-        
+
+        # STAGE:PARAMS - Log the filters built for search
+        logger.info(f"[{request_id}] STAGE:PARAMS filters={search_params.get('filters')} strict_industry={search_params.get('strict_industry')}")
+
         database_status = await _test_database_connection(thread_id)
         
         # =====================================================================
@@ -3105,7 +3160,65 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
 
         # Add recruiters to processed results for state update
         processed_results["recruiters"] = recruiters if recruiters else []
-        
+
+        # GUARDRAIL: In strict mode, filter out companies that don't match the expected industry
+        # Note: original_industry is user-provided (target_industry), not derived
+        if search_params.get("strict_industry") and search_params.get("original_industry"):
+            original = search_params["original_industry"].lower()
+            original_count = len(processed_results.get("companies", []))
+
+            # Synonym sets for common industries (only used in strict mode matching)
+            # Prevents accidental exclusion of valid companies with alternate naming
+            INDUSTRY_SYNONYMS = {
+                "financial technology": {"financial technology", "fintech"},
+                "fintech": {"financial technology", "fintech"},
+                "artificial intelligence": {"artificial intelligence", "ai", "machine learning", "ml"},
+                "healthtech": {"healthtech", "health technology", "healthcare technology"},
+            }
+
+            # Get expected tokens for matching
+            expected_tokens = INDUSTRY_SYNONYMS.get(original, {original})
+
+            # Filter companies: keep only those matching any expected token
+            def matches_industry(company):
+                company_industries = company.get("industries", [])
+                if isinstance(company_industries, str):
+                    company_industries = [company_industries]
+                company_industries_lower = {(ind or "").lower() for ind in company_industries}
+                # Match if any expected token appears in any company industry
+                return any(
+                    expected in ind_lower
+                    for expected in expected_tokens
+                    for ind_lower in company_industries_lower
+                )
+
+            filtered_companies = [c for c in processed_results.get("companies", []) if matches_industry(c)]
+            filtered_count = len(filtered_companies)
+
+            if filtered_count < original_count:
+                excluded_count = original_count - filtered_count
+                logger.warning(f"[{request_id}] ⚠️ GUARDRAIL_FILTER: Removed {excluded_count} companies not matching '{original}'")
+                processed_results["companies"] = filtered_companies
+
+                # Update ALL counts used by UI for consistency
+                processed_results["total_found"] = filtered_count
+                processed_results["companies_count"] = filtered_count
+                # Add post-filter count for transparency
+                processed_results["post_filter_count"] = filtered_count
+                processed_results["pre_filter_count"] = original_count
+
+                # If strategy_results exists, note the filtering
+                if "strategy_results" in processed_results:
+                    processed_results["strategy_results"]["guardrail_filtered"] = excluded_count
+
+        # STRICT MODE: Add message when returning fewer results
+        if search_params.get("strict_industry") and len(processed_results.get("companies", [])) == 0:
+            original_industry = search_params.get("original_industry", "your industry")
+            processed_results["strict_mode_message"] = (
+                f"I couldn't find verified {original_industry} companies in your area. "
+                f"Would you like me to: 1) Search a broader location, or 2) Look for related industries?"
+            )
+
         _update_state_with_search_results(
             state, processed_results, search_params, thread_id
         )
@@ -3123,7 +3236,17 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         state["workflow_step"] = "search_complete"
         
         logger.info(f"[{thread_id}] ✅ Search validation temporarily disabled - companies should flow through now")
-        
+
+        # STAGE:FINAL - Log final results with industries
+        final_companies = processed_results.get("companies", [])
+        final_industries = set()
+        for c in final_companies:
+            inds = c.get("industries", [])
+            if isinstance(inds, str):
+                inds = [inds]
+            final_industries.update(inds)
+        logger.info(f"[{request_id}] STAGE:FINAL total={len(final_companies)} industries={final_industries}")
+
         return state
         
     except Exception as e:
