@@ -144,83 +144,15 @@ The Career Advisor Bot is an AI-powered career guidance platform that helps user
 
 ## 3. System Architecture
 
-### 3.1 The Three-Layer Architecture
+### 3.1 The Three-Layer Architecture (Summary)
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                                                                              │
-│   ╔═══════════════════════════════════════════════════════════════════════╗ │
-│   ║                     PRESENTATION LAYER                                 ║ │
-│   ║                       (User Interface)                                 ║ │
-│   ╠═══════════════════════════════════════════════════════════════════════╣ │
-│   ║                                                                        ║ │
-│   ║   ┌──────────────────┐ ┌──────────────────┐ ┌──────────────────┐     ║ │
-│   ║   │                  │ │                  │ │                  │     ║ │
-│   ║   │   Chat Panel     │ │  Results Panel   │ │  Profile Modal   │     ║ │
-│   ║   │                  │ │                  │ │                  │     ║ │
-│   ║   │  ┌────────────┐  │ │  ┌────────────┐  │ │  Name: ______    │     ║ │
-│   ║   │  │ User msg   │  │ │  │ Company 1  │  │ │  Skills: ____    │     ║ │
-│   ║   │  ├────────────┤  │ │  ├────────────┤  │ │  Industry: __    │     ║ │
-│   ║   │  │ Bot reply  │  │ │  │ Company 2  │  │ │                  │     ║ │
-│   ║   │  ├────────────┤  │ │  ├────────────┤  │ │  [Save]          │     ║ │
-│   ║   │  │ [Type...] │  │ │  │ Recruiter 1│  │ │                  │     ║ │
-│   ║   │  └────────────┘  │ │  └────────────┘  │ │                  │     ║ │
-│   ║   └──────────────────┘ └──────────────────┘ └──────────────────┘     ║ │
-│   ║                                                                        ║ │
-│   ║   Tech: Next.js 15 • React 19 • TypeScript • Tailwind CSS             ║ │
-│   ║                                                                        ║ │
-│   ╚═══════════════════════════════════════════════════════════════════════╝ │
-│                                    │                                         │
-│                                    │ HTTP/REST                               │
-│                                    ▼                                         │
-│   ╔═══════════════════════════════════════════════════════════════════════╗ │
-│   ║                      BUSINESS LOGIC LAYER                              ║ │
-│   ║                     (Processing & AI Logic)                            ║ │
-│   ╠═══════════════════════════════════════════════════════════════════════╣ │
-│   ║                                                                        ║ │
-│   ║   ┌───────────────────────────────────────────────────────────────┐   ║ │
-│   ║   │                    LANGGRAPH WORKFLOW                          │   ║ │
-│   ║   │                                                                │   ║ │
-│   ║   │  ┌─────────┐   ┌─────────┐   ┌─────────┐   ┌─────────┐       │   ║ │
-│   ║   │  │Extract  │ → │Normalize│ → │ Route   │ → │ Search  │       │   ║ │
-│   ║   │  │(Gemini) │   │(Ontology│   │(Decide) │   │(Query)  │       │   ║ │
-│   ║   │  └─────────┘   └─────────┘   └─────────┘   └─────────┘       │   ║ │
-│   ║   │       │             │             │             │             │   ║ │
-│   ║   │       ▼             ▼             ▼             ▼             │   ║ │
-│   ║   │  "fintech"    "Financial     search vs    Companies &        │   ║ │
-│   ║   │               Technology"    clarify?     Recruiters         │   ║ │
-│   ║   │                                                                │   ║ │
-│   ║   └───────────────────────────────────────────────────────────────┘   ║ │
-│   ║                                                                        ║ │
-│   ║   Tech: Python • FastAPI • LangGraph • Google Gemini                  ║ │
-│   ║                                                                        ║ │
-│   ╚═══════════════════════════════════════════════════════════════════════╝ │
-│                                    │                                         │
-│                                    │ SQL/API                                 │
-│                                    ▼                                         │
-│   ╔═══════════════════════════════════════════════════════════════════════╗ │
-│   ║                         DATA LAYER                                     ║ │
-│   ║                    (Storage & Persistence)                             ║ │
-│   ╠═══════════════════════════════════════════════════════════════════════╣ │
-│   ║                                                                        ║ │
-│   ║   ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐      ║ │
-│   ║   │    SUPABASE     │  │     SQLITE      │  │    ONTOLOGIES   │      ║ │
-│   ║   │   PostgreSQL    │  │   Local File    │  │    JSON Files   │      ║ │
-│   ║   ├─────────────────┤  ├─────────────────┤  ├─────────────────┤      ║ │
-│   ║   │  companies      │  │  checkpoints    │  │  industries     │      ║ │
-│   ║   │  user_profiles  │  │  (conversation  │  │  professions    │      ║ │
-│   ║   │  conv_sessions  │  │   state)        │  │  skills         │      ║ │
-│   ║   │  jobs           │  │                 │  │  locations      │      ║ │
-│   ║   │  saved_companies│  │                 │  │  career_levels  │      ║ │
-│   ║   │  shortlisted_*  │  │                 │  │  + 10 more      │      ║ │
-│   ║   │  interaction_   │  │                 │  │                 │      ║ │
-│   ║   │    logs         │  │                 │  │                 │      ║ │
-│   ║   └─────────────────┘  └─────────────────┘  └─────────────────┘      ║ │
-│   ║                                                                        ║ │
-│   ╚═══════════════════════════════════════════════════════════════════════╝ │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+See **Quick Visual Summary** above for the canonical architecture diagram.
+
+| Layer | Technology | Purpose |
+|-------|------------|---------|
+| **Presentation** | Next.js 15, React 19, TypeScript, Tailwind CSS | Chat UI, Results Panel, Profile Modal |
+| **Business Logic** | Python, FastAPI, LangGraph, Google Gemini | 7 composite workflow nodes (extract → normalize → route → search/filter/clarify → respond) |
+| **Data** | Supabase (PostgreSQL), SQLite (checkpoints), JSON ontologies | Companies, profiles, jobs, saved items, conversation state, taxonomy definitions |
 
 ### 3.2 Companies Database Schema (29 columns)
 
@@ -289,111 +221,26 @@ View Jobs gating:
 
 ### 5.1 The Node Pipeline (How Messages Get Processed)
 
-> **Note:** This diagram shows the **conceptual processing flow** (12 logical steps).
-> The actual implementation consolidates these into **7 composite LangGraph nodes**:
-> `ingest_and_prepare`, `extract_and_normalize`, `decide_route`, `execute_search`,
-> `filter_context`, `clarify_user`, `generate_response`. See Section 16 for code mapping.
+> **Note:** The implementation uses **7 composite LangGraph nodes**. See Section 5.2 for the runtime node table.
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    LANGGRAPH WORKFLOW PIPELINE (v3.0)                        │
-│                   "The Journey of Your Message"                              │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│   START: User sends "Show me fintech companies"                              │
-│      │                                                                       │
-│      ▼                                                                       │
-│   ┌──────────────────────────────────────────────────────────────────────┐  │
-│   │  1. CHECK_USER                                                        │  │
-│   │     ────────────                                                      │  │
-│   │     Question: Is this a new or returning user?                        │  │
-│   │     Action: Load user profile if exists                               │  │
-│   └─────────────────────────────┬────────────────────────────────────────┘  │
-│                                 │                                            │
-│                                 ▼                                            │
-│   ┌──────────────────────────────────────────────────────────────────────┐  │
-│   │  2. EXTRACTION (Uses Google Gemini AI)                                │  │
-│   │     ──────────                                                        │  │
-│   │     Input: "Show me fintech companies"                                │  │
-│   │     Output: {intent: "search", industry: "fintech"}                   │  │
-│   └─────────────────────────────┬────────────────────────────────────────┘  │
-│                                 │                                            │
-│                                 ▼                                            │
-│   ┌──────────────────────────────────────────────────────────────────────┐  │
-│   │  3. NORMALIZATION                                                     │  │
-│   │     ─────────────                                                     │  │
-│   │     Input: "fintech"                                                  │  │
-│   │     Output: "Financial Technology" (canonical term)                   │  │
-│   │     Also: Adds synonyms ["fintech", "fin-tech", "finance tech"]      │  │
-│   └─────────────────────────────┬────────────────────────────────────────┘  │
-│                                 │                                            │
-│                                 ▼                                            │
-│   ┌──────────────────────────────────────────────────────────────────────┐  │
-│   │  4. CONTEXT_MEMORY                                                    │  │
-│   │     ──────────────                                                    │  │
-│   │     Action: Remember what user said before                            │  │
-│   │     Accumulates: Previous search criteria across turns               │  │
-│   └─────────────────────────────┬────────────────────────────────────────┘  │
-│                                 │                                            │
-│                                 ▼                                            │
-│   ┌──────────────────────────────────────────────────────────────────────┐  │
-│   │  5-7. SEMANTIC_PARSER → ACTION_INFERENCE → REFERENCE_RESOLVER        │  │
-│   │       ───────────────────────────────────────────────────────────    │  │
-│   │       Semantic: Analyze query patterns                                │  │
-│   │       Action: Predict what user wants                                 │  │
-│   │       Reference: Resolve "that company" → actual name                │  │
-│   └─────────────────────────────┬────────────────────────────────────────┘  │
-│                                 │                                            │
-│                                 ▼                                            │
-│   ┌──────────────────────────────────────────────────────────────────────┐  │
-│   │  8. HYBRID_ROUTING (The Decision Maker)                               │  │
-│   │     ──────────────                                                    │  │
-│   │     Decides: SEARCH, FILTER, CLARIFY, or RESPOND?                    │  │
-│   │                                                                       │  │
-│   │     ┌───────────────────────────────────────────────────────────┐    │  │
-│   │     │                                                           │    │  │
-│   │     │   "Show me fintech" ──────────────────▶ SEARCH            │    │  │
-│   │     │   "Which ones in London?" ────────────▶ CONTEXT_FILTER    │    │  │
-│   │     │   "Show me companies" ─────────────────▶ CLARIFY          │    │  │
-│   │     │   "What is Spotify?" ─────────────────▶ RESPOND           │    │  │
-│   │     │   "Tell me more about Wise" ──────────▶ RESPOND           │    │  │
-│   │     │                                                           │    │  │
-│   │     └───────────────────────────────────────────────────────────┘    │  │
-│   └─────────────────────────────┬────────────────────────────────────────┘  │
-│                                 │                                            │
-│              ┌──────────────────┼───────────────────┬────────────┐          │
-│              │                  │                   │            │          │
-│              ▼                  ▼                   ▼            ▼          │
-│   ┌────────────────┐  ┌────────────────┐  ┌────────────┐  ┌──────────┐     │
-│   │    SEARCH      │  │ CONTEXT_FILTER │  │ CLARIFY    │  │ RESPOND  │     │
-│   │                │  │                │  │            │  │ (Direct) │     │
-│   │  Query DB for  │  │  Filter shown  │  │  Ask user  │  │          │     │
-│   │  companies     │  │  companies by  │  │  for more  │  │  Answer  │     │
-│   │  with enriched │  │  refinement    │  │  info      │  │  info    │     │
-│   │  insights      │  │  criteria      │  │            │  │  queries │     │
-│   └───────┬────────┘  └───────┬────────┘  └─────┬─────┘  └────┬─────┘     │
-│           │                   │                 │              │           │
-│           └───────────────────┴─────────────────┴──────────────┘           │
-│                               │                                             │
-│                               ▼                                             │
-│   ┌──────────────────────────────────────────────────────────────────────┐  │
-│   │  11. RESPONSE_GENERATION (Uses Google Gemini AI)                      │  │
-│   │      ───────────────────                                              │  │
-│   │      Creates: Natural language response with company recommendations │  │
-│   └─────────────────────────────┬────────────────────────────────────────┘  │
-│                                 │                                            │
-│                                 ▼                                            │
-│   ┌──────────────────────────────────────────────────────────────────────┐  │
-│   │  12. FEEDBACK                                                         │  │
-│   │      ────────                                                         │  │
-│   │      Action: Log metrics for analytics                                │  │
-│   └─────────────────────────────┬────────────────────────────────────────┘  │
-│                                 │                                            │
-│                                 ▼                                            │
-│   END: Response sent to user with companies panel                           │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
+ingest_and_prepare → extract_and_normalize → decide_route
+                                                    │
+                    ┌───────────────────────────────┼───────────────────┐
+                    ▼                               ▼                   ▼
+              execute_search              filter_context          clarify_user
+                    │                               │                   │
+                    └───────────────────────────────┴───────────────────┘
+                                                    │
+                                                    ▼
+                                          generate_response → END
 ```
+
+**Routing Logic:** `decide_route` selects one of four paths:
+- **SEARCH**: New search with criteria → `execute_search`
+- **FILTER**: Refine existing results → `filter_context`
+- **CLARIFY**: Missing required info → `clarify_user`
+- **RESPOND**: Info query or greeting → `generate_response`
 
 ### 5.2 Node Quick Reference (v3.0)
 
@@ -421,49 +268,18 @@ View Jobs gating:
 
 **Legacy Node Mapping:** For detailed mapping of original 16 nodes to 7 composite nodes, see `docs/NODE_REDUCTION_IMPLEMENTATION.md`
 
-### 5.3 ConversationState Architecture
+### 5.3 State Contract (ConversationState)
 
-**File:** `backend/graph/state.py`
+**Canonical Schema:** `backend/graph/state.py`
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      CONVERSATIONSTATE FIELD OWNERSHIP                       │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  EXTRACTION NODE WRITES:                                                     │
-│  ───────────────────────                                                     │
-│  raw_extractions          List of {term, type_hint, field_hint, confidence} │
-│  extracted_fields         LEGACY - use normalized_fields instead            │
-│  extraction_metadata      {intent, confidence, dimensions}                   │
-│                                                                              │
-│  NORMALIZATION NODE WRITES:                                                  │
-│  ──────────────────────────                                                  │
-│  normalized_fields        Canonical display names (e.g., "Finance & Insurance") │
-│  normalized_keys          Ontology keys for graph joins (e.g., "finance_insurance") │
-│  normalization_metadata   {field_results, synonyms_for_search, standard_codes}    │
-│                                                                              │
-│  SEARCH NODE WRITES:                                                         │
-│  ────────────────────                                                        │
-│  query_results            Raw database results                               │
-│  enriched_results         Companies with match scores, reasons               │
-│  shown_companies          Quick-access list for reference resolution        │
-│                                                                              │
-│  RESPONSE NODE WRITES:                                                       │
-│  ─────────────────────                                                       │
-│  response                 Natural language response text                     │
-│  panel_data               Structured data for UI company panel               │
-│  response_metadata        Quality metrics, timing                            │
-│                                                                              │
-│  CONTEXT (Cross-Node):                                                       │
-│  ─────────────────────                                                       │
-│  conversation_context     Accumulated context across turns                   │
-│  active_context           Current working memory (sticky location/industry)  │
-│  profile                  User profile data                                  │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+**Key Fields by Node:**
+- **Extraction**: `raw_extractions` (surface forms), `extraction_metadata` (intent, confidence)
+- **Normalization**: `normalized_fields` (canonical display names), `normalized_keys` (ontology join keys—never computed from names)
+- **Search**: `query_results`, `enriched_results`, `shown_companies` (UI state)
+- **Response**: `response`, `panel_data`, `response_metadata`
+- **Cross-Node**: `conversation_context` (multi-turn), `active_context` (sticky filters), `profile`
 
-**Key Design Principle:** `normalized_keys` contains ontology dictionary keys (e.g., `"finance_insurance"`), not values computed from canonical names. This guarantees graph join correctness.
+**Key Invariant:** `normalized_keys` contains ontology dictionary keys (e.g., `"finance_insurance"`), never computed from canonical names. This guarantees graph join correctness.
 
 ### 5.4 Hexagonal Architecture (v3.1 - Domain Separation)
 
@@ -538,7 +354,7 @@ View Jobs gating:
 | `nodes_v3/` | `domains/`, `core/`, `services/`, `graph/state.py` | `graph/nodes/` (old structure) |
 | `domains/` | `core/`, `services/`, `utils/` | `graph/` anything, LangGraph |
 
-**Tests:** `backend/tests/invariants/` (94 tests across 8 files enforce state, routing, and import boundaries)
+**Tests:** `backend/tests/invariants/` (8 invariant test files enforce state, routing, and import boundaries)
 
 #### Benefits of This Architecture
 
@@ -645,177 +461,22 @@ User Message → classify_turn_with_fallback()
 
 ### 5.7 State Management Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    STATE MANAGEMENT - SINGLE SOURCES OF TRUTH               │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  DATA                      CANONICAL LOCATION              WRITTEN BY       │
-│  ────                      ──────────────────              ──────────       │
-│                                                                              │
-│  Raw Extractions     →     raw_extractions                 extraction.py    │
-│  (surface forms)           {"target_industry": "fintech"}                   │
-│                                                                              │
-│  Normalized Values   →     normalized_fields               normalization.py │
-│  (canonical names)         {"target_industry": "Finance..."}                │
-│                                                                              │
-│  Normalized Keys     →     normalized_keys                 normalization.py │
-│  (ontology node keys)      {"target_industry": "finance_insurance"}         │
-│                                                                              │
-│  Shown Companies     →     conversation_context            post_search_     │
-│  (full objects)            ["shown_companies"]             context.py       │
-│                                                                              │
-│  Turn Classification →     extraction_metadata             extraction.py    │
-│                            ["turn_classification"]         (turn_utils)     │
-│                            ["turn_type"]                                    │
-│                                                                              │
-│  Search Parameters   →     SearchContext dataclass         context_         │
-│                            (via get_search_context)        memory.py        │
-│                                                                              │
-│  Current Search      →     conversation_context            context_         │
-│  Criteria                  ["current_search"]              memory.py        │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-**Multi-Turn Refinement Flow:**
-```
-Turn 1: "Show me fintech in Europe"
-    → extraction (intent=search_companies, turn_type=new_search)
-    → hybrid_routing → SEARCH
-    → shown_companies populated
-
-Turn 2: "Which ones are in London?"
-    → extraction (intent=search_companies, turn_type=refinement)
-    → hybrid_routing detects: turn_type=refinement + shown_companies > 0
-    → Routes to CONTEXT_FILTER (not SEARCH)
-    → Filters existing companies without new database query
-
-Turn 3: "Tell me more about Wise"
-    → extraction (intent=explore_company)
-    → hybrid_routing → RESPONSE_GENERATION
-    → Uses shown_companies to find company details
-```
+See **Section 5.3** for the state contract (ConversationState field ownership).
 
 **Architectural Principles:**
 1. **Single Source of Truth:** Each piece of state has exactly one canonical location
-2. **No Fallback Chains:** Readers access data from one location, not multiple fallbacks
-3. **Clear Ownership:** Each node writes to specific state fields (documented in state.py)
-4. **Turn Classification Drives Routing:** `extraction_metadata["turn_classification"]` is authoritative
+2. **Clear Ownership:** Each node writes to specific state fields (documented in `state.py`)
+3. **Turn Classification Drives Routing:** `extraction_metadata["turn_classification"]` is authoritative
 
-### 5.8 Search Architecture
-
-**Module:** `backend/graph/nodes/search/`
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│              PARALLEL SEARCH ORCHESTRATOR                   │
-│                                                             │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
-│  │ COMPANIES   │  │ RECRUITERS  │  │   EVENTS    │        │
-│  │ (parallel)  │  │ (parallel)  │  │ (parallel)  │        │
-│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘        │
-│         └────────────────┴────────────────┘                │
-│                    asyncio.gather()                         │
-└─────────────────────────────────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│           MULTI-STRATEGY CASCADE                            │
-│                                                             │
-│  EXACT → FUZZY → SEMANTIC → BROAD → LLM FALLBACK           │
-│  (tries each until results found)                           │
-│                                                             │
-│  + KEY-FIRST LOOKUP (Phase 1A, 2024-12-20)                  │
-│    If normalized_keys.target_industry exists:               │
-│      → get_db_label_terms(key) returns canonical names      │
-│      → Uses ONLY canonical names for DB search (no synonyms)│
-│    Else: Falls back to string-based search (backward compat)│
-│                                                             │
-│  + filters.py (location, enriched filters)                  │
-│  + helpers.py (industry variations, semantic keywords)      │
-└─────────────────────────────────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│           PROCESSING & RANKING                              │
-│                                                             │
-│  • dedup.py: Remove duplicates, normalize names             │
-│  • intent_filter.py: Filter by PRODUCER vs USER intent      │
-│  • scoring.py: Simple 6-factor relevance scoring            │
-└─────────────────────────────────────────────────────────────┘
-```
-
-**Module Structure:**
-```
-backend/graph/nodes/search/
-├── __init__.py              # Search orchestrator
-├── companies.py             # Company search API
-├── events.py                # Events search (Grounded)
-├── legacy.py                # Backward compatibility
-├── scoring.py               # Ranking/scoring functions
-│
-├── strategies/              # Search strategy modules
-│   ├── exact.py
-│   ├── fuzzy.py
-│   ├── semantic.py
-│   ├── broad.py
-│   ├── llm_fallback.py
-│   ├── filters.py
-│   └── helpers.py
-│
-├── processing/              # Post-processing
-│   ├── dedup.py
-│   └── intent_filter.py     # ✨ Intent verification
-│
-└── ranking/                 # Ranking interface
-    └── __init__.py
-```
-
-### 5.9 Search & Jobs Architecture (Updated 2024-12-24) ✅
+### 5.8 Search & Jobs Architecture (DB-First)
 
 **Two-Stage Architecture:**
+- **Stage 1 (Chat/Browse):** Query Supabase `companies` with normalized criteria (industry, location, preferences)
+- **Stage 2 (View Jobs):** Query Supabase `jobs` by `company_id`, `status=open`, `last_seen_at < 60 days`
 
-```
-STAGE 1: Company Search (Chat/Matches)
-┌─────────────────────────────────────────────────────┐
-│  Source: Supabase `companies` table                 │
-│  Filter BY: Industry + Location + Preferences       │
-│  ✅ "Financial Technology" in Amsterdam             │
-│  ✅ Offers visa sponsorship                         │
-│  ✅ Company type, size, tech stack                  │
-│                                                     │
-│  Result: Companies matching criteria                │
-└─────────────────────────────────────────────────────┘
-                    │
-                    ▼
-STAGE 2: Job Discovery (View Jobs - DB-First)
-┌─────────────────────────────────────────────────────┐
-│  Source: Supabase `jobs` table                      │
-│  Trigger: User clicks "View Jobs" on company        │
-│                                                     │
-│  Query: jobs WHERE company_id = X                   │
-│         AND status = 'open'                         │
-│         AND last_seen_at > now() - 60 days          │
-│                                                     │
-│  Result: Real job listings from database            │
-└─────────────────────────────────────────────────────┘
-```
+**Key Design (2024-12-24):** Jobs sourced from database, not web search (reliability, performance, accuracy).
 
-**Key Design Decision (2024-12-24):**
-Jobs are sourced from the database `jobs` table, not from web search. This ensures:
-- ✅ **Reliability:** No hallucinated job listings or broken URLs
-- ✅ **Performance:** Fast database queries vs slow web scraping
-- ✅ **Accuracy:** Pre-verified job data with valid application URLs
-
-**Implementation:**
-- **Endpoint:** `POST /api/companies/{name}/jobs`
-- **Source:** Supabase `jobs` table
-- **Freshness:** 60-day rolling window (last_seen_at filter)
-
-### 5.10 Scoring System
-
-**Architecture:** Simple 6-factor scoring based on real database fields only.
+**6-Factor Scoring (real DB fields only):**
 
 | Factor | Weight | Data Source |
 |--------|--------|-------------|
@@ -827,78 +488,17 @@ Jobs are sourced from the database `jobs` table, not from web search. This ensur
 | Company maturity | +0.05 | `company.founded` (age-based) |
 | Base score | 0.20 | Always applied |
 
-**Match Quality Thresholds:** Excellent: ≥0.85 | Good: ≥0.70 | Decent: ≥0.55 | Poor: ≥0.40
+**Match Thresholds:** Excellent ≥0.85 | Good ≥0.70 | Decent ≥0.55 | Poor ≥0.40
 
-**Key Files:**
-- `backend/graph/nodes/search/scoring.py` - Core scoring logic (~360 lines)
-- `backend/graph/nodes/search/config.py` - Thresholds and search configuration
+**Key Files:** `backend/graph/nodes/search/scoring.py`, `config.py`
 
-**Design Principle:** Only score on fields that exist in the database. No phantom fields or hypothetical data.
-
-### 5.11 Preference Filtering Architecture ✅
-
-Two-tier preference filtering:
-
-| Tier | System | Implementation |
-|------|--------|----------------|
-| **Database** | Supabase | WHERE clauses: visa, salary, language |
-| **LLM Fallback** | Gemini | Prompt constraints: "MUST offer..." |
-
-**Preferences Supported:** `visa_sponsorship`, `min_salary`, `working_language`
-
-**Profile Fallback:** Query values override profile values (query > profile)
-
-**Files:** `filters.py`, `legacy.py`
-
-### 5.12 Intent-Aware Search Pipeline
-
-Distinguishes companies that **PRODUCE** vs **USE** a technology (e.g., Intel vs Dell for "semiconductor").
-
-| Stage | Component | Function |
-|-------|-----------|----------|
-| 1 | `llm_fallback.py` | Intent-aware prompt: "INCLUDE producers, EXCLUDE users" |
-| 2 | `intent_filter.py` | Post-retrieval: KNOWN_PRODUCERS/USERS lookup + description analysis |
-| 3 | `metrics.py` | Telemetry: Alert if match_rate < 50% (concept drift) |
-
-**Test Coverage:** 23 tests in `tests/integration/test_concept_accuracy.py`
+*Detailed search strategies, module layout, and intent-filter pipeline: See Appendix C.*
 
 ---
 
 ## 6. Memory Architecture
 
 ### 6.1 Two Types of Memory
-
-The bot has two memory systems, like human short-term and long-term memory:
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         MEMORY ARCHITECTURE                                  │
-│                  "How the Bot Remembers Things"                              │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│   ┌───────────────────────────────┐    ┌───────────────────────────────┐   │
-│   │     SHORT-TERM MEMORY         │    │     LONG-TERM MEMORY          │   │
-│   │       (Checkpointer)          │    │         (Store)               │   │
-│   ├───────────────────────────────┤    ├───────────────────────────────┤   │
-│   │                               │    │                               │   │
-│   │  SCOPE: One conversation      │    │  SCOPE: Forever               │   │
-│   │                               │    │                               │   │
-│   │  STORAGE: SQLite              │    │  STORAGE: InMemory/Postgres   │   │
-│   │                               │    │                               │   │
-│   │  CONTAINS:                    │    │  CONTAINS:                    │   │
-│   │  • Current chat messages      │    │  • User preferences           │   │
-│   │  • Companies shown this       │    │  • Past searches              │   │
-│   │    session                    │    │  • Learned behaviors          │   │
-│   │  • Search context (canonical) │    │  • Profile data               │   │
-│   │  • Current extracted info     │    │                               │   │
-│   │                               │    │                               │   │
-│   │  ANALOGY:                     │    │  ANALOGY:                     │   │
-│   │  "What we're discussing NOW"  │    │  "What I know about you"      │   │
-│   │                               │    │                               │   │
-│   └───────────────────────────────┘    └───────────────────────────────┘   │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
 
 | Type | Storage | Scope | Contains |
 |------|---------|-------|----------|
@@ -907,73 +507,17 @@ The bot has two memory systems, like human short-term and long-term memory:
 
 ### 6.2 Long-Term Memory Namespaces
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                     LONG-TERM MEMORY NAMESPACES                              │
-│                                                                              │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│   USER_ID: "john_doe_123"                                                    │
-│   │                                                                          │
-│   ├── SEMANTIC (Facts about the user)                                        │
-│   │   │                                                                      │
-│   │   ├── skills: ["Python", "React", "Machine Learning"]                   │
-│   │   ├── preferences: {remote_work: true, startup: true}                   │
-│   │   └── profile: {industry: "tech", experience: "5 years"}                │
-│   │                                                                          │
-│   ├── EPISODIC (Past interactions)                                           │
-│   │   │                                                                      │
-│   │   ├── search_001: {query: "fintech", results: 10, date: "2025-11-28"}  │
-│   │   ├── search_002: {query: "AI startups", results: 8, date: "2025-11-29"}│
-│   │   └── liked_companies: ["Stripe", "OpenAI"]                             │
-│   │                                                                          │
-│   └── PROCEDURAL (Learned behaviors)                                         │
-│       │                                                                      │
-│       ├── preferred_company_size: "startup" (learned from searches)         │
-│       └── search_patterns: {usually_filters_by_location: true}              │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+Per-user namespace structure:
+- **SEMANTIC**: Skills, preferences, profile (facts about the user)
+- **EPISODIC**: Past searches, liked companies, interaction history
+- **PROCEDURAL**: Learned behaviors (preferred company size, search patterns)
 
-### 6.3 How Memory Works Across Sessions
+### 6.3 Cross-Session Memory Flow
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        MEMORY IN ACTION                                      │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│   SESSION 1 (Monday)                                                         │
-│   ──────────────────                                                         │
-│   User: "Show me fintech companies in Amsterdam"                             │
-│                     │                                                        │
-│                     ▼                                                        │
-│   ┌─────────────────────────────────────────┐                               │
-│   │ SHORT-TERM: Stores conversation         │                               │
-│   │ LONG-TERM:  Stores episode "fintech     │                               │
-│   │             search in Amsterdam"        │                               │
-│   └─────────────────────────────────────────┘                               │
-│                                                                              │
-│   ═══════════════════════════════════════════════════════════════════════   │
-│   (User closes browser, comes back a week later)                            │
-│   ═══════════════════════════════════════════════════════════════════════   │
-│                                                                              │
-│   SESSION 2 (Next Monday)                                                    │
-│   ───────────────────────                                                    │
-│   User: "Show me similar companies"                                          │
-│                     │                                                        │
-│                     ▼                                                        │
-│   ┌─────────────────────────────────────────┐                               │
-│   │ SHORT-TERM: Empty (new session)         │                               │
-│   │ LONG-TERM:  Retrieves "fintech +        │                               │
-│   │             Amsterdam" preference       │                               │
-│   │             → Bot knows what to search! │                               │
-│   └─────────────────────────────────────────┘                               │
-│                                                                              │
-│   Bot: "Based on your previous interest in fintech companies in Amsterdam,  │
-│         here are some similar companies..."                                  │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+- **Session Start**: Short-term empty; long-term loads user profile and preferences
+- **During Session**: Checkpointer stores conversation state per thread
+- **Session End**: Long-term store updates with new preferences/episodes
+- **Returning User**: "Show me similar companies" → retrieves prior fintech+Amsterdam context
 
 ---
 
@@ -1014,46 +558,16 @@ The bot has two memory systems, like human short-term and long-term memory:
 | **coverage_report.json** | Current coverage metrics vs baseline |
 | **audit_report.json** | Audit findings and recommendations |
 
-### 7.2 Ontology Structure Examples
+### 7.2 Ontology Structure
 
-**Industry Entry** (from `industries.json`):
-```json
-{
-  "financial_technology": {
-    "canonical_name": "Financial Technology",
-    "description": "Technology-enabled financial services, payments, and digital banking",
-    "naics_codes": ["5239", "5221"],
-    "nace_codes": ["64.19", "66.19"],
-    "synonyms": ["fintech", "fin-tech", "financial tech"],
-    "subcategories": {
-      "payments": {
-        "canonical_name": "Payment Processing & Digital Payments",
-        "synonyms": ["payment processing", "digital payments"],
-        "confidence": 0.95
-      }
-    }
-  }
-}
-```
+**Entry Format:** Each ontology entry contains:
+- `key` (stable join key, e.g., `"software_developers"`)
+- `canonical_name` (display name, e.g., `"Software Developers"`)
+- `synonyms` (alternative terms for lookup)
+- `external_ids` (NAICS, NACE, ISCO codes where applicable)
+- `subcategories` (nested specializations)
 
-**Profession Entry** (from `professions.json`):
-```json
-{
-  "software_developers": {
-    "canonical_name": "Software Developers",
-    "description": "Design, develop, test, and maintain software applications",
-    "isco_major_group": "2",
-    "synonyms": ["developer", "software engineer", "programmer"],
-    "subcategories": {
-      "backend_developers": {
-        "canonical_name": "Backend Developers",
-        "isco_code": "2514",
-        "confidence": 0.95
-      }
-    }
-  }
-}
-```
+*Full JSON examples: See Appendix D.*
 
 ### 7.3 Ontology Cache
 
@@ -1293,117 +807,9 @@ Future taxonomy backfill improves explainability without breaking traversal.
 - Intent alignment validation catches irrelevant LLM hallucinations
 - Unified quality standards for database queries and LLM-generated companies
 
-### 7.8 Graph Enrich Integration (December 2024)
+### 7.8 Graph Enrich Integration
 
-**Purpose:** Enhance company cards with statistical career intelligence from P→I and P→I→P graph walks.
-
-#### Data Flow
-
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     GRAPH ENRICH PIPELINE                                │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                          │
-│  Enrichment Node (after compute_full_intelligence)                       │
-│       │                                                                  │
-│       ▼                                                                  │
-│  ┌─────────────────────────────────────────────────────────────────┐    │
-│  │  1. GET PROFESSION KEY                                          │    │
-│  │     normalized_keys.current_role OR profile.target_role         │    │
-│  └─────────────────────────────────────────────────────────────────┘    │
-│       │                                                                  │
-│       ▼                                                                  │
-│  ┌─────────────────────────────────────────────────────────────────┐    │
-│  │  2. GET INDUSTRY KEY (with per-batch caching)                   │    │
-│  │     company.industry → ontology_cache.lookup_term()             │    │
-│  │     Cache hit: O(1) | Cache miss: ontology lookup               │    │
-│  └─────────────────────────────────────────────────────────────────┘    │
-│       │                                                                  │
-│       ▼                                                                  │
-│  ┌─────────────────────────────────────────────────────────────────┐    │
-│  │  3. P→I EMPLOYMENT SHARE                                        │    │
-│  │     CareerGraphService.get_industries(profession_key)           │    │
-│  │     Find match for company's industry_key                       │    │
-│  │     If weight > 0:                                              │    │
-│  │       career_intelligence.industry_fit.employment_share = weight│    │
-│  │       career_intelligence.industry_fit.explanation =            │    │
-│  │         "35% of Software Developers work in Information Technology"│  │
-│  └─────────────────────────────────────────────────────────────────┘    │
-│       │                                                                  │
-│       ▼                                                                  │
-│  ┌─────────────────────────────────────────────────────────────────┐    │
-│  │  4. P→I→P ADJACENT ROLES (only if career_paths empty)           │    │
-│  │     CareerGraphService.get_adjacent_roles(profession_key)       │    │
-│  │     career_intelligence.career_paths = [role.to_name, ...]      │    │
-│  └─────────────────────────────────────────────────────────────────┘    │
-│                                                                          │
-└─────────────────────────────────────────────────────────────────────────┘
-```
-
-#### Backend Integration
-
-**File:** `backend/graph/nodes/enrichment/enrichment.py`
-**Service:** `backend/services/career_graph_service.py`
-
-```python
-# Enrich existing career_intelligence with graph data
-if profession_key and career_intelligence:
-    graph_service = get_career_graph_service()
-
-    # P→I: Get employment share for company's industry
-    industries = graph_service.get_industries(profession_key, limit=10)
-    company_industry_key = _get_cached_industry_key(company_industry)
-
-    if match and match.weight > 0:
-        career_intelligence["industry_fit"]["employment_share"] = match.weight
-        career_intelligence["industry_fit"]["explanation"] = (
-            f"{int(match.weight * 100)}% of {prof_display} work in {match.to_name}"
-        )
-
-    # P→I→P: Get adjacent roles (preserve existing if set)
-    if not career_intelligence.get("career_paths"):
-        adjacent = graph_service.get_adjacent_roles(profession_key, limit=5)
-        career_intelligence["career_paths"] = [r.to_name for r in adjacent]
-```
-
-#### Frontend Display
-
-**Feature Flag:** `NEXT_PUBLIC_SHOW_GRAPH_ENRICH=true`
-
-| Component | Element | Condition |
-|-----------|---------|-----------|
-| `OpportunityCardHeader.tsx` | Industry Fit badge ("Industry fit: 35%") | `employment_share > 0` |
-| `OpportunityValueSection.tsx` | Explanation line (italic, muted) | `employment_share > 0` AND `explanation` exists |
-| `OpportunityDetailsSection.tsx` | Similar roles (comma-separated, max 3) | `career_paths.length > 0` |
-
-**UX Rules:**
-- No fallback text ("Unknown", "Common") - omit entirely if no data
-- Badge only shows percentage, no qualitative labels
-- Similar roles capped at 3 for visual density
-- All elements hidden when flag is OFF
-
-#### Metrics (Granular MISS Breakdown)
-
-```python
-GRAPH_ENRICH_METRICS = {
-    "hit": 0,                    # employment_share OR career_paths set
-    "miss_no_profession": 0,     # No profession_key available
-    "miss_industry_unresolved": 0,  # Industry key lookup failed
-    "miss_no_p2i_match": 0,      # Industry resolved but not in P→I list
-    "error": 0,                  # Service threw exception
-}
-```
-
-**Logging:**
-```
-[thread_id] GraphEnrich: HIT=7 MISS(prof=0, ind=2, p2i=1) ERROR=0 latency=12ms
-```
-
-#### Performance
-
-- **Industry key cache:** Per-enrichment-batch, avoids repeated ontology lookups
-- **Expected latency:** <5ms per company (in-memory graph service)
-- **Graceful degradation:** Service failures leave existing `career_intelligence` unchanged
+Implemented in enrichment/services. See **Section 10.3** for pipeline and frontend display rules.
 
 ---
 
@@ -1646,62 +1052,9 @@ GRAPH_ENRICH_METRICS = {
 
 **Company Status Flow:** `interested → applied → interviewing → offer/rejected`
 
-### 9.4 API Endpoints
+### 9.5 API Endpoints
 
-```
-SAVED COMPANIES
-───────────────
-POST   /api/companies/save                    Save company from chat
-GET    /api/companies/saved                   Get all saved companies
-PATCH  /api/companies/saved/{id}/status       Update company status
-
-JOBS DISCOVERY & SHORTLISTING
-─────────────────────────────
-POST   /api/companies/{name}/jobs             Get jobs from DB (60-day window)
-POST   /api/jobs/shortlist                    Add job to shortlist
-GET    /api/jobs/shortlist                    Get shortlisted jobs
-DELETE /api/jobs/shortlist/{id}               Remove from shortlist
-
-NETWORKING INTELLIGENCE
-───────────────────────
-POST   /api/jobs/connect-engage               Generate networking guidance
-       Returns: target_connections, recruiters, strategies, events
-
-PORTFOLIO (prefix: /portfolio)
-──────────────────────────────
-POST   /portfolio/generate                    Generate portfolio from profile
-POST   /portfolio/regenerate                  Regenerate with new template
-GET    /portfolio/templates                   List available templates
-GET    /portfolio/field-mappings              Get field mapping config
-GET    /portfolio/preview/{user_id}           Preview portfolio
-
-USER INTERACTIONS (prefix: /api)
-────────────────────────────────
-POST   /api/feedback                          Submit feedback
-GET    /api/feedback/history                  Get feedback history
-GET    /api/feedback/analytics                Feedback analytics
-POST   /api/bookmarks                         Create bookmark
-GET    /api/bookmarks                         List bookmarks
-PUT    /api/bookmarks/{id}                    Update bookmark
-DELETE /api/bookmarks/{id}                    Delete bookmark
-POST   /api/reports                           Generate report
-GET    /api/reports/{id}/status               Report status
-GET    /api/reports                           List reports
-POST   /api/session/validate                  Validate session
-
-ADMIN (prefix: /admin)
-──────────────────────
-GET    /admin/users                           List users
-GET    /admin/audit-logs                      Get audit logs
-GET    /admin/analytics                       System analytics
-POST   /admin/set-role                        Set user role
-GET    /user/role                             Get current user role
-
-DEBUG (dev only)
-────────────────
-GET    /debug/context/{thread_id}             Inspect conversation context
-GET    /chat/progress/{session_id}            SSE progress stream
-```
+See **Section 12.2** for the complete as-built endpoint list (50 total) and router mounts.
 
 ### 9.5 Frontend Components
 
@@ -2163,7 +1516,7 @@ KEY FILES:
   State Schema:      backend/graph/state.py
   Turn Classification: backend/domains/conversation/turn_classification.py (SINGLE SOURCE!)
   LLM Config:        backend/core/llm.py (NEVER duplicate genai.configure!)
-  Invariant Tests:   backend/tests/invariants/ (94 tests guard state/routing/imports)
+  Invariant Tests:   backend/tests/invariants/ (8 test files guard state/routing/imports)
 
 IMPORTANT RULES:
   1. ALWAYS activate venv before running Python
@@ -2282,24 +1635,10 @@ backend/_deprecated/
 - **`route_after_ingest()`** - Route to extraction or direct response
 - **`route_after_decide()`** - Route to search/filter/clarify/response based on intent
 
-### Frontend Components (React/Next.js)
+### Frontend Entry Points (High Level)
 
-#### Main Pages
-- **`app/page.tsx`** - Home page rendering MainLayout
-- **`app/auth/login/page.tsx`** - Login page with Supabase authentication
-- **`app/auth/signup/page.tsx`** - Signup page with Supabase authentication
-- **`app/layout.tsx`** - Root layout with global providers
-
-#### Core Components
-- **`components/layout/MainLayout.tsx`** - Main application layout orchestrator
-- **`components/chat/ChatInterface.tsx`** - Primary chat interface component
-- **`components/chat/ChatInput.tsx`** - Message input with send functionality
-- **`components/chat/MessageBubble.tsx`** - Individual message display
-- **`components/chat/ActionBar.tsx`** - Chat action buttons and controls
-- **`components/sidebar/Sidebar.tsx`** - Navigation sidebar with user controls
-- **`components/profile/ProfileModal.tsx`** - User profile management modal
-- **`components/companies/CompaniesPanel.tsx`** - Display searched companies in side panel
-- **`components/portfolio/PortfolioRenderer.tsx`** - Render dynamic user portfolios
+- **Next.js App Router:** `frontend/app/` (pages, layouts, auth)
+- **Primary Surfaces:** Chat interface, Results/Companies panel, Profile modal, Saved/Kanban view, Portfolio preview
 
 ### Backend Services
 
@@ -2425,3 +1764,56 @@ ls -la backend/_deprecated/
 ```
 
 **Last Audit:** 2024-12-25
+
+---
+
+## Appendix (Reference / Detailed Design)
+
+This appendix contains detailed implementation content moved from the main body to keep the architecture document readable.
+
+### Appendix A: Full Conceptual 12-Step Workflow Diagram
+
+*Historical/explanatory diagram of message processing flow. See Section 5.1 for runtime-accurate 7-node view.*
+
+### Appendix B: ConversationState Field Ownership Chart
+
+*Detailed field-by-field ownership table. See Section 5.3 for summary.*
+
+### Appendix C: Search Pipeline Details
+
+Detailed search architecture including:
+- Multi-strategy cascade: EXACT → FUZZY → SEMANTIC → BROAD → LLM FALLBACK
+- Module structure: `backend/graph/nodes/search/` with strategies/, processing/, ranking/
+- Intent-filter pipeline: Producer vs User distinction (e.g., Intel vs Dell for "semiconductor")
+- Preference filtering: Two-tier (Database WHERE + LLM prompt constraints)
+
+### Appendix D: Ontology Examples
+
+**Industry Entry Example** (`industries.json`):
+```json
+{
+  "financial_technology": {
+    "canonical_name": "Financial Technology",
+    "naics_codes": ["5239", "5221"],
+    "synonyms": ["fintech", "fin-tech"]
+  }
+}
+```
+
+**Profession Entry Example** (`professions.json`):
+```json
+{
+  "software_developers": {
+    "canonical_name": "Software Developers",
+    "isco_major_group": "2",
+    "synonyms": ["developer", "software engineer"]
+  }
+}
+```
+
+### Appendix E: Historical Notes / Deprecated Pipeline Details
+
+See `backend/_deprecated/README.md` for deprecated code including:
+- Serper web search service
+- Grounded job search service
+- Live job checker (career page scraper)
