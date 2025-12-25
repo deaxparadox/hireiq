@@ -123,13 +123,14 @@ describe('getTierBadgeConfig', () => {
   });
 
   describe('Legacy fallback - no tier data', () => {
-    it('returns empty config when no tier fields are present', () => {
+    it('returns Unverified when no tier fields are present', () => {
+      // When no provenance data is available, default to Unverified
       const input: TierBadgeInput = {};
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('');
-      expect(config.bgClass).toBe('');
-      expect(config.textClass).toBe('');
+      expect(config.label).toBe('Unverified');
+      expect(config.bgClass).toBe('bg-gray-50');
+      expect(config.textClass).toBe('text-gray-400');
     });
 
     it('shows "Jobs unavailable" for verified company with no tier and no job signals', () => {
