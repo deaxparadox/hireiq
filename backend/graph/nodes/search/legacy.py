@@ -515,6 +515,10 @@ async def _supabase_exact_match(
                 def add_flexible_industry_search(term: str):
                     industry_conditions.append(f"industries.cs.{{{term}}}")
 
+                    # STRICT MODE: Skip keyword expansion that broadens search
+                    if filters.get("strict_industry"):
+                        return
+
                     keywords = []
                     if "&" in term:
                         parts = [p.strip() for p in term.split("&")]
@@ -2788,13 +2792,13 @@ async def _post_process_search_results(
     }
     
     logger.info(f"[{thread_id}] Final processed: {len(companies)} companies")
-    
+
     near_exhaustion_message = None
     if is_continuation and len(companies) < MAX_COMPANIES_PER_SEARCH // 2 and len(companies) > 0:
         total_shown_after = shown_companies_count + len(companies)
         near_exhaustion_message = f"Here are {len(companies)} more companies. Note that we're reaching the end of available matches for your criteria."
         logger.info(f"[{thread_id}] NEAR EXHAUSTION WARNING: Only {len(companies)} new companies, total will be {total_shown_after}")
-    
+
     return {
         "success": True,
         "companies": companies,
