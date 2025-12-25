@@ -4,6 +4,7 @@
 import {
   getTierBadgeConfig,
   isViewJobsDisabled,
+  computeVerifiedStatus,
   type TierBadgeInput,
 } from '../TierBadge';
 
@@ -131,14 +132,32 @@ describe('getTierBadgeConfig', () => {
       expect(config.textClass).toBe('');
     });
 
-    it('returns empty config for verified company with no tier assigned', () => {
+    it('shows "Jobs unavailable" for verified company with no tier and no job signals', () => {
+      // DB company (verified via is_verified) but no tier or job data
       const input: TierBadgeInput = {
         is_verified: true,
-        // tier is undefined - legacy company without tiering
+        // tier is undefined, no job signals - we didn't compute jobs
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('');
+      // Neutral state: don't claim "no matching jobs" when job matching didn't run
+      expect(config.label).toBe('Jobs unavailable');
+      expect(config.tooltip).toContain('not available');
+    });
+
+    it('shows "No matching jobs" only when job matching explicitly ran', () => {
+      // DB company with explicit job signals showing 0 matches
+      const input: TierBadgeInput = {
+        is_verified: true,
+        has_matching_jobs: false,
+        matching_job_count: 0,
+        // tier is undefined but job matching ran
+      };
+      const config = getTierBadgeConfig(input);
+
+      // Job matching ran and returned 0 - show "No matching jobs"
+      expect(config.label).toBe('No matching jobs');
+      expect(config.tooltip).toContain('Verified company');
     });
   });
 });
@@ -234,5 +253,206 @@ describe('Tier badge label consistency', () => {
 
     // Exact text - NOT "Not verified" or "Unknown"
     expect(config.label).toBe('Unverified');
+  });
+});
+
+/**
+ * VERIFICATION CONTRACT TESTS
+ *
+ * These tests lock the invariant: DB companies (source='db' OR company_id present)
+ * should NEVER display "Unverified". This prevents false UX bug reports.
+ */
+describe('Verification Contract - DB companies never show Unverified', () => {
+  describe('computeVerifiedStatus', () => {
+    it('returns true when source is "db"', () => {
+      const input: TierBadgeInput = {
+        source: 'db',
+        // No company_id, no is_verified
+      };
+      expect(computeVerifiedStatus(input)).toBe(true);
+    });
+
+    it('returns true when source is "DB" (case-insensitive)', () => {
+      const input: TierBadgeInput = {
+        source: 'DB',
+      };
+      expect(computeVerifiedStatus(input)).toBe(true);
+    });
+
+    it('returns true when source is "database" (legacy variant)', () => {
+      const input: TierBadgeInput = {
+        source: 'database',
+      };
+      expect(computeVerifiedStatus(input)).toBe(true);
+    });
+
+    it('returns true when source is "Database" (case-insensitive)', () => {
+      const input: TierBadgeInput = {
+        source: 'Database',
+      };
+      expect(computeVerifiedStatus(input)).toBe(true);
+    });
+
+    it('returns true when company_id is present', () => {
+      const input: TierBadgeInput = {
+        company_id: 'abc-123',
+        // source is undefined, is_verified is undefined
+      };
+      expect(computeVerifiedStatus(input)).toBe(true);
+    });
+
+    it('returns true when is_verified is explicitly true', () => {
+      const input: TierBadgeInput = {
+        is_verified: true,
+        // No source, no company_id
+      };
+      expect(computeVerifiedStatus(input)).toBe(true);
+    });
+
+    it('returns false for LLM-sourced companies without company_id', () => {
+      const input: TierBadgeInput = {
+        source: 'llm',
+        // No company_id, no is_verified
+      };
+      expect(computeVerifiedStatus(input)).toBe(false);
+    });
+
+    it('returns false for unknown source variants', () => {
+      // Don't over-accept - only canonical sources are trusted
+      const input: TierBadgeInput = {
+        source: 'supabase',
+      };
+      expect(computeVerifiedStatus(input)).toBe(false);
+    });
+
+    it('returns false for grounded_search source without company_id', () => {
+      const input: TierBadgeInput = {
+        source: 'grounded_search',
+      };
+      expect(computeVerifiedStatus(input)).toBe(false);
+    });
+
+    it('returns false when all fields are undefined', () => {
+      const input: TierBadgeInput = {};
+      expect(computeVerifiedStatus(input)).toBe(false);
+    });
+  });
+
+  describe('INVARIANT: DB companies never display "Unverified"', () => {
+    it('DB company with source="db" shows "Jobs unavailable", not "Unverified"', () => {
+      const input: TierBadgeInput = {
+        source: 'db',
+        // No tier, no job signals - job matching didn't run
+      };
+      const config = getTierBadgeConfig(input);
+
+      expect(config.label).not.toBe('Unverified');
+      expect(config.label).toBe('Jobs unavailable');
+    });
+
+    it('DB company with source="DB" (uppercase) is verified', () => {
+      const input: TierBadgeInput = {
+        source: 'DB',
+        // Case-insensitive matching
+      };
+      const config = getTierBadgeConfig(input);
+
+      expect(config.label).not.toBe('Unverified');
+      expect(config.label).toBe('Jobs unavailable');
+    });
+
+    it('DB company with source="database" is verified', () => {
+      const input: TierBadgeInput = {
+        source: 'database',
+        // Legacy variant support
+      };
+      const config = getTierBadgeConfig(input);
+
+      expect(config.label).not.toBe('Unverified');
+      expect(config.label).toBe('Jobs unavailable');
+    });
+
+    it('DB company with company_id shows "Jobs unavailable", not "Unverified"', () => {
+      const input: TierBadgeInput = {
+        company_id: 'uuid-from-database',
+        // source is undefined, no job signals
+      };
+      const config = getTierBadgeConfig(input);
+
+      expect(config.label).not.toBe('Unverified');
+      expect(config.label).toBe('Jobs unavailable');
+    });
+
+    it('DB company with job signals shows "No matching jobs" when 0 matches', () => {
+      const input: TierBadgeInput = {
+        source: 'db',
+        has_matching_jobs: false,
+        matching_job_count: 0,
+        // Job matching ran and returned 0
+      };
+      const config = getTierBadgeConfig(input);
+
+      expect(config.label).not.toBe('Unverified');
+      expect(config.label).toBe('No matching jobs');
+    });
+
+    it('DB company with both source and company_id shows job status', () => {
+      const input: TierBadgeInput = {
+        source: 'db',
+        company_id: 'uuid-from-database',
+        tier: 'B',
+        has_open_jobs: false,
+      };
+      const config = getTierBadgeConfig(input);
+
+      expect(config.label).not.toBe('Unverified');
+      expect(config.label).toBe('Not currently hiring');
+    });
+
+    it('LLM company without company_id correctly shows "Unverified"', () => {
+      const input: TierBadgeInput = {
+        source: 'llm',
+        // No company_id - truly unverified
+      };
+      const config = getTierBadgeConfig(input);
+
+      expect(config.label).toBe('Unverified');
+    });
+
+    it('Tier C is always "Unverified" regardless of provenance', () => {
+      // Edge case: backend marked as Tier C but has DB provenance
+      // Trust the tier assignment - Tier C means unverified prospect
+      const input: TierBadgeInput = {
+        tier: 'C',
+        source: 'db',  // Contradictory data
+      };
+      const config = getTierBadgeConfig(input);
+
+      expect(config.label).toBe('Unverified');
+    });
+  });
+
+  describe('isViewJobsDisabled uses provenance', () => {
+    it('returns false for DB companies (source="db")', () => {
+      const input: TierBadgeInput = {
+        source: 'db',
+        // No tier, no is_verified
+      };
+      expect(isViewJobsDisabled(input)).toBe(false);
+    });
+
+    it('returns false for companies with company_id', () => {
+      const input: TierBadgeInput = {
+        company_id: 'uuid-from-database',
+      };
+      expect(isViewJobsDisabled(input)).toBe(false);
+    });
+
+    it('returns true for LLM companies without company_id', () => {
+      const input: TierBadgeInput = {
+        source: 'llm',
+      };
+      expect(isViewJobsDisabled(input)).toBe(true);
+    });
   });
 });

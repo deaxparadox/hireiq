@@ -40,12 +40,15 @@ export default function OpportunityCardHeader({
     if (!isCompany || !company) return null;
 
     // Build tier badge input from company data
+    // Include source/company_id for accurate verified status computation
     const tierInput: TierBadgeInput = {
       tier: company.tier,
       is_verified: company.is_verified,
       has_matching_jobs: company.has_matching_jobs,
       matching_job_count: company.matching_job_count,
       has_open_jobs: company.has_open_jobs,
+      source: company.source,
+      company_id: company.company_id,
     };
 
     // Check if we have tier data

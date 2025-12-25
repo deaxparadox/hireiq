@@ -109,6 +109,9 @@ export default function KanbanCompanyList({
                       has_matching_jobs: company.company_data.has_matching_jobs,
                       matching_job_count: company.company_data.matching_job_count,
                       has_open_jobs: company.company_data.has_open_jobs,
+                      // Use SavedCompany-level provenance fields (source at top level)
+                      source: company.source,
+                      company_id: company.company_id,
                     }}
                     size="xs"
                   />
@@ -187,6 +190,9 @@ export default function KanbanCompanyList({
                   {isViewJobsDisabled({
                     tier: company.company_data.tier,
                     is_verified: company.company_data.is_verified,
+                    // Use SavedCompany-level provenance fields
+                    source: company.source,
+                    company_id: company.company_id,
                   }) ? (
                     <span
                       className="text-xs bg-gray-100 text-gray-400 px-2 py-1 rounded cursor-not-allowed"
