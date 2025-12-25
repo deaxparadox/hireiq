@@ -4,6 +4,49 @@
 
 ---
 
+## UI Organization (4 Sidebar Sections)
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  SIDEBAR                           MAIN CONTENT AREA                 │
+│  ────────                          ──────────────────                │
+│                                                                      │
+│  ┌──────────┐                                                        │
+│  │ MATCHES  │ ──→ Browse best-fit companies (6-factor scoring)      │
+│  └──────────┘     └─ DiscoverModal.tsx                               │
+│                                                                      │
+│  ┌──────────┐                                                        │
+│  │ EXPLORE  │ ──→ Chat interface (multi-turn search)                │
+│  └──────────┘     ├─ ChatInterface.tsx (left panel)                  │
+│                   └─ CompaniesPanel.tsx (right panel - results)      │
+│                                                                      │
+│  ┌──────────┐                                                        │
+│  │  SAVED   │ ──→ Kanban board + Jobs + Networking                  │
+│  └──────────┘     ├─ SavedCompaniesKanban.tsx (company tracking)     │
+│                   ├─ KanbanJobsPanel.tsx (view jobs, shortlist)      │
+│                   └─ KanbanNetworkingPanel.tsx (connect & engage)    │
+│                                                                      │
+│  ┌──────────┐                                                        │
+│  │ PROFILE  │ ──→ Profile modal (27 fields)                         │
+│  └──────────┘     └─ ProfileModal.tsx                                │
+│                                                                      │
+│  ─────────────                                                       │
+│  User Avatar ──→ Settings, Help, Language, Logout                   │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+**Feature Nesting:**
+
+| Sidebar Section | Contains |
+|-----------------|----------|
+| **Matches** | Browse companies, 6-factor scoring, save to Kanban |
+| **Explore** | Chat search, multi-turn refinement, company results panel |
+| **Saved** | Kanban board → View Jobs → Shortlist → Connect & Engage |
+| **Profile** | 27-field profile, persona generation |
+
+---
+
 ## Flow Overview
 
 ```
@@ -53,8 +96,6 @@ ONBOARD → PROFILE → PERSONA → MATCHES → EXPLORE CHAT
 | Requirements | Visa sponsorship, salary expectations, remote preference |
 | Career Goals | Target role, career level, timeline |
 
-**API:** `PUT /user/profile`
-
 ---
 
 ## Stage 3: Persona
@@ -92,8 +133,6 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 | Company maturity | 5% |
 | Base | 20% |
 
-**API:** `GET /api/companies/browse`
-
 ---
 
 ## Stage 5: Explore Chat
@@ -112,8 +151,6 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 - `CLARIFY` → Ask for missing info
 - `RESPOND` → Answer questions
 
-**API:** `POST /chat`
-
 ---
 
 ## Stage 6: Save Companies
@@ -131,11 +168,6 @@ Interested → Applied → Interviewing → Offer
 - Notes per company
 - Application tracking
 
-**APIs:**
-- `POST /api/companies/save`
-- `GET /api/companies/saved`
-- `PATCH /api/companies/saved/{id}/status`
-
 ---
 
 ## Stage 7: View Jobs (Three Tiers)
@@ -150,15 +182,7 @@ Interested → Applied → Interviewing → Offer
 | **B (Known)** | Company in DB, jobs may exist | Maybe |
 | **C (Discovered)** | LLM-found, not in DB | No |
 
-**Job Query (Tier A/B only):**
-```sql
-SELECT * FROM jobs
-WHERE company_id = X
-  AND status = 'open'
-  AND last_seen_at > now() - 60 days
-```
-
-**API:** `POST /api/companies/{name}/jobs`
+**Note:** Only Tier A/B companies show real jobs (60-day freshness window).
 
 ---
 
@@ -170,11 +194,6 @@ WHERE company_id = X
 ```
 View Jobs → Add to Shortlist → Track Status → Apply
 ```
-
-**APIs:**
-- `POST /api/jobs/shortlist`
-- `GET /api/jobs/shortlist`
-- `DELETE /api/jobs/shortlist/{id}`
 
 ---
 
@@ -190,8 +209,6 @@ View Jobs → Add to Shortlist → Track Status → Apply
 | **Recruiters** | External recruiters for company/industry |
 | **Strategies** | Personalized outreach approaches |
 | **Events** | Relevant networking events, meetups |
-
-**API:** `POST /api/jobs/connect-engage`
 
 ---
 
@@ -230,21 +247,4 @@ View Jobs → Add to Shortlist → Track Status → Apply
 
 ---
 
-## Key Files
-
-| Stage | Backend | Frontend |
-|-------|---------|----------|
-| Onboard | `main.py` (auth endpoints) | `app/auth/*` |
-| Profile | `PUT /user/profile` | `ProfileModal.tsx` |
-| Persona | `user_profiles.persona` | - |
-| Matches | `GET /api/companies/browse` | `DiscoverModal.tsx` |
-| Chat | `graph/workflow_v3.py` | `ChatInterface.tsx` |
-| Save | `POST /api/companies/save` | `SavedCompaniesKanban.tsx` |
-| Jobs | `POST /api/companies/{name}/jobs` | `KanbanJobsPanel.tsx` |
-| Shortlist | `routes/user_interactions_routes.py` | `KanbanShortlistPanel.tsx` |
-| Connect | `POST /api/jobs/connect-engage` | `KanbanNetworkingPanel.tsx` |
-| Tiering | `services/company_tiering_service.py` | `TierBadge.tsx` |
-
----
-
-*For technical architecture, see `ARCHITECTURE.md`*
+*For technical implementation details, see `ARCHITECTURE.md`*
