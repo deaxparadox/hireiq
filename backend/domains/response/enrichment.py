@@ -296,11 +296,10 @@ async def _generate_match_reasons(company: Dict, user_context: Dict) -> List[str
         if reasons:
             return reasons[:2]
     except Exception as e:
-        logger.warning(f"LLM-based matching failed for {company_name}: {e}")
+        logger.warning(f"LLM-based match reason generation failed for {company_name}: {e}")
 
     # Fallback to generic reason if LLM fails
-    reasons = [f"Strong match with {company_name} based on your search criteria"]
-    return reasons
+    return [f"Strong match with {company_name} based on your search criteria"]
 
 async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List[str]:
     """
@@ -335,7 +334,7 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
         "industry": industry,
         "location": company.get("location", ""),
         "company_type": company.get("company_type", ""),
-        "tech_stack": company.get("tech_stack", [])[:8],  # More tech stack info
+        "tech_stack": (company.get("tech_stack") or [])[:8],  # FIX: Handle None values
         "size": company.get("size", ""),
         "founded": company.get("founded", None),
         "required_skills": company.get("required_skills", []),
