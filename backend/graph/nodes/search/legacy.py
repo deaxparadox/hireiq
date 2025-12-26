@@ -468,20 +468,73 @@ def _generate_comprehensive_explanation(company: Dict, dimension_scores: Dict[st
 # ============================================
 
 async def _supabase_exact_match(
-    client: Client, 
+    client: Client,
     filters: Dict,
     limit: int,
     offset: int,
     thread_id: str
 ) -> List[Dict]:
     """Enhanced exact match search with multi-field coverage and dual term search"""
-    
+
     logger.info(f"🔍 [{thread_id}] Enhanced exact match search with offset={offset}, limit={limit}")
     logger.info(f"🔍 [{thread_id}] Filters: {filters}")
-    
+
     try:
+        # ═══════════════════════════════════════════════════════════════
+        # PHASE 1: KEY-BASED QUERY (Most Efficient Path)
+        # Direct column equality is faster than ILIKE/containment
+        # Uses: industry_key, location_key, skill_ids
+        # ═══════════════════════════════════════════════════════════════
+        normalized_keys = filters.get("_normalized_keys", {})
+        industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+        location_key = normalized_keys.get("location") if normalized_keys else None
+        skill_ids = normalized_keys.get("skill_ids") if normalized_keys else None
+
+        # Try key-based query if we have ANY keys
+        if industry_key or location_key or skill_ids:
+            key_query = client.table("companies").select("*")
+            keys_applied = []
+
+            # Apply industry_key filter
+            if industry_key:
+                key_query = key_query.eq("industry_key", industry_key)
+                keys_applied.append(f"industry_key={industry_key}")
+
+            # Apply location_key filter
+            if location_key:
+                key_query = key_query.eq("location_key", location_key)
+                keys_applied.append(f"location_key={location_key}")
+
+            # Apply skill_ids filter (array overlap)
+            if skill_ids and isinstance(skill_ids, list) and len(skill_ids) > 0:
+                skill_ids_str = "{" + ",".join(skill_ids) + "}"
+                key_query = key_query.filter("skill_ids", "ov", skill_ids_str)
+                keys_applied.append(f"skill_ids overlap {skill_ids[:3]}")
+
+            # Apply other non-key filters
+            if filters.get("company_type"):
+                key_query = key_query.eq("company_type", filters["company_type"])
+            if filters.get("company_name"):
+                key_query = key_query.ilike("name", f"%{filters['company_name']}%")
+
+            key_query = _apply_enriched_filters(key_query, filters, thread_id)
+            key_query = key_query.range(offset, offset + limit - 1)
+
+            key_result = key_query.execute()
+            key_companies = key_result.data or []
+
+            if key_companies:
+                logger.info(f"🔑 [{thread_id}] KEY-BASED SEARCH SUCCESS: {len(key_companies)} results ({', '.join(keys_applied)})")
+                return key_companies
+            else:
+                logger.info(f"🔑 [{thread_id}] KEY-BASED SEARCH: 0 results ({', '.join(keys_applied)}), falling back to label search")
+
+        # ═══════════════════════════════════════════════════════════════
+        # PHASE 2: LABEL-BASED QUERY (Fallback)
+        # Use existing ilike/containment logic when keys don't return results
+        # ═══════════════════════════════════════════════════════════════
         query = client.table("companies").select("*")
-        
+
         # Support both single industry and multiple industries (cross-industry search)
         industry_terms = []
         if filters.get("industries"):
@@ -583,7 +636,46 @@ async def _supabase_fuzzy_match(
     thread_id: str
 ) -> List[Dict]:
     """Fuzzy match with industry variations"""
-    
+
+    # ═══════════════════════════════════════════════════════════════
+    # PHASE 1: KEY-BASED QUERY (Most Efficient Path)
+    # Try key-based search first before fuzzy matching
+    # ═══════════════════════════════════════════════════════════════
+    normalized_keys = filters.get("_normalized_keys", {})
+    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+    location_key = normalized_keys.get("location") if normalized_keys else None
+
+    if industry_key or location_key:
+        try:
+            key_query = client.table("companies").select("*")
+            keys_applied = []
+
+            if industry_key:
+                key_query = key_query.eq("industry_key", industry_key)
+                keys_applied.append(f"industry_key={industry_key}")
+
+            if location_key:
+                key_query = key_query.eq("location_key", location_key)
+                keys_applied.append(f"location_key={location_key}")
+
+            if filters.get("company_type"):
+                key_query = key_query.eq("company_type", filters["company_type"])
+
+            key_query = key_query.range(offset, offset + limit - 1)
+            key_result = key_query.execute()
+            key_companies = key_result.data or []
+
+            if key_companies:
+                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED SEARCH SUCCESS: {len(key_companies)} results ({', '.join(keys_applied)})")
+                return key_companies
+            else:
+                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED SEARCH: 0 results ({', '.join(keys_applied)}), falling back to fuzzy label search")
+        except Exception as e:
+            logger.warning(f"⚠️ [{thread_id}] Fuzzy key-based search failed: {e}, falling back to label search")
+
+    # ═══════════════════════════════════════════════════════════════
+    # PHASE 2: LABEL-BASED FUZZY QUERY (Fallback)
+    # ═══════════════════════════════════════════════════════════════
     companies = []
 
     # Support both single industry and multiple industries (cross-industry search)
@@ -639,7 +731,48 @@ async def _supabase_semantic_search(
     thread_id: str
 ) -> List[Dict]:
     """Semantic search with related keywords"""
-    
+
+    # ═══════════════════════════════════════════════════════════════
+    # PHASE 1: KEY-BASED QUERY (Most Efficient Path)
+    # Try key-based search first before semantic expansion
+    # ═══════════════════════════════════════════════════════════════
+    normalized_keys = filters.get("_normalized_keys", {})
+    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+    location_key = normalized_keys.get("location") if normalized_keys else None
+
+    if industry_key or location_key:
+        try:
+            key_query = client.table("companies").select("*")
+            keys_applied = []
+
+            if industry_key:
+                key_query = key_query.eq("industry_key", industry_key)
+                keys_applied.append(f"industry_key={industry_key}")
+
+            if location_key:
+                key_query = key_query.eq("location_key", location_key)
+                keys_applied.append(f"location_key={location_key}")
+
+            if filters.get("company_type"):
+                key_query = key_query.eq("company_type", filters["company_type"])
+
+            key_query = _apply_enriched_filters(key_query, filters, thread_id)
+            key_query = key_query.range(offset, offset + limit - 1)
+            key_result = key_query.execute()
+            key_companies = key_result.data or []
+
+            if key_companies:
+                logger.info(f"🔑 [{thread_id}] SEMANTIC KEY-BASED SEARCH SUCCESS: {len(key_companies)} results ({', '.join(keys_applied)})")
+                return key_companies
+            else:
+                logger.info(f"🔑 [{thread_id}] SEMANTIC KEY-BASED SEARCH: 0 results ({', '.join(keys_applied)}), falling back to semantic label search")
+        except Exception as e:
+            logger.warning(f"⚠️ [{thread_id}] Semantic key-based search failed: {e}, falling back to label search")
+
+    # ═══════════════════════════════════════════════════════════════
+    # PHASE 2: LABEL-BASED SEMANTIC QUERY (Fallback)
+    # ═══════════════════════════════════════════════════════════════
+
     # Support both single industry and multiple industries (cross-industry search)
     industry_terms = []
     if filters.get("industries"):
