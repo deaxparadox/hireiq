@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.8 (DB-First Jobs)
-**Last Updated:** 2024-12-24
+**Version:** 3.9 (DB-First Chat + Matches)
+**Last Updated:** 2024-12-26
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -62,6 +62,9 @@
 2. [Technology Stack](#2-technology-stack)
 3. [System Architecture](#3-system-architecture)
 4. [Cross-Surface Contracts](#4-cross-surface-contracts)
+   - 4.1 Tiered Company Classification
+   - 4.2 Company Identity Contract
+   - 4.3 Search & Tiering Policy (Matches vs Chat)
 5. [LangGraph Workflow](#5-langgraph-workflow)
 6. [Memory Architecture](#6-memory-architecture)
 7. [Ontology System](#7-ontology-system)
@@ -328,6 +331,112 @@ pytest tests/invariants/test_tiering_source_contract.py -v
 # Response panel_data.companies should have tier="A"|"B", source="db", company_id=<uuid>
 ```
 
+### 4.3 Search & Tiering Policy (As Implemented 2024-12-26)
+
+**Purpose:** Document the DB-first policy for both user-facing surfaces (Matches and Chat).
+
+#### Surface Comparison Table
+
+| Aspect | Matches (`/api/companies/matches`) | Chat (`/chat`) |
+|--------|-----------------------------------|----------------|
+| **Trigger** | Profile-driven (user profile fields) | Query-driven (user message) |
+| **Authentication** | Required (401 if unauthenticated) | Optional |
+| **Industry Mode** | `strict_industry=True` (no expansion) | Standard expansion allowed |
+| **DB-First** | Tier A/B only; Tier C **only** if DB empty | Tier A/B first; Tier C supplements if `<10` results |
+| **Enrichment** | Always applied | Always applied |
+| **Save/Heart** | Enabled (all have `company_id`) | Enabled only if `company_id` exists |
+| **Code Location** | `main.py:1664-1870` | `nodes_v3/execute_search.py:168-213` |
+
+#### A) Matches Surface (`/api/companies/matches`)
+
+**Endpoint:** `GET /api/companies/matches` (`backend/main.py:1664-1870`)
+
+**Behavior:**
+1. **Auth Guard** (lines 1688-1691): Returns 401 if not authenticated
+2. **Profile Validation** (lines 1704-1710): Returns 400 if `target_industry` missing
+3. **Strict Industry** (line 1750): `search_context["strict_industry"] = True`
+4. **Canonical Search** (line 1762): Calls `search_companies()` from DB pipeline
+5. **Tiering** (lines 1767-1793): `compute_company_tiers()` → Tier A/B only; Tier C fallback only if DB empty
+6. **DB-First Assertion** (lines 1798-1805): In DEBUG mode, asserts all Tier A/B have `company_id`
+
+**Invariants:**
+- All companies have `company_id` (DB-backed)
+- `strict_industry=True` prevents semantic expansion
+- Tier C only appears when DB has zero matches
+
+**Code Pointers:**
+| Behavior | File | Lines |
+|----------|------|-------|
+| Auth guard | `main.py` | 1688-1691 |
+| strict_industry=True | `main.py` | 1750 |
+| DB-first assertion | `main.py` | 1798-1805 |
+| Tiering call | `main.py` | 1776-1780 |
+
+#### B) Chat Surface (`/chat`)
+
+**Endpoint:** `POST /chat` → workflow → `execute_search_node` (`backend/graph/nodes_v3/execute_search.py:134-245`)
+
+**Behavior:**
+1. **Search Execution** (line 162): Calls `search_companies_supabase()` (multi-strategy)
+2. **Tiering** (line 174): `_apply_tiering()` → Tier A/B/C classification
+3. **DB-First Selection** (lines 176-212):
+   ```
+   MIN_RESULTS = 10
+   IF tier_ab exists:
+       final = tier_ab[:10]
+       IF len(final) < 10 AND tier_c exists:
+           final.extend(tier_c[:needed])  # Supplement only
+   ELIF tier_c exists:
+       final = tier_c[:10]  # DB empty fallback
+   ```
+4. **Post-Tiering Invariant** (lines 93-116): Asserts DB companies never have `source="llm"` or `tier="C"`
+
+**Invariants:**
+- Tier A/B always appear before Tier C in results
+- Once Tier C starts at index `k`, no A/B appears at index `>k`
+- DB companies (`company_id` present) never have `tier="C"` or `source="llm"`
+- Tier C companies never have `company_id`
+
+**Code Pointers:**
+| Behavior | File | Lines |
+|----------|------|-------|
+| DB-first selection | `execute_search.py` | 176-212 |
+| MIN_RESULTS constant | `execute_search.py` | 179 |
+| Post-tiering invariant | `execute_search.py` | 93-116 |
+| Tiering call | `execute_search.py` | 174 |
+
+#### C) Save Button Capability
+
+**File:** `frontend/components/opportunities/OpportunityCardHeader.tsx:206-254`
+
+**Rule:** Save button is **gated by `company_id` presence**, not tier label.
+
+```typescript
+// Line 209
+const canSave = Boolean(company?.company_id);
+
+if (!canSave) {
+    // Show disabled heart with tooltip (lines 211-228)
+}
+```
+
+**Rationale:** `company_id` is the hard capability flag. Tier C companies have no `company_id` and cannot be saved. This ensures only verified (DB-backed) companies can enter the saved/kanban workflow.
+
+#### D) Contracts & Invariant Tests
+
+| Contract | Test File | Invariants Covered |
+|----------|-----------|-------------------|
+| Chat DB-First | `tests/invariants/test_chat_db_first_contract.py` | 5 invariants: session_id, company_id→tier A/B, Tier C→no company_id, ordering, fallback |
+| Matches Profile-Driven | `tests/invariants/test_matches_profile_driven_contract.py` | 8 invariants: auth, profile, strict_industry, DB-backed, tier, request_id, enriched |
+| Tiering Source | `tests/invariants/test_tiering_source_contract.py` | 17 tests: source normalization, identity preservation |
+| Industry Strictness | `tests/invariants/test_industry_strictness_contract.py` | strict_industry skips expansion |
+
+**Run All Contract Tests:**
+```bash
+cd backend && source venv/bin/activate
+pytest tests/invariants/ -v
+```
+
 ---
 
 ## 5. LangGraph Workflow
@@ -584,10 +693,14 @@ See **Section 5.3** for the state contract (ConversationState field ownership).
 ### 5.8 Search & Jobs Architecture (DB-First)
 
 **Two-Stage Architecture:**
-- **Stage 1 (Chat/Browse):** Query Supabase `companies` with normalized criteria (industry, location, preferences)
+- **Stage 1 (Chat/Browse/Matches):** Query Supabase `companies` with normalized criteria (industry, location, preferences)
 - **Stage 2 (View Jobs):** Query Supabase `jobs` by `company_id`, `status=open`, `last_seen_at < 60 days`
 
 **Key Design (2024-12-24):** Jobs sourced from database, not web search (reliability, performance, accuracy).
+
+**DB-First Company Policy (2024-12-26):** See **Section 4.3** for the complete Matches vs Chat tiering policy. Summary:
+- **Matches:** Tier A/B only; Tier C only if DB empty
+- **Chat:** Tier A/B first; Tier C supplements if `<10` results
 
 **6-Factor Scoring (real DB fields only):**
 
@@ -1660,6 +1773,7 @@ IMPORTANT RULES:
 | **Enrichment Skill Context (Phase 3B)** | 2024-12-20 | Profession key → core skills for richer match explanations |
 | **Graph Enrich Integration** | 2024-12-20 | P→I employment share + P→I→P adjacent roles in enrichment |
 | **DB-First Jobs** | 2024-12-24 | Jobs from `jobs` table, removed Serper/Gemini web search |
+| **DB-First Chat + Matches** | 2024-12-26 | Chat prioritizes Tier A/B, supplements with Tier C; Matches strict DB-only |
 
 ### 14.2 Key Bug Fixes
 
@@ -1876,7 +1990,7 @@ rg "def (ingest|extract|decide|execute|filter|clarify|generate)" backend/graph/n
 ls -la backend/_deprecated/
 ```
 
-**Last Audit:** 2024-12-25
+**Last Audit:** 2024-12-26
 
 ---
 

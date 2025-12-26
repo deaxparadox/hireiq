@@ -16,6 +16,7 @@ from supabase import Client
 from graph.nodes.search.strategies.filters import (
     apply_location_filter,
     apply_enriched_filters,
+    apply_location_key_filter,
 )
 
 logger = logging.getLogger(__name__)
@@ -50,7 +51,17 @@ async def supabase_broad_search(
     try:
         query = client.table("companies").select("*")
 
-        if filters.get("location"):
+        # ═══════════════════════════════════════════════════════════════
+        # PHASE 2: Try key-based location filter first
+        # ═══════════════════════════════════════════════════════════════
+        normalized_keys = filters.get("_normalized_keys", {})
+        location_key = normalized_keys.get("location") if normalized_keys else None
+
+        if location_key:
+            query, used = apply_location_key_filter(query, filters, thread_id)
+            if used:
+                logger.info(f"[{thread_id}] 🔑 BROAD KEY-BASED: location_key={location_key}")
+        elif filters.get("location"):
             query = apply_location_filter(query, filters["location"], thread_id)
         elif filters.get("company_type"):
             query = query.eq("company_type", filters["company_type"])

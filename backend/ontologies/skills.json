@@ -778,6 +778,9 @@
               "type": "technical",
               "synonyms": [
                 "REST API Design",
+                "REST",
+                "RESTful",
+                "RESTful APIs",
                 "API Architecture"
               ],
               "description": "Designing robust and scalable APIs",
@@ -1076,6 +1079,10 @@
               "type": "technical",
               "synonyms": [
                 "Frontend Design",
+                "Front-End",
+                "Front End",
+                "front-end",
+                "frontend",
                 "Component Architecture"
               ],
               "description": "Structuring frontend applications",
@@ -1218,6 +1225,10 @@
               "type": "technical",
               "synonyms": [
                 "Backend Optimization",
+                "Back-End",
+                "Back End",
+                "back-end",
+                "backend",
                 "Query Optimization"
               ],
               "description": "Optimizing backend performance",
@@ -2355,6 +2366,30 @@
                 "NLP",
                 "Transformers",
                 "LLMs"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK214",
+              "name": "CUDA",
+              "type": "technical",
+              "synonyms": [
+                "NVIDIA CUDA",
+                "CUDA Programming",
+                "GPU Programming"
+              ],
+              "description": "NVIDIA parallel computing platform for GPU acceleration",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Deep Learning",
+                "PyTorch",
+                "TensorFlow",
+                "GPU Computing"
               ],
               "demand_trend": "high_growth"
             }
@@ -4310,6 +4345,52 @@
                 "Cryptocurrency"
               ],
               "demand_trend": "volatile"
+            },
+            {
+              "id": "SK523",
+              "name": "Stripe",
+              "type": "tool",
+              "synonyms": [
+                "Stripe API",
+                "Stripe Payments",
+                "Stripe Connect"
+              ],
+              "description": "Payment processing platform for online businesses",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Payment Processing",
+                "E-Commerce",
+                "API Integration"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK524",
+              "name": "Shopify",
+              "type": "tool",
+              "synonyms": [
+                "Shopify Plus",
+                "Shopify Development",
+                "Shopify API"
+              ],
+              "description": "E-commerce platform for online stores",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "E-Commerce",
+                "Web Development",
+                "Digital Marketing"
+              ],
+              "demand_trend": "stable_high"
             }
           ]
         }
@@ -4486,9 +4567,11 @@
               "type": "tool",
               "synonyms": [
                 "Adobe CC",
+                "Adobe",
                 "Photoshop",
                 "Illustrator",
-                "adobe xd"
+                "adobe xd",
+                "Adobe Creative Cloud"
               ],
               "description": "Adobe creative applications",
               "proficiency_levels": [
@@ -4521,6 +4604,28 @@
                 "Prototyping"
               ],
               "demand_trend": "declining"
+            },
+            {
+              "id": "SK613",
+              "name": "Canva",
+              "type": "tool",
+              "synonyms": [
+                "Canva Design",
+                "Canva Pro"
+              ],
+              "description": "Online graphic design platform",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Graphic Design",
+                "Social Media Marketing",
+                "Content Creation"
+              ],
+              "demand_trend": "high_growth"
             }
           ]
         },
@@ -4926,6 +5031,79 @@
               "demand_trend": "high_growth"
             },
             {
+              "id": "SK706",
+              "name": "E-Commerce",
+              "type": "domain",
+              "synonyms": [
+                "eCommerce",
+                "e-commerce",
+                "Electronic Commerce",
+                "Online Retail",
+                "Online Store",
+                "Digital Commerce"
+              ],
+              "description": "Online buying and selling of goods and services",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Digital Marketing",
+                "Payment Processing",
+                "Supply Chain"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK707",
+              "name": "Advertising",
+              "type": "domain",
+              "synonyms": [
+                "Digital Advertising",
+                "Ad Campaigns",
+                "Paid Media",
+                "PPC Advertising"
+              ],
+              "description": "Paid promotional activities across channels",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Marketing",
+                "Analytics",
+                "Copywriting"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK708",
+              "name": "Martech",
+              "type": "domain",
+              "synonyms": [
+                "Marketing Technology",
+                "Marketing Tech Stack",
+                "MarTech"
+              ],
+              "description": "Marketing technology tools and platforms",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Marketing Automation",
+                "CRM",
+                "Analytics"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
               "id": "SKMK1",
               "name": "Digital Marketing",
               "type": "technical",
@@ -4965,7 +5143,16 @@
               "type": "technical",
               "synonyms": [
                 "Social Media",
-                "SMM"
+                "SMM",
+                "YouTube",
+                "YouTube Marketing",
+                "TikTok",
+                "TikTok Marketing",
+                "WhatsApp",
+                "WhatsApp Marketing",
+                "Instagram Marketing",
+                "Facebook Marketing",
+                "LinkedIn Marketing"
               ],
               "description": "Marketing on social platforms",
               "proficiency_levels": [
@@ -5256,6 +5443,145 @@
                 "CRM",
                 "Analytics",
                 "Process Optimization"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK715",
+              "name": "Sales Prospecting",
+              "type": "domain",
+              "synonyms": [
+                "Prospecting",
+                "Lead Prospecting",
+                "Sales Prospecting Tools",
+                "prospect research"
+              ],
+              "description": "Identifying and qualifying potential customers",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Lead Generation",
+                "Cold Calling",
+                "Research"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK716",
+              "name": "Sales Enablement",
+              "type": "domain",
+              "synonyms": [
+                "Enablement",
+                "Sales Enablement Strategy",
+                "sales training"
+              ],
+              "description": "Tools and processes to improve sales effectiveness",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Sales Training",
+                "Content Creation",
+                "CRM"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK717",
+              "name": "Demand Generation",
+              "type": "domain",
+              "synonyms": [
+                "Demand Gen",
+                "DemandGen",
+                "demand creation"
+              ],
+              "description": "Creating awareness and interest in products/services",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Marketing",
+                "Lead Generation",
+                "Content Marketing"
+              ],
+              "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK718",
+              "name": "Outbound Sales",
+              "type": "domain",
+              "synonyms": [
+                "Outbound",
+                "Outbound Prospecting",
+                "outbound marketing"
+              ],
+              "description": "Proactive sales outreach to potential customers",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Cold Calling",
+                "Email Outreach",
+                "Sales Prospecting"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK719",
+              "name": "LinkedIn Sales Navigator",
+              "type": "tool",
+              "synonyms": [
+                "Sales Navigator",
+                "LinkedIn Sales",
+                "LinkedIn Premium Sales"
+              ],
+              "description": "LinkedIn premium sales prospecting tool",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Sales Prospecting",
+                "Lead Generation",
+                "B2B Sales"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK720",
+              "name": "Account Based Marketing",
+              "type": "domain",
+              "synonyms": [
+                "ABM",
+                "Account-Based Marketing",
+                "Account Based Selling"
+              ],
+              "description": "Targeted marketing and sales to specific accounts",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "B2B Sales",
+                "Marketing",
+                "Sales Enablement"
               ],
               "demand_trend": "high_growth"
             }
@@ -6151,6 +6477,36 @@
         "time_productivity": {
           "canonical_name": "Time Management & Productivity",
           "skills": [
+            {
+              "id": "SK_PROD_001",
+              "name": "Microsoft Office",
+              "type": "tool",
+              "synonyms": [
+                "MS Office",
+                "Office 365",
+                "Microsoft 365",
+                "Microsoft Excel",
+                "Excel",
+                "MS Excel",
+                "Microsoft Word",
+                "Word",
+                "Microsoft PowerPoint",
+                "PowerPoint"
+              ],
+              "description": "Microsoft productivity suite including Word, Excel, PowerPoint",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Spreadsheets",
+                "Document Creation",
+                "Presentations"
+              ],
+              "demand_trend": "stable"
+            },
             {
               "id": "SK_SOFT_040",
               "name": "Time Management",

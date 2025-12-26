@@ -248,4 +248,87 @@ def apply_enriched_filters(query, filters: Dict[str, Any], thread_id: str):
     return query
 
 
-__all__ = ["apply_location_filter", "apply_enriched_filters"]
+def apply_industry_key_filter(query, filters: Dict[str, Any], thread_id: str):
+    """
+    Apply industry_key filter using canonical ontology keys.
+
+    Phase 2 Enhancement: Direct key-based queries are more efficient than
+    label-based ilike searches. Falls back to label search if key not available.
+
+    Args:
+        query: Supabase query object
+        filters: Dictionary containing _normalized_keys with target_industry
+        thread_id: Thread ID for logging
+
+    Returns:
+        Tuple of (modified_query, key_used: bool)
+    """
+    normalized_keys = filters.get("_normalized_keys", {})
+    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+
+    if industry_key:
+        query = query.eq("industry_key", industry_key)
+        logger.info(f"[{thread_id}] 🔑 KEY-BASED: industry_key = '{industry_key}'")
+        return query, True
+    else:
+        logger.debug(f"[{thread_id}] No industry_key available, will use label fallback")
+        return query, False
+
+
+def apply_location_key_filter(query, filters: Dict[str, Any], thread_id: str):
+    """
+    Apply location_key filter using canonical ontology keys.
+
+    Phase 2 Enhancement: Direct key-based queries are more efficient than
+    label-based ilike searches. Falls back to label search if key not available.
+
+    Args:
+        query: Supabase query object
+        filters: Dictionary containing _normalized_keys with location
+        thread_id: Thread ID for logging
+
+    Returns:
+        Tuple of (modified_query, key_used: bool)
+    """
+    normalized_keys = filters.get("_normalized_keys", {})
+    location_key = normalized_keys.get("location") if normalized_keys else None
+
+    if location_key:
+        query = query.eq("location_key", location_key)
+        logger.info(f"[{thread_id}] 🔑 KEY-BASED: location_key = '{location_key}'")
+        return query, True
+    else:
+        logger.debug(f"[{thread_id}] No location_key available, will use label fallback")
+        return query, False
+
+
+def apply_skill_ids_filter(query, filters: Dict[str, Any], thread_id: str):
+    """
+    Apply skill_ids filter using canonical skill IDs.
+
+    Uses PostgreSQL array overlap (&&) operator for efficient array matching.
+
+    Args:
+        query: Supabase query object
+        filters: Dictionary containing _normalized_keys with skill_ids
+        thread_id: Thread ID for logging
+
+    Returns:
+        Tuple of (modified_query, key_used: bool)
+    """
+    normalized_keys = filters.get("_normalized_keys", {})
+    skill_ids = normalized_keys.get("skill_ids") if normalized_keys else None
+
+    if skill_ids and isinstance(skill_ids, list) and len(skill_ids) > 0:
+        # Use array overlap operator for matching any skill
+        skill_ids_str = "{" + ",".join(skill_ids) + "}"
+        query = query.filter("skill_ids", "ov", skill_ids_str)
+        logger.info(f"[{thread_id}] 🔑 KEY-BASED: skill_ids overlap {skill_ids[:3]}...")
+        return query, True
+    else:
+        logger.debug(f"[{thread_id}] No skill_ids available")
+        return query, False
+
+
+__all__ = ["apply_location_filter", "apply_enriched_filters",
+           "apply_industry_key_filter", "apply_location_key_filter", "apply_skill_ids_filter"]

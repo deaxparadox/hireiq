@@ -1,8 +1,8 @@
 {
   "schema_metadata": {
     "version": "4.0.0",
-    "last_updated": "2025-11-29T14:51:27.115668",
-    "total_industries": 847,
+    "last_updated": "2025-12-26T19:10:09.885466",
+    "total_industries": 38,
     "total_subcategories": 356,
     "description": "Unified industry classification combining NAICS/NACE hierarchy with modern terminology",
     "standards_basis": [
@@ -159,7 +159,6 @@
       "synonyms": [
         "mining",
         "extraction",
-        "oil and gas",
         "quarrying"
       ],
       "subcategories": {
@@ -170,7 +169,6 @@
             "211"
           ],
           "synonyms": [
-            "oil and gas",
             "petroleum",
             "energy extraction"
           ],
@@ -519,8 +517,7 @@
           ],
           "synonyms": [
             "chemicals",
-            "chemical products",
-            "pharmaceuticals"
+            "chemical products"
           ],
           "confidence": 0.95
         },
@@ -815,6 +812,7 @@
           ],
           "synonyms": [
             "biotech",
+            "biotechnology research",
             "pharmaceuticals",
             "medical devices",
             "drug development",
@@ -1007,8 +1005,7 @@
           "synonyms": [
             "pharmacies",
             "drug stores",
-            "health stores",
-            "health"
+            "health stores"
           ],
           "confidence": 0.95
         },
@@ -1347,7 +1344,6 @@
             "512"
           ],
           "synonyms": [
-            "entertainment",
             "film",
             "television",
             "music"
@@ -1707,16 +1703,16 @@
         "leasing"
       ],
       "subcategories": {
-        "real_estate": {
-          "canonical_name": "Real Estate",
+        "real_estate_services": {
+          "canonical_name": "Real Estate Services",
           "description": "Real estate agents, brokers, and property management",
           "naics_codes": [
             "531"
           ],
           "synonyms": [
-            "real estate",
+            "real estate services",
             "property management",
-            "real estate services"
+            "real estate brokerage"
           ],
           "confidence": 0.95
         },
@@ -2163,7 +2159,8 @@
             "security solutions",
             "infosec",
             "it security",
-            "cyber"
+            "cyber",
+            "Computer and Network Security"
           ],
           "keywords": [
             "cybersecurity",
@@ -2215,8 +2212,8 @@
         "enterprise management"
       ],
       "subcategories": {
-        "management_companies": {
-          "canonical_name": "Management of Companies & Enterprises",
+        "corporate_headquarters": {
+          "canonical_name": "Corporate Headquarters & Holdings",
           "description": "Corporate headquarters and holding companies",
           "naics_codes": [
             "551"
@@ -2224,7 +2221,7 @@
           "synonyms": [
             "corporate headquarters",
             "holding companies",
-            "management companies"
+            "corporate management"
           ],
           "confidence": 0.95
         }
@@ -2399,7 +2396,8 @@
             "edtech",
             "educational technology",
             "e-learning",
-            "online education"
+            "online education",
+            "E-Learning Providers"
           ],
           "keywords": [
             "edtech",
@@ -2448,10 +2446,10 @@
         "medical",
         "hospital",
         "hospitals",
+        "Hospitals and Health Care",
         "acute care",
         "hospital systems",
         "health systems",
-        "Pharmaceuticals",
         "health care",
         "medical services"
       ],
@@ -2465,8 +2463,7 @@
           "synonyms": [
             "outpatient",
             "medical clinics",
-            "ambulatory care",
-            "health"
+            "ambulatory care"
           ],
           "confidence": 0.95
         },
@@ -2551,7 +2548,6 @@
         "R"
       ],
       "synonyms": [
-        "entertainment",
         "arts",
         "recreation",
         "culture"
@@ -2565,7 +2561,6 @@
           ],
           "synonyms": [
             "performing arts",
-            "entertainment",
             "sports",
             "live events",
             "theater",
@@ -4053,6 +4048,30 @@
           "confidence": 0.9
         }
       }
+    },
+    "battery_energy_storage": {
+      "canonical_name": "Battery Energy Storage",
+      "description": "Stub entry for Battery Energy Storage - needs enrichment",
+      "naics_codes": [],
+      "nace_codes": [],
+      "synonyms": [],
+      "subcategories": {},
+      "confidence": 0.5,
+      "status": "stub",
+      "added_date": "2025-12-26",
+      "added_reason": "referenced_by_mapping"
+    },
+    "government": {
+      "canonical_name": "Government",
+      "description": "Stub entry for Government - needs enrichment",
+      "naics_codes": [],
+      "nace_codes": [],
+      "synonyms": [],
+      "subcategories": {},
+      "confidence": 0.5,
+      "status": "stub",
+      "added_date": "2025-12-26",
+      "added_reason": "referenced_by_mapping"
     }
   },
   "cross_sector_themes": {
@@ -4236,49 +4255,6 @@
           ],
           "confidence": 0.95
         },
-        "circular_economy": {
-          "canonical_name": "Circular Economy & Waste Management",
-          "description": "Companies focusing on recycling, waste reduction, and circular economy principles",
-          "naics_codes": [
-            "562111",
-            "562112",
-            "562920"
-          ],
-          "synonyms": [
-            "circular economy",
-            "waste management",
-            "recycling",
-            "waste reduction"
-          ],
-          "keywords": [
-            "circular economy",
-            "zero waste",
-            "recycling technology",
-            "waste reduction"
-          ],
-          "confidence": 0.95
-        },
-        "carbon_management": {
-          "canonical_name": "Carbon Management & Climate Technology",
-          "description": "Carbon capture, emissions reduction, and climate change mitigation technologies",
-          "naics_codes": [
-            "541620",
-            "562910"
-          ],
-          "synonyms": [
-            "carbon management",
-            "climate technology",
-            "emissions reduction",
-            "carbon capture"
-          ],
-          "keywords": [
-            "carbon footprint",
-            "emissions tracking",
-            "climate change",
-            "carbon neutral"
-          ],
-          "confidence": 0.95
-        },
         "sustainable_agriculture_tech": {
           "canonical_name": "Sustainable Agriculture & Food Technology",
           "description": "Sustainable farming practices, alternative proteins, and food technology innovations",
@@ -4451,27 +4427,6 @@
             "digital workspace",
             "collaboration tools",
             "remote work"
-          ],
-          "confidence": 0.95
-        },
-        "ai_automation": {
-          "canonical_name": "AI & Intelligent Automation",
-          "description": "Artificial intelligence integration, machine learning automation, and cognitive technologies",
-          "naics_codes": [
-            "541511",
-            "541712"
-          ],
-          "synonyms": [
-            "AI automation",
-            "intelligent automation",
-            "machine learning",
-            "cognitive automation"
-          ],
-          "keywords": [
-            "artificial intelligence",
-            "machine learning",
-            "intelligent process automation",
-            "AI integration"
           ],
           "confidence": 0.95
         },
@@ -5820,6 +5775,8 @@
         "digital mental health",
         "teletherapy",
         "mental wellness",
+        "Mental Health Care",
+        "mental health care",
         "software",
         "platform",
         "api"
@@ -6739,6 +6696,8 @@
       "synonyms": [
         "computer systems design",
         "IT services",
+        "IT Services and IT Consulting",
+        "software development",
         "software development services",
         "systems design",
         "custom programming",

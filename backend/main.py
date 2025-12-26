@@ -325,6 +325,177 @@ def health_check():
         }
     }
 
+@app.get("/metrics/search")
+def get_search_metrics_endpoint():
+    """Get search metrics for monitoring key-based vs label-based usage.
+
+    Phase 3: Track fallback rates to monitor ontology migration progress.
+    """
+    from graph.nodes.search.metrics import get_search_metrics
+    metrics = get_search_metrics()
+    return metrics.get_summary()
+
+
+@app.post("/metrics/search/reset")
+def reset_search_metrics_endpoint():
+    """Reset search metrics counters."""
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoints disabled")
+    from graph.nodes.search.metrics import reset_search_metrics
+    reset_search_metrics()
+    return {"status": "reset", "message": "Search metrics reset successfully"}
+
+
+@app.get("/metrics/fallback")
+def get_fallback_status():
+    """Get current fallback deprecation status and coverage metrics.
+
+    Returns per-field modes, coverage thresholds, and recommendations.
+    Now supports different modes for industry vs location.
+    """
+    from graph.nodes.search.fallback_config import (
+        get_fallback_config,
+        check_coverage_and_update_mode,
+        get_zero_result_stats,
+    )
+    from graph.nodes.search.metrics import get_search_metrics
+
+    config = get_fallback_config()
+    metrics = get_search_metrics()
+    summary = metrics.get_summary()
+
+    # Calculate coverage from metrics
+    total = summary.get("total_searches", 0)
+    key_success = summary.get("key_based_success", 0)
+    key_coverage = (key_success / total * 100) if total > 0 else 0
+
+    # Use backfill report for actual coverage if available
+    skill_fill_rate = None  # Unknown until measured
+    skill_fill_details = {"status": "unknown", "message": "Not yet measured"}
+
+    try:
+        import json
+        with open("ontologies/backfill_report.json", "r") as f:
+            backfill = json.load(f)
+        industry_coverage = backfill.get("industry", {}).get("resolved_pct", 0)
+        location_coverage = backfill.get("location", {}).get("resolved_pct", 0)
+
+        # Skills: report partial vs fully resolved for visibility
+        skills_data = backfill.get("skills", {})
+        skill_fill_details = {
+            "fully_resolved": skills_data.get("fully_resolved", 0),
+            "partial": skills_data.get("partial", 0),
+            "unresolved": skills_data.get("unresolved", 0),
+            "status": "from_backfill_report",
+        }
+    except Exception:
+        industry_coverage = key_coverage
+        location_coverage = key_coverage
+
+    # Query database for actual skill_ids fill rate (companies with non-empty skill_ids)
+    try:
+        import os
+        from supabase import create_client
+        supabase_url = os.getenv("SUPABASE_URL")
+        supabase_key = os.getenv("SUPABASE_ANON_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        if supabase_url and supabase_key:
+            client = create_client(supabase_url, supabase_key)
+            # Count companies with skill_ids populated
+            total_result = client.table("companies").select("id", count="exact").execute()
+            total_companies = total_result.count or 0
+
+            # Count companies where skill_ids is not null and not empty
+            with_skills = client.table("companies").select("id", count="exact").not_.is_("skill_ids", "null").execute()
+            companies_with_skills = with_skills.count or 0
+
+            if total_companies > 0:
+                skill_fill_rate = round(companies_with_skills / total_companies * 100, 1)
+                skill_fill_details["db_fill_rate"] = skill_fill_rate
+                skill_fill_details["companies_with_skill_ids"] = companies_with_skills
+                skill_fill_details["total_companies"] = total_companies
+                skill_fill_details["status"] = "measured"
+    except Exception as e:
+        skill_fill_details["db_error"] = str(e)
+
+    # Use skill_fill_rate if measured, otherwise mark as unknown
+    skill_coverage = skill_fill_rate if skill_fill_rate is not None else 0
+
+    status = check_coverage_and_update_mode(
+        industry_coverage, location_coverage, skill_coverage
+    )
+
+    return {
+        "field_modes": dict(config.field_modes),
+        "global_mode": config.mode,
+        "coverage": status["coverage"],
+        "thresholds": status["thresholds"],
+        "per_field_status": status["per_field_status"],
+        "zero_result_counts": get_zero_result_stats(),
+        "skill_fill_rate": skill_fill_details,
+        "search_metrics": summary,
+    }
+
+
+@app.post("/metrics/fallback/mode/{mode}")
+def set_fallback_mode_endpoint(mode: str, field: str = None):
+    """Set the fallback deprecation mode (global or per-field).
+
+    Modes:
+    - enabled: Full label fallback (legacy)
+    - warning: Log deprecation warnings
+    - soft_disabled: Block fallback for new queries
+    - hard_disabled: Remove fallback entirely
+
+    Query params:
+    - field: Optional field name (industry, location) for per-field mode.
+             If not specified, sets global mode.
+
+    Requires debug mode.
+    """
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoints disabled")
+
+    valid_modes = ["enabled", "warning", "soft_disabled", "hard_disabled"]
+    if mode not in valid_modes:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid mode. Must be one of: {valid_modes}"
+        )
+
+    valid_fields = ["industry", "location", "skill", None]
+    if field not in valid_fields:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid field. Must be one of: {[f for f in valid_fields if f]}"
+        )
+
+    from graph.nodes.search.fallback_config import set_fallback_mode, get_fallback_config
+
+    config = get_fallback_config()
+
+    if field:
+        old_mode = config.field_modes.get(field, config.mode)
+        set_fallback_mode(mode, field=field)
+        return {
+            "status": "updated",
+            "field": field,
+            "old_mode": old_mode,
+            "new_mode": mode,
+            "field_modes": dict(config.field_modes),
+            "message": f"Fallback mode for {field} changed from '{old_mode}' to '{mode}'"
+        }
+    else:
+        old_mode = config.mode
+        set_fallback_mode(mode)
+        return {
+            "status": "updated",
+            "old_mode": old_mode,
+            "new_mode": mode,
+            "field_modes": dict(config.field_modes),
+            "message": f"Global fallback mode changed from '{old_mode}' to '{mode}'"
+        }
+
+
 @app.get("/debug/context/{thread_id}")
 async def debug_get_context(thread_id: str):
     """Debug endpoint to get conversation context for testing"""

@@ -16,6 +16,13 @@ from supabase import Client
 from graph.nodes.search.strategies.filters import (
     apply_location_filter,
     apply_enriched_filters,
+    apply_industry_key_filter,
+    apply_location_key_filter,
+)
+from graph.nodes.search.metrics import get_search_metrics
+from graph.nodes.search.fallback_config import (
+    is_fallback_allowed,
+    log_fallback_deprecation,
 )
 
 logger = logging.getLogger(__name__)
@@ -52,16 +59,66 @@ async def supabase_exact_match(
     logger.info(f"[{thread_id}] Filters: {filters}")
 
     try:
-        query = client.table("companies").select("*")
-
         # ═══════════════════════════════════════════════════════════════
-        # PHASE 1A: Key-first lookup - use ontology key if available
-        # Keys provide consistent DB-matchable canonical names
-        # Fallback: Use industry string as before (backward compatible)
+        # PHASE 2: KEY-BASED QUERY (Most Efficient Path)
+        # Direct column equality is faster than ILIKE/containment
+        # Try key-based query first, fall back to label-based if needed
         # ═══════════════════════════════════════════════════════════════
-        industry_terms = []
         normalized_keys = filters.get("_normalized_keys", {})
         industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+        location_key = normalized_keys.get("location") if normalized_keys else None
+
+        # Try key-based query first if we have keys
+        if industry_key or location_key:
+            key_query = client.table("companies").select("*")
+            keys_applied = []
+
+            if industry_key:
+                key_query, used = apply_industry_key_filter(key_query, filters, thread_id)
+                if used:
+                    keys_applied.append(f"industry_key={industry_key}")
+
+            if location_key:
+                key_query, used = apply_location_key_filter(key_query, filters, thread_id)
+                if used:
+                    keys_applied.append(f"location_key={location_key}")
+
+            if filters.get("company_type"):
+                key_query = key_query.eq("company_type", filters["company_type"])
+
+            if filters.get("company_name"):
+                key_query = key_query.ilike("name", f"%{filters['company_name']}%")
+
+            key_query = apply_enriched_filters(key_query, filters, thread_id)
+            key_query = key_query.range(offset, offset + limit - 1)
+
+            key_result = key_query.execute()
+            key_companies = key_result.data or []
+
+            if key_companies:
+                logger.info(f"[{thread_id}] 🔑 KEY-BASED SEARCH SUCCESS: {len(key_companies)} results ({', '.join(keys_applied)})")
+                get_search_metrics().record_key_success("exact", keys_applied)
+                return key_companies
+            else:
+                logger.info(f"[{thread_id}] 🔑 KEY-BASED SEARCH: 0 results, falling back to label search")
+                get_search_metrics().record_key_no_results("exact", keys_applied)
+
+        # ═══════════════════════════════════════════════════════════════
+        # FALLBACK: Label-based search (backward compatible)
+        # Used when key-based returns no results or keys unavailable
+        # ═══════════════════════════════════════════════════════════════
+
+        # Check if fallback is allowed based on per-field deprecation mode
+        # Industry fallback: check industry field mode
+        if not is_fallback_allowed("industry"):
+            industry_label = filters.get("industry") or (filters.get("industries") or [None])[0]
+            log_fallback_deprecation("exact", "industry", industry_label or "unknown", "fallback_disabled", thread_id)
+            logger.warning(f"[{thread_id}] EXACT: Industry fallback disabled, returning empty results")
+            return []
+
+        query = client.table("companies").select("*")
+
+        industry_terms = []
 
         if industry_key:
             # Key exists - get DB-matchable canonical names from ontology
@@ -70,9 +127,9 @@ async def supabase_exact_match(
             db_labels = cache.get_db_label_terms(industry_key, "industry", limit=15)
             if db_labels:
                 industry_terms = db_labels
-                logger.info(f"[{thread_id}] 🔑 PHASE1A: Key-first lookup: key='{industry_key}' → {len(db_labels)} DB labels: {db_labels[:3]}...")
+                logger.info(f"[{thread_id}] 📝 LABEL FALLBACK: key='{industry_key}' → {len(db_labels)} DB labels: {db_labels[:3]}...")
             else:
-                logger.warning(f"[{thread_id}] 🔑 PHASE1A: Key '{industry_key}' returned no DB labels, falling back to string")
+                logger.warning(f"[{thread_id}] 📝 LABEL FALLBACK: Key '{industry_key}' returned no DB labels, using string")
 
         # Fallback: Use industry strings as before (backward compatible)
         if not industry_terms:
@@ -80,10 +137,14 @@ async def supabase_exact_match(
                 # Multiple industries from cross-industry enrichment
                 industry_terms = filters["industries"]
                 logger.info(f"[{thread_id}] Cross-industry search: {len(industry_terms)} industries")
+                # Log deprecation warning for each industry term
+                for term in industry_terms[:3]:  # Limit to first 3 to avoid log spam
+                    log_fallback_deprecation("exact", "industry", term, "no_key", thread_id)
             elif filters.get("industry"):
                 # Single industry (backward compatibility)
                 industry_terms = [filters["industry"]]
                 logger.info(f"[{thread_id}] Single industry search: {filters['industry']}")
+                log_fallback_deprecation("exact", "industry", filters["industry"], "no_key", thread_id)
 
         if industry_terms:
             all_industry_conditions = []

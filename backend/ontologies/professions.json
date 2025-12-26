@@ -1,7 +1,7 @@
 {
   "schema_metadata": {
     "version": "4.0.0",
-    "last_updated": "2025-12-18T16:10:05.460796",
+    "last_updated": "2025-12-26T19:11:10.073839",
     "total_professions": 550,
     "total_categories": 52,
     "total_subcategories": 180,
@@ -42,7 +42,6 @@
         "management consultant",
         "strategy consultant",
         "business consultant",
-        "devops",
         "devops engineer"
       ],
       "subcategories": {
@@ -122,7 +121,6 @@
             "project manager",
             "pjm",
             "delivery manager",
-            "pm",
             "program manager",
             "technical program manager",
             "tpm",
@@ -190,7 +188,6 @@
           "description": "Plan and execute projects",
           "isco_unit_group": "2421",
           "synonyms": [
-            "PM",
             "program manager"
           ],
           "confidence": 0.95
@@ -814,8 +811,7 @@
             "data science",
             "ml scientist",
             "ml engineer",
-            "machine learning engineer",
-            "ai engineer"
+            "machine learning engineer"
           ],
           "confidence": 0.95
         },
@@ -839,7 +835,6 @@
           "description": "Develop and implement AI and machine learning solutions",
           "isco_unit_group": "2120",
           "synonyms": [
-            "AI engineer",
             "machine learning engineer",
             "AI researcher"
           ],
@@ -2152,8 +2147,7 @@
           "synonyms": [
             "portfolio manager",
             "asset manager",
-            "fund manager",
-            "PM"
+            "fund manager"
           ],
           "confidence": 0.95
         },
@@ -2490,18 +2484,6 @@
           ],
           "confidence": 0.92
         },
-        "real_estate_agents": {
-          "canonical_name": "Real Estate Agents",
-          "description": "Help clients buy, sell, or rent properties",
-          "isco_unit_group": "3334",
-          "synonyms": [
-            "real estate agent",
-            "realtor",
-            "property agent",
-            "real estate broker"
-          ],
-          "confidence": 0.92
-        },
         "instructional_designers": {
           "canonical_name": "Instructional Designers",
           "description": "Design educational programs and materials",
@@ -2792,7 +2774,6 @@
           "description": "Define product strategy and roadmap",
           "isco_unit_group": "1221",
           "synonyms": [
-            "PM",
             "product lead"
           ],
           "confidence": 0.95
@@ -4218,8 +4199,7 @@
       "synonyms": [
         "prompt engineer",
         "ai prompt engineer",
-        "llm engineer",
-        "ai engineer"
+        "llm engineer"
       ],
       "description": "Specializes in crafting effective prompts for AI models"
     },
@@ -4294,10 +4274,8 @@
       "canonical_name": "Machine Learning Engineer",
       "synonyms": [
         "mle",
-        "ml engineer",
         "mlops engineer",
-        "machine learning engineer",
-        "ai engineer"
+        "machine learning engineer"
       ],
       "description": "Engineer specializing in machine learning systems"
     },
@@ -4318,22 +4296,13 @@
           "synonyms": [
             "energy oil gas",
             "energy commercial manager",
-            "energy commercial manager",
-            "energy trader",
             "energy trader",
             "pipeline scheduler",
-            "pipeline scheduler",
             "hse manager",
-            "hse manager",
-            "energy regulatory affairs manager",
             "energy regulatory affairs manager",
             "carbon & ghg analyst",
             "carbon ghg analyst",
-            "aviation safety manager",
-            "aviation safety manager",
             "bunker trader",
-            "bunker trader",
-            "spectrum manager",
             "spectrum manager",
             "commodity trader (agri)",
             "agri commodity trader"
@@ -4347,10 +4316,7 @@
           "synonyms": [
             "mining metals",
             "mine planner",
-            "mine planner",
             "mining investment analyst",
-            "mining investment analyst",
-            "community relations manager",
             "community relations manager"
           ],
           "confidence": 0.9
@@ -4362,14 +4328,9 @@
           "synonyms": [
             "aviation",
             "airline operations manager",
-            "airline operations manager",
-            "airline revenue manager",
             "airline revenue manager",
             "airport manager",
-            "airport manager",
             "air cargo manager",
-            "air cargo manager",
-            "hotel revenue manager",
             "hotel revenue manager"
           ],
           "confidence": 0.9
@@ -4381,12 +4342,8 @@
           "synonyms": [
             "maritime",
             "ship manager",
-            "ship manager",
-            "shipbroker",
             "shipbroker",
             "port manager",
-            "port manager",
-            "maritime claims handler",
             "maritime claims handler"
           ],
           "confidence": 0.9
@@ -4398,10 +4355,7 @@
           "synonyms": [
             "sports",
             "sports marketing manager",
-            "sports marketing manager",
             "sports event manager",
-            "sports event manager",
-            "club general manager",
             "club general manager"
           ],
           "confidence": 0.9
@@ -4413,16 +4367,11 @@
           "synonyms": [
             "entertainment",
             "sports agent",
-            "sports agent",
-            "media rights manager",
             "media rights manager",
             "film producer",
-            "film producer",
-            "line producer",
             "line producer",
             "talent manager",
             "talent manager entertainment",
-            "content acquisition manager",
             "content acquisition manager",
             "distribution manager (film)",
             "film distribution manager"
@@ -4436,14 +4385,9 @@
           "synonyms": [
             "fashion luxury",
             "luxury brand manager",
-            "luxury brand manager",
-            "fashion buyer",
             "fashion buyer",
             "merchandising manager",
-            "merchandising manager",
             "clienteling manager",
-            "clienteling manager",
-            "licensing manager",
             "licensing manager"
           ],
           "confidence": 0.9
@@ -4455,12 +4399,8 @@
           "synonyms": [
             "hospitality",
             "hotel general manager",
-            "hotel general manager",
-            "mice manager",
             "mice manager",
             "travel product manager",
-            "travel product manager",
-            "destination marketing manager",
             "destination marketing manager"
           ],
           "confidence": 0.9
@@ -4472,14 +4412,9 @@
           "synonyms": [
             "wealth management",
             "wealth manager",
-            "wealth manager",
-            "private banker",
             "private banker",
             "retail banking product manager",
-            "retail banking product manager",
             "branch manager",
-            "branch manager",
-            "financial advisor",
             "financial advisor"
           ],
           "confidence": 0.9
@@ -4491,12 +4426,10 @@
           "synonyms": [
             "telecom",
             "telecom product manager",
-            "telecom product manager",
             "pricing manager (telecom)",
             "telecom pricing manager",
             "wholesale manager (telecom)",
             "telecom wholesale manager",
-            "customer value manager",
             "customer value manager"
           ],
           "confidence": 0.9
@@ -4508,12 +4441,8 @@
           "synonyms": [
             "agribusiness",
             "agribusiness strategy manager",
-            "agribusiness strategy manager",
-            "rural marketing manager",
             "rural marketing manager",
             "food safety manager",
-            "food safety manager",
-            "seed business manager",
             "seed business manager"
           ],
           "confidence": 0.9
@@ -4525,8 +4454,6 @@
           "synonyms": [
             "nonprofit",
             "religious institution administrator",
-            "religious institution administrator",
-            "heritage site manager",
             "heritage site manager",
             "fundraising manager (nonprofit)",
             "fundraising manager nonprofit"
@@ -4549,18 +4476,6 @@
             "journeyman electrician",
             "master electrician",
             "industrial electrician"
-          ],
-          "confidence": 0.95
-        },
-        "plumbers": {
-          "canonical_name": "Plumbers",
-          "description": "Install and repair piping systems for water, gas, and drainage",
-          "isco_unit_group": "7126",
-          "synonyms": [
-            "plumber",
-            "pipefitter",
-            "steamfitter",
-            "plumbing technician"
           ],
           "confidence": 0.95
         },
@@ -4706,6 +4621,2054 @@
             "wind energy technician"
           ],
           "confidence": 0.92
+        }
+      }
+    },
+    "other_professions": {
+      "canonical_name": "Other Professions",
+      "description": "Stub professions added from mapping references",
+      "isco_major_group": "99",
+      "synonyms": [],
+      "subcategories": {
+        "account_executive": {
+          "canonical_name": "Account Executive",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "account_manager": {
+          "canonical_name": "Account Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "acting_instructors": {
+          "canonical_name": "Acting Instructors",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "aerospace_engineer": {
+          "canonical_name": "Aerospace Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "affiliate_marketers": {
+          "canonical_name": "Affiliate Marketers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "agile_coach": {
+          "canonical_name": "Agile Coach",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "android_developer": {
+          "canonical_name": "Android Developer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "ar_filters_creators": {
+          "canonical_name": "Ar Filters Creators",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "athletic_director": {
+          "canonical_name": "Athletic Director",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "attorney": {
+          "canonical_name": "Attorney",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "attorneys": {
+          "canonical_name": "Attorneys",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "beta_testers": {
+          "canonical_name": "Beta Testers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "bi_developer": {
+          "canonical_name": "Bi Developer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "biomedical_engineer": {
+          "canonical_name": "Biomedical Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "blockchain_developer": {
+          "canonical_name": "Blockchain Developer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "blockchain_specialists": {
+          "canonical_name": "Blockchain Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "broadcast_technician": {
+          "canonical_name": "Broadcast Technician",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "business_analyst": {
+          "canonical_name": "Business Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "business_intelligence_analyst": {
+          "canonical_name": "Business Intelligence Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "carpenter": {
+          "canonical_name": "Carpenter",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "change_management_consultants": {
+          "canonical_name": "Change Management Consultants",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "change_management_specialists": {
+          "canonical_name": "Change Management Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "chartering_broker": {
+          "canonical_name": "Chartering Broker",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "chef": {
+          "canonical_name": "Chef",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "chemical_engineer": {
+          "canonical_name": "Chemical Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "civil_engineer": {
+          "canonical_name": "Civil Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "community_managers": {
+          "canonical_name": "Community Managers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "compliance_and_risk_management_specialists": {
+          "canonical_name": "Compliance And Risk Management Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "compliance_officer": {
+          "canonical_name": "Compliance Officer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "computer_vision_engineer": {
+          "canonical_name": "Computer Vision Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "content_creators": {
+          "canonical_name": "Content Creators",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "content_creators_and_social_media_specialists": {
+          "canonical_name": "Content Creators And Social Media Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "crypto_traders": {
+          "canonical_name": "Crypto Traders",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "customer_success_manager": {
+          "canonical_name": "Customer Success Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "cybersecurity_analyst": {
+          "canonical_name": "Cybersecurity Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "dance_instructors": {
+          "canonical_name": "Dance Instructors",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "delivery_manager": {
+          "canonical_name": "Delivery Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "design_researcher": {
+          "canonical_name": "Design Researcher",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "digital_marketer": {
+          "canonical_name": "Digital Marketer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "digital_nomad_consultants": {
+          "canonical_name": "Digital Nomad Consultants",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "diplomat": {
+          "canonical_name": "Diplomat",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "discord_moderators": {
+          "canonical_name": "Discord Moderators",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "dropshippers": {
+          "canonical_name": "Dropshippers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "education_administrators": {
+          "canonical_name": "Education Administrators",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "electrical_engineer": {
+          "canonical_name": "Electrical Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "electrician": {
+          "canonical_name": "Electrician",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "embedded_systems_engineer": {
+          "canonical_name": "Embedded Systems Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "engineering_manager": {
+          "canonical_name": "Engineering Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "environmental_analysts": {
+          "canonical_name": "Environmental Analysts",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "environmental_consultants": {
+          "canonical_name": "Environmental Consultants",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "environmental_engineer": {
+          "canonical_name": "Environmental Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "etsy_sellers": {
+          "canonical_name": "Etsy Sellers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "event_coordinator": {
+          "canonical_name": "Event Coordinator",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "event_manager": {
+          "canonical_name": "Event Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "farm_manager": {
+          "canonical_name": "Farm Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "film_director": {
+          "canonical_name": "Film Director",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "film_distribution_manager": {
+          "canonical_name": "Film Distribution Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "film_producer": {
+          "canonical_name": "Film Producer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "financial_advisor": {
+          "canonical_name": "Financial Advisor",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "financial_analyst": {
+          "canonical_name": "Financial Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "firmware_engineer": {
+          "canonical_name": "Firmware Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "fleet_manager": {
+          "canonical_name": "Fleet Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "food_safety_manager": {
+          "canonical_name": "Food Safety Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "freelance_writers": {
+          "canonical_name": "Freelance Writers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "fundraising_manager_nonprofit": {
+          "canonical_name": "Fundraising Manager Nonprofit",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "game_developer": {
+          "canonical_name": "Game Developer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "growth_hacker": {
+          "canonical_name": "Growth Hacker",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "growth_manager": {
+          "canonical_name": "Growth Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "heritage_site_manager": {
+          "canonical_name": "Heritage Site Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "hotel_general_manager": {
+          "canonical_name": "Hotel General Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "hotel_manager": {
+          "canonical_name": "Hotel Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "hotel_revenue_manager": {
+          "canonical_name": "Hotel Revenue Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "hr_manager": {
+          "canonical_name": "Hr Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "hse_manager": {
+          "canonical_name": "Hse Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "hvac_technician": {
+          "canonical_name": "Hvac Technician",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "information_security_analyst": {
+          "canonical_name": "Information Security Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "infrastructure_engineer": {
+          "canonical_name": "Infrastructure Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "innovation_and_randd_specialists": {
+          "canonical_name": "Innovation And Randd Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "instagram_influencers": {
+          "canonical_name": "Instagram Influencers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "interaction_designer": {
+          "canonical_name": "Interaction Designer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "international_affairs_specialist": {
+          "canonical_name": "International Affairs Specialist",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "international_trade_and_logistics_specialists": {
+          "canonical_name": "International Trade And Logistics Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "ios_developer": {
+          "canonical_name": "Ios Developer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "journalist": {
+          "canonical_name": "Journalist",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "lawyers": {
+          "canonical_name": "Lawyers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "licensing_manager": {
+          "canonical_name": "Licensing Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "line_producer": {
+          "canonical_name": "Line Producer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "logistics_manager": {
+          "canonical_name": "Logistics Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "luxury_brand_manager": {
+          "canonical_name": "Luxury Brand Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "maritime_and_offshore_engineers": {
+          "canonical_name": "Maritime And Offshore Engineers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "maritime_claims_handler": {
+          "canonical_name": "Maritime Claims Handler",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "maritime_logistics_specialist": {
+          "canonical_name": "Maritime Logistics Specialist",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "marketing_analyst": {
+          "canonical_name": "Marketing Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "mechanical_engineer": {
+          "canonical_name": "Mechanical Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "media_rights_manager": {
+          "canonical_name": "Media Rights Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "medical_technologist": {
+          "canonical_name": "Medical Technologist",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "merchandising_manager": {
+          "canonical_name": "Merchandising Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "merchandising_specialists": {
+          "canonical_name": "Merchandising Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "mice_manager": {
+          "canonical_name": "Mice Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "micro_influencers": {
+          "canonical_name": "Micro Influencers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "mine_planner": {
+          "canonical_name": "Mine Planner",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "mining_investment_analyst": {
+          "canonical_name": "Mining Investment Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "ml_ops_engineer": {
+          "canonical_name": "Ml Ops Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "mobile_developer": {
+          "canonical_name": "Mobile Developer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "music_instructors": {
+          "canonical_name": "Music Instructors",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "musician": {
+          "canonical_name": "Musician",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "nft_artists": {
+          "canonical_name": "Nft Artists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "ngo_program_manager": {
+          "canonical_name": "Ngo Program Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "nlp_engineer": {
+          "canonical_name": "Nlp Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "online_coaches": {
+          "canonical_name": "Online Coaches",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "online_fitness_coaches": {
+          "canonical_name": "Online Fitness Coaches",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "online_resellers": {
+          "canonical_name": "Online Resellers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "online_tutors": {
+          "canonical_name": "Online Tutors",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "pharmacist": {
+          "canonical_name": "Pharmacist",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "photographer": {
+          "canonical_name": "Photographer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "physical_therapist": {
+          "canonical_name": "Physical Therapist",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "physician": {
+          "canonical_name": "Physician",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "pipeline_scheduler": {
+          "canonical_name": "Pipeline Scheduler",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "plumber": {
+          "canonical_name": "Plumber",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "podcast_hosts": {
+          "canonical_name": "Podcast Hosts",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "policy_analysts": {
+          "canonical_name": "Policy Analysts",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "port_manager": {
+          "canonical_name": "Port Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "port_operations_manager": {
+          "canonical_name": "Port Operations Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "print_on_demand_designers": {
+          "canonical_name": "Print On Demand Designers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "private_banker": {
+          "canonical_name": "Private Banker",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "product_designer": {
+          "canonical_name": "Product Designer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "professor": {
+          "canonical_name": "Professor",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "proofreaders": {
+          "canonical_name": "Proofreaders",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "public_affairs_managers": {
+          "canonical_name": "Public Affairs Managers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "quality_assurance_and_control_specialists": {
+          "canonical_name": "Quality Assurance And Control Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "real_estate_analysts": {
+          "canonical_name": "Real Estate Analysts",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "recruiter": {
+          "canonical_name": "Recruiter",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "registered_nurse": {
+          "canonical_name": "Registered Nurse",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "release_manager": {
+          "canonical_name": "Release Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "religious_institution_administrator": {
+          "canonical_name": "Religious Institution Administrator",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "remote_work_coordinators": {
+          "canonical_name": "Remote Work Coordinators",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "restaurant_manager": {
+          "canonical_name": "Restaurant Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "retail_banking_product_manager": {
+          "canonical_name": "Retail Banking Product Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "retail_buyer": {
+          "canonical_name": "Retail Buyer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "retail_store_manager": {
+          "canonical_name": "Retail Store Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "risk_analyst": {
+          "canonical_name": "Risk Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "robotics_engineer": {
+          "canonical_name": "Robotics Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "rural_marketing_manager": {
+          "canonical_name": "Rural Marketing Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sales_engineer": {
+          "canonical_name": "Sales Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "scrum_master": {
+          "canonical_name": "Scrum Master",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sdet": {
+          "canonical_name": "Sdet",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "security_architect": {
+          "canonical_name": "Security Architect",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "seed_business_manager": {
+          "canonical_name": "Seed Business Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "ship_manager": {
+          "canonical_name": "Ship Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "shipbroker": {
+          "canonical_name": "Shipbroker",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "shipping_manager": {
+          "canonical_name": "Shipping Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "social_media_managers": {
+          "canonical_name": "Social Media Managers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "software_developer": {
+          "canonical_name": "Software Developer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "spectrum_manager": {
+          "canonical_name": "Spectrum Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sports_agent": {
+          "canonical_name": "Sports Agent",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sports_event_manager": {
+          "canonical_name": "Sports Event Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sports_manager": {
+          "canonical_name": "Sports Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sports_marketing_manager": {
+          "canonical_name": "Sports Marketing Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sre": {
+          "canonical_name": "Sre",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "stock_photographers": {
+          "canonical_name": "Stock Photographers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "strategy_consultant": {
+          "canonical_name": "Strategy Consultant",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "strategy_manager": {
+          "canonical_name": "Strategy Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "supply_chain_analyst": {
+          "canonical_name": "Supply Chain Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sustainability_and_esg_specialists": {
+          "canonical_name": "Sustainability And Esg Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sustainability_specialists": {
+          "canonical_name": "Sustainability Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sustainable_agriculture_and_food_innovation_specialists": {
+          "canonical_name": "Sustainable Agriculture And Food Innovation Specialists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "sustainable_lifestyle_influencers": {
+          "canonical_name": "Sustainable Lifestyle Influencers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "system_administrator": {
+          "canonical_name": "System Administrator",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "system_architect": {
+          "canonical_name": "System Architect",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "systems_analyst": {
+          "canonical_name": "Systems Analyst",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "talent_manager_entertainment": {
+          "canonical_name": "Talent Manager Entertainment",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "teacher": {
+          "canonical_name": "Teacher",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "technical_architect": {
+          "canonical_name": "Technical Architect",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "technical_program_manager": {
+          "canonical_name": "Technical Program Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "technical_support": {
+          "canonical_name": "Technical Support",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "technical_writer": {
+          "canonical_name": "Technical Writer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "telecom_pricing_manager": {
+          "canonical_name": "Telecom Pricing Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "telecom_product_manager": {
+          "canonical_name": "Telecom Product Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "telecom_wholesale_manager": {
+          "canonical_name": "Telecom Wholesale Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "test_engineer": {
+          "canonical_name": "Test Engineer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "tiktok_creators": {
+          "canonical_name": "Tiktok Creators",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "tour_guide": {
+          "canonical_name": "Tour Guide",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "training_for_pre-school_teachers": {
+          "canonical_name": "Training For Pre-School Teachers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "training_for_subject_teachers": {
+          "canonical_name": "Training For Subject Teachers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "transcriptionists": {
+          "canonical_name": "Transcriptionists",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "travel_product_manager": {
+          "canonical_name": "Travel Product Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "twitch_streamers": {
+          "canonical_name": "Twitch Streamers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "user_generated_content_creators": {
+          "canonical_name": "User Generated Content Creators",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "user_researcher": {
+          "canonical_name": "User Researcher",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "veterinarian": {
+          "canonical_name": "Veterinarian",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "video_editor": {
+          "canonical_name": "Video Editor",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "virtual_assistants": {
+          "canonical_name": "Virtual Assistants",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "visual_designer": {
+          "canonical_name": "Visual Designer",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "visual_merchandiser": {
+          "canonical_name": "Visual Merchandiser",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "voice_actors": {
+          "canonical_name": "Voice Actors",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "voice_coaches": {
+          "canonical_name": "Voice Coaches",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "vr_content_creators": {
+          "canonical_name": "Vr Content Creators",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "warehouse_manager": {
+          "canonical_name": "Warehouse Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "water_management_and_hydraulic_engineers": {
+          "canonical_name": "Water Management And Hydraulic Engineers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "wealth_manager": {
+          "canonical_name": "Wealth Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "welder": {
+          "canonical_name": "Welder",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "youtubers": {
+          "canonical_name": "Youtubers",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "fp_and_a_manager": {
+          "canonical_name": "Fp And A Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
+        },
+        "marketing_manager": {
+          "canonical_name": "Marketing Manager",
+          "description": "Stub entry - needs enrichment",
+          "isco_unit_group": null,
+          "synonyms": [],
+          "confidence": 0.5,
+          "status": "stub",
+          "added_date": "2025-12-26",
+          "added_reason": "referenced_by_mapping"
         }
       }
     }

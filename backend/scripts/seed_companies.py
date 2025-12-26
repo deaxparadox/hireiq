@@ -12,6 +12,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from supabase import create_client
 
+# Import ontology cache for key generation
+from core.ontology_cache import init_ontology_cache, get_ontology_cache
+
 # Load environment variables from root .env
 from dotenv import load_dotenv
 import pathlib
@@ -1960,9 +1963,62 @@ COMPANIES = [
 ]
 
 
+def compute_ontology_keys(company: dict, cache) -> dict:
+    """
+    Compute ontology keys for a company.
+    Phase 2: Dual-write keys during ingestion.
+    """
+    keys = {}
+
+    # Industry key from first industry
+    industries = company.get("industries", [])
+    if industries:
+        industry_label = industries[0].lower().strip()
+        industry_taxonomy = cache.get_industry_taxonomy()
+        for key, data in industry_taxonomy.get("industries", {}).items():
+            if isinstance(data, dict):
+                canonical = data.get("canonical_name", "").lower()
+                if canonical == industry_label:
+                    keys["industry_key"] = key
+                    break
+                synonyms = data.get("synonyms", [])
+                if industry_label in [s.lower() for s in synonyms]:
+                    keys["industry_key"] = key
+                    break
+
+    # Location key
+    location = company.get("location", "")
+    if location:
+        location_lower = location.lower().strip()
+        # Extract city name (before comma)
+        city = location_lower.split(",")[0].strip()
+        locations = cache.get_locations()
+        for country_key, country_data in locations.get("locations", {}).items():
+            if isinstance(country_data, dict):
+                for region_key, region_data in country_data.get("regions", {}).items():
+                    if isinstance(region_data, dict):
+                        db_locs = region_data.get("database_locations", [])
+                        for db_loc in db_locs:
+                            if city in db_loc.lower():
+                                keys["location_key"] = region_key
+                                break
+                        if "location_key" in keys:
+                            break
+                if "location_key" in keys:
+                    break
+
+    return keys
+
+
 def seed_companies():
     """Insert companies into Supabase."""
     print(f"Seeding {len(COMPANIES)} companies into Supabase...")
+
+    # Initialize ontology cache for key generation
+    print("Initializing ontology cache...")
+    init_ontology_cache()
+    cache = get_ontology_cache()
+    print("Ontology cache ready for dual-write")
 
     # Add timestamps
     from datetime import timezone
@@ -1987,6 +2043,10 @@ def seed_companies():
         elif company.get("visa_sponsorship") is False:
             company["visa_sponsorship"] = "no"
 
+        # Phase 2: Compute ontology keys for dual-write
+        ontology_keys = compute_ontology_keys(company, cache)
+        company.update(ontology_keys)
+
         # Add metadata
         company["created_at"] = now
         company["updated_at"] = now
@@ -1995,7 +2055,8 @@ def seed_companies():
 
         try:
             result = supabase.table("companies").insert(company).execute()
-            print(f"[{i+1}/{len(COMPANIES)}] ✓ {company['name']}")
+            keys_info = f" [keys: {', '.join(ontology_keys.keys())}]" if ontology_keys else ""
+            print(f"[{i+1}/{len(COMPANIES)}] ✓ {company['name']}{keys_info}")
             success += 1
         except Exception as e:
             print(f"[{i+1}/{len(COMPANIES)}] ✗ {company['name']}: {e}")

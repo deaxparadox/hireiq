@@ -34,7 +34,12 @@
             "Cupertino, CA, USA",
             "Sunnyvale, CA, USA",
             "Redwood City, CA, USA",
-            "Menlo Park, CA, USA"
+            "Menlo Park, CA, USA",
+            "San Francisco Bay Area, CA",
+            "San Francisco Bay Area",
+            "Santa Barbara, CA",
+            "Santa Clara, CA",
+            "Oakland, CA"
           ],
           "synonyms": [
             "silicon valley",
@@ -65,7 +70,8 @@
             "Brooklyn, NY, USA",
             "Manhattan, NY, USA",
             "Queens, NY, USA",
-            "Jersey City, NJ, USA"
+            "Jersey City, NJ, USA",
+            "Monmouth Junction, NJ"
           ],
           "synonyms": [
             "nyc",
@@ -130,18 +136,28 @@
           "description": "Pacific Northwest tech hub",
           "database_locations": [
             "Seattle, WA, USA",
+            "Seattle, Washington",
             "Bellevue, WA, USA",
-            "Redmond, WA, USA"
+            "Bellevue, Washington",
+            "Redmond, WA, USA",
+            "Redmond, Washington",
+            "RENTON, Washington",
+            "Kirkland, WA",
+            "Beaverton, Oregon",
+            "Beaverton, Oregon, United States"
           ],
           "synonyms": [
             "seattle washington",
             "seattle wa",
             "pacific northwest",
-            "pnw"
+            "pnw",
+            "bellevue",
+            "redmond"
           ],
           "keywords": [
             "seattle",
-            "pacific northwest"
+            "pacific northwest",
+            "washington state"
           ],
           "confidence": 0.95
         },
@@ -150,16 +166,30 @@
           "description": "New England tech and biotech hub",
           "database_locations": [
             "Boston, MA, USA",
-            "Cambridge, MA, USA"
+            "Boston, Massachusetts",
+            "Cambridge, MA, USA",
+            "Cambridge, Massachusetts",
+            "Somerville, Massachusetts",
+            "Somerville, MA, USA",
+            "Burlington, Massachusetts",
+            "Burlington, MA, USA",
+            "Rockville, Maryland",
+            "Waltham, MA, USA",
+            "Needham, Massachusetts",
+            "Brookline, Massachusetts"
           ],
           "synonyms": [
             "boston massachusetts",
             "cambridge",
-            "boston ma"
+            "cambridge massachusetts",
+            "boston ma",
+            "greater boston",
+            "boston area"
           ],
           "keywords": [
             "boston",
-            "cambridge"
+            "cambridge",
+            "massachusetts"
           ],
           "confidence": 0.95
         },
@@ -170,20 +200,30 @@
             "Washington, DC, USA",
             "Arlington, VA, USA",
             "Bethesda, MD, USA",
-            "Reston, VA, USA"
+            "Bethesda, Maryland",
+            "Reston, VA, USA",
+            "Leesburg, Virginia",
+            "Rockville, Maryland",
+            "Columbia, Maryland, United States",
+            "Ashburn, Virginia",
+            "Frederick, Maryland",
+            "Fulton, MD"
           ],
           "synonyms": [
             "dc",
             "washington dc",
             "dmv",
             "northern virginia",
-            "nova"
+            "nova",
+            "bethesda",
+            "maryland"
           ],
           "keywords": [
             "washington",
             "dc",
             "dmv",
-            "virginia"
+            "virginia",
+            "maryland"
           ],
           "confidence": 0.95
         },
@@ -208,16 +248,28 @@
           "description": "Emerging tech hub in Colorado",
           "database_locations": [
             "Denver, CO, USA",
-            "Boulder, CO, USA"
+            "Boulder, CO, USA",
+            "Louisville, CO",
+            "Broomfield, CO",
+            "Salt Lake City, Utah",
+            "Salt Lake City, UT",
+            "Salt Lake City",
+            "Lehi, Utah"
           ],
           "synonyms": [
             "denver colorado",
             "denver co",
-            "boulder"
+            "boulder",
+            "salt lake city",
+            "utah",
+            "colorado"
           ],
           "keywords": [
             "denver",
-            "boulder"
+            "boulder",
+            "salt lake",
+            "colorado",
+            "utah"
           ],
           "confidence": 0.95
         },
@@ -236,6 +288,67 @@
             "atlanta"
           ],
           "confidence": 0.95
+        },
+        "philadelphia": {
+          "canonical_name": "Philadelphia",
+          "description": "Mid-Atlantic tech and healthcare hub",
+          "database_locations": [
+            "Philadelphia, PA, USA",
+            "Philadelphia, PA",
+            "Philadelphia, Pennsylvania"
+          ],
+          "synonyms": [
+            "philly",
+            "philadelphia pa",
+            "philadelphia pennsylvania"
+          ],
+          "keywords": [
+            "philadelphia",
+            "philly",
+            "pennsylvania"
+          ],
+          "confidence": 0.95
+        },
+        "midwest_other": {
+          "canonical_name": "Midwest Other",
+          "description": "Other Midwest tech centers",
+          "database_locations": [
+            "Independence, Ohio",
+            "Eagan, MN",
+            "Minneapolis, MN, USA",
+            "Columbus, OH, USA",
+            "St. Louis, MO",
+            "St. Louis, Missouri",
+            "West Des Moines, Iowa",
+            "Las Vegas"
+          ],
+          "synonyms": [
+            "midwest",
+            "minnesota",
+            "ohio",
+            "iowa",
+            "las vegas"
+          ],
+          "keywords": [
+            "midwest"
+          ],
+          "confidence": 0.85
+        },
+        "delaware": {
+          "canonical_name": "Delaware",
+          "description": "Delaware corporate hub",
+          "database_locations": [
+            "Delaware, United States",
+            "Wilmington, DE, USA"
+          ],
+          "synonyms": [
+            "delaware",
+            "de"
+          ],
+          "keywords": [
+            "delaware"
+          ],
+          "confidence": 0.9
         },
         "research_triangle": {
           "canonical_name": "Research Triangle",
@@ -297,11 +410,32 @@
           "cities": [
             "Phoenix"
           ],
+          "database_locations": [
+            "Phoenix, AZ, USA",
+            "Arizona, United States"
+          ],
           "synonyms": [
             "phoenix",
             "phoenix arizona",
-            "phx"
+            "phx",
+            "arizona"
           ]
+        },
+        "wyoming": {
+          "canonical_name": "Wyoming",
+          "description": "Wyoming (often used for business registration)",
+          "database_locations": [
+            "Sheridan, Wyoming",
+            "Wyoming, United States"
+          ],
+          "synonyms": [
+            "wyoming",
+            "wy"
+          ],
+          "keywords": [
+            "wyoming"
+          ],
+          "confidence": 0.85
         },
         "dallas": {
           "canonical_name": "Dallas",
@@ -462,11 +596,14 @@
           "description": "West Coast tech and gaming hub",
           "database_locations": [
             "Vancouver, BC, Canada",
-            "Burnaby, BC, Canada"
+            "Burnaby, BC, Canada",
+            "Victoria, British Columbia"
           ],
           "synonyms": [
             "vancouver bc",
-            "vancouver british columbia"
+            "vancouver british columbia",
+            "victoria bc",
+            "british columbia"
           ],
           "keywords": [
             "vancouver"
@@ -477,17 +614,64 @@
           "canonical_name": "Montreal",
           "description": "AI and aerospace hub",
           "database_locations": [
-            "Montreal, QC, Canada"
+            "Montreal, QC, Canada",
+            "Montréal, Quebec",
+            "Montreal, Quebec"
           ],
           "synonyms": [
             "montreal quebec",
             "montreal qc",
-            "mtl"
+            "mtl",
+            "montréal"
           ],
           "keywords": [
-            "montreal"
+            "montreal",
+            "quebec"
           ],
           "confidence": 0.95
+        },
+        "calgary_edmonton": {
+          "canonical_name": "Alberta",
+          "description": "Alberta tech and energy hub",
+          "database_locations": [
+            "Calgary, Alberta",
+            "Calgary, AB, Canada",
+            "Edmonton, Alberta",
+            "Edmonton, AB, Canada"
+          ],
+          "synonyms": [
+            "calgary",
+            "edmonton",
+            "alberta"
+          ],
+          "keywords": [
+            "calgary",
+            "edmonton",
+            "alberta"
+          ],
+          "confidence": 0.9
+        },
+        "ontario_other": {
+          "canonical_name": "Ontario Other",
+          "description": "Other Ontario tech centers",
+          "database_locations": [
+            "Kitchener, Ontario",
+            "Waterloo, ON, Canada",
+            "Ottawa, ON, Canada",
+            "Burnaby, British Columbia, Canada"
+          ],
+          "synonyms": [
+            "kitchener",
+            "waterloo",
+            "ottawa",
+            "kitchener-waterloo"
+          ],
+          "keywords": [
+            "kitchener",
+            "waterloo",
+            "ontario"
+          ],
+          "confidence": 0.9
         }
       },
       "country_mapping": {
@@ -555,6 +739,40 @@
             "manchester"
           ],
           "confidence": 0.95
+        },
+        "bristol": {
+          "canonical_name": "Bristol",
+          "description": "Southwest England tech and creative hub",
+          "database_locations": [
+            "Bristol, UK",
+            "Bristol, England"
+          ],
+          "synonyms": [
+            "bristol",
+            "bristol england",
+            "bristol uk"
+          ],
+          "keywords": [
+            "bristol"
+          ],
+          "confidence": 0.95
+        },
+        "cambridge_uk": {
+          "canonical_name": "Cambridge (UK)",
+          "description": "UK tech and research hub near Cambridge University",
+          "database_locations": [
+            "Cambridge, UK",
+            "Cambridge, Cambridgeshire"
+          ],
+          "synonyms": [
+            "cambridge uk",
+            "cambridge england",
+            "cambridgeshire"
+          ],
+          "keywords": [
+            "cambridge uk"
+          ],
+          "confidence": 0.95
         }
       },
       "country_mapping": {
@@ -592,14 +810,21 @@
           "canonical_name": "Munich",
           "description": "Bavaria's tech and automotive hub",
           "database_locations": [
-            "Munich, Germany"
+            "Munich, Germany",
+            "München, Deutschland",
+            "Ottobrunn, Bavaria",
+            "Heidelberg, Baden-Württemberg",
+            "Bruchsal, Baden-Württemberg"
           ],
           "synonyms": [
             "munich",
-            "münchen"
+            "münchen",
+            "bavaria",
+            "heidelberg"
           ],
           "keywords": [
-            "munich"
+            "munich",
+            "bavaria"
           ],
           "confidence": 0.95
         },
@@ -678,6 +903,35 @@
             "lyon"
           ],
           "confidence": 0.95
+        },
+        "nantes": {
+          "canonical_name": "Nantes",
+          "description": "Growing tech hub in western France",
+          "database_locations": [
+            "Nantes, France"
+          ],
+          "synonyms": [
+            "nantes"
+          ],
+          "keywords": [
+            "nantes"
+          ],
+          "confidence": 0.95
+        },
+        "france_other": {
+          "canonical_name": "France Other",
+          "description": "Other French tech locations",
+          "database_locations": [
+            "Livron-sur-Drôme, Auvergne-Rhône-Alpes"
+          ],
+          "synonyms": [
+            "rhone-alpes",
+            "auvergne"
+          ],
+          "keywords": [
+            "france"
+          ],
+          "confidence": 0.85
         }
       },
       "country_mapping": {
@@ -685,7 +939,8 @@
         "includes_all_regions": true,
         "database_locations": [
           "Paris, France",
-          "Lyon, France"
+          "Lyon, France",
+          "Nantes, France"
         ]
       }
     },
@@ -702,12 +957,16 @@
           "description": "Amsterdam metropolitan area and surrounding regions",
           "database_locations": [
             "Amsterdam, Netherlands",
+            "Amsterdam, North Holland",
+            "Amsterdam, Noord-Holland",
             "Haarlem, Netherlands",
             "Almere, Netherlands"
           ],
           "synonyms": [
             "amsterdam",
-            "amsterdam area"
+            "amsterdam area",
+            "north holland",
+            "noord-holland"
           ],
           "keywords": [
             "amsterdam"
@@ -719,18 +978,22 @@
           "description": "Rotterdam and surrounding South Holland area",
           "database_locations": [
             "Rotterdam, Netherlands",
+            "Rotterdam, Zuid-Holland",
             "The Hague, Netherlands",
-            "Delft, Netherlands"
+            "Delft, Netherlands",
+            "RIJSWIJK ZH"
           ],
           "synonyms": [
             "rotterdam",
             "the hague",
             "den haag",
-            "south holland"
+            "south holland",
+            "zuid-holland"
           ],
           "keywords": [
             "rotterdam",
-            "hague"
+            "hague",
+            "zuid-holland"
           ],
           "confidence": 0.95
         },
@@ -738,7 +1001,8 @@
           "canonical_name": "Utrecht Region",
           "description": "Central Netherlands including Utrecht",
           "database_locations": [
-            "Utrecht, Netherlands"
+            "Utrecht, Netherlands",
+            "Utrecht, Utrecht"
           ],
           "synonyms": [
             "utrecht"
@@ -752,11 +1016,13 @@
           "canonical_name": "Eindhoven Region",
           "description": "Technology hub in South Netherlands",
           "database_locations": [
-            "Eindhoven, Netherlands"
+            "Eindhoven, Netherlands",
+            "Eindhoven, North Brabant"
           ],
           "synonyms": [
             "eindhoven",
-            "brainport"
+            "brainport",
+            "north brabant"
           ],
           "keywords": [
             "eindhoven",
@@ -804,11 +1070,13 @@
           "canonical_name": "Gothenburg",
           "description": "Automotive and industrial hub",
           "database_locations": [
-            "Gothenburg, Sweden"
+            "Gothenburg, Sweden",
+            "Göteborg, Västra Götaland"
           ],
           "synonyms": [
             "gothenburg",
-            "göteborg"
+            "göteborg",
+            "vastra gotaland"
           ],
           "keywords": [
             "gothenburg"
@@ -836,7 +1104,8 @@
           "canonical_name": "Zurich",
           "description": "Financial and tech center",
           "database_locations": [
-            "Zurich, Switzerland"
+            "Zurich, Switzerland",
+            "Kemptthal, Zürich"
           ],
           "synonyms": [
             "zurich",
@@ -844,6 +1113,22 @@
           ],
           "keywords": [
             "zurich"
+          ],
+          "confidence": 0.95
+        },
+        "lausanne": {
+          "canonical_name": "Lausanne",
+          "description": "Lake Geneva region tech hub",
+          "database_locations": [
+            "Lausanne, Switzerland",
+            "Rolle"
+          ],
+          "synonyms": [
+            "lausanne",
+            "vaud"
+          ],
+          "keywords": [
+            "lausanne"
           ],
           "confidence": 0.95
         },
@@ -1051,11 +1336,13 @@
           "canonical_name": "Milan",
           "description": "Italy's business and fashion capital",
           "database_locations": [
-            "Milan, Italy"
+            "Milan, Italy",
+            "Como, Italy"
           ],
           "synonyms": [
             "milan",
-            "milano"
+            "milano",
+            "como"
           ],
           "keywords": [
             "milan"
@@ -1273,16 +1560,19 @@
           "description": "India's Silicon Valley and IT capital",
           "database_locations": [
             "Bangalore, India",
-            "Bengaluru, India"
+            "Bengaluru, India",
+            "Bengaluru, Karnataka"
           ],
           "synonyms": [
             "bangalore",
             "bengaluru",
-            "blr"
+            "blr",
+            "karnataka"
           ],
           "keywords": [
             "bangalore",
-            "bengaluru"
+            "bengaluru",
+            "karnataka"
           ],
           "confidence": 0.95
         },
@@ -1307,7 +1597,9 @@
           "database_locations": [
             "New Delhi, India",
             "Gurgaon, India",
-            "Noida, India"
+            "Gurgaon, Haryana",
+            "Noida, India",
+            "Noida, Uttar Pradesh"
           ],
           "synonyms": [
             "delhi",
@@ -1315,12 +1607,14 @@
             "ncr",
             "gurgaon",
             "noida",
-            "gurugram"
+            "gurugram",
+            "haryana"
           ],
           "keywords": [
             "delhi",
             "gurgaon",
-            "noida"
+            "noida",
+            "haryana"
           ],
           "confidence": 0.95
         },
@@ -1511,10 +1805,13 @@
           "canonical_name": "Sydney",
           "description": "Australia's financial center",
           "database_locations": [
-            "Sydney, Australia"
+            "Sydney, Australia",
+            "Haymarket, NSW"
           ],
           "synonyms": [
-            "sydney"
+            "sydney",
+            "nsw",
+            "new south wales"
           ],
           "keywords": [
             "sydney"
@@ -1525,15 +1822,36 @@
           "canonical_name": "Melbourne",
           "description": "Australia's cultural and tech hub",
           "database_locations": [
-            "Melbourne, Australia"
+            "Melbourne, Australia",
+            "Richmond, Victoria"
           ],
           "synonyms": [
-            "melbourne"
+            "melbourne",
+            "victoria"
           ],
           "keywords": [
-            "melbourne"
+            "melbourne",
+            "victoria"
           ],
           "confidence": 0.95
+        },
+        "brisbane": {
+          "canonical_name": "Brisbane",
+          "description": "Queensland's tech and innovation hub",
+          "database_locations": [
+            "Brisbane, Australia",
+            "Brisbane, Qld"
+          ],
+          "synonyms": [
+            "brisbane",
+            "queensland",
+            "qld"
+          ],
+          "keywords": [
+            "brisbane",
+            "queensland"
+          ],
+          "confidence": 0.9
         }
       },
       "country_mapping": {
@@ -1541,7 +1859,8 @@
         "includes_all_regions": true,
         "database_locations": [
           "Sydney, Australia",
-          "Melbourne, Australia"
+          "Melbourne, Australia",
+          "Brisbane, Australia"
         ]
       }
     },
@@ -1556,14 +1875,34 @@
           "canonical_name": "Tel Aviv",
           "description": "Israel's tech startup nation capital",
           "database_locations": [
-            "Tel Aviv, Israel"
+            "Tel Aviv, Israel",
+            "Herzliya, Tel-Aviv District",
+            "Petach Tikva",
+            "Raanana"
           ],
           "synonyms": [
             "tel aviv",
-            "tel-aviv"
+            "tel-aviv",
+            "herzliya",
+            "petach tikva"
           ],
           "keywords": [
             "tel aviv"
+          ],
+          "confidence": 0.95
+        },
+        "jerusalem": {
+          "canonical_name": "Jerusalem",
+          "description": "Israel's capital",
+          "database_locations": [
+            "Jerusalem, Israel",
+            "Jerusalem, Jerusalem District"
+          ],
+          "synonyms": [
+            "jerusalem"
+          ],
+          "keywords": [
+            "jerusalem"
           ],
           "confidence": 0.95
         }
@@ -1572,7 +1911,8 @@
         "description": "When user searches 'Israel', include Israeli cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Tel Aviv, Israel"
+          "Tel Aviv, Israel",
+          "Jerusalem, Israel"
         ]
       }
     },
@@ -1823,7 +2163,8 @@
           "description": "Mexico's capital and largest tech hub",
           "database_locations": [
             "Mexico City, Mexico",
-            "CDMX, Mexico"
+            "CDMX, Mexico",
+            "Ciudad de Mexico, Ciudad de México"
           ],
           "synonyms": [
             "mexico city",
@@ -2121,16 +2462,34 @@
           "canonical_name": "Prague",
           "description": "Czech Republic's capital and tech hub",
           "database_locations": [
-            "Prague, Czech Republic"
+            "Prague, Czech Republic",
+            "Praha, Czech republic",
+            "Prag, Středočeský"
           ],
           "synonyms": [
             "prague",
             "praha",
+            "prag",
             "czech republic",
             "czechia"
           ],
           "keywords": [
             "prague"
+          ],
+          "confidence": 0.95
+        },
+        "brno": {
+          "canonical_name": "Brno",
+          "description": "Czech Republic's second city and tech center",
+          "database_locations": [
+            "Brno",
+            "Brno, Czech Republic"
+          ],
+          "synonyms": [
+            "brno"
+          ],
+          "keywords": [
+            "brno"
           ],
           "confidence": 0.95
         }
@@ -2139,7 +2498,8 @@
         "description": "When user searches 'Czech Republic', include Czech cities",
         "includes_all_regions": true,
         "database_locations": [
-          "Prague, Czech Republic"
+          "Prague, Czech Republic",
+          "Brno, Czech Republic"
         ]
       }
     },
@@ -4641,6 +5001,30 @@
         "part remote"
       ],
       "database_behavior": "flexible_location"
+    },
+    "remote_global": {
+      "canonical_name": "Remote/Global",
+      "description": "Remote work or globally distributed teams",
+      "database_locations": [
+        "Remote",
+        "Global",
+        "Planet Earth",
+        "Worldwide",
+        "Asgard, VH",
+        "United States, Fully Remote"
+      ],
+      "synonyms": [
+        "remote",
+        "global",
+        "worldwide",
+        "anywhere",
+        "distributed",
+        "fully remote",
+        "work from home",
+        "wfh"
+      ],
+      "database_behavior": "location_agnostic",
+      "confidence": 0.9
     },
     "onsite_work": {
       "canonical_name": "On-site Work",

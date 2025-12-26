@@ -16,8 +16,15 @@ from supabase import Client
 from graph.nodes.search.strategies.filters import (
     apply_location_filter,
     apply_enriched_filters,
+    apply_industry_key_filter,
+    apply_location_key_filter,
 )
 from graph.nodes.search.strategies.helpers import generate_semantic_keywords
+from graph.nodes.search.metrics import get_search_metrics
+from graph.nodes.search.fallback_config import (
+    is_fallback_allowed,
+    log_fallback_deprecation,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -52,13 +59,57 @@ async def supabase_semantic_search(
         List of company dictionaries matching semantic keywords
     """
     # ═══════════════════════════════════════════════════════════════
-    # PHASE 1A: Key-first lookup - use ontology key if available
-    # Keys provide consistent DB-matchable canonical names
-    # Fallback: Use industry string as before (backward compatible)
+    # PHASE 2: KEY-BASED QUERY (Most Efficient Path)
+    # Direct column equality is faster than semantic keyword expansion
     # ═══════════════════════════════════════════════════════════════
-    industry_terms = []
     normalized_keys = filters.get("_normalized_keys", {})
     industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+    location_key = normalized_keys.get("location") if normalized_keys else None
+
+    # Try key-based query first
+    if industry_key or location_key:
+        try:
+            key_query = client.table("companies").select("*")
+            keys_applied = []
+
+            if industry_key:
+                key_query, used = apply_industry_key_filter(key_query, filters, thread_id)
+                if used:
+                    keys_applied.append(f"industry_key={industry_key}")
+
+            if location_key:
+                key_query, used = apply_location_key_filter(key_query, filters, thread_id)
+                if used:
+                    keys_applied.append(f"location_key={location_key}")
+
+            key_query = apply_enriched_filters(key_query, filters, thread_id)
+            key_query = key_query.range(offset, offset + limit - 1)
+
+            key_result = key_query.execute()
+            key_companies = key_result.data or []
+
+            if key_companies:
+                logger.info(f"[{thread_id}] 🔑 SEMANTIC KEY-BASED SUCCESS: {len(key_companies)} results ({', '.join(keys_applied)})")
+                get_search_metrics().record_key_success("semantic", keys_applied)
+                return key_companies
+            else:
+                logger.info(f"[{thread_id}] 🔑 SEMANTIC KEY-BASED: 0 results, trying keyword expansion")
+                get_search_metrics().record_key_no_results("semantic", keys_applied)
+        except Exception as e:
+            logger.warning(f"[{thread_id}] Key-based semantic failed: {e}, trying keywords")
+
+    # ═══════════════════════════════════════════════════════════════
+    # FALLBACK: Semantic keyword expansion
+    # ═══════════════════════════════════════════════════════════════
+
+    # Check if fallback is allowed based on per-field deprecation mode
+    if not is_fallback_allowed("industry"):
+        industry_label = filters.get("industry") or (filters.get("industries") or [None])[0]
+        log_fallback_deprecation("semantic", "industry", industry_label or "unknown", "fallback_disabled", thread_id)
+        logger.warning(f"[{thread_id}] SEMANTIC: Industry fallback disabled, returning empty results")
+        return []
+
+    industry_terms = []
 
     if industry_key:
         # Key exists - get DB-matchable canonical names from ontology
@@ -67,9 +118,9 @@ async def supabase_semantic_search(
         db_labels = cache.get_db_label_terms(industry_key, "industry", limit=15)
         if db_labels:
             industry_terms = db_labels
-            logger.info(f"[{thread_id}] 🔑 PHASE1A: Semantic key-first: key='{industry_key}' → {len(db_labels)} DB labels")
+            logger.info(f"[{thread_id}] 📝 SEMANTIC LABEL FALLBACK: key='{industry_key}' → {len(db_labels)} DB labels")
         else:
-            logger.warning(f"[{thread_id}] 🔑 PHASE1A: Key '{industry_key}' returned no DB labels, falling back to string")
+            logger.warning(f"[{thread_id}] 📝 SEMANTIC LABEL FALLBACK: Key '{industry_key}' returned no DB labels")
 
     # Fallback: Use industry strings as before (backward compatible)
     if not industry_terms:
@@ -77,10 +128,13 @@ async def supabase_semantic_search(
             # Multiple industries from cross-industry enrichment
             industry_terms = filters["industries"]
             logger.info(f"[{thread_id}] Cross-industry semantic search: {len(industry_terms)} industries")
+            for term in industry_terms[:3]:
+                log_fallback_deprecation("semantic", "industry", term, "no_key", thread_id)
         elif filters.get("industry"):
             # Single industry (backward compatibility)
             industry_terms = [filters["industry"]]
             logger.info(f"[{thread_id}] Single industry semantic search: {filters['industry']}")
+            log_fallback_deprecation("semantic", "industry", filters["industry"], "no_key", thread_id)
 
     if not industry_terms:
         return []
