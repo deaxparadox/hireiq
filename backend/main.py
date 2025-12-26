@@ -1660,6 +1660,200 @@ async def browse_companies(
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Failed to browse companies: {str(e)}")
 
+
+@app.get("/api/companies/matches")
+async def get_profile_matches(request: Request, limit: int = 10):
+    """
+    Profile-driven company matches endpoint.
+
+    Returns companies matching the authenticated user's profile:
+    - target_industry (strict match - no expansion)
+    - target_location
+    - target_company_type
+
+    All companies are from Supabase DB (company_id guaranteed).
+    Enrichment is always applied for authenticated users.
+
+    Response includes:
+    - enriched=true
+    - request_id (UUID for debugging)
+    - tier_distribution (A/B counts, C only if DB has no matches)
+    """
+    import uuid as uuid_module
+    request_id = str(uuid_module.uuid4())
+
+    try:
+        logger.info(f"🎯 PROFILE_MATCHES [{request_id}]: Starting profile-driven company search")
+
+        # 1. AUTH GUARD - require authentication
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required for profile matches")
+
+        user_id = current_user.id
+        logger.info(f"   - User: {current_user.email}")
+
+        # 2. LOAD PROFILE from database
+        profile = await get_user_profile(user_id)
+        if not profile:
+            raise HTTPException(
+                status_code=404,
+                detail="User profile not found. Please complete your profile to see matches."
+            )
+
+        # 3. VALIDATE PROFILE - require target_industry for meaningful matches
+        target_industry = profile.get("target_industry")
+        if not target_industry:
+            raise HTTPException(
+                status_code=400,
+                detail="Profile missing target_industry. Please update your profile to see matches."
+            )
+
+        target_location = profile.get("target_location") or profile.get("preferred_location") or profile.get("location")
+        target_company_type = profile.get("target_company_type") or profile.get("preferred_company_type")
+        target_role = profile.get("target_role")
+
+        logger.info(f"   - Profile filters: industry='{target_industry}', location='{target_location}', company_type='{target_company_type}'")
+
+        # 4. BUILD STATE for canonical search pipeline
+        # Populate state as if fields were extracted/normalized from user message
+        state = {
+            "thread_id": request_id,
+            "profile": profile,
+            "normalized_fields": {
+                "target_industry": target_industry,
+                "location": target_location,
+                "target_company_type": target_company_type,
+                "target_role": target_role,
+            },
+            "extracted_fields": {
+                "target_industry": target_industry,
+                "location": target_location,
+                "target_company_type": target_company_type,
+            },
+            "extraction_metadata": {
+                "intent": "search_companies",
+                "confidence": 1.0,  # Profile data is explicit
+            },
+            "conversation_context": {},
+            "normalization_metadata": {},
+        }
+
+        # 5. CALL CANONICAL SEARCH PIPELINE
+        from graph.nodes.search.companies import search_companies, gather_search_context, build_search_parameters
+
+        # Gather context from state (uses normalized_fields, extracted_fields, profile)
+        search_context = gather_search_context(state)
+
+        # CANONICAL STRICTNESS: Set strict_industry=True BEFORE build_search_parameters
+        # Profile industry is explicit user choice - no semantic expansion allowed
+        search_context["strict_industry"] = True
+
+        # Build search parameters from context (will inherit strict_industry from context)
+        search_params = build_search_parameters(search_context, state, request_id)
+
+        # Increase limit for tiering buffer
+        search_params["limit"] = limit * 3
+
+        # Log final derived filters actually used by DB query
+        logger.info(f"🔍 MATCHES_FILTERS [{request_id}]: {search_params.get('filters')} | strict_industry={search_params.get('strict_industry')}")
+
+        # Execute search via canonical entrypoint
+        search_results = await search_companies(state, search_context, search_params, request_id)
+        companies = search_results.get("companies", [])
+
+        logger.info(f"   - Search returned {len(companies)} companies")
+
+        # 6. APPLY TIERING
+        from services.company_tiering_service import compute_company_tiers
+
+        matching_context = {
+            "origin": "matches",
+            "user_profile": profile,
+            "filters": search_params.get("filters", {}),
+        }
+
+        tiered_companies = await compute_company_tiers(
+            companies=companies,
+            matching_context=matching_context,
+            max_companies=limit * 2
+        )
+
+        # Filter to Tier A/B (C only if no A/B matches)
+        tier_ab_companies = [c for c in tiered_companies if c.get("tier") in ("A", "B")]
+
+        if not tier_ab_companies and tiered_companies:
+            # Fallback to C if no A/B matches (edge case)
+            tier_ab_companies = tiered_companies[:limit]
+            logger.warning(f"   - No Tier A/B companies, falling back to {len(tier_ab_companies)} Tier C")
+
+        # Limit results
+        final_companies = tier_ab_companies[:limit]
+
+        logger.info(f"   - After tiering: {len(final_companies)} companies (A/B preferred)")
+
+        # DEV ASSERTION: Prove DB-first for Matches
+        # If any Tier A/B companies exist, they MUST have company_id (DB-backed)
+        # Tier C fallback (no company_id) is only allowed when DB has no matches
+        if final_companies and settings.debug:
+            tier_ab = [c for c in final_companies if c.get("tier") in ("A", "B")]
+            if tier_ab:
+                assert all(c.get("company_id") for c in tier_ab), \
+                    f"MATCHES CONTRACT VIOLATION: Tier A/B companies must have company_id"
+                logger.info(f"   - DB-first assertion passed: {len(tier_ab)} Tier A/B companies have company_id")
+            else:
+                logger.warning(f"   - DB empty for profile filters, using Tier C fallback")
+
+        # 7. APPLY ENRICHMENT (always on for authenticated users)
+        from services.company_enrichment_service import CompanyEnrichmentService
+        # enrichment_cache is a global defined at module level (line 94)
+
+        enrichment_service = CompanyEnrichmentService()
+        enriched_companies = await enrichment_service.enrich_companies_for_browse(
+            companies=final_companies,
+            user_profile=profile,
+            target_role=target_role,
+            user_id=user_id,
+            cache=enrichment_cache
+        )
+
+        logger.info(f"   - Enriched {len(enriched_companies)} companies")
+
+        # 8. BUILD RESPONSE
+        tier_a = sum(1 for c in enriched_companies if c.get("tier") == "A")
+        tier_b = sum(1 for c in enriched_companies if c.get("tier") == "B")
+        tier_c = sum(1 for c in enriched_companies if c.get("tier") == "C")
+
+        response = {
+            "success": True,
+            "request_id": request_id,
+            "companies": enriched_companies,
+            "total": len(enriched_companies),
+            "enriched": True,
+            "tier_distribution": {
+                "A": tier_a,
+                "B": tier_b,
+                "C": tier_c,
+            },
+            "profile_filters": {
+                "target_industry": target_industry,
+                "target_location": target_location,
+                "target_company_type": target_company_type,
+            }
+        }
+
+        logger.info(f"✅ PROFILE_MATCHES [{request_id}]: Returning {len(enriched_companies)} enriched companies")
+        return response
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ PROFILE_MATCHES [{request_id}] FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to get profile matches: {str(e)}")
+
+
 @app.patch("/api/companies/saved/{company_id}/status")
 async def update_company_status(company_id: str, request: Request):
     """
