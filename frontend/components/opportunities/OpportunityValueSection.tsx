@@ -19,15 +19,16 @@ export default function OpportunityValueSection({
 }: OpportunityValueSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
+
   // Don't render if no content
   if (!whyYouFit && (!positioningAdvice || positioningAdvice.length === 0)) {
     return null;
   }
 
   // Only show explanation if flag is on, share > 0, AND explanation exists
+  // FIX: Removed `industryFitShare &&` which returned 0 when share was 0, causing React to render "0"
   const showIndustryFitExplanation = shouldShowGraphEnrich &&
-    industryFitShare &&
-    industryFitShare > 0 &&
+    (industryFitShare ?? 0) > 0 &&
     industryFitExplanation;
 
   const bgColor = accentColor === 'indigo' ? 'bg-blue-50/40' : 'bg-emerald-50/40';
