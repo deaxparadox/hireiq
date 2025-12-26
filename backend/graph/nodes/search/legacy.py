@@ -2762,21 +2762,32 @@ async def _post_process_search_results(
 
     logger.info(f"[{thread_id}] Post-processing {len(companies)} companies")
 
-    # STEP 1: Validate company websites (centralized for all sources)
+    # STEP 1: Validate company websites (LLM companies only - DB companies are pre-verified)
+    # FIX (2024-12-27): Skip validation for DB companies since their websites are already verified
     if settings.company_validation_enabled and companies:
-        logger.info(f"🔍 [{thread_id}] Starting website validation for {len(companies)} companies (DB + LLM)")
-        original_count = len(companies)
+        # Split companies by source
+        db_companies = [c for c in companies if c.get('source') == 'db']
+        llm_companies = [c for c in companies if c.get('source') != 'db']
 
-        try:
-            companies = await validation_service.validate_companies(companies)
-            removed_count = original_count - len(companies)
+        logger.info(f"🔍 [{thread_id}] Website validation: {len(db_companies)} DB (pre-verified), {len(llm_companies)} LLM (need validation)")
 
-            if removed_count > 0:
-                logger.info(f"🚫 [{thread_id}] Website validation removed {removed_count}/{original_count} companies with invalid/dead websites")
+        validated_llm_companies = llm_companies
+        if llm_companies:
+            original_llm_count = len(llm_companies)
+            try:
+                validated_llm_companies = await validation_service.validate_companies(llm_companies)
+                removed_count = original_llm_count - len(validated_llm_companies)
 
-            logger.info(f"✅ [{thread_id}] Website validation complete: {len(companies)}/{original_count} companies have verified websites")
-        except Exception as e:
-            logger.error(f"❌ [{thread_id}] Website validation failed: {e}, proceeding without validation")
+                if removed_count > 0:
+                    logger.info(f"🚫 [{thread_id}] Website validation removed {removed_count}/{original_llm_count} LLM companies with invalid/dead websites")
+
+                logger.info(f"✅ [{thread_id}] Website validation complete: {len(validated_llm_companies)}/{original_llm_count} LLM companies have verified websites")
+            except Exception as e:
+                logger.error(f"❌ [{thread_id}] Website validation failed: {e}, proceeding without validation")
+
+        # Combine DB companies (trusted) with validated LLM companies
+        companies = db_companies + validated_llm_companies
+        logger.info(f"✅ [{thread_id}] Total companies after validation: {len(db_companies)} DB + {len(validated_llm_companies)} LLM = {len(companies)}")
     else:
         if not settings.company_validation_enabled:
             logger.warning(f"⚠️ [{thread_id}] Website validation is DISABLED - fake/dead companies may pass through")
