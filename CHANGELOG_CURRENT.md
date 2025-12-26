@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - December 2025
 
+### Added
+
+#### DB-First Search Policy (2025-12-26) 🎯 TIERING
+- **Feature**: Chat now prioritizes database-backed companies (Tier A/B) over LLM-generated (Tier C)
+- **Policy Clarification**:
+  - **Chat**: query-driven → DB A/B first; if DB < N, supplement with LLM Tier C; if DB empty, Tier C only.
+  - **Matches**: profile-driven → strict industry → DB A/B only; Tier C only if DB empty.
+- **Implementation**: `backend/graph/nodes_v3/execute_search.py` lines 168-208
+  - Separate tiered companies into `tier_ab` and `tier_c` lists
+  - Return `tier_ab[:MIN_RESULTS]` first, supplement with `tier_c[:needed]` if short
+  - Log distribution: "🎯 DB-FIRST: X Tier A/B + Y Tier C supplement"
+- **Contract Test**: `backend/tests/invariants/test_chat_db_first_contract.py`
+  - 5 invariants verified: session_id, company_id → db+A/B, Tier C identity, ordering, fallback
+- **UX Parity**: Save/heart button disabled for Tier C companies
+  - `frontend/components/opportunities/OpportunityCardHeader.tsx`
+  - Disabled heart with tooltip: "Save available for verified companies"
+
 ### Fixed
 
 #### Work-Arrangement Filter Losing Context (2025-12-01) 🐛 MULTI-TURN CONTEXT

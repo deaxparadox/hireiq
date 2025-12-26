@@ -18,6 +18,11 @@ Tiering (added 2024-12-24):
 - Ensures tiered companies are in state BEFORE response generation
 - Uses services/company_tiering_service.py (single shared contract)
 
+DB-First Policy (added 2024-12-26):
+- Chat: query-driven → DB A/B first; if DB < N, supplement with LLM Tier C; if DB empty, Tier C only.
+- Matches: profile-driven → strict industry → DB A/B only; Tier C only if DB empty.
+- Save/heart button is DISABLED for Tier C companies (only verified companies can be saved).
+
 Note: Search is the largest subsystem and is NOT physically moved in this refactor.
 domains/search/ is a thin facade re-exporting from graph/nodes/search/.
 """
@@ -167,9 +172,45 @@ async def execute_search_node(
         # Uses the SAME tiering service as /api/companies/browse (single contract)
         if companies:
             tiered_companies = await _apply_tiering(state, companies, thread_id)
-            # Update query_results with tiered companies
-            state["query_results"]["companies"] = tiered_companies
-            logger.info(f"[{thread_id}]   Tiering applied: {len(tiered_companies)} companies")
+
+            # ======================================================================
+            # DB-FIRST: Prioritize Tier A/B (DB-backed), supplement with Tier C
+            # ======================================================================
+            MIN_RESULTS = 10
+
+            # Separate by tier (already ordered A -> B -> C from tiering service)
+            tier_ab = [c for c in tiered_companies if c.get("tier") in ("A", "B")]
+            tier_c = [c for c in tiered_companies if c.get("tier") == "C"]
+
+            if tier_ab:
+                # DB has matches - use Tier A/B first
+                final_companies = tier_ab[:MIN_RESULTS]
+
+                # If we need more, supplement with Tier C (LLM exploration)
+                if len(final_companies) < MIN_RESULTS and tier_c:
+                    needed = MIN_RESULTS - len(final_companies)
+                    final_companies.extend(tier_c[:needed])
+                    logger.info(
+                        f"[{thread_id}] 🎯 DB-FIRST: {len(tier_ab)} Tier A/B + "
+                        f"{min(needed, len(tier_c))} Tier C supplement"
+                    )
+                else:
+                    logger.info(
+                        f"[{thread_id}] 🎯 DB-FIRST: {len(final_companies)} Tier A/B "
+                        f"(skipped {len(tier_c)} Tier C)"
+                    )
+            elif tier_c:
+                # DB empty - fallback to Tier C only
+                final_companies = tier_c[:MIN_RESULTS]
+                logger.warning(
+                    f"[{thread_id}] ⚠️ DB empty, using {len(final_companies)} Tier C fallback"
+                )
+            else:
+                final_companies = []
+
+            # Update query_results with final ordered companies
+            state["query_results"]["companies"] = final_companies
+            logger.info(f"[{thread_id}]   Tiering applied: {len(final_companies)} companies")
 
         # Step 3: Update context with search results (call existing function)
         state = await update_search_context_after_search(state)

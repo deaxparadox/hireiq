@@ -203,29 +203,54 @@ export default function OpportunityCardHeader({
         )}
       </div>
 
-      {/* Save button */}
-      {onSave && (
-        <button
-          onClick={handleSave}
-          disabled={isSaving}
-          aria-label={isSaved ? 'Remove from saved' : 'Save'}
-          className={`
-            flex-shrink-0 p-2 rounded-lg transition-all duration-200
-            ${isSaving
-              ? 'bg-gray-100 text-gray-400 cursor-wait'
-              : isSaved
-              ? 'bg-rose-50 text-rose-500 hover:bg-rose-100'
-              : 'bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-rose-500'
-            }
-          `}
-        >
-          {isSaving ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
-          )}
-        </button>
-      )}
+      {/* Save button - only enabled for verified companies (has company_id) */}
+      {onSave && (() => {
+        // Gate by company_id presence (hard capability flag), not tier label
+        const canSave = Boolean(company?.company_id);
+
+        if (!canSave) {
+          // Show disabled heart with tooltip for Tier C companies
+          return (
+            <div className="relative group flex-shrink-0">
+              <button
+                disabled
+                aria-label="Save available for verified companies"
+                className="p-2 rounded-lg bg-gray-50 text-gray-300 cursor-not-allowed"
+              >
+                <Heart className="w-4 h-4" />
+              </button>
+              {/* Tooltip */}
+              <div className="absolute right-0 top-full mt-1 px-2 py-1 bg-gray-800 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none">
+                Save available for verified companies
+              </div>
+            </div>
+          );
+        }
+
+        // Show normal save button for verified companies (Tier A/B)
+        return (
+          <button
+            onClick={handleSave}
+            disabled={isSaving}
+            aria-label={isSaved ? 'Remove from saved' : 'Save'}
+            className={`
+              flex-shrink-0 p-2 rounded-lg transition-all duration-200
+              ${isSaving
+                ? 'bg-gray-100 text-gray-400 cursor-wait'
+                : isSaved
+                ? 'bg-rose-50 text-rose-500 hover:bg-rose-100'
+                : 'bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-rose-500'
+              }
+            `}
+          >
+            {isSaving ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
+            )}
+          </button>
+        );
+      })()}
     </div>
   );
 }
