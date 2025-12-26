@@ -483,15 +483,19 @@ async def _supabase_exact_match(
         # ═══════════════════════════════════════════════════════════════
         # PHASE 1: KEY-BASED QUERY (Most Efficient Path)
         # Direct column equality is faster than ILIKE/containment
-        # Uses: industry_key, location_key, skill_ids
+        # Uses: industry_key, location_key, skill_ids, career_level_key,
+        #       profession_keys, language_keys
         # ═══════════════════════════════════════════════════════════════
         normalized_keys = filters.get("_normalized_keys", {})
         industry_key = normalized_keys.get("target_industry") if normalized_keys else None
         location_key = normalized_keys.get("location") if normalized_keys else None
         skill_ids = normalized_keys.get("skill_ids") if normalized_keys else None
+        career_level_key = normalized_keys.get("career_level") if normalized_keys else None
+        profession_keys = normalized_keys.get("profession_keys") or ([normalized_keys.get("target_role")] if normalized_keys.get("target_role") else None)
+        language_keys = normalized_keys.get("language_keys") or ([normalized_keys.get("working_language")] if normalized_keys.get("working_language") else None)
 
         # Try key-based query if we have ANY keys
-        if industry_key or location_key or skill_ids:
+        if industry_key or location_key or skill_ids or career_level_key or profession_keys or language_keys:
             key_query = client.table("companies").select("*")
             keys_applied = []
 
@@ -510,6 +514,23 @@ async def _supabase_exact_match(
                 skill_ids_str = "{" + ",".join(skill_ids) + "}"
                 key_query = key_query.filter("skill_ids", "ov", skill_ids_str)
                 keys_applied.append(f"skill_ids overlap {skill_ids[:3]}")
+
+            # Apply career_level_key filter
+            if career_level_key:
+                key_query = key_query.eq("career_level_key", career_level_key)
+                keys_applied.append(f"career_level_key={career_level_key}")
+
+            # Apply profession_keys filter (array overlap)
+            if profession_keys and isinstance(profession_keys, list) and len(profession_keys) > 0:
+                profession_keys_str = "{" + ",".join(profession_keys) + "}"
+                key_query = key_query.filter("profession_keys", "ov", profession_keys_str)
+                keys_applied.append(f"profession_keys overlap {profession_keys[:3]}")
+
+            # Apply language_keys filter (array overlap)
+            if language_keys and isinstance(language_keys, list) and len(language_keys) > 0:
+                language_keys_str = "{" + ",".join(language_keys) + "}"
+                key_query = key_query.filter("language_keys", "ov", language_keys_str)
+                keys_applied.append(f"language_keys overlap {language_keys[:3]}")
 
             # Apply other non-key filters
             if filters.get("company_type"):
@@ -644,8 +665,11 @@ async def _supabase_fuzzy_match(
     normalized_keys = filters.get("_normalized_keys", {})
     industry_key = normalized_keys.get("target_industry") if normalized_keys else None
     location_key = normalized_keys.get("location") if normalized_keys else None
+    career_level_key = normalized_keys.get("career_level") if normalized_keys else None
+    profession_keys = normalized_keys.get("profession_keys") or ([normalized_keys.get("target_role")] if normalized_keys.get("target_role") else None)
+    language_keys = normalized_keys.get("language_keys") or ([normalized_keys.get("working_language")] if normalized_keys.get("working_language") else None)
 
-    if industry_key or location_key:
+    if industry_key or location_key or career_level_key or profession_keys or language_keys:
         try:
             key_query = client.table("companies").select("*")
             keys_applied = []
@@ -657,6 +681,20 @@ async def _supabase_fuzzy_match(
             if location_key:
                 key_query = key_query.eq("location_key", location_key)
                 keys_applied.append(f"location_key={location_key}")
+
+            if career_level_key:
+                key_query = key_query.eq("career_level_key", career_level_key)
+                keys_applied.append(f"career_level_key={career_level_key}")
+
+            if profession_keys and isinstance(profession_keys, list) and len(profession_keys) > 0:
+                profession_keys_str = "{" + ",".join(profession_keys) + "}"
+                key_query = key_query.filter("profession_keys", "ov", profession_keys_str)
+                keys_applied.append(f"profession_keys overlap {profession_keys[:3]}")
+
+            if language_keys and isinstance(language_keys, list) and len(language_keys) > 0:
+                language_keys_str = "{" + ",".join(language_keys) + "}"
+                key_query = key_query.filter("language_keys", "ov", language_keys_str)
+                keys_applied.append(f"language_keys overlap {language_keys[:3]}")
 
             if filters.get("company_type"):
                 key_query = key_query.eq("company_type", filters["company_type"])
@@ -740,7 +778,18 @@ async def _supabase_semantic_search(
     industry_key = normalized_keys.get("target_industry") if normalized_keys else None
     location_key = normalized_keys.get("location") if normalized_keys else None
 
-    if industry_key or location_key:
+    # Extract additional keys for filtering
+    career_level_key = normalized_keys.get("career_level") if normalized_keys else None
+    profession_keys = normalized_keys.get("profession") if normalized_keys else None
+    language_keys = normalized_keys.get("language") if normalized_keys else None
+
+    # Convert to list if single value
+    if profession_keys and isinstance(profession_keys, str):
+        profession_keys = [profession_keys]
+    if language_keys and isinstance(language_keys, str):
+        language_keys = [language_keys]
+
+    if industry_key or location_key or career_level_key or profession_keys or language_keys:
         try:
             key_query = client.table("companies").select("*")
             keys_applied = []
@@ -752,6 +801,22 @@ async def _supabase_semantic_search(
             if location_key:
                 key_query = key_query.eq("location_key", location_key)
                 keys_applied.append(f"location_key={location_key}")
+
+            if career_level_key:
+                key_query = key_query.eq("career_level_key", career_level_key)
+                keys_applied.append(f"career_level_key={career_level_key}")
+
+            if profession_keys:
+                # Use array overlap operator for profession_keys column
+                profession_keys_str = "{" + ",".join(profession_keys) + "}"
+                key_query = key_query.filter("profession_keys", "ov", profession_keys_str)
+                keys_applied.append(f"profession_keys={profession_keys}")
+
+            if language_keys:
+                # Use array overlap operator for language_keys column
+                language_keys_str = "{" + ",".join(language_keys) + "}"
+                key_query = key_query.filter("language_keys", "ov", language_keys_str)
+                keys_applied.append(f"language_keys={language_keys}")
 
             if filters.get("company_type"):
                 key_query = key_query.eq("company_type", filters["company_type"])

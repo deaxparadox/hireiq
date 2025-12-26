@@ -330,5 +330,98 @@ def apply_skill_ids_filter(query, filters: Dict[str, Any], thread_id: str):
         return query, False
 
 
+def apply_career_level_key_filter(query, filters: Dict[str, Any], thread_id: str):
+    """
+    Apply career_level_key filter using canonical career level keys.
+
+    Args:
+        query: Supabase query object
+        filters: Dictionary containing _normalized_keys with career_level
+        thread_id: Thread ID for logging
+
+    Returns:
+        Tuple of (modified_query, key_used: bool)
+    """
+    normalized_keys = filters.get("_normalized_keys", {})
+    career_level_key = normalized_keys.get("career_level") if normalized_keys else None
+
+    if career_level_key:
+        query = query.eq("career_level_key", career_level_key)
+        logger.info(f"[{thread_id}] 🔑 KEY-BASED: career_level_key = '{career_level_key}'")
+        return query, True
+    else:
+        logger.debug(f"[{thread_id}] No career_level_key available")
+        return query, False
+
+
+def apply_profession_keys_filter(query, filters: Dict[str, Any], thread_id: str):
+    """
+    Apply profession_keys filter using canonical profession keys.
+
+    Uses PostgreSQL array overlap (&&) operator for efficient array matching.
+
+    Args:
+        query: Supabase query object
+        filters: Dictionary containing _normalized_keys with profession_keys
+        thread_id: Thread ID for logging
+
+    Returns:
+        Tuple of (modified_query, key_used: bool)
+    """
+    normalized_keys = filters.get("_normalized_keys", {})
+    profession_keys = normalized_keys.get("profession_keys") if normalized_keys else None
+
+    # Also check for single profession key and convert to list
+    if not profession_keys:
+        profession_key = normalized_keys.get("target_role") if normalized_keys else None
+        if profession_key:
+            profession_keys = [profession_key]
+
+    if profession_keys and isinstance(profession_keys, list) and len(profession_keys) > 0:
+        # Use array overlap operator for matching any profession
+        profession_keys_str = "{" + ",".join(profession_keys) + "}"
+        query = query.filter("profession_keys", "ov", profession_keys_str)
+        logger.info(f"[{thread_id}] 🔑 KEY-BASED: profession_keys overlap {profession_keys[:3]}...")
+        return query, True
+    else:
+        logger.debug(f"[{thread_id}] No profession_keys available")
+        return query, False
+
+
+def apply_language_keys_filter(query, filters: Dict[str, Any], thread_id: str):
+    """
+    Apply language_keys filter using canonical language keys.
+
+    Uses PostgreSQL array overlap (&&) operator for efficient array matching.
+
+    Args:
+        query: Supabase query object
+        filters: Dictionary containing _normalized_keys with language_keys
+        thread_id: Thread ID for logging
+
+    Returns:
+        Tuple of (modified_query, key_used: bool)
+    """
+    normalized_keys = filters.get("_normalized_keys", {})
+    language_keys = normalized_keys.get("language_keys") if normalized_keys else None
+
+    # Also check for single language key and convert to list
+    if not language_keys:
+        language_key = normalized_keys.get("working_language") if normalized_keys else None
+        if language_key:
+            language_keys = [language_key]
+
+    if language_keys and isinstance(language_keys, list) and len(language_keys) > 0:
+        # Use array overlap operator for matching any language
+        language_keys_str = "{" + ",".join(language_keys) + "}"
+        query = query.filter("language_keys", "ov", language_keys_str)
+        logger.info(f"[{thread_id}] 🔑 KEY-BASED: language_keys overlap {language_keys[:3]}...")
+        return query, True
+    else:
+        logger.debug(f"[{thread_id}] No language_keys available")
+        return query, False
+
+
 __all__ = ["apply_location_filter", "apply_enriched_filters",
-           "apply_industry_key_filter", "apply_location_key_filter", "apply_skill_ids_filter"]
+           "apply_industry_key_filter", "apply_location_key_filter", "apply_skill_ids_filter",
+           "apply_career_level_key_filter", "apply_profession_keys_filter", "apply_language_keys_filter"]
