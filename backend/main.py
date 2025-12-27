@@ -1889,14 +1889,62 @@ async def get_profile_matches(request: Request, limit: int = 10):
 
         logger.info(f"   - Profile filters: industry='{target_industry}', location='{target_location}', company_type='{target_company_type}'")
 
+        # 3.5 ONTOLOGY NORMALIZATION (same as chat endpoint)
+        # Normalize profile fields to get canonical keys for key-based retrieval
+        from core.ontology_cache import get_ontology_cache
+        ontology_cache = get_ontology_cache()
+
+        normalized_keys = {}
+        normalization_metadata = {}
+
+        # Normalize industry → industry_key
+        if target_industry:
+            normalized_industry, industry_meta = ontology_cache.normalize_term(target_industry, "industry")
+            industry_key = industry_meta.get("key")
+            normalized_keys["target_industry"] = industry_key
+            normalization_metadata["industry"] = {
+                "original": target_industry,
+                "normalized": normalized_industry,
+                "key": industry_key,
+                "confidence": industry_meta.get("confidence", 0.5),
+                "method": industry_meta.get("method", "passthrough"),
+            }
+            if industry_key:
+                logger.info(f"🔑 MATCHES: Normalized '{target_industry}' → key='{industry_key}' (confidence={industry_meta.get('confidence', 0):.2f})")
+            else:
+                logger.info(f"⚠️ MATCHES: No industry_key for '{target_industry}', will use label fallback")
+
+        # Normalize location → location_key
+        if target_location:
+            normalized_location, location_meta = ontology_cache.normalize_term(target_location, "location")
+            location_key = location_meta.get("key")
+            normalized_keys["location"] = location_key
+            normalization_metadata["location"] = {
+                "original": target_location,
+                "normalized": normalized_location,
+                "key": location_key,
+                "confidence": location_meta.get("confidence", 0.5),
+                "method": location_meta.get("method", "passthrough"),
+            }
+            if location_key:
+                logger.info(f"🔑 MATCHES: Normalized '{target_location}' → key='{location_key}'")
+
+        # Normalize target_role → profession key (for scoring)
+        if target_role:
+            normalized_role, role_meta = ontology_cache.normalize_term(target_role, "profession")
+            role_key = role_meta.get("key")
+            normalized_keys["target_role"] = role_key
+            if role_key:
+                logger.info(f"🔑 MATCHES: Normalized role '{target_role}' → key='{role_key}'")
+
         # 4. BUILD STATE for canonical search pipeline
         # Populate state as if fields were extracted/normalized from user message
         state = {
             "thread_id": request_id,
             "profile": profile,
             "normalized_fields": {
-                "target_industry": target_industry,
-                "location": target_location,
+                "target_industry": normalization_metadata.get("industry", {}).get("normalized", target_industry),
+                "location": normalization_metadata.get("location", {}).get("normalized", target_location),
                 "target_company_type": target_company_type,
                 "target_role": target_role,
             },
@@ -1910,7 +1958,9 @@ async def get_profile_matches(request: Request, limit: int = 10):
                 "confidence": 1.0,  # Profile data is explicit
             },
             "conversation_context": {},
-            "normalization_metadata": {},
+            "normalization_metadata": normalization_metadata,
+            # KEY-BASED RETRIEVAL: normalized_keys for industry_key filtering
+            "normalized_keys": normalized_keys,
         }
 
         # 5. CALL CANONICAL SEARCH PIPELINE

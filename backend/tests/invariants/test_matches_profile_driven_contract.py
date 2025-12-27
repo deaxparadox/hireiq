@@ -132,7 +132,10 @@ async def test_matches_profile_driven_contract():
         # INVARIANT 3-4: Verify search was called with profile industry + strict_industry
         mock_search.assert_called_once()
         search_context = mock_search.call_args[0][1]
-        assert search_context.get("target_industry") == "Medical Technology"
+        # NOTE: target_industry in search_context is now the NORMALIZED value from ontology
+        # "Medical Technology" normalizes to "Digital Health & Telemedicine" (key=digital_health)
+        # This is expected behavior - matches endpoint now uses ontology normalization like chat
+        assert search_context.get("target_industry") == "Digital Health & Telemedicine"
         assert search_context.get("strict_industry") is True
 
         # INVARIANT: tier_distribution present
