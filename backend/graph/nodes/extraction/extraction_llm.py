@@ -241,11 +241,15 @@ def detect_constraint_modifiers(message: str, entities: Dict[str, Any]) -> Dict[
 
     Args:
         message: User's message
-        entities: Extracted entities dict
+        entities: Extracted entities dict (can be None)
 
     Returns:
         Dict mapping entity field to "must" or "prefer"
     """
+    # Handle None or empty entities gracefully
+    if not entities:
+        return {}
+
     message_lower = message.lower()
     modifiers = {}
 
