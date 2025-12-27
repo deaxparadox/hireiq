@@ -222,6 +222,100 @@ def _calculate_confidence_weighted_bonus(
 
 
 # ============================================
+# KEY-BASED SCORING (TIER 1 - PRIMARY)
+# ============================================
+
+def _calculate_key_based_bonus(
+    company: Dict[str, Any],
+    normalized_keys: Optional[Dict[str, Any]] = None
+) -> Dict[str, float]:
+    """
+    Calculate bonus based on normalized key matches.
+
+    TIER 1 (PRIMARY) - Key-based signals are prioritized over text matching.
+    These use exact key comparisons for precise matching.
+
+    Priority-ordered bonuses (max 0.42 total):
+    - location_key match:      +0.12 (highest priority after industry)
+    - career_level_key match:  +0.10 (strong career fit signal)
+    - profession_keys overlap: +0.08 (job role alignment)
+    - language_keys overlap:   +0.06 (working language match)
+    - skill_ids overlap:       +0.06 (technical skills match)
+
+    Args:
+        company: Company data with key columns
+        normalized_keys: Normalized keys from extraction (location, career_level, profession, language, skills)
+
+    Returns:
+        Dict with individual bonuses and total
+    """
+    bonuses = {
+        "location_key_bonus": 0.0,
+        "career_level_key_bonus": 0.0,
+        "profession_keys_bonus": 0.0,
+        "language_keys_bonus": 0.0,
+        "skill_ids_bonus": 0.0,
+        "total": 0.0
+    }
+
+    if not normalized_keys:
+        return bonuses
+
+    # 1. Location match (+0.12) - highest priority after industry
+    location_key = normalized_keys.get("location")
+    if location_key and company.get("location_key") == location_key:
+        bonuses["location_key_bonus"] = 0.12
+        logger.debug(f"Key bonus: location_key match ({location_key}) +0.12")
+
+    # 2. Career level match (+0.10)
+    career_level = normalized_keys.get("career_level")
+    if career_level and company.get("career_level_key") == career_level:
+        bonuses["career_level_key_bonus"] = 0.10
+        logger.debug(f"Key bonus: career_level_key match ({career_level}) +0.10")
+
+    # 3. Profession overlap (+0.08)
+    prof_keys = normalized_keys.get("profession")
+    if prof_keys:
+        if isinstance(prof_keys, str):
+            prof_keys = [prof_keys]
+        company_profs = company.get("profession_keys") or []
+        if company_profs and any(p in company_profs for p in prof_keys):
+            bonuses["profession_keys_bonus"] = 0.08
+            logger.debug(f"Key bonus: profession_keys overlap ({prof_keys} ∩ {company_profs}) +0.08")
+
+    # 4. Language overlap (+0.06)
+    lang_keys = normalized_keys.get("language")
+    if lang_keys:
+        if isinstance(lang_keys, str):
+            lang_keys = [lang_keys]
+        company_langs = company.get("language_keys") or []
+        if company_langs and any(l in company_langs for l in lang_keys):
+            bonuses["language_keys_bonus"] = 0.06
+            logger.debug(f"Key bonus: language_keys overlap ({lang_keys} ∩ {company_langs}) +0.06")
+
+    # 5. Skills overlap (+0.06)
+    skill_ids = normalized_keys.get("skills")
+    if skill_ids:
+        if isinstance(skill_ids, str):
+            skill_ids = [skill_ids]
+        company_skills = company.get("skill_ids") or []
+        if company_skills and any(s in company_skills for s in skill_ids):
+            bonuses["skill_ids_bonus"] = 0.06
+            logger.debug(f"Key bonus: skill_ids overlap ({skill_ids} ∩ {company_skills}) +0.06")
+
+    # Calculate total
+    bonuses["total"] = (
+        bonuses["location_key_bonus"] +
+        bonuses["career_level_key_bonus"] +
+        bonuses["profession_keys_bonus"] +
+        bonuses["language_keys_bonus"] +
+        bonuses["skill_ids_bonus"]
+    )
+
+    return bonuses
+
+
+# ============================================
 # SIMPLE SCORING SYSTEM
 # ============================================
 
@@ -229,12 +323,20 @@ def calculate_simple_score(
     company: Dict[str, Any],
     profile: Dict[str, Any],
     thread_id: str,
-    normalization_metadata: Optional[Dict[str, Any]] = None
+    normalization_metadata: Optional[Dict[str, Any]] = None,
+    normalized_keys: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any]:
     """
     Calculate company match score based on REAL data fields.
 
-    Scoring breakdown (max 1.0):
+    TIER 1 - KEY-BASED BONUSES (PRIMARY, max 0.42):
+    - location_key match:      +0.12
+    - career_level_key match:  +0.10
+    - profession_keys overlap: +0.08
+    - language_keys overlap:   +0.06
+    - skill_ids overlap:       +0.06
+
+    TIER 2 - TEXT/LEGACY SCORING (SECONDARY, max 1.03):
     - Industry match: +0.25
     - Location match: +0.15
     - Tech stack overlap: +0.15
@@ -243,9 +345,16 @@ def calculate_simple_score(
     - Company maturity: +0.05
     - Base score: 0.20
 
-    PHASE 3 ONTOLOGY BONUSES:
+    ONTOLOGY BONUSES:
     - Employment share bonus: +0.15 max (profession→industry weights)
     - Confidence weighted bonus: +0.08 max (normalization quality)
+
+    Args:
+        company: Company data dict
+        profile: User profile dict
+        thread_id: Thread ID for logging
+        normalization_metadata: Metadata about normalization confidence
+        normalized_keys: Normalized keys from extraction (location, career_level, profession, language, skills)
 
     Returns dict with overall_score, dimension_scores, match_quality, explanation
     """
@@ -301,23 +410,32 @@ def calculate_simple_score(
     score += confidence_bonus
     ontology_bonuses["confidence_bonus"] = confidence_bonus
 
+    # ============================================
+    # TIER 1: KEY-BASED BONUSES (PRIMARY)
+    # ============================================
+    # These use exact key matches and are prioritized over text matching
+    key_match_bonuses = _calculate_key_based_bonus(company, normalized_keys)
+    score += key_match_bonuses["total"]
+
     # Cap at 1.0
     overall_score = min(1.0, max(0.0, score))
 
     # Determine match quality
     match_quality = determine_match_quality(overall_score)
 
-    # Generate explanation (include ontology bonuses)
-    all_scores = {**score_breakdown, **ontology_bonuses}
+    # Generate explanation (include all bonuses)
+    all_scores = {**score_breakdown, **ontology_bonuses, **{k: v for k, v in key_match_bonuses.items() if k != "total"}}
     explanation = generate_score_explanation(all_scores, overall_score)
 
     # Return compatible structure
     return {
         "overall_score": overall_score,
         "dimension_scores": score_breakdown,
-        "ontology_bonuses": ontology_bonuses,  # NEW: Track ontology contributions
+        "ontology_bonuses": ontology_bonuses,
+        "key_match_bonuses": key_match_bonuses,  # NEW: Tier 1 key-based bonuses
         "active_dimensions": len([s for s in score_breakdown.values() if s > 0]),
-        "ontology_bonus_total": employment_bonus + confidence_bonus,  # NEW: Easy access
+        "ontology_bonus_total": employment_bonus + confidence_bonus,
+        "key_bonus_total": key_match_bonuses["total"],  # NEW: Easy access to key bonus total
         "multi_dimension_bonus": 0.0,  # Deprecated
         "profile_alignment_bonus": 0.0,  # Deprecated
         "match_quality": match_quality,
@@ -325,9 +443,10 @@ def calculate_simple_score(
         "scoring_metadata": {
             "thread_id": thread_id,
             "timestamp": datetime.now().isoformat(),
-            "scoring_version": "simple_v2_ontology",  # Updated version
+            "scoring_version": "simple_v3_keyed",  # Updated version with key-based scoring
             "base_score": 0.20,
-            "ontology_enabled": True
+            "ontology_enabled": True,
+            "key_scoring_enabled": True  # NEW: Flag for key-based scoring
         }
     }
 

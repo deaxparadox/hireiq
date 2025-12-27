@@ -122,6 +122,14 @@ class TieredCompany(TypedDict, total=False):
     career_intelligence: Optional[Dict[str, Any]]
     relevance_score: Optional[float]
 
+    # Normalized key columns (ontology-backed canonical keys for two-stage search)
+    industry_key: Optional[str]
+    location_key: Optional[str]
+    career_level_key: Optional[str]
+    profession_keys: Optional[List[str]]
+    language_keys: Optional[List[str]]
+    skill_ids: Optional[List[str]]
+
 
 # Fallback message from job_matching_service when no specific match is found
 GENERIC_JOB_FALLBACK = "Active role at this company (from our jobs database)"
@@ -447,6 +455,14 @@ class CompanyTieringService:
             "positioning_advice": company.get("positioning_advice"),
             "career_intelligence": company.get("career_intelligence"),
             "relevance_score": company.get("relevance_score"),
+
+            # Normalized key columns (ontology-backed, used for two-stage search scoring)
+            "industry_key": company.get("industry_key"),
+            "location_key": company.get("location_key"),
+            "career_level_key": company.get("career_level_key"),
+            "profession_keys": company.get("profession_keys"),
+            "language_keys": company.get("language_keys"),
+            "skill_ids": company.get("skill_ids"),
         }
 
         # CONTRACT ASSERTION: Verify tier fields in dev/test only

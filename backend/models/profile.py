@@ -174,6 +174,17 @@ class CompanyInfo(BaseModel):
     logo_url: Optional[str] = Field(None, description="Company logo URL")
     career_page_urls: Optional[List[str]] = Field(default_factory=list, description="Career site links")
 
+    # ========================================================================
+    # CATEGORY 9: NORMALIZED KEY COLUMNS (Ontology-backed canonical keys)
+    # Used for two-stage search: industry_key as hard filter, others for scoring
+    # ========================================================================
+    industry_key: Optional[str] = Field(None, description="Canonical industry key from ontology")
+    location_key: Optional[str] = Field(None, description="Canonical location/region key from ontology")
+    career_level_key: Optional[str] = Field(None, description="Career level key (e.g., senior, lead, manager)")
+    profession_keys: Optional[List[str]] = Field(default_factory=list, description="Profession/role keys from ontology")
+    language_keys: Optional[List[str]] = Field(default_factory=list, description="Working language keys")
+    skill_ids: Optional[List[str]] = Field(default_factory=list, description="Skill IDs from ontology")
+
     # Timestamps
     created_at: Optional[datetime] = Field(None, description="Record creation timestamp")
     updated_at: Optional[datetime] = Field(None, description="Last update timestamp")

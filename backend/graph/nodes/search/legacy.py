@@ -481,74 +481,39 @@ async def _supabase_exact_match(
 
     try:
         # ═══════════════════════════════════════════════════════════════
-        # PHASE 1: KEY-BASED QUERY (Most Efficient Path)
-        # Direct column equality is faster than ILIKE/containment
-        # Uses: industry_key, location_key, skill_ids, career_level_key,
-        #       profession_keys, language_keys
+        # PHASE 1: KEY-BASED RETRIEVAL (industry_key ONLY as hard filter)
+        # Other keys (location, career_level, profession, language, skills)
+        # are used for SCORING in Stage 2, not for filtering here.
         # ═══════════════════════════════════════════════════════════════
         normalized_keys = filters.get("_normalized_keys", {})
         industry_key = normalized_keys.get("target_industry") if normalized_keys else None
-        location_key = normalized_keys.get("location") if normalized_keys else None
-        skill_ids = normalized_keys.get("skill_ids") if normalized_keys else None
-        career_level_key = normalized_keys.get("career_level") if normalized_keys else None
-        profession_keys = normalized_keys.get("profession_keys") or ([normalized_keys.get("target_role")] if normalized_keys.get("target_role") else None)
-        language_keys = normalized_keys.get("language_keys") or ([normalized_keys.get("working_language")] if normalized_keys.get("working_language") else None)
 
-        # Try key-based query if we have ANY keys
-        if industry_key or location_key or skill_ids or career_level_key or profession_keys or language_keys:
+        # Only use industry_key as hard filter - let scoring handle the rest
+        if industry_key:
             key_query = client.table("companies").select("*")
-            keys_applied = []
 
-            # Apply industry_key filter
-            if industry_key:
-                key_query = key_query.eq("industry_key", industry_key)
-                keys_applied.append(f"industry_key={industry_key}")
+            # HARD FILTER: Only industry_key
+            key_query = key_query.eq("industry_key", industry_key)
 
-            # Apply location_key filter
-            if location_key:
-                key_query = key_query.eq("location_key", location_key)
-                keys_applied.append(f"location_key={location_key}")
-
-            # Apply skill_ids filter (array overlap)
-            if skill_ids and isinstance(skill_ids, list) and len(skill_ids) > 0:
-                skill_ids_str = "{" + ",".join(skill_ids) + "}"
-                key_query = key_query.filter("skill_ids", "ov", skill_ids_str)
-                keys_applied.append(f"skill_ids overlap {skill_ids[:3]}")
-
-            # Apply career_level_key filter
-            if career_level_key:
-                key_query = key_query.eq("career_level_key", career_level_key)
-                keys_applied.append(f"career_level_key={career_level_key}")
-
-            # Apply profession_keys filter (array overlap)
-            if profession_keys and isinstance(profession_keys, list) and len(profession_keys) > 0:
-                profession_keys_str = "{" + ",".join(profession_keys) + "}"
-                key_query = key_query.filter("profession_keys", "ov", profession_keys_str)
-                keys_applied.append(f"profession_keys overlap {profession_keys[:3]}")
-
-            # Apply language_keys filter (array overlap)
-            if language_keys and isinstance(language_keys, list) and len(language_keys) > 0:
-                language_keys_str = "{" + ",".join(language_keys) + "}"
-                key_query = key_query.filter("language_keys", "ov", language_keys_str)
-                keys_applied.append(f"language_keys overlap {language_keys[:3]}")
-
-            # Apply other non-key filters
+            # Apply other non-key filters that make sense at retrieval time
             if filters.get("company_type"):
                 key_query = key_query.eq("company_type", filters["company_type"])
             if filters.get("company_name"):
                 key_query = key_query.ilike("name", f"%{filters['company_name']}%")
 
             key_query = _apply_enriched_filters(key_query, filters, thread_id)
-            key_query = key_query.range(offset, offset + limit - 1)
+            # Fetch more candidates for scoring pool (limit * 3)
+            retrieval_limit = min(limit * 3, 50)
+            key_query = key_query.range(offset, offset + retrieval_limit - 1)
 
             key_result = key_query.execute()
             key_companies = key_result.data or []
 
             if key_companies:
-                logger.info(f"🔑 [{thread_id}] KEY-BASED SEARCH SUCCESS: {len(key_companies)} results ({', '.join(keys_applied)})")
+                logger.info(f"🔑 [{thread_id}] KEY-BASED RETRIEVAL: {len(key_companies)} candidates for industry_key={industry_key}")
                 return key_companies
             else:
-                logger.info(f"🔑 [{thread_id}] KEY-BASED SEARCH: 0 results ({', '.join(keys_applied)}), falling back to label search")
+                logger.info(f"🔑 [{thread_id}] KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, falling back to label search")
 
         # ═══════════════════════════════════════════════════════════════
         # PHASE 2: LABEL-BASED QUERY (Fallback)
@@ -659,57 +624,35 @@ async def _supabase_fuzzy_match(
     """Fuzzy match with industry variations"""
 
     # ═══════════════════════════════════════════════════════════════
-    # PHASE 1: KEY-BASED QUERY (Most Efficient Path)
-    # Try key-based search first before fuzzy matching
+    # PHASE 1: KEY-BASED RETRIEVAL (industry_key ONLY as hard filter)
+    # Other keys are used for SCORING in Stage 2, not for filtering.
     # ═══════════════════════════════════════════════════════════════
     normalized_keys = filters.get("_normalized_keys", {})
     industry_key = normalized_keys.get("target_industry") if normalized_keys else None
-    location_key = normalized_keys.get("location") if normalized_keys else None
-    career_level_key = normalized_keys.get("career_level") if normalized_keys else None
-    profession_keys = normalized_keys.get("profession_keys") or ([normalized_keys.get("target_role")] if normalized_keys.get("target_role") else None)
-    language_keys = normalized_keys.get("language_keys") or ([normalized_keys.get("working_language")] if normalized_keys.get("working_language") else None)
 
-    if industry_key or location_key or career_level_key or profession_keys or language_keys:
+    if industry_key:
         try:
             key_query = client.table("companies").select("*")
-            keys_applied = []
 
-            if industry_key:
-                key_query = key_query.eq("industry_key", industry_key)
-                keys_applied.append(f"industry_key={industry_key}")
-
-            if location_key:
-                key_query = key_query.eq("location_key", location_key)
-                keys_applied.append(f"location_key={location_key}")
-
-            if career_level_key:
-                key_query = key_query.eq("career_level_key", career_level_key)
-                keys_applied.append(f"career_level_key={career_level_key}")
-
-            if profession_keys and isinstance(profession_keys, list) and len(profession_keys) > 0:
-                profession_keys_str = "{" + ",".join(profession_keys) + "}"
-                key_query = key_query.filter("profession_keys", "ov", profession_keys_str)
-                keys_applied.append(f"profession_keys overlap {profession_keys[:3]}")
-
-            if language_keys and isinstance(language_keys, list) and len(language_keys) > 0:
-                language_keys_str = "{" + ",".join(language_keys) + "}"
-                key_query = key_query.filter("language_keys", "ov", language_keys_str)
-                keys_applied.append(f"language_keys overlap {language_keys[:3]}")
+            # HARD FILTER: Only industry_key
+            key_query = key_query.eq("industry_key", industry_key)
 
             if filters.get("company_type"):
                 key_query = key_query.eq("company_type", filters["company_type"])
 
-            key_query = key_query.range(offset, offset + limit - 1)
+            # Fetch more candidates for scoring pool
+            retrieval_limit = min(limit * 3, 50)
+            key_query = key_query.range(offset, offset + retrieval_limit - 1)
             key_result = key_query.execute()
             key_companies = key_result.data or []
 
             if key_companies:
-                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED SEARCH SUCCESS: {len(key_companies)} results ({', '.join(keys_applied)})")
+                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED RETRIEVAL: {len(key_companies)} candidates for industry_key={industry_key}")
                 return key_companies
             else:
-                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED SEARCH: 0 results ({', '.join(keys_applied)}), falling back to fuzzy label search")
+                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, falling back to fuzzy label search")
         except Exception as e:
-            logger.warning(f"⚠️ [{thread_id}] Fuzzy key-based search failed: {e}, falling back to label search")
+            logger.warning(f"⚠️ [{thread_id}] Fuzzy key-based retrieval failed: {e}, falling back to label search")
 
     # ═══════════════════════════════════════════════════════════════
     # PHASE 2: LABEL-BASED FUZZY QUERY (Fallback)
@@ -771,68 +714,36 @@ async def _supabase_semantic_search(
     """Semantic search with related keywords"""
 
     # ═══════════════════════════════════════════════════════════════
-    # PHASE 1: KEY-BASED QUERY (Most Efficient Path)
-    # Try key-based search first before semantic expansion
+    # PHASE 1: KEY-BASED RETRIEVAL (industry_key ONLY as hard filter)
+    # Other keys are used for SCORING in Stage 2, not for filtering.
     # ═══════════════════════════════════════════════════════════════
     normalized_keys = filters.get("_normalized_keys", {})
     industry_key = normalized_keys.get("target_industry") if normalized_keys else None
-    location_key = normalized_keys.get("location") if normalized_keys else None
 
-    # Extract additional keys for filtering
-    career_level_key = normalized_keys.get("career_level") if normalized_keys else None
-    profession_keys = normalized_keys.get("profession") if normalized_keys else None
-    language_keys = normalized_keys.get("language") if normalized_keys else None
-
-    # Convert to list if single value
-    if profession_keys and isinstance(profession_keys, str):
-        profession_keys = [profession_keys]
-    if language_keys and isinstance(language_keys, str):
-        language_keys = [language_keys]
-
-    if industry_key or location_key or career_level_key or profession_keys or language_keys:
+    if industry_key:
         try:
             key_query = client.table("companies").select("*")
-            keys_applied = []
 
-            if industry_key:
-                key_query = key_query.eq("industry_key", industry_key)
-                keys_applied.append(f"industry_key={industry_key}")
-
-            if location_key:
-                key_query = key_query.eq("location_key", location_key)
-                keys_applied.append(f"location_key={location_key}")
-
-            if career_level_key:
-                key_query = key_query.eq("career_level_key", career_level_key)
-                keys_applied.append(f"career_level_key={career_level_key}")
-
-            if profession_keys:
-                # Use array overlap operator for profession_keys column
-                profession_keys_str = "{" + ",".join(profession_keys) + "}"
-                key_query = key_query.filter("profession_keys", "ov", profession_keys_str)
-                keys_applied.append(f"profession_keys={profession_keys}")
-
-            if language_keys:
-                # Use array overlap operator for language_keys column
-                language_keys_str = "{" + ",".join(language_keys) + "}"
-                key_query = key_query.filter("language_keys", "ov", language_keys_str)
-                keys_applied.append(f"language_keys={language_keys}")
+            # HARD FILTER: Only industry_key
+            key_query = key_query.eq("industry_key", industry_key)
 
             if filters.get("company_type"):
                 key_query = key_query.eq("company_type", filters["company_type"])
 
             key_query = _apply_enriched_filters(key_query, filters, thread_id)
-            key_query = key_query.range(offset, offset + limit - 1)
+            # Fetch more candidates for scoring pool
+            retrieval_limit = min(limit * 3, 50)
+            key_query = key_query.range(offset, offset + retrieval_limit - 1)
             key_result = key_query.execute()
             key_companies = key_result.data or []
 
             if key_companies:
-                logger.info(f"🔑 [{thread_id}] SEMANTIC KEY-BASED SEARCH SUCCESS: {len(key_companies)} results ({', '.join(keys_applied)})")
+                logger.info(f"🔑 [{thread_id}] SEMANTIC KEY-BASED RETRIEVAL: {len(key_companies)} candidates for industry_key={industry_key}")
                 return key_companies
             else:
-                logger.info(f"🔑 [{thread_id}] SEMANTIC KEY-BASED SEARCH: 0 results ({', '.join(keys_applied)}), falling back to semantic label search")
+                logger.info(f"🔑 [{thread_id}] SEMANTIC KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, falling back to semantic label search")
         except Exception as e:
-            logger.warning(f"⚠️ [{thread_id}] Semantic key-based search failed: {e}, falling back to label search")
+            logger.warning(f"⚠️ [{thread_id}] Semantic key-based retrieval failed: {e}, falling back to label search")
 
     # ═══════════════════════════════════════════════════════════════
     # PHASE 2: LABEL-BASED SEMANTIC QUERY (Fallback)
@@ -898,6 +809,36 @@ async def _supabase_broad_search(
 ) -> List[Dict]:
     """Broad search as last resort"""
 
+    # ═══════════════════════════════════════════════════════════════
+    # PHASE 1: KEY-BASED RETRIEVAL (industry_key if available)
+    # ═══════════════════════════════════════════════════════════════
+    normalized_keys = filters.get("_normalized_keys", {})
+    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+
+    if industry_key:
+        try:
+            key_query = client.table("companies").select("*")
+            key_query = key_query.eq("industry_key", industry_key)
+
+            if filters.get("company_type"):
+                key_query = key_query.eq("company_type", filters["company_type"])
+
+            retrieval_limit = min(limit * 3, 50)
+            key_query = key_query.range(offset, offset + retrieval_limit - 1)
+            key_result = key_query.execute()
+            key_companies = key_result.data or []
+
+            if key_companies:
+                logger.info(f"🔑 [{thread_id}] BROAD KEY-BASED RETRIEVAL: {len(key_companies)} candidates for industry_key={industry_key}")
+                return key_companies
+            else:
+                logger.info(f"🔑 [{thread_id}] BROAD KEY-BASED RETRIEVAL: 0 results, falling back to broad label search")
+        except Exception as e:
+            logger.warning(f"⚠️ [{thread_id}] Broad key-based retrieval failed: {e}, falling back to label search")
+
+    # ═══════════════════════════════════════════════════════════════
+    # PHASE 2: LABEL-BASED BROAD QUERY (Fallback)
+    # ═══════════════════════════════════════════════════════════════
     strict_industry = filters.get("strict_industry", False)
 
     try:
@@ -1080,7 +1021,65 @@ async def _search_supabase_multi_strategy(
                 "error": str(e)
             }
             logger.error(f"❌ [{thread_id}] Strategy {strategy} failed: {e}")
-    
+
+    # ═══════════════════════════════════════════════════════════════
+    # STAGE 2: UNIFIED SCORING (Single Shared Layer)
+    # All candidates go through the same scorer regardless of strategy
+    # ═══════════════════════════════════════════════════════════════
+    if all_companies:
+        # Deduplicate by company ID or name
+        seen_ids = set()
+        unique_companies = []
+        for company in all_companies:
+            company_id = company.get("id") or company.get("name", "")
+            if company_id and company_id not in seen_ids:
+                seen_ids.add(company_id)
+                unique_companies.append(company)
+
+        logger.info(f"📊 [{thread_id}] STAGE 2: Scoring {len(unique_companies)} unique candidates (from {len(all_companies)} total)")
+
+        # Get normalized_keys and user profile for scoring
+        normalized_keys = filters.get("_normalized_keys", {})
+        user_profile = params.get("user_profile", {})
+
+        # Apply unified scoring
+        for company in unique_companies:
+            try:
+                score_result = calculate_simple_score(
+                    company,
+                    user_profile,
+                    thread_id,
+                    normalization_metadata=None,
+                    normalized_keys=normalized_keys
+                )
+                company["overall_score"] = score_result["overall_score"]
+                company["key_bonus_total"] = score_result.get("key_bonus_total", 0)
+                company["match_quality"] = score_result["match_quality"]
+            except Exception as e:
+                logger.warning(f"⚠️ [{thread_id}] Scoring failed for {company.get('name', 'unknown')}: {e}")
+                company["overall_score"] = 0.2  # Base score fallback
+                company["key_bonus_total"] = 0
+                company["match_quality"] = "minimal"
+
+        # ═══════════════════════════════════════════════════════════════
+        # STAGE 3: UNIFIED RANKING
+        # Sort by: has_jobs DESC, overall_score DESC, employee_count DESC
+        # ═══════════════════════════════════════════════════════════════
+        unique_companies.sort(key=lambda c: (
+            -(c.get("total_jobs") or 0),
+            -c.get("overall_score", 0),
+            -(c.get("employee_count") or 0)
+        ))
+
+        # Log top 3 by score
+        top_3 = unique_companies[:3]
+        top_3_info = [(c.get("name", "?"), f"{c.get('overall_score', 0):.2f}", c.get("total_jobs", 0)) for c in top_3]
+        logger.info(f"🏆 [{thread_id}] Top 3 by score: {top_3_info}")
+
+        # Return top `limit` results
+        all_companies = unique_companies[:limit]
+        logger.info(f"✅ [{thread_id}] UNIFIED RANKING: Returning {len(all_companies)} companies after scoring and sorting")
+
     return {
         "companies": all_companies,
         "strategy_results": strategy_results,
