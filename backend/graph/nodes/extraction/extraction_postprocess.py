@@ -340,7 +340,8 @@ async def update_state_with_results(
         "fallback_used": results.get("fallback_used", False),
         "validation_errors": results["validation_errors"],
         "context_used": results.get("context_used", []),
-        "ambiguities": results.get("ambiguities", [])
+        "ambiguities": results.get("ambiguities", []),
+        "constraint_modifiers": results.get("constraint_modifiers", {})  # P0: must vs prefer
     }
 
     # Add derived information if available (PRESERVED)

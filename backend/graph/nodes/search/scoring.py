@@ -227,7 +227,8 @@ def _calculate_confidence_weighted_bonus(
 
 def _calculate_key_based_bonus(
     company: Dict[str, Any],
-    normalized_keys: Optional[Dict[str, Any]] = None
+    normalized_keys: Optional[Dict[str, Any]] = None,
+    constraint_modifiers: Optional[Dict[str, str]] = None
 ) -> Dict[str, float]:
     """
     Calculate bonus based on normalized key matches.
@@ -235,19 +236,24 @@ def _calculate_key_based_bonus(
     TIER 1 (PRIMARY) - Key-based signals are prioritized over text matching.
     These use exact key comparisons for precise matching.
 
-    Priority-ordered bonuses (max 0.42 total):
-    - location_key match:      +0.12 (highest priority after industry)
-    - career_level_key match:  +0.10 (strong career fit signal)
-    - profession_keys overlap: +0.08 (job role alignment)
-    - language_keys overlap:   +0.06 (working language match)
-    - skill_ids overlap:       +0.06 (technical skills match)
+    Priority-ordered bonuses (max 0.42 total base, +0.21 prefer boosts):
+    - location_key match:      +0.12 base (+0.06 prefer boost = 0.18 max)
+    - career_level_key match:  +0.10 base (+0.05 prefer boost = 0.15 max)
+    - profession_keys overlap: +0.08 base (+0.04 prefer boost = 0.12 max)
+    - language_keys overlap:   +0.06 base (+0.03 prefer boost = 0.09 max)
+    - skill_ids overlap:       +0.06 base (+0.03 prefer boost = 0.09 max)
+
+    P0.5: When constraint_modifiers indicates "prefer" for a field, apply extra
+    ranking boost (~50%) when that field matches. This ensures user preferences
+    like "prefer backend engineers" or "Boston preferred" rank higher.
 
     Args:
         company: Company data with key columns
         normalized_keys: Normalized keys from extraction (location, career_level, profession, language, skills)
+        constraint_modifiers: Dict mapping field names to "must" or "prefer" strictness
 
     Returns:
-        Dict with individual bonuses and total
+        Dict with individual bonuses, prefer boosts, and total
     """
     bonuses = {
         "location_key_bonus": 0.0,
@@ -255,25 +261,43 @@ def _calculate_key_based_bonus(
         "profession_keys_bonus": 0.0,
         "language_keys_bonus": 0.0,
         "skill_ids_bonus": 0.0,
-        "total": 0.0
+        # P0.5: Track prefer boosts separately for transparency
+        "location_prefer_boost": 0.0,
+        "career_level_prefer_boost": 0.0,
+        "profession_prefer_boost": 0.0,
+        "language_prefer_boost": 0.0,
+        "skills_prefer_boost": 0.0,
+        "total": 0.0,
+        "prefer_boost_total": 0.0
     }
 
     if not normalized_keys:
         return bonuses
 
-    # 1. Location match (+0.12) - highest priority after industry
+    # P0.5: Get constraint modifiers (default to empty dict)
+    modifiers = constraint_modifiers or {}
+
+    # 1. Location match (+0.12 base, +0.06 prefer boost)
     location_key = normalized_keys.get("location")
     if location_key and company.get("location_key") == location_key:
         bonuses["location_key_bonus"] = 0.12
         logger.debug(f"Key bonus: location_key match ({location_key}) +0.12")
+        # P0.5: Apply prefer boost if user expressed preference
+        if modifiers.get("location") == "prefer":
+            bonuses["location_prefer_boost"] = 0.06
+            logger.debug(f"P0.5 PREFER BOOST: location +0.06 (total 0.18)")
 
-    # 2. Career level match (+0.10)
+    # 2. Career level match (+0.10 base, +0.05 prefer boost)
     career_level = normalized_keys.get("career_level")
     if career_level and company.get("career_level_key") == career_level:
         bonuses["career_level_key_bonus"] = 0.10
         logger.debug(f"Key bonus: career_level_key match ({career_level}) +0.10")
+        # P0.5: Apply prefer boost
+        if modifiers.get("career_level") == "prefer":
+            bonuses["career_level_prefer_boost"] = 0.05
+            logger.debug(f"P0.5 PREFER BOOST: career_level +0.05 (total 0.15)")
 
-    # 3. Profession overlap (+0.08)
+    # 3. Profession overlap (+0.08 base, +0.04 prefer boost)
     prof_keys = normalized_keys.get("profession")
     if prof_keys:
         if isinstance(prof_keys, str):
@@ -282,8 +306,12 @@ def _calculate_key_based_bonus(
         if company_profs and any(p in company_profs for p in prof_keys):
             bonuses["profession_keys_bonus"] = 0.08
             logger.debug(f"Key bonus: profession_keys overlap ({prof_keys} ∩ {company_profs}) +0.08")
+            # P0.5: Apply prefer boost (target_role maps to profession)
+            if modifiers.get("target_role") == "prefer":
+                bonuses["profession_prefer_boost"] = 0.04
+                logger.debug(f"P0.5 PREFER BOOST: profession +0.04 (total 0.12)")
 
-    # 4. Language overlap (+0.06)
+    # 4. Language overlap (+0.06 base, +0.03 prefer boost)
     lang_keys = normalized_keys.get("language")
     if lang_keys:
         if isinstance(lang_keys, str):
@@ -292,8 +320,12 @@ def _calculate_key_based_bonus(
         if company_langs and any(l in company_langs for l in lang_keys):
             bonuses["language_keys_bonus"] = 0.06
             logger.debug(f"Key bonus: language_keys overlap ({lang_keys} ∩ {company_langs}) +0.06")
+            # P0.5: Apply prefer boost (working_language maps to language)
+            if modifiers.get("working_language") == "prefer":
+                bonuses["language_prefer_boost"] = 0.03
+                logger.debug(f"P0.5 PREFER BOOST: language +0.03 (total 0.09)")
 
-    # 5. Skills overlap (+0.06)
+    # 5. Skills overlap (+0.06 base, +0.03 prefer boost)
     skill_ids = normalized_keys.get("skills")
     if skill_ids:
         if isinstance(skill_ids, str):
@@ -302,14 +334,28 @@ def _calculate_key_based_bonus(
         if company_skills and any(s in company_skills for s in skill_ids):
             bonuses["skill_ids_bonus"] = 0.06
             logger.debug(f"Key bonus: skill_ids overlap ({skill_ids} ∩ {company_skills}) +0.06")
+            # P0.5: Apply prefer boost
+            if modifiers.get("skills") == "prefer":
+                bonuses["skills_prefer_boost"] = 0.03
+                logger.debug(f"P0.5 PREFER BOOST: skills +0.03 (total 0.09)")
 
-    # Calculate total
+    # Calculate prefer boost total
+    bonuses["prefer_boost_total"] = (
+        bonuses["location_prefer_boost"] +
+        bonuses["career_level_prefer_boost"] +
+        bonuses["profession_prefer_boost"] +
+        bonuses["language_prefer_boost"] +
+        bonuses["skills_prefer_boost"]
+    )
+
+    # Calculate total (base bonuses + prefer boosts)
     bonuses["total"] = (
         bonuses["location_key_bonus"] +
         bonuses["career_level_key_bonus"] +
         bonuses["profession_keys_bonus"] +
         bonuses["language_keys_bonus"] +
-        bonuses["skill_ids_bonus"]
+        bonuses["skill_ids_bonus"] +
+        bonuses["prefer_boost_total"]
     )
 
     return bonuses
@@ -324,17 +370,18 @@ def calculate_simple_score(
     profile: Dict[str, Any],
     thread_id: str,
     normalization_metadata: Optional[Dict[str, Any]] = None,
-    normalized_keys: Optional[Dict[str, Any]] = None
+    normalized_keys: Optional[Dict[str, Any]] = None,
+    constraint_modifiers: Optional[Dict[str, str]] = None
 ) -> Dict[str, Any]:
     """
     Calculate company match score based on REAL data fields.
 
-    TIER 1 - KEY-BASED BONUSES (PRIMARY, max 0.42):
-    - location_key match:      +0.12
-    - career_level_key match:  +0.10
-    - profession_keys overlap: +0.08
-    - language_keys overlap:   +0.06
-    - skill_ids overlap:       +0.06
+    TIER 1 - KEY-BASED BONUSES (PRIMARY, max 0.42 base + 0.21 prefer boosts):
+    - location_key match:      +0.12 base (+0.06 prefer boost)
+    - career_level_key match:  +0.10 base (+0.05 prefer boost)
+    - profession_keys overlap: +0.08 base (+0.04 prefer boost)
+    - language_keys overlap:   +0.06 base (+0.03 prefer boost)
+    - skill_ids overlap:       +0.06 base (+0.03 prefer boost)
 
     TIER 2 - TEXT/LEGACY SCORING (SECONDARY, max 1.03):
     - Industry match: +0.25
@@ -349,12 +396,16 @@ def calculate_simple_score(
     - Employment share bonus: +0.15 max (profession→industry weights)
     - Confidence weighted bonus: +0.08 max (normalization quality)
 
+    P0.5: When constraint_modifiers contains "prefer" for a field, apply
+    extra ranking boosts to companies that match those preferences.
+
     Args:
         company: Company data dict
         profile: User profile dict
         thread_id: Thread ID for logging
         normalization_metadata: Metadata about normalization confidence
         normalized_keys: Normalized keys from extraction (location, career_level, profession, language, skills)
+        constraint_modifiers: Dict mapping field names to "must" or "prefer" strictness
 
     Returns dict with overall_score, dimension_scores, match_quality, explanation
     """
@@ -414,7 +465,8 @@ def calculate_simple_score(
     # TIER 1: KEY-BASED BONUSES (PRIMARY)
     # ============================================
     # These use exact key matches and are prioritized over text matching
-    key_match_bonuses = _calculate_key_based_bonus(company, normalized_keys)
+    # P0.5: Pass constraint_modifiers to apply prefer boosts for user preferences
+    key_match_bonuses = _calculate_key_based_bonus(company, normalized_keys, constraint_modifiers)
     score += key_match_bonuses["total"]
 
     # Cap at 1.0
@@ -432,10 +484,11 @@ def calculate_simple_score(
         "overall_score": overall_score,
         "dimension_scores": score_breakdown,
         "ontology_bonuses": ontology_bonuses,
-        "key_match_bonuses": key_match_bonuses,  # NEW: Tier 1 key-based bonuses
+        "key_match_bonuses": key_match_bonuses,  # Tier 1 key-based bonuses
         "active_dimensions": len([s for s in score_breakdown.values() if s > 0]),
         "ontology_bonus_total": employment_bonus + confidence_bonus,
-        "key_bonus_total": key_match_bonuses["total"],  # NEW: Easy access to key bonus total
+        "key_bonus_total": key_match_bonuses["total"],  # Total key bonus (base + prefer)
+        "prefer_boost_total": key_match_bonuses.get("prefer_boost_total", 0.0),  # P0.5: Prefer boosts
         "multi_dimension_bonus": 0.0,  # Deprecated
         "profile_alignment_bonus": 0.0,  # Deprecated
         "match_quality": match_quality,
@@ -443,10 +496,11 @@ def calculate_simple_score(
         "scoring_metadata": {
             "thread_id": thread_id,
             "timestamp": datetime.now().isoformat(),
-            "scoring_version": "simple_v3_keyed",  # Updated version with key-based scoring
+            "scoring_version": "simple_v4_prefer",  # P0.5: Updated with prefer boosts
             "base_score": 0.20,
             "ontology_enabled": True,
-            "key_scoring_enabled": True  # NEW: Flag for key-based scoring
+            "key_scoring_enabled": True,
+            "prefer_boost_enabled": bool(constraint_modifiers)  # P0.5: Track if prefer active
         }
     }
 

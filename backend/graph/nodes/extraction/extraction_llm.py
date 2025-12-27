@@ -153,11 +153,41 @@ EXTRACTION_SCHEMA = {
                 "mixed_intents": {"type": ["array", "null"], "items": {"type": "string"}}
             },
             "additionalProperties": False
+        },
+        # P0: Constraint modifiers for must vs prefer classification
+        "constraint_modifiers": {
+            "type": "object",
+            "description": "Strictness level for each constraint: 'must' (hard filter) or 'prefer' (ranking boost)",
+            "properties": {
+                "location": {"type": "string", "enum": ["must", "prefer"]},
+                "target_role": {"type": "string", "enum": ["must", "prefer"]},
+                "career_level": {"type": "string", "enum": ["must", "prefer"]},
+                "working_language": {"type": "string", "enum": ["must", "prefer"]},
+                "skills": {"type": "string", "enum": ["must", "prefer"]},
+                "work_arrangement": {"type": "string", "enum": ["must", "prefer"]},
+                "target_company_type": {"type": "string", "enum": ["must", "prefer"]}
+            },
+            "additionalProperties": False
         }
     },
     "required": ["intent", "confidence", "entities"],
     "additionalProperties": False
 }
+
+# P0: Patterns for detecting must vs prefer strictness
+MUST_PATTERNS = [
+    r'\b(only|exclusively|must|require|need|strictly|mandatory)\b',
+    r'\b(in|at|based in|located in)\s+\w+',  # "in Boston" implies must
+    r'\bno\s+remote\b',
+    r'\bonsite\s+only\b',
+    r'\bremote\s+only\b',
+]
+
+PREFER_PATTERNS = [
+    r'\b(prefer|preferably|ideally|if possible|would be nice|bonus if|nice to have)\b',
+    r'\b(preferred|ideal|ideally)\b',
+    r'\b\w+\s+preferred\b',  # "Boston preferred"
+]
 
 # Confidence calibration thresholds and factors
 CONFIDENCE_THRESHOLDS = {
@@ -198,6 +228,106 @@ AMBIGUOUS_INDUSTRIES = {
     "consulting": ["Management Consulting", "IT Consulting", "Strategy Consulting", "Financial Consulting"],
     "media": ["Digital Media", "Traditional Media", "Social Media", "Advertising", "Publishing"]
 }
+
+
+def detect_constraint_modifiers(message: str, entities: Dict[str, Any]) -> Dict[str, str]:
+    """
+    P0: Detect must vs prefer strictness for each extracted entity.
+
+    Rules:
+    - "in Boston", "only remote", "must be X" → must (hard filter)
+    - "Boston preferred", "ideally X", "preferably" → prefer (ranking boost)
+    - Default: "prefer" for refinement constraints, "must" for initial search
+
+    Args:
+        message: User's message
+        entities: Extracted entities dict
+
+    Returns:
+        Dict mapping entity field to "must" or "prefer"
+    """
+    message_lower = message.lower()
+    modifiers = {}
+
+    # Fields that can have strictness modifiers
+    STRICTNESS_FIELDS = [
+        "location", "target_role", "career_level", "working_language",
+        "skills", "work_arrangement", "target_company_type"
+    ]
+
+    # Check for global prefer indicators
+    has_prefer_indicator = any(
+        re.search(pattern, message_lower)
+        for pattern in PREFER_PATTERNS
+    )
+
+    # Check for global must indicators
+    has_must_indicator = bool(re.search(
+        r'\b(only|exclusively|must|require|strictly|mandatory)\b',
+        message_lower
+    ))
+
+    for field in STRICTNESS_FIELDS:
+        if field not in entities or entities.get(field) is None:
+            continue
+
+        entity_value = entities[field]
+        if isinstance(entity_value, list) and not entity_value:
+            continue
+
+        # Default to prefer for refinements, must for explicit constraints
+        strictness = "prefer"
+
+        # Check field-specific patterns
+        if field == "location":
+            value_str = str(entity_value).lower() if entity_value else ""
+            # "in Boston", "based in X" → must
+            if re.search(rf'\b(in|at|based in|located in)\s+{re.escape(value_str)}', message_lower):
+                strictness = "must"
+            # "Boston preferred", "ideally Boston" → prefer
+            elif re.search(rf'{re.escape(value_str)}\s+(preferred|ideally|if possible)', message_lower):
+                strictness = "prefer"
+            # "only in Boston" → must
+            elif re.search(rf'\b(only|exclusively)\s+(in\s+)?{re.escape(value_str)}', message_lower):
+                strictness = "must"
+
+        elif field == "work_arrangement":
+            value_str = str(entity_value).lower() if entity_value else ""
+            # "only remote", "remote only", "must be remote" → must
+            if re.search(rf'(only\s+{re.escape(value_str)}|{re.escape(value_str)}\s+only|must\s+be\s+{re.escape(value_str)})', message_lower):
+                strictness = "must"
+            # "prefer remote", "ideally remote" → prefer
+            elif re.search(rf'(prefer|ideally)\s+{re.escape(value_str)}', message_lower):
+                strictness = "prefer"
+
+        elif field in ["target_role", "career_level", "working_language"]:
+            # "prefer backend", "ideally senior" → prefer
+            if has_prefer_indicator:
+                strictness = "prefer"
+            # "must be backend", "require senior level" → must
+            elif has_must_indicator:
+                strictness = "must"
+            else:
+                # Default: prefer for role/level/language refinements
+                strictness = "prefer"
+
+        elif field == "skills":
+            # Skills are usually preferences unless explicitly required
+            if re.search(r'\b(require|must have|need)\b', message_lower):
+                strictness = "must"
+            else:
+                strictness = "prefer"
+
+        elif field == "target_company_type":
+            # "only startups", "must be startup" → must
+            if has_must_indicator:
+                strictness = "must"
+            else:
+                strictness = "prefer"
+
+        modifiers[field] = strictness
+
+    return modifiers
 
 
 def detect_intent_patterns(message: str, conversation_context: Dict = None) -> Dict[str, Any]:

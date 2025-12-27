@@ -482,19 +482,54 @@ async def _supabase_exact_match(
 
     try:
         # ═══════════════════════════════════════════════════════════════
-        # PHASE 1: KEY-BASED RETRIEVAL (industry_key ONLY as hard filter)
-        # Other keys (location, career_level, profession, language, skills)
-        # are used for SCORING in Stage 2, not for filtering here.
+        # PHASE 1: KEY-BASED RETRIEVAL
+        # P0: Apply hard filters based on constraint_modifiers (must vs prefer)
+        # - industry_key: Always hard filter
+        # - location_key, career_level_key, profession_keys, language_keys:
+        #   Hard filter only when strictness="must", otherwise used for scoring
         # ═══════════════════════════════════════════════════════════════
         normalized_keys = filters.get("_normalized_keys", {})
         industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+
+        # P0: Get constraint_modifiers to determine must vs prefer
+        constraint_modifiers = filters.get("constraint_modifiers", {})
 
         # Only use industry_key as hard filter - let scoring handle the rest
         if industry_key:
             key_query = client.table("companies").select("*")
 
-            # HARD FILTER: Only industry_key
+            # HARD FILTER: Always apply industry_key
             key_query = key_query.eq("industry_key", industry_key)
+
+            # P0: Apply additional hard filters for "must" constraints
+            # Location filter (when strictness="must")
+            if constraint_modifiers.get("location") == "must":
+                location_key = normalized_keys.get("location")
+                if location_key:
+                    key_query = key_query.eq("location_key", location_key)
+                    logger.info(f"🔑 [{thread_id}] P0 MUST FILTER: location_key={location_key}")
+
+            # Career level filter (when strictness="must")
+            if constraint_modifiers.get("career_level") == "must":
+                career_level_key = normalized_keys.get("career_level")
+                if career_level_key:
+                    key_query = key_query.eq("career_level_key", career_level_key)
+                    logger.info(f"🔑 [{thread_id}] P0 MUST FILTER: career_level_key={career_level_key}")
+
+            # Profession filter (when strictness="must") - uses contains for array
+            if constraint_modifiers.get("target_role") == "must":
+                profession_keys = normalized_keys.get("profession_keys", [])
+                if profession_keys and isinstance(profession_keys, list) and profession_keys[0]:
+                    # Use overlap (&&) for array containment - at least one profession must match
+                    key_query = key_query.contains("profession_keys", profession_keys)
+                    logger.info(f"🔑 [{thread_id}] P0 MUST FILTER: profession_keys contains {profession_keys}")
+
+            # Language filter (when strictness="must") - uses contains for array
+            if constraint_modifiers.get("working_language") == "must":
+                language_keys = normalized_keys.get("language_keys", [])
+                if language_keys and isinstance(language_keys, list) and language_keys[0]:
+                    key_query = key_query.contains("language_keys", language_keys)
+                    logger.info(f"🔑 [{thread_id}] P0 MUST FILTER: language_keys contains {language_keys}")
 
             # Apply other non-key filters that make sense at retrieval time
             if filters.get("company_type"):
@@ -1042,6 +1077,8 @@ async def _search_supabase_multi_strategy(
         # Get normalized_keys and user profile for scoring
         normalized_keys = filters.get("_normalized_keys", {})
         user_profile = params.get("user_profile", {})
+        # P0.5: Get constraint_modifiers for prefer boosts
+        constraint_modifiers = filters.get("constraint_modifiers", {})
 
         # Apply unified scoring
         for company in unique_companies:
@@ -1051,10 +1088,12 @@ async def _search_supabase_multi_strategy(
                     user_profile,
                     thread_id,
                     normalization_metadata=None,
-                    normalized_keys=normalized_keys
+                    normalized_keys=normalized_keys,
+                    constraint_modifiers=constraint_modifiers  # P0.5: Enable prefer boosts
                 )
                 company["overall_score"] = score_result["overall_score"]
                 company["key_bonus_total"] = score_result.get("key_bonus_total", 0)
+                company["prefer_boost_total"] = score_result.get("prefer_boost_total", 0)  # P0.5
                 company["match_quality"] = score_result["match_quality"]
             except Exception as e:
                 logger.warning(f"⚠️ [{thread_id}] Scoring failed for {company.get('name', 'unknown')}: {e}")
@@ -1589,6 +1628,9 @@ def _rank_companies(
     profile = context.get("user_profile", {})
     # PHASE 3 (2025-12): Get normalization metadata for ontology-powered scoring
     normalization_metadata = context.get("normalization_metadata", {})
+    # P0.5: Get constraint_modifiers for prefer boosts, normalized_keys for key matching
+    constraint_modifiers = normalization_metadata.get("constraint_modifiers", {})
+    normalized_keys = context.get("normalized_keys", {})
 
     logger.info(f"[{thread_id}] Applying simple scoring to {len(companies)} companies")
 
@@ -1604,8 +1646,11 @@ def _rank_companies(
     for i, company in enumerate(companies):
         try:
             # PHASE 3 (2025-12): Pass normalization_metadata for ontology-powered bonuses
+            # P0.5: Pass normalized_keys and constraint_modifiers for key matching + prefer boosts
             scoring_result = calculate_simple_score(
-                company, profile, thread_id, normalization_metadata
+                company, profile, thread_id, normalization_metadata,
+                normalized_keys=normalized_keys,
+                constraint_modifiers=constraint_modifiers
             )
 
             # Get base multi-dimensional score
@@ -1638,10 +1683,14 @@ def _rank_companies(
                     "active_dimensions": scoring_result["active_dimensions"],
                     "multi_dimension_bonus": scoring_result["multi_dimension_bonus"],
                     "profile_alignment_bonus": scoring_result["profile_alignment_bonus"],
-                    "semantic_similarity_bonus": semantic_bonus,  # NEW: Semantic bonus contribution
+                    "semantic_similarity_bonus": semantic_bonus,  # Semantic bonus contribution
                     # PHASE 3 (2025-12): Ontology-powered bonuses
                     "ontology_bonuses": scoring_result.get("ontology_bonuses", {}),
                     "ontology_bonus_total": scoring_result.get("ontology_bonus_total", 0.0),
+                    # P0.5: Key-based bonuses with prefer boosts
+                    "key_match_bonuses": scoring_result.get("key_match_bonuses", {}),
+                    "key_bonus_total": scoring_result.get("key_bonus_total", 0.0),
+                    "prefer_boost_total": scoring_result.get("prefer_boost_total", 0.0),
                     "final_combined_score": final_score
                 },
                 "scoring_metadata": scoring_result["scoring_metadata"]
@@ -2489,6 +2538,13 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     if normalized_keys:
         params["filters"]["_normalized_keys"] = normalized_keys
         logger.info(f"[{thread_id}] 🔑 PHASE1A: Added normalized_keys to filters: {normalized_keys}")
+
+    # P0: Pass constraint_modifiers to search strategies for must vs prefer handling
+    normalization_metadata = state.get("normalization_metadata", {})
+    constraint_modifiers = normalization_metadata.get("constraint_modifiers", {})
+    if constraint_modifiers:
+        params["filters"]["constraint_modifiers"] = constraint_modifiers
+        logger.info(f"[{thread_id}] 🔑 P0: Added constraint_modifiers to filters: {constraint_modifiers}")
 
     # ═══════════════════════════════════════════════════════════════
     # PHASE 1B: P→I Graph Walk - Profession-based industry expansion

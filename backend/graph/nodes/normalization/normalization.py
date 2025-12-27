@@ -363,7 +363,8 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         sticky_context = active_context.get("sticky_context", {
             "location": None,
             "industry": None,
-            "last_updated_turn": None
+            "last_updated_turn": None,
+            "constraint_modifiers": {}  # P0: Persist must/prefer across turns
         })
 
         turn_count = state.get("turn_count", 0)
@@ -385,6 +386,16 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             sticky_context["industry"] = normalization_results["target_industry"]
             sticky_context["last_updated_turn"] = turn_count
             logger.info(f"[{thread_id}] Phase 3: Updated sticky industry='{sticky_context['industry']}' (source: {field_sources.get('target_industry')})")
+
+        # P0: Update sticky constraint_modifiers with new values from current turn
+        new_constraint_modifiers = state.get("extraction_metadata", {}).get("constraint_modifiers", {})
+        if new_constraint_modifiers:
+            # Merge: new modifiers override existing ones (field by field)
+            existing_modifiers = sticky_context.get("constraint_modifiers", {})
+            merged_modifiers = {**existing_modifiers, **new_constraint_modifiers}
+            sticky_context["constraint_modifiers"] = merged_modifiers
+            sticky_context["last_updated_turn"] = turn_count
+            logger.info(f"[{thread_id}] Phase 3: Updated constraint_modifiers: {merged_modifiers}")
 
         # STEP 1.3 FIX: INHERIT sticky context for ALL search-related intents
         # Previously only worked for "search_companies" - now includes refinements, continuations, and share_info
@@ -435,6 +446,13 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # Store Phase 3 results in metadata
         normalization_metadata["phase3_inherited_fields"] = phase3_inherited_fields
         normalization_metadata["sticky_context_used"] = bool(phase3_inherited_fields)
+
+        # P0: Store final merged constraint_modifiers for search to use
+        # This includes both new modifiers from current turn and inherited from previous turns
+        final_constraint_modifiers = sticky_context.get("constraint_modifiers", {})
+        normalization_metadata["constraint_modifiers"] = final_constraint_modifiers
+        if final_constraint_modifiers:
+            logger.info(f"[{thread_id}] Phase 3: Final constraint_modifiers for search: {final_constraint_modifiers}")
 
         if phase3_inherited_fields:
             logger.info(f"[{thread_id}] Phase 3: Inherited {len(phase3_inherited_fields)} fields from previous searches")

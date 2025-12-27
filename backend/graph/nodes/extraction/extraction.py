@@ -68,6 +68,7 @@ from graph.nodes.extraction.extraction_llm import (
     detect_intent_patterns,
     calibrate_llm_confidence,
     parse_and_validate_json,
+    detect_constraint_modifiers,  # P0: must vs prefer classification
     INTENT_TAXONOMY,
     EXTRACTION_SCHEMA,
     CONFIDENCE_FACTORS,
@@ -324,12 +325,18 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                 logger.info(f"🔍 [{thread_id}]   - Fields to preserve: {preserve_fields}")
             logger.info(f"🔍 [{thread_id}] ============================================")
 
+            # P0: Detect constraint modifiers (must vs prefer) for each extracted entity
+            constraint_modifiers = detect_constraint_modifiers(message, enhanced_entities)
+            if constraint_modifiers:
+                logger.info(f"🔍 [{thread_id}] Constraint modifiers detected: {constraint_modifiers}")
+
             # Compile final results (include all required fields for update_state_with_results)
             extraction_results = {
                 "success": True,
                 "intent": calibrated_result['intent'],
                 "confidence": calibrated_result['confidence'],
                 "extracted_fields": enhanced_entities,
+                "constraint_modifiers": constraint_modifiers,  # P0: must vs prefer for each field
                 "quality": calibrated_result['quality'],
                 "method": calibrated_result['calibration_method'],
                 "agreement": calibrated_result['agreement'],
