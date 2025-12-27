@@ -26,10 +26,11 @@ error_handler = get_error_handler("hybrid_routing")
 
 # Enhanced routing weights - optimized based on performance analysis
 ROUTING_WEIGHTS = {
-    "intent_confidence": 0.30,      # Traditional intent detection
-    "semantic_analysis": 0.25,      # Semantic pattern matching 
-    "action_inference": 0.25,       # Trajectory-based inference
-    "context_state": 0.20          # Current conversation state
+    "intent_confidence": 0.25,      # Traditional intent detection
+    "semantic_analysis": 0.20,      # Semantic pattern matching
+    "action_inference": 0.20,       # Trajectory-based inference
+    "context_state": 0.15,          # Current conversation state
+    "turn_classification": 0.20     # Turn type (refinement/continuation/new_search)
 }
 
 # Dynamic confidence calibration system
@@ -609,7 +610,7 @@ def _calculate_weighted_scores(factor_analyses: Dict[str, Any], thread_id: str) 
             factor_weight = ROUTING_WEIGHTS.get(weight_key, 0.0)
             route_preference = analysis.get("route_preferences", {}).get(route, 0.0)
             factor_confidence = analysis.get("factor_confidence", 0.0)
-            
+
             # FIXED: Weight by both route preference and factor confidence
             # For high route preferences, factor confidence matters less
             if route_preference > 0.8:
@@ -617,10 +618,10 @@ def _calculate_weighted_scores(factor_analyses: Dict[str, Any], thread_id: str) 
                 effective_confidence = max(factor_confidence, 0.7)
             else:
                 effective_confidence = factor_confidence
-            
+
             weighted_contribution = factor_weight * route_preference * effective_confidence
             total_score += weighted_contribution
-            
+
             if weighted_contribution > 0.01:  # Only log significant contributions
                 logger.debug(f"[{thread_id}] {route}: {factor_name} contributed {weighted_contribution:.3f}")
         

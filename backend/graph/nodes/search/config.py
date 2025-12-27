@@ -15,6 +15,11 @@ PHASE 2 REFACTOR: Simplified scoring system based on REAL data fields.
 # Maximum companies to return per search
 MAX_COMPANIES_PER_SEARCH = 10
 
+# P2 FIX: Minimum DB results before triggering LLM fallback
+# Only invoke LLM when DB returns fewer than this many companies
+# This prevents Tier C (LLM) companies from diluting good Tier A/B (DB) results
+MIN_DB_RESULTS_BEFORE_LLM_FALLBACK = 2
+
 # Company matching thresholds (used by simple scoring)
 MATCHING_THRESHOLDS = {
     "excellent_match": 0.85,

@@ -37,12 +37,16 @@ async def update_search_context_after_search(state: ConversationState) -> Conver
             normalized_fields = state.get("normalized_fields", {})
             extraction_metadata = state.get("extraction_metadata", {})
 
+            # P3 FIX: Pass target_industry explicitly for industry-based job matching
+            target_industry = normalized_fields.get("target_industry")
+
             matching_context = {
                 "origin": "chat",
-                "query": normalized_fields.get("target_industry") or extraction_metadata.get("search_query"),
+                "query": target_industry or extraction_metadata.get("search_query"),
                 "intent": extraction_metadata.get("intent"),
                 "filters": state.get("search_params", {}).get("filters", {}),
                 "user_profile": profile,
+                "target_industry": target_industry,  # P3: For industry-based job matching
             }
 
             # Assign tier labels (same logic as compute_company_tiers)

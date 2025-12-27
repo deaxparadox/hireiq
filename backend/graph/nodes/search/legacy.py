@@ -73,6 +73,7 @@ import asyncio
 # Import centralized configuration
 from graph.nodes.search.config import (
     MAX_COMPANIES_PER_SEARCH,
+    MIN_DB_RESULTS_BEFORE_LLM_FALLBACK,
     SEARCH_STRATEGIES
 )
 
@@ -2461,15 +2462,22 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
             if query_override_info:
                 params["query_override_info"] = query_override_info
 
-    # REFINEMENT FIX: Add exclusions for search_companies when refining with shown_companies
-    # This prevents duplicate companies from appearing in refinement results
-    if intent in ["search_companies", "new_search", "refine_search"] and not params.get("exclusions"):
+    # EXCLUSION LOGIC: Only exclude shown companies when user wants MORE/DIFFERENT results
+    # Do NOT exclude for preference refinements (e.g., "prefer backend engineers") - user wants to re-see relevant ones
+    turn_type = context.get("turn_type", "")
+    should_exclude = intent in ["get_more_results", "new_search"] or (
+        intent == "search_companies" and turn_type not in ["refinement"]
+    )
+
+    if should_exclude and not params.get("exclusions"):
         shown_companies = context.get("shown_companies", [])
         if shown_companies:
             shown_names = [c.get("name") for c in shown_companies if c.get("name")]
             if shown_names:
                 params["exclusions"] = shown_names
-                logger.info(f"🔄 REFINEMENT FIX [{thread_id}]: Added {len(shown_names)} exclusions from shown_companies for refinement")
+                logger.info(f"[{thread_id}] Added {len(shown_names)} exclusions (intent={intent}, turn_type={turn_type})")
+    else:
+        logger.info(f"[{thread_id}] Skipping exclusions for refinement (intent={intent}, turn_type={turn_type})")
 
     params["filters"] = {k: v for k, v in params["filters"].items() if v}
 
@@ -2638,11 +2646,21 @@ async def _execute_multi_strategy_search_simplified(
         logger.info(f"🏁 [{thread_id}] Total search time (no LLM): {search_time:.2f}s")
         return search_results
 
-    if needed_count > 0:
+    # P2 FIX: Only trigger LLM fallback when DB results are truly insufficient
+    # Previously: triggered whenever DB < 10 (too aggressive, diluted quality)
+    # Now: only trigger when DB < MIN_DB_RESULTS_BEFORE_LLM_FALLBACK (typically 2)
+    if current_count < MIN_DB_RESULTS_BEFORE_LLM_FALLBACK:
         if current_count == 0:
             logger.info(f"[{thread_id}] 🤖 Using LLM fallback (no database results)")
         else:
-            logger.info(f"[{thread_id}] 🤖 Using LLM supplementation ({current_count} DB + {needed_count} LLM = {MAX_COMPANIES_PER_SEARCH} total)")
+            logger.info(f"[{thread_id}] 🤖 Using LLM fallback ({current_count} DB results < {MIN_DB_RESULTS_BEFORE_LLM_FALLBACK} threshold)")
+        needed_count = MAX_COMPANIES_PER_SEARCH - current_count  # Calculate how many to request from LLM
+    elif needed_count > 0:
+        # We have sufficient DB results - don't dilute with LLM
+        logger.info(f"[{thread_id}] ✅ Sufficient DB results ({current_count} >= {MIN_DB_RESULTS_BEFORE_LLM_FALLBACK}), skipping LLM fallback")
+        needed_count = 0  # Skip LLM generation
+
+    if needed_count > 0:
         
         try:
             filters = params.get("filters", {})

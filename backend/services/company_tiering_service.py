@@ -153,8 +153,9 @@ async def assign_tier_labels_to_companies(
             cutoff_date = (datetime.utcnow() - timedelta(days=60)).isoformat()
 
             # Batch query: all open jobs for all company_ids within 60 days
+            # P3 FIX: Use actual columns from jobs table (no description/requirements)
             result = supabase_client.table('jobs').select(
-                'id, company_id, title, requirements, location, status, last_seen_at'
+                'id, company_id, title, required_skills, seniority, location, status, last_seen_at'
             ).in_('company_id', verified_ids).eq(
                 'status', 'open'
             ).gte(
@@ -181,6 +182,7 @@ async def assign_tier_labels_to_companies(
         "query": matching_context.get("query") if matching_context else None,
         "intent": matching_context.get("intent") if matching_context else None,
         "filters": matching_context.get("filters") if matching_context else None,
+        "target_industry": matching_context.get("target_industry") if matching_context else None,  # P3: For industry-based job matching
     }
     user_profile = matching_context.get("user_profile") if matching_context else None
 
@@ -336,6 +338,7 @@ class CompanyTieringService:
             "query": matching_context.get("query"),
             "intent": matching_context.get("intent"),
             "filters": matching_context.get("filters"),
+            "target_industry": matching_context.get("target_industry"),  # P3: For industry-based job matching
             "origin": origin
         }
 
@@ -488,8 +491,9 @@ class CompanyTieringService:
 
         try:
             # Batch query: all open jobs for all company_ids within 60 days
+            # P3 FIX: Use actual columns from jobs table (no description/requirements)
             result = self.supabase.table('jobs').select(
-                'id, company_id, title, description, requirements, location, status, last_seen_at'
+                'id, company_id, title, required_skills, seniority, location, status, last_seen_at'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
             ).gte(

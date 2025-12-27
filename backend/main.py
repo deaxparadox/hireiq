@@ -8,12 +8,22 @@ import importlib
 
 # Force reload - import first, then reload
 try:
+    import graph.nodes.search.legacy as search_legacy
+    import graph.nodes.hybrid_routing.hybrid_routing as hybrid_routing_module
+    import graph.nodes.search.post_context as post_context_module
+    import services.job_matching_service as job_matching_module
+    import services.company_tiering_service as tiering_module
     import graph.workflow_v3
-    print("🔄 FORCING WORKFLOW v3 MODULE RELOAD")
+    print("🔄 FORCING MODULE RELOADS")
+    importlib.reload(search_legacy)
+    importlib.reload(hybrid_routing_module)
+    importlib.reload(post_context_module)
+    importlib.reload(job_matching_module)
+    importlib.reload(tiering_module)
     importlib.reload(graph.workflow_v3)
-    print("✅ Workflow v3 module reloaded successfully")
+    print("✅ Modules reloaded: search.legacy, hybrid_routing, post_context, job_matching, tiering, workflow_v3")
 except Exception as e:
-    print(f"⚠️ Workflow reload skipped: {e}")
+    print(f"⚠️ Module reload issue: {e}")
 
 # Now import normally - using v3 (7-node refactored workflow)
 from graph.workflow_v3 import get_enhanced_workflow

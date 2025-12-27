@@ -175,11 +175,17 @@ def compute_job_relevance_reason(
         Personalized relevance reason string
     """
     job_title = job.get("title", "") or ""
-    job_requirements = job.get("requirements", "") or ""
-    job_description = job.get("description", "") or ""
+    # P3 FIX: Use actual column names from jobs table
+    # The jobs table has 'required_skills' (list) not 'requirements' (text)
+    job_required_skills = job.get("required_skills", []) or []
+    if isinstance(job_required_skills, list):
+        job_requirements_text = " ".join(str(s) for s in job_required_skills)
+    else:
+        job_requirements_text = str(job_required_skills)
+    job_seniority = job.get("seniority", "") or ""
 
-    # Combine job text for matching (prioritize title > requirements > description)
-    job_text = f"{job_title} {job_requirements} {job_description}".lower()
+    # Combine job text for matching (prioritize title > skills > seniority)
+    job_text = f"{job_title} {job_requirements_text} {job_seniority}".lower()
 
     # Validate and determine effective origin (only accept "chat" or "matches")
     VALID_ORIGINS = {"chat", "matches"}
@@ -212,8 +218,8 @@ def compute_job_relevance_reason(
                 matched_str = ", ".join(title_matches[:2])
                 return f"Matches your search: {matched_str}"
 
-            # Then try requirements
-            req_matches = find_keyword_matches(keywords, job_requirements)
+            # Then try required_skills
+            req_matches = find_keyword_matches(keywords, job_requirements_text)
             if req_matches:
                 matched_str = ", ".join(req_matches[:2])
                 return f"Mentions: {matched_str}"
@@ -289,6 +295,26 @@ def compute_job_relevance_reason(
                 for skill in skills[:5]:
                     if isinstance(skill, str) and _skill_matches_text(skill, job_text):
                         return f"Requires your skill: {skill}"
+
+    # Priority 4: Industry-based matching (P3 FIX)
+    # If the search is for a specific industry and this company is in that industry,
+    # any job at this company is relevant by definition - user searched for companies
+    # in this industry, so jobs here are what they're looking for.
+    if search_context and isinstance(search_context, dict):
+        # Check if filters contain target_industry
+        filters = search_context.get("filters", {})
+        target_industry = None
+
+        if isinstance(filters, dict):
+            target_industry = filters.get("target_industry") or filters.get("industry")
+
+        # Also check direct target_industry field
+        if not target_industry:
+            target_industry = search_context.get("target_industry")
+
+        if target_industry:
+            # User was searching for companies in this industry, so jobs here are relevant
+            return f"Role at {target_industry} company"
 
     # Fallback: Generic but informative
     return "Active role at this company (from our jobs database)"

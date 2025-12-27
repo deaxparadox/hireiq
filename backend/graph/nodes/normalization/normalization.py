@@ -401,6 +401,16 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             should_inherit = True
             logger.info(f"[{thread_id}] Phase 3: Detected refinement pattern (company_type without industry)")
 
+        # P0 FIX: ALWAYS inherit when extraction doesn't have a new industry but sticky_context does
+        # This catches preference refinements like "Prefer backend engineers" that don't set a new industry
+        # Exclude only conversational intents that clearly don't need search context
+        non_search_intents = ["greeting", "goodbye", "unclear", "help_request"]
+        if (not normalization_results.get("target_industry") and
+            sticky_context.get("industry") and
+            intent not in non_search_intents):
+            should_inherit = True
+            logger.info(f"[{thread_id}] Phase 3: P0 FIX - No new industry, inheriting from sticky_context")
+
         logger.info(f"[{thread_id}] Phase 3: intent='{intent}', should_inherit={should_inherit}")
 
         if should_inherit:
@@ -431,6 +441,76 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         else:
             logger.info(f"[{thread_id}] Phase 3: No context inheritance needed")
 
+        logger.info(f"{'='*80}\n")
+
+        # ============================================================================
+        # PHASE 4: NORMALIZED KEYS SYNC - Sync keys with inherited values
+        # P0 FIX: Persist normalized_keys across turns when extraction doesn't mention them
+        # ============================================================================
+        logger.info(f"\n{'='*80}")
+        logger.info(f"PHASE 4: NORMALIZED KEYS SYNC (P0 Intent Persistence)")
+        logger.info(f"{'='*80}")
+
+        # Get previous normalized_keys from state (persisted via LangGraph checkpointing)
+        previous_normalized_keys = state.get("normalized_keys", {}) or {}
+        raw_extractions = state.get("raw_extractions", {}) or {}
+        phase4_inherited_keys = []
+
+        # STEP 1: Sync normalized_keys with Phase 3 inherited normalization_results
+        # If Phase 3 inherited a value, we need to re-normalize it to get the key
+        from core.ontology_cache import get_ontology_cache
+        ontology_cache = get_ontology_cache()
+
+        if phase3_inherited_fields:
+            for inherited_field in phase3_inherited_fields:
+                if "target_industry" in inherited_field and normalization_results.get("target_industry"):
+                    _, industry_meta = ontology_cache.normalize_term(
+                        normalization_results["target_industry"], "industry"
+                    )
+                    industry_key = industry_meta.get("key")
+                    if industry_key:
+                        normalized_keys["target_industry"] = industry_key
+                        logger.info(f"[{thread_id}] Phase 4: Synced inherited industry → key='{industry_key}'")
+
+                if "location" in inherited_field and normalization_results.get("location"):
+                    _, location_meta = ontology_cache.normalize_term(
+                        normalization_results["location"], "location"
+                    )
+                    location_key = location_meta.get("key")
+                    if location_key:
+                        normalized_keys["location"] = location_key
+                        logger.info(f"[{thread_id}] Phase 4: Synced inherited location → key='{location_key}'")
+
+        # STEP 2: Inherit keys directly from previous state when extraction didn't mention them
+        # This catches cases where extraction returned None for a field the user didn't mention
+        # Note: raw_extractions is a List[Dict], where each dict has "field" and "value" keys
+        extracted_field_names = set()
+        if isinstance(raw_extractions, list):
+            for item in raw_extractions:
+                if isinstance(item, dict):
+                    extracted_field_names.add(item.get("field"))
+
+        anchor_keys = ["target_industry", "location"]
+        for key in anchor_keys:
+            current_key = normalized_keys.get(key)
+            previous_key = previous_normalized_keys.get(key)
+            extraction_mentioned = key in extracted_field_names
+
+            # Inherit if: current is None, previous exists, and extraction didn't explicitly mention it
+            if current_key is None and previous_key and not extraction_mentioned:
+                normalized_keys[key] = previous_key
+                phase4_inherited_keys.append(key)
+                logger.info(f"[{thread_id}] Phase 4: 🔄 INHERITED {key}='{previous_key}' from previous turn (extraction didn't mention it)")
+
+        # Update state with synced normalized_keys
+        state["normalized_keys"] = normalized_keys
+
+        if phase4_inherited_keys:
+            logger.info(f"[{thread_id}] Phase 4: Inherited {len(phase4_inherited_keys)} keys from previous turn: {phase4_inherited_keys}")
+        else:
+            logger.info(f"[{thread_id}] Phase 4: No key inheritance needed")
+
+        normalization_metadata["phase4_inherited_keys"] = phase4_inherited_keys
         logger.info(f"{'='*80}\n")
 
         # Update state with all phases complete
