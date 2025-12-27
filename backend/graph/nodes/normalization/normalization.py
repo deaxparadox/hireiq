@@ -267,6 +267,14 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             # Store key even if None - preserves visibility of failed mappings
             normalized_keys[field_name] = result.get("normalized_key")
 
+        # ALIGNMENT FIX: Also set "profession" key for scoring.py compatibility
+        # scoring.py looks for normalized_keys.get("profession"), but extraction uses
+        # "current_role" or "target_role" as field names
+        profession_key = normalized_keys.get("current_role") or normalized_keys.get("target_role")
+        if profession_key:
+            normalized_keys["profession"] = profession_key
+            logger.info(f"[{thread_id}] 🔑 PROFESSION KEY ALIGNMENT: Set normalized_keys['profession'] = '{profession_key}'")
+
         # Update state
         state["normalized_fields"] = normalization_results
         state["normalized_keys"] = normalized_keys  # Keys for guaranteed graph joins

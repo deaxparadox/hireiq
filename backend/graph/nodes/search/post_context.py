@@ -11,16 +11,60 @@ logger = logging.getLogger(__name__)
 
 async def update_search_context_after_search(state: ConversationState) -> ConversationState:
     """
-    Update search context AFTER search has run to properly track shown companies
-    This fixes the "show me more" repetition issue
+    Update search context AFTER search has run to properly track shown companies.
+    Also assigns tier labels (A/B/C) to companies using the same logic as /matches.
+
+    This fixes the "show me more" repetition issue.
     """
     thread_id = state.get("thread_id", "unknown")
     logger.info(f"🚀🚀🚀 POST-SEARCH CONTEXT NODE CALLED: Thread {thread_id}")
     logger.info(f"[{thread_id}] POST-SEARCH CONTEXT: Updating shown companies")
-    
+
     # Get search results
     query_results = state.get("query_results", {})
     companies = query_results.get("companies", [])
+
+    # =========================================================================
+    # TIER LABEL ASSIGNMENT (same logic as /matches)
+    # Adds tier field to each company: A (DB + matching jobs), B (DB), C (LLM)
+    # =========================================================================
+    if companies:
+        try:
+            from services.company_tiering_service import assign_tier_labels_to_companies
+
+            # Build matching context for tier assignment
+            profile = state.get("profile", {})
+            normalized_fields = state.get("normalized_fields", {})
+            extraction_metadata = state.get("extraction_metadata", {})
+
+            matching_context = {
+                "origin": "chat",
+                "query": normalized_fields.get("target_industry") or extraction_metadata.get("search_query"),
+                "intent": extraction_metadata.get("intent"),
+                "filters": state.get("search_params", {}).get("filters", {}),
+                "user_profile": profile,
+            }
+
+            # Assign tier labels (same logic as compute_company_tiers)
+            companies = await assign_tier_labels_to_companies(
+                companies=companies,
+                matching_context=matching_context
+            )
+
+            # Update query_results with tiered companies
+            query_results["companies"] = companies
+            state["query_results"] = query_results
+
+            # Log tier distribution
+            tier_counts = {"A": 0, "B": 0, "C": 0}
+            for c in companies:
+                tier = c.get("tier", "?")
+                if tier in tier_counts:
+                    tier_counts[tier] += 1
+            logger.info(f"[{thread_id}] 🏷️ TIER LABELS: A={tier_counts['A']}, B={tier_counts['B']}, C={tier_counts['C']}")
+
+        except Exception as e:
+            logger.warning(f"[{thread_id}] Failed to assign tier labels: {e}")
     
     # Get existing context
     context = state.get("conversation_context", {})

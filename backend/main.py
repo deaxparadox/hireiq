@@ -1886,8 +1886,13 @@ async def get_profile_matches(request: Request, limit: int = 10):
         target_location = profile.get("target_location") or profile.get("preferred_location") or profile.get("location")
         target_company_type = profile.get("target_company_type") or profile.get("preferred_company_type")
         target_role = profile.get("target_role")
+        # Additional profile fields for full key-based scoring
+        career_level = profile.get("career_level") or profile.get("experience_level")
+        working_languages = profile.get("working_languages") or profile.get("languages") or []
+        profile_skills = profile.get("skills") or profile.get("resume_skills") or []
 
         logger.info(f"   - Profile filters: industry='{target_industry}', location='{target_location}', company_type='{target_company_type}'")
+        logger.info(f"   - Additional: career_level='{career_level}', languages={len(working_languages) if working_languages else 0}, skills={len(profile_skills) if profile_skills else 0}")
 
         # 3.5 ONTOLOGY NORMALIZATION (same as chat endpoint)
         # Normalize profile fields to get canonical keys for key-based retrieval
@@ -1929,13 +1934,49 @@ async def get_profile_matches(request: Request, limit: int = 10):
             if location_key:
                 logger.info(f"🔑 MATCHES: Normalized '{target_location}' → key='{location_key}'")
 
-        # Normalize target_role → profession key (for scoring)
+        # Normalize target_role → profession key (canonical name for scoring alignment)
         if target_role:
             normalized_role, role_meta = ontology_cache.normalize_term(target_role, "profession")
             role_key = role_meta.get("key")
-            normalized_keys["target_role"] = role_key
+            # Use "profession" as canonical key to align with scoring.py expectations
+            normalized_keys["profession"] = role_key
+            normalized_keys["target_role"] = role_key  # Keep for backward compat
             if role_key:
-                logger.info(f"🔑 MATCHES: Normalized role '{target_role}' → key='{role_key}'")
+                logger.info(f"🔑 MATCHES: Normalized role '{target_role}' → profession key='{role_key}'")
+
+        # Normalize career_level → career_level key
+        if career_level:
+            normalized_level, level_meta = ontology_cache.normalize_term(career_level, "career_level")
+            level_key = level_meta.get("key")
+            normalized_keys["career_level"] = level_key
+            if level_key:
+                logger.info(f"🔑 MATCHES: Normalized career_level '{career_level}' → key='{level_key}'")
+
+        # Normalize working_languages → language keys (list)
+        if working_languages:
+            language_keys = []
+            for lang in working_languages:
+                if isinstance(lang, str) and lang.strip():
+                    normalized_lang, lang_meta = ontology_cache.normalize_term(lang.strip(), "language")
+                    lang_key = lang_meta.get("key")
+                    if lang_key:
+                        language_keys.append(lang_key)
+            if language_keys:
+                normalized_keys["language"] = language_keys
+                logger.info(f"🔑 MATCHES: Normalized languages → keys={language_keys}")
+
+        # Normalize skills → skill_ids (list)
+        if profile_skills:
+            skill_ids = []
+            for skill in profile_skills:
+                if isinstance(skill, str) and skill.strip():
+                    normalized_skill, skill_meta = ontology_cache.normalize_term(skill.strip(), "skill")
+                    skill_id = skill_meta.get("key")
+                    if skill_id:
+                        skill_ids.append(skill_id)
+            if skill_ids:
+                normalized_keys["skills"] = skill_ids
+                logger.info(f"🔑 MATCHES: Normalized skills → {len(skill_ids)} skill_ids")
 
         # 4. BUILD STATE for canonical search pipeline
         # Populate state as if fields were extracted/normalized from user message

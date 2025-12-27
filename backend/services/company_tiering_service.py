@@ -75,6 +75,154 @@ def _normalize_source(source: str | None, has_company_id: bool = False) -> str:
     return DB_SOURCE if has_company_id else LLM_SOURCE
 
 
+def assign_tier_label(
+    company: Dict[str, Any],
+    has_matching_jobs: bool = False
+) -> str:
+    """
+    Assign tier label to a single company.
+
+    Tier Definitions (same as compute_company_tiers):
+    - Tier A: DB company + ≥1 matching job
+    - Tier B: DB company + 0 matching jobs
+    - Tier C: LLM company (no company_id)
+
+    Args:
+        company: Company dict with id/company_id and source fields
+        has_matching_jobs: Whether the company has jobs matching user's criteria
+
+    Returns:
+        "A", "B", or "C"
+    """
+    company_id = company.get("id") or company.get("company_id")
+    raw_source = company.get("source")
+    normalized_source = _normalize_source(raw_source, has_company_id=bool(company_id))
+
+    # Tier C: LLM-generated companies (no company_id or explicit LLM source)
+    if not company_id or normalized_source != DB_SOURCE:
+        return "C"
+
+    # Tier A: DB company with matching jobs
+    # Tier B: DB company without matching jobs
+    return "A" if has_matching_jobs else "B"
+
+
+async def assign_tier_labels_to_companies(
+    companies: List[Dict[str, Any]],
+    matching_context: Optional[Dict[str, Any]] = None,
+    supabase_client: Optional[Any] = None
+) -> List[Dict[str, Any]]:
+    """
+    Assign tier labels to a list of companies using the same logic as compute_company_tiers.
+
+    This function adds a 'tier' field to each company WITHOUT transforming the company
+    structure. Use this in /chat to surface tier semantics while preserving sort order.
+
+    Args:
+        companies: List of company dicts from search results
+        matching_context: Optional context for job matching (origin, query, profile)
+        supabase_client: Optional Supabase client for job fetching
+
+    Returns:
+        Same companies with 'tier' field added to each
+    """
+    if not companies:
+        return companies
+
+    # Get Supabase client if not provided
+    if supabase_client is None:
+        from utils.db_auth import db_auth_manager
+        if db_auth_manager.is_available():
+            supabase_client = db_auth_manager.supabase
+
+    # Separate verified (DB) companies from unverified (LLM) companies
+    verified_ids = []
+    for c in companies:
+        company_id = c.get("id") or c.get("company_id")
+        raw_source = c.get("source")
+        normalized_source = _normalize_source(raw_source, has_company_id=bool(company_id))
+
+        if company_id and normalized_source == DB_SOURCE:
+            verified_ids.append(str(company_id))
+
+    # Batch fetch jobs for verified companies (if we have a client and context)
+    jobs_by_company: Dict[str, List[Dict]] = {}
+    if supabase_client and verified_ids and matching_context:
+        try:
+            # Calculate 60-day cutoff
+            cutoff_date = (datetime.utcnow() - timedelta(days=60)).isoformat()
+
+            # Batch query: all open jobs for all company_ids within 60 days
+            result = supabase_client.table('jobs').select(
+                'id, company_id, title, requirements, location, status, last_seen_at'
+            ).in_('company_id', verified_ids).eq(
+                'status', 'open'
+            ).gte(
+                'last_seen_at', cutoff_date
+            ).execute()
+
+            jobs = result.data if result.data else []
+
+            # Group by company_id
+            for job in jobs:
+                cid = str(job.get("company_id", ""))
+                if cid not in jobs_by_company:
+                    jobs_by_company[cid] = []
+                jobs_by_company[cid].append(job)
+
+            logger.info(f"assign_tier_labels: Fetched {len(jobs)} jobs for {len(verified_ids)} companies")
+
+        except Exception as e:
+            logger.warning(f"assign_tier_labels: Failed to fetch jobs: {e}")
+
+    # Assign tier labels
+    origin = matching_context.get("origin", "chat") if matching_context else "chat"
+    search_context = {
+        "query": matching_context.get("query") if matching_context else None,
+        "intent": matching_context.get("intent") if matching_context else None,
+        "filters": matching_context.get("filters") if matching_context else None,
+    }
+    user_profile = matching_context.get("user_profile") if matching_context else None
+
+    for company in companies:
+        company_id = company.get("id") or company.get("company_id")
+        raw_source = company.get("source")
+        normalized_source = _normalize_source(raw_source, has_company_id=bool(company_id))
+
+        # Tier C: LLM companies
+        if not company_id or normalized_source != DB_SOURCE:
+            company["tier"] = "C"
+            company["is_verified"] = False
+            company["has_matching_jobs"] = False
+            continue
+
+        # For DB companies, check job matching
+        company_jobs = jobs_by_company.get(str(company_id), [])
+        has_matching_jobs = False
+
+        if company_jobs and matching_context:
+            # Count matching jobs using the same logic as tiering service
+            for job in company_jobs:
+                relevance_reason = compute_job_relevance_reason(
+                    job=job,
+                    origin=origin,
+                    search_context=search_context,
+                    user_profile=user_profile
+                )
+                # A job is "matching" if it has a specific match reason
+                from services.job_matching_service import GENERIC_JOB_FALLBACK
+                if relevance_reason and relevance_reason != GENERIC_JOB_FALLBACK:
+                    has_matching_jobs = True
+                    break
+
+        # Assign tier
+        company["tier"] = "A" if has_matching_jobs else "B"
+        company["is_verified"] = True
+        company["has_matching_jobs"] = has_matching_jobs
+
+    return companies
+
+
 # Type definitions for the backend contract
 class MatchingContext(TypedDict, total=False):
     """Context used for matching jobs to user intent."""
@@ -273,12 +421,29 @@ class CompanyTieringService:
 
         self.logger.info(f"Tier results: A={len(tier_a_companies)}, B={len(tier_b_companies)}, C={len(tier_c_companies)}")
 
-        # Sort Tier B: companies with open jobs first, then those without
-        # This ensures: A → B(has_open_jobs=true) → B(has_open_jobs=false) → C
+        # Sort within each tier by overall_score DESC (best fit rises to top)
+        # This ensures best-matching companies appear first within their tier
+        def score_sort_key(c):
+            return -(c.get("overall_score") or c.get("relevance_score") or 0)
+
+        tier_a_companies.sort(key=score_sort_key)
+        tier_b_companies.sort(key=score_sort_key)
+        tier_c_companies.sort(key=score_sort_key)
+
+        # Split Tier B: companies with open jobs first, then those without
+        # Within each group, already sorted by score
         tier_b_with_jobs = [c for c in tier_b_companies if c.get("has_open_jobs")]
         tier_b_no_jobs = [c for c in tier_b_companies if not c.get("has_open_jobs")]
 
         self.logger.info(f"  Tier B breakdown: {len(tier_b_with_jobs)} with jobs, {len(tier_b_no_jobs)} without")
+
+        # Log top scores per tier for debugging
+        if tier_a_companies:
+            top_a_score = tier_a_companies[0].get("overall_score") or tier_a_companies[0].get("relevance_score") or 0
+            self.logger.info(f"  Tier A top score: {top_a_score:.2f}")
+        if tier_b_companies:
+            top_b_score = tier_b_companies[0].get("overall_score") or tier_b_companies[0].get("relevance_score") or 0
+            self.logger.info(f"  Tier B top score: {top_b_score:.2f}")
 
         # Combine in tier order: A → B(with jobs) → B(no jobs) → C
         result = []
