@@ -1469,107 +1469,103 @@ async def browse_companies(
             else:
                 logger.info(f"ℹ️  Enrichment DISABLED (anonymous user)")
 
-        # Build the query
+        # ============================================
+        # ONTOLOGY-BASED KEY RETRIEVAL (Same as chat endpoint)
+        # Uses get_ontology_cache() for normalization + industry_key for DB filtering
+        # ============================================
+        from core.ontology_cache import get_ontology_cache
+
+        ontology_cache = get_ontology_cache()
+
+        # Determine industry_key from search or industry parameter
+        industry_key = None
+        normalized_term = None
+        normalization_metadata = {}
+
+        # First try search param (user query), then industry param (filter)
+        term_to_normalize = search or industry
+        if term_to_normalize:
+            normalized_term, normalization_metadata = ontology_cache.normalize_term(
+                term_to_normalize.strip(), "industry"
+            )
+            industry_key = normalization_metadata.get("key")
+
+            if industry_key:
+                logger.info(f"🔑 BROWSE: Normalized '{term_to_normalize}' → key='{industry_key}' (confidence={normalization_metadata.get('confidence', 0):.2f})")
+            else:
+                logger.info(f"⚠️ BROWSE: No industry_key found for '{term_to_normalize}', will use label fallback")
+
+        # Build the query with jobs-first ordering
         query = db_auth_manager.supabase.table('companies').select('*')
 
-        # Apply sorting based on sort mode
-        if sort == 'newest':
-            # Sort by created_at descending (newest first)
-            query = query.order('created_at', desc=True)
-        elif sort == 'trending':
-            # Sort by a popularity metric if available, or fallback to random-ish order
-            # For now, use updated_at as a proxy for "trending" (recently updated = more activity)
-            query = query.order('updated_at', desc=True)
-        else:
-            # Default 'best_match' - fetch more for scoring, then sort by relevance
-            query = query.order('name', desc=False)
+        # STAGE 1: KEY-BASED RETRIEVAL (primary path)
+        key_based_results = []
+        if industry_key:
+            key_query = db_auth_manager.supabase.table('companies').select('*')
+            key_query = key_query.eq('industry_key', industry_key)
+            # Jobs-first ordering
+            key_query = key_query.order('active_job_count', desc=True, nullsfirst=False)
+            key_query = key_query.limit(limit * 3)  # Fetch more for scoring
 
-        # Fetch more results for best_match scoring or if filtering is applied
-        # For search, we need to fetch significantly more since we're doing client-side filtering
-        if search:
-            fetch_limit = 1000  # Fetch many more for search to find matches across entire dataset
-        elif industry or (sort == 'best_match' and user_profile):
-            fetch_limit = limit * 10
-        else:
-            fetch_limit = limit
-        query = query.limit(fetch_limit)
+            key_result = key_query.execute()
+            key_based_results = key_result.data or []
 
-        result = query.execute()
+            if key_based_results:
+                logger.info(f"🔑 BROWSE: KEY-BASED RETRIEVAL: {len(key_based_results)} companies for industry_key='{industry_key}'")
 
-        raw_companies = result.data or []
+        # STAGE 2: LABEL FALLBACK (only if key-based returns 0 results)
+        filtered_companies = key_based_results
+        if not filtered_companies and term_to_normalize:
+            logger.info(f"📝 BROWSE: Key-based search returned 0, falling back to label search")
 
-        # Apply client-side filtering for industry and search
-        # (Supabase filtering on arrays and text search requires more complex queries)
-        filtered_companies = raw_companies
+            # Get DB label terms from ontology for expanded matching
+            db_labels = []
+            if industry_key:
+                db_labels = ontology_cache.get_db_label_terms(industry_key, "industry", limit=15)
 
-        # Industry filter mapping from frontend categories to database values
-        industry_mapping = {
-            'technology': ['technology', 'software', 'tech', 'it', 'information technology', 'computer', 'saas', 'internet'],
-            'finance': ['finance', 'financial', 'banking', 'fintech', 'investment', 'insurance'],
-            'healthcare': ['healthcare', 'health', 'medical', 'biotech', 'pharmaceutical', 'hospital'],
-            'consulting': ['consulting', 'professional services', 'advisory', 'management consulting'],
-            'government': ['government', 'public sector', 'federal', 'state', 'municipal'],
-            'manufacturing': ['manufacturing', 'industrial', 'production', 'automotive', 'aerospace'],
-            'design': ['design', 'creative', 'agency', 'advertising', 'marketing'],
-            'education': ['education', 'edtech', 'university', 'school', 'training', 'learning'],
-            'media': ['media', 'entertainment', 'news', 'publishing', 'broadcast', 'streaming'],
-            'other': []  # Catch-all for unmatched
-        }
+            # Build label-based query
+            label_query = db_auth_manager.supabase.table('companies').select('*')
+            label_query = label_query.order('active_job_count', desc=True, nullsfirst=False)
+            label_query = label_query.limit(limit * 5)
 
-        if industry and industry != 'other':
-            industry_keywords = industry_mapping.get(industry.lower(), [])
-            if industry_keywords:
-                def matches_industry(company):
-                    # Check the industries array
-                    company_industries = company.get('industries', []) or []
-                    if isinstance(company_industries, list):
-                        for ind in company_industries:
-                            if ind and any(kw in ind.lower() for kw in industry_keywords):
-                                return True
-                    # Also check description for industry keywords
-                    description = (company.get('description') or '').lower()
-                    return any(kw in description for kw in industry_keywords)
+            label_result = label_query.execute()
+            all_companies = label_result.data or []
 
-                filtered_companies = [c for c in filtered_companies if matches_industry(c)]
+            # Client-side filter using ontology labels + original term
+            search_terms = [term_to_normalize.lower()]
+            if normalized_term:
+                search_terms.append(normalized_term.lower())
+            search_terms.extend([label.lower() for label in db_labels])
+            search_terms = list(set(search_terms))
 
-        # Search filter - match against name, description, and industries
-        if search:
-            search_lower = search.lower()
-
-            # Search term synonyms for better matching
-            search_synonyms = {
-                'fintech': ['fintech', 'financial technology', 'finance tech', 'financial services technology'],
-                'ai': ['ai', 'artificial intelligence', 'machine learning', 'ml', 'deep learning'],
-                'tech': ['tech', 'technology', 'software', 'it'],
-                'healthcare': ['healthcare', 'health care', 'health tech', 'healthtech', 'medical'],
-                'edtech': ['edtech', 'education technology', 'education tech', 'ed tech'],
-                'biotech': ['biotech', 'biotechnology', 'bio tech'],
-                'saas': ['saas', 'software as a service', 'cloud software'],
-                'ecommerce': ['ecommerce', 'e-commerce', 'online retail', 'digital commerce'],
-            }
-
-            # Get all search terms (original + synonyms)
-            search_terms = [search_lower]
-            for key, synonyms in search_synonyms.items():
-                if search_lower in synonyms or search_lower == key:
-                    search_terms.extend(synonyms)
-            search_terms = list(set(search_terms))  # Remove duplicates
-
-            def matches_search(company):
+            def matches_label(company):
                 name = (company.get('name') or '').lower()
                 description = (company.get('description') or '').lower()
-
-                # Also search in industries array
                 industries = company.get('industries') or []
                 industries_text = ' '.join([str(i).lower() for i in industries if i])
 
-                # Check all search terms against all text fields
                 for term in search_terms:
                     if term in name or term in description or term in industries_text:
                         return True
                 return False
 
-            filtered_companies = [c for c in filtered_companies if matches_search(c)]
+            filtered_companies = [c for c in all_companies if matches_label(c)]
+            logger.info(f"📝 BROWSE: Label fallback matched {len(filtered_companies)} companies")
+
+        # If no search/industry, just fetch trending companies (jobs first)
+        if not term_to_normalize:
+            # Apply sorting based on sort mode
+            if sort == 'newest':
+                query = query.order('created_at', desc=True)
+            elif sort == 'trending':
+                query = query.order('updated_at', desc=True)
+            else:
+                # Default: jobs-first, then by name
+                query = query.order('active_job_count', desc=True, nullsfirst=False)
+
+            query = query.limit(limit * 3 if sort == 'best_match' and user_profile else limit)
+            result = query.execute()
+            filtered_companies = result.data or []
 
         # Apply best_match scoring based on user profile
         if sort == 'best_match' and user_profile:
@@ -1774,7 +1770,14 @@ async def browse_companies(
                 "skill_match_score": c.get("skill_match_score"),
                 "industry_fit_score": c.get("industry_fit_score"),
                 "overall_career_score": c.get("overall_career_score"),
-                "key_insights": c.get("key_insights")
+                "key_insights": c.get("key_insights"),
+                # Normalized key columns (ontology-backed, for consistency with chat endpoint)
+                "industry_key": c.get("industry_key"),
+                "location_key": c.get("location_key"),
+                "career_level_key": c.get("career_level_key"),
+                "profession_keys": c.get("profession_keys"),
+                "language_keys": c.get("language_keys"),
+                "skill_ids": c.get("skill_ids"),
             })
 
         # ============================================
