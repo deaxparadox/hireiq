@@ -143,6 +143,7 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
     thread_id = state.get("thread_id", "unknown")
     message = state.get("current_message", "")
     context = state.get("conversation_context", {})
+    turn = state.get("turn_count", 0)
 
     # DEBUG: Track extraction entry point
     logger.info(f"🔍 [{thread_id}] EXTRACT_WITH_GEMINI ENTRY - Message: '{message}'")

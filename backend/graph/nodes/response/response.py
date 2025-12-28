@@ -114,12 +114,13 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
     - Comprehensive logging and metrics
     """
     thread_id = state.get("thread_id", "unknown")
-    
+    turn = state.get("turn_count", 0)
+
     logger.info(f"\n{'='*80}")
     logger.info(f"RESPONSE NODE - CONTEXTUAL RESPONSE GENERATION")
     logger.info(f"Thread ID: {thread_id}")
     logger.info(f"{'='*80}")
-    
+
     response_start_time = datetime.now()
     
     try:
@@ -168,10 +169,10 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
 
         # Log response completion
         _log_response_completion(validated_response, response_start_time, thread_id)
-        
+
         # Log complete workflow execution path for monitoring
         log_workflow_summary(thread_id)
-        
+
         return state
         
     except Exception as e:
@@ -278,7 +279,7 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
 
     ENRICHMENT_FIELDS = {"match_reasons", "positioning_advice", "career_intelligence",
                          "skill_match_score", "industry_fit_score", "overall_career_score",
-                         "key_insights", "relevance_score", "insights"}
+                         "key_insights", "relevance_score", "insights", "overall_score"}
 
     def _get_join_key(company: dict) -> str:
         """Get stable join key: prefer company_id/id, fallback to normalized name."""
@@ -334,6 +335,13 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
                     enriched_value = enriched_version.get(field)
                     if enriched_value is not None:
                         merged[field] = enriched_value
+
+                # SAFETY NET: Backfill overall_score only when missing (not when 0)
+                # If enriched explicitly set 0.0, respect it; only backfill when None
+                original_score = company.get("overall_score")
+                enriched_score = merged.get("overall_score")
+                if original_score is not None and enriched_score is None:
+                    merged["overall_score"] = original_score
 
                 logger.debug(f"[{thread_id}] 🔧 Merged enrichment for {company.get('name')}")
 

@@ -110,7 +110,10 @@ def assign_tier_label(
 async def assign_tier_labels_to_companies(
     companies: List[Dict[str, Any]],
     matching_context: Optional[Dict[str, Any]] = None,
-    supabase_client: Optional[Any] = None
+    supabase_client: Optional[Any] = None,
+    thread_id: Optional[str] = None,
+    trace_id: Optional[str] = None,
+    turn: Optional[int] = None
 ) -> List[Dict[str, Any]]:
     """
     Assign tier labels to a list of companies using the same logic as compute_company_tiers.
@@ -122,6 +125,9 @@ async def assign_tier_labels_to_companies(
         companies: List of company dicts from search results
         matching_context: Optional context for job matching (origin, query, profile)
         supabase_client: Optional Supabase client for job fetching
+        thread_id: Optional thread ID for flight recorder logging
+        trace_id: Optional trace ID for flight recorder logging
+        turn: Optional turn number for flight recorder logging
 
     Returns:
         Same companies with 'tier' field added to each

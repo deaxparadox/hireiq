@@ -175,52 +175,52 @@ async def hybrid_intelligent_routing(state: ConversationState) -> ConversationSt
     """
     Hybrid routing that combines multiple decision factors:
     1. Traditional intent detection (30%)
-    2. Semantic analysis patterns (25%) 
+    2. Semantic analysis patterns (25%)
     3. Action inference from trajectory (25%)
     4. Current context state (20%)
-    
+
     This provides more robust routing than intent-only approaches
     """
     thread_id = state.get("thread_id", "unknown")
-    
+
     logger.info(f"\n{'='*80}")
     logger.info(f"HYBRID ROUTING - MULTI-FACTOR DECISION ENGINE")
     logger.info(f"Thread ID: {thread_id}")
     logger.info(f"{'='*80}")
-    
+
     try:
         # Gather all decision inputs with enhanced metadata
         routing_inputs = _gather_enhanced_inputs(state)
-        
+
         # Log inputs for debugging
         _log_routing_inputs(routing_inputs, thread_id)
-        
+
         # Perform enhanced hybrid analysis with confidence calibration
         routing_analysis = _perform_enhanced_analysis(routing_inputs, thread_id, state)
-        
+
         # Make final routing decision with quality assessment
         final_decision = _make_calibrated_decision(routing_analysis, routing_inputs, thread_id)
-        
+
         # Validate and apply decision
         validated_decision = _validate_decision(final_decision, routing_inputs, state, thread_id)
-        
+
         # Update state with routing results
         _apply_hybrid_decision(state, validated_decision, routing_analysis, thread_id)
-        
+
         # Log final decision
         _log_final_decision(validated_decision, thread_id)
-        
+
         return state
-        
+
     except Exception as e:
         error_id = error_handler.capture_error(
-            e, 
+            e,
             thread_id=thread_id,
             context={"stage": "hybrid_routing"}
         )
-        
+
         logger.error(f"[{thread_id}] Hybrid routing error: {error_id}")
-        
+
         # Emergency fallback
         state["next_action"] = "response_generation"
         state["routing_confidence"] = 0.2
@@ -230,7 +230,7 @@ async def hybrid_intelligent_routing(state: ConversationState) -> ConversationSt
             "error_id": error_id,
             "confidence": 0.2
         }
-        
+
         return state
 
 def _gather_hybrid_inputs(state: ConversationState) -> Dict[str, Any]:
@@ -681,23 +681,50 @@ def _make_final_decision(analysis: Dict[str, Any], inputs: Dict[str, Any], threa
 
 def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: ConversationState, thread_id: str) -> Dict[str, Any]:
     """Validate routing decision and apply safety checks"""
-    
+
     route = decision.get("route")
     confidence = decision.get("confidence", 0.0)
-    
+
     # Safety checks
     adjustments = []
-    
+
+    # =========================================================================
+    # EFFECTIVE_KEYS COMPUTATION: Sticky context keys overlaid with current-turn keys
+    # This is the AUTHORITATIVE set of search criteria for routing decisions
+    # =========================================================================
+    sticky_context = state.get("active_context", {}).get("sticky_context", {}) or {}
+    normalized_keys = state.get("normalized_keys", {}) or {}
+    normalized_fields = state.get("normalized_fields", {}) or {}
+
+    # Compute effective keys: current-turn keys take precedence, fall back to sticky
+    effective_keys = {
+        "target_industry": normalized_keys.get("target_industry") or sticky_context.get("normalized_keys", {}).get("target_industry"),
+        "location": normalized_keys.get("location") or sticky_context.get("normalized_keys", {}).get("location"),
+    }
+
+    # Also check normalized_fields for display values (fallback for legacy code)
+    effective_fields = {
+        "industry": normalized_fields.get("target_industry") or sticky_context.get("industry"),
+        "location": normalized_fields.get("location") or sticky_context.get("location"),
+    }
+
+    # Store effective_keys in decision for tracing
+    decision["effective_keys"] = effective_keys
+    decision["effective_fields"] = effective_fields
+
+    logger.info(f"[{thread_id}] 🔑 EFFECTIVE KEYS: {effective_keys}")
+    logger.info(f"[{thread_id}] 🔑 EFFECTIVE FIELDS: {effective_fields}")
+
     # Minimum confidence check
     if confidence < CONFIDENCE_CALIBRATION["minimum_confidence"]:
         decision["route"] = "clarification"
         decision["confidence"] = 0.4
         decision["method"] = decision.get("method", "") + "_low_confidence_override"
         adjustments.append("switched_to_clarification_due_to_low_confidence")
-    
+
     # Context safety checks
     context_data = inputs.get("context_data", {})
-    
+
     # If no shown companies but route is enrichment, switch to search
     if route == "enrichment" and context_data.get("shown_companies", 0) == 0:
         decision["route"] = "search"
@@ -720,36 +747,52 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
     # The turn_classification_analysis factor gives 0.95 preference to context_filter
     # when turn_type="refinement" and shown_companies > 0.
 
-    # CRITICAL: Check for vague search intent with no criteria
-    # If intent is search_companies but NO criteria provided (no industry, location, role, company_type),
-    # force route to clarification to ask for missing information
-    # NOTE (2025-11-30): Ontology cache now indexes subcategories, so extraction should find industry terms
-    # like "semiconductor" properly. Band-aid keyword fallback removed.
-    if route == "search":
+    # =========================================================================
+    # FIX: EFFECTIVE_KEYS-BASED VAGUE SEARCH CHECK
+    # Use EFFECTIVE_KEYS (sticky + current-turn), not just current-turn SearchContext
+    # This ensures refinements like "backend engineers" inherit industry from Turn 1
+    # =========================================================================
+    if route == "search" or route == "clarification":
         intent_data = inputs.get("intent_data", {})
 
-        # REFACTORED: Use SearchContext single source of truth
-        search_ctx = get_search_context(state)
+        # Check if EFFECTIVE_KEYS has any actual search criteria
+        has_industry = bool(effective_keys.get("target_industry") or effective_fields.get("industry"))
+        has_location = bool(effective_keys.get("location") or effective_fields.get("location"))
 
-        # Check if SearchContext has any actual search criteria
-        has_industry = bool(search_ctx.industry)
-        has_location = bool(search_ctx.location)
+        # Also check current-turn SearchContext for role/company_type/company_name
+        search_ctx = get_search_context(state)
         has_role = bool(search_ctx.role)
         has_company_type = bool(search_ctx.company_type)
         has_company_name = bool(search_ctx.company_name)
 
         has_any_criteria = has_industry or has_location or has_role or has_company_type or has_company_name
 
-        # DEBUG: Always log SearchContext for vague search detection
-        logger.info(f"[{thread_id}] VAGUE SEARCH CHECK - SearchContext: {search_ctx}")
-        logger.info(f"[{thread_id}] VAGUE SEARCH CHECK - has_industry={has_industry}, has_location={has_location}, has_any_criteria={has_any_criteria}")
+        # DEBUG: Log effective criteria for vague search detection
+        logger.info(f"[{thread_id}] 🎯 EFFECTIVE CRITERIA CHECK:")
+        logger.info(f"[{thread_id}]   has_industry={has_industry} (key={effective_keys.get('target_industry')}, field={effective_fields.get('industry')})")
+        logger.info(f"[{thread_id}]   has_location={has_location} (key={effective_keys.get('location')}, field={effective_fields.get('location')})")
+        logger.info(f"[{thread_id}]   has_role={has_role}, has_company_type={has_company_type}, has_company_name={has_company_name}")
+        logger.info(f"[{thread_id}]   has_any_criteria={has_any_criteria}")
 
+        # CRITICAL FIX: If we have effective criteria (from sticky_context), route to SEARCH
+        # This prevents false clarification on refinement turns like "backend engineers"
+        if has_any_criteria and route == "clarification":
+            # Override clarification with search if we have anchored criteria
+            intent = intent_data.get("intent", "")
+            if intent in ["search_companies", "get_more_results", "refine_search", "share_info"]:
+                decision["route"] = "search"
+                decision["confidence"] = max(decision.get("confidence", 0.5), 0.7)
+                decision["method"] = decision.get("method", "") + "_effective_keys_override"
+                adjustments.append("clarification_to_search_has_effective_keys")
+                logger.info(f"[{thread_id}] 🚀 EFFECTIVE_KEYS OVERRIDE: Routing to SEARCH (has_industry={has_industry})")
+
+        # Only force clarification if TRULY vague (no effective criteria at all)
         if not has_any_criteria and intent_data.get("intent") == "search_companies":
             decision["route"] = "clarification"
             decision["confidence"] = 0.8
             decision["method"] = decision.get("method", "") + "_missing_search_criteria"
             adjustments.append("search_to_clarification_no_criteria")
-            logger.info(f"[{thread_id}] Vague search detected - forcing clarification (SearchContext empty: {search_ctx})")
+            logger.info(f"[{thread_id}] ⚠️ TRULY VAGUE: No effective criteria - forcing clarification")
 
     # =========================================================================
     # PHASE 3A: Key-failure penalty (2024-12-20)

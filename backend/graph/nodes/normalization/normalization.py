@@ -206,6 +206,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
     - Comprehensive audit trail
     """
     thread_id = state.get("thread_id", "unknown")
+    turn = state.get("turn_count", 0)
 
     # ============================================
     # PHASE 0: Process raw_extractions (NEW - Clean Separation)

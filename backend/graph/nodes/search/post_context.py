@@ -52,7 +52,8 @@ async def update_search_context_after_search(state: ConversationState) -> Conver
             # Assign tier labels (same logic as compute_company_tiers)
             companies = await assign_tier_labels_to_companies(
                 companies=companies,
-                matching_context=matching_context
+                matching_context=matching_context,
+                thread_id=thread_id
             )
 
             # Update query_results with tiered companies

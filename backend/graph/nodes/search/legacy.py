@@ -1079,6 +1079,8 @@ async def _search_supabase_multi_strategy(
         user_profile = params.get("user_profile", {})
         # P0.5: Get constraint_modifiers for prefer boosts
         constraint_modifiers = filters.get("constraint_modifiers", {})
+        # P0 Anchor Fix: Get refinement_keywords for scoring bonus
+        refinement_keywords = filters.get("_refinement_keywords", [])
 
         # Apply unified scoring
         for company in unique_companies:
@@ -1089,7 +1091,8 @@ async def _search_supabase_multi_strategy(
                     thread_id,
                     normalization_metadata=None,
                     normalized_keys=normalized_keys,
-                    constraint_modifiers=constraint_modifiers  # P0.5: Enable prefer boosts
+                    constraint_modifiers=constraint_modifiers,  # P0.5: Enable prefer boosts
+                    refinement_keywords=refinement_keywords  # P0 Anchor Fix: Keyword bonus
                 )
                 company["overall_score"] = score_result["overall_score"]
                 company["key_bonus_total"] = score_result.get("key_bonus_total", 0)
@@ -1631,6 +1634,8 @@ def _rank_companies(
     # P0.5: Get constraint_modifiers for prefer boosts, normalized_keys for key matching
     constraint_modifiers = normalization_metadata.get("constraint_modifiers", {})
     normalized_keys = context.get("normalized_keys", {})
+    # P0 Anchor Fix: Get refinement_keywords for scoring bonus
+    refinement_keywords = context.get("refinement_keywords", [])
 
     logger.info(f"[{thread_id}] Applying simple scoring to {len(companies)} companies")
 
@@ -1647,10 +1652,12 @@ def _rank_companies(
         try:
             # PHASE 3 (2025-12): Pass normalization_metadata for ontology-powered bonuses
             # P0.5: Pass normalized_keys and constraint_modifiers for key matching + prefer boosts
+            # P0 Anchor Fix: Pass refinement_keywords for keyword bonus scoring
             scoring_result = calculate_simple_score(
                 company, profile, thread_id, normalization_metadata,
                 normalized_keys=normalized_keys,
-                constraint_modifiers=constraint_modifiers
+                constraint_modifiers=constraint_modifiers,
+                refinement_keywords=refinement_keywords
             )
 
             # Get base multi-dimensional score
@@ -2546,6 +2553,12 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
         params["filters"]["constraint_modifiers"] = constraint_modifiers
         logger.info(f"[{thread_id}] 🔑 P0: Added constraint_modifiers to filters: {constraint_modifiers}")
 
+    # P0 Anchor Fix: Pass refinement_keywords for scoring bonus
+    refinement_keywords = state.get("refinement_keywords", [])
+    if refinement_keywords:
+        params["filters"]["_refinement_keywords"] = refinement_keywords
+        logger.info(f"[{thread_id}] 🔑 P0: Added refinement_keywords to filters: {refinement_keywords}")
+
     # ═══════════════════════════════════════════════════════════════
     # PHASE 1B: P→I Graph Walk - Profession-based industry expansion
     # When user mentions profession but NO industry, suggest relevant industries
@@ -3355,6 +3368,7 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
     - Cleaner separation of concerns
     """
     thread_id = state.get("thread_id", "unknown")
+    turn = state.get("turn_count", 0)
 
     # Generate unique request_id for this search session (for tracing)
     request_id = str(uuid.uuid4())[:8]

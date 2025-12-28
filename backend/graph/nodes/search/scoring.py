@@ -29,6 +29,18 @@ logger = logging.getLogger(__name__)
 
 
 # ============================================
+# P0 ANCHOR FIX: REFINEMENT KEYWORD SCORING
+# ============================================
+
+# Stoplist for generic terms that shouldn't contribute to refinement bonus
+REFINEMENT_STOPLIST = {
+    "engineer", "engineering", "developer", "manager", "lead", "senior", "junior",
+    "job", "jobs", "role", "roles", "position", "positions", "company", "companies",
+    "work", "working", "looking", "hiring", "team", "opportunity", "remote", "hybrid"
+}
+
+
+# ============================================
 # ONTOLOGY-POWERED SCORING HELPERS
 # ============================================
 
@@ -371,7 +383,8 @@ def calculate_simple_score(
     thread_id: str,
     normalization_metadata: Optional[Dict[str, Any]] = None,
     normalized_keys: Optional[Dict[str, Any]] = None,
-    constraint_modifiers: Optional[Dict[str, str]] = None
+    constraint_modifiers: Optional[Dict[str, str]] = None,
+    refinement_keywords: Optional[List[str]] = None
 ) -> Dict[str, Any]:
     """
     Calculate company match score based on REAL data fields.
@@ -468,6 +481,27 @@ def calculate_simple_score(
     # P0.5: Pass constraint_modifiers to apply prefer boosts for user preferences
     key_match_bonuses = _calculate_key_based_bonus(company, normalized_keys, constraint_modifiers)
     score += key_match_bonuses["total"]
+
+    # ============================================
+    # P0 ANCHOR FIX: REFINEMENT KEYWORD BONUS
+    # ============================================
+    # Boost companies that match user's refinement keywords (rejected industry terms like "python")
+    refinement_bonus = 0.0
+    if refinement_keywords:
+        # Filter out stoplist words and short tokens
+        valid_keywords = [
+            kw for kw in refinement_keywords
+            if len(kw) >= 3 and kw.lower() not in REFINEMENT_STOPLIST
+        ]
+
+        if valid_keywords:
+            company_text = f"{company.get('description', '')} {' '.join(company.get('tech_stack', []) or [])} {' '.join(company.get('skills', []) or [])}".lower()
+            keyword_matches = sum(1 for kw in valid_keywords if kw.lower() in company_text)
+            if keyword_matches > 0:
+                refinement_bonus = min(0.15, keyword_matches * 0.05)  # Cap at 0.15
+                score += refinement_bonus
+                logger.debug(f"[{thread_id}] Refinement keyword bonus: +{refinement_bonus:.2f} for {keyword_matches} matches ({valid_keywords})")
+        score_breakdown["refinement_keyword_bonus"] = refinement_bonus
 
     # Cap at 1.0
     overall_score = min(1.0, max(0.0, score))

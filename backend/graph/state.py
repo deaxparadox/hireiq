@@ -340,6 +340,13 @@ class ConversationState(TypedDict):
     # Clarification node - metadata about clarification questions
     clarification_metadata: Optional[Dict[str, Any]]
 
+    # ============================================
+    # ANCHOR-CHANGE GATING FIELDS (2024-12-28)
+    # Used when industry anchor is protected and rejected tokens
+    # are stored for scoring bonus instead of overwriting industry
+    # ============================================
+    refinement_keywords: Optional[List[str]]
+
 
 # Helper functions for working with enhanced state structure
 

@@ -680,23 +680,23 @@ def _make_final_decision(analysis: Dict[str, Any], inputs: Dict[str, Any], threa
 
 def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: ConversationState, thread_id: str) -> Dict[str, Any]:
     """Validate routing decision and apply safety checks"""
-    
+
     route = decision.get("route")
     confidence = decision.get("confidence", 0.0)
-    
+
     # Safety checks
     adjustments = []
-    
+
     # Minimum confidence check
     if confidence < CONFIDENCE_CALIBRATION["minimum_confidence"]:
         decision["route"] = "clarification"
         decision["confidence"] = 0.4
         decision["method"] = decision.get("method", "") + "_low_confidence_override"
         adjustments.append("switched_to_clarification_due_to_low_confidence")
-    
+
     # Context safety checks
     context_data = inputs.get("context_data", {})
-    
+
     # If no shown companies but route is enrichment, switch to search
     if route == "enrichment" and context_data.get("shown_companies", 0) == 0:
         decision["route"] = "search"
@@ -722,12 +722,10 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
     # CRITICAL: Check for vague search intent with no criteria
     # If intent is search_companies but NO criteria provided (no industry, location, role, company_type),
     # force route to clarification to ask for missing information
-    # NOTE (2025-11-30): Ontology cache now indexes subcategories, so extraction should find industry terms
-    # like "semiconductor" properly. Band-aid keyword fallback removed.
     if route == "search":
         intent_data = inputs.get("intent_data", {})
 
-        # REFACTORED: Use SearchContext single source of truth
+        # Use SearchContext single source of truth
         search_ctx = get_search_context(state)
 
         # Check if SearchContext has any actual search criteria
@@ -739,7 +737,7 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
 
         has_any_criteria = has_industry or has_location or has_role or has_company_type or has_company_name
 
-        # DEBUG: Always log SearchContext for vague search detection
+        # DEBUG: Log SearchContext for vague search detection
         logger.info(f"[{thread_id}] VAGUE SEARCH CHECK - SearchContext: {search_ctx}")
         logger.info(f"[{thread_id}] VAGUE SEARCH CHECK - has_industry={has_industry}, has_location={has_location}, has_any_criteria={has_any_criteria}")
 
@@ -757,17 +755,17 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
 
     return decision
 
-def _apply_hybrid_decision(state: ConversationState, decision: Dict[str, Any], 
+def _apply_hybrid_decision(state: ConversationState, decision: Dict[str, Any],
                          analysis: Dict[str, Any], thread_id: str):
     """Apply hybrid routing decision to state"""
-    
+
     route = decision["route"]
     confidence = decision["confidence"]
-    
+
     # Set primary routing fields
     state["next_action"] = route
     state["routing_confidence"] = confidence
-    
+
     # Enhanced routing decision metadata
     state["routing_decision"] = {
         "route": route,

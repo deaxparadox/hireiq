@@ -1087,6 +1087,13 @@ async def chat(message: ChatMessage, request: Request):
         
         # Add debug information in debug mode
         if settings.debug:
+            # Calculate tier statistics for audit visibility
+            companies_list = panel_data.get('companies', []) if panel_data else []
+            tier_stats = {"A": 0, "B": 0, "C": 0}
+            for c in companies_list:
+                tier = c.get("tier", "C")
+                tier_stats[tier] = tier_stats.get(tier, 0) + 1
+
             response.raw_extraction = {
                 "intent": extraction_metadata.get("intent"),
                 "confidence": extraction_metadata.get("confidence"),
@@ -1096,7 +1103,16 @@ async def chat(message: ChatMessage, request: Request):
                 "profile_fields": list(raw_profile.keys()),
                 "processing_successful": bool(response_content),
                 "has_panel_data": bool(panel_data),
-                "panel_companies_count": len(panel_data.get('companies', [])) if panel_data else 0
+                "panel_companies_count": len(panel_data.get('companies', [])) if panel_data else 0,
+                # Audit fields: normalized_keys and tier stats for multi-turn persona audits
+                "normalized_keys": result.get("normalized_keys", {}),
+                "normalized_fields": result.get("normalized_fields", {}),
+                "tier_stats": tier_stats,
+                "constraint_modifiers": result.get("normalization_metadata", {}).get("constraint_modifiers", {}),
+                # Flight recorder trace_id for linking to JSONL traces
+                "trace_id": result.get("_trace_id", thread_id),
+                # Routing decision for audit assertions (route, effective_keys)
+                "routing_decision": result.get("routing_decision", {})
             }
         
         logger.info(f"✅ CHAT: Processing complete")

@@ -96,15 +96,25 @@ async def extract_and_normalize_node(
         if node_tracker:
             node_tracker.track_node_end("extract_and_normalize", False, thread_id)
 
-        # Fallback state
-        state["extracted_fields"] = {}
-        state["normalized_fields"] = {}
-        state["extraction_metadata"] = {
-            "success": False,
-            "intent": "error",
-            "confidence": 0.0,
-            "error_id": error_id
-        }
+        # Preserve extraction_metadata if extraction succeeded (don't overwrite good data)
+        existing_metadata = state.get("extraction_metadata", {})
+        if not existing_metadata.get("success"):
+            # Only set error metadata if extraction didn't already succeed
+            state["extraction_metadata"] = {
+                "success": False,
+                "intent": "error",
+                "confidence": 0.0,
+                "error_id": error_id
+            }
+        else:
+            # Extraction succeeded, just log the post-extraction failure
+            logger.warning(f"[{thread_id}] Post-extraction step failed, but extraction preserved: {existing_metadata.get('intent')}")
+
+        # Set fallback for other fields if not present
+        if "extracted_fields" not in state:
+            state["extracted_fields"] = {}
+        if "normalized_fields" not in state:
+            state["normalized_fields"] = {}
         if "conversation_context" not in state:
             state["conversation_context"] = {"turn_count": 1}
 
