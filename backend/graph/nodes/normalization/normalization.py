@@ -8,8 +8,9 @@ Entry point: normalize_fields(state) - maintains same signature as original.
 from graph.state import ConversationState
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from typing import Dict, Any
+from typing import Dict, Any, List, Optional
 import logging
+import re
 from datetime import datetime
 
 from graph.nodes.normalization.normalization_cached import (
@@ -34,6 +35,97 @@ from graph.nodes.normalization.normalization_completion import (
 
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("normalization")
+
+
+# ============================================================================
+# ANCHOR-CHANGE GATING: Industry anchor protection
+# ============================================================================
+
+# EXPLICIT INDUSTRY SWITCH PATTERNS (scoped to industry context)
+# These patterns are intentionally strict to avoid false positives
+INDUSTRY_SWITCH_PATTERNS = [
+    r'\bswitch(?:ing)?\s+to\s+\w+',                     # "switch to fintech"
+    r'\bshow\s+me\s+\w+\s+instead\b',                   # "show me fintech instead"
+    r'\b(?:fintech|biotech|healthcare|saas)\s+instead\b',  # "<industry> instead"
+    r'\bdifferent\s+industr',                           # "different industry"
+    r'\bnot\s+\w+\s+but\s+\w+',                         # "not X but Y"
+    r'\bforget\s+(?:that|about).*(?:show|find)',        # "forget that, show me..."
+    r'\bchange\s+(?:to|industry)',                      # "change to" or "change industry"
+    r'\bactually\s+(?:show|find|look)\s+.*(?:fintech|biotech|healthcare|saas|ai|tech)\b',  # "actually show me fintech"
+]
+
+
+def has_explicit_industry_switch(message: str) -> bool:
+    """Check if user explicitly signals industry switch."""
+    if not message:
+        return False
+    message_lower = message.lower()
+    return any(re.search(pattern, message_lower) for pattern in INDUSTRY_SWITCH_PATTERNS)
+
+
+def validate_industry_candidate(term: str, thread_id: str) -> dict:
+    """
+    Validate if extracted term is a legitimate industry using ontology.
+
+    Returns:
+        {
+            "is_valid_industry": bool,
+            "industry_key": str or None,
+            "confidence": float,
+            "rejection_reason": str or None
+        }
+    """
+    if not term:
+        return {
+            "is_valid_industry": False,
+            "industry_key": None,
+            "confidence": 0.0,
+            "rejection_reason": "Empty term"
+        }
+
+    from core.ontology_cache import get_ontology_cache
+    ontology = get_ontology_cache()
+
+    # Try to normalize as industry
+    normalized, meta = ontology.normalize_term(term, "industry")
+    industry_key = meta.get("key")
+    confidence = meta.get("confidence", 0.0)
+
+    # Rejection criteria:
+    # 1. No key found (doesn't exist in industry ontology)
+    # 2. Low confidence normalization
+
+    if not industry_key:
+        # Check if it's actually a skill (skills use "id", not "key")
+        skill_norm, skill_meta = ontology.normalize_term(term, "skill")
+        if skill_meta.get("id"):  # Skills return SK### IDs
+            return {
+                "is_valid_industry": False,
+                "industry_key": None,
+                "confidence": 0.0,
+                "rejection_reason": f"Term '{term}' is a skill (id={skill_meta.get('id')}), not industry"
+            }
+        return {
+            "is_valid_industry": False,
+            "industry_key": None,
+            "confidence": confidence,
+            "rejection_reason": f"Term '{term}' not found in industry ontology"
+        }
+
+    if confidence < 0.5:
+        return {
+            "is_valid_industry": False,
+            "industry_key": None,  # Don't return usable key when rejecting
+            "confidence": confidence,
+            "rejection_reason": f"Low confidence ({confidence:.2f}) for industry '{term}'"
+        }
+
+    return {
+        "is_valid_industry": True,
+        "industry_key": industry_key,
+        "confidence": confidence,
+        "rejection_reason": None
+    }
 
 
 def _prepare_normalization_context(state: ConversationState) -> Dict[str, Any]:
@@ -164,6 +256,20 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
 
         # Add cache to context for use in normalization strategies
         normalization_context["ontology_cache"] = ontology_cache
+
+        # ============================================================================
+        # CAPTURE PREVIOUS ANCHOR FROM STICKY_CONTEXT (before Phase 3 updates it)
+        # This is critical for Phase 4b anchor-change gating
+        # ============================================================================
+        active_context = state.get("active_context", {}) or {}
+        sticky_context_snapshot = active_context.get("sticky_context", {}) or {}
+        # Capture the previous industry anchor (display name) and its key
+        previous_anchor_industry = sticky_context_snapshot.get("industry")
+        previous_anchor_industry_key = sticky_context_snapshot.get("normalized_keys", {}).get("target_industry") if sticky_context_snapshot.get("normalized_keys") else None
+        # Also capture from state's normalized_keys if sticky_context doesn't have it
+        if not previous_anchor_industry_key:
+            previous_anchor_industry_key = (state.get("normalized_keys") or {}).get("target_industry")
+        logger.info(f"[{thread_id}] 🔒 ANCHOR SNAPSHOT: industry='{previous_anchor_industry}', key='{previous_anchor_industry_key}'")
 
         # OPTIMIZED: Batch process fields by strategy for better performance
         # Start with raw_normalized results (from Phase 0 - clean separation)
@@ -382,10 +488,11 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             sticky_context["last_updated_turn"] = turn_count
             logger.info(f"[{thread_id}] Phase 3: Updated sticky location='{sticky_context['location']}' (source: {field_sources.get('location')})")
 
+        # NOTE: Industry update REMOVED from Phase 3
+        # Industry anchor updates are now handled in Phase 4b AFTER gating
+        # This prevents premature updates that bypass anchor protection
         if normalization_results.get("target_industry") and field_sources.get("target_industry") in valid_sources_for_sticky:
-            sticky_context["industry"] = normalization_results["target_industry"]
-            sticky_context["last_updated_turn"] = turn_count
-            logger.info(f"[{thread_id}] Phase 3: Updated sticky industry='{sticky_context['industry']}' (source: {field_sources.get('target_industry')})")
+            logger.info(f"[{thread_id}] Phase 3: Deferring industry update to Phase 4b (pending anchor gating)")
 
         # P0: Update sticky constraint_modifiers with new values from current turn
         new_constraint_modifiers = state.get("extraction_metadata", {}).get("constraint_modifiers", {})
@@ -491,13 +598,20 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
                         logger.info(f"[{thread_id}] Phase 4: Synced inherited industry → key='{industry_key}'")
 
                 if "location" in inherited_field and normalization_results.get("location"):
-                    _, location_meta = ontology_cache.normalize_term(
-                        normalization_results["location"], "location"
-                    )
-                    location_key = location_meta.get("key")
-                    if location_key:
-                        normalized_keys["location"] = location_key
-                        logger.info(f"[{thread_id}] Phase 4: Synced inherited location → key='{location_key}'")
+                    # P0 FIX: Handle location as either string or list
+                    # Location can be inherited as a list (e.g., ['San Francisco, CA', 'San Jose, CA'])
+                    # normalize_term expects a string, so extract first element if list
+                    location_value = normalization_results["location"]
+                    if isinstance(location_value, list):
+                        location_value = location_value[0] if location_value else None
+                    if location_value:
+                        _, location_meta = ontology_cache.normalize_term(
+                            location_value, "location"
+                        )
+                        location_key = location_meta.get("key")
+                        if location_key:
+                            normalized_keys["location"] = location_key
+                            logger.info(f"[{thread_id}] Phase 4: Synced inherited location → key='{location_key}'")
 
         # STEP 2: Inherit keys directly from previous state when extraction didn't mention them
         # This catches cases where extraction returned None for a field the user didn't mention
@@ -529,6 +643,112 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             logger.info(f"[{thread_id}] Phase 4: No key inheritance needed")
 
         normalization_metadata["phase4_inherited_keys"] = phase4_inherited_keys
+        logger.info(f"{'='*80}\n")
+
+        # ============================================================================
+        # PHASE 4b: ANCHOR-CHANGE GATING
+        # Only allow target_industry to change under strict conditions
+        # ============================================================================
+        logger.info(f"\n{'='*80}")
+        logger.info(f"PHASE 4b: ANCHOR-CHANGE GATING")
+        logger.info(f"{'='*80}")
+
+        # CRITICAL FIX: Use the anchor captured at START of normalization (before Phase 3 updated it)
+        # previous_anchor_industry_key was captured from sticky_context BEFORE any processing
+        previous_industry_key = previous_anchor_industry_key
+        current_industry_key = normalized_keys.get("target_industry")
+        raw_message = state.get("current_message", "")
+
+        logger.info(f"[{thread_id}] Phase 4b: previous_anchor='{previous_industry_key}' (from sticky_context snapshot), current='{current_industry_key}'")
+
+        # GUARD 1: If previous exists and current is None, never clear the anchor
+        if previous_industry_key and current_industry_key is None:
+            normalized_keys["target_industry"] = previous_industry_key
+            logger.info(f"[{thread_id}] Phase 4b: ANCHOR PRESERVED (current was None) - keeping '{previous_industry_key}'")
+
+        # GUARD 2: If previous anchor exists and current extraction wants to change it
+        elif previous_industry_key and current_industry_key and previous_industry_key != current_industry_key:
+
+            # Check 1: Explicit switch language?
+            explicit_switch = has_explicit_industry_switch(raw_message)
+
+            # Check 2: Valid high-confidence industry via ontology?
+            # CRITICAL: Use RAW extracted label from extraction output, not normalized value
+            extracted_fields = state.get("extracted_fields", {}) or {}
+            extracted_industry_term = extracted_fields.get("target_industry", "")
+            validation = validate_industry_candidate(extracted_industry_term, thread_id)
+
+            # CRITICAL: Compare ontology-normalized keys, not raw terms
+            validated_key = validation.get("industry_key")
+
+            allow_change = False
+
+            # ============================================================================
+            # PRIORITY 1 FIX: LOCK INDUSTRY ANCHOR
+            # Based on research from IJCAI 2022 DST paper and industrial conversational
+            # search systems (Baidu, Amazon Alexa):
+            # - Industry/domain is the "goal" - immutable unless explicit switch
+            # - Location/role/skills are "refinements" - can change freely
+            # - Ontology validation alone is NOT sufficient (ML is valid industry AND role)
+            #
+            # RULE: Only allow industry change with EXPLICIT SWITCH LANGUAGE
+            # No high-confidence exceptions - that caused P3/P4/P5 failures
+            # ============================================================================
+
+            if explicit_switch:
+                logger.info(f"[{thread_id}] Phase 4b: EXPLICIT SWITCH detected, allowing industry change")
+                allow_change = True
+            else:
+                # Log why we're rejecting even if it's a valid industry
+                if validation["is_valid_industry"]:
+                    logger.info(f"[{thread_id}] Phase 4b: '{extracted_industry_term}' is valid industry "
+                               f"(confidence={validation['confidence']:.2f}) but NO EXPLICIT SWITCH - preserving anchor")
+                else:
+                    logger.info(f"[{thread_id}] Phase 4b: '{extracted_industry_term}' rejected: {validation.get('rejection_reason')}")
+
+            if not allow_change:
+                # PRESERVE ANCHOR: Revert to previous industry
+                logger.info(f"[{thread_id}] Phase 4b: ANCHOR PROTECTED - keeping '{previous_industry_key}', "
+                           f"rejected '{current_industry_key}' ({validation.get('rejection_reason', 'no explicit switch')})")
+
+                # Preserve previous industry (use canonical key, not string-munged)
+                normalized_keys["target_industry"] = previous_industry_key
+                normalization_results["target_industry"] = state.get("normalized_fields", {}).get("target_industry") or previous_industry_key
+
+                # Store rejected term as refinement keyword for scoring
+                refinement_keywords = state.get("refinement_keywords", []) or []
+                if extracted_industry_term and extracted_industry_term not in refinement_keywords:
+                    refinement_keywords.append(extracted_industry_term)
+                    state["refinement_keywords"] = refinement_keywords
+                    logger.info(f"[{thread_id}] Phase 4b: Stored '{extracted_industry_term}' as refinement keyword")
+            else:
+                logger.info(f"[{thread_id}] Phase 4b: Industry change ALLOWED: '{previous_industry_key}' → '{current_industry_key}'")
+        else:
+            logger.info(f"[{thread_id}] Phase 4b: No anchor gating needed (previous={previous_industry_key}, current={current_industry_key})")
+
+        # Update state with final normalized_keys after gating
+        state["normalized_keys"] = normalized_keys
+
+        # ============================================================================
+        # PERSIST ANCHOR TO STICKY_CONTEXT for next turn
+        # This ensures Phase 4b gating works on subsequent turns
+        # CRITICAL: Also update sticky_context["industry"] with the GATED value
+        # (This was previously done in Phase 3, but moved here after gating)
+        # ============================================================================
+        active_context = state.get("active_context", {}) or {}
+        sticky_context = active_context.get("sticky_context", {}) or {}
+        # Store normalized_keys in sticky_context for next turn's anchor gating
+        sticky_context["normalized_keys"] = normalized_keys
+        # Update sticky_context["industry"] with the GATED industry value
+        # This is what downstream nodes (search, context_memory) read
+        final_industry = normalization_results.get("target_industry")
+        if final_industry:
+            sticky_context["industry"] = final_industry
+            sticky_context["last_updated_turn"] = state.get("turn_count", 0)
+            logger.info(f"[{thread_id}] Phase 4b: Updated sticky industry='{final_industry}' (after gating)")
+        active_context["sticky_context"] = sticky_context
+        state["active_context"] = active_context
+        logger.info(f"[{thread_id}] Phase 4b: Persisted normalized_keys to sticky_context for next turn")
         logger.info(f"{'='*80}\n")
 
         # Update state with all phases complete
