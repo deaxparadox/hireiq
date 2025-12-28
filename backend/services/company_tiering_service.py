@@ -131,7 +131,18 @@ async def assign_tier_labels_to_companies(
 
     Returns:
         Same companies with 'tier' field added to each
+
+    .. deprecated::
+        Use compute_company_tiers() instead for full tiering with job matching.
+        This function is kept for backwards compatibility only.
     """
+    import warnings
+    warnings.warn(
+        "assign_tier_labels_to_companies is deprecated. Use compute_company_tiers() instead.",
+        DeprecationWarning,
+        stacklevel=2
+    )
+
     if not companies:
         return companies
 

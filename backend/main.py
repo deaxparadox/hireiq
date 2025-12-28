@@ -1812,11 +1812,19 @@ async def browse_companies(
         # ============================================
         from services.company_tiering_service import compute_company_tiers, MatchingContext
 
-        # Build matching context for tiering (origin="matches" for browse endpoint)
+        # Build matching context for tiering (aligned with /chat endpoint)
+        # FIX: Include intent, filters, and target_industry for consistent tiering
         matching_context: MatchingContext = {
             "origin": "matches",
             "query": search,  # Search query if any
-            "user_profile": user_profile if user_profile else {}
+            "intent": "browse_companies",  # Explicit intent for consistency with /chat
+            "filters": {  # Filters from URL params
+                "industry": industry,
+                "search": search,
+                "sort": sort
+            },
+            "user_profile": user_profile if user_profile else {},
+            "target_industry": normalized_term  # For industry-based job matching
         }
 
         # Compute tiers for all companies
@@ -1836,6 +1844,7 @@ async def browse_companies(
 
         return {
             "success": True,
+            "action": "show_companies",  # Matches /chat panel_data format
             "companies": tiered_companies,
             "total": len(tiered_companies),
             "enriched": should_enrich,
@@ -1843,6 +1852,16 @@ async def browse_companies(
                 "A": tier_a_count,
                 "B": tier_b_count,
                 "C": tier_c_count
+            },
+            # Aligned with /chat searchContext format
+            "searchContext": {
+                "intent": "browse_companies",
+                "filters": {
+                    "industry": industry,
+                    "search": search,
+                    "sort": sort
+                },
+                "target_industry": normalized_term
             },
             "filters_applied": {
                 "sort": sort,

@@ -364,8 +364,8 @@ def initialize_trajectory(maxsize: int = 10) -> Dict[str, Any]:
 
 def initialize_active_context() -> Dict[str, Any]:
     """Initialize active context (current working memory)"""
+    # NOTE: shown_companies removed - canonical location is conversation_context["shown_companies"]
     return {
-        "shown_companies": [],
         "active_filters": {},
         "pending_action": None,
         "search_params": {},
@@ -468,15 +468,17 @@ def clear_active_context(active_context: Dict[str, Any], preserve_profile: bool 
 
 def get_context_summary(state: "ConversationState") -> Dict[str, Any]:
     """Get a summary of the current contextual state for debugging/logging"""
-    
+
     trajectory = state.get("trajectory", {})
     active_context = state.get("active_context", {})
+    conversation_context = state.get("conversation_context", {})  # Canonical source for shown_companies
     semantic_analysis = state.get("semantic_analysis", {})
-    
+
     return {
         "trajectory_length": len(trajectory.get("actions", [])),
         "recent_actions": trajectory.get("actions", [])[-3:],
-        "shown_companies_count": len(active_context.get("shown_companies", [])),
+        # FIX: Read from conversation_context (canonical), not active_context (removed)
+        "shown_companies_count": len(conversation_context.get("shown_companies", [])),
         "active_filters_count": len(active_context.get("active_filters", {})),
         "semantic_confidence": semantic_analysis.get("confidence_factors", {}).get("overall_confidence", 0.0),
         "last_trajectory_update": trajectory.get("timestamps", [None])[-1],

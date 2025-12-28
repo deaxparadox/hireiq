@@ -12,7 +12,9 @@ logger = logging.getLogger(__name__)
 async def update_search_context_after_search(state: ConversationState) -> ConversationState:
     """
     Update search context AFTER search has run to properly track shown companies.
-    Also assigns tier labels (A/B/C) to companies using the same logic as /matches.
+
+    NOTE: Tiering is now handled exclusively in execute_search_node via compute_company_tiers().
+    This node only tracks shown_companies for context continuity.
 
     This fixes the "show me more" repetition issue.
     """
@@ -25,52 +27,11 @@ async def update_search_context_after_search(state: ConversationState) -> Conver
     companies = query_results.get("companies", [])
 
     # =========================================================================
-    # TIER LABEL ASSIGNMENT (same logic as /matches)
-    # Adds tier field to each company: A (DB + matching jobs), B (DB), C (LLM)
+    # TIERING REMOVED - Now handled exclusively in execute_search_node
+    # (backend/graph/nodes_v3/execute_search.py) via compute_company_tiers()
+    # This node only tracks shown_companies for context continuity
     # =========================================================================
-    if companies:
-        try:
-            from services.company_tiering_service import assign_tier_labels_to_companies
 
-            # Build matching context for tier assignment
-            profile = state.get("profile", {})
-            normalized_fields = state.get("normalized_fields", {})
-            extraction_metadata = state.get("extraction_metadata", {})
-
-            # P3 FIX: Pass target_industry explicitly for industry-based job matching
-            target_industry = normalized_fields.get("target_industry")
-
-            matching_context = {
-                "origin": "chat",
-                "query": target_industry or extraction_metadata.get("search_query"),
-                "intent": extraction_metadata.get("intent"),
-                "filters": state.get("search_params", {}).get("filters", {}),
-                "user_profile": profile,
-                "target_industry": target_industry,  # P3: For industry-based job matching
-            }
-
-            # Assign tier labels (same logic as compute_company_tiers)
-            companies = await assign_tier_labels_to_companies(
-                companies=companies,
-                matching_context=matching_context,
-                thread_id=thread_id
-            )
-
-            # Update query_results with tiered companies
-            query_results["companies"] = companies
-            state["query_results"] = query_results
-
-            # Log tier distribution
-            tier_counts = {"A": 0, "B": 0, "C": 0}
-            for c in companies:
-                tier = c.get("tier", "?")
-                if tier in tier_counts:
-                    tier_counts[tier] += 1
-            logger.info(f"[{thread_id}] 🏷️ TIER LABELS: A={tier_counts['A']}, B={tier_counts['B']}, C={tier_counts['C']}")
-
-        except Exception as e:
-            logger.warning(f"[{thread_id}] Failed to assign tier labels: {e}")
-    
     # Get existing context
     context = state.get("conversation_context", {})
     
@@ -113,9 +74,24 @@ async def update_search_context_after_search(state: ConversationState) -> Conver
     
     # Update state
     state["conversation_context"] = context
-    
+
+    # =========================================================================
+    # INVARIANT CHECK: active_context.shown_companies should NOT exist
+    # Canonical location is conversation_context["shown_companies"] only
+    # =========================================================================
+    active_ctx_shown = state.get("active_context", {}).get("shown_companies")
+    if active_ctx_shown:
+        logger.error(
+            f"[{thread_id}] INVARIANT VIOLATION: active_context.shown_companies exists "
+            f"with {len(active_ctx_shown)} items. This is dead code that should be removed."
+        )
+        # In DEBUG mode, optionally fail fast:
+        # import os
+        # if os.getenv("DEBUG", "").lower() == "true":
+        #     raise AssertionError("active_context.shown_companies should not exist")
+
     # Add workflow state marker
     state["post_search_context_completed"] = True
     state["workflow_step"] = "post_search_context_complete"
-    
+
     return state
