@@ -36,6 +36,10 @@ on:
       - 'backend/graph/nodes/context_memory/**'
       - 'backend/scripts/golden_multiturn_audit.py'
 
+concurrency:
+  group: golden-audit-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   golden-audit:
     name: Golden Multi-Turn Audit

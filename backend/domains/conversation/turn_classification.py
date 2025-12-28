@@ -547,18 +547,20 @@ def compute_search_field_diff(
     is_additive = bool(added) and not bool(changed)
     is_replacement = bool(changed & CORE_FIELDS)  # Core field changed
 
+    # FIX: Convert sets to sorted lists for JSON serialization (state must be JSON-safe)
+    # Using sorted() ensures deterministic output order for tests
     result = {
         "has_previous": has_previous,
         "previous_fields": prev_fields,
         "new_fields": new_fields,
-        "preserved_fields": preserved,
-        "added_fields": added,
-        "changed_fields": changed,
-        "removed_fields": removed,
+        "preserved_fields": sorted(preserved),
+        "added_fields": sorted(added),
+        "changed_fields": sorted(changed),
+        "removed_fields": sorted(removed),
         "is_additive": is_additive,
         "is_replacement": is_replacement,
-        "core_changed": changed & CORE_FIELDS,
-        "additive_added": added & ADDITIVE_FIELDS,
+        "core_changed": sorted(changed & CORE_FIELDS),
+        "additive_added": sorted(added & ADDITIVE_FIELDS),
         "location_is_work_arrangement": location_is_work_arrangement,  # Track work-arrangement filter
     }
 

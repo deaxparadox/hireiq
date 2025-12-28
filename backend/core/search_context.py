@@ -111,6 +111,28 @@ class SearchContext:
             "user_priorities": self.user_priorities,
         }
 
+    def to_json_safe_dict(self) -> Dict[str, Any]:
+        """
+        Convert to JSON-safe dict for state storage.
+
+        Returns dict with all fields including metadata for serialization.
+        """
+        return {
+            "industry": self.industry,
+            "location": self.location,
+            "role": self.role,
+            "company_type": self.company_type,
+            "company_name": self.company_name,
+            "remote_friendly": self.remote_friendly,
+            "skills": self.skills,
+            "visa_sponsorship": self.visa_sponsorship,
+            "min_salary": self.min_salary,
+            "working_language": self.working_language,
+            "user_priorities": self.user_priorities,
+            "turn_number": self.turn_number,
+            "source": self.source,
+        }
+
     def __repr__(self) -> str:
         """Compact representation for logging."""
         parts = []
@@ -153,11 +175,12 @@ def get_search_context(state: Dict[str, Any]) -> SearchContext:
     # Priority 1: Read from canonical location (after Phase 2 migration)
     if "search_context" in state:
         ctx = state["search_context"]
-        if isinstance(ctx, SearchContext):
-            return ctx
-        # If it's a dict (from checkpointer), reconstruct
+        # Always stored as dict now (JSON-safe)
         if isinstance(ctx, dict):
             return SearchContext(**ctx)
+        # Legacy: if somehow still an object, return as-is
+        if isinstance(ctx, SearchContext):
+            return ctx
 
     # Priority 2: Build from scattered legacy locations
     # This is the "messy" code we're replacing, but we need it during migration
@@ -238,8 +261,9 @@ def set_search_context(state: Dict[str, Any], ctx: SearchContext) -> None:
         state: ConversationState dict to update
         ctx: SearchContext to save
     """
-    # Write to canonical location
-    state["search_context"] = ctx
+    # Write to canonical location as JSON-safe dict (not the object)
+    # This ensures state can be serialized for checkpointing
+    state["search_context"] = ctx.to_json_safe_dict()
 
     # TEMPORARY: Mirror to legacy location for backwards compatibility
     # TODO: Remove this after all nodes are migrated to use get_search_context()

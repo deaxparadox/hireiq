@@ -14,6 +14,7 @@ import httpx
 from httpx import ASGITransport
 
 
+@pytest.mark.llm  # Calls /chat endpoint which invokes LLM - skip in CI
 @pytest.mark.asyncio
 async def test_chat_db_first_contract():
     """

@@ -6,6 +6,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: contracts-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   invariant-tests:
     name: Invariant/Contract Tests
@@ -28,9 +32,12 @@ jobs:
           pip install -r ../requirements.txt
           pip install pytest pytest-asyncio
 
-      - name: Run invariant/contract tests
+      - name: Run invariant/contract tests (no LLM)
         working-directory: backend
         env:
           PYTHONPATH: .
+          CI: "true"
         run: |
-          pytest -v tests/invariants --tb=short
+          # Skip @pytest.mark.llm tests in CI - they call real LLM and cost money
+          # Run them manually with: pytest -v tests/invariants -m llm
+          pytest -v tests/invariants -m "not llm" --tb=short

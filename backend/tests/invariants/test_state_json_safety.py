@@ -103,6 +103,7 @@ def is_json_serializable(obj: Any) -> Tuple[bool, str]:
 class TestStateJsonSafety:
     """Tests to ensure state is always JSON-serializable."""
 
+    @pytest.mark.llm  # Calls real workflow - skip in CI
     @pytest.mark.asyncio
     @pytest.mark.e2e
     async def test_state_json_safe_after_search(self, test_workflow, unique_session_id):
@@ -143,6 +144,7 @@ class TestStateJsonSafety:
         if not is_safe:
             pytest.fail(f"State failed json.dumps(): {error}")
 
+    @pytest.mark.llm  # Calls real workflow - skip in CI
     @pytest.mark.asyncio
     @pytest.mark.e2e
     async def test_state_json_safe_after_refinement(self, test_workflow, unique_session_id):
@@ -199,6 +201,7 @@ class TestStateJsonSafety:
                 f"Convert to .value strings before storing."
             )
 
+    @pytest.mark.llm  # Calls real workflow - skip in CI
     @pytest.mark.asyncio
     async def test_action_inference_field_is_json_safe(self, test_workflow, unique_session_id):
         """

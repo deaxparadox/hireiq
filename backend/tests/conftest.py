@@ -33,6 +33,7 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "skip_ci: Tests to skip in CI (requires manual setup)"
     )
+    # NOTE: 'llm' marker is registered in pytest.ini (canonical location)
 
 
 # ============================================================================

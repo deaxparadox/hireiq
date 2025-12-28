@@ -18,6 +18,10 @@ on:
       - 'backend/tests/unit/test_company_tiering_service.py'
       - 'frontend/components/opportunities/TierBadge.tsx'
 
+concurrency:
+  group: tiering-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # Backend tiering contract tests
   backend-tiering-tests:
