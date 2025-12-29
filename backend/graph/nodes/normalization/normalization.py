@@ -287,6 +287,45 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             "batch_processed": True
         }
 
+        # ============================================================================
+        # EXPLICIT-ONLY INDUSTRY CHANGE (architectural rule)
+        # Industry anchor can ONLY change if user explicitly requests it.
+        # Explicit signals: "switch to", "instead", "change to", "different industry"
+        # Without explicit signal → treat extracted industry as refinement.
+        #
+        # LOCATION: Right after extraction, BEFORE normalization processes the field.
+        # ============================================================================
+        if "target_industry" in extracted and previous_anchor_industry:
+            current_message = state.get("current_message", "").lower()
+            # Closed set of explicit industry change signals
+            explicit_change_signals = [
+                "switch to", "instead of", "change to", "different industry",
+                "not ", " but ", "actually ", "forget ", "new search"
+            ]
+            has_explicit_signal = any(signal in current_message for signal in explicit_change_signals)
+
+            if not has_explicit_signal:
+                extracted_industry = extracted.pop("target_industry")  # Remove from extraction
+                logger.warning(
+                    f"[{thread_id}] EXPLICIT-ONLY GATE: Extracted '{extracted_industry}' but "
+                    f"no explicit change signal. Preserving anchor '{previous_anchor_industry}', "
+                    f"rerouting to refinement_keywords."
+                )
+                # Add to refinement_keywords instead
+                if "refinement_keywords" not in extracted:
+                    extracted["refinement_keywords"] = []
+                if isinstance(extracted["refinement_keywords"], list):
+                    extracted["refinement_keywords"].append(extracted_industry)
+                else:
+                    extracted["refinement_keywords"] = [extracted_industry]
+                # Track in metadata
+                normalization_metadata["explicit_only_gate"] = {
+                    "blocked_industry": extracted_industry,
+                    "preserved_anchor": previous_anchor_industry,
+                    "rerouted_to": "refinement_keywords",
+                    "reason": "No explicit industry change signal detected"
+                }
+
         # Group fields by their primary normalization strategy for batch processing
         strategy_batches = await group_fields_by_strategy(extracted)
         logger.info(f"[{thread_id}] Batch processing: {len(strategy_batches)} strategy groups")
@@ -301,6 +340,43 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             for field_name, result in batch_results.items():
                 # Handle missing normalized_value key gracefully
                 normalized_value = result.get("normalized_value", extracted[field_name])
+
+                # ============================================================================
+                # ONTOLOGY GATING: Industry is a CLOSED SET (type system enforcement)
+                # If target_industry is NOT in the industry ontology, it CANNOT be industry.
+                # Route to refinement_keywords instead.
+                # This prevents anchor drift from LLM hallucinations like "Machine Learning".
+                #
+                # IMPORTANT: Only gate on definitive "no match" - not operational failures.
+                # ============================================================================
+                if field_name == "target_industry":
+                    reason = result.get("metadata", {}).get("reason", "").lower()
+                    is_ontology_rejection = (
+                        not result.get("success", False) and
+                        ("no match" in reason or "fallback" in reason)
+                    )
+                    if is_ontology_rejection:
+                        original_value = extracted.get(field_name, normalized_value)
+                        logger.warning(
+                            f"[{thread_id}] ONTOLOGY GATE: '{original_value}' is NOT a valid industry. "
+                            f"Discarding as target_industry, rerouting to refinement_keywords."
+                        )
+                        # Don't store as industry - add to refinement_keywords instead
+                        if "refinement_keywords" not in normalization_results:
+                            normalization_results["refinement_keywords"] = []
+                        if isinstance(normalization_results["refinement_keywords"], list):
+                            normalization_results["refinement_keywords"].append(original_value)
+                        else:
+                            normalization_results["refinement_keywords"] = [original_value]
+                        # Track the gating in metadata
+                        normalization_metadata["field_results"][field_name] = {
+                            **result,
+                            "ontology_gated": True,
+                            "rerouted_to": "refinement_keywords",
+                            "reason": "Term not in industry ontology - closed set enforcement"
+                        }
+                        continue  # Skip storing as target_industry
+
                 normalization_results[field_name] = normalized_value
                 normalization_metadata["field_results"][field_name] = result
                 normalization_metadata["strategies_used"].add(result.get("metadata", {}).get("method", strategy_name))
