@@ -295,9 +295,30 @@ async def cached_location_normalization(field_value_lower: str, original_value: 
                 else:
                     normalized_value = str(original_value).title()
 
+            # CRITICAL FIX: Derive location anchor key for anchor locking
+            # Cities resolve to country key (Amsterdam → netherlands)
+            # Countries use their own key (Netherlands → netherlands)
+            # Remote/global → None (work_mode, not location anchor)
+            # Only ontology-approved values become anchor keys
+            location_key = None
+            if result.metadata and result.metadata.get('no_location_filter'):
+                # Remote/global is work_mode, NOT a location anchor
+                location_key = None
+                logger.info(f"LOCATION KEY: '{original_value}' -> None (remote/global is work_mode, not location anchor)")
+            elif result.country:
+                # Use country as anchor key (lowercase, underscored)
+                location_key = result.country.lower().replace(" ", "_").replace("-", "_")
+                logger.info(f"LOCATION KEY: '{original_value}' -> key='{location_key}' (country={result.country}, region_type={result.region_type})")
+            elif result.normalized_locations:
+                # Ontology matched but no country - use first normalized location
+                first_loc = result.normalized_locations[0] if isinstance(result.normalized_locations, list) else result.normalized_locations
+                location_key = str(first_loc).lower().replace(" ", "_").replace("-", "_")
+                logger.info(f"LOCATION KEY: '{original_value}' -> key='{location_key}' (from normalized_locations, no country)")
+
             return {
                 "success": True,
                 "normalized_value": normalized_value,
+                "normalized_key": location_key,  # ADDED: Location anchor key
                 "confidence": result.confidence,
                 "metadata": {
                     "method": f"location_schema_{result.method}",
@@ -309,21 +330,33 @@ async def cached_location_normalization(field_value_lower: str, original_value: 
                 }
             }
 
-        # Fallback to simple title case if schema doesn't match
+        # Fallback: ontology didn't match - do NOT create anchor key
+        # Unknown terms should not become anchor keys (closed set principle)
+        logger.info(f"LOCATION KEY (fallback): '{original_value}' -> None (ontology miss, not a valid anchor)")
         return {
             "success": True,
             "normalized_value": str(original_value).title(),
+            "normalized_key": None,  # No anchor key - ontology miss
             "confidence": 0.5,
-            "metadata": {"method": "location_fallback_title_case"}
+            "metadata": {
+                "method": "location_fallback_title_case",
+                "rejected_reason": "ontology_miss"
+            }
         }
 
     except Exception as e:
         logger.error(f"Location normalization error: {e}")
+        # Error: do NOT create anchor key
         return {
             "success": True,
-            "normalized_value": str(original_value).title(),
+            "normalized_value": str(original_value).title() if original_value else None,
+            "normalized_key": None,  # No anchor key on error
             "confidence": 0.3,
-            "metadata": {"method": "location_error_fallback", "error": str(e)}
+            "metadata": {
+                "method": "location_error_fallback",
+                "error": str(e),
+                "rejected_reason": "normalization_error"
+            }
         }
 
 

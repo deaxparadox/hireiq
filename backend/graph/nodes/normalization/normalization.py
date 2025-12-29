@@ -38,19 +38,33 @@ error_handler = get_error_handler("normalization")
 
 
 # ============================================================================
-# ANCHOR-CHANGE GATING: Industry anchor protection
+# ANCHOR-CHANGE GATING: Industry AND Location anchor protection
 # ============================================================================
 
-# STRICT INDUSTRY SWITCH PATTERNS
-# Only explicit industry switch language - narrow set to avoid false positives
-# Removed broad patterns (not X but Y, forget, actually) that caused misfires
-INDUSTRY_SWITCH_PATTERNS = [
+# STRICT SWITCH PATTERNS - reused for both industry and location
+# Only explicit switch language - narrow set to avoid false positives
+ANCHOR_SWITCH_PATTERNS = [
     r'\bswitch\s+to\b',                 # "switch to"
     r'\bchange\s+to\b',                 # "change to"
-    r'\bchange\s+industry\s+to\b',      # "change industry to"
     r'\binstead\b',                     # "instead" or "instead of"
+]
+
+# Industry-specific switch patterns
+INDUSTRY_SWITCH_PATTERNS = ANCHOR_SWITCH_PATTERNS + [
+    r'\bchange\s+industry\s+to\b',      # "change industry to"
     r'\bdifferent\s+industr',           # "different industry"
 ]
+
+# Location-specific switch patterns
+LOCATION_SWITCH_PATTERNS = ANCHOR_SWITCH_PATTERNS + [
+    r'\bchange\s+location\s+to\b',      # "change location to"
+    r'\bmove\s+to\b',                   # "move to" (explicit relocation)
+    r'\bdifferent\s+(?:city|country|region|location)',  # "different city/country"
+]
+
+# Work mode terms - these are NOT locations, should be extracted as work_mode
+# If extraction misclassifies, ontology will reject (no valid location key)
+WORK_MODE_TERMS = {'remote', 'hybrid', 'on-site', 'onsite', 'in-office', 'wfh'}
 
 
 def has_explicit_industry_switch(message: str) -> bool:
@@ -59,6 +73,14 @@ def has_explicit_industry_switch(message: str) -> bool:
         return False
     message_lower = message.lower()
     return any(re.search(pattern, message_lower) for pattern in INDUSTRY_SWITCH_PATTERNS)
+
+
+def has_explicit_location_switch(message: str) -> bool:
+    """Check if user explicitly signals location switch."""
+    if not message:
+        return False
+    message_lower = message.lower()
+    return any(re.search(pattern, message_lower) for pattern in LOCATION_SWITCH_PATTERNS)
 
 
 def validate_industry_candidate(term: str, thread_id: str) -> dict:
@@ -126,53 +148,85 @@ def validate_industry_candidate(term: str, thread_id: str) -> dict:
     }
 
 
-def compute_intent_precedence(
+def compute_anchor_locks(
     current_message: str,
-    previous_anchor_industry: str | None,
-    extracted_industry: str | None
+    previous_industry_key: str | None,
+    previous_location_key: str | None,
+    extracted_industry: str | None,
+    extracted_location: str | None
 ) -> dict:
     """
-    Compute high-level intent classification BEFORE any state mutation.
+    Compute INITIAL anchor lock state BEFORE normalization.
 
-    This is the single decision point for industry anchor protection.
-    Consolidates the old explicit-only gate and Phase 4b GUARD 2 logic.
+    This is conservative - locks anchors if previous exists and no explicit switch.
+    The "both anchors changed" detection happens POST-normalization using ontology keys.
 
-    Returns:
-        {
-            "intent": "new_search" | "refine_search" | "switch_industry",
-            "anchor_locked": bool,
-            "blocked_industry_candidate": str | None,
-            "previous_anchor": str | None
-        }
+    Returns dict with intent, locks, and blocked candidates.
     """
-    if not previous_anchor_industry:
-        # No existing anchor → new search, industry allowed
-        return {
-            "intent": "new_search",
-            "anchor_locked": False,
-            "blocked_industry_candidate": None,
-            "previous_anchor": None
-        }
-
-    # Has anchor → check for explicit switch signals using strict regex patterns
-    has_explicit_switch = has_explicit_industry_switch(current_message)
-
-    if has_explicit_switch:
-        return {
-            "intent": "switch_industry",
-            "anchor_locked": False,
-            "blocked_industry_candidate": None,
-            "previous_anchor": previous_anchor_industry
-        }
-
-    # No explicit switch → refine_search, anchor is locked
-    blocked = extracted_industry if extracted_industry else None
-    return {
-        "intent": "refine_search",
-        "anchor_locked": True,
-        "blocked_industry_candidate": blocked,
-        "previous_anchor": previous_anchor_industry
+    result = {
+        "intent": "new_search",
+        "industry_locked": False,
+        "location_locked": False,
+        "blocked_industry": None,
+        "blocked_location": None,
+        "previous_industry_key": previous_industry_key,
+        "previous_location_key": previous_location_key
     }
+
+    # Check for explicit switch signals
+    industry_switch = has_explicit_industry_switch(current_message) if previous_industry_key else False
+    location_switch = has_explicit_location_switch(current_message) if previous_location_key else False
+
+    # Industry anchor logic
+    if previous_industry_key:
+        if industry_switch:
+            result["intent"] = "switch_anchor"
+        else:
+            result["industry_locked"] = True
+            result["blocked_industry"] = extracted_industry
+
+    # Location anchor logic
+    if previous_location_key:
+        if location_switch:
+            result["intent"] = "switch_anchor"
+        else:
+            result["location_locked"] = True
+            result["blocked_location"] = extracted_location
+
+    # Determine final intent
+    if previous_industry_key or previous_location_key:
+        if result["intent"] != "switch_anchor":
+            result["intent"] = "refine_search"
+
+    return result
+
+
+def check_new_search_post_normalization(
+    previous_industry_key: str | None,
+    previous_location_key: str | None,
+    new_industry_key: str | None,
+    new_location_key: str | None
+) -> bool:
+    """
+    Check if this is a new search AFTER ontology normalization.
+
+    Only returns True if:
+    1. Both previous anchors existed
+    2. Both new keys are valid (ontology-approved)
+    3. Both keys actually CHANGED vs previous
+
+    This prevents raw strings like "remote" or "DACH" from triggering new_search.
+    """
+    if not (previous_industry_key and previous_location_key):
+        return False
+
+    if not (new_industry_key and new_location_key):
+        return False
+
+    industry_changed = new_industry_key != previous_industry_key
+    location_changed = new_location_key != previous_location_key
+
+    return industry_changed and location_changed
 
 
 def _prepare_normalization_context(state: ConversationState) -> Dict[str, Any]:
@@ -306,18 +360,26 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         normalization_context["ontology_cache"] = ontology_cache
 
         # ============================================================================
-        # CAPTURE PREVIOUS ANCHOR FROM STICKY_CONTEXT (before Phase 3 updates it)
-        # This is critical for Phase 4b anchor-change gating
+        # CAPTURE PREVIOUS ANCHORS FROM STICKY_CONTEXT (before any phase updates them)
+        # Anchors: target_industry, location
         # ============================================================================
         active_context = state.get("active_context", {}) or {}
         sticky_context_snapshot = active_context.get("sticky_context", {}) or {}
-        # Capture the previous industry anchor (display name) and its key
+        sticky_normalized_keys = sticky_context_snapshot.get("normalized_keys", {}) or {}
+
+        # Industry anchor
         previous_anchor_industry = sticky_context_snapshot.get("industry")
-        previous_anchor_industry_key = sticky_context_snapshot.get("normalized_keys", {}).get("target_industry") if sticky_context_snapshot.get("normalized_keys") else None
-        # Also capture from state's normalized_keys if sticky_context doesn't have it
+        previous_anchor_industry_key = sticky_normalized_keys.get("target_industry")
         if not previous_anchor_industry_key:
             previous_anchor_industry_key = (state.get("normalized_keys") or {}).get("target_industry")
-        logger.info(f"[{thread_id}] 🔒 ANCHOR SNAPSHOT: industry='{previous_anchor_industry}', key='{previous_anchor_industry_key}'")
+
+        # Location anchor
+        previous_anchor_location = sticky_context_snapshot.get("location")
+        previous_anchor_location_key = sticky_normalized_keys.get("location")
+        if not previous_anchor_location_key:
+            previous_anchor_location_key = (state.get("normalized_keys") or {}).get("location")
+
+        logger.info(f"[{thread_id}] 🔒 ANCHOR SNAPSHOT: industry='{previous_anchor_industry}' (key={previous_anchor_industry_key}), location='{previous_anchor_location}' (key={previous_anchor_location_key})")
 
         # OPTIMIZED: Batch process fields by strategy for better performance
         # Start with raw_normalized results (from Phase 0 - clean separation)
@@ -335,41 +397,35 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         }
 
         # ============================================================================
-        # INTENT PRECEDENCE (single decision point for industry anchor protection)
-        # Computes intent BEFORE any state mutation. Consolidates old explicit-only
-        # gate and Phase 4b GUARD 2 logic into one place.
-        #
-        # Core invariant: Industry changes require explicit user intent.
+        # ANCHOR LOCKS (single decision point for industry AND location protection)
+        # Computes locks BEFORE any state mutation.
+        # Core invariant: Anchor changes require explicit user intent.
         # ============================================================================
         extracted_industry = extracted.get("target_industry")
-        intent_precedence = compute_intent_precedence(
+        extracted_location = extracted.get("location")
+
+        anchor_locks = compute_anchor_locks(
             current_message=state.get("current_message", ""),
-            previous_anchor_industry=previous_anchor_industry,
-            extracted_industry=extracted_industry
+            previous_industry_key=previous_anchor_industry_key,
+            previous_location_key=previous_anchor_location_key,
+            extracted_industry=extracted_industry,
+            extracted_location=extracted_location
         )
 
-        # Apply the rule: block industry candidate if anchor is locked
-        if intent_precedence["anchor_locked"] and "target_industry" in extracted:
-            blocked_industry = extracted.pop("target_industry")
-            # Route to refinement_keywords
-            if "refinement_keywords" not in extracted:
-                extracted["refinement_keywords"] = []
-            if isinstance(extracted["refinement_keywords"], list):
-                extracted["refinement_keywords"].append(blocked_industry)
-            else:
-                extracted["refinement_keywords"] = [blocked_industry]
 
-            logger.info(
-                f"[{thread_id}] INTENT PRECEDENCE: intent={intent_precedence['intent']}, "
-                f"blocked '{blocked_industry}', preserving anchor '{previous_anchor_industry}'"
-            )
+        # NOTE: We do NOT block extracted values here.
+        # Let normalization produce ontology-validated keys first.
+        # Then check for new_search (both keys changed) post-normalization.
+        # Final invariant enforcement will force previous anchor if locked.
 
-        # Store intent decision in metadata (NOT in state - avoid expanding state surface)
+        # Store anchor decision in metadata (NOT in state)
+        normalization_metadata["anchor_locks"] = anchor_locks
+        # Backward compat: also store as intent_decision for existing code
         normalization_metadata["intent_decision"] = {
-            "intent": intent_precedence["intent"],
-            "anchor_locked": intent_precedence["anchor_locked"],
-            "blocked_industry_candidate": intent_precedence["blocked_industry_candidate"],
-            "previous_anchor": intent_precedence["previous_anchor"]
+            "intent": anchor_locks["intent"],
+            "anchor_locked": anchor_locks["industry_locked"],  # legacy field
+            "blocked_industry_candidate": anchor_locks["blocked_industry"],
+            "previous_anchor": previous_anchor_industry
         }
 
         # Group fields by their primary normalization strategy for batch processing
@@ -423,6 +479,8 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
                         }
                         continue  # Skip storing as target_industry
 
+                # NOTE: We write all normalized values here.
+                # Final invariant enforcement will overwrite if anchor is locked.
                 normalization_results[field_name] = normalized_value
                 normalization_metadata["field_results"][field_name] = result
                 normalization_metadata["strategies_used"].add(result.get("metadata", {}).get("method", strategy_name))
@@ -520,25 +578,41 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         field_sources = {}
         phase2_filled_fields = []
 
+        # ============================================================================
+        # CRITICAL: Respect anchor locks in Phase 2
+        # INVARIANT: Phase 2 must never change anchors when locked.
+        # The industry/location may be "missing" because anchor lock blocked it - don't bypass.
+        # ============================================================================
+        industry_locked = anchor_locks["industry_locked"]
+        location_locked = anchor_locks["location_locked"]
+
         # PRIORITY 1: Fill target_industry from current_role (profession mapping)
+        # SKIP if anchor is locked (preserving previous anchor)
         if not normalization_results.get("target_industry") and normalization_results.get("current_role"):
-            logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from current_role...")
-            industry = fill_missing_industry_from_profession(normalization_results, thread_id)
-            if industry:
-                normalization_results["target_industry"] = industry
-                field_sources["target_industry"] = "derived_from_profession"
-                phase2_filled_fields.append(f"target_industry (from profession)")
-                logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry}' from profession")
+            if industry_locked and previous_anchor_industry:
+                logger.info(f"[{thread_id}] Phase 2: SKIPPED industry inference - anchor locked, preserving '{previous_anchor_industry}'")
+            else:
+                logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from current_role...")
+                industry = fill_missing_industry_from_profession(normalization_results, thread_id)
+                if industry:
+                    normalization_results["target_industry"] = industry
+                    field_sources["target_industry"] = "derived_from_profession"
+                    phase2_filled_fields.append(f"target_industry (from profession)")
+                    logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry}' from profession")
 
         # PRIORITY 2: Fill target_industry from education (if still missing)
+        # SKIP if anchor is locked (preserving previous anchor)
         if not normalization_results.get("target_industry") and normalization_results.get("education"):
-            logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from education...")
-            industry = fill_missing_industry_from_education(normalization_results, thread_id)
-            if industry:
-                normalization_results["target_industry"] = industry
-                field_sources["target_industry"] = "derived_from_education"
-                phase2_filled_fields.append(f"target_industry (from education)")
-                logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry}' from education")
+            if industry_locked and previous_anchor_industry:
+                logger.info(f"[{thread_id}] Phase 2: SKIPPED industry inference from education - anchor locked, preserving '{previous_anchor_industry}'")
+            else:
+                logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from education...")
+                industry = fill_missing_industry_from_education(normalization_results, thread_id)
+                if industry:
+                    normalization_results["target_industry"] = industry
+                    field_sources["target_industry"] = "derived_from_education"
+                    phase2_filled_fields.append(f"target_industry (from education)")
+                    logger.info(f"[{thread_id}] Phase 2: Filled target_industry='{industry}' from education")
 
         # PRIORITY 3: Fill current_role from education (if missing)
         if not normalization_results.get("current_role") and normalization_results.get("education"):
@@ -712,13 +786,22 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         if phase3_inherited_fields:
             for inherited_field in phase3_inherited_fields:
                 if "target_industry" in inherited_field and normalization_results.get("target_industry"):
-                    _, industry_meta = ontology_cache.normalize_term(
-                        normalization_results["target_industry"], "industry"
-                    )
-                    industry_key = industry_meta.get("key")
-                    if industry_key:
-                        normalized_keys["target_industry"] = industry_key
-                        logger.info(f"[{thread_id}] Phase 4: Synced inherited industry → key='{industry_key}'")
+                    # ============================================================================
+                    # CRITICAL: When anchor is locked, use PREVIOUS KEY directly
+                    # Don't re-normalize - that can return a different key and bypass anchor lock
+                    # ============================================================================
+                    previous_anchor_key = sticky_context.get("normalized_keys", {}).get("target_industry")
+                    if anchor_locks["industry_locked"] and previous_anchor_key:
+                        normalized_keys["target_industry"] = previous_anchor_key
+                        logger.info(f"[{thread_id}] Phase 4: Anchor locked - using previous key='{previous_anchor_key}'")
+                    else:
+                        _, industry_meta = ontology_cache.normalize_term(
+                            normalization_results["target_industry"], "industry"
+                        )
+                        industry_key = industry_meta.get("key")
+                        if industry_key:
+                            normalized_keys["target_industry"] = industry_key
+                            logger.info(f"[{thread_id}] Phase 4: Synced inherited industry → key='{industry_key}'")
 
                 if "location" in inherited_field and normalization_results.get("location"):
                     # P0 FIX: Handle location as either string or list
@@ -789,26 +872,70 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         else:
             logger.info(f"[{thread_id}] Phase 4b: No anchor preservation needed")
 
+        # ============================================================================
+        # POST-NORMALIZATION NEW SEARCH DETECTION
+        # If BOTH ontology-validated keys changed vs previous, treat as new_search.
+        # This only fires when both keys are valid AND actually different.
+        # ============================================================================
+        new_industry_key = normalized_keys.get("target_industry")
+        new_location_key = normalized_keys.get("location")
+
+        is_new_search = check_new_search_post_normalization(
+            previous_industry_key=previous_anchor_industry_key,
+            previous_location_key=previous_anchor_location_key,
+            new_industry_key=new_industry_key,
+            new_location_key=new_location_key
+        )
+
+        if is_new_search:
+            # Unlock both anchors - user is starting fresh
+            anchor_locks["industry_locked"] = False
+            anchor_locks["location_locked"] = False
+            anchor_locks["intent"] = "new_search"
+            logger.info(f"[{thread_id}] NEW SEARCH DETECTED (post-ontology): both anchors changed, unlocking")
+
+        # ============================================================================
+        # FINAL INVARIANT ENFORCEMENT: Anchor locks are absolute
+        # If locked, the key/value MUST equal previous anchor. This is the single
+        # structural gate - all upstream mutations are irrelevant.
+        # ============================================================================
+        if anchor_locks["industry_locked"] and previous_anchor_industry_key:
+            normalized_keys["target_industry"] = previous_anchor_industry_key
+            normalization_results["target_industry"] = previous_anchor_industry
+            logger.info(f"[{thread_id}] ANCHOR ENFORCED (industry): key='{previous_anchor_industry_key}'")
+
+        if anchor_locks["location_locked"] and previous_anchor_location_key:
+            normalized_keys["location"] = previous_anchor_location_key
+            normalization_results["location"] = previous_anchor_location
+            logger.info(f"[{thread_id}] ANCHOR ENFORCED (location): key='{previous_anchor_location_key}'")
+
         # Update state with final normalized_keys
         state["normalized_keys"] = normalized_keys
 
         # ============================================================================
-        # PERSIST ANCHOR TO STICKY_CONTEXT for next turn
+        # PERSIST ANCHORS TO STICKY_CONTEXT for next turn
         # ============================================================================
         active_context = state.get("active_context", {}) or {}
         sticky_context = active_context.get("sticky_context", {}) or {}
-        # Store normalized_keys in sticky_context for next turn's anchor gating
+
+        # Store normalized_keys for next turn's anchor gating
         sticky_context["normalized_keys"] = normalized_keys
-        # Update sticky_context["industry"] with the GATED industry value
-        # This is what downstream nodes (search, context_memory) read
+
+        # Update sticky_context with GATED values
         final_industry = normalization_results.get("target_industry")
         if final_industry:
             sticky_context["industry"] = final_industry
             sticky_context["last_updated_turn"] = state.get("turn_count", 0)
-            logger.info(f"[{thread_id}] Phase 4b: Updated sticky industry='{final_industry}' (after gating)")
+            logger.info(f"[{thread_id}] Persisted industry anchor='{final_industry}'")
+
+        final_location = normalization_results.get("location")
+        if final_location:
+            sticky_context["location"] = final_location
+            sticky_context["last_updated_turn"] = state.get("turn_count", 0)
+            logger.info(f"[{thread_id}] Persisted location anchor='{final_location}'")
+
         active_context["sticky_context"] = sticky_context
         state["active_context"] = active_context
-        logger.info(f"[{thread_id}] Phase 4b: Persisted normalized_keys to sticky_context for next turn")
         logger.info(f"{'='*80}\n")
 
         # Update state with all phases complete
