@@ -1,7 +1,7 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 3.9 (DB-First Chat + Matches)
-**Last Updated:** 2024-12-26
+**Version:** 4.0 (Intent Precedence + Constraint System)
+**Last Updated:** 2024-12-29
 **Status:** Production-Ready ✅ Audited
 
 ---
@@ -66,6 +66,8 @@
    - 4.2 Company Identity Contract
    - 4.3 Search & Tiering Policy (Matches vs Chat)
 5. [LangGraph Workflow](#5-langgraph-workflow)
+   - 5.9 Intent Precedence Layer (v4.0)
+   - 5.10 Constraint Classification System (v4.0)
 6. [Memory Architecture](#6-memory-architecture)
 7. [Ontology System](#7-ontology-system)
 8. [Data Flow Example](#8-data-flow-example)
@@ -719,6 +721,139 @@ See **Section 5.3** for the state contract (ConversationState field ownership).
 **Key Files:** `backend/graph/nodes/search/scoring.py`, `config.py`
 
 *Detailed search strategies, module layout, and intent-filter pipeline: See Appendix C.*
+
+### 5.9 Intent Precedence Layer (v4.0)
+
+**File:** `backend/graph/nodes/normalization/normalization.py:129-175, 337-373`
+
+**Purpose:** Consolidate industry anchor protection into a single decision point that computes intent BEFORE any state mutation.
+
+**Core Invariant:** Industry changes require explicit user intent.
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                     INTENT PRECEDENCE DECISION FLOW                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   User Message + Previous Anchor                                             │
+│              │                                                               │
+│              ▼                                                               │
+│   ┌─────────────────────────────────────────────────────────┐               │
+│   │           compute_intent_precedence()                    │               │
+│   │                                                          │               │
+│   │   IF no previous anchor:                                 │               │
+│   │       intent = "new_search"                              │               │
+│   │       anchor_locked = False                              │               │
+│   │                                                          │               │
+│   │   ELIF explicit switch signal detected:                  │               │
+│   │       intent = "switch_industry"                         │               │
+│   │       anchor_locked = False                              │               │
+│   │                                                          │               │
+│   │   ELSE:                                                  │               │
+│   │       intent = "refine_search"                           │               │
+│   │       anchor_locked = True  ←── BLOCKS industry change   │               │
+│   │                                                          │               │
+│   └─────────────────────────────────────────────────────────┘               │
+│              │                                                               │
+│              ▼                                                               │
+│   IF anchor_locked AND target_industry in extracted:                         │
+│       • Remove target_industry from extraction                               │
+│       • Route to refinement_keywords (for scoring only)                      │
+│       • Preserve previous anchor                                             │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Strict Switch Detection Patterns (5 patterns only):**
+
+| Pattern | Example |
+|---------|---------|
+| `switch to` | "switch to healthcare" |
+| `change to` | "change to biotech" |
+| `change industry to` | "change industry to fintech" |
+| `instead` | "show me SaaS instead" |
+| `different industry` | "try a different industry" |
+
+**Why This Architecture?**
+
+| Problem (Before) | Solution (After) |
+|------------------|------------------|
+| Two separate gates (explicit-only + Phase 4b) | Single intent precedence decision point |
+| Broad patterns caused false switches ("not", "but", "actually") | Strict 5-pattern detection |
+| Decision made after state mutations began | Decision made BEFORE any state mutation |
+| Industry extracted, then blocked, then re-routed | Industry blocked at extraction if anchor locked |
+
+**Metadata Output:**
+```python
+normalization_metadata["intent_decision"] = {
+    "intent": "new_search" | "refine_search" | "switch_industry",
+    "anchor_locked": bool,
+    "blocked_industry_candidate": str | None,
+    "previous_anchor": str | None
+}
+```
+
+**Key Files:**
+
+| File | Lines | Purpose |
+|------|-------|---------|
+| `normalization.py` | 47-53 | `INDUSTRY_SWITCH_PATTERNS` (5 strict patterns) |
+| `normalization.py` | 56-63 | `has_explicit_industry_switch()` regex matcher |
+| `normalization.py` | 129-175 | `compute_intent_precedence()` function |
+| `normalization.py` | 337-373 | Intent precedence application in normalize_fields() |
+| `normalization.py` | 771-797 | Phase 4b (simplified to GUARD 1 only) |
+
+### 5.10 Constraint Classification System (v4.0)
+
+**File:** `backend/graph/nodes/normalization/normalization.py` (constraint detection integrated)
+
+**Purpose:** Distinguish between hard requirements ("must") and soft preferences ("prefer") in user queries.
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                     CONSTRAINT MODIFIER DETECTION                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   User: "I need remote only, preferably in fintech"                          │
+│                     │                  │                                     │
+│                     ▼                  ▼                                     │
+│              work_env: remote     industry: fintech                          │
+│              modifier: MUST       modifier: PREFER                           │
+│                                                                              │
+│   ┌──────────────────────────────────────────────────────────────────────┐  │
+│   │                    MODIFIER PATTERNS                                  │  │
+│   ├──────────────────────────────────────────────────────────────────────┤  │
+│   │  MUST (P0 - hard filter):                                            │  │
+│   │    • "only", "must", "need", "require", "has to be"                  │  │
+│   │    • "remote only", "must be in Europe"                              │  │
+│   │                                                                       │  │
+│   │  PREFER (boost, not filter):                                          │  │
+│   │    • "preferably", "preferred", "ideally", "would be nice"           │  │
+│   │    • "preferably fintech", "ideally remote"                          │  │
+│   │                                                                       │  │
+│   │  DEFAULT (no modifier):                                               │  │
+│   │    • Treated as PREFER (soft constraint)                             │  │
+│   └──────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Search Impact:**
+
+| Modifier | Search Behavior | Scoring Impact |
+|----------|-----------------|----------------|
+| `MUST` | Hard filter (excluded if not matched) | Base match required |
+| `PREFER` | Soft boost (included, ranked higher if matched) | +0.15 bonus |
+| None | Same as PREFER | +0.10 bonus |
+
+**State Output:**
+```python
+normalized_fields["constraint_modifiers"] = {
+    "work_env_type": "must",      # Hard requirement
+    "target_industry": "prefer",   # Soft preference
+    "location": None               # No explicit modifier
+}
+```
 
 ---
 
@@ -1774,6 +1909,9 @@ IMPORTANT RULES:
 | **Graph Enrich Integration** | 2024-12-20 | P→I employment share + P→I→P adjacent roles in enrichment |
 | **DB-First Jobs** | 2024-12-24 | Jobs from `jobs` table, removed Serper/Gemini web search |
 | **DB-First Chat + Matches** | 2024-12-26 | Chat prioritizes Tier A/B, supplements with Tier C; Matches strict DB-only |
+| **State Consolidation** | 2024-12-27 | Unified tiering paths, removed flight recorder from prod |
+| **Constraint System (v4.0)** | 2024-12-28 | Must/prefer classification for hard vs soft constraints |
+| **Intent Precedence (v4.0)** | 2024-12-29 | Single decision point for industry anchor protection, strict 5-pattern detection |
 
 ### 14.2 Key Bug Fixes
 

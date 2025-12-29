@@ -41,17 +41,15 @@ error_handler = get_error_handler("normalization")
 # ANCHOR-CHANGE GATING: Industry anchor protection
 # ============================================================================
 
-# EXPLICIT INDUSTRY SWITCH PATTERNS (scoped to industry context)
-# These patterns are intentionally strict to avoid false positives
+# STRICT INDUSTRY SWITCH PATTERNS
+# Only explicit industry switch language - narrow set to avoid false positives
+# Removed broad patterns (not X but Y, forget, actually) that caused misfires
 INDUSTRY_SWITCH_PATTERNS = [
-    r'\bswitch(?:ing)?\s+to\s+\w+',                     # "switch to fintech"
-    r'\bshow\s+me\s+\w+\s+instead\b',                   # "show me fintech instead"
-    r'\b(?:fintech|biotech|healthcare|saas)\s+instead\b',  # "<industry> instead"
-    r'\bdifferent\s+industr',                           # "different industry"
-    r'\bnot\s+\w+\s+but\s+\w+',                         # "not X but Y"
-    r'\bforget\s+(?:that|about).*(?:show|find)',        # "forget that, show me..."
-    r'\bchange\s+(?:to|industry)',                      # "change to" or "change industry"
-    r'\bactually\s+(?:show|find|look)\s+.*(?:fintech|biotech|healthcare|saas|ai|tech)\b',  # "actually show me fintech"
+    r'\bswitch\s+to\b',                 # "switch to"
+    r'\bchange\s+to\b',                 # "change to"
+    r'\bchange\s+industry\s+to\b',      # "change industry to"
+    r'\binstead\b',                     # "instead" or "instead of"
+    r'\bdifferent\s+industr',           # "different industry"
 ]
 
 
@@ -125,6 +123,55 @@ def validate_industry_candidate(term: str, thread_id: str) -> dict:
         "industry_key": industry_key,
         "confidence": confidence,
         "rejection_reason": None
+    }
+
+
+def compute_intent_precedence(
+    current_message: str,
+    previous_anchor_industry: str | None,
+    extracted_industry: str | None
+) -> dict:
+    """
+    Compute high-level intent classification BEFORE any state mutation.
+
+    This is the single decision point for industry anchor protection.
+    Consolidates the old explicit-only gate and Phase 4b GUARD 2 logic.
+
+    Returns:
+        {
+            "intent": "new_search" | "refine_search" | "switch_industry",
+            "anchor_locked": bool,
+            "blocked_industry_candidate": str | None,
+            "previous_anchor": str | None
+        }
+    """
+    if not previous_anchor_industry:
+        # No existing anchor → new search, industry allowed
+        return {
+            "intent": "new_search",
+            "anchor_locked": False,
+            "blocked_industry_candidate": None,
+            "previous_anchor": None
+        }
+
+    # Has anchor → check for explicit switch signals using strict regex patterns
+    has_explicit_switch = has_explicit_industry_switch(current_message)
+
+    if has_explicit_switch:
+        return {
+            "intent": "switch_industry",
+            "anchor_locked": False,
+            "blocked_industry_candidate": None,
+            "previous_anchor": previous_anchor_industry
+        }
+
+    # No explicit switch → refine_search, anchor is locked
+    blocked = extracted_industry if extracted_industry else None
+    return {
+        "intent": "refine_search",
+        "anchor_locked": True,
+        "blocked_industry_candidate": blocked,
+        "previous_anchor": previous_anchor_industry
     }
 
 
@@ -288,43 +335,42 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         }
 
         # ============================================================================
-        # EXPLICIT-ONLY INDUSTRY CHANGE (architectural rule)
-        # Industry anchor can ONLY change if user explicitly requests it.
-        # Explicit signals: "switch to", "instead", "change to", "different industry"
-        # Without explicit signal → treat extracted industry as refinement.
+        # INTENT PRECEDENCE (single decision point for industry anchor protection)
+        # Computes intent BEFORE any state mutation. Consolidates old explicit-only
+        # gate and Phase 4b GUARD 2 logic into one place.
         #
-        # LOCATION: Right after extraction, BEFORE normalization processes the field.
+        # Core invariant: Industry changes require explicit user intent.
         # ============================================================================
-        if "target_industry" in extracted and previous_anchor_industry:
-            current_message = state.get("current_message", "").lower()
-            # Closed set of explicit industry change signals
-            explicit_change_signals = [
-                "switch to", "instead of", "change to", "different industry",
-                "not ", " but ", "actually ", "forget ", "new search"
-            ]
-            has_explicit_signal = any(signal in current_message for signal in explicit_change_signals)
+        extracted_industry = extracted.get("target_industry")
+        intent_precedence = compute_intent_precedence(
+            current_message=state.get("current_message", ""),
+            previous_anchor_industry=previous_anchor_industry,
+            extracted_industry=extracted_industry
+        )
 
-            if not has_explicit_signal:
-                extracted_industry = extracted.pop("target_industry")  # Remove from extraction
-                logger.warning(
-                    f"[{thread_id}] EXPLICIT-ONLY GATE: Extracted '{extracted_industry}' but "
-                    f"no explicit change signal. Preserving anchor '{previous_anchor_industry}', "
-                    f"rerouting to refinement_keywords."
-                )
-                # Add to refinement_keywords instead
-                if "refinement_keywords" not in extracted:
-                    extracted["refinement_keywords"] = []
-                if isinstance(extracted["refinement_keywords"], list):
-                    extracted["refinement_keywords"].append(extracted_industry)
-                else:
-                    extracted["refinement_keywords"] = [extracted_industry]
-                # Track in metadata
-                normalization_metadata["explicit_only_gate"] = {
-                    "blocked_industry": extracted_industry,
-                    "preserved_anchor": previous_anchor_industry,
-                    "rerouted_to": "refinement_keywords",
-                    "reason": "No explicit industry change signal detected"
-                }
+        # Apply the rule: block industry candidate if anchor is locked
+        if intent_precedence["anchor_locked"] and "target_industry" in extracted:
+            blocked_industry = extracted.pop("target_industry")
+            # Route to refinement_keywords
+            if "refinement_keywords" not in extracted:
+                extracted["refinement_keywords"] = []
+            if isinstance(extracted["refinement_keywords"], list):
+                extracted["refinement_keywords"].append(blocked_industry)
+            else:
+                extracted["refinement_keywords"] = [blocked_industry]
+
+            logger.info(
+                f"[{thread_id}] INTENT PRECEDENCE: intent={intent_precedence['intent']}, "
+                f"blocked '{blocked_industry}', preserving anchor '{previous_anchor_industry}'"
+            )
+
+        # Store intent decision in metadata (NOT in state - avoid expanding state surface)
+        normalization_metadata["intent_decision"] = {
+            "intent": intent_precedence["intent"],
+            "anchor_locked": intent_precedence["anchor_locked"],
+            "blocked_industry_candidate": intent_precedence["blocked_industry_candidate"],
+            "previous_anchor": intent_precedence["previous_anchor"]
+        }
 
         # Group fields by their primary normalization strategy for batch processing
         strategy_batches = await group_fields_by_strategy(extracted)
@@ -723,94 +769,31 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         logger.info(f"{'='*80}\n")
 
         # ============================================================================
-        # PHASE 4b: ANCHOR-CHANGE GATING
-        # Only allow target_industry to change under strict conditions
+        # PHASE 4b: ANCHOR PRESERVATION (simplified after intent precedence)
+        # GUARD 2 (explicit switch check) is now handled by intent precedence above.
+        # Only GUARD 1 remains: preserve anchor when current is None.
         # ============================================================================
         logger.info(f"\n{'='*80}")
-        logger.info(f"PHASE 4b: ANCHOR-CHANGE GATING")
+        logger.info(f"PHASE 4b: ANCHOR PRESERVATION")
         logger.info(f"{'='*80}")
 
-        # CRITICAL FIX: Use the anchor captured at START of normalization (before Phase 3 updated it)
-        # previous_anchor_industry_key was captured from sticky_context BEFORE any processing
         previous_industry_key = previous_anchor_industry_key
         current_industry_key = normalized_keys.get("target_industry")
-        raw_message = state.get("current_message", "")
 
-        logger.info(f"[{thread_id}] Phase 4b: previous_anchor='{previous_industry_key}' (from sticky_context snapshot), current='{current_industry_key}'")
+        logger.info(f"[{thread_id}] Phase 4b: previous_anchor='{previous_industry_key}', current='{current_industry_key}'")
 
-        # GUARD 1: If previous exists and current is None, never clear the anchor
+        # GUARD 1: Never clear an existing anchor (if previous exists and current is None)
         if previous_industry_key and current_industry_key is None:
             normalized_keys["target_industry"] = previous_industry_key
             logger.info(f"[{thread_id}] Phase 4b: ANCHOR PRESERVED (current was None) - keeping '{previous_industry_key}'")
-
-        # GUARD 2: If previous anchor exists and current extraction wants to change it
-        elif previous_industry_key and current_industry_key and previous_industry_key != current_industry_key:
-
-            # Check 1: Explicit switch language?
-            explicit_switch = has_explicit_industry_switch(raw_message)
-
-            # Check 2: Valid high-confidence industry via ontology?
-            # CRITICAL: Use RAW extracted label from extraction output, not normalized value
-            extracted_fields = state.get("extracted_fields", {}) or {}
-            extracted_industry_term = extracted_fields.get("target_industry", "")
-            validation = validate_industry_candidate(extracted_industry_term, thread_id)
-
-            # CRITICAL: Compare ontology-normalized keys, not raw terms
-            validated_key = validation.get("industry_key")
-
-            allow_change = False
-
-            # ============================================================================
-            # PRIORITY 1 FIX: LOCK INDUSTRY ANCHOR
-            # Based on research from IJCAI 2022 DST paper and industrial conversational
-            # search systems (Baidu, Amazon Alexa):
-            # - Industry/domain is the "goal" - immutable unless explicit switch
-            # - Location/role/skills are "refinements" - can change freely
-            # - Ontology validation alone is NOT sufficient (ML is valid industry AND role)
-            #
-            # RULE: Only allow industry change with EXPLICIT SWITCH LANGUAGE
-            # No high-confidence exceptions - that caused P3/P4/P5 failures
-            # ============================================================================
-
-            if explicit_switch:
-                logger.info(f"[{thread_id}] Phase 4b: EXPLICIT SWITCH detected, allowing industry change")
-                allow_change = True
-            else:
-                # Log why we're rejecting even if it's a valid industry
-                if validation["is_valid_industry"]:
-                    logger.info(f"[{thread_id}] Phase 4b: '{extracted_industry_term}' is valid industry "
-                               f"(confidence={validation['confidence']:.2f}) but NO EXPLICIT SWITCH - preserving anchor")
-                else:
-                    logger.info(f"[{thread_id}] Phase 4b: '{extracted_industry_term}' rejected: {validation.get('rejection_reason')}")
-
-            if not allow_change:
-                # PRESERVE ANCHOR: Revert to previous industry
-                logger.info(f"[{thread_id}] Phase 4b: ANCHOR PROTECTED - keeping '{previous_industry_key}', "
-                           f"rejected '{current_industry_key}' ({validation.get('rejection_reason', 'no explicit switch')})")
-
-                # Preserve previous industry (use canonical key, not string-munged)
-                normalized_keys["target_industry"] = previous_industry_key
-                normalization_results["target_industry"] = state.get("normalized_fields", {}).get("target_industry") or previous_industry_key
-
-                # Store rejected term as refinement keyword for scoring
-                refinement_keywords = state.get("refinement_keywords", []) or []
-                if extracted_industry_term and extracted_industry_term not in refinement_keywords:
-                    refinement_keywords.append(extracted_industry_term)
-                    state["refinement_keywords"] = refinement_keywords
-                    logger.info(f"[{thread_id}] Phase 4b: Stored '{extracted_industry_term}' as refinement keyword")
-            else:
-                logger.info(f"[{thread_id}] Phase 4b: Industry change ALLOWED: '{previous_industry_key}' → '{current_industry_key}'")
         else:
-            logger.info(f"[{thread_id}] Phase 4b: No anchor gating needed (previous={previous_industry_key}, current={current_industry_key})")
+            logger.info(f"[{thread_id}] Phase 4b: No anchor preservation needed")
 
-        # Update state with final normalized_keys after gating
+        # Update state with final normalized_keys
         state["normalized_keys"] = normalized_keys
 
         # ============================================================================
         # PERSIST ANCHOR TO STICKY_CONTEXT for next turn
-        # This ensures Phase 4b gating works on subsequent turns
-        # CRITICAL: Also update sticky_context["industry"] with the GATED value
-        # (This was previously done in Phase 3, but moved here after gating)
         # ============================================================================
         active_context = state.get("active_context", {}) or {}
         sticky_context = active_context.get("sticky_context", {}) or {}
