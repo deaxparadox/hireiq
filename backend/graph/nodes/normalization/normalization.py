@@ -67,6 +67,313 @@ LOCATION_SWITCH_PATTERNS = ANCHOR_SWITCH_PATTERNS + [
 WORK_MODE_TERMS = {'remote', 'hybrid', 'on-site', 'onsite', 'in-office', 'wfh'}
 
 
+# ============================================================================
+# STICKY CONTEXT UPDATE HELPER (AC2 Compliance)
+# Critical: explicit_when_set is ONLY written when anchor VALUE changes
+# ============================================================================
+
+def update_sticky_context(
+    sticky_context: Dict[str, Any],
+    field: str,
+    value: Any,
+    is_explicit: bool,
+    turn_count: int,
+    thread_id: str = "unknown"
+) -> bool:
+    """
+    Update sticky context and track explicitness at time of setting.
+
+    AC2 COMPLIANCE:
+    - explicit_when_set is ONLY updated when VALUE changes
+    - If value unchanged or None, DO NOT touch explicit_when_set
+    - This preserves the original explicitness across turns
+
+    Args:
+        sticky_context: The sticky context dict to update
+        field: Field name ("location" or "industry")
+        value: New value for the field
+        is_explicit: Whether the field was explicit in current turn
+        turn_count: Current turn count
+        thread_id: For logging
+
+    Returns:
+        True if anchor was updated, False otherwise
+    """
+    # Map extraction field names to sticky_context field names
+    field_mapping = {
+        "target_industry": "industry",
+        "location": "location",
+    }
+    sticky_field = field_mapping.get(field, field)
+
+    previous_value = sticky_context.get(sticky_field)
+
+    # Initialize explicit_when_set if not present
+    if "explicit_when_set" not in sticky_context:
+        sticky_context["explicit_when_set"] = {
+            "location": False,
+            "industry": False,
+        }
+
+    # ONLY update explicit_when_set when VALUE changes
+    if value and value != previous_value:
+        # New anchor being set - record if it was explicit
+        sticky_context[sticky_field] = value
+        sticky_context["explicit_when_set"][sticky_field] = is_explicit
+        sticky_context["last_updated_turn"] = turn_count
+        logger.info(
+            f"[{thread_id}] Anchor set: {sticky_field}='{value}', "
+            f"explicit_when_set={is_explicit} (previous was '{previous_value}')"
+        )
+        return True
+    elif value == previous_value:
+        # Same value - preserve original explicitness (DO NOT overwrite)
+        logger.debug(
+            f"[{thread_id}] Anchor unchanged: {sticky_field}='{value}', "
+            f"preserving explicit_when_set={sticky_context['explicit_when_set'].get(sticky_field, False)}"
+        )
+        return False
+    else:
+        # Value is None or empty - don't update
+        return False
+
+
+def get_explicit_when_anchored(sticky_context: Dict[str, Any], field: str) -> bool:
+    """
+    Get whether a field was explicit when its anchor was originally set.
+
+    Args:
+        sticky_context: The sticky context dict
+        field: Field name ("location", "industry", or extraction field names)
+
+    Returns:
+        True if the field was explicit when anchored, False otherwise
+    """
+    # Map extraction field names to sticky_context field names
+    field_mapping = {
+        "target_industry": "industry",
+        "location": "location",
+    }
+    sticky_field = field_mapping.get(field, field)
+
+    explicit_when_set = sticky_context.get("explicit_when_set", {})
+    return explicit_when_set.get(sticky_field, False)
+
+
+# ============================================================================
+# CONSTRAINT STRENGTH COMPUTATION (AC1, AC2, AC3 Compliance)
+# Computes uniform {strength, layer, value} for all constraint fields
+# ============================================================================
+
+# Layer classifications (matches plan exactly)
+COMPANY_LEVEL_CONSTRAINTS = {"location", "company_type", "size", "stage", "target_company_type"}
+TAXONOMY_LEVEL_CONSTRAINTS = {"target_industry", "industry"}
+JOB_LEVEL_CONSTRAINTS = {
+    "target_role", "profession", "current_role", "skills", "visa", "visa_sponsorship",
+    "work_arrangement", "work_preferences", "salary", "career_level", "languages"
+}
+
+# Valid strengths
+VALID_STRENGTHS = {"MUST", "PREFER", "NONE", "PENDING_RETRIEVAL_CHECK"}
+VALID_LAYERS = {"company", "taxonomy", "job", "unknown"}
+
+
+def compute_single_constraint_strength(
+    field: str,
+    normalized_value: Any,
+    explicit: bool,
+    anchor_locked: bool,
+    explicit_when_anchored: bool,
+    language_modifier: Optional[str],
+    thread_id: str = "unknown"
+) -> Dict[str, Any]:
+    """
+    Compute constraint strength, layer, and value for a single field.
+
+    AC1 COMPLIANCE: Returns uniform {strength, layer, value} structure.
+    AC2 COMPLIANCE: Uses explicit_when_anchored (persisted when anchor was set).
+
+    Args:
+        field: Field name (e.g., "location", "target_industry", "visa")
+        normalized_value: The normalized value for this field
+        explicit: Whether field was explicitly mentioned in current turn
+        anchor_locked: Whether field is anchor-locked from previous turn
+        explicit_when_anchored: Whether field was explicit when anchor was originally set
+        language_modifier: "must"/"prefer"/None from extraction
+
+    Returns:
+        {"strength": str, "layer": str, "value": Any}
+    """
+    # Determine layer
+    if field in COMPANY_LEVEL_CONSTRAINTS:
+        layer = "company"
+    elif field in TAXONOMY_LEVEL_CONSTRAINTS:
+        layer = "taxonomy"
+    elif field in JOB_LEVEL_CONSTRAINTS:
+        layer = "job"
+    else:
+        layer = "unknown"
+
+    # Compute strength based on field type and conditions
+    strength = "NONE"
+
+    if field == "location":
+        # Location: MUST if explicit OR (anchored AND was explicit when set)
+        if explicit or (anchor_locked and explicit_when_anchored):
+            strength = "MUST"
+        elif language_modifier == "prefer":
+            strength = "PREFER"
+        elif normalized_value:
+            # Has value but not explicit - treat as PREFER
+            strength = "PREFER"
+
+    elif field in TAXONOMY_LEVEL_CONSTRAINTS:
+        # Industry: PENDING_RETRIEVAL_CHECK if explicit (resolved at search entry)
+        # Cannot determine MUST vs PREFER without DB check
+        if explicit and normalized_value:
+            strength = "PENDING_RETRIEVAL_CHECK"  # Resolved at search
+        elif explicit or anchor_locked:
+            strength = "PREFER"
+        elif normalized_value:
+            strength = "PREFER"
+
+    elif field in JOB_LEVEL_CONSTRAINTS:
+        # Job-level: MUST means Tier A matching (NOT company exclusion)
+        if language_modifier == "must" or explicit:
+            strength = "MUST" if normalized_value else "NONE"
+        elif language_modifier == "prefer" or normalized_value:
+            strength = "PREFER"
+
+    elif field in COMPANY_LEVEL_CONSTRAINTS:
+        # Company-level (non-location): MUST if explicit or has "must" modifier
+        if language_modifier == "must" or explicit:
+            strength = "MUST" if normalized_value else "NONE"
+        elif language_modifier == "prefer" or normalized_value:
+            strength = "PREFER"
+
+    else:
+        # Unknown field - use language modifier or default
+        if language_modifier:
+            strength = language_modifier.upper() if language_modifier in ["must", "prefer"] else "NONE"
+        elif normalized_value:
+            strength = "PREFER"
+
+    logger.debug(
+        f"[{thread_id}] Constraint strength: {field} = {{strength={strength}, layer={layer}, value={normalized_value}}}"
+    )
+
+    return {"strength": strength, "layer": layer, "value": normalized_value}
+
+
+def compute_all_constraint_strengths(
+    normalized_fields: Dict[str, Any],
+    normalized_keys: Dict[str, Any],
+    explicit_fields: Dict[str, bool],
+    constraint_modifiers: Dict[str, str],
+    sticky_context: Dict[str, Any],
+    anchor_locks: Dict[str, bool],
+    thread_id: str = "unknown"
+) -> Dict[str, Dict[str, Any]]:
+    """
+    Compute constraint strength for all fields.
+
+    AC1 COMPLIANCE: Every field has uniform {strength, layer, value} structure.
+
+    Args:
+        normalized_fields: Normalized field values
+        normalized_keys: Normalized keys for fields
+        explicit_fields: Which fields were explicit in current turn
+        constraint_modifiers: Language modifiers ("must"/"prefer") from extraction
+        sticky_context: Sticky context with explicit_when_set
+        anchor_locks: Which anchors are locked
+        thread_id: For logging
+
+    Returns:
+        Dict mapping field names to {strength, layer, value}
+    """
+    constraint_strength = {}
+
+    # Fields to process (all possible constraint fields)
+    ALL_CONSTRAINT_FIELDS = (
+        COMPANY_LEVEL_CONSTRAINTS |
+        TAXONOMY_LEVEL_CONSTRAINTS |
+        JOB_LEVEL_CONSTRAINTS
+    )
+
+    for field in ALL_CONSTRAINT_FIELDS:
+        # Get normalized value (use key if available, else use display value)
+        normalized_value = normalized_keys.get(field) or normalized_fields.get(field)
+
+        # Skip if no value
+        if not normalized_value:
+            continue
+
+        # Get explicit flag for current turn
+        explicit = explicit_fields.get(field, False)
+
+        # Get anchor lock status
+        # Map field names to anchor lock keys
+        anchor_lock_mapping = {
+            "target_industry": "industry_locked",
+            "industry": "industry_locked",
+            "location": "location_locked",
+        }
+        anchor_lock_key = anchor_lock_mapping.get(field)
+        anchor_locked = anchor_locks.get(anchor_lock_key, False) if anchor_lock_key else False
+
+        # Get explicit_when_anchored from sticky_context
+        explicit_when_anchored = get_explicit_when_anchored(sticky_context, field)
+
+        # Get language modifier
+        language_modifier = constraint_modifiers.get(field)
+
+        # Compute strength for this field
+        constraint_strength[field] = compute_single_constraint_strength(
+            field=field,
+            normalized_value=normalized_value,
+            explicit=explicit,
+            anchor_locked=anchor_locked,
+            explicit_when_anchored=explicit_when_anchored,
+            language_modifier=language_modifier,
+            thread_id=thread_id
+        )
+
+    logger.info(f"[{thread_id}] Computed constraint strengths for {len(constraint_strength)} fields")
+    return constraint_strength
+
+
+def validate_constraint_strength(cs: Dict[str, Dict], at_search_entry: bool = False) -> bool:
+    """
+    Validate constraint_strength structure meets AC1 requirements.
+
+    Args:
+        cs: constraint_strength dict to validate
+        at_search_entry: If True, PENDING_RETRIEVAL_CHECK should be resolved
+
+    Returns:
+        True if valid
+
+    Raises:
+        ValueError if invalid
+    """
+    required_keys = {"strength", "layer", "value"}
+
+    for field, value in cs.items():
+        if not isinstance(value, dict):
+            raise ValueError(f"constraint_strength[{field}] must be dict, got {type(value)}")
+        if not required_keys.issubset(set(value.keys())):
+            raise ValueError(f"constraint_strength[{field}] must have keys {required_keys}, got {set(value.keys())}")
+        if value["strength"] not in VALID_STRENGTHS:
+            raise ValueError(f"Invalid strength: {value['strength']}")
+        if value["layer"] not in VALID_LAYERS:
+            raise ValueError(f"Invalid layer: {value['layer']}")
+        # At search entry, PENDING should be resolved
+        if at_search_entry and value["strength"] == "PENDING_RETRIEVAL_CHECK":
+            raise ValueError(f"PENDING_RETRIEVAL_CHECK not resolved for {field}")
+
+    return True
+
+
 def has_explicit_industry_switch(message: str) -> bool:
     """Check if user explicitly signals industry switch."""
     if not message:
@@ -452,10 +759,11 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
                 # IMPORTANT: Only gate on definitive "no match" - not operational failures.
                 # ============================================================================
                 if field_name == "target_industry":
-                    reason = result.get("metadata", {}).get("reason", "").lower()
+                    # Check reason at top level OR inside metadata (different strategies return differently)
+                    reason = (result.get("reason", "") or result.get("metadata", {}).get("reason", "")).lower()
                     is_ontology_rejection = (
                         not result.get("success", False) and
-                        ("no match" in reason or "fallback" in reason)
+                        ("no match" in reason or "fallback" in reason or "no cached" in reason)
                     )
                     if is_ontology_rejection:
                         original_value = extracted.get(field_name, normalized_value)
@@ -667,8 +975,18 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             "location": None,
             "industry": None,
             "last_updated_turn": None,
-            "constraint_modifiers": {}  # P0: Persist must/prefer across turns
+            "constraint_modifiers": {},  # P0: Persist must/prefer across turns
+            "explicit_when_set": {  # NEW: Track whether field was explicit when anchor was set
+                "location": False,
+                "industry": False,
+            }
         })
+        # Ensure explicit_when_set exists (for backward compatibility with older states)
+        if "explicit_when_set" not in sticky_context:
+            sticky_context["explicit_when_set"] = {
+                "location": False,
+                "industry": False,
+            }
 
         turn_count = state.get("turn_count", 0)
         intent = state.get("extraction_metadata", {}).get("intent", "")
@@ -680,10 +998,22 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # Without this fix, sticky_context never gets populated when user provides profile info
         valid_sources_for_sticky = ["explicit_user_input", "profile_inference", "llm_extraction", "ontology_match"]
 
+        # Get explicit_fields from extraction_metadata for AC2 compliance
+        explicit_fields = state.get("extraction_metadata", {}).get("explicit_fields", {})
+
         if normalization_results.get("location") and field_sources.get("location") in valid_sources_for_sticky:
-            sticky_context["location"] = normalization_results["location"]
-            sticky_context["last_updated_turn"] = turn_count
-            logger.info(f"[{thread_id}] Phase 3: Updated sticky location='{sticky_context['location']}' (source: {field_sources.get('location')})")
+            # Use update_sticky_context helper for AC2 compliance
+            # This ensures explicit_when_set is ONLY updated when VALUE changes
+            location_is_explicit = explicit_fields.get("location", False)
+            update_sticky_context(
+                sticky_context=sticky_context,
+                field="location",
+                value=normalization_results["location"],
+                is_explicit=location_is_explicit,
+                turn_count=turn_count,
+                thread_id=thread_id
+            )
+            logger.info(f"[{thread_id}] Phase 3: Updated sticky location='{sticky_context['location']}' (source: {field_sources.get('location')}, explicit={location_is_explicit})")
 
         # NOTE: Industry update REMOVED from Phase 3
         # Industry anchor updates are now handled in Phase 4b AFTER gating
@@ -922,20 +1252,73 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         sticky_context["normalized_keys"] = normalized_keys
 
         # Update sticky_context with GATED values
+        # Use update_sticky_context helper for AC2 compliance
         final_industry = normalization_results.get("target_industry")
         if final_industry:
-            sticky_context["industry"] = final_industry
-            sticky_context["last_updated_turn"] = state.get("turn_count", 0)
-            logger.info(f"[{thread_id}] Persisted industry anchor='{final_industry}'")
+            industry_is_explicit = explicit_fields.get("target_industry", False)
+            update_sticky_context(
+                sticky_context=sticky_context,
+                field="target_industry",
+                value=final_industry,
+                is_explicit=industry_is_explicit,
+                turn_count=state.get("turn_count", 0),
+                thread_id=thread_id
+            )
+            logger.info(f"[{thread_id}] Persisted industry anchor='{final_industry}' (explicit={industry_is_explicit})")
 
         final_location = normalization_results.get("location")
         if final_location:
-            sticky_context["location"] = final_location
-            sticky_context["last_updated_turn"] = state.get("turn_count", 0)
-            logger.info(f"[{thread_id}] Persisted location anchor='{final_location}'")
+            location_is_explicit = explicit_fields.get("location", False)
+            update_sticky_context(
+                sticky_context=sticky_context,
+                field="location",
+                value=final_location,
+                is_explicit=location_is_explicit,
+                turn_count=state.get("turn_count", 0),
+                thread_id=thread_id
+            )
+            logger.info(f"[{thread_id}] Persisted location anchor='{final_location}' (explicit={location_is_explicit})")
 
         active_context["sticky_context"] = sticky_context
         state["active_context"] = active_context
+        logger.info(f"{'='*80}\n")
+
+        # ============================================================================
+        # PHASE 5: COMPUTE CONSTRAINT STRENGTH (AC1 Compliance)
+        # Compute uniform {strength, layer, value} for all constraint fields
+        # ============================================================================
+        logger.info(f"\n{'='*80}")
+        logger.info(f"PHASE 5: COMPUTE CONSTRAINT STRENGTH")
+        logger.info(f"{'='*80}")
+
+        # Get constraint modifiers (merged from sticky_context)
+        final_constraint_modifiers = normalization_metadata.get("constraint_modifiers", {})
+
+        # Compute constraint strengths for all fields
+        constraint_strength = compute_all_constraint_strengths(
+            normalized_fields=normalization_results,
+            normalized_keys=normalized_keys,
+            explicit_fields=explicit_fields,
+            constraint_modifiers=final_constraint_modifiers,
+            sticky_context=sticky_context,
+            anchor_locks=anchor_locks,
+            thread_id=thread_id
+        )
+
+        # Validate AC1 compliance (all fields have uniform structure)
+        try:
+            validate_constraint_strength(constraint_strength, at_search_entry=False)
+            logger.info(f"[{thread_id}] Phase 5: Constraint strength validation passed (AC1 compliant)")
+        except ValueError as e:
+            logger.error(f"[{thread_id}] Phase 5: AC1 validation failed: {e}")
+
+        # Store in normalization_metadata for search layer
+        normalization_metadata["constraint_strength"] = constraint_strength
+
+        # Log summary
+        for field, cs in constraint_strength.items():
+            logger.info(f"[{thread_id}]   {field}: strength={cs['strength']}, layer={cs['layer']}")
+
         logger.info(f"{'='*80}\n")
 
         # Update state with all phases complete

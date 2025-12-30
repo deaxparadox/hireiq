@@ -39,6 +39,164 @@ CONFIDENCE_THRESHOLDS = {
 }
 
 
+# ============================================================================
+# EXPLICIT FIELDS DETECTION
+# Determines which extracted fields were explicitly mentioned in user message
+# vs inferred by the LLM (e.g., profession -> industry inference)
+# ============================================================================
+
+# Synonyms for field detection (lowercase)
+FIELD_SYNONYMS = {
+    "target_industry": {
+        # Tech industries
+        "ai": ["ai", "artificial intelligence", "machine learning", "ml", "deep learning"],
+        "fintech": ["fintech", "financial technology", "finance tech"],
+        "healthtech": ["healthtech", "health tech", "healthcare technology", "medtech"],
+        "edtech": ["edtech", "education technology", "ed-tech"],
+        "biotech": ["biotech", "biotechnology", "bio tech"],
+        "cleantech": ["cleantech", "clean tech", "greentech", "green tech"],
+        # Standard industries
+        "automotive": ["automotive", "automobile", "car", "vehicle"],
+        "aerospace": ["aerospace", "aviation", "space"],
+        "robotics": ["robotics", "robot", "automation"],
+        "semiconductor": ["semiconductor", "chip", "silicon"],
+        "cybersecurity": ["cybersecurity", "cyber security", "infosec", "security"],
+        "blockchain": ["blockchain", "crypto", "web3", "defi"],
+        # Generic patterns
+        "_generic_": ["companies", "industry", "sector", "startups", "firms"],
+    },
+    "location": {
+        # No synonyms needed - location terms are usually explicit
+    },
+    "target_role": {
+        # No synonyms needed - role terms are usually explicit
+    },
+}
+
+# Fields that are typically inferred (not explicit)
+TYPICALLY_INFERRED_FIELDS = {
+    # When user says "I'm an architect", industry="Architecture" is inferred
+    "target_industry": {
+        "profession_patterns": [
+            r"i am an?\s+(\w+)",
+            r"i'm an?\s+(\w+)",
+            r"working as an?\s+(\w+)",
+        ]
+    }
+}
+
+
+def detect_explicit_fields(
+    extracted_fields: Dict[str, Any],
+    message: str,
+    thread_id: str = "unknown"
+) -> Dict[str, bool]:
+    """
+    Detect which extracted fields were EXPLICITLY mentioned in the user message.
+
+    A field is explicit if:
+    - The extracted value (or a known synonym) appears in the message
+    - OR a clear indicator phrase points to that field
+
+    A field is NOT explicit (inferred) if:
+    - The LLM inferred it from context (e.g., profession → industry)
+    - The value doesn't appear in the message
+
+    Args:
+        extracted_fields: Fields extracted by the LLM
+        message: Original user message
+        thread_id: For logging
+
+    Returns:
+        Dict mapping field names to bool (True = explicit, False = inferred)
+
+    Example:
+        message: "AI companies in London"
+        extracted_fields: {"target_industry": "artificial_intelligence", "location": "london"}
+        returns: {"target_industry": True, "location": True}
+
+        message: "I'm an architect looking for opportunities"
+        extracted_fields: {"current_role": "Architect", "target_industry": "Architecture"}
+        returns: {"current_role": True, "target_industry": False}  # industry was inferred
+    """
+    if not extracted_fields:
+        return {}
+
+    message_lower = message.lower()
+    explicit_fields = {}
+
+    # Fields to check for explicitness
+    FIELDS_TO_CHECK = [
+        "target_industry", "location", "target_role", "current_role",
+        "target_company_type", "skills", "visa_sponsorship", "work_arrangement",
+        "career_level", "languages", "salary", "company_type", "size", "stage"
+    ]
+
+    for field in FIELDS_TO_CHECK:
+        if field not in extracted_fields:
+            continue
+
+        value = extracted_fields[field]
+        if value is None:
+            continue
+
+        # Convert value to string for matching
+        if isinstance(value, list):
+            values_to_check = [str(v).lower() for v in value]
+        else:
+            values_to_check = [str(value).lower()]
+
+        is_explicit = False
+
+        # Check if any extracted value appears in message
+        for val in values_to_check:
+            if val in message_lower:
+                is_explicit = True
+                break
+
+        # Check synonyms if not found directly
+        if not is_explicit and field in FIELD_SYNONYMS:
+            synonyms_dict = FIELD_SYNONYMS[field]
+            for key, synonyms in synonyms_dict.items():
+                if key == "_generic_":
+                    continue  # Skip generic patterns
+                for synonym in synonyms:
+                    if synonym in message_lower:
+                        is_explicit = True
+                        break
+                if is_explicit:
+                    break
+
+        # Special handling for target_industry inference from profession
+        if field == "target_industry" and not is_explicit:
+            # Check if this was inferred from a profession mention
+            for pattern in TYPICALLY_INFERRED_FIELDS.get("target_industry", {}).get("profession_patterns", []):
+                import re
+                if re.search(pattern, message_lower):
+                    # User mentioned profession, industry was likely inferred
+                    is_explicit = False
+                    break
+
+        # Special handling for location - check for common location patterns
+        if field == "location":
+            # Location is explicit if any location term appears
+            location_patterns = [
+                r"in\s+(\w+)",
+                r"at\s+(\w+)",
+                r"based in\s+(\w+)",
+                r"located in\s+(\w+)",
+            ]
+            for val in values_to_check:
+                if val in message_lower:
+                    is_explicit = True
+                    break
+
+        explicit_fields[field] = is_explicit
+
+    logger.info(f"[{thread_id}] Explicit fields detection: {explicit_fields}")
+    return explicit_fields
+
+
 def clean_llm_response_value(value: Any, field_name: str) -> Any:
     """
     ENHANCED: More aggressive cleaning of verbose LLM responses
@@ -341,7 +499,8 @@ async def update_state_with_results(
         "validation_errors": results["validation_errors"],
         "context_used": results.get("context_used", []),
         "ambiguities": results.get("ambiguities", []),
-        "constraint_modifiers": results.get("constraint_modifiers", {})  # P0: must vs prefer
+        "constraint_modifiers": results.get("constraint_modifiers", {}),  # P0: must vs prefer
+        "explicit_fields": results.get("explicit_fields", {}),  # NEW: Which fields were explicitly mentioned
     }
 
     # Add derived information if available (PRESERVED)
@@ -519,6 +678,7 @@ __all__ = [
     'handle_empty_message',
     'log_extraction_results',
     'check_pending_clarifications',
+    'detect_explicit_fields',  # NEW: Explicit field detection for constraint strength
     'CONFIDENCE_THRESHOLDS',
     # Private API (backward compatibility with underscore prefix)
     '_map_entities_to_standard_fields',

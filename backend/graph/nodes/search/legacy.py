@@ -41,6 +41,11 @@ from core.search_context import get_search_context
 from services.explainability_service import get_explainability_engine
 from utils.state_validation import validate_state
 from services.company_validation_service import validation_service
+from services.job_matching_service import (
+    compute_tier_with_job_matching,
+    validate_tiered_companies,
+    sort_by_tier_then_score
+)
 from config.settings import settings
 from typing import Dict, Any, List, Optional, Tuple
 import json
@@ -153,6 +158,256 @@ def _normalize_company_name(name: str) -> str:
 # Function removed: _get_industries_from_profession
 # Phase 3 refactor: Profession-to-industry mapping now handled by normalization node
 # Search should trust normalized context.target_industry field
+
+# ============================================
+# ONTOLOGY-DRIVEN FALLBACK TERMS
+# ============================================
+# When key-based search returns 0 results, use ontology synonyms/keywords
+# for text-based fallback search. This replaces hardcoded keyword expansion.
+#
+# ARCHITECTURE (2024-12-30):
+# - Key match fails: industry_key='artificial_intelligence' → 0 results
+# - Text fallback: Uses ontology terms (AI, neural networks, deep learning)
+# - Location scope preserved, but industry_key filter DROPPED
+# ============================================
+
+# Import taxonomy crosswalk for DB key aliases
+from graph.nodes.search.taxonomy_crosswalk import get_db_key_aliases, get_all_db_keys_for_industry
+
+# Maximum fallback terms to use (prevents query explosion)
+MAX_FALLBACK_TERMS = 15
+
+# ============================================================================
+# RETRIEVAL SAFETY CACHE (AC3 Compliance)
+# Evidence-based check for whether industry_key is safe to use as hard filter
+# Per-request cache to avoid repeated DB queries
+# ============================================================================
+
+MIN_RETRIEVAL_THRESHOLD = 10  # K = minimum candidates needed for retrieval-safe
+
+
+class RetrievalSafetyCache:
+    """
+    Request-scoped cache for retrieval_safe checks.
+
+    AC3 COMPLIANCE:
+    - Evidence-based: Actual DB count >= K, not "fallback terms exist"
+    - Cached per request: Don't re-query DB for same industry+location in same request
+    - Scoped to MUST location only: Only apply location filter if location is MUST
+    """
+
+    def __init__(self):
+        self._cache: Dict[Tuple[str, Optional[str]], bool] = {}
+
+    def is_retrieval_safe(
+        self,
+        industry_key: str,
+        location_key: Optional[str],
+        client: Client,
+        threshold: int = MIN_RETRIEVAL_THRESHOLD,
+        thread_id: str = "unknown"
+    ) -> bool:
+        """
+        Check if industry_key is safe to use as hard filter.
+
+        Evidence-based: Requires actual DB count >= threshold.
+
+        Args:
+            industry_key: The normalized industry key
+            location_key: The location key (only passed if location is MUST)
+            client: Supabase client
+            threshold: Minimum candidates needed
+            thread_id: For logging
+
+        Returns:
+            True if safe to use as hard filter
+        """
+        cache_key = (industry_key, location_key)
+
+        if cache_key in self._cache:
+            cached = self._cache[cache_key]
+            logger.debug(f"[{thread_id}] RetrievalSafetyCache HIT: {cache_key} = {cached}")
+            return cached
+
+        # Evidence-based check: actual DB count
+        is_safe = self._check_db_coverage(
+            industry_key, location_key, client, threshold, thread_id
+        )
+
+        self._cache[cache_key] = is_safe
+        logger.info(f"[{thread_id}] RetrievalSafetyCache MISS: {cache_key} = {is_safe}")
+        return is_safe
+
+    def _check_db_coverage(
+        self,
+        industry_key: str,
+        location_key: Optional[str],
+        client: Client,
+        threshold: int,
+        thread_id: str
+    ) -> bool:
+        """Evidence-based check - NO shortcuts."""
+        try:
+            # MUST query DB, not check if fallback terms exist
+            query = client.table("companies").select("id")
+            query = query.eq("industry_key", industry_key)
+
+            if location_key:
+                query = query.eq("location_key", location_key)
+
+            result = query.limit(threshold).execute()
+            count = len(result.data) if result.data else 0
+
+            if count >= threshold:
+                logger.info(f"[{thread_id}] industry_key='{industry_key}' is retrieval-safe ({count} >= {threshold})")
+                return True
+
+            # Try crosswalk keys if primary key insufficient
+            aliases = get_db_key_aliases(industry_key)
+            for alias in aliases:
+                query = client.table("companies").select("id")
+                query = query.eq("industry_key", alias)
+                if location_key:
+                    query = query.eq("location_key", location_key)
+
+                result = query.limit(threshold).execute()
+                count = len(result.data) if result.data else 0
+
+                if count >= threshold:
+                    logger.info(f"[{thread_id}] Crosswalk key '{alias}' is retrieval-safe ({count} >= {threshold})")
+                    return True
+
+            logger.info(f"[{thread_id}] industry_key='{industry_key}' NOT retrieval-safe (< {threshold} candidates)")
+            return False
+
+        except Exception as e:
+            logger.warning(f"[{thread_id}] RetrievalSafetyCache error: {e}")
+            return False  # Fail safe: treat as not retrieval-safe
+
+
+# Job-level constraint fields (NOT applied as company hard filters)
+JOB_LEVEL_CONSTRAINT_FIELDS = {
+    "target_role", "profession", "current_role", "skills", "visa", "visa_sponsorship",
+    "work_arrangement", "work_preferences", "salary", "career_level", "languages"
+}
+
+
+def get_ontology_fallback_terms(industry_key: str) -> List[str]:
+    """
+    Get synonyms + keywords from ontology for fallback text search.
+
+    When key-based search returns 0 results, we drop the industry_key filter
+    and search for these terms in industries/description/name fields.
+
+    Args:
+        industry_key: The normalized industry key (e.g., 'artificial_intelligence')
+
+    Returns:
+        Deduplicated list of terms, prioritizing synonyms then keywords.
+        Capped at MAX_FALLBACK_TERMS to prevent query explosion.
+    """
+    if not industry_key:
+        return []
+
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        entry = cache.get_full_entry(industry_key, "industry")
+
+        if not entry:
+            logger.debug(f"📋 No ontology entry for '{industry_key}'")
+            return []
+
+        terms = []
+        # Prioritize synonyms (high-precision names like "AI", "ML")
+        synonyms = entry.get("synonyms", [])
+        if synonyms:
+            terms.extend(synonyms)
+
+        # Then keywords (high-signal evidence terms like "deep learning")
+        keywords = entry.get("keywords", [])
+        if keywords:
+            terms.extend(keywords)
+
+        # Also add the canonical name
+        canonical = entry.get("canonical_name", "")
+        if canonical:
+            terms.append(canonical)
+
+        # Dedupe while preserving order (synonyms first)
+        seen = set()
+        unique_terms = []
+        for term in terms:
+            term_lower = term.lower().strip()
+            if term_lower and term_lower not in seen:
+                seen.add(term_lower)
+                unique_terms.append(term.strip())
+
+        # Cap to prevent query explosion
+        capped_terms = unique_terms[:MAX_FALLBACK_TERMS]
+
+        if capped_terms:
+            logger.info(f"📋 Ontology fallback terms for '{industry_key}': {capped_terms[:5]}... ({len(capped_terms)} total)")
+
+        return capped_terms
+
+    except Exception as e:
+        logger.warning(f"⚠️ Failed to get ontology fallback terms for '{industry_key}': {e}")
+        return []
+
+
+def _escape_supabase_term(term: str) -> str:
+    """
+    Escape special characters for Supabase OR syntax.
+
+    Supabase PostgREST OR filters are comma-separated and can be picky
+    about special characters.
+    """
+    if not term:
+        return ""
+    # Escape commas, parentheses, and special filter chars
+    escaped = term.replace(",", "\\,").replace("(", "\\(").replace(")", "\\)")
+    return escaped
+
+
+def _build_text_fallback_conditions(
+    terms: List[str],
+    thread_id: str
+) -> List[str]:
+    """
+    Build Supabase OR conditions for text-based fallback search.
+
+    Searches in:
+    - industries array (containment check)
+    - description (ilike)
+    - name (ilike)
+
+    Args:
+        terms: List of ontology terms to search for
+        thread_id: For logging
+
+    Returns:
+        List of Supabase filter conditions for OR query
+    """
+    if not terms:
+        return []
+
+    conditions = []
+    for term in terms:
+        escaped = _escape_supabase_term(term)
+        if not escaped:
+            continue
+
+        # Industries array containment
+        conditions.append(f"industries.cs.{{{escaped}}}")
+        # Description ilike
+        conditions.append(f"description.ilike.%{escaped}%")
+        # Name ilike
+        conditions.append(f"name.ilike.%{escaped}%")
+
+    logger.debug(f"[{thread_id}] Built {len(conditions)} text fallback conditions from {len(terms)} terms")
+    return conditions
+
 
 # ============================================
 # SEMANTIC SIMILARITY SCORING (Embeddings-Based)
@@ -482,54 +737,135 @@ async def _supabase_exact_match(
 
     try:
         # ═══════════════════════════════════════════════════════════════
-        # PHASE 1: KEY-BASED RETRIEVAL
-        # P0: Apply hard filters based on constraint_modifiers (must vs prefer)
-        # - industry_key: Always hard filter
-        # - location_key, career_level_key, profession_keys, language_keys:
-        #   Hard filter only when strictness="must", otherwise used for scoring
+        # PHASE 1: LAYER-AWARE CONSTRAINT-BASED RETRIEVAL
+        # Uses constraint_strength {strength, layer, value} from normalization
+        # - Company-level: Hard filter when MUST
+        # - Taxonomy-level (industry): Hard filter when MUST (after retrieval_safe check)
+        # - Job-level: Collected for Tier A matching (NOT company filters)
         # ═══════════════════════════════════════════════════════════════
         normalized_keys = filters.get("_normalized_keys", {})
-        industry_key = normalized_keys.get("target_industry") if normalized_keys else None
 
-        # P0: Get constraint_modifiers to determine must vs prefer
+        # Get constraint_strength from normalization (new layer-aware system)
+        constraint_strength = filters.get("constraint_strength", {})
+
+        # Fallback to old constraint_modifiers for backward compatibility
+        if not constraint_strength:
+            constraint_modifiers = filters.get("constraint_modifiers", {})
+            # Convert old format to new (minimal conversion for backward compat)
+            industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+            if industry_key:
+                constraint_strength["target_industry"] = {
+                    "strength": "MUST",  # Old behavior: always MUST
+                    "layer": "taxonomy",
+                    "value": industry_key
+                }
+            location_key = normalized_keys.get("location")
+            if location_key:
+                loc_strength = "MUST" if constraint_modifiers.get("location") == "must" else "PREFER"
+                constraint_strength["location"] = {
+                    "strength": loc_strength,
+                    "layer": "company",
+                    "value": location_key
+                }
+        else:
+            logger.info(f"[{thread_id}] Using layer-aware constraint_strength: {list(constraint_strength.keys())}")
+
+        # ═══════════════════════════════════════════════════════════════
+        # STEP 4a: RESOLVE PENDING_RETRIEVAL_CHECK FOR INDUSTRY
+        # This MUST happen at search entry because we have Supabase client
+        # ═══════════════════════════════════════════════════════════════
+        ind_constraint = constraint_strength.get("target_industry", {}) or constraint_strength.get("industry", {})
+        if ind_constraint.get("strength") == "PENDING_RETRIEVAL_CHECK":
+            industry_key = ind_constraint.get("value")
+            # Only scope to location if location is MUST
+            loc_constraint = constraint_strength.get("location", {})
+            location_scope = loc_constraint.get("value") if loc_constraint.get("strength") == "MUST" else None
+
+            # Evidence-based check with per-request cache
+            retrieval_cache = RetrievalSafetyCache()
+            is_safe = retrieval_cache.is_retrieval_safe(
+                industry_key=industry_key,
+                location_key=location_scope,
+                client=client,
+                threshold=MIN_RETRIEVAL_THRESHOLD,
+                thread_id=thread_id
+            )
+
+            # Resolve PENDING → MUST or PREFER
+            if is_safe:
+                ind_constraint["strength"] = "MUST"
+                logger.info(f"🔑 [{thread_id}] Industry '{industry_key}' is retrieval-safe → MUST")
+            else:
+                ind_constraint["strength"] = "PREFER"
+                logger.info(f"🔑 [{thread_id}] Industry '{industry_key}' NOT retrieval-safe → PREFER")
+
+            # Update in constraint_strength
+            if "target_industry" in constraint_strength:
+                constraint_strength["target_industry"]["strength"] = ind_constraint["strength"]
+            elif "industry" in constraint_strength:
+                constraint_strength["industry"]["strength"] = ind_constraint["strength"]
+
+        # ═══════════════════════════════════════════════════════════════
+        # STEP 4b: APPLY COMPANY-LEVEL CONSTRAINTS AS HARD FILTERS
+        # ═══════════════════════════════════════════════════════════════
+        key_query = client.table("companies").select("*")
+        has_any_filter = False
+
+        # Location (company-level)
+        loc_constraint = constraint_strength.get("location", {})
+        if loc_constraint.get("strength") == "MUST" and loc_constraint.get("layer") == "company":
+            location_key = loc_constraint.get("value")
+            if location_key:
+                key_query = key_query.eq("location_key", location_key)
+                has_any_filter = True
+                logger.info(f"🔑 [{thread_id}] COMPANY FILTER: location_key={location_key}")
+
+        # Company type (company-level)
+        ct_constraint = constraint_strength.get("target_company_type", {}) or constraint_strength.get("company_type", {})
+        if ct_constraint.get("strength") == "MUST" and ct_constraint.get("layer") == "company":
+            company_type = ct_constraint.get("value")
+            if company_type:
+                key_query = key_query.eq("company_type", company_type)
+                has_any_filter = True
+                logger.info(f"🔑 [{thread_id}] COMPANY FILTER: company_type={company_type}")
+
+        # ═══════════════════════════════════════════════════════════════
+        # STEP 4c: APPLY TAXONOMY-LEVEL CONSTRAINTS (INDUSTRY)
+        # Only if MUST (after retrieval_safe resolution)
+        # ═══════════════════════════════════════════════════════════════
+        ind_constraint = constraint_strength.get("target_industry", {}) or constraint_strength.get("industry", {})
+        industry_key = None
+        if ind_constraint.get("strength") == "MUST":
+            industry_key = ind_constraint.get("value")
+            if industry_key:
+                key_query = key_query.eq("industry_key", industry_key)
+                has_any_filter = True
+                logger.info(f"🔑 [{thread_id}] TAXONOMY FILTER: industry_key={industry_key}")
+        elif ind_constraint.get("strength") == "PREFER":
+            industry_key = ind_constraint.get("value")
+            logger.info(f"📊 [{thread_id}] Industry '{industry_key}' is PREFER → scoring only, not filtered")
+
+        # ═══════════════════════════════════════════════════════════════
+        # STEP 4d: COLLECT JOB-LEVEL CONSTRAINTS FOR TIER A MATCHING
+        # DO NOT apply as company hard filters!
+        # ═══════════════════════════════════════════════════════════════
+        job_constraints = {}
+        for field in JOB_LEVEL_CONSTRAINT_FIELDS:
+            field_constraint = constraint_strength.get(field, {})
+            if field_constraint.get("strength") == "MUST":
+                job_constraints[field] = field_constraint
+                logger.info(f"📋 [{thread_id}] JOB-LEVEL MUST: {field} (for Tier A matching)")
+
+        # Store job constraints for Tier A matching (used in Step 6)
+        if job_constraints:
+            filters["job_level_must_constraints"] = job_constraints
+            logger.info(f"📋 [{thread_id}] Collected {len(job_constraints)} job-level MUST constraints for Tier A")
+
+        # Backward compat: Also get legacy constraint_modifiers for old code paths
         constraint_modifiers = filters.get("constraint_modifiers", {})
 
-        # Only use industry_key as hard filter - let scoring handle the rest
-        if industry_key:
-            key_query = client.table("companies").select("*")
-
-            # HARD FILTER: Always apply industry_key
-            key_query = key_query.eq("industry_key", industry_key)
-
-            # P0: Apply additional hard filters for "must" constraints
-            # Location filter (when strictness="must")
-            if constraint_modifiers.get("location") == "must":
-                location_key = normalized_keys.get("location")
-                if location_key:
-                    key_query = key_query.eq("location_key", location_key)
-                    logger.info(f"🔑 [{thread_id}] P0 MUST FILTER: location_key={location_key}")
-
-            # Career level filter (when strictness="must")
-            if constraint_modifiers.get("career_level") == "must":
-                career_level_key = normalized_keys.get("career_level")
-                if career_level_key:
-                    key_query = key_query.eq("career_level_key", career_level_key)
-                    logger.info(f"🔑 [{thread_id}] P0 MUST FILTER: career_level_key={career_level_key}")
-
-            # Profession filter (when strictness="must") - uses contains for array
-            if constraint_modifiers.get("target_role") == "must":
-                profession_keys = normalized_keys.get("profession_keys", [])
-                if profession_keys and isinstance(profession_keys, list) and profession_keys[0]:
-                    # Use overlap (&&) for array containment - at least one profession must match
-                    key_query = key_query.contains("profession_keys", profession_keys)
-                    logger.info(f"🔑 [{thread_id}] P0 MUST FILTER: profession_keys contains {profession_keys}")
-
-            # Language filter (when strictness="must") - uses contains for array
-            if constraint_modifiers.get("working_language") == "must":
-                language_keys = normalized_keys.get("language_keys", [])
-                if language_keys and isinstance(language_keys, list) and language_keys[0]:
-                    key_query = key_query.contains("language_keys", language_keys)
-                    logger.info(f"🔑 [{thread_id}] P0 MUST FILTER: language_keys contains {language_keys}")
+        # Execute key-based query if we have filters
+        if has_any_filter or industry_key:
 
             # Apply other non-key filters that make sense at retrieval time
             if filters.get("company_type"):
@@ -549,10 +885,52 @@ async def _supabase_exact_match(
                 logger.info(f"🔑 [{thread_id}] KEY-BASED RETRIEVAL: {len(key_companies)} candidates for industry_key={industry_key}")
                 return key_companies
             else:
-                logger.info(f"🔑 [{thread_id}] KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, falling back to label search")
+                logger.info(f"🔑 [{thread_id}] KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, trying ontology text fallback")
+
+            # ═══════════════════════════════════════════════════════════════
+            # PHASE 1.5: ONTOLOGY TEXT FALLBACK
+            # Key match returned 0 → DROP industry_key filter, keep location scope
+            # Search for ontology terms (synonyms + keywords) in text fields
+            # ═══════════════════════════════════════════════════════════════
+            ontology_terms = get_ontology_fallback_terms(industry_key)
+
+            if ontology_terms:
+                text_query = client.table("companies").select("*")
+
+                # KEEP location scope (don't broaden to entire DB)
+                location_key = normalized_keys.get("location")
+                if location_key:
+                    text_query = text_query.eq("location_key", location_key)
+                    logger.info(f"📋 [{thread_id}] ONTOLOGY FALLBACK: keeping location_key={location_key}")
+                elif filters.get("location"):
+                    # Fallback to ilike if no location_key
+                    text_query = _apply_location_filter(text_query, filters["location"], thread_id)
+
+                # Build OR conditions for ontology terms
+                text_conditions = _build_text_fallback_conditions(ontology_terms, thread_id)
+
+                if text_conditions:
+                    combined_conditions = ",".join(text_conditions)
+                    text_query = text_query.or_(combined_conditions)
+
+                    # Apply other non-industry filters
+                    if filters.get("company_type"):
+                        text_query = text_query.eq("company_type", filters["company_type"])
+
+                    text_query = _apply_enriched_filters(text_query, filters, thread_id)
+                    text_query = text_query.range(offset, offset + retrieval_limit - 1)
+
+                    text_result = text_query.execute()
+                    text_companies = text_result.data or []
+
+                    if text_companies:
+                        logger.info(f"📋 [{thread_id}] ONTOLOGY TEXT FALLBACK: {len(text_companies)} companies found via ontology terms")
+                        return text_companies
+                    else:
+                        logger.info(f"📋 [{thread_id}] ONTOLOGY TEXT FALLBACK: 0 results, falling back to label search")
 
         # ═══════════════════════════════════════════════════════════════
-        # PHASE 2: LABEL-BASED QUERY (Fallback)
+        # PHASE 2: LABEL-BASED QUERY (Final Fallback)
         # Use existing ilike/containment logic when keys don't return results
         # ═══════════════════════════════════════════════════════════════
         query = client.table("companies").select("*")
@@ -599,16 +977,18 @@ async def _supabase_exact_match(
                         parts = [p.strip() for p in term.split("&")]
                         keywords.extend(parts)
 
-                    if "artificial intelligence" in term.lower():
-                        keywords.extend(["Artificial Intelligence", "AI"])
-                    if "machine learning" in term.lower():
-                        keywords.extend(["Machine Learning", "ML"])
-                    if "technology" in term.lower():
-                        keywords.append("Technology")
+                    # ONTOLOGY-DRIVEN KEYWORD EXPANSION (replaces hardcoded keywords)
+                    # Get synonyms and keywords from ontology for this term
+                    # This ensures search vocabulary stays in sync with ontology
+                    ontology_keywords = get_ontology_fallback_terms(term)
+                    if ontology_keywords:
+                        # Cap expansion to prevent query explosion (top 5 terms)
+                        keywords.extend(ontology_keywords[:5])
 
                     for keyword in keywords:
-                        if keyword.strip():
-                            industry_conditions.append(f"industries.cs.{{{keyword.strip()}}}")
+                        escaped = _escape_supabase_term(keyword.strip())
+                        if escaped:
+                            industry_conditions.append(f"industries.cs.{{{escaped}}}")
 
                 add_flexible_industry_search(industry_term)
                 if original_term != industry_term:
@@ -686,12 +1066,49 @@ async def _supabase_fuzzy_match(
                 logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED RETRIEVAL: {len(key_companies)} candidates for industry_key={industry_key}")
                 return key_companies
             else:
-                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, falling back to fuzzy label search")
+                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, trying ontology text fallback")
+
+            # ═══════════════════════════════════════════════════════════════
+            # PHASE 1.5: ONTOLOGY TEXT FALLBACK (same as exact_match)
+            # Key match returned 0 → DROP industry_key filter, keep location scope
+            # ═══════════════════════════════════════════════════════════════
+            ontology_terms = get_ontology_fallback_terms(industry_key)
+
+            if ontology_terms:
+                text_query = client.table("companies").select("*")
+
+                # KEEP location scope
+                location_key = normalized_keys.get("location")
+                if location_key:
+                    text_query = text_query.eq("location_key", location_key)
+                elif filters.get("location"):
+                    text_query = text_query.ilike("location", f"%{filters['location']}%")
+
+                # Build OR conditions for ontology terms
+                text_conditions = _build_text_fallback_conditions(ontology_terms, thread_id)
+
+                if text_conditions:
+                    combined_conditions = ",".join(text_conditions)
+                    text_query = text_query.or_(combined_conditions)
+
+                    if filters.get("company_type"):
+                        text_query = text_query.eq("company_type", filters["company_type"])
+
+                    text_query = text_query.range(offset, offset + retrieval_limit - 1)
+                    text_result = text_query.execute()
+                    text_companies = text_result.data or []
+
+                    if text_companies:
+                        logger.info(f"📋 [{thread_id}] FUZZY ONTOLOGY FALLBACK: {len(text_companies)} companies found")
+                        return text_companies
+                    else:
+                        logger.info(f"📋 [{thread_id}] FUZZY ONTOLOGY FALLBACK: 0 results, falling back to label search")
+
         except Exception as e:
             logger.warning(f"⚠️ [{thread_id}] Fuzzy key-based retrieval failed: {e}, falling back to label search")
 
     # ═══════════════════════════════════════════════════════════════
-    # PHASE 2: LABEL-BASED FUZZY QUERY (Fallback)
+    # PHASE 2: LABEL-BASED FUZZY QUERY (Final Fallback)
     # ═══════════════════════════════════════════════════════════════
     companies = []
 
@@ -777,12 +1194,50 @@ async def _supabase_semantic_search(
                 logger.info(f"🔑 [{thread_id}] SEMANTIC KEY-BASED RETRIEVAL: {len(key_companies)} candidates for industry_key={industry_key}")
                 return key_companies
             else:
-                logger.info(f"🔑 [{thread_id}] SEMANTIC KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, falling back to semantic label search")
+                logger.info(f"🔑 [{thread_id}] SEMANTIC KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, trying ontology text fallback")
+
+            # ═══════════════════════════════════════════════════════════════
+            # PHASE 1.5: ONTOLOGY TEXT FALLBACK (same as exact_match)
+            # Key match returned 0 → DROP industry_key filter, keep location scope
+            # ═══════════════════════════════════════════════════════════════
+            ontology_terms = get_ontology_fallback_terms(industry_key)
+
+            if ontology_terms:
+                text_query = client.table("companies").select("*")
+
+                # KEEP location scope
+                location_key = normalized_keys.get("location")
+                if location_key:
+                    text_query = text_query.eq("location_key", location_key)
+                elif filters.get("location"):
+                    text_query = _apply_location_filter(text_query, filters["location"], thread_id)
+
+                # Build OR conditions for ontology terms
+                text_conditions = _build_text_fallback_conditions(ontology_terms, thread_id)
+
+                if text_conditions:
+                    combined_conditions = ",".join(text_conditions)
+                    text_query = text_query.or_(combined_conditions)
+
+                    if filters.get("company_type"):
+                        text_query = text_query.eq("company_type", filters["company_type"])
+
+                    text_query = _apply_enriched_filters(text_query, filters, thread_id)
+                    text_query = text_query.range(offset, offset + retrieval_limit - 1)
+                    text_result = text_query.execute()
+                    text_companies = text_result.data or []
+
+                    if text_companies:
+                        logger.info(f"📋 [{thread_id}] SEMANTIC ONTOLOGY FALLBACK: {len(text_companies)} companies found")
+                        return text_companies
+                    else:
+                        logger.info(f"📋 [{thread_id}] SEMANTIC ONTOLOGY FALLBACK: 0 results, falling back to label search")
+
         except Exception as e:
             logger.warning(f"⚠️ [{thread_id}] Semantic key-based retrieval failed: {e}, falling back to label search")
 
     # ═══════════════════════════════════════════════════════════════
-    # PHASE 2: LABEL-BASED SEMANTIC QUERY (Fallback)
+    # PHASE 2: LABEL-BASED SEMANTIC QUERY (Final Fallback)
     # ═══════════════════════════════════════════════════════════════
 
     # Support both single industry and multiple industries (cross-industry search)
@@ -1083,6 +1538,9 @@ async def _search_supabase_multi_strategy(
         refinement_keywords = filters.get("_refinement_keywords", [])
 
         # Apply unified scoring
+        # Get constraint_strength for layer-aware PREFER handling
+        constraint_strength = filters.get("constraint_strength", {})
+
         for company in unique_companies:
             try:
                 score_result = calculate_simple_score(
@@ -1092,7 +1550,8 @@ async def _search_supabase_multi_strategy(
                     normalization_metadata=None,
                     normalized_keys=normalized_keys,
                     constraint_modifiers=constraint_modifiers,  # P0.5: Enable prefer boosts
-                    refinement_keywords=refinement_keywords  # P0 Anchor Fix: Keyword bonus
+                    refinement_keywords=refinement_keywords,  # P0 Anchor Fix: Keyword bonus
+                    constraint_strength=constraint_strength  # NEW: Layer-aware PREFER handling
                 )
                 company["overall_score"] = score_result["overall_score"]
                 company["key_bonus_total"] = score_result.get("key_bonus_total", 0)
@@ -1648,16 +2107,21 @@ def _rank_companies(
 
     scored_companies = []
 
+    # Get constraint_strength for layer-aware PREFER handling
+    constraint_strength = context.get("constraint_strength", {})
+
     for i, company in enumerate(companies):
         try:
             # PHASE 3 (2025-12): Pass normalization_metadata for ontology-powered bonuses
             # P0.5: Pass normalized_keys and constraint_modifiers for key matching + prefer boosts
             # P0 Anchor Fix: Pass refinement_keywords for keyword bonus scoring
+            # NEW: Pass constraint_strength for layer-aware PREFER handling
             scoring_result = calculate_simple_score(
                 company, profile, thread_id, normalization_metadata,
                 normalized_keys=normalized_keys,
                 constraint_modifiers=constraint_modifiers,
-                refinement_keywords=refinement_keywords
+                refinement_keywords=refinement_keywords,
+                constraint_strength=constraint_strength  # NEW: Layer-aware PREFER handling
             )
 
             # Get base multi-dimensional score
@@ -1993,11 +2457,17 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
         
         if current_search and not force_fresh_search:
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using current_search as primary source (search refinement context)")
-            
+
+            # Check if industry was gated by ontology
+            industry_gated = normalization_metadata.get("field_results", {}).get("target_industry", {}).get("ontology_gated", False)
+            refinement_industry = current_search.get("industry") or normalized.get("target_industry")
+            if not refinement_industry and not industry_gated:
+                refinement_industry = extracted.get("target_industry")  # Only fallback if not gated
+
             search_context = {
                 "intent": intent,
                 "confidence": metadata.get("confidence", 0.5),
-                "target_industry": current_search.get("industry") or normalized.get("target_industry") or extracted.get("target_industry"),
+                "target_industry": refinement_industry,
                 "location": current_search.get("location") or normalized.get("location") or extracted.get("location"),
                 "company_type": current_search.get("company_type") or final_company_type,
                 "company": current_search.get("company_name") or normalized.get("company") or extracted.get("company"),
@@ -2033,8 +2503,14 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
         elif force_fresh_search:
             logger.info(f"🚨 FORCED FRESH SEARCH [{thread_id}]: Context change detected, using fresh extraction")
             
-            final_target_industry = normalized.get("target_industry") or extracted.get("target_industry")
-            logger.info(f"🔍 FRESH SEARCH INDUSTRY [{thread_id}]: final='{final_target_industry}' (normalized='{normalized.get('target_industry')}', extracted='{extracted.get('target_industry')}')")
+            # Check if industry was gated by ontology - if so, do NOT fall back to extracted
+            industry_gated = normalization_metadata.get("field_results", {}).get("target_industry", {}).get("ontology_gated", False)
+            if industry_gated:
+                final_target_industry = None  # Ontology rejected this term - don't use it
+                logger.info(f"🚫 INDUSTRY GATED [{thread_id}]: '{extracted.get('target_industry')}' rejected by ontology, using None")
+            else:
+                final_target_industry = normalized.get("target_industry") or extracted.get("target_industry")
+            logger.info(f"🔍 FRESH SEARCH INDUSTRY [{thread_id}]: final='{final_target_industry}' (normalized='{normalized.get('target_industry')}', extracted='{extracted.get('target_industry')}', gated={industry_gated})")
             
             search_context = {
                 "intent": intent,
@@ -2075,9 +2551,15 @@ def _gather_search_context(state: ConversationState) -> Dict[str, Any]:
             logger.info(f"🚨 FRESH SEARCH CONTEXT [{thread_id}]: industry='{search_context.get('target_industry')}', previous='{search_context.get('previous_industry')}'")
         else:
             logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: No current_search context, using direct extraction")
-            
-            final_target_industry = normalized.get("target_industry") or extracted.get("target_industry")
-            logger.error(f"🔍 TARGET INDUSTRY SELECTION [{thread_id}]: final='{final_target_industry}' (normalized='{normalized.get('target_industry')}', extracted='{extracted.get('target_industry')}')")
+
+            # Check if industry was gated by ontology - if so, do NOT fall back to extracted
+            industry_gated = normalization_metadata.get("field_results", {}).get("target_industry", {}).get("ontology_gated", False)
+            if industry_gated:
+                final_target_industry = None  # Ontology rejected this term - don't use it
+                logger.info(f"🚫 INDUSTRY GATED [{thread_id}]: '{extracted.get('target_industry')}' rejected by ontology, using None")
+            else:
+                final_target_industry = normalized.get("target_industry") or extracted.get("target_industry")
+            logger.info(f"🔍 TARGET INDUSTRY SELECTION [{thread_id}]: final='{final_target_industry}' (normalized='{normalized.get('target_industry')}', extracted='{extracted.get('target_industry')}', gated={industry_gated})")
 
             # ═══════════════════════════════════════════════════════════════
             # DUAL-TERM SEARCH FIX: Extract raw_input from normalization_metadata
@@ -2552,6 +3034,12 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
     if constraint_modifiers:
         params["filters"]["constraint_modifiers"] = constraint_modifiers
         logger.info(f"[{thread_id}] 🔑 P0: Added constraint_modifiers to filters: {constraint_modifiers}")
+
+    # NEW: Pass constraint_strength for layer-aware filtering
+    constraint_strength = normalization_metadata.get("constraint_strength", {})
+    if constraint_strength:
+        params["filters"]["constraint_strength"] = constraint_strength
+        logger.info(f"[{thread_id}] 🔑 LAYER-AWARE: Added constraint_strength to filters: {list(constraint_strength.keys())}")
 
     # P0 Anchor Fix: Pass refinement_keywords for scoring bonus
     refinement_keywords = state.get("refinement_keywords", [])
@@ -3460,6 +3948,64 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
 
         # Add recruiters to processed results for state update
         processed_results["recruiters"] = recruiters if recruiters else []
+
+        # =====================================================================
+        # STEP 6: TIER A JOB MATCHING - Compute tiers based on actual job matching
+        # This is CRITICAL for the constraint strength system to work correctly
+        # Job-level MUST constraints are applied here, NOT at company retrieval
+        # =====================================================================
+        companies_for_tiering = processed_results.get("companies", [])
+        if companies_for_tiering:
+            try:
+                # Get constraint_strength from normalization_metadata
+                normalization_metadata = state.get("normalization_metadata", {})
+                constraint_strength = normalization_metadata.get("constraint_strength", {})
+
+                # Extract job-level MUST constraints for tier matching
+                job_level_fields = [
+                    "target_role", "profession", "skills", "visa",
+                    "work_arrangement", "salary", "career_level", "languages"
+                ]
+                job_constraints = {
+                    field: constraint_strength.get(field, {})
+                    for field in job_level_fields
+                    if constraint_strength.get(field, {}).get("strength") == "MUST"
+                }
+
+                logger.info(f"[{thread_id}] 🎯 TIER A MATCHING: {len(job_constraints)} job-level MUST constraints")
+
+                # Get Supabase client for job fetching
+                supabase_client, client_error = get_supabase_client()
+
+                if supabase_client:
+                    # Compute tiers with actual job matching
+                    tiered_companies = await compute_tier_with_job_matching(
+                        companies=companies_for_tiering,
+                        job_constraints=job_constraints,
+                        client=supabase_client,
+                        thread_id=thread_id
+                    )
+
+                    # Validate all companies have tier + reason (AC4 guardrail)
+                    validate_tiered_companies(tiered_companies)
+
+                    # Sort by tier (A > B > C) then score
+                    sorted_companies = sort_by_tier_then_score(tiered_companies)
+
+                    processed_results["companies"] = sorted_companies
+
+                    # Log tier distribution
+                    tier_counts = {"A": 0, "B": 0, "C": 0}
+                    for c in sorted_companies:
+                        tier = c.get("tier", "C")
+                        tier_counts[tier] = tier_counts.get(tier, 0) + 1
+                    logger.info(f"[{thread_id}] ✅ TIER DISTRIBUTION: A={tier_counts['A']}, B={tier_counts['B']}, C={tier_counts['C']}")
+                else:
+                    logger.warning(f"[{thread_id}] ⚠️ Supabase client unavailable for job matching, skipping tiering")
+
+            except Exception as tier_error:
+                logger.error(f"[{thread_id}] ❌ Tiering error (non-fatal): {tier_error}")
+                # Non-fatal: continue with untiered companies
 
         # GUARDRAIL: In strict mode, filter out companies that don't match the expected industry
         # Note: original_industry is user-provided (target_industry), not derived

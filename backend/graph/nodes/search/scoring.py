@@ -240,7 +240,8 @@ def _calculate_confidence_weighted_bonus(
 def _calculate_key_based_bonus(
     company: Dict[str, Any],
     normalized_keys: Optional[Dict[str, Any]] = None,
-    constraint_modifiers: Optional[Dict[str, str]] = None
+    constraint_modifiers: Optional[Dict[str, str]] = None,
+    constraint_strength: Optional[Dict[str, Dict]] = None  # NEW: Layer-aware constraints
 ) -> Dict[str, float]:
     """
     Calculate bonus based on normalized key matches.
@@ -248,12 +249,17 @@ def _calculate_key_based_bonus(
     TIER 1 (PRIMARY) - Key-based signals are prioritized over text matching.
     These use exact key comparisons for precise matching.
 
-    Priority-ordered bonuses (max 0.42 total base, +0.21 prefer boosts):
+    Priority-ordered bonuses (max 0.62 total base with industry, +0.31 prefer boosts):
+    - industry_key match:      +0.20 base (+0.10 prefer boost = 0.30 max) [NEW - when PREFER]
     - location_key match:      +0.12 base (+0.06 prefer boost = 0.18 max)
     - career_level_key match:  +0.10 base (+0.05 prefer boost = 0.15 max)
     - profession_keys overlap: +0.08 base (+0.04 prefer boost = 0.12 max)
     - language_keys overlap:   +0.06 base (+0.03 prefer boost = 0.09 max)
     - skill_ids overlap:       +0.06 base (+0.03 prefer boost = 0.09 max)
+
+    NEW: Uses constraint_strength {strength, layer, value} for layer-aware PREFER handling.
+    Industry PREFER bonus is critical - when industry is not hard-filtered, we need to
+    rank by industry match in scoring.
 
     P0.5: When constraint_modifiers indicates "prefer" for a field, apply extra
     ranking boost (~50%) when that field matches. This ensures user preferences
@@ -262,18 +268,21 @@ def _calculate_key_based_bonus(
     Args:
         company: Company data with key columns
         normalized_keys: Normalized keys from extraction (location, career_level, profession, language, skills)
-        constraint_modifiers: Dict mapping field names to "must" or "prefer" strictness
+        constraint_modifiers: Dict mapping field names to "must" or "prefer" strictness (legacy)
+        constraint_strength: Dict mapping field names to {strength, layer, value} (new layer-aware)
 
     Returns:
         Dict with individual bonuses, prefer boosts, and total
     """
     bonuses = {
+        "industry_key_bonus": 0.0,  # NEW: Industry bonus when PREFER
         "location_key_bonus": 0.0,
         "career_level_key_bonus": 0.0,
         "profession_keys_bonus": 0.0,
         "language_keys_bonus": 0.0,
         "skill_ids_bonus": 0.0,
-        # P0.5: Track prefer boosts separately for transparency
+        # Track prefer boosts separately for transparency
+        "industry_prefer_boost": 0.0,  # NEW
         "location_prefer_boost": 0.0,
         "career_level_prefer_boost": 0.0,
         "profession_prefer_boost": 0.0,
@@ -288,16 +297,39 @@ def _calculate_key_based_bonus(
 
     # P0.5: Get constraint modifiers (default to empty dict)
     modifiers = constraint_modifiers or {}
+    cs = constraint_strength or {}
+
+    # Helper to check if a field is PREFER (works with both old and new systems)
+    def is_prefer(field: str) -> bool:
+        # New system: constraint_strength[field].strength == "PREFER"
+        if cs.get(field, {}).get("strength") == "PREFER":
+            return True
+        # Also check with "target_" prefix for industry
+        if cs.get(f"target_{field}", {}).get("strength") == "PREFER":
+            return True
+        # Legacy fallback: constraint_modifiers[field] == "prefer"
+        return modifiers.get(field) == "prefer"
+
+    # NEW: Industry match (+0.20 base, +0.10 prefer boost)
+    # CRITICAL: When industry is PREFER (not hard-filtered), we MUST rank by industry match
+    ind_constraint = cs.get("target_industry", {}) or cs.get("industry", {})
+    industry_key = normalized_keys.get("target_industry")
+    if ind_constraint.get("strength") == "PREFER" and industry_key:
+        # Industry is PREFER → not hard-filtered, so we need to score it
+        if company.get("industry_key") == industry_key:
+            bonuses["industry_key_bonus"] = 0.20  # Strong match bonus
+            bonuses["industry_prefer_boost"] = 0.10  # Extra PREFER boost
+            logger.debug(f"Key bonus: industry_key PREFER match ({industry_key}) +0.30 total")
 
     # 1. Location match (+0.12 base, +0.06 prefer boost)
     location_key = normalized_keys.get("location")
     if location_key and company.get("location_key") == location_key:
         bonuses["location_key_bonus"] = 0.12
         logger.debug(f"Key bonus: location_key match ({location_key}) +0.12")
-        # P0.5: Apply prefer boost if user expressed preference
-        if modifiers.get("location") == "prefer":
+        # Apply prefer boost if user expressed preference
+        if is_prefer("location"):
             bonuses["location_prefer_boost"] = 0.06
-            logger.debug(f"P0.5 PREFER BOOST: location +0.06 (total 0.18)")
+            logger.debug(f"PREFER BOOST: location +0.06 (total 0.18)")
 
     # 2. Career level match (+0.10 base, +0.05 prefer boost)
     career_level = normalized_keys.get("career_level")
@@ -353,6 +385,7 @@ def _calculate_key_based_bonus(
 
     # Calculate prefer boost total
     bonuses["prefer_boost_total"] = (
+        bonuses["industry_prefer_boost"] +  # NEW
         bonuses["location_prefer_boost"] +
         bonuses["career_level_prefer_boost"] +
         bonuses["profession_prefer_boost"] +
@@ -362,6 +395,7 @@ def _calculate_key_based_bonus(
 
     # Calculate total (base bonuses + prefer boosts)
     bonuses["total"] = (
+        bonuses["industry_key_bonus"] +  # NEW
         bonuses["location_key_bonus"] +
         bonuses["career_level_key_bonus"] +
         bonuses["profession_keys_bonus"] +
@@ -384,12 +418,14 @@ def calculate_simple_score(
     normalization_metadata: Optional[Dict[str, Any]] = None,
     normalized_keys: Optional[Dict[str, Any]] = None,
     constraint_modifiers: Optional[Dict[str, str]] = None,
-    refinement_keywords: Optional[List[str]] = None
+    refinement_keywords: Optional[List[str]] = None,
+    constraint_strength: Optional[Dict[str, Dict]] = None  # NEW: Layer-aware constraints
 ) -> Dict[str, Any]:
     """
     Calculate company match score based on REAL data fields.
 
-    TIER 1 - KEY-BASED BONUSES (PRIMARY, max 0.42 base + 0.21 prefer boosts):
+    TIER 1 - KEY-BASED BONUSES (PRIMARY, max 0.62 base + 0.31 prefer boosts):
+    - industry_key match:      +0.20 base (+0.10 prefer boost) [NEW - when PREFER]
     - location_key match:      +0.12 base (+0.06 prefer boost)
     - career_level_key match:  +0.10 base (+0.05 prefer boost)
     - profession_keys overlap: +0.08 base (+0.04 prefer boost)
@@ -409,6 +445,9 @@ def calculate_simple_score(
     - Employment share bonus: +0.15 max (profession→industry weights)
     - Confidence weighted bonus: +0.08 max (normalization quality)
 
+    NEW: Uses constraint_strength {strength, layer, value} for layer-aware PREFER handling.
+    Industry PREFER bonus is critical when industry is not hard-filtered.
+
     P0.5: When constraint_modifiers contains "prefer" for a field, apply
     extra ranking boosts to companies that match those preferences.
 
@@ -418,7 +457,8 @@ def calculate_simple_score(
         thread_id: Thread ID for logging
         normalization_metadata: Metadata about normalization confidence
         normalized_keys: Normalized keys from extraction (location, career_level, profession, language, skills)
-        constraint_modifiers: Dict mapping field names to "must" or "prefer" strictness
+        constraint_modifiers: Dict mapping field names to "must" or "prefer" strictness (legacy)
+        constraint_strength: Dict mapping field names to {strength, layer, value} (new layer-aware)
 
     Returns dict with overall_score, dimension_scores, match_quality, explanation
     """
@@ -478,8 +518,11 @@ def calculate_simple_score(
     # TIER 1: KEY-BASED BONUSES (PRIMARY)
     # ============================================
     # These use exact key matches and are prioritized over text matching
-    # P0.5: Pass constraint_modifiers to apply prefer boosts for user preferences
-    key_match_bonuses = _calculate_key_based_bonus(company, normalized_keys, constraint_modifiers)
+    # Pass constraint_strength for layer-aware PREFER handling (industry bonus)
+    # Also pass legacy constraint_modifiers for backward compatibility
+    key_match_bonuses = _calculate_key_based_bonus(
+        company, normalized_keys, constraint_modifiers, constraint_strength
+    )
     score += key_match_bonuses["total"]
 
     # ============================================

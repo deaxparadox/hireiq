@@ -92,6 +92,7 @@ from graph.nodes.extraction.extraction_postprocess import (
     handle_empty_message,
     log_extraction_results,
     check_pending_clarifications,
+    detect_explicit_fields,  # NEW: For constraint strength tracking
     CONFIDENCE_THRESHOLDS,
 )
 
@@ -331,6 +332,11 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             if constraint_modifiers:
                 logger.info(f"🔍 [{thread_id}] Constraint modifiers detected: {constraint_modifiers}")
 
+            # NEW: Detect which fields were EXPLICITLY mentioned vs inferred
+            # This is critical for constraint strength computation in normalization
+            explicit_fields = detect_explicit_fields(enhanced_entities, message, thread_id)
+            logger.info(f"🔍 [{thread_id}] Explicit fields: {explicit_fields}")
+
             # Compile final results (include all required fields for update_state_with_results)
             extraction_results = {
                 "success": True,
@@ -338,6 +344,7 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                 "confidence": calibrated_result['confidence'],
                 "extracted_fields": enhanced_entities,
                 "constraint_modifiers": constraint_modifiers,  # P0: must vs prefer for each field
+                "explicit_fields": explicit_fields,  # NEW: Which fields were explicitly mentioned vs inferred
                 "quality": calibrated_result['quality'],
                 "method": calibrated_result['calibration_method'],
                 "agreement": calibrated_result['agreement'],

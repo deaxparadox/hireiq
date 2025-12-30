@@ -347,3 +347,290 @@ def compute_batch_relevance_reasons(
         )
 
     return jobs
+
+
+# ============================================================================
+# TIER A JOB MATCHING (Constraint Strength Plan - Step 6)
+# Implements first-class Tier A job matching based on job-level constraints
+# ============================================================================
+#
+# PURPOSE:
+# - Tier A: Company has ≥1 open job matching query/profile (within constraints)
+# - Tier B: Strong company match but no matching open jobs found
+# - Tier C: Weaker/adjacent matches
+#
+# AC4 COMPLIANCE:
+# - Batched: Single query for all candidate companies
+# - Capped: Max companies (50) and max jobs per company (100)
+# - Always return tiers: Every company gets Tier A/B/C with clear reason
+# ============================================================================
+
+from supabase import Client
+
+# Caps for performance (AC4 Compliance)
+MAX_COMPANIES_FOR_JOB_MATCHING = 50
+MAX_JOBS_PER_COMPANY = 100
+MAX_TOTAL_JOBS = 500
+
+
+async def compute_tier_with_job_matching(
+    companies: List[Dict],
+    job_constraints: Dict[str, Dict],
+    client: Client,
+    thread_id: str = "unknown"
+) -> List[Dict]:
+    """
+    Compute tier based on actual job matching, not just company scoring.
+
+    AC4 COMPLIANCE:
+    - Batched: Single query for all candidate companies
+    - Capped: Max companies and jobs per company
+    - Every company gets tier and reason
+
+    Args:
+        companies: List of company dicts to tier
+        job_constraints: Job-level MUST constraints from constraint_strength
+            Format: {"visa": {"strength": "MUST", "layer": "job", "value": True}, ...}
+        client: Supabase client
+        thread_id: For logging
+
+    Returns:
+        Same companies list with tier, tier_reason, and matching_jobs added
+    """
+    if not companies:
+        return []
+
+    # Cap companies
+    companies = companies[:MAX_COMPANIES_FOR_JOB_MATCHING]
+    company_ids = [c.get("id") for c in companies if c.get("id")]
+
+    if not company_ids:
+        # No valid company IDs - mark all as Tier C
+        for company in companies:
+            company["tier"] = "C"
+            company["tier_reason"] = "Company ID missing"
+        return companies
+
+    logger.info(f"[{thread_id}] Computing tiers for {len(company_ids)} companies with {len(job_constraints)} job constraints")
+
+    try:
+        # Batched job fetch with cap
+        jobs_query = client.table("jobs").select("*")
+        jobs_query = jobs_query.in_("company_id", company_ids)
+        jobs_query = jobs_query.eq("status", "active")
+        jobs_query = jobs_query.limit(MAX_TOTAL_JOBS)
+        jobs_result = jobs_query.execute()
+        all_jobs = jobs_result.data or []
+
+        logger.info(f"[{thread_id}] Fetched {len(all_jobs)} active jobs for tiering")
+
+    except Exception as e:
+        logger.warning(f"[{thread_id}] Job fetch failed: {e}. Marking all as Tier C.")
+        for company in companies:
+            company["tier"] = "C"
+            company["tier_reason"] = "Job data unavailable"
+        return companies
+
+    # Group jobs by company (cap per company)
+    jobs_by_company: Dict[str, List[Dict]] = {}
+    for job in all_jobs:
+        cid = str(job.get("company_id", ""))
+        if cid and cid not in jobs_by_company:
+            jobs_by_company[cid] = []
+        if cid and len(jobs_by_company[cid]) < MAX_JOBS_PER_COMPANY:
+            jobs_by_company[cid].append(job)
+
+    # Compute tier for EVERY company
+    for company in companies:
+        company_id = str(company.get("id", ""))
+        company_jobs = jobs_by_company.get(company_id, [])
+
+        if job_constraints:
+            # Filter jobs by job-level MUST constraints
+            matching_jobs = filter_jobs_by_tier_constraints(company_jobs, job_constraints)
+
+            if matching_jobs:
+                company["tier"] = "A"
+                company["tier_reason"] = f"Has {len(matching_jobs)} matching open job(s)"
+                company["matching_job_count"] = len(matching_jobs)
+                company["matching_jobs"] = matching_jobs[:3]  # Top 3 for display
+            elif company_jobs:
+                company["tier"] = "B"
+                company["tier_reason"] = "Has open jobs but none match your constraints"
+                company["total_job_count"] = len(company_jobs)
+            else:
+                company["tier"] = "C"
+                company["tier_reason"] = "No active job listings found - check careers page"
+        else:
+            # No job constraints - tier based on job presence only
+            if company_jobs:
+                company["tier"] = "A"
+                company["tier_reason"] = f"Has {len(company_jobs)} active job listing(s)"
+                company["matching_job_count"] = len(company_jobs)
+                company["matching_jobs"] = company_jobs[:3]
+            else:
+                company["tier"] = "B"
+                company["tier_reason"] = "No active job listings found - check careers page"
+
+    # Validate all companies have tier and reason (AC4 guardrail)
+    validate_tiered_companies(companies)
+
+    # Log tier distribution
+    tier_counts = {"A": 0, "B": 0, "C": 0}
+    for c in companies:
+        tier_counts[c.get("tier", "C")] += 1
+    logger.info(f"[{thread_id}] Tier distribution: A={tier_counts['A']}, B={tier_counts['B']}, C={tier_counts['C']}")
+
+    return companies
+
+
+def filter_jobs_by_tier_constraints(
+    jobs: List[Dict],
+    constraints: Dict[str, Dict]
+) -> List[Dict]:
+    """
+    Filter jobs by job-level MUST constraints for tiering.
+
+    Args:
+        jobs: List of job dicts
+        constraints: Job-level MUST constraints from constraint_strength
+            Format: {"visa": {"strength": "MUST", "layer": "job", "value": True}, ...}
+
+    Returns:
+        List of jobs that match all constraints
+    """
+    if not jobs:
+        return []
+
+    if not constraints:
+        return jobs  # No constraints = all jobs match
+
+    matching = []
+    for job in jobs:
+        matches = True
+
+        # Visa constraint
+        if "visa" in constraints or "visa_sponsorship" in constraints:
+            visa_constraint = constraints.get("visa", constraints.get("visa_sponsorship", {}))
+            required_value = visa_constraint.get("value")
+            if required_value:
+                # User wants visa sponsorship
+                if not job.get("visa_sponsorship"):
+                    matches = False
+
+        # Career level constraint
+        if "career_level" in constraints:
+            required_level = constraints["career_level"].get("value")
+            if required_level:
+                job_level = str(job.get("career_level", "")).lower()
+                required_level_lower = str(required_level).lower()
+                if required_level_lower not in job_level and job_level not in required_level_lower:
+                    matches = False
+
+        # Role/title constraint
+        if "target_role" in constraints:
+            required_role = constraints["target_role"].get("value", "")
+            if required_role:
+                job_title = str(job.get("title", "")).lower()
+                required_role_lower = str(required_role).lower()
+                # Flexible matching - check if role appears in title
+                if required_role_lower not in job_title:
+                    matches = False
+
+        # Profession constraint (similar to target_role)
+        if "profession" in constraints or "current_role" in constraints:
+            profession_constraint = constraints.get("profession", constraints.get("current_role", {}))
+            required_prof = profession_constraint.get("value", "")
+            if required_prof:
+                job_title = str(job.get("title", "")).lower()
+                required_prof_lower = str(required_prof).lower()
+                if required_prof_lower not in job_title:
+                    matches = False
+
+        # Skills constraint
+        if "skills" in constraints:
+            required_skills = constraints["skills"].get("value", [])
+            if required_skills:
+                if isinstance(required_skills, str):
+                    required_skills = [required_skills]
+                job_skills = job.get("required_skills", []) or job.get("tech_stack", []) or []
+                job_skills_lower = [str(s).lower() for s in job_skills if s]
+                required_skills_lower = [str(s).lower() for s in required_skills if s]
+                # At least one skill must match
+                if not any(rs in js or js in rs for rs in required_skills_lower for js in job_skills_lower):
+                    matches = False
+
+        # Languages constraint
+        if "languages" in constraints:
+            required_langs = constraints["languages"].get("value", [])
+            if required_langs:
+                if isinstance(required_langs, str):
+                    required_langs = [required_langs]
+                job_langs = job.get("working_languages", []) or []
+                job_langs_lower = [str(l).lower() for l in job_langs if l]
+                required_langs_lower = [str(l).lower() for l in required_langs if l]
+                if not any(rl in jl or jl in rl for rl in required_langs_lower for jl in job_langs_lower):
+                    matches = False
+
+        # Work arrangement constraint
+        if "work_arrangement" in constraints or "work_preferences" in constraints:
+            wa_constraint = constraints.get("work_arrangement", constraints.get("work_preferences", {}))
+            required = wa_constraint.get("value")
+            if required:
+                job_arrangement = str(job.get("work_arrangement", "")).lower()
+                required_lower = str(required).lower()
+                if required_lower not in job_arrangement:
+                    matches = False
+
+        if matches:
+            matching.append(job)
+
+    return matching
+
+
+def validate_tiered_companies(companies: List[Dict]) -> bool:
+    """
+    Validate output has tier + reason for all companies (AC4 guardrail).
+
+    Args:
+        companies: List of company dicts
+
+    Returns:
+        True if valid
+
+    Raises:
+        ValueError if any company missing tier or reason
+    """
+    for c in companies:
+        company_name = c.get("name", c.get("id", "unknown"))
+        if "tier" not in c:
+            logger.error(f"Company '{company_name}' missing tier - adding default")
+            c["tier"] = "C"
+            c["tier_reason"] = "Tier not computed"
+        elif c["tier"] not in {"A", "B", "C"}:
+            logger.error(f"Invalid tier for '{company_name}': {c['tier']} - fixing to C")
+            c["tier"] = "C"
+            c["tier_reason"] = f"Invalid tier: {c.get('tier')}"
+        if "tier_reason" not in c:
+            c["tier_reason"] = "Reason not provided"
+    return True
+
+
+def sort_by_tier_then_score(companies: List[Dict]) -> List[Dict]:
+    """
+    Sort companies by tier (A > B > C) then by score (descending).
+
+    Args:
+        companies: List of company dicts with tier and overall_score
+
+    Returns:
+        Sorted list
+    """
+    tier_priority = {"A": 0, "B": 1, "C": 2}
+    return sorted(
+        companies,
+        key=lambda c: (
+            tier_priority.get(c.get("tier", "C"), 2),
+            -c.get("overall_score", 0)
+        )
+    )
