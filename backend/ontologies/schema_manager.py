@@ -38,6 +38,7 @@ class LocationNormalizationResult:
     method: str = 'exact'
     region_type: Optional[str] = None  # 'city', 'region', 'country', 'remote'
     country: Optional[str] = None
+    region_key: Optional[str] = None  # The ontology key for the matched region (e.g., 'london', 'silicon_valley')
     synonyms: list = None
     metadata: Dict[str, Any] = None
     
@@ -574,9 +575,9 @@ class LocationSchemaManager:
             synonyms = country_data.get('synonyms', [])
             
             # Exact match on country name or synonyms
-            if (canonical_name.lower() == term_lower or 
+            if (canonical_name.lower() == term_lower or
                 any(syn.lower() == term_lower for syn in synonyms)):
-                
+
                 # Return all cities in that country
                 country_mapping = country_data.get('country_mapping', {})
                 if country_mapping.get('includes_all_regions'):
@@ -587,6 +588,7 @@ class LocationSchemaManager:
                         method='country_exact_match',
                         region_type='country',
                         country=canonical_name,
+                        region_key=country_key,  # The ontology key (e.g., 'united_kingdom')
                         synonyms=synonyms
                     )
         
@@ -607,11 +609,12 @@ class LocationSchemaManager:
                         original=original_term,
                         confidence=0.95,
                         method='region_exact_match',
-                        region_type='region', 
+                        region_type='region',
                         country=country_name,
+                        region_key=region_key,  # The ontology key (e.g., 'london')
                         synonyms=region_synonyms
                     )
-                
+
                 # Synonym matching on region
                 if any(syn.lower() == term_lower for syn in region_synonyms):
                     return LocationNormalizationResult(
@@ -621,9 +624,10 @@ class LocationSchemaManager:
                         method='region_synonym_match',
                         region_type='region',
                         country=country_name,
+                        region_key=region_key,  # The ontology key (e.g., 'london')
                         synonyms=region_synonyms
                     )
-                
+
                 # Keyword fuzzy matching
                 if any(keyword.lower() in term_lower for keyword in region_keywords if len(keyword) > 2):
                     return LocationNormalizationResult(
@@ -633,6 +637,7 @@ class LocationSchemaManager:
                         method='region_keyword_match',
                         region_type='region',
                         country=country_name,
+                        region_key=region_key,  # The ontology key (e.g., 'london')
                         synonyms=region_synonyms
                     )
         

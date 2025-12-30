@@ -735,11 +735,22 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
         has_company_type = bool(search_ctx.company_type)
         has_company_name = bool(search_ctx.company_name)
 
-        has_any_criteria = has_industry or has_location or has_role or has_company_type or has_company_name
+        # CRITICAL FIX (2024-12-30): Also check extracted_fields for job-level constraints
+        # These are valid search criteria even without industry/location
+        extracted = state.get("extracted_fields", {})
+        has_visa = bool(extracted.get("visa_sponsorship") or extracted.get("visa"))
+        has_skills = bool(extracted.get("skills"))
+        has_career_level = bool(extracted.get("career_level"))
+        has_work_arrangement = bool(extracted.get("work_arrangement") or extracted.get("remote"))
+
+        has_any_criteria = (
+            has_industry or has_location or has_role or has_company_type or has_company_name or
+            has_visa or has_skills or has_career_level or has_work_arrangement
+        )
 
         # DEBUG: Log SearchContext for vague search detection
         logger.info(f"[{thread_id}] VAGUE SEARCH CHECK - SearchContext: {search_ctx}")
-        logger.info(f"[{thread_id}] VAGUE SEARCH CHECK - has_industry={has_industry}, has_location={has_location}, has_any_criteria={has_any_criteria}")
+        logger.info(f"[{thread_id}] VAGUE SEARCH CHECK - has_industry={has_industry}, has_location={has_location}, has_visa={has_visa}, has_any_criteria={has_any_criteria}")
 
         if not has_any_criteria and intent_data.get("intent") == "search_companies":
             decision["route"] = "clarification"

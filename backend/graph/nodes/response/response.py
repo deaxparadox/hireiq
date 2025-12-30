@@ -380,7 +380,33 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         # No companies at all
         companies_to_display = []
         logger.info(f"[{thread_id}] ⚠️ No companies available")
-    
+
+    # ==========================================================================
+    # TIER GUARDRAIL: Ensure every company has tier and tier_reason (2024-12-30)
+    # This is the last line of defense before panel_data is serialized to UI
+    # ==========================================================================
+    for company in companies_to_display:
+        if "tier" not in company or not company.get("tier"):
+            has_id = bool(company.get("id") or company.get("company_id"))
+            company["tier"] = "B" if has_id else "C"
+            company["tier_reason"] = "Tier not computed - fallback applied"
+            logger.warning(
+                f"[{thread_id}] ⚠️ TIER GUARDRAIL: {company.get('name', 'Unknown')} "
+                f"missing tier, set to {company['tier']}"
+            )
+        if "tier_reason" not in company or not company.get("tier_reason"):
+            company["tier_reason"] = f"Tier {company.get('tier', 'C')} company"
+
+    # Log tier distribution for audit
+    if companies_to_display:
+        tier_counts = {"A": 0, "B": 0, "C": 0}
+        for c in companies_to_display:
+            tier_counts[c.get("tier", "C")] += 1
+        logger.info(
+            f"[{thread_id}] 📊 PANEL TIER AUDIT: A={tier_counts['A']}, "
+            f"B={tier_counts['B']}, C={tier_counts['C']}"
+        )
+
     if companies_to_display:
         context = state.get("conversation_context", {})
         metadata = state.get("extraction_metadata", {})

@@ -34,8 +34,11 @@ import logging
 # Phase 4: Import from domains/ (facade re-exports from original locations)
 from domains.search import search_companies_supabase, update_search_context_after_search
 
-# Import tiering service (single shared contract)
-from services.company_tiering_service import compute_company_tiers, MatchingContext
+# Import job-based tiering (uses actual job constraints for Tier A/B/C)
+from services.job_matching_service import compute_tier_with_job_matching
+
+# Import supabase client for job queries
+from graph.nodes.search.utils import get_supabase_client
 
 # Import error handling
 from middleware.error_handler import global_error_handler
@@ -49,10 +52,15 @@ async def _apply_tiering(
     thread_id: str
 ) -> list:
     """
-    Apply Tier A/B/C to companies using the shared tiering service.
+    Apply Tier A/B/C to companies using job-level constraints.
 
-    This is the ONLY place chat-derived companies get tiered.
-    Uses origin="chat" since this is in the chat search pipeline.
+    CRITICAL FIX (2024-12-30):
+    - Reads constraint_strength from normalization_metadata
+    - Extracts job-level MUST constraints (layer == "job")
+    - Uses compute_tier_with_job_matching for actual job matching
+    - Tier A = has matching jobs (meets MUST constraints)
+    - Tier B = has jobs but none match constraints
+    - Tier C = no jobs or company not in DB
 
     Args:
         state: Current conversation state
@@ -63,72 +71,102 @@ async def _apply_tiering(
         List of tiered companies (A -> B -> C order)
     """
     try:
-        # Build matching context for tiering (origin="chat" for chat pipeline)
-        context = state.get("conversation_context", {})
-        profile = state.get("profile", {})
-        search_context = context.get("search_context", {})
+        # ======================================================================
+        # STEP 1: Extract job-level constraints from constraint_strength
+        # ======================================================================
+        normalization_metadata = state.get("normalization_metadata", {})
+        constraint_strength = normalization_metadata.get("constraint_strength", {})
 
-        matching_context: MatchingContext = {
-            "origin": "chat",
-            "query": search_context.get("query", state.get("current_message", "")),
-            "intent": search_context.get("intent"),
-            "filters": search_context.get("filters", {}),
-            "user_profile": profile
-        }
+        # Extract ONLY job-level constraints (layer == "job")
+        job_constraints = {}
+        for field, cs in constraint_strength.items():
+            if isinstance(cs, dict) and cs.get("layer") == "job":
+                job_constraints[field] = cs
 
-        # Compute tiers using the shared service (same as browse endpoint)
-        tiered_companies = await compute_company_tiers(
+        logger.info(f"[{thread_id}] 🎯 Job-level constraints for tiering: {list(job_constraints.keys())}")
+        if job_constraints:
+            for field, cs in job_constraints.items():
+                logger.info(f"[{thread_id}]   - {field}: strength={cs.get('strength')}, value={cs.get('value')}")
+
+        # ======================================================================
+        # STEP 2: Get Supabase client for job queries
+        # ======================================================================
+        supabase_client, client_error = get_supabase_client()
+
+        if not supabase_client:
+            logger.warning(f"[{thread_id}] Supabase unavailable: {client_error}. Using fallback tiering.")
+            return _fallback_tiering(companies, thread_id)
+
+        # ======================================================================
+        # STEP 3: Call job-based tiering (REPLACES compute_company_tiers)
+        # ======================================================================
+        tiered_companies = await compute_tier_with_job_matching(
             companies=companies,
-            matching_context=matching_context,
-            max_companies=10  # Chat panel limit
+            job_constraints=job_constraints,
+            client=supabase_client,
+            thread_id=thread_id
         )
 
         # Log tier distribution
         tier_a = sum(1 for c in tiered_companies if c.get("tier") == "A")
         tier_b = sum(1 for c in tiered_companies if c.get("tier") == "B")
         tier_c = sum(1 for c in tiered_companies if c.get("tier") == "C")
-        logger.info(f"[{thread_id}] Tier distribution: A={tier_a}, B={tier_b}, C={tier_c}")
+        logger.info(f"[{thread_id}] ✅ Tier distribution: A={tier_a}, B={tier_b}, C={tier_c}")
 
         # ======================================================================
-        # POST-TIERING INVARIANT CHECK: company_id → never tier=C or source=llm
+        # STEP 4: Sort by tier (A > B > C) then by score
+        # ======================================================================
+        tier_order = {"A": 0, "B": 1, "C": 2}
+        tiered_companies.sort(
+            key=lambda c: (
+                tier_order.get(c.get("tier", "C"), 2),
+                -(c.get("overall_score", 0) or 0)
+            )
+        )
+
+        # ======================================================================
+        # POST-TIERING: Set source and origin fields for UI
         # ======================================================================
         for company in tiered_companies:
             cid = company.get("company_id") or company.get("id")
             if cid:
-                # INVARIANT: DB company cannot have source=llm or tier=C
-                if company.get("source") == "llm":
-                    logger.error(
-                        f"[{thread_id}] 🚨 INVARIANT VIOLATION: DB company {company.get('name')} "
-                        f"has source='llm' (expected 'db')"
-                    )
-                    assert False, f"INVARIANT VIOLATION: DB company {company.get('name')} has source='llm'"
+                company["source"] = "db"
+                company["is_verified"] = True
+            else:
+                company["source"] = "llm"
+                company["is_verified"] = False
+            company["origin"] = "chat"
 
-                if company.get("tier") == "C":
-                    logger.error(
-                        f"[{thread_id}] 🚨 INVARIANT VIOLATION: DB company {company.get('name')} "
-                        f"has tier='C' (expected 'A' or 'B')"
-                    )
-                    assert False, f"INVARIANT VIOLATION: DB company {company.get('name')} has tier='C'"
-
-                logger.info(
-                    f"[{thread_id}] ✅ TIERING INVARIANT: {company.get('name')} "
-                    f"tier={company.get('tier')}, source={company.get('source')}, id={cid}"
-                )
+            logger.debug(
+                f"[{thread_id}] Company: {company.get('name')} "
+                f"tier={company.get('tier')}, reason={company.get('tier_reason')}"
+            )
 
         return tiered_companies
 
     except Exception as e:
-        logger.error(f"[{thread_id}] Tiering failed: {e}, returning untiered companies")
-        # Fallback: Add default tier fields to avoid breaking downstream
-        for c in companies:
-            if "tier" not in c:
-                c["tier"] = "C" if not (c.get("id") or c.get("company_id")) else "B"
-                c["is_verified"] = bool(c.get("id") or c.get("company_id"))
-                c["has_matching_jobs"] = False
-                c["matching_job_count"] = 0
-                c["source"] = "db" if c.get("id") or c.get("company_id") else "llm"
-                c["origin"] = "chat"
-        return companies
+        logger.error(f"[{thread_id}] Tiering failed: {e}, using fallback")
+        return _fallback_tiering(companies, thread_id)
+
+
+def _fallback_tiering(companies: list, thread_id: str) -> list:
+    """
+    Fallback tiering when job matching is unavailable.
+    Ensures every company has tier and tier_reason (guardrail).
+    """
+    for c in companies:
+        has_id = bool(c.get("id") or c.get("company_id"))
+        if "tier" not in c:
+            c["tier"] = "B" if has_id else "C"
+            c["tier_reason"] = "DB company (jobs not checked)" if has_id else "Company not verified in DB"
+        c["is_verified"] = has_id
+        c["has_matching_jobs"] = False
+        c["matching_job_count"] = 0
+        c["source"] = "db" if has_id else "llm"
+        c["origin"] = "chat"
+
+    logger.info(f"[{thread_id}] Fallback tiering applied to {len(companies)} companies")
+    return companies
 
 
 async def execute_search_node(

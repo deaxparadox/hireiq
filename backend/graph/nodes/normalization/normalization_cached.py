@@ -295,9 +295,9 @@ async def cached_location_normalization(field_value_lower: str, original_value: 
                 else:
                     normalized_value = str(original_value).title()
 
-            # CRITICAL FIX: Derive location anchor key for anchor locking
-            # Cities resolve to country key (Amsterdam → netherlands)
-            # Countries use their own key (Netherlands → netherlands)
+            # CRITICAL FIX: Use region_key directly from normalization result
+            # Cities use city key (London → london)
+            # Countries use country key (Netherlands → netherlands)
             # Remote/global → None (work_mode, not location anchor)
             # Only ontology-approved values become anchor keys
             location_key = None
@@ -305,15 +305,19 @@ async def cached_location_normalization(field_value_lower: str, original_value: 
                 # Remote/global is work_mode, NOT a location anchor
                 location_key = None
                 logger.info(f"LOCATION KEY: '{original_value}' -> None (remote/global is work_mode, not location anchor)")
+            elif result.region_key:
+                # Use the ontology key directly (e.g., 'london', 'silicon_valley', 'united_kingdom')
+                location_key = result.region_key
+                logger.info(f"LOCATION KEY: '{original_value}' -> key='{location_key}' (region_key from ontology, region_type={result.region_type})")
             elif result.country:
-                # Use country as anchor key (lowercase, underscored)
+                # Fallback: derive key from country name (for backwards compatibility)
                 location_key = result.country.lower().replace(" ", "_").replace("-", "_")
-                logger.info(f"LOCATION KEY: '{original_value}' -> key='{location_key}' (country={result.country}, region_type={result.region_type})")
+                logger.info(f"LOCATION KEY: '{original_value}' -> key='{location_key}' (fallback from country={result.country})")
             elif result.normalized_locations:
-                # Ontology matched but no country - use first normalized location
+                # Ontology matched but no region_key or country - use first normalized location
                 first_loc = result.normalized_locations[0] if isinstance(result.normalized_locations, list) else result.normalized_locations
                 location_key = str(first_loc).lower().replace(" ", "_").replace("-", "_")
-                logger.info(f"LOCATION KEY: '{original_value}' -> key='{location_key}' (from normalized_locations, no country)")
+                logger.info(f"LOCATION KEY: '{original_value}' -> key='{location_key}' (from normalized_locations, no region_key)")
 
             return {
                 "success": True,
