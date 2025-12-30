@@ -34,11 +34,16 @@ MATCHING_THRESHOLDS = {
 # ============================================
 
 # Search strategy configuration with weights and timeouts
+# REFACTORED (2024-12-30): text_search is now PRIMARY strategy
+# - Uses ontology synonyms+keywords for text matching
+# - Location: MUST filter (key-based)
+# - Industry: Soft filter via text search
 SEARCH_STRATEGIES = {
-    "exact_match": {"weight": 1.0, "timeout": 5.0, "enabled": True},
-    "fuzzy_match": {"weight": 0.8, "timeout": 7.0, "enabled": True},
-    "semantic_search": {"weight": 0.9, "timeout": 10.0, "enabled": True},
-    "broad_search": {"weight": 0.6, "timeout": 5.0, "enabled": False}  # Disabled by default
+    "text_search": {"weight": 1.0, "timeout": 5.0, "enabled": True},  # PRIMARY
+    "exact_match": {"weight": 0.9, "timeout": 5.0, "enabled": True},
+    "fuzzy_match": {"weight": 0.7, "timeout": 7.0, "enabled": True},
+    "semantic_search": {"weight": 0.5, "timeout": 10.0, "enabled": False},  # DISABLED: redundant with text_search
+    "broad_search": {"weight": 0.4, "timeout": 5.0, "enabled": False}
 }
 
 # Performance thresholds

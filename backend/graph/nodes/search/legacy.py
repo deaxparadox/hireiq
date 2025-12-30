@@ -178,125 +178,12 @@ def _normalize_company_name(name: str) -> str:
 MAX_FALLBACK_TERMS = 15
 
 # ============================================================================
-# RETRIEVAL SAFETY CACHE (AC3 Compliance)
-# Evidence-based check for whether industry_key is safe to use as hard filter
-# Per-request cache to avoid repeated DB queries
+# RETRIEVAL SAFETY CACHE - DEPRECATED (2024-12-30)
+# Industry is now ALWAYS a soft filter/boost via text_search strategy.
+# This avoids complex PENDING_RETRIEVAL_CHECK → MUST/PREFER logic.
 # ============================================================================
 
-MIN_RETRIEVAL_THRESHOLD = 10  # K = minimum candidates needed for retrieval-safe
-
-
-class RetrievalSafetyCache:
-    """
-    Request-scoped cache for retrieval_safe checks.
-
-    AC3 COMPLIANCE:
-    - Evidence-based: Actual DB count >= K, not "fallback terms exist"
-    - Cached per request: Don't re-query DB for same industry+location in same request
-    - Scoped to MUST location only: Only apply location filter if location is MUST
-    """
-
-    def __init__(self):
-        self._cache: Dict[Tuple[str, Optional[str]], bool] = {}
-
-    def is_retrieval_safe(
-        self,
-        industry_key: str,
-        location_key: Optional[str],
-        client: Client,
-        threshold: int = MIN_RETRIEVAL_THRESHOLD,
-        thread_id: str = "unknown"
-    ) -> bool:
-        """
-        Check if industry_key is safe to use as hard filter.
-
-        Evidence-based: Requires actual DB count >= threshold.
-
-        Args:
-            industry_key: The normalized industry key
-            location_key: The location key (only passed if location is MUST)
-            client: Supabase client
-            threshold: Minimum candidates needed
-            thread_id: For logging
-
-        Returns:
-            True if safe to use as hard filter
-        """
-        cache_key = (industry_key, location_key)
-
-        if cache_key in self._cache:
-            cached = self._cache[cache_key]
-            logger.debug(f"[{thread_id}] RetrievalSafetyCache HIT: {cache_key} = {cached}")
-            return cached
-
-        # Evidence-based check: actual DB count
-        is_safe = self._check_db_coverage(
-            industry_key, location_key, client, threshold, thread_id
-        )
-
-        self._cache[cache_key] = is_safe
-        logger.info(f"[{thread_id}] RetrievalSafetyCache MISS: {cache_key} = {is_safe}")
-        return is_safe
-
-    def _check_db_coverage(
-        self,
-        industry_key: str,
-        location_key: Optional[str],
-        client: Client,
-        threshold: int,
-        thread_id: str
-    ) -> bool:
-        """
-        Evidence-based check using key-based OR text-based search.
-
-        ENHANCED (2024-12-30): Replaced crosswalk with ontology synonyms+keywords.
-        If key-based search returns < threshold, tries text-based search with
-        ontology terms to catch companies tagged with different keys but
-        mentioning the industry in text fields.
-        """
-        try:
-            # 1. Try key-based count first (fast path)
-            query = client.table("companies").select("id")
-            query = query.eq("industry_key", industry_key)
-
-            if location_key:
-                query = query.eq("location_key", location_key)
-
-            result = query.limit(threshold).execute()
-            count = len(result.data) if result.data else 0
-
-            if count >= threshold:
-                logger.info(f"[{thread_id}] industry_key='{industry_key}' is retrieval-safe ({count} >= {threshold})")
-                return True
-
-            # 2. Key-based insufficient - try text-based search with ontology synonyms+keywords
-            # This catches companies tagged 'computer_systems' that mention 'AI' in text
-            ontology_terms = get_ontology_fallback_terms(industry_key)
-            if ontology_terms:
-                # Use top 5 terms for counting (efficiency)
-                text_conditions = _build_text_fallback_conditions(ontology_terms[:5], thread_id)
-                if text_conditions:
-                    text_query = client.table("companies").select("id")
-                    if location_key:
-                        text_query = text_query.eq("location_key", location_key)
-
-                    combined_conditions = ",".join(text_conditions)
-                    text_query = text_query.or_(combined_conditions).limit(threshold)
-
-                    text_result = text_query.execute()
-                    text_count = len(text_result.data) if text_result.data else 0
-
-                    if text_count >= threshold:
-                        logger.info(f"[{thread_id}] TEXT-SEARCH retrieval-safe for '{industry_key}' ({text_count} >= {threshold}) via ontology terms")
-                        return True
-
-            logger.info(f"[{thread_id}] industry_key='{industry_key}' NOT retrieval-safe (< {threshold} candidates)")
-            return False
-
-        except Exception as e:
-            logger.warning(f"[{thread_id}] RetrievalSafetyCache error: {e}")
-            return False  # Fail safe: treat as not retrieval-safe
-
+# REMOVED: RetrievalSafetyCache class - no longer needed with text_search as primary
 
 # Job-level constraint fields (NOT applied as company hard filters)
 JOB_LEVEL_CONSTRAINT_FIELDS = {
@@ -806,39 +693,22 @@ async def _supabase_exact_match(
             logger.info(f"[{thread_id}] Using layer-aware constraint_strength: {list(constraint_strength.keys())}")
 
         # ═══════════════════════════════════════════════════════════════
-        # STEP 4a: RESOLVE PENDING_RETRIEVAL_CHECK FOR INDUSTRY
-        # This MUST happen at search entry because we have Supabase client
+        # STEP 4a: INDUSTRY IS ALWAYS PREFER (Soft Filter/Boost)
+        # SIMPLIFIED (2024-12-30): With text_search as primary strategy,
+        # industry is always a soft filter. No more PENDING_RETRIEVAL_CHECK.
         # ═══════════════════════════════════════════════════════════════
         ind_constraint = constraint_strength.get("target_industry", {}) or constraint_strength.get("industry", {})
-        if ind_constraint.get("strength") == "PENDING_RETRIEVAL_CHECK":
+        if ind_constraint.get("strength") in ("PENDING_RETRIEVAL_CHECK", "MUST"):
+            # Always resolve to PREFER - text_search handles industry matching
             industry_key = ind_constraint.get("value")
-            # Only scope to location if location is MUST
-            loc_constraint = constraint_strength.get("location", {})
-            location_scope = loc_constraint.get("value") if loc_constraint.get("strength") == "MUST" else None
-
-            # Evidence-based check with per-request cache
-            retrieval_cache = RetrievalSafetyCache()
-            is_safe = retrieval_cache.is_retrieval_safe(
-                industry_key=industry_key,
-                location_key=location_scope,
-                client=client,
-                threshold=MIN_RETRIEVAL_THRESHOLD,
-                thread_id=thread_id
-            )
-
-            # Resolve PENDING → MUST or PREFER
-            if is_safe:
-                ind_constraint["strength"] = "MUST"
-                logger.info(f"🔑 [{thread_id}] Industry '{industry_key}' is retrieval-safe → MUST")
-            else:
-                ind_constraint["strength"] = "PREFER"
-                logger.info(f"🔑 [{thread_id}] Industry '{industry_key}' NOT retrieval-safe → PREFER")
+            ind_constraint["strength"] = "PREFER"
+            logger.info(f"📊 [{thread_id}] Industry '{industry_key}' → PREFER (text_search primary)")
 
             # Update in constraint_strength
             if "target_industry" in constraint_strength:
-                constraint_strength["target_industry"]["strength"] = ind_constraint["strength"]
+                constraint_strength["target_industry"]["strength"] = "PREFER"
             elif "industry" in constraint_strength:
-                constraint_strength["industry"]["strength"] = ind_constraint["strength"]
+                constraint_strength["industry"]["strength"] = "PREFER"
 
         # ═══════════════════════════════════════════════════════════════
         # STEP 4b: APPLY COMPANY-LEVEL CONSTRAINTS AS HARD FILTERS
@@ -1060,10 +930,80 @@ async def _supabase_exact_match(
 
         logger.info(f"✅ [{thread_id}] Enhanced exact match returned {len(companies)} companies")
         return companies
-        
+
     except Exception as e:
         logger.error(f"❌ [{thread_id}] Enhanced exact match failed: {e}")
         return []
+
+
+# ============================================
+# PRIMARY TEXT SEARCH STRATEGY (2024-12-30)
+# Uses ontology synonyms+keywords as the main search mechanism
+# Location: MUST filter (key-based, reliable)
+# Industry: Soft filter via text search (catches mismatched keys)
+# ============================================
+
+async def _supabase_text_search(
+    client: Client,
+    filters: Dict,
+    limit: int,
+    offset: int,
+    thread_id: str
+) -> List[Dict]:
+    """
+    Primary text-based search using ontology synonyms+keywords.
+
+    This is the main search strategy that:
+    1. Always applies location_key as MUST filter (reliable key match)
+    2. Uses ontology terms for text search on name/industries/description
+    3. Catches companies with mismatched industry_key but matching text
+
+    Example: "AI companies in London" finds companies tagged 'computer_systems'
+    that mention 'AI' or 'machine learning' in their text fields.
+    """
+    logger.info(f"🔍 [{thread_id}] PRIMARY TEXT SEARCH with ontology terms")
+
+    try:
+        normalized_keys = filters.get("_normalized_keys", {})
+        location_key = normalized_keys.get("location")
+        industry_key = normalized_keys.get("target_industry")
+
+        # Build base query
+        query = client.table("companies").select("*")
+
+        # 1. ALWAYS apply location MUST filter (key-based, reliable)
+        if location_key:
+            query = query.eq("location_key", location_key)
+            logger.info(f"🔑 [{thread_id}] TEXT SEARCH: location_key={location_key} (MUST)")
+
+        # 2. Get ontology terms for industry text search
+        if industry_key:
+            ontology_terms = get_ontology_fallback_terms(industry_key)
+            if ontology_terms:
+                text_conditions = _build_text_fallback_conditions(ontology_terms, thread_id)
+                if text_conditions:
+                    combined_conditions = ",".join(text_conditions)
+                    query = query.or_(combined_conditions)
+                    logger.info(f"📋 [{thread_id}] TEXT SEARCH: Using {len(ontology_terms)} ontology terms for industry")
+
+        # 3. Apply other filters
+        if filters.get("company_type"):
+            query = query.eq("company_type", filters["company_type"])
+
+        # Fetch more candidates for scoring pool
+        retrieval_limit = min(limit * 3, 50)
+        query = query.range(offset, offset + retrieval_limit - 1)
+
+        result = query.execute()
+        companies = result.data or []
+
+        logger.info(f"✅ [{thread_id}] TEXT SEARCH: {len(companies)} companies found")
+        return companies
+
+    except Exception as e:
+        logger.error(f"❌ [{thread_id}] Text search failed: {e}")
+        return []
+
 
 async def _supabase_fuzzy_match(
     client: Client,
@@ -1471,7 +1411,7 @@ async def _search_supabase_multi_strategy(
     REFACTORED: Execute Supabase search with multiple strategies and early termination
     """
     
-    strategies = params.get("search_strategies", ["exact_match"])
+    strategies = params.get("search_strategies", ["text_search", "exact_match", "fuzzy_match"])
     filters = params.get("filters", {})
     limit = min(params.get("limit", 10), MAX_COMPANIES_PER_SEARCH)
     offset = params.get("offset", 0)
@@ -1497,7 +1437,12 @@ async def _search_supabase_multi_strategy(
         try:
             logger.info(f"🔍 [{thread_id}] Executing strategy: {strategy}")
             
-            if strategy == "exact_match":
+            if strategy == "text_search":
+                # PRIMARY STRATEGY: Text search with ontology terms
+                companies = await _supabase_text_search(
+                    client, filters, limit, offset, thread_id
+                )
+            elif strategy == "exact_match":
                 companies = await _supabase_exact_match(
                     client, filters, limit, offset, thread_id
                 )
@@ -2718,8 +2663,8 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
         "limit": MAX_COMPANIES_PER_SEARCH,
         "offset": 0,
         "filters": {},
-        # REFACTORED: Enable multi-strategy search with early termination
-        "search_strategies": ["exact_match", "fuzzy_match", "semantic_search"],
+        # REFACTORED (2024-12-30): text_search is PRIMARY, semantic_search removed
+        "search_strategies": ["text_search", "exact_match", "fuzzy_match"],
         "ranking_factors": {
             "relevance_weight": 0.4,
             "recency_weight": 0.2,
