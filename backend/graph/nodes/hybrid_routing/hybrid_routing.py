@@ -765,13 +765,26 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
         has_company_type = bool(search_ctx.company_type)
         has_company_name = bool(search_ctx.company_name)
 
-        has_any_criteria = has_industry or has_location or has_role or has_company_type or has_company_name
+        # Check for job-level constraints (visa, skills, career_level, etc.)
+        # These are valid search criteria even without industry/location
+        extracted = state.get("extracted_fields", {})
+        has_visa = bool(extracted.get("visa_sponsorship") or extracted.get("visa"))
+        has_skills = bool(extracted.get("skills"))
+        has_career_level = bool(extracted.get("career_level"))
+        has_work_arrangement = bool(extracted.get("work_arrangement") or extracted.get("remote"))
+
+        has_any_criteria = (
+            has_industry or has_location or has_role or
+            has_company_type or has_company_name or
+            has_visa or has_skills or has_career_level or has_work_arrangement
+        )
 
         # DEBUG: Log effective criteria for vague search detection
         logger.info(f"[{thread_id}] 🎯 EFFECTIVE CRITERIA CHECK:")
         logger.info(f"[{thread_id}]   has_industry={has_industry} (key={effective_keys.get('target_industry')}, field={effective_fields.get('industry')})")
         logger.info(f"[{thread_id}]   has_location={has_location} (key={effective_keys.get('location')}, field={effective_fields.get('location')})")
         logger.info(f"[{thread_id}]   has_role={has_role}, has_company_type={has_company_type}, has_company_name={has_company_name}")
+        logger.info(f"[{thread_id}]   has_visa={has_visa}, has_skills={has_skills}, has_career_level={has_career_level}")
         logger.info(f"[{thread_id}]   has_any_criteria={has_any_criteria}")
 
         # CRITICAL FIX: If we have effective criteria (from sticky_context), route to SEARCH

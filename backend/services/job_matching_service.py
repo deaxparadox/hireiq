@@ -417,12 +417,12 @@ async def compute_tier_with_job_matching(
         # Batched job fetch with cap
         jobs_query = client.table("jobs").select("*")
         jobs_query = jobs_query.in_("company_id", company_ids)
-        jobs_query = jobs_query.eq("status", "active")
+        jobs_query = jobs_query.eq("status", "open")
         jobs_query = jobs_query.limit(MAX_TOTAL_JOBS)
         jobs_result = jobs_query.execute()
         all_jobs = jobs_result.data or []
 
-        logger.info(f"[{thread_id}] Fetched {len(all_jobs)} active jobs for tiering")
+        logger.info(f"[{thread_id}] Fetched {len(all_jobs)} open jobs for tiering")
 
     except Exception as e:
         logger.warning(f"[{thread_id}] Job fetch failed: {e}. Marking all as Tier C.")
