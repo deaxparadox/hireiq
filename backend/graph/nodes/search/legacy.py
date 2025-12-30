@@ -171,8 +171,8 @@ def _normalize_company_name(name: str) -> str:
 # - Location scope preserved, but industry_key filter DROPPED
 # ============================================
 
-# Import taxonomy crosswalk for DB key aliases
-from graph.nodes.search.taxonomy_crosswalk import get_db_key_aliases, get_all_db_keys_for_industry
+# REMOVED (2024-12-30): taxonomy_crosswalk replaced with ontology synonyms+keywords
+# from graph.nodes.search.taxonomy_crosswalk import get_db_key_aliases, get_all_db_keys_for_industry
 
 # Maximum fallback terms to use (prevents query explosion)
 MAX_FALLBACK_TERMS = 15
@@ -246,9 +246,16 @@ class RetrievalSafetyCache:
         threshold: int,
         thread_id: str
     ) -> bool:
-        """Evidence-based check - NO shortcuts."""
+        """
+        Evidence-based check using key-based OR text-based search.
+
+        ENHANCED (2024-12-30): Replaced crosswalk with ontology synonyms+keywords.
+        If key-based search returns < threshold, tries text-based search with
+        ontology terms to catch companies tagged with different keys but
+        mentioning the industry in text fields.
+        """
         try:
-            # MUST query DB, not check if fallback terms exist
+            # 1. Try key-based count first (fast path)
             query = client.table("companies").select("id")
             query = query.eq("industry_key", industry_key)
 
@@ -262,20 +269,26 @@ class RetrievalSafetyCache:
                 logger.info(f"[{thread_id}] industry_key='{industry_key}' is retrieval-safe ({count} >= {threshold})")
                 return True
 
-            # Try crosswalk keys if primary key insufficient
-            aliases = get_db_key_aliases(industry_key)
-            for alias in aliases:
-                query = client.table("companies").select("id")
-                query = query.eq("industry_key", alias)
-                if location_key:
-                    query = query.eq("location_key", location_key)
+            # 2. Key-based insufficient - try text-based search with ontology synonyms+keywords
+            # This catches companies tagged 'computer_systems' that mention 'AI' in text
+            ontology_terms = get_ontology_fallback_terms(industry_key)
+            if ontology_terms:
+                # Use top 5 terms for counting (efficiency)
+                text_conditions = _build_text_fallback_conditions(ontology_terms[:5], thread_id)
+                if text_conditions:
+                    text_query = client.table("companies").select("id")
+                    if location_key:
+                        text_query = text_query.eq("location_key", location_key)
 
-                result = query.limit(threshold).execute()
-                count = len(result.data) if result.data else 0
+                    combined_conditions = ",".join(text_conditions)
+                    text_query = text_query.or_(combined_conditions).limit(threshold)
 
-                if count >= threshold:
-                    logger.info(f"[{thread_id}] Crosswalk key '{alias}' is retrieval-safe ({count} >= {threshold})")
-                    return True
+                    text_result = text_query.execute()
+                    text_count = len(text_result.data) if text_result.data else 0
+
+                    if text_count >= threshold:
+                        logger.info(f"[{thread_id}] TEXT-SEARCH retrieval-safe for '{industry_key}' ({text_count} >= {threshold}) via ontology terms")
+                        return True
 
             logger.info(f"[{thread_id}] industry_key='{industry_key}' NOT retrieval-safe (< {threshold} candidates)")
             return False
@@ -298,6 +311,9 @@ def get_ontology_fallback_terms(industry_key: str) -> List[str]:
 
     When key-based search returns 0 results, we drop the industry_key filter
     and search for these terms in industries/description/name fields.
+
+    ENHANCED (2024-12-30): Also includes synonyms + keywords from subcategories.
+    E.g., 'artificial_intelligence' also gets terms from 'machine_learning', 'deep_learning'.
 
     Args:
         industry_key: The normalized industry key (e.g., 'artificial_intelligence')
@@ -333,6 +349,25 @@ def get_ontology_fallback_terms(industry_key: str) -> List[str]:
         canonical = entry.get("canonical_name", "")
         if canonical:
             terms.append(canonical)
+
+        # ENHANCED: Also get synonyms + keywords from subcategories
+        # E.g., for 'artificial_intelligence', also get terms from 'machine_learning', 'deep_learning'
+        industries = cache.industry_taxonomy.get('industries', {})
+        for child_key, child_entry in industries.items():
+            if child_entry.get('parent_industry') == industry_key:
+                # Add child synonyms
+                child_synonyms = child_entry.get('synonyms', [])
+                if child_synonyms:
+                    terms.extend(child_synonyms)
+                # Add child keywords
+                child_keywords = child_entry.get('keywords', [])
+                if child_keywords:
+                    terms.extend(child_keywords)
+                # Add child canonical name
+                child_canonical = child_entry.get('canonical_name', '')
+                if child_canonical:
+                    terms.append(child_canonical)
+                logger.debug(f"📋 Added {len(child_synonyms)} synonyms + {len(child_keywords)} keywords from subcategory '{child_key}'")
 
         # Dedupe while preserving order (synonyms first)
         seen = set()

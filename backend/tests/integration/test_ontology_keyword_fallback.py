@@ -91,44 +91,7 @@ class TestOntologyFallbackHelpers:
         assert _escape_supabase_term("AI (artificial)") == "AI \\(artificial\\)"
 
 
-class TestTaxonomyCrosswalk:
-    """Test the taxonomy crosswalk module."""
-
-    def test_get_db_key_aliases_for_ai(self):
-        """Verify DB key aliases for artificial_intelligence."""
-        from graph.nodes.search.taxonomy_crosswalk import get_db_key_aliases
-
-        aliases = get_db_key_aliases("artificial_intelligence")
-
-        assert aliases is not None, "Should return aliases list"
-        assert len(aliases) > 0, "Should have at least one alias"
-        assert "computer_systems" in aliases, "Should include computer_systems as alias"
-
-    def test_get_db_key_aliases_empty_for_unknown(self):
-        """Verify empty result for unknown key."""
-        from graph.nodes.search.taxonomy_crosswalk import get_db_key_aliases
-
-        aliases = get_db_key_aliases("unknown_industry_xyz")
-        assert aliases == [], "Should return empty list for unknown key"
-
-    def test_get_all_db_keys_for_industry(self):
-        """Verify combined primary + alias keys."""
-        from graph.nodes.search.taxonomy_crosswalk import get_all_db_keys_for_industry
-
-        keys = get_all_db_keys_for_industry("artificial_intelligence")
-
-        assert keys is not None, "Should return keys list"
-        assert keys[0] == "artificial_intelligence", "Primary key should be first"
-        assert len(keys) > 1, "Should include aliases"
-
-    def test_get_all_db_keys_deduplicates(self):
-        """Verify keys are deduplicated."""
-        from graph.nodes.search.taxonomy_crosswalk import get_all_db_keys_for_industry
-
-        keys = get_all_db_keys_for_industry("machine_learning")
-
-        # Should not have duplicates
-        assert len(keys) == len(set(keys)), "Keys should be unique"
+# TestTaxonomyCrosswalk removed (2024-12-30): Crosswalk replaced with ontology synonyms+keywords
 
 
 class TestOntologyFallbackIntegration:
