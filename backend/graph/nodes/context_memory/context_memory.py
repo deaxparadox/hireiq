@@ -450,8 +450,11 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
     # Handle "new search" intent specifically
     if intent == "new_search" or any(phrase in current_message for phrase in ["new search", "start over", "fresh search", "different search"]):
         logger.info(f"[{thread_id}] NEW SEARCH REQUEST - Clearing all previous search context")
-        
+
+        # Clear both legacy and canonical locations for consistency
         context["current_search"] = None
+        if state:
+            state["search_context"] = None
         context["shown_companies"] = []
         context["shown_company_names"] = []  # Changed from set() to list for JSON serialization
         context["search_context_age"] = 0
@@ -509,7 +512,24 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             merged_search = _merge_search_criteria_with_preservation(
                 previous_search, normalized, extracted, current_message, thread_id, continuation_metadata
             )
-            context["current_search"] = merged_search
+
+            # Write through set_search_context() for canonical location
+            if state:
+                search_ctx = SearchContext(
+                    industry=merged_search.get("industry"),
+                    location=merged_search.get("location"),
+                    role=merged_search.get("role"),
+                    company_type=merged_search.get("company_type"),
+                    company_name=merged_search.get("company_name"),
+                    remote_friendly=merged_search.get("remote_friendly"),
+                    skills=merged_search.get("skills", []),
+                    turn_number=context["turn_count"],
+                    source=intent
+                )
+                set_search_context(state, search_ctx)
+            else:
+                # Fallback: direct write when state not available (legacy paths)
+                context["current_search"] = merged_search
 
             logger.error(f"🎯 [{thread_id}] MERGE RESULT: {merged_search}")
             logger.error(f"🎯 [{thread_id}] CONTEXT UPDATED: current_search = {context.get('current_search')}")
@@ -617,9 +637,7 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
             merged_search = _merge_search_criteria_with_preservation(
                 current_search, normalized, extracted, current_message, thread_id, continuation_metadata
             )
-            context["current_search"] = merged_search
-
-            # REFACTORED: Also update SearchContext after merging
+            # Note: set_search_context() below handles dual-write to both locations
             search_ctx = SearchContext(
                 industry=merged_search.get("industry"),
                 location=merged_search.get("location"),

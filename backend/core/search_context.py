@@ -35,8 +35,11 @@ Usage:
     set_search_context(state, new_ctx)
 """
 
+import logging
 from dataclasses import dataclass, field
 from typing import Optional, List, Dict, Any
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -261,6 +264,10 @@ def set_search_context(state: Dict[str, Any], ctx: SearchContext) -> None:
         state: ConversationState dict to update
         ctx: SearchContext to save
     """
+    thread_id = state.get("thread_id", "unknown")
+    logger.info(f"[{thread_id}] SET_SEARCH_CONTEXT: industry={ctx.industry}, location={ctx.location}, "
+                f"role={ctx.role}, source={ctx.source}, turn={ctx.turn_number}")
+
     # Write to canonical location as JSON-safe dict (not the object)
     # This ensures state can be serialized for checkpointing
     state["search_context"] = ctx.to_json_safe_dict()
