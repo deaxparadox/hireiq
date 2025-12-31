@@ -769,9 +769,8 @@ def _merge_search_criteria_with_preservation(existing: Dict, normalized: Dict, e
     if is_industry_switch and new_industry:
         logger.info(f"[{thread_id}] INDUSTRY SWITCH - Preserving location and size")
 
-        # Reset recruiter pagination (new industry = new recruiters)
-        state["shown_recruiter_ids"] = []
-        logger.info(f"[{thread_id}]   🔄 Reset shown_recruiter_ids for new industry")
+        # NOTE: Recruiter reset removed - caller should handle state side effects
+        # This function is now pure: takes inputs, returns merged dict
 
         # Set new industry
         merged["industry"] = new_industry
@@ -800,9 +799,8 @@ def _merge_search_criteria_with_preservation(existing: Dict, normalized: Dict, e
     elif new_location and not new_industry:
         logger.info(f"[{thread_id}] LOCATION CHANGE - Preserving industry and size")
 
-        # Reset recruiter pagination (new location = different recruiters)
-        state["shown_recruiter_ids"] = []
-        logger.info(f"[{thread_id}]   🔄 Reset shown_recruiter_ids for new location")
+        # NOTE: Recruiter reset removed - caller should handle state side effects
+        # This function is now pure: takes inputs, returns merged dict
 
         merged["location"] = new_location
         
