@@ -32,6 +32,67 @@ except ImportError:
 
 
 # ============================================
+# NEGATIVE CONTEXT PATTERNS (Phase 4 Hardening - V4 fix)
+# Used to detect when an entity is mentioned in negative context
+# Consolidated from multiple duplicate definitions
+# ============================================
+NEGATIVE_CONTEXT_PATTERNS = [
+    # Negation patterns
+    r'\bnot\s+(\w+)',
+    r'(\w+)\s+not\b',
+    r'\bno\s+(\w+)',
+    r"isn't\s+(\w+)",
+    r"doesn't\s+(\w+)",
+    r"didn't\s+(\w+)",
+    r"won't\s+(\w+)",
+    r"can't\s+(\w+)",
+    r'\bnot\s+interested\s+in\s+(\w+)',
+    r'\bno\s+experience\s+with\s+(\w+)',
+    r'\bnot\s+related\s+to\s+(\w+)',
+    r'\bnot\s+\w+\s+for\s+(\w+)',
+    r'\bnot\s+\w+\s+(\w+)',
+    # Exclusion patterns (V4 fix - were missing)
+    r'\bexcept\s+(?:for\s+)?(\w+)',
+    r'\bother\s+than\s+(\w+)',
+    r'\bbesides\s+(\w+)',
+    r'\bexcluding\s+(\w+)',
+    r'\bapart\s+from\s+(\w+)',
+    # Absence patterns
+    r'\bwithout\s+(\w+)',
+    r'\bnone\s+of\s+the\s+(\w+)',
+    r'\bzero\s+(\w+)',
+    # Avoidance patterns
+    r'\bavoid\s+(\w+)',
+    r'\bskip\s+(\w+)',
+    r'\bignore\s+(\w+)',
+    r'\bstay\s+away\s+from\s+(\w+)',
+    r'\bsteer\s+clear\s+of\s+(\w+)',
+    # Metaphorical patterns (false positives for professions)
+    r'\ban?\s+(\w+)\s+at\s+heart',
+    r'\bwannabe\s+(\w+)',
+    r'\bneed\s+to\s+see\s+an?\s+(\w+)',
+    r'\bmy\s+(\w+)\s+said',
+    r'\bthe\s+(\w+)\s+(said|told|mentioned)',
+    r'\bsoul\s+of\s+an?\s+(\w+)',
+    r'\bhas\s+the\s+soul\s+of\s+an?\s+(\w+)',
+    r'\bthinks?\s+like\s+an?\s+(\w+)',
+    r'\bnatural\s+(\w+)',
+    r'\bdream\s+of\s+being\s+an?\s+(\w+)',
+    r'\bpassionate\s+about\s+being\s+an?\s+(\w+)',
+    # Preference negation
+    r'\brather\s+than\s+(\w+)',
+    r'\binstead\s+of\s+(\w+)',
+    # Medical/appointment context (false positives)
+    r'\bneed\s+(\w+)\s+appointment',
+    r'\bwant\s+an?\s+(\w+)\s+appointment',
+    r'\bsee\s+an?\s+(\w+)\s+(today|tomorrow|soon|urgently)',
+    r'\bcall\s+an?\s+(\w+)\s+(today|now|asap)',
+    r'\bfind\s+an?\s+(\w+)\s+near\s+me',
+    r'\bbook\s+an?\s+(\w+)\s+appointment',
+]
+
+
+# ============================================
 # SPECIALIZED_TERMS: Company types and work arrangements
 # Not in main ontologies, kept as module-level constant
 # ============================================
@@ -544,28 +605,14 @@ def detect_terms_with_ontology(message: str) -> Dict[str, str]:
     extracted: Dict[str, str] = {}
     message_lower = message.lower()
 
-    # Negative context patterns
-    negative_patterns = [
-        r'\bnot\s+(\w+)',
-        r'(\w+)\s+not\b',
-        r'\bno\s+(\w+)',
-        r"isn't\s+(\w+)",
-        r'\bnot\s+interested\s+in\s+(\w+)',
-        r'\bno\s+experience\s+with\s+(\w+)',
-        r'\bnot\s+related\s+to\s+(\w+)',
-        r'\ban?\s+(\w+)\s+at\s+heart',
-        r'\bwannabe\s+(\w+)',
-        r'\bneed\s+to\s+see\s+an?\s+(\w+)',
-        r'\bmy\s+(\w+)\s+said',
-    ]
-
+    # Use consolidated negative context patterns (Phase 4 Hardening)
     def is_in_negative_context(term: str, start_pos: int, end_pos: int) -> bool:
         """Check if detected term is in a negative context"""
         window_start = max(0, start_pos - 30)
         window_end = min(len(message_lower), end_pos + 10)
         context_window = message_lower[window_start:window_end]
 
-        for pattern in negative_patterns:
+        for pattern in NEGATIVE_CONTEXT_PATTERNS:
             matches = re.finditer(pattern, context_window)
             for match in matches:
                 captured = match.group(1).lower() if match.lastindex else ""
@@ -632,28 +679,14 @@ def detect_raw_extractions(message: str) -> List[Dict[str, Any]]:
 
     message_lower = message.lower()
 
-    # Negative context patterns
-    negative_patterns = [
-        r'\bnot\s+(\w+)',
-        r'(\w+)\s+not\b',
-        r'\bno\s+(\w+)',
-        r"isn't\s+(\w+)",
-        r'\bnot\s+interested\s+in\s+(\w+)',
-        r'\bno\s+experience\s+with\s+(\w+)',
-        r'\bnot\s+related\s+to\s+(\w+)',
-        r'\ban?\s+(\w+)\s+at\s+heart',
-        r'\bwannabe\s+(\w+)',
-        r'\bneed\s+to\s+see\s+an?\s+(\w+)',
-        r'\bmy\s+(\w+)\s+said',
-    ]
-
+    # Use consolidated negative context patterns (Phase 4 Hardening)
     def is_in_negative_context(term: str, start_pos: int, end_pos: int) -> bool:
         """Check if detected term is in a negative context"""
         window_start = max(0, start_pos - 30)
         window_end = min(len(message_lower), end_pos + 10)
         context_window = message_lower[window_start:window_end]
 
-        for pattern in negative_patterns:
+        for pattern in NEGATIVE_CONTEXT_PATTERNS:
             matches = re.finditer(pattern, context_window)
             for match in matches:
                 captured = match.group(1).lower() if match.lastindex else ""
@@ -749,12 +782,15 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
 
     # ========================================
     # STEP 2: Check SPECIALIZED_TERMS
+    # Phase 1 Hardening (V6 fix): Ensure case-insensitive matching
     # ========================================
     for term, mapping in sorted(SPECIALIZED_TERMS.items(), key=lambda x: -len(x[0])):
-        if ' ' in term:
-            pattern = re.escape(term)
+        # Ensure term is lowercase for pattern matching (defensive)
+        term_lower = term.lower()
+        if ' ' in term_lower:
+            pattern = re.escape(term_lower)
         else:
-            pattern = rf'\b{re.escape(term)}\b'
+            pattern = rf'\b{re.escape(term_lower)}\b'
 
         if re.search(pattern, message_lower):
             field = mapping['field']
@@ -768,7 +804,10 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
     # STEP 3: LEGACY - KNOWN_PHRASES/KNOWN_ACRONYMS fallback
     # ========================================
 
-    # Negative context patterns
+    # LEGACY negative context patterns - INTENTIONALLY SEPARATE from NEGATIVE_CONTEXT_PATTERNS
+    # These detect NON-CAREER-SEEKING mentions (e.g., "need to see a doctor", "engineer at heart")
+    # whereas NEGATIVE_CONTEXT_PATTERNS detects EXCLUSIONS (e.g., "except fintech", "not London")
+    # DO NOT MERGE - different semantic purposes
     negative_patterns = [
         r'\bnot\s+(\w+)',
         r'(\w+)\s+not\b',
@@ -810,9 +849,11 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
         return False
 
     # LEGACY Step 3a: Check multi-word phrases
+    # Phase 1 Hardening (V6 fix): Ensure case-insensitive matching
     for phrase, mapping in sorted(KNOWN_PHRASES.items(), key=lambda x: -len(x[0])):
-        if phrase in message_lower:
-            if has_negative_context(phrase):
+        phrase_lower = phrase.lower()  # Defensive: ensure lowercase
+        if phrase_lower in message_lower:
+            if has_negative_context(phrase_lower):
                 continue
 
             field = mapping['field']
@@ -830,11 +871,14 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
 
     has_transition_language = any(re.search(pattern, message_lower) for pattern in transition_patterns)
 
+    # LEGACY Step 3b loop
+    # Phase 1 Hardening (V6 fix): Ensure case-insensitive matching throughout
     for acronym, mapping in KNOWN_ACRONYMS.items():
-        if has_negative_context(acronym):
+        acronym_lower = acronym.lower()  # Defensive: ensure lowercase
+        if has_negative_context(acronym_lower):
             continue
 
-        regular_pattern = rf'\b{acronym}\b'
+        regular_pattern = rf'\b{acronym_lower}\b'
         separated_pattern = r'\b' + r'\.?\s*'.join(acronym.upper()) + r'\.?\b'
         char_dot_pattern = r'\b' + r'\.?'.join(list(acronym.upper())) + r'\.?\b'
 
@@ -848,7 +892,7 @@ def detect_known_acronyms(message: str) -> Dict[str, str]:
                 extracted[field] = value
                 logger.info(f"✅ Legacy acronym detected: '{acronym}' → {field}: '{value}'")
             elif has_transition_language and field == 'target_industry':
-                acronym_position = message_lower.find(acronym)
+                acronym_position = message_lower.find(acronym_lower)
                 transition_position = min([message_lower.find(pattern) for pattern in transition_patterns if pattern in message_lower])
 
                 if acronym_position > transition_position:

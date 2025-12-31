@@ -40,6 +40,16 @@ import logging
 from typing import Dict, Any
 from datetime import datetime
 
+# Phase 1 Hardening: LLM retry with exponential backoff
+from tenacity import (
+    retry,
+    stop_after_attempt,
+    wait_exponential,
+    retry_if_exception_type,
+    before_sleep_log,
+    RetryError
+)
+
 # ============================================================================
 # MODULAR EXTRACTION PIPELINE IMPORTS
 # All implementation functions are imported from sibling modules
@@ -79,6 +89,7 @@ from graph.nodes.extraction.extraction_llm import (
 # Validation functions (extraction validation, entity enhancement)
 from graph.nodes.extraction.extraction_validate import (
     validate_extraction,
+    validate_all_fields,  # Phase 2 Hardening: Multi-field validation
     enhance_entity_extraction,
     detect_ambiguities,
 )
@@ -94,6 +105,7 @@ from graph.nodes.extraction.extraction_postprocess import (
     check_pending_clarifications,
     detect_explicit_fields,  # NEW: For constraint strength tracking
     CONFIDENCE_THRESHOLDS,
+    merge_extraction_results,  # Phase 3 Hardening: Confidence-weighted merge
 )
 
 # Dimension mapping functions (10-dimension mapping)
@@ -104,6 +116,45 @@ from graph.nodes.extraction.extraction_dimensions import (
 # Configure detailed logging
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("extraction")
+
+
+# ============================================================================
+# PHASE 1 HARDENING: LLM RETRY WITH EXPONENTIAL BACKOFF
+# ============================================================================
+
+# Retry configuration constants
+LLM_MAX_RETRIES = 3
+LLM_RETRY_MIN_WAIT = 1  # seconds
+LLM_RETRY_MAX_WAIT = 10  # seconds
+
+
+@retry(
+    stop=stop_after_attempt(LLM_MAX_RETRIES),
+    wait=wait_exponential(multiplier=1, min=LLM_RETRY_MIN_WAIT, max=LLM_RETRY_MAX_WAIT),
+    retry=retry_if_exception_type((TimeoutError, ConnectionError, Exception)),
+    before_sleep=before_sleep_log(logger, logging.WARNING),
+    reraise=True
+)
+async def _call_llm_with_retry(prompt: str, thread_id: str) -> str:
+    """
+    Call LLM with retry logic for resilience.
+
+    Phase 1 Hardening (V5 fix): Prevents single LLM failure from crashing extraction.
+    Uses exponential backoff: 1s → 2s → 4s (max 10s)
+
+    Args:
+        prompt: The extraction prompt to send to LLM
+        thread_id: For logging context
+
+    Returns:
+        Raw response content from LLM
+
+    Raises:
+        RetryError: If all retries exhausted
+    """
+    logger.debug(f"[{thread_id}] Calling LLM (with retry protection)")
+    response = await llm.ainvoke(prompt)
+    return response.content
 
 # JSON Schema validation (optional)
 try:
@@ -238,6 +289,7 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             )
 
             # Validate extraction to catch LLM hallucinations or false profile fallbacks
+            # Legacy: Industry-only validation (kept for backwards compatibility)
             validation = validate_extraction(enhanced_entities, message, thread_id, continuation_metadata)
             if not validation["valid"]:
                 logger.error(f"[{thread_id}] ❌ EXTRACTION VALIDATION FAILED: {validation['reason']}")
@@ -246,6 +298,22 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                 enhanced_entities.pop('target_industry', None)
             else:
                 logger.info(f"[{thread_id}] ✅ Extraction validated (confidence: {validation.get('confidence', 1.0):.2f})")
+
+            # Phase 2 Hardening (V2 fix): Validate ALL critical fields, not just industry
+            all_field_validations = validate_all_fields(enhanced_entities, message, thread_id, continuation_metadata)
+            invalid_fields = []
+            for field_name, field_validation in all_field_validations.items():
+                if not field_validation["valid"]:
+                    fallback = field_validation.get("fallback")
+                    if fallback is None:
+                        # Remove invalid field entirely
+                        enhanced_entities.pop(field_name, None)
+                        invalid_fields.append(field_name)
+                        logger.warning(f"[{thread_id}] Removed invalid field: {field_name}='{field_validation['value']}'")
+                    # If fallback is "preserve_raw", keep the value as-is (logged but not removed)
+
+            if invalid_fields:
+                logger.info(f"[{thread_id}] Phase 2 validation removed {len(invalid_fields)} invalid fields: {invalid_fields}")
 
             # CRITICAL: Authoritative turn classification + context preservation using SearchContext
             # Step 1: Get turn classification from turn_utils.py (single source of truth)
@@ -1089,8 +1157,29 @@ Education-based search:
 }}"""
 
     try:
-        response = await llm.ainvoke(prompt)
-        content = response.content
+        # Phase 1 Hardening: Use retry-wrapped LLM call instead of direct invocation
+        # This prevents single LLM failure from crashing the entire extraction
+        try:
+            content = await _call_llm_with_retry(prompt, thread_id)
+        except RetryError as retry_err:
+            # All retries exhausted - fall back to pre-detection only (degraded mode)
+            logger.error(f"[{thread_id}] LLM call failed after {LLM_MAX_RETRIES} retries: {retry_err}")
+            logger.warning(f"[{thread_id}] Entering DEGRADED MODE - using pre-detection only")
+
+            # Return pre-detected values as fallback
+            fallback_result = {
+                "success": True,
+                "intent": "search_companies" if pre_detected.get('target_industry') else "unclear",
+                "confidence": 0.6 if pre_detected else 0.3,
+                "extracted_fields": pre_detected,
+                "raw_entities": pre_detected,
+                "gemini_calls": 0,
+                "validation_errors": ["LLM extraction failed - using pre-detection fallback"],
+                "fallback_used": True,
+                "degraded_mode": True
+            }
+            logger.info(f"[{thread_id}] Degraded mode extraction: {fallback_result}")
+            return fallback_result
 
         logger.debug(f"[{thread_id}] Raw Gemini response: {content[:500]}...")
 
@@ -1110,33 +1199,35 @@ Education-based search:
         # Map to standard field names
         mapped_fields = map_entities_to_standard_fields(cleaned_entities, result["intent"])
 
+        # Phase 3 Hardening (V1 fix): Confidence-weighted merge of pre-detection and LLM results
+        # Resolves conflicts when pre-detection and LLM disagree
+        llm_confidence = float(result.get("confidence", 0.5))
+        merged_fields, merge_log = merge_extraction_results(
+            pre_detected=pre_detected,
+            llm_extracted=mapped_fields,
+            llm_confidence=llm_confidence,
+            message=message,
+            thread_id=thread_id
+        )
+
+        if merge_log:
+            logger.info(f"[{thread_id}] Phase 3 merge decisions: {merge_log}")
+
         extraction_result = {
             "success": True,
             "intent": result["intent"],
-            "confidence": float(result.get("confidence", 0.5)),
-            "extracted_fields": mapped_fields,
+            "confidence": llm_confidence,
+            "extracted_fields": merged_fields,  # Use merged fields instead of LLM-only
             "raw_entities": cleaned_entities,
             "gemini_calls": 1,
-            "validation_errors": []
+            "validation_errors": [],
+            "merge_log": merge_log  # Track merge decisions for debugging
         }
 
-        logger.info(f"[{thread_id}] Extraction successful - Intent: {result['intent']}, Fields: {list(mapped_fields.keys())}")
-
-        # PHASE A REFACTOR (2024-11-29):
-        # REMOVED pre_detected merge into extracted_fields
-        # Canonical forms are now created ONLY in normalization node
-        # raw_extractions (set in extract_with_gemini) contains raw terms
-        # normalization node will convert raw → canonical
-        #
-        # The LLM prompt hint is still used for better extraction accuracy
-        # but we no longer pollute extracted_fields with pre-normalized values
-        logger.debug(f"[{thread_id}] Phase A: Skipping pre_detected merge - normalization handles canonical forms")
-
-        # Update extraction result with LLM-extracted fields only (no pre-detected canonical forms)
-        extraction_result["extracted_fields"] = mapped_fields
+        logger.info(f"[{thread_id}] Extraction successful - Intent: {result['intent']}, Fields: {list(merged_fields.keys())}")
 
         # Detect and flag ambiguities
-        ambiguities = detect_ambiguities(mapped_fields, thread_id)
+        ambiguities = detect_ambiguities(merged_fields, thread_id)
         if ambiguities:
             extraction_result["ambiguities"] = ambiguities
             extraction_result["needs_clarification"] = True

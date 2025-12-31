@@ -11,13 +11,321 @@ These functions ensure extraction quality by:
 1. Validating that extracted entities appear in the user message
 2. Enhancing entities based on intent context
 3. Detecting ambiguous terms that need clarification
+
+Phase 2 Hardening (2024-12):
+- Extended validation to 6 critical fields (V2 fix)
+- Added ontology-based validation for location and role
+- Added enum validation for company_type, work_env_type, visa_sponsorship
 """
 
 import re
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
+
+
+# ============================================================================
+# PHASE 2 HARDENING: MULTI-FIELD VALIDATION CONFIGURATION
+# V2 Fix: Validate ALL critical fields, not just industry
+# ============================================================================
+
+# Validation configuration for each field
+VALIDATION_CONFIG = {
+    "target_industry": {
+        "validator": "ontology_check",
+        "ontology_type": "industry",
+        "fallback": "preserve_raw",  # Keep raw value if validation fails
+        "required": False,
+    },
+    "location": {
+        "validator": "ontology_check",
+        "ontology_type": "location",
+        "fallback": "preserve_raw",
+        "required": False,
+    },
+    "target_role": {
+        "validator": "ontology_check",
+        "ontology_type": "profession",
+        "fallback": "preserve_raw",
+        "required": False,
+    },
+    "current_role": {
+        "validator": "ontology_check",
+        "ontology_type": "profession",
+        "fallback": "preserve_raw",
+        "required": False,
+    },
+    "target_company_type": {
+        "validator": "enum_check",
+        "valid_values": [
+            "startup", "scaleup", "enterprise", "mid-sized", "large", "small",
+            "agency", "nonprofit", "public", "private", "fortune 500",
+            "series a", "series b", "series c", "seed", "pre-seed",
+            "bootstrapped", "vc-backed", "pe-backed"
+        ],
+        "fallback": None,  # Remove if invalid
+        "required": False,
+    },
+    "work_arrangement": {
+        "validator": "enum_check",
+        "valid_values": ["remote", "hybrid", "onsite", "flexible", "work from home"],
+        "fallback": None,
+        "required": False,
+    },
+    "visa_sponsorship": {
+        "validator": "boolean_check",
+        "valid_values": ["yes", "no", "true", "false", "required", "not required"],
+        "fallback": None,
+        "required": False,
+    },
+}
+
+
+def _validate_against_ontology(value: str, ontology_type: str, message: str) -> Tuple[bool, float, str]:
+    """
+    Validate a value against the ontology cache.
+
+    Phase 2 Hardening: Ontology-based validation for industry, location, role.
+
+    ALIGNED with original validate_extraction() - uses same 5 strategy approach:
+    1. Word match
+    2. Stem matching
+    3. Acronym matching
+    4. Hardcoded synonyms fallback
+    5. Ontology cache synonyms
+
+    Args:
+        value: The extracted value to validate
+        ontology_type: Type of ontology ('industry', 'location', 'profession')
+        message: Original user message for context matching
+
+    Returns:
+        Tuple of (is_valid, confidence, reason)
+    """
+    if not value:
+        return True, 1.0, "empty_value"
+
+    value_lower = str(value).lower().strip()
+    message_lower = message.lower()
+
+    # Strategy 1: Direct word match in message
+    value_words = [w for w in value_lower.split() if len(w) > 2]
+    if value_words:
+        matches = sum(1 for word in value_words if word in message_lower)
+        if matches > 0:
+            confidence = matches / len(value_words)
+            return True, confidence, "word_match"
+
+    # Strategy 2: Stem matching (handles bank→banking, tech→technology)
+    def simple_stem(word: str) -> str:
+        if len(word) <= 3:
+            return word
+        for suffix in ['ing', 'ed', 'er', 's', 'ly', 'tion', 'ness', 'ment']:
+            if word.endswith(suffix):
+                return word[:-len(suffix)]
+        return word
+
+    if value_words:
+        value_stems = {simple_stem(w) for w in value_words}
+        message_words = [w for w in message_lower.split() if len(w) > 2]
+        message_stems = {simple_stem(w) for w in message_words}
+
+        if value_stems & message_stems:
+            return True, 0.85, "stem_match"
+
+    # Strategy 3: Acronym matching (AI→Artificial Intelligence, PM→Product Manager)
+    try:
+        from graph.nodes.extraction.extraction_predetect import KNOWN_ACRONYMS
+        for acronym, acronym_data in KNOWN_ACRONYMS.items():
+            full_name = acronym_data.get('value', '')
+            if full_name.lower() == value_lower and acronym.lower() in message_lower:
+                return True, 1.0, f"acronym_match_{acronym}"
+    except ImportError:
+        pass
+
+    # Strategy 4: Hardcoded synonyms fallback (for common cases)
+    hardcoded_synonyms = {
+        # Industries
+        'technology': ['tech', 'software', 'digital', 'it'],
+        'artificial intelligence': ['ai', 'machine learning', 'ml', 'deep learning'],
+        'artificial intelligence & machine learning': ['ai', 'machine learning', 'ml'],
+        'financial technology': ['fintech', 'finance tech'],
+        'finance & insurance': ['fintech', 'banking', 'finance', 'financial'],
+        'healthcare': ['health', 'medical', 'healthtech'],
+        'e-commerce': ['ecommerce', 'online retail', 'retail tech'],
+        # Locations
+        'london, uk': ['london', 'uk', 'united kingdom'],
+        'new york': ['nyc', 'ny', 'new york city'],
+        'san francisco': ['sf', 'bay area', 'silicon valley'],
+        'los angeles': ['la', 'socal'],
+        # Professions
+        'software developer': ['developer', 'programmer', 'coder', 'software engineer'],
+        'product manager': ['pm', 'product lead'],
+        'data scientist': ['data science', 'ml engineer'],
+        'ux designer': ['ux', 'user experience', 'ui/ux'],
+    }
+
+    synonyms = hardcoded_synonyms.get(value_lower, [])
+    for synonym in synonyms:
+        if synonym in message_lower:
+            return True, 0.8, f"hardcoded_synonym_{synonym}"
+
+    # Strategy 5: Check ontology cache for dynamic synonyms
+    try:
+        from core.ontology_cache import get_ontology_cache
+        ontology = get_ontology_cache()
+
+        # Get synonyms for this value from ontology
+        ontology_synonyms = ontology.get_synonyms_for_term(value, ontology_type)
+
+        for synonym in ontology_synonyms:
+            if synonym.lower() in message_lower:
+                logger.debug(f"Ontology synonym match: '{synonym}' for {ontology_type}='{value}'")
+                return True, 0.9, f"ontology_synonym_{synonym}"
+
+        # Also check if any known term in the message maps to this value
+        detected_terms = ontology.detect_terms_in_message(message, detect_types=[ontology_type])
+        for term in detected_terms:
+            if hasattr(term, 'canonical') and term.canonical.lower() == value_lower:
+                return True, getattr(term, 'confidence', 0.9), "ontology_detected"
+
+    except Exception as e:
+        logger.debug(f"Ontology validation failed for {ontology_type}: {e}")
+
+    # Validation failed
+    return False, 0.0, f"{ontology_type}_not_in_message"
+
+
+def _validate_enum(value: str, valid_values: List[str]) -> Tuple[bool, float, str]:
+    """
+    Validate a value against a list of valid enum values.
+
+    Phase 2 Hardening: Enum validation for company_type, work_arrangement.
+
+    Args:
+        value: The extracted value to validate
+        valid_values: List of acceptable values
+
+    Returns:
+        Tuple of (is_valid, confidence, reason)
+    """
+    if not value:
+        return True, 1.0, "empty_value"
+
+    value_lower = str(value).lower().strip()
+
+    # Direct match
+    if value_lower in [v.lower() for v in valid_values]:
+        return True, 1.0, "enum_match"
+
+    # Partial match (check if any valid value is contained)
+    for valid in valid_values:
+        if valid.lower() in value_lower or value_lower in valid.lower():
+            return True, 0.8, f"partial_match_{valid}"
+
+    return False, 0.0, "enum_invalid"
+
+
+def _validate_boolean(value: Any) -> Tuple[bool, float, str]:
+    """
+    Validate a boolean-like value.
+
+    Phase 2 Hardening: Boolean validation for visa_sponsorship.
+
+    Args:
+        value: The extracted value to validate
+
+    Returns:
+        Tuple of (is_valid, confidence, reason)
+    """
+    if value is None:
+        return True, 1.0, "empty_value"
+
+    if isinstance(value, bool):
+        return True, 1.0, "boolean_type"
+
+    value_str = str(value).lower().strip()
+    valid_boolean_strings = ["yes", "no", "true", "false", "required", "not required", "needed", "not needed"]
+
+    if value_str in valid_boolean_strings:
+        return True, 1.0, "boolean_string"
+
+    return False, 0.0, "boolean_invalid"
+
+
+def validate_all_fields(extracted_fields: Dict, message: str, thread_id: str,
+                        continuation_metadata: Dict = None) -> Dict[str, Dict[str, Any]]:
+    """
+    Validate ALL critical extracted fields against their respective validators.
+
+    Phase 2 Hardening (V2 fix): Extends validation beyond just industry.
+
+    Args:
+        extracted_fields: All fields extracted by LLM
+        message: Original user message
+        thread_id: Thread ID for logging
+        continuation_metadata: Optional metadata about continuation context
+
+    Returns:
+        Dict of field_name -> validation_result for each validated field
+    """
+    # Get preserved fields from continuation metadata
+    preserved_fields = set()
+    if continuation_metadata and continuation_metadata.get('is_continuation'):
+        preserved_fields = set(continuation_metadata.get('preserve_context', []))
+
+    validation_results = {}
+
+    for field_name, config in VALIDATION_CONFIG.items():
+        value = extracted_fields.get(field_name)
+
+        # Skip if field not present
+        if value is None:
+            continue
+
+        # Skip validation for preserved fields
+        if field_name in preserved_fields:
+            logger.debug(f"[{thread_id}] Skipping validation for preserved field: {field_name}")
+            validation_results[field_name] = {
+                "valid": True,
+                "confidence": 1.0,
+                "reason": "preserved_from_context",
+                "value": value
+            }
+            continue
+
+        # Apply appropriate validator
+        validator = config["validator"]
+
+        if validator == "ontology_check":
+            is_valid, confidence, reason = _validate_against_ontology(
+                value, config["ontology_type"], message
+            )
+        elif validator == "enum_check":
+            is_valid, confidence, reason = _validate_enum(
+                value, config["valid_values"]
+            )
+        elif validator == "boolean_check":
+            is_valid, confidence, reason = _validate_boolean(value)
+        else:
+            # Unknown validator - pass through
+            is_valid, confidence, reason = True, 1.0, "unknown_validator"
+
+        validation_results[field_name] = {
+            "valid": is_valid,
+            "confidence": confidence,
+            "reason": reason,
+            "value": value,
+            "fallback": config.get("fallback")
+        }
+
+        if not is_valid:
+            logger.warning(f"[{thread_id}] ❌ Field validation failed: {field_name}='{value}' ({reason})")
+        else:
+            logger.debug(f"[{thread_id}] ✅ Field validated: {field_name}='{value}' ({reason}, conf={confidence:.2f})")
+
+    return validation_results
 
 # Import known acronyms for validation
 # These are imported lazily to avoid circular imports
@@ -336,7 +644,11 @@ def detect_ambiguities(extracted_fields: Dict[str, Any], thread_id: str) -> List
 
 
 __all__ = [
+    # Original functions
     'validate_extraction',
     'enhance_entity_extraction',
     'detect_ambiguities',
+    # Phase 2 Hardening additions
+    'validate_all_fields',
+    'VALIDATION_CONFIG',
 ]
