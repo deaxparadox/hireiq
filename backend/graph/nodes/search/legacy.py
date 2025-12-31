@@ -1538,6 +1538,8 @@ async def _search_supabase_multi_strategy(
         constraint_modifiers = filters.get("constraint_modifiers", {})
         # P0 Anchor Fix: Get refinement_keywords for scoring bonus
         refinement_keywords = filters.get("_refinement_keywords", [])
+        # FIELD-WEIGHTED SCORING (2024-12-31): Get raw_user_term for text match quality
+        raw_user_term = params.get("raw_user_term")
 
         # Apply unified scoring
         # SIMPLIFIED (2024-12-30): constraint_strength REMOVED - using data-aware filtering
@@ -1551,7 +1553,8 @@ async def _search_supabase_multi_strategy(
                     normalization_metadata=None,
                     normalized_keys=normalized_keys,
                     constraint_modifiers=constraint_modifiers,  # P0.5: Enable prefer boosts
-                    refinement_keywords=refinement_keywords  # P0 Anchor Fix: Keyword bonus
+                    refinement_keywords=refinement_keywords,  # P0 Anchor Fix: Keyword bonus
+                    raw_user_term=raw_user_term  # Field-weighted text scoring
                 )
                 company["overall_score"] = score_result["overall_score"]
                 company["key_bonus_total"] = score_result.get("key_bonus_total", 0)
@@ -2098,6 +2101,8 @@ def _rank_companies(
     normalized_keys = filters.get("_normalized_keys") or context.get("normalized_keys", {})
     # P0 Anchor Fix: Get refinement_keywords for scoring bonus
     refinement_keywords = context.get("refinement_keywords", [])
+    # FIELD-WEIGHTED SCORING (2024-12-31): Get raw_user_term for text match quality
+    raw_user_term = params.get("raw_user_term")
 
     logger.info(f"[{thread_id}] Applying simple scoring to {len(companies)} companies")
 
@@ -2121,7 +2126,8 @@ def _rank_companies(
                 company, profile, thread_id, normalization_metadata,
                 normalized_keys=normalized_keys,
                 constraint_modifiers=constraint_modifiers,
-                refinement_keywords=refinement_keywords
+                refinement_keywords=refinement_keywords,
+                raw_user_term=raw_user_term  # For field-weighted text scoring
             )
 
             # Get base multi-dimensional score

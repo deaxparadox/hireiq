@@ -356,13 +356,96 @@ def _calculate_sparse_field_bonuses(
 
 # Provenance bonus constants
 # - "field": Exact structured field match (full credit)
-# - "text": Found via text search, no/wrong structured field (partial credit)
+# - "text": Found via text search - uses field-weighted scoring for industry,
+#           fallback to 0.5 for location/career (rarely happens, they're hard-filtered)
 # - None: Field not queried (no bonus)
 PROVENANCE_BONUS = {
-    "field": 1.0,   # 100% of base bonus
-    "text": 0.5,    # 50% of base bonus (found via text, rewards relevance)
+    "field": 1.0,   # 100% of base bonus - exact structured match
+    "text": 0.5,    # Fallback for non-industry fields (location/career are hard-filtered)
     None: 0.0       # Not queried
 }
+
+# ============================================
+# FIELD-WEIGHTED TEXT SCORING (2024-12-31)
+# Industry best practice: weight matches by where term appears
+# Based on Elasticsearch field boosting patterns
+# ============================================
+TEXT_MATCH_WEIGHTS = {
+    "name": 1.0,           # Term in company name → 100% (e.g., "AI Labs Inc")
+    "industries": 0.8,     # Term in industries array → 80% (e.g., industries: ["AI"])
+    "description_producer": 0.6,  # Description + producer signals → 60%
+    "description_only": 0.3,      # Description mention only → 30%
+}
+
+# Producer signals indicate company BUILDS/CREATES the technology
+PRODUCER_SIGNALS = {
+    "develops", "develops", "builds", "creates", "manufactures",
+    "produces", "pioneers", "specializes in", "leading provider",
+    "maker of", "invents", "engineers", "designs", "innovates"
+}
+
+# User signals indicate company USES the technology
+USER_SIGNALS = {
+    "uses", "utilizes", "leverages", "integrates", "adopts",
+    "deploys", "implements", "powered by", "runs on", "built on"
+}
+
+
+def get_field_weighted_text_score(
+    company: Dict[str, Any],
+    query_term: str
+) -> float:
+    """
+    Calculate field-weighted text match score based on WHERE the term appears.
+
+    Industry best practice (Elasticsearch, BM25F):
+    - Different fields have different relevance weights
+    - Matches in 'name' are more relevant than 'description'
+    - Producer signals ("develops AI") > User signals ("uses AI")
+
+    Args:
+        company: Company dict with name, industries, description
+        query_term: The search term (e.g., "ai", "artificial intelligence")
+
+    Returns:
+        Float 0.0-1.0 representing match quality (multiplier for base bonus)
+    """
+    if not query_term:
+        return 0.0
+
+    term_lower = query_term.lower()
+    name = (company.get("name") or "").lower()
+    industries = company.get("industries") or []
+    if isinstance(industries, str):
+        industries = [industries]
+    industries_lower = " ".join((i or "").lower() for i in industries)
+    description = (company.get("description") or "").lower()
+
+    # Check 1: Term in company name (highest relevance)
+    if term_lower in name:
+        logger.debug(f"Field-weighted: '{query_term}' found in name '{company.get('name')}' → 1.0")
+        return TEXT_MATCH_WEIGHTS["name"]
+
+    # Check 2: Term in industries array
+    if term_lower in industries_lower:
+        logger.debug(f"Field-weighted: '{query_term}' found in industries {industries} → 0.8")
+        return TEXT_MATCH_WEIGHTS["industries"]
+
+    # Check 3: Term in description - check for producer vs user signals
+    if term_lower in description:
+        # Count producer vs user signals
+        producer_count = sum(1 for sig in PRODUCER_SIGNALS if sig in description)
+        user_count = sum(1 for sig in USER_SIGNALS if sig in description)
+
+        if producer_count > user_count:
+            logger.debug(f"Field-weighted: '{query_term}' in description with producer signals → 0.6")
+            return TEXT_MATCH_WEIGHTS["description_producer"]
+        else:
+            logger.debug(f"Field-weighted: '{query_term}' in description only → 0.3")
+            return TEXT_MATCH_WEIGHTS["description_only"]
+
+    # No match found (shouldn't happen if company was retrieved via text search)
+    return 0.0
 
 
 def get_match_provenance(
@@ -412,7 +495,8 @@ def _calculate_key_based_bonus(
     company: Dict[str, Any],
     normalized_keys: Optional[Dict[str, Any]] = None,
     explicit_fields: Optional[Dict[str, bool]] = None,  # Replaces constraint_strength
-    constraint_modifiers: Optional[Dict[str, str]] = None  # Legacy support
+    constraint_modifiers: Optional[Dict[str, str]] = None,  # Legacy support
+    raw_user_term: Optional[str] = None  # For field-weighted text scoring
 ) -> Dict[str, float]:
     """
     Calculate bonus based on normalized key matches and explicit mentions.
@@ -485,8 +569,9 @@ def _calculate_key_based_bonus(
 
     # ═══════════════════════════════════════════════════════════════
     # 1. Industry match (+0.20 base × provenance multiplier)
-    # Uses MATCH PROVENANCE: field match = full bonus, text match = 50%
-    # This ensures text-searched companies (like ElevenLabs) get credit
+    # Uses MATCH PROVENANCE: field match = full bonus
+    # ENHANCED (2024-12-31): text matches use FIELD-WEIGHTED scoring
+    # - Name match: 100%, Industries array: 80%, Desc+producer: 60%, Desc only: 30%
     # ═══════════════════════════════════════════════════════════════
     industry_key = normalized_keys.get("target_industry")
     industry_provenance = get_match_provenance(
@@ -497,12 +582,41 @@ def _calculate_key_based_bonus(
 
     if industry_provenance:
         base_bonus = 0.20
-        provenance_mult = PROVENANCE_BONUS.get(industry_provenance, 0.0)
+
+        if industry_provenance == "field":
+            # Exact structured match → full bonus
+            provenance_mult = 1.0
+        else:
+            # Text match → use field-weighted scoring for quality differentiation
+            # Try raw_user_term first, fall back to industry_key-derived terms
+            search_terms = []
+            if raw_user_term:
+                search_terms.append(raw_user_term)
+            if industry_key:
+                # Also try the normalized key (e.g., "artificial_intelligence" → "ai")
+                search_terms.append(industry_key.replace("_", " "))
+                # Common abbreviations
+                if "artificial_intelligence" in industry_key:
+                    search_terms.extend(["ai", "artificial intelligence", "machine learning"])
+
+            # Get best field-weighted score across all terms
+            provenance_mult = 0.0
+            for term in search_terms:
+                score = get_field_weighted_text_score(company, term)
+                if score > provenance_mult:
+                    provenance_mult = score
+                    bonuses["industry_text_match_term"] = term
+
+            # Fallback to default text bonus if no weighted match found
+            if provenance_mult == 0.0:
+                provenance_mult = PROVENANCE_BONUS.get("text", 0.5)
+
+        bonuses["industry_text_weight"] = provenance_mult
         bonuses["industry_key_bonus"] = base_bonus * provenance_mult
         logger.debug(
             f"Key bonus: industry {industry_provenance} match "
             f"(query={industry_key}, company={company.get('industry_key')}) "
-            f"+{bonuses['industry_key_bonus']:.2f}"
+            f"weight={provenance_mult:.2f} → +{bonuses['industry_key_bonus']:.2f}"
         )
         if is_explicit("target_industry") or is_explicit("industry"):
             # Explicit boost is also scaled by provenance
@@ -647,7 +761,8 @@ def calculate_simple_score(
     normalized_keys: Optional[Dict[str, Any]] = None,
     constraint_modifiers: Optional[Dict[str, str]] = None,
     refinement_keywords: Optional[List[str]] = None,
-    explicit_fields: Optional[Dict[str, bool]] = None  # SIMPLIFIED: replaces constraint_strength
+    explicit_fields: Optional[Dict[str, bool]] = None,  # SIMPLIFIED: replaces constraint_strength
+    raw_user_term: Optional[str] = None  # For field-weighted text scoring
 ) -> Dict[str, Any]:
     """
     Calculate company match score based on REAL data fields.
@@ -746,7 +861,7 @@ def calculate_simple_score(
     # These use exact key matches and are prioritized over text matching
     # SIMPLIFIED (2024-12-30): Uses explicit_fields for boost weighting
     key_match_bonuses = _calculate_key_based_bonus(
-        company, normalized_keys, explicit_fields, constraint_modifiers
+        company, normalized_keys, explicit_fields, constraint_modifiers, raw_user_term
     )
     score += key_match_bonuses["total"]
 
