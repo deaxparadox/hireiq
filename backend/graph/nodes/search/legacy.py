@@ -98,7 +98,27 @@ from graph.nodes.search.config import (
 # Import utility functions
 from graph.nodes.search.utils import (
     get_supabase_client,
-    SEMANTIC_SIMILARITY_WEIGHT
+    SEMANTIC_SIMILARITY_WEIGHT,
+    # REFACTOR PHASE 2: Import these from utils.py for deduplication
+    safe_lower,
+    safe_str,
+    normalize_company_name,
+    get_ontology_fallback_terms,
+    escape_supabase_term,
+    build_text_fallback_conditions,
+    log_search_context,
+    log_search_completion,
+    MAX_FALLBACK_TERMS,
+    JOB_LEVEL_CONSTRAINT_FIELDS,
+    deduplicate_companies,
+    calculate_semantic_similarity_batch,
+    build_semantic_query,
+)
+
+# Import filter functions (Phase 3: Move filters)
+from graph.nodes.search.filters import (
+    apply_location_filter,
+    apply_enriched_filters,
 )
 
 # Import scoring functions (Phase 2: Simplified scoring)
@@ -122,320 +142,67 @@ logger = logging.getLogger(__name__)
 error_handler = get_error_handler("search")
 
 # ============================================
-# UTILITY FUNCTIONS
+# BACKWARD COMPATIBILITY ALIASES
 # ============================================
+# REFACTOR PHASE 2: These functions are now in utils.py
+# Alias with underscore prefix for backward compatibility with existing code
 
-def _safe_lower(value):
-    """Safely convert value to lowercase string, handling lists and arrays"""
-    if value is None:
-        return ""
-    if isinstance(value, list):
-        return " ".join(str(item) for item in value).lower().strip()
-    return str(value).lower().strip()
-
-def _safe_str(value, default=""):
-    """Safely convert value to string"""
-    if value is None:
-        return default
-    return str(value)
-
-def _normalize_company_name(name: str) -> str:
-    """Aggressively normalize company name for duplicate detection"""
-    normalized = _safe_lower(name)
-
-    suffixes = [
-        "inc", "inc.", "corp", "corp.", "ltd", "ltd.", "llc", "llc.",
-        "company", "co", "co.", "corporation", "incorporated", "limited",
-        "technologies", "tech", "systems", "solutions", "services",
-        "group", "holdings", "enterprises", "international", "intl"
-    ]
-
-    for suffix in suffixes:
-        if normalized.endswith(f" {suffix}"):
-            normalized = normalized[:-len(f" {suffix}")]
-        elif normalized.endswith(suffix) and len(normalized) > len(suffix):
-            normalized = normalized[:-len(suffix)]
-
-    import re
-    normalized = re.sub(r'[^a-z0-9\s]', '', normalized)
-    normalized = re.sub(r'\s+', ' ', normalized).strip()
-
-    return normalized
-
-# Function removed: _get_industries_from_profession
-# Phase 3 refactor: Profession-to-industry mapping now handled by normalization node
-# Search should trust normalized context.target_industry field
+_safe_lower = safe_lower
+_safe_str = safe_str
+_normalize_company_name = normalize_company_name
+_deduplicate_companies = deduplicate_companies
+_escape_supabase_term = escape_supabase_term
+_build_text_fallback_conditions = build_text_fallback_conditions
+_log_search_context = log_search_context
+_log_search_completion = log_search_completion
+_calculate_semantic_similarity_batch = calculate_semantic_similarity_batch
+_build_semantic_query = build_semantic_query
+# Phase 3: Filter aliases (now imported from filters.py)
+_apply_location_filter = apply_location_filter
+_apply_enriched_filters = apply_enriched_filters
 
 # ============================================
-# ONTOLOGY-DRIVEN FALLBACK TERMS
+# LEGACY UTILITY FUNCTIONS (NOW IMPORTED FROM UTILS.PY)
 # ============================================
-# When key-based search returns 0 results, use ontology synonyms/keywords
-# for text-based fallback search. This replaces hardcoded keyword expansion.
+# REFACTOR PHASE 2: The following functions were moved to utils.py:
+# - _safe_lower -> safe_lower
+# - _safe_str -> safe_str
+# - _normalize_company_name -> normalize_company_name
+# - _deduplicate_companies -> deduplicate_companies
+# - _apply_location_filter -> apply_location_filter
+# - _apply_enriched_filters -> apply_enriched_filters
+# - get_ontology_fallback_terms (same name)
+# - _escape_supabase_term -> escape_supabase_term
+# - _build_text_fallback_conditions -> build_text_fallback_conditions
+# - _log_search_context -> log_search_context
+# - _log_search_completion -> log_search_completion
+# - _calculate_semantic_similarity_batch -> calculate_semantic_similarity_batch
+# - _build_semantic_query -> build_semantic_query
 #
-# ARCHITECTURE (2024-12-30):
-# - Key match fails: industry_key='artificial_intelligence' → 0 results
-# - Text fallback: Uses ontology terms (AI, neural networks, deep learning)
-# - Location scope preserved, but industry_key filter DROPPED
-# ============================================
-
-# REMOVED (2024-12-30): taxonomy_crosswalk replaced with ontology synonyms+keywords
-# from graph.nodes.search.taxonomy_crosswalk import get_db_key_aliases, get_all_db_keys_for_industry
-
-# Maximum fallback terms to use (prevents query explosion)
-MAX_FALLBACK_TERMS = 15
-
-# ============================================================================
-# RETRIEVAL SAFETY CACHE - DEPRECATED (2024-12-30)
-# Industry is now ALWAYS a soft filter/boost via text_search strategy.
-# This avoids complex PENDING_RETRIEVAL_CHECK → MUST/PREFER logic.
-# ============================================================================
-
-# REMOVED: RetrievalSafetyCache class - no longer needed with text_search as primary
-
-# Job-level constraint fields (NOT applied as company hard filters)
-JOB_LEVEL_CONSTRAINT_FIELDS = {
-    "target_role", "profession", "current_role", "skills", "visa", "visa_sponsorship",
-    "work_arrangement", "work_preferences", "salary", "career_level", "languages"
-}
-
-
-def get_ontology_fallback_terms(industry_key: str) -> List[str]:
-    """
-    Get synonyms + keywords from ontology for fallback text search.
-
-    When key-based search returns 0 results, we drop the industry_key filter
-    and search for these terms in industries/description/name fields.
-
-    ENHANCED (2024-12-30): Also includes synonyms + keywords from subcategories.
-    E.g., 'artificial_intelligence' also gets terms from 'machine_learning', 'deep_learning'.
-
-    Args:
-        industry_key: The normalized industry key (e.g., 'artificial_intelligence')
-
-    Returns:
-        Deduplicated list of terms, prioritizing synonyms then keywords.
-        Capped at MAX_FALLBACK_TERMS to prevent query explosion.
-    """
-    if not industry_key:
-        return []
-
-    try:
-        from core.ontology_cache import get_ontology_cache
-        cache = get_ontology_cache()
-        entry = cache.get_full_entry(industry_key, "industry")
-
-        if not entry:
-            logger.debug(f"📋 No ontology entry for '{industry_key}'")
-            return []
-
-        terms = []
-        # Prioritize synonyms (high-precision names like "AI", "ML")
-        synonyms = entry.get("synonyms", [])
-        if synonyms:
-            terms.extend(synonyms)
-
-        # Then keywords (high-signal evidence terms like "deep learning")
-        keywords = entry.get("keywords", [])
-        if keywords:
-            terms.extend(keywords)
-
-        # Also add the canonical name
-        canonical = entry.get("canonical_name", "")
-        if canonical:
-            terms.append(canonical)
-
-        # ENHANCED: Also get synonyms + keywords from subcategories
-        # E.g., for 'artificial_intelligence', also get terms from 'machine_learning', 'deep_learning'
-        industries = cache.industry_taxonomy.get('industries', {})
-        for child_key, child_entry in industries.items():
-            if child_entry.get('parent_industry') == industry_key:
-                # Add child synonyms
-                child_synonyms = child_entry.get('synonyms', [])
-                if child_synonyms:
-                    terms.extend(child_synonyms)
-                # Add child keywords
-                child_keywords = child_entry.get('keywords', [])
-                if child_keywords:
-                    terms.extend(child_keywords)
-                # Add child canonical name
-                child_canonical = child_entry.get('canonical_name', '')
-                if child_canonical:
-                    terms.append(child_canonical)
-                logger.debug(f"📋 Added {len(child_synonyms)} synonyms + {len(child_keywords)} keywords from subcategory '{child_key}'")
-
-        # Dedupe while preserving order (synonyms first)
-        seen = set()
-        unique_terms = []
-        for term in terms:
-            term_lower = term.lower().strip()
-            if term_lower and term_lower not in seen:
-                seen.add(term_lower)
-                unique_terms.append(term.strip())
-
-        # Cap to prevent query explosion
-        capped_terms = unique_terms[:MAX_FALLBACK_TERMS]
-
-        if capped_terms:
-            logger.info(f"📋 Ontology fallback terms for '{industry_key}': {capped_terms[:5]}... ({len(capped_terms)} total)")
-
-        return capped_terms
-
-    except Exception as e:
-        logger.warning(f"⚠️ Failed to get ontology fallback terms for '{industry_key}': {e}")
-        return []
-
-
-def _escape_supabase_term(term: str) -> str:
-    """
-    Escape special characters for Supabase OR syntax.
-
-    Supabase PostgREST OR filters are comma-separated and can be picky
-    about special characters.
-    """
-    if not term:
-        return ""
-    # Escape commas, parentheses, and special filter chars
-    escaped = term.replace(",", "\\,").replace("(", "\\(").replace(")", "\\)")
-    return escaped
-
-
-def _build_text_fallback_conditions(
-    terms: List[str],
-    thread_id: str
-) -> List[str]:
-    """
-    Build Supabase OR conditions for text-based fallback search.
-
-    Searches in:
-    - industries array (containment check)
-    - description (ilike)
-    - name (ilike)
-
-    Args:
-        terms: List of ontology terms to search for
-        thread_id: For logging
-
-    Returns:
-        List of Supabase filter conditions for OR query
-    """
-    if not terms:
-        return []
-
-    conditions = []
-    for term in terms:
-        escaped = _escape_supabase_term(term)
-        if not escaped:
-            continue
-
-        # Industries array containment
-        conditions.append(f"industries.cs.{{{escaped}}}")
-        # Description ilike
-        conditions.append(f"description.ilike.%{escaped}%")
-        # Name ilike
-        conditions.append(f"name.ilike.%{escaped}%")
-
-    logger.debug(f"[{thread_id}] Built {len(conditions)} text fallback conditions from {len(terms)} terms")
-    return conditions
-
+# Aliases are defined above for backward compatibility.
 
 # ============================================
-# SEMANTIC SIMILARITY SCORING (Embeddings-Based)
+# ONTOLOGY-DRIVEN FALLBACK TERMS (MOVED TO UTILS.PY)
 # ============================================
-# Uses sentence-transformers (all-MiniLM-L6-v2) for true semantic matching
-# This enables finding companies by meaning, not just keyword overlap
-# Example: "sustainable companies" will match "green tech", "climate solutions", etc.
+# REFACTOR PHASE 2: These functions have been moved to utils.py:
+# - get_ontology_fallback_terms() -> utils.get_ontology_fallback_terms()
+# - _escape_supabase_term() -> utils.escape_supabase_term()
+# - _build_text_fallback_conditions() -> utils.build_text_fallback_conditions()
+# - MAX_FALLBACK_TERMS -> utils.MAX_FALLBACK_TERMS
+# - JOB_LEVEL_CONSTRAINT_FIELDS -> utils.JOB_LEVEL_CONSTRAINT_FIELDS
+#
+# Aliases are defined at the top of this file for backward compatibility.
+# See lines 146-157 for the backward compatibility alias definitions.
 
-# Semantic similarity weight in final scoring (adjustable)
-SEMANTIC_SIMILARITY_WEIGHT = 0.15  # 15% contribution to final score
-
-def _calculate_semantic_similarity_batch(
-    query_text: str,
-    companies: List[Dict],
-    thread_id: str
-) -> Dict[str, float]:
-    """
-    Calculate semantic similarity between user query and company descriptions.
-    Uses sentence-transformers embeddings for true semantic matching.
-
-    Returns: Dict mapping company name to semantic similarity score (0.0 to 1.0)
-    """
-    if not query_text or not companies:
-        return {}
-
-    try:
-        embedding_generator = get_embedding_generator()
-
-        # Build company texts for comparison (name + description + industry)
-        company_texts = []
-        company_names = []
-        for company in companies:
-            name = company.get("name", "")
-            description = company.get("description", "")
-            industry = company.get("industry", "")
-            industries = company.get("industries", [])
-
-            # Combine relevant fields for semantic matching
-            combined_text = f"{name}. {description}. Industry: {industry}"
-            if industries:
-                combined_text += f". Sectors: {', '.join(industries[:3])}"
-
-            company_texts.append(combined_text)
-            company_names.append(name)
-
-        # Compute batch similarities
-        similarities = embedding_generator.compute_similarities_batch(query_text, company_texts)
-
-        # Map to company names
-        similarity_map = {}
-        for name, sim in zip(company_names, similarities):
-            # Normalize similarity to 0-1 range (cosine similarity can be -1 to 1)
-            normalized_sim = max(0.0, min(1.0, (sim + 1) / 2)) if sim < 0 else min(1.0, sim)
-            similarity_map[name] = normalized_sim
-
-        logger.info(f"[{thread_id}] 🧠 Computed semantic similarity for {len(companies)} companies")
-
-        # Log top 3 semantic matches
-        top_matches = sorted(similarity_map.items(), key=lambda x: x[1], reverse=True)[:3]
-        for name, score in top_matches:
-            logger.debug(f"[{thread_id}]   Semantic match: '{name}' = {score:.3f}")
-
-        return similarity_map
-
-    except Exception as e:
-        logger.warning(f"[{thread_id}] Semantic similarity calculation failed: {e}")
-        return {}
-
-def _build_semantic_query(context: Dict, params: Dict) -> str:
-    """
-    Build a semantic query string from user context and search parameters.
-    This creates a rich query for embedding-based comparison.
-    """
-    parts = []
-
-    # User's original message
-    current_message = context.get("current_message", "")
-    if current_message:
-        parts.append(current_message)
-
-    # Target industry/role from params
-    if params.get("industry"):
-        parts.append(f"Industry: {params['industry']}")
-
-    if params.get("current_role"):
-        parts.append(f"Role: {params['current_role']}")
-
-    # User profile info
-    profile = context.get("user_profile", {})
-    if profile.get("skills"):
-        skills = profile["skills"]
-        if isinstance(skills, list):
-            skills = ", ".join(skills[:5])
-        parts.append(f"Skills: {skills}")
-
-    if profile.get("target_industry"):
-        parts.append(f"Target: {profile['target_industry']}")
-
-    return " ".join(parts)
+# ============================================
+# SEMANTIC SIMILARITY SCORING (MOVED TO UTILS.PY)
+# ============================================
+# REFACTOR PHASE 2: These functions have been moved to utils.py:
+# - _calculate_semantic_similarity_batch() -> utils.calculate_semantic_similarity_batch()
+# - _build_semantic_query() -> utils.build_semantic_query()
+# - SEMANTIC_SIMILARITY_WEIGHT -> utils.SEMANTIC_SIMILARITY_WEIGHT
+#
+# Aliases are defined at the top of this file for backward compatibility.
 
 # ============================================
 # SUPABASE CLIENT MANAGEMENT
@@ -481,130 +248,14 @@ def get_supabase_client() -> Tuple[Optional[Client], Optional[str]]:
         return None, _initialization_error
 
 # ============================================
-# LOCATION FILTERING
+# LOCATION FILTERING (MOVED TO FILTERS.PY)
 # ============================================
-
-def _apply_location_filter(query, location_filter, thread_id: str):
-    """Apply location filtering with support for multi-location and advanced normalization"""
-    
-    logger.info(f"📍 [{thread_id}] _apply_location_filter called with: {location_filter} (type: {type(location_filter)})")
-    
-    if not location_filter:
-        return query
-    
-    try:
-        if location_filter is None:
-            logger.info(f"[{thread_id}] 🌍 No location filter applied - remote work detected")
-            return query
-        
-        if isinstance(location_filter, str):
-            logger.info(f"[{thread_id}] 🗺️ Applying single location filter: '{location_filter}'")
-            return query.ilike("location", f"%{location_filter}%")
-        
-        elif isinstance(location_filter, list):
-            if len(location_filter) == 0:
-                return query
-            elif len(location_filter) == 1:
-                logger.info(f"[{thread_id}] 🗺️ Applying single location from list: '{location_filter[0]}'")
-                return query.ilike("location", f"%{location_filter[0]}%")
-            else:
-                # BUG FIX (2024-12-03): URL encoding commas/spaces breaks Postgrest parser
-                # "Amsterdam, Netherlands" with %2C encoding causes: PGRST100 parsing error
-                # Solution: Extract city name only (before comma) for OR queries
-                # This works because DB has "Amsterdam, Netherlands" and ILIKE %Amsterdam% matches
-                or_conditions = []
-                for loc in location_filter:
-                    # Split by comma and use only city name to avoid Postgrest parsing errors
-                    city_name = loc.split(",")[0].strip() if "," in loc else loc.strip()
-                    or_conditions.append(f"location.ilike.%{city_name}%")
-                or_filter = ",".join(or_conditions)
-                logger.info(f"[{thread_id}] 🗺️ Applying multi-location filter: {len(location_filter)} locations (using city names only)")
-                logger.debug(f"[{thread_id}] Multi-location OR query: {or_filter}")
-
-                return query.or_(or_filter)
-        
-        else:
-            location_str = str(location_filter)
-            logger.info(f"[{thread_id}] 🗺️ Applying converted location filter: '{location_str}'")
-            return query.ilike("location", f"%{location_str}%")
-            
-    except Exception as e:
-        logger.error(f"❌ [{thread_id}] Location filtering error: {e}")
-        location_str = str(location_filter) if location_filter is not None else ""
-        if location_str:
-            return query.ilike("location", f"%{location_str}%")
-        return query
-
-
-def _apply_enriched_filters(query, filters: Dict[str, Any], thread_id: str):
-    """
-    Apply enriched field filters from new Supabase schema
-
-    Supports filtering by:
-    - work_env_type (Remote/Hybrid/Onsite)
-    - flexibility
-    - tech_stack (array containment)
-    - min/max employee_count
-    - funding stage
-    - active hiring indicators
-    """
-
-    logger.info(f"🔍 [{thread_id}] Applying enriched field filters")
-
-    try:
-        # Filter by work environment type (remote/hybrid/onsite)
-        if filters.get("work_env_type"):
-            work_env = filters["work_env_type"].lower()
-            query = query.ilike("work_env_type", f"%{work_env}%")
-            logger.info(f"  ✓ work_env_type filter: {work_env}")
-
-        # Filter by flexibility level
-        if filters.get("flexibility"):
-            query = query.ilike("flexibility", f"%{filters['flexibility']}%")
-            logger.info(f"  ✓ flexibility filter: {filters['flexibility']}")
-
-        # Filter by tech stack (array containment)
-        if filters.get("tech_stack"):
-            tech_list = filters["tech_stack"] if isinstance(filters["tech_stack"], list) else [filters["tech_stack"]]
-            # Use array containment operator for tech_stack
-            tech_conditions = [f"tech_stack.cs.{{{tech}}}" for tech in tech_list]
-            query = query.or_(",".join(tech_conditions))
-            logger.info(f"  ✓ tech_stack filter: {tech_list}")
-
-        # Filter by employee count range
-        if filters.get("min_employee_count"):
-            query = query.gte("employee_count", filters["min_employee_count"])
-            logger.info(f"  ✓ min_employee_count: {filters['min_employee_count']}")
-
-        if filters.get("max_employee_count"):
-            query = query.lte("employee_count", filters["max_employee_count"])
-            logger.info(f"  ✓ max_employee_count: {filters['max_employee_count']}")
-
-        # Filter by funding status (JSONB field - check if funding exists)
-        if filters.get("funded_only") and filters["funded_only"]:
-            # Companies with funding_status not null/empty
-            query = query.not_.is_("funding_status", "null")
-            logger.info(f"  ✓ funded_only filter applied")
-
-        # Filter by active hiring (companies with open positions)
-        if filters.get("actively_hiring") and filters["actively_hiring"]:
-            query = query.gt("active_job_count", 0)
-            logger.info(f"  ✓ actively_hiring filter applied")
-
-        # Filter by minimum hiring intent score
-        # NOTE: Removed phantom field filters (hiring_intent_score, layoff_risk_score, overall_sentiment)
-        # These fields are not populated in the database - see SCORING_SIMPLIFICATION_PLAN.md
-
-        # Filter by diversity & inclusion presence
-        if filters.get("has_diversity_metrics") and filters["has_diversity_metrics"]:
-            query = query.not_.is_("diversity_inclusion", "null")
-            logger.info(f"  ✓ has_diversity_metrics filter applied")
-
-        return query
-
-    except Exception as e:
-        logger.error(f"❌ [{thread_id}] Error applying enriched filters: {e}")
-        return query
+# REFACTOR PHASE 3: Filter functions moved to filters.py:
+# - _apply_location_filter() -> filters.apply_location_filter()
+# - _apply_enriched_filters() -> filters.apply_enriched_filters()
+#
+# Aliases are defined at the top of this file for backward compatibility.
+# See lines 161-162 for the backward compatibility alias definitions.
 
 def _generate_comprehensive_explanation(company: Dict, dimension_scores: Dict[str, Dict], 
                                       user_profile: Dict, context: Dict, thread_id: str) -> Dict[str, Any]:

@@ -314,3 +314,183 @@ def deduplicate_companies(companies: List[Dict], thread_id: str) -> List[Dict]:
 
     logger.info(f"[{thread_id}] Deduplicated: {len(companies)} -> {len(unique_companies)} companies")
     return unique_companies
+
+
+# ============================================
+# ONTOLOGY FALLBACK TERMS
+# ============================================
+# REFACTOR PHASE 2: Moved from legacy.py
+
+# Maximum fallback terms to use (prevents query explosion)
+MAX_FALLBACK_TERMS = 15
+
+# Job-level constraint fields (NOT applied as company hard filters)
+JOB_LEVEL_CONSTRAINT_FIELDS = {
+    "target_role", "profession", "current_role", "skills", "visa", "visa_sponsorship",
+    "work_arrangement", "work_preferences", "salary", "career_level", "languages"
+}
+
+
+def get_ontology_fallback_terms(industry_key: str) -> List[str]:
+    """
+    Get synonyms + keywords from ontology for fallback text search.
+
+    When key-based search returns 0 results, we drop the industry_key filter
+    and search for these terms in industries/description/name fields.
+
+    ENHANCED (2024-12-30): Also includes synonyms + keywords from subcategories.
+    E.g., 'artificial_intelligence' also gets terms from 'machine_learning', 'deep_learning'.
+
+    Args:
+        industry_key: The normalized industry key (e.g., 'artificial_intelligence')
+
+    Returns:
+        Deduplicated list of terms, prioritizing synonyms then keywords.
+        Capped at MAX_FALLBACK_TERMS to prevent query explosion.
+    """
+    if not industry_key:
+        return []
+
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        entry = cache.get_full_entry(industry_key, "industry")
+
+        if not entry:
+            logger.debug(f"📋 No ontology entry for '{industry_key}'")
+            return []
+
+        terms = []
+        # Prioritize synonyms (high-precision names like "AI", "ML")
+        synonyms = entry.get("synonyms", [])
+        if synonyms:
+            terms.extend(synonyms)
+
+        # Then keywords (high-signal evidence terms like "deep learning")
+        keywords = entry.get("keywords", [])
+        if keywords:
+            terms.extend(keywords)
+
+        # Also add the canonical name
+        canonical = entry.get("canonical_name", "")
+        if canonical:
+            terms.append(canonical)
+
+        # ENHANCED: Also get synonyms + keywords from subcategories
+        # E.g., for 'artificial_intelligence', also get terms from 'machine_learning', 'deep_learning'
+        industries = cache.industry_taxonomy.get('industries', {})
+        for child_key, child_entry in industries.items():
+            if child_entry.get('parent_industry') == industry_key:
+                # Add child synonyms
+                child_synonyms = child_entry.get('synonyms', [])
+                if child_synonyms:
+                    terms.extend(child_synonyms)
+                # Add child keywords
+                child_keywords = child_entry.get('keywords', [])
+                if child_keywords:
+                    terms.extend(child_keywords)
+                # Add child canonical name
+                child_canonical = child_entry.get('canonical_name', '')
+                if child_canonical:
+                    terms.append(child_canonical)
+                logger.debug(f"📋 Added {len(child_synonyms)} synonyms + {len(child_keywords)} keywords from subcategory '{child_key}'")
+
+        # Dedupe while preserving order (synonyms first)
+        seen = set()
+        unique_terms = []
+        for term in terms:
+            term_lower = term.lower().strip()
+            if term_lower and term_lower not in seen:
+                seen.add(term_lower)
+                unique_terms.append(term.strip())
+
+        # Cap to prevent query explosion
+        capped_terms = unique_terms[:MAX_FALLBACK_TERMS]
+
+        if capped_terms:
+            logger.info(f"📋 Ontology fallback terms for '{industry_key}': {capped_terms[:5]}... ({len(capped_terms)} total)")
+
+        return capped_terms
+
+    except Exception as e:
+        logger.warning(f"⚠️ Failed to get ontology fallback terms for '{industry_key}': {e}")
+        return []
+
+
+def escape_supabase_term(term: str) -> str:
+    """
+    Escape special characters for Supabase OR syntax.
+
+    Supabase PostgREST OR filters are comma-separated and can be picky
+    about special characters.
+    """
+    if not term:
+        return ""
+    # Escape commas, parentheses, and special filter chars
+    escaped = term.replace(",", "\\,").replace("(", "\\(").replace(")", "\\)")
+    return escaped
+
+
+def build_text_fallback_conditions(
+    terms: List[str],
+    thread_id: str
+) -> List[str]:
+    """
+    Build Supabase OR conditions for text-based fallback search.
+
+    Searches in:
+    - industries array (containment check)
+    - description (ilike)
+    - name (ilike)
+
+    Args:
+        terms: List of ontology terms to search for
+        thread_id: For logging
+
+    Returns:
+        List of Supabase filter conditions for OR query
+    """
+    if not terms:
+        return []
+
+    conditions = []
+    for term in terms:
+        escaped = escape_supabase_term(term)
+        if not escaped:
+            continue
+
+        # Industries array containment
+        conditions.append(f"industries.cs.{{{escaped}}}")
+        # Description ilike
+        conditions.append(f"description.ilike.%{escaped}%")
+        # Name ilike
+        conditions.append(f"name.ilike.%{escaped}%")
+
+    logger.debug(f"[{thread_id}] Built {len(conditions)} text fallback conditions from {len(terms)} terms")
+    return conditions
+
+
+# ============================================
+# LOGGING HELPERS
+# ============================================
+
+def log_search_context(context: Dict[str, Any], thread_id: str):
+    """Log search context"""
+    logger.info(f"[{thread_id}] SEARCH CONTEXT:")
+    logger.info(f"  Intent: {context.get('intent', 'unknown')}")
+    logger.info(f"  Industry: {context.get('target_industry', 'None')}")
+    logger.info(f"  Location: {context.get('location', 'None')}")
+    logger.info(f"  Is Continuation: {context.get('is_continuation', False)}")
+    logger.info(f"  Shown Companies: {len(context.get('shown_companies', []))}")
+
+
+def log_search_completion(results: Dict, search_time: float, thread_id: str):
+    """Log search completion"""
+    logger.info(f"\n{'='*60}")
+    logger.info(f"SEARCH COMPLETION SUMMARY")
+    logger.info(f"Thread ID: {thread_id}")
+    logger.info(f"Success: {results.get('success', False)}")
+    logger.info(f"Companies Found: {results.get('total_count', 0)}")
+    logger.info(f"Total Time: {search_time:.3f}s")
+    logger.info(f"Source: {results.get('source', 'unknown')}")
+    logger.info(f"{'='*60}\n")
