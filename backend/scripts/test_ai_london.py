@@ -14,7 +14,7 @@ load_dotenv()
 import logging
 logging.basicConfig(level=logging.WARNING)
 # Enable key loggers
-for logger_name in ['graph.nodes.search.legacy', 'graph.nodes.normalization']:
+for logger_name in ['graph.nodes.search.search_engine', 'graph.nodes.normalization']:
     logging.getLogger(logger_name).setLevel(logging.INFO)
 
 # Initialize ontology cache (required for extraction/normalization)

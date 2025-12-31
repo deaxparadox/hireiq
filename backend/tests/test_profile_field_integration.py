@@ -16,9 +16,9 @@ def test_new_fields_added_to_search_context_continuation():
     Test that new preference fields are added to search_context
     in the CONTINUATION branch of _gather_search_context().
 
-    Lines 2376-2388 in backend/graph/nodes/search/legacy.py
+    Lines 2376-2388 in backend/graph.nodes.search.search_engine.py
     """
-    from graph.nodes.search.legacy import _gather_search_context
+    from graph.nodes.search.search_engine import _gather_search_context
 
     # Mock state with extracted preference fields
     state = {
@@ -89,9 +89,9 @@ def test_new_fields_added_to_search_context_fresh():
     Test that new preference fields are added to search_context
     in the FRESH SEARCH branch of _gather_search_context().
 
-    Lines 2561-2573 in backend/graph/nodes/search/legacy.py
+    Lines 2561-2573 in backend/graph.nodes.search.search_engine.py
     """
-    from graph.nodes.search.legacy import _gather_search_context
+    from graph.nodes.search.search_engine import _gather_search_context
 
     # Mock state for fresh search (no current_search)
     state = {
@@ -143,9 +143,9 @@ def test_profile_fallback_triggers_when_field_empty():
     Test that profile fallback logic in _build_search_parameters()
     triggers when context field is None and profile has value.
 
-    Lines 2853-2882 in backend/graph/nodes/search/legacy.py
+    Lines 2853-2882 in backend/graph.nodes.search.search_engine.py
     """
-    from graph.nodes.search.legacy import _build_search_parameters
+    from graph.nodes.search.search_engine import _build_search_parameters
 
     # Mock context WITHOUT visa field (should trigger profile fallback)
     context = {
@@ -182,7 +182,7 @@ def test_query_overrides_profile():
     """
     Test that query values override profile values when both are present.
     """
-    from graph.nodes.search.legacy import _build_search_parameters
+    from graph.nodes.search.search_engine import _build_search_parameters
 
     # Mock context WITH visa field (should override profile)
     context = {

@@ -8,7 +8,7 @@ import importlib
 
 # Force reload - import first, then reload
 try:
-    import graph.nodes.search.legacy as search_legacy
+    import graph.nodes.search.search_engine as search_legacy
     import graph.nodes.hybrid_routing.hybrid_routing as hybrid_routing_module
     import graph.nodes.search.post_context as post_context_module
     import services.job_matching_service as job_matching_module

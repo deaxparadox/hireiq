@@ -14,7 +14,7 @@ class TestIndustryFilterContract:
         Assert that the final returned list in strict fintech mode excludes
         companies whose industries are ONLY {Technology, HealthTech, Mobility}.
         """
-        from graph.nodes.search.legacy import search_companies_supabase
+        from graph.nodes.search.search_engine import search_companies_supabase
 
         # Stubbed companies: mix of fintech and non-fintech
         # Note: Must include website field to pass validation
@@ -49,26 +49,26 @@ class TestIndustryFilterContract:
         # CRITICAL: Patch the exact function called by search_companies_supabase()
         # Verified: search_companies_supabase calls _execute_multi_strategy_search_simplified at line 3129
         with patch(
-            "graph.nodes.search.legacy._execute_multi_strategy_search_simplified",
+            "graph.nodes.search.search_engine._execute_multi_strategy_search_simplified",
             new_callable=AsyncMock
         ) as mock_search:
             mock_search.return_value = {"companies": stubbed_companies, "success": True}
 
             with patch(
-                "graph.nodes.search.legacy._test_database_connection",
+                "graph.nodes.search.search_engine._test_database_connection",
                 new_callable=AsyncMock
             ) as mock_db:
                 mock_db.return_value = {"connected": True}
 
                 with patch(
-                    "graph.nodes.search.legacy.search_recruiters",
+                    "graph.nodes.search.search_engine.search_recruiters",
                     new_callable=AsyncMock
                 ) as mock_recruiters:
                     mock_recruiters.return_value = []
 
                     # Mock website validation to pass all companies through
                     with patch(
-                        "graph.nodes.search.legacy.validation_service.validate_companies",
+                        "graph.nodes.search.search_engine.validation_service.validate_companies",
                         new_callable=AsyncMock
                     ) as mock_validation:
                         mock_validation.return_value = stubbed_companies
@@ -106,7 +106,7 @@ class TestIndustryFilterContract:
 
     def test_strict_mode_enabled_with_target_industry(self):
         """Verify strict_industry_mode = context.get('strict_industry', bool(target_industry))"""
-        from graph.nodes.search.legacy import _build_search_parameters
+        from graph.nodes.search.search_engine import _build_search_parameters
 
         # Case 1: target_industry exists → strict mode enabled
         context = {"intent": "search_companies", "target_industry": "Financial Technology", "location": "Amsterdam"}
@@ -130,7 +130,7 @@ class TestIndustryFilterContract:
 
     def test_filters_include_industry_in_strict_mode(self):
         """Verify filters['industry'] is set when strict mode is on."""
-        from graph.nodes.search.legacy import _build_search_parameters
+        from graph.nodes.search.search_engine import _build_search_parameters
 
         context = {"intent": "search_companies", "target_industry": "Financial Technology", "location": "Amsterdam"}
         mock_state = {"conversation_context": {}, "profile": {}, "normalized_fields": {}, "extracted_fields": {}, "active_context": {}}

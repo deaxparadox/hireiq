@@ -10,44 +10,138 @@ Field weights (BM25F pattern):
 - description + producer = 60%
 - description = 30%
 
-REFACTOR NOTE: Function remains in legacy.py for now due to complex dependencies.
-This file serves as a forward declaration for future migration.
-Import from legacy.py for actual implementation.
+MOVED FROM legacy.py - Phase 4 refactor
 """
 
 from typing import Dict, List, Any
+from supabase import Client
 import logging
+
+from core.field_coverage import can_hard_filter
+from graph.nodes.search.utils import (
+    get_ontology_fallback_terms,
+    build_text_fallback_conditions,
+)
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["supabase_text_search"]
 
 
-# Import actual implementation from legacy.py
-# This maintains backward compatibility while enabling gradual migration
-def supabase_text_search(*args, **kwargs):
+async def supabase_text_search(
+    client: Client,
+    filters: Dict,
+    limit: int,
+    offset: int,
+    thread_id: str
+) -> List[Dict]:
     """
-    Wrapper for _supabase_text_search in legacy.py.
-
     Primary text-based search with DATA-AWARE FILTERING.
 
     Hard filters applied based on field coverage:
     1. Always-safe: location_key, company_name, company_type, working_language
     2. Dynamic: work_env_type, visa_sponsorship (when can_hard_filter() = True)
 
-    Args:
-        client: Supabase client
-        filters: Search filters dict
-        limit: Max results to return
-        offset: Pagination offset
-        thread_id: For logging
+    Soft filters (scoring boosts):
+    - Industry: ontology text search (catches mismatched keys)
+    - Other sparse fields: handled in scoring layer
 
-    Returns:
-        List of company dictionaries
+    Example: "AI companies in London" finds companies tagged 'computer_systems'
+    that mention 'AI' or 'machine learning' in their text fields.
     """
-    # Import here to avoid circular imports
-    from graph.nodes.search.legacy import _supabase_text_search
-    import asyncio
+    logger.info(f"🔍 [{thread_id}] PRIMARY TEXT SEARCH with data-aware filtering")
 
-    # Call the async function
-    return _supabase_text_search(*args, **kwargs)
+    try:
+        normalized_keys = filters.get("_normalized_keys", {})
+        explicit_fields = filters.get("_explicit_fields", {})
+
+        # Build base query
+        query = client.table("companies").select("*")
+        applied_filters = []
+
+        # ═══════════════════════════════════════════════════════════════
+        # ALWAYS-SAFE HARD FILTERS (high coverage, tested)
+        # ═══════════════════════════════════════════════════════════════
+
+        # Location (always hard, ~100% populated)
+        location_key = normalized_keys.get("location")
+        if location_key:
+            query = query.eq("location_key", location_key)
+            applied_filters.append(f"location_key={location_key}")
+
+        # Company name (always hard when specified)
+        company_name = filters.get("company_name")
+        if company_name:
+            query = query.ilike("name", f"%{company_name}%")
+            applied_filters.append(f"name~={company_name}")
+
+        # Company type (91% coverage, always safe)
+        company_type = normalized_keys.get("company_type") or filters.get("company_type")
+        if company_type:
+            query = query.eq("company_type", company_type)
+            applied_filters.append(f"company_type={company_type}")
+
+        # Working language (96.8% coverage, critical for Europe)
+        working_language = normalized_keys.get("working_language") or filters.get("working_language")
+        if working_language:
+            # working_languages is an array column
+            query = query.contains("working_languages", [working_language])
+            applied_filters.append(f"working_language={working_language}")
+
+        # ═══════════════════════════════════════════════════════════════
+        # DYNAMIC HARD FILTERS (coverage-based)
+        # Only apply if field has >50% coverage, else soft boost in scoring
+        # ═══════════════════════════════════════════════════════════════
+
+        # Work environment type (remote/hybrid/onsite)
+        work_env_type = filters.get("work_env_type") or normalized_keys.get("work_env_type")
+        if work_env_type:
+            if can_hard_filter("work_env_type"):
+                query = query.eq("work_env_type", work_env_type)
+                applied_filters.append(f"work_env_type={work_env_type} (hard)")
+            else:
+                logger.info(f"📊 [{thread_id}] work_env_type={work_env_type} → soft boost (sparse)")
+
+        # Visa sponsorship
+        visa_sponsorship = filters.get("visa_sponsorship") or normalized_keys.get("visa_sponsorship")
+        if visa_sponsorship:
+            if can_hard_filter("visa_sponsorship"):
+                query = query.eq("visa_sponsorship", visa_sponsorship)
+                applied_filters.append(f"visa_sponsorship={visa_sponsorship} (hard)")
+            else:
+                logger.info(f"📊 [{thread_id}] visa_sponsorship={visa_sponsorship} → soft boost (sparse)")
+
+        # ═══════════════════════════════════════════════════════════════
+        # INDUSTRY TEXT SEARCH (soft, ontology-based)
+        # Primary recall mechanism - catches mismatched industry_key
+        # ═══════════════════════════════════════════════════════════════
+
+        industry_key = normalized_keys.get("target_industry")
+        if industry_key:
+            ontology_terms = get_ontology_fallback_terms(industry_key)
+            if ontology_terms:
+                text_conditions = build_text_fallback_conditions(ontology_terms, thread_id)
+                if text_conditions:
+                    combined_conditions = ",".join(text_conditions)
+                    query = query.or_(combined_conditions)
+                    logger.info(f"📋 [{thread_id}] TEXT SEARCH: Using {len(ontology_terms)} ontology terms for industry")
+
+        logger.info(f"🔍 [{thread_id}] TEXT SEARCH hard filters: {applied_filters}")
+
+        # Fetch more candidates for scoring pool
+        retrieval_limit = min(limit * 3, 50)
+        query = query.range(offset, offset + retrieval_limit - 1)
+
+        result = query.execute()
+        companies = result.data or []
+
+        logger.info(f"✅ [{thread_id}] TEXT SEARCH: {len(companies)} companies found")
+        return companies
+
+    except Exception as e:
+        logger.error(f"❌ [{thread_id}] Text search failed: {e}")
+        return []
+
+
+# Backward compatibility alias
+_supabase_text_search = supabase_text_search

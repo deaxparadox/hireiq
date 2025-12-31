@@ -47,7 +47,7 @@ LINE_THRESHOLD_MEDIUM = 300   # Medium files worth noting
 
 # Files that are known legacy and should just be documented, not decomposed
 LEGACY_NO_DECOMPOSE = [
-    "graph/nodes/search/legacy.py",
+    "graph/nodes/search/search_engine.py",
 ]
 
 # Files that are decomposition candidates when touched
@@ -56,7 +56,7 @@ DECOMPOSITION_CANDIDATES = [
     "domains/conversation/context_memory.py",
     "domains/conversation/routing.py",
     "domains/response/response.py",
-    "graph/nodes/search/legacy.py",
+    "graph/nodes/search/search_engine.py",
 ]
 
 

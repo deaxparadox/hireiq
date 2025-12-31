@@ -11,7 +11,7 @@ Handles Supabase-based company searches with multi-strategy execution:
 Jobs are sourced from the database 'jobs' table via the dedicated endpoint.
 The 'active_job_count' field on companies is derived from DB job counts.
 
-This module wraps the existing search_legacy.py functions for clean separation.
+This module wraps the search_engine.py functions for clean separation.
 """
 
 import logging
@@ -21,8 +21,8 @@ from graph.state import ConversationState
 
 logger = logging.getLogger(__name__)
 
-# Import from the existing search_legacy.py
-from graph.nodes.search.legacy import (
+# Import from search_engine.py (formerly legacy.py)
+from graph.nodes.search.search_engine import (
     # Context gathering
     _gather_search_context as gather_search_context,
     _build_search_parameters as build_search_parameters,

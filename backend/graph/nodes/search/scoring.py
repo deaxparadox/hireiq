@@ -23,8 +23,14 @@ from datetime import datetime
 import logging
 
 from graph.nodes.search.config import MATCHING_THRESHOLDS
-from graph.nodes.search.utils import safe_lower
+from graph.nodes.search.utils import (
+    safe_lower,
+    calculate_semantic_similarity_batch,
+    build_semantic_query,
+    SEMANTIC_SIMILARITY_WEIGHT,
+)
 from core.field_coverage import DYNAMIC_FIELDS, get_boost_weight
+from services.explainability_service import get_explainability_engine
 
 logger = logging.getLogger(__name__)
 
@@ -1186,3 +1192,238 @@ def generate_comprehensive_explanation(
         "overall_score": overall_score,
         "scoring_version": "simple_v1"
     }
+
+
+# ============================================
+# COMPREHENSIVE EXPLANATION (ADVANCED)
+# Uses ExplainabilityEngine for rich explanations
+# MOVED FROM legacy.py - Phase 5 refactor
+# ============================================
+
+def generate_comprehensive_explanation_advanced(
+    company: Dict,
+    dimension_scores: Dict[str, Dict],
+    user_profile: Dict,
+    context: Dict,
+    thread_id: str
+) -> Dict[str, Any]:
+    """
+    Generate comprehensive match explanation using ExplainabilityEngine.
+
+    This is the advanced version that uses the explainability service
+    for richer, more contextual explanations. Falls back to basic
+    explanation on failure.
+
+    MOVED FROM legacy.py - Phase 5 refactor
+    """
+    try:
+        explainability_engine = get_explainability_engine()
+
+        enhanced_company = company.copy()
+        enhanced_company["dimension_scores"] = {}
+        for dim, data in dimension_scores.items():
+            if isinstance(data, dict) and "company_alignment" in data:
+                enhanced_company["dimension_scores"][dim] = data["company_alignment"]
+            elif isinstance(data, (int, float)):
+                enhanced_company["dimension_scores"][dim] = data
+            else:
+                logger.warning(f"[{thread_id}] Invalid dimension score for {dim}: {data}")
+                enhanced_company["dimension_scores"][dim] = 0.0
+
+        overall_score = enhanced_company.get("multi_dimensional_score", enhanced_company.get("relevance_score", 0))
+        enhanced_company["multi_dimensional_score"] = overall_score
+
+        explanation = explainability_engine.generate_match_explanation(
+            enhanced_company, user_profile, context
+        )
+
+        logger.debug(f"[{thread_id}] Generated comprehensive explanation for '{company.get('name', 'Unknown')}'")
+
+        return explanation
+
+    except Exception as e:
+        logger.warning(f"[{thread_id}] Failed to generate comprehensive explanation: {e}")
+
+        overall_score = company.get("multi_dimensional_score", 0.5)
+        basic_explanation = generate_score_explanation(dimension_scores, overall_score)
+
+        return {
+            "summary": basic_explanation,
+            "match_quality": determine_match_quality(overall_score),
+            "primary_reasons": [],
+            "fallback": True
+        }
+
+
+# Backward compatibility alias
+_generate_comprehensive_explanation = generate_comprehensive_explanation_advanced
+
+
+# ============================================
+# COMPANY RANKING
+# MOVED FROM legacy.py - Phase 5 refactor
+# ============================================
+
+def rank_companies(
+    companies: List[Dict],
+    params: Dict,
+    context: Dict,
+    thread_id: str
+) -> List[Dict]:
+    """
+    REFACTORED: Rank companies using multi-dimensional scoring system
+    Enhanced with semantic similarity scoring using embeddings
+
+    PHASE 3 (2025-12): Added ontology-powered bonuses:
+    - Employment-share bonus from profession→industry weights
+    - Confidence-weighted synonym bonus from normalization quality
+
+    MOVED FROM legacy.py - Phase 5 refactor
+    """
+    profile = context.get("user_profile", {})
+    # PHASE 3 (2025-12): Get normalization metadata for ontology-powered scoring
+    normalization_metadata = context.get("normalization_metadata", {})
+    # P0.5: Get constraint_modifiers for prefer boosts, normalized_keys for key matching
+    constraint_modifiers = normalization_metadata.get("constraint_modifiers", {})
+    # PROVENANCE FIX (2024-12-31): normalized_keys is in params["filters"]["_normalized_keys"]
+    # Fall back to context["normalized_keys"] for backward compatibility
+    filters = params.get("filters", {})
+    normalized_keys = filters.get("_normalized_keys") or context.get("normalized_keys", {})
+    # P0 Anchor Fix: Get refinement_keywords for scoring bonus
+    refinement_keywords = context.get("refinement_keywords", [])
+    # FIELD-WEIGHTED SCORING (2024-12-31): Get raw_user_term for text match quality
+    raw_user_term = params.get("raw_user_term")
+
+    logger.info(f"[{thread_id}] Applying simple scoring to {len(companies)} companies")
+
+    # NEW: Calculate semantic similarity scores for all companies in batch
+    semantic_query = build_semantic_query(context, params)
+    semantic_scores = {}
+    if semantic_query and companies:
+        semantic_scores = calculate_semantic_similarity_batch(semantic_query, companies, thread_id)
+        logger.info(f"[{thread_id}] 🧠 Semantic similarity enabled with query: '{semantic_query[:80]}...'")
+
+    scored_companies = []
+
+    # SIMPLIFIED (2024-12-30): constraint_strength REMOVED - using data-aware filtering
+
+    for i, company in enumerate(companies):
+        try:
+            # PHASE 3 (2025-12): Pass normalization_metadata for ontology-powered bonuses
+            # P0.5: Pass normalized_keys and constraint_modifiers for key matching + prefer boosts
+            # P0 Anchor Fix: Pass refinement_keywords for keyword bonus scoring
+            scoring_result = calculate_simple_score(
+                company, profile, thread_id, normalization_metadata,
+                normalized_keys=normalized_keys,
+                constraint_modifiers=constraint_modifiers,
+                refinement_keywords=refinement_keywords,
+                raw_user_term=raw_user_term  # For field-weighted text scoring
+            )
+
+            # Get base multi-dimensional score
+            base_score = scoring_result["overall_score"]
+
+            # NEW: Add semantic similarity bonus
+            company_name = company.get("name", "")
+            semantic_sim = semantic_scores.get(company_name, 0.0)
+            semantic_bonus = semantic_sim * SEMANTIC_SIMILARITY_WEIGHT
+
+            # Combine scores (capped at 1.0)
+            final_score = min(1.0, base_score + semantic_bonus)
+
+            # Generate comprehensive explanation
+            comprehensive_explanation = generate_comprehensive_explanation_advanced(
+                company, scoring_result["dimension_scores"], profile, context, thread_id
+            )
+
+            logger.info(f"[{thread_id}] 🔧 Deferring match_reasons generation to enrichment process for {company.get('name')}")
+
+            company.update({
+                "relevance_score": final_score,
+                "multi_dimensional_score": scoring_result["overall_score"],
+                "semantic_similarity_score": semantic_sim,  # NEW: Embedding-based similarity
+                "match_quality": scoring_result["match_quality"],
+                "match_explanation": comprehensive_explanation.get("summary", scoring_result["explanation"]),
+                "explanation_details": comprehensive_explanation,
+                "scoring_details": {
+                    "dimension_scores": scoring_result["dimension_scores"],
+                    "active_dimensions": scoring_result["active_dimensions"],
+                    "multi_dimension_bonus": scoring_result["multi_dimension_bonus"],
+                    "profile_alignment_bonus": scoring_result["profile_alignment_bonus"],
+                    "semantic_similarity_bonus": semantic_bonus,  # Semantic bonus contribution
+                    # PHASE 3 (2025-12): Ontology-powered bonuses
+                    "ontology_bonuses": scoring_result.get("ontology_bonuses", {}),
+                    "ontology_bonus_total": scoring_result.get("ontology_bonus_total", 0.0),
+                    # P0.5: Key-based bonuses with prefer boosts
+                    "key_match_bonuses": scoring_result.get("key_match_bonuses", {}),
+                    "key_bonus_total": scoring_result.get("key_bonus_total", 0.0),
+                    "prefer_boost_total": scoring_result.get("prefer_boost_total", 0.0),
+                    "final_combined_score": final_score
+                },
+                "scoring_metadata": scoring_result["scoring_metadata"]
+            })
+
+            scored_companies.append(company)
+
+            if i < 3:
+                logger.info(f"[{thread_id}] Company '{company.get('name', 'Unknown')}': "
+                          f"score={final_score:.3f} (base={base_score:.3f}, semantic={semantic_bonus:.3f}), "
+                          f"quality={scoring_result['match_quality']}")
+
+        except Exception as e:
+            import traceback
+            logger.error(f"[{thread_id}] Multi-dimensional scoring failed for company "
+                         f"'{company.get('name', 'Unknown')}': {e}")
+            logger.error(f"[{thread_id}] Full stack trace: {traceback.format_exc()}")
+
+            fallback_score = 0.5
+            company.update({
+                "relevance_score": fallback_score,
+                "multi_dimensional_score": fallback_score,
+                "match_quality": "unknown",
+                "match_explanation": "Scoring temporarily unavailable",
+                "scoring_error": str(e)
+            })
+            scored_companies.append(company)
+
+    # Sort by relevance score (with source preference as tiebreaker)
+    def sort_key(company):
+        score = company.get("relevance_score", 0.0)
+        source_bonus = 0.001 if company.get("source") == "db" else 0.0
+        return score + source_bonus
+
+    ranked_companies = sorted(scored_companies, key=sort_key, reverse=True)
+
+    # Generate comparative analysis for top companies
+    if len(ranked_companies) >= 2:
+        try:
+            explainability_engine = get_explainability_engine()
+            comparative_explanation = explainability_engine.generate_comparative_explanation(
+                ranked_companies[:5], profile
+            )
+
+            for i, company in enumerate(ranked_companies[:3]):
+                company["comparative_analysis"] = {
+                    "ranking_position": i + 1,
+                    "ranking_explanation": comparative_explanation.get("ranking_explanation", ""),
+                    "vs_others": comparative_explanation.get("pairwise_comparisons", [])
+                }
+
+            logger.debug(f"[{thread_id}] Generated comparative analysis for top {min(5, len(ranked_companies))} companies")
+
+        except Exception as e:
+            logger.warning(f"[{thread_id}] Failed to generate comparative analysis: {e}")
+
+    if ranked_companies:
+        top_company = ranked_companies[0]
+        logger.info(f"[{thread_id}] Top ranked company: '{top_company.get('name', 'Unknown')}' "
+                  f"(score: {top_company.get('relevance_score', 0):.3f}, "
+                  f"quality: {top_company.get('match_quality', 'unknown')})")
+
+    logger.info(f"[{thread_id}] Multi-dimensional ranking complete with enhanced explainability")
+
+    return ranked_companies
+
+
+# Backward compatibility alias
+_rank_companies = rank_companies
