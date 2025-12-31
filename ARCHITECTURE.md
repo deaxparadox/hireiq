@@ -1,10 +1,10 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 5.0 (Complete Architecture Audit)
-**Last Updated:** 2024-12-30
+**Version:** 5.1 (Search Cleanup + Field-Weighted Scoring)
+**Last Updated:** 2024-12-31
 **Status:** Production-Ready ✅ Fully Audited
 
-> **Architecture Audit:** This document was comprehensively audited on 2024-12-30 against the actual codebase. All sections reflect as-built behavior.
+> **Architecture Audit:** This document was comprehensively audited on 2024-12-30 against the actual codebase. Updated 2024-12-31 with field-weighted scoring and search subsystem cleanup.
 
 ---
 
@@ -741,9 +741,30 @@ See **Section 5.3** for the state contract (ConversationState field ownership).
 
 **Match Thresholds:** Excellent ≥0.85 | Good ≥0.70 | Decent ≥0.55 | Poor ≥0.40
 
-**Key Files:** `backend/graph/nodes/search/scoring.py`, `config.py`
+**Field-Weighted Text Scoring (v5.0):**
 
-*Detailed search strategies, module layout, and intent-filter pipeline: See Appendix C.*
+For text-based matches (companies found via description search rather than exact field matches), the system applies field-weighted relevance scoring based on WHERE the term appears:
+
+| Match Location | Weight | Example |
+|----------------|--------|---------|
+| Company name | 100% | "AI" in "OpenAI" |
+| Industries array | 80% | "AI" in `["Artificial Intelligence"]` |
+| Description + producer signals | 60% | "develops AI models" (producer) |
+| Description only | 30% | "uses AI tools" (consumer) |
+
+**Producer vs Consumer Detection:** Companies that BUILD a technology (producer signals: "develops", "builds", "pioneers") rank higher than companies that merely USE it (consumer signals: "uses", "powered by", "leverages").
+
+**Search Strategies (v5.0):**
+
+| Strategy | Status | Purpose |
+|----------|--------|---------|
+| `text_search` | PRIMARY | Ontology-powered text matching in description/name/industries |
+| `exact_match` | Active | Key-based retrieval using normalized `industry_key` |
+| `fuzzy_match` | Active | LLM-generated industry variations for broader matching |
+
+**Key Files:** `backend/graph/nodes/search/scoring.py`, `config.py`, `legacy.py`
+
+*Note: `semantic_search` and `broad_search` strategies were removed in v5.0 cleanup (redundant with `text_search`).*
 
 ### 5.9 Intent Precedence Layer (v4.0)
 
@@ -2163,6 +2184,8 @@ IMPORTANT RULES:
 | **Intent Precedence (v4.0)** | 2024-12-29 | Single decision point for industry anchor protection, strict 5-pattern detection |
 | **Data-Aware Filtering (v5.0)** | 2024-12-30 | Replaced constraint_strength with field coverage-based filtering |
 | **Full Architecture Audit (v5.0)** | 2024-12-30 | Complete codebase audit, updated domains/services/utils/frontend docs |
+| **Field-Weighted Text Scoring** | 2024-12-31 | Elasticsearch BM25F-style scoring: name=100%, industries=80%, desc+producer=60%, desc=30% |
+| **Search Dead Code Removal** | 2024-12-31 | Removed ~2,500 lines: orphaned strategies/ folder, disabled semantic/broad_search |
 
 ### 14.2 Key Bug Fixes
 
@@ -2631,10 +2654,14 @@ This appendix contains detailed implementation content moved from the main body 
 ### Appendix C: Search Pipeline Details
 
 Detailed search architecture including:
-- Multi-strategy cascade: EXACT → FUZZY → SEMANTIC → BROAD → LLM FALLBACK
-- Module structure: `backend/graph/nodes/search/` with strategies/, processing/, ranking/
+- Multi-strategy cascade: TEXT_SEARCH → EXACT → FUZZY → LLM FALLBACK (if <2 DB results)
+- Module structure: `backend/graph/nodes/search/` with processing/, ranking/
+- Field-weighted text scoring: BM25F-style relevance (name > industries > description)
+- Producer vs Consumer detection: Companies that BUILD a technology rank higher than users
 - Intent-filter pipeline: Producer vs User distinction (e.g., Intel vs Dell for "semiconductor")
 - Preference filtering: Two-tier (Database WHERE + LLM prompt constraints)
+
+*Note: `semantic_search` and `broad_search` removed in v5.1 (redundant with `text_search`).*
 
 ### Appendix D: Ontology Examples
 
