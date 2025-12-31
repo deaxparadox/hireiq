@@ -1,27 +1,51 @@
 # Career Advisor Bot - LangGraph Multi-Node Workflow
 
+> **Version:** 5.0 | **Last Updated:** December 30, 2024
+
 A sophisticated, multi-turn, context-aware Career Advisor Bot built with LangGraph, Google Gemini LLM, and Supabase. This implementation features deep modularity, comprehensive observability, and production-ready error handling.
 
 ## 🏗️ Architecture Overview
 
 ### Core Components
 
-- **LangGraph Workflow**: Multi-node workflow orchestration with intelligent routing
-- **Google Gemini Integration**: Advanced entity extraction and natural language understanding
-- **Supabase Database**: Structured company data with fallback to local JSON
-- **FastAPI Backend**: High-performance API with comprehensive error handling
+- **LangGraph Workflow v3**: 7-node consolidated workflow with intelligent routing
+- **Google Gemini 2.5 Flash**: Entity extraction, NLU, and grounded search
+- **Supabase PostgreSQL**: Production database with SQLite fallback for conversation state
+- **FastAPI Backend**: High-performance API with ~35 endpoints
+- **Next.js 15 Frontend**: React 19 with TypeScript and Tailwind CSS v4
+- **Ontology System**: 9,200+ synonym lookups with NAICS/NACE/ISCO codes
 - **Persistent Memory**: AsyncSQLite for conversation state management
-- **Observability**: LangSmith integration with comprehensive metrics
+- **Observability**: LangSmith integration with SSE progress streaming
 
-### Workflow Nodes
+### Workflow v3 Architecture (7 Nodes)
 
 ```
-check_user → extraction → normalization → context_memory → routing
-                                    ↓                        ↘
-                               {search}                  {clarification}
-                                    ↓                        ↘
-                               enrichment → response → feedback
+ingest_and_prepare → [extract_and_normalize | generate_response]
+                              │
+                              ▼
+                        decide_route
+                              │
+            ┌─────────────────┼─────────────────┐
+            ▼                 ▼                 ▼
+     execute_search    filter_context    clarify_user
+            │                 │                 │
+            └─────────────────┴─────────────────┘
+                              │
+                              ▼
+                      generate_response → END
 ```
+
+**Node Consolidation (v2 → v3):**
+
+| v3 Node | Consolidates from v2 |
+|---------|---------------------|
+| ingest_and_prepare | check_user + clear_turn_state |
+| extract_and_normalize | extraction + normalization + context_memory |
+| decide_route | semantic_parser + action_inference + reference_resolver + routing |
+| execute_search | search + post_search_context |
+| filter_context | context_filter |
+| clarify_user | clarification |
+| generate_response | enrichment + response + feedback |
 
 ## 🚀 Quick Start
 
@@ -110,13 +134,45 @@ CREATE INDEX idx_companies_type ON companies(company_type);
 
 ## 📡 API Endpoints
 
-### Core Endpoints
+### Core Chat Endpoints
 
 - `POST /chat/initialize` - Initialize or resume conversation
-- `POST /chat` - Send message and get response
+- `POST /chat` - Process chat messages with workflow execution
 - `GET /conversation/{thread_id}` - Get conversation history
+- `DELETE /conversation/{thread_id}` - Clear conversation history
+
+### User Management
+
+- `GET /user/profile` - Get authenticated user profile
+- `PUT /user/profile` - Update user profile (bulk)
+- `GET /user/conversations` - Get user conversation history
+- `DELETE /user/delete-all-data` - GDPR-compliant data deletion
+- `GET /user/data-summary` - Show user data before deletion
+
+### Company & Jobs
+
+- `GET /api/companies/saved` - Get saved companies
+- `POST /api/companies/save` - Save company to kanban
+- `PUT /api/companies/{id}/status` - Update company status
+- `DELETE /api/companies/{id}` - Remove saved company
+- `GET /api/companies/{id}/jobs` - Get jobs for company (Tier A/B)
+- `POST /api/jobs/shortlist` - Add job to shortlist
+- `GET /api/jobs/shortlisted` - Get shortlisted jobs
+
+### Portfolio & Career Intelligence
+
+- `POST /api/portfolio/generate` - Generate user portfolio
+- `GET /api/portfolio/{user_id}` - Get generated portfolio
+- `GET /api/career/skill-gaps` - Analyze skill gaps
+- `GET /api/career/transition-paths` - Get career transition paths
+
+### Administrative
+
 - `GET /health` - System health check
-- `GET /metrics` - System metrics (debug mode only)
+- `GET /admin/migration-status` - Database migration status (debug mode)
+- `GET /test/db-connection` - Test database connectivity
+- `GET /api/schema/industries` - List normalized industries
+- `POST /api/schema/normalize` - Normalize industry term
 
 ### Example Usage
 
@@ -139,70 +195,107 @@ curl -X POST "http://localhost:8000/chat" \
 
 ## 🏛️ Deep Architecture
 
-### Node Responsibilities
+### Workflow v3 Node Responsibilities
 
-#### 1. User Check Node (`check_user`)
-- **Purpose**: Identify returning vs new users
-- **Features**: Session analysis, personalized greetings
-- **Logging**: User session info, profile analysis
-- **Error Handling**: Graceful fallback to new user flow
+#### 1. `ingest_and_prepare`
+- **Purpose**: Entry point - identify user, prepare turn state
+- **Consolidates**: check_user + clear_turn_state
+- **Features**: Session validation, returning user detection, state initialization
+- **Location**: `backend/graph/nodes_v3/ingest_and_prepare.py`
 
-#### 2. Extraction Node (`extraction`)
-- **Purpose**: Extract intent and entities using Gemini
-- **Features**: Context-aware extraction, confidence scoring
-- **Entities**: `career_goal`, `target_industry`, `location`, `current_role`, `company`, `skills`, `years_experience`, `work_preferences`, `target_company_type`
-- **Fallback**: Pattern-based extraction if Gemini fails
-- **Logging**: Raw Gemini output, confidence scores, failed extractions
+#### 2. `extract_and_normalize`
+- **Purpose**: Extract entities with Gemini, normalize to canonical forms
+- **Consolidates**: extraction + normalization + context_memory
+- **Features**: 9,200+ synonym lookups, NAICS/NACE/ISCO code mapping
+- **Entities**: `career_goal`, `target_industry`, `location`, `skills`, `work_preferences`, etc.
+- **Location**: `backend/graph/nodes_v3/extract_and_normalize.py`
 
-#### 3. Normalization Node (`normalization`)
-- **Purpose**: Authoritative normalization via schema manager
-- **Features**: Hierarchical mapping, fuzzy matching, spell correction
-- **Integration**: `industry_schema.json` and SME ontology
-- **Fallback**: LLM-assisted normalization if schema fails
-- **Logging**: Mapping transformations, normalization failures
+#### 3. `decide_route`
+- **Purpose**: Multi-factor routing decision
+- **Consolidates**: semantic_parser + action_inference + reference_resolver + hybrid_routing
+- **Routes To**: SEARCH | FILTER | CLARIFY | RESPOND
+- **Features**: Confidence scoring, trajectory analysis, context awareness
+- **Location**: `backend/graph/nodes_v3/decide_route.py`
 
-#### 4. Context Memory Node (`context_memory`)
-- **Purpose**: Manage conversation state and context
-- **Features**: Slot filling, context pollution prevention, multi-turn management
-- **State Management**: Current phase, pagination, search filters
-- **Logging**: Before/after states, slot filling progress
+#### 4. `execute_search`
+- **Purpose**: Execute multi-strategy company search
+- **Consolidates**: search + post_search_context
+- **Strategies**: Exact → Fuzzy → Semantic → Broad → LLM fallback
+- **Features**: Tiered results (A/B/C), pagination, deduplication
+- **Location**: `backend/graph/nodes_v3/execute_search.py`
 
-#### 5. Routing Node (`routing`)
-- **Purpose**: Intelligent routing based on intent and confidence
-- **Logic**: Route to search if sufficient info, clarification if missing
-- **Features**: Confidence thresholds, fallback logic
-- **Logging**: Routing decisions, confidence levels, missing slots
+#### 5. `filter_context`
+- **Purpose**: Apply filters to existing results
+- **Features**: Refinement without new search, context preservation
+- **Location**: `backend/graph/nodes_v3/filter_context.py`
 
-#### 6. Search Node (`search`)
-- **Purpose**: Multi-strategy company search
-- **Strategies**: Exact match, fuzzy matching, broad search
-- **Data Sources**: Supabase primary, local JSON fallback
-- **Features**: Pagination, query optimization
-- **Logging**: DB queries, performance metrics, fallback triggers
+#### 6. `clarify_user`
+- **Purpose**: Generate clarification requests for missing info
+- **Features**: Context-aware questions, suggestion chips
+- **Location**: `backend/graph/nodes_v3/clarify_user.py`
 
-#### 7. Clarification Node (`clarification`)
-- **Purpose**: Generate natural language clarifications
-- **Features**: Context-aware questions, example suggestions
-- **UI Support**: Suggestion chips, action buttons
-- **Fallback**: Template-based responses if LLM fails
+#### 7. `generate_response`
+- **Purpose**: Enrich results, generate response, collect telemetry
+- **Consolidates**: enrichment + response + feedback
+- **Features**: Career intelligence, positioning advice, LangSmith metrics
+- **Location**: `backend/graph/nodes_v3/generate_response.py`
 
-#### 8. Enrichment Node (`enrichment`)
-- **Purpose**: Add explanations and context to results
-- **Features**: Match reasoning, similarity suggestions
-- **Enhancement**: Company insights, relevance scoring
-- **Logging**: Enrichment steps, response quality metrics
+---
 
-#### 9. Response Node (`response`)
-- **Purpose**: Generate natural, contextual responses
-- **Features**: Multi-turn awareness, personalization
-- **Quality**: Response validation, helpfulness scoring
-- **Logging**: Response generation metrics, quality scores
+### Services Layer (~6,800 LOC)
 
-#### 10. Feedback Node (`feedback`)
-- **Purpose**: Capture interaction data for learning
-- **Features**: Active learning storage, performance metrics
-- **Integration**: LangSmith compatibility
-- **Logging**: User feedback, interaction analytics
+The services layer provides reusable business logic:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Services Layer                           │
+├─────────────────────────────────────────────────────────────┤
+│  job_matching_service.py (846 LOC)                          │
+│  └─ Tier A job matching, constraint-based filtering         │
+│                                                             │
+│  company_tiering_service.py (764 LOC)                       │
+│  └─ A/B/C tier classification, profile-based scoring        │
+│                                                             │
+│  career_intelligence_service.py (1,416 LOC)                 │
+│  └─ Skill gaps, career paths, market intelligence           │
+│                                                             │
+│  explainability_service.py (1,109 LOC)                      │
+│  └─ Match explanations, positioning tips, STAR stories      │
+│                                                             │
+│  portfolio_service.py (957 LOC)                             │
+│  └─ Dynamic portfolio generation, template selection        │
+│                                                             │
+│  company_display_service.py (540 LOC)                       │
+│  └─ Format companies for frontend display                   │
+│                                                             │
+│  positioning_advice_service.py (454 LOC)                    │
+│  └─ Company-specific positioning recommendations            │
+│                                                             │
+│  career_graph_service.py (329 LOC)                          │
+│  └─ Profession→Industry graph walks                         │
+│                                                             │
+│  company_validation_service.py (256 LOC)                    │
+│  └─ Website validation, data quality checks                 │
+│                                                             │
+│  company_enrichment_service.py (212 LOC)                    │
+│  └─ Parallel LLM enrichment with caching                    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+### Ontology System
+
+The system uses a comprehensive ontology cache (`backend/core/ontology_cache.py`) with 9,200+ synonym lookups:
+
+| Domain | Entries | Standards |
+|--------|---------|-----------|
+| Industries | 377 | NAICS, NACE |
+| Professions | 177 | ISCO-08, O*NET |
+| Skills | 1,015 | Custom taxonomy |
+| Languages | 69 | ISO 639 |
+| Career Levels | 12 | IC (6) + Management (6) |
+| Locations | 74 | ISO 3166 regions |
 
 ### Error Handling Strategy
 
@@ -321,26 +414,26 @@ The system automatically exports traces to LangSmith when configured:
 
 ### Adding New Industries
 
-Update `backend/ml_pipeline/ontologies/industry_schema.json`:
+Update `backend/ontologies/industries.json`:
 
 ```json
 {
-  "industries": {
-    "your_industry": {
-      "canonical_name": "Your Industry",
-      "synonyms": ["alt1", "alt2"],
-      "gics_code": "12345678",
-      "confidence": 0.95
-    }
+  "your_industry": {
+    "canonical_name": "Your Industry",
+    "synonyms": ["alt1", "alt2"],
+    "naics_code": "12345678",
+    "nace_code": "A.01.1",
+    "parent": "parent_industry_key"
   }
 }
 ```
 
 ### Custom Search Strategies
 
-Implement in `backend/graph/nodes/search.py`:
+Implement in `backend/graph/nodes/search/strategies/`:
 
 ```python
+# backend/graph/nodes/search/strategies/your_strategy.py
 async def your_custom_search_strategy(client, filters, params):
     # Your custom search logic
     return companies
@@ -348,12 +441,22 @@ async def your_custom_search_strategy(client, filters, params):
 
 ### Response Templates
 
-Customize in `backend/graph/nodes/response.py`:
+Customize in `backend/domains/response/response.py`:
 
 ```python
 RESPONSE_TEMPLATES = {
     "your_template": "Your custom response template"
 }
+```
+
+### Ontology Updates
+
+Use the CLI tool for ontology management:
+
+```bash
+cd backend
+source venv/bin/activate
+python utils/schema_management_cli.py --help
 ```
 
 ## 📚 Advanced Features
@@ -433,4 +536,8 @@ Set `DEBUG=true` in `.env` for verbose logging and additional endpoints.
 
 ---
 
-Built with ❤️ using LangGraph, FastAPI, and modern Python practices.
+Built with LangGraph, FastAPI, Next.js 15, Google Gemini 2.5 Flash, and Supabase.
+
+*For detailed architecture documentation, see `ARCHITECTURE.md`*
+*For user flow documentation, see `USER_FLOW.md`*
+*For directory structure, see `Directory_structure.md`*

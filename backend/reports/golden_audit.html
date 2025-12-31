@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Golden Audit Report - 2025-12-29</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 40px; background: #f5f5f5; }
+        .header { background: #1a1a2e; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .header h1 { margin: 0 0 10px 0; }
+        .header p { margin: 5px 0; opacity: 0.8; }
+        .summary { display: flex; gap: 20px; margin: 20px 0; }
+        .stat { background: white; padding: 20px; border-radius: 8px; text-align: center; flex: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .stat h2 { margin: 0; font-size: 36px; }
+        .stat p { margin: 10px 0 0 0; color: #666; }
+        .stat.passed { border-left: 4px solid #28a745; }
+        .stat.failed { border-left: 4px solid #dc3545; }
+        .persona { background: white; border-radius: 8px; margin: 20px 0; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .persona-header { padding: 15px 20px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .persona-header.failed { background: #f8d7da; color: #721c24; }
+        .persona-header.passed { background: #d4edda; color: #155724; }
+        .persona-header .status { font-size: 24px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f9f9f9; font-weight: 600; }
+        .check-passed { color: #28a745; }
+        .check-failed { color: #dc3545; font-weight: bold; }
+        .trace-link { color: #007bff; text-decoration: none; font-family: monospace; font-size: 12px; }
+        .trace-link:hover { text-decoration: underline; }
+        .failures { background: #fff3cd; padding: 15px; margin: 0; border-top: 1px solid #ffc107; }
+        .failures ul { margin: 5px 0 0 0; padding-left: 20px; }
+        code { background: #e9ecef; padding: 2px 6px; border-radius: 3px; font-size: 12px; }
+        .tier-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .tier-a { background: #28a745; color: white; }
+        .tier-b { background: #ffc107; color: black; }
+        .tier-c { background: #6c757d; color: white; }
+        .route-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-weight: bold; font-size: 11px; margin-right: 5px; }
+        .route-search { background: #007bff; color: white; }
+        .route-clarification { background: #dc3545; color: white; }
+        .route-other { background: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Golden Multi-Turn Audit Report (STRICT MODE)</h1>
+        <p>Generated: 2025-12-29T00:11:46.975743</p>
+        <p>Trace File: <code>traces_2025-12-29.jsonl</code></p>
+        <p style="color: #ffc107; font-weight: bold;">STRICT ASSERTIONS: Route must be 'search' on Turn 1, Companies must be > 0</p>
+    </div>
+
+    <div class="summary">
+        <div class="stat">
+            <h2>5</h2>
+            <p>Total Personas</p>
+        </div>
+        <div class="stat passed">
+            <h2>5</h2>
+            <p>Passed</p>
+        </div>
+        <div class="stat failed">
+            <h2>0</h2>
+            <p>Failed</p>
+        </div>
+    </div>
+
+    <div class="persona">
+        <div class="persona-header passed">
+            <span>P1: Mental Health Tech Engineer (Expected: <code>mental_health_tech</code>)</span>
+            <span class="status">PASS</span>
+        </div>
+
+        <table>
+            <tr>
+                <th>Turn</th>
+                <th>Message</th>
+                <th>Route</th>
+                <th>Industry Key</th>
+                <th>Tiers</th>
+                <th>Companies</th>
+                <th>Checks</th>
+            </tr>
+
+            <tr>
+                <td>1</td>
+                <td>Mental health tech companies</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>mental_health_tech</code></td>
+                <td><span class="tier-badge tier-a">A:3</span> <span class="tier-badge tier-b">B:4</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>7</strong></td>
+                <td><span class="check-passed">+ Turn 1: ROUTE=search (correct)</span><br><span class="check-passed">+ Turn 1: 7 companies returned</span><br><span class="check-passed">+ Turn 1: Tier A present (3)</span><br><span class="check-passed">+ Turn 1: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 1: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 1: Avg relevance score: 0.23</span><br></td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>Prefer ones hiring backend engineers</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>mental_health_tech</code></td>
+                <td><span class="tier-badge tier-a">A:3</span> <span class="tier-badge tier-b">B:4</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>7</strong></td>
+                <td><span class="check-passed">+ Turn 2: Anchor persisted (mental_health_tech)</span><br><span class="check-passed">+ Turn 2: Tier A present (3)</span><br><span class="check-passed">+ Turn 2: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 2: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 2: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 2: Avg relevance score: 0.50</span><br></td>
+            </tr>
+
+            <tr>
+                <td>3</td>
+                <td>In California or nearby</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>mental_health_tech</code></td>
+                <td><span class="tier-badge tier-a">A:3</span> <span class="tier-badge tier-b">B:4</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>7</strong></td>
+                <td><span class="check-passed">+ Turn 3: Anchor persisted (mental_health_tech)</span><br><span class="check-passed">+ Turn 3: Tier A present (3)</span><br><span class="check-passed">+ Turn 3: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 3: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 3: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 3: Avg relevance score: 0.50</span><br></td>
+            </tr>
+
+            <tr>
+                <td>4</td>
+                <td>Python and Kubernetes stack</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>mental_health_tech</code></td>
+                <td><span class="tier-badge tier-a">A:3</span> <span class="tier-badge tier-b">B:4</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>7</strong></td>
+                <td><span class="check-passed">+ Turn 4: Anchor persisted (mental_health_tech)</span><br><span class="check-passed">+ Turn 4: Tier A present (3)</span><br><span class="check-passed">+ Turn 4: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 4: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 4: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 4: Avg relevance score: 0.25</span><br></td>
+            </tr>
+
+            <tr>
+                <td>5</td>
+                <td>Show me the top 3 again</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>mental_health_tech</code></td>
+                <td><span class="tier-badge tier-a">A:3</span> <span class="tier-badge tier-b">B:4</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>7</strong></td>
+                <td><span class="check-passed">+ Turn 5: Anchor preserved (no switch)</span><br><span class="check-passed">+ Turn 5: Tier A present (3)</span><br><span class="check-passed">+ Turn 5: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 5: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 5: Avg relevance score: 0.59</span><br></td>
+            </tr>
+
+        </table>
+    </div>
+
+    <div class="persona">
+        <div class="persona-header passed">
+            <span>P2: Fintech Product Manager (Expected: <code>fintech</code>)</span>
+            <span class="status">PASS</span>
+        </div>
+
+        <table>
+            <tr>
+                <th>Turn</th>
+                <th>Message</th>
+                <th>Route</th>
+                <th>Industry Key</th>
+                <th>Tiers</th>
+                <th>Companies</th>
+                <th>Checks</th>
+            </tr>
+
+            <tr>
+                <td>1</td>
+                <td>Show me fintech companies</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>fintech</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:9</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>9</strong></td>
+                <td><span class="check-passed">+ Turn 1: ROUTE=search (correct)</span><br><span class="check-passed">+ Turn 1: 9 companies returned</span><br><span class="check-passed">+ Turn 1: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 1: Avg relevance score: 0.24</span><br></td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>Looking for product manager roles</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>fintech</code></td>
+                <td><span class="tier-badge tier-a">A:7</span> <span class="tier-badge tier-b">B:3</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 2: Anchor persisted (fintech)</span><br><span class="check-passed">+ Turn 2: Tier A present (7)</span><br><span class="check-passed">+ Turn 2: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 2: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 2: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 2: Avg relevance score: 0.50</span><br></td>
+            </tr>
+
+            <tr>
+                <td>3</td>
+                <td>In New York area</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>fintech</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:1</span> <span class="tier-badge tier-c">C:7</span></td>
+                <td><strong>8</strong></td>
+                <td><span class="check-passed">+ Turn 3: Anchor persisted (fintech)</span><br><span class="check-passed">+ Turn 3: Tier C fallback correct (DB: 1)</span><br><span class="check-passed">+ Turn 3: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 3: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 3: Avg relevance score: 0.94</span><br></td>
+            </tr>
+
+            <tr>
+                <td>4</td>
+                <td>Series B or later preferred</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>fintech</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:2</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>2</strong></td>
+                <td><span class="check-passed">+ Turn 4: Anchor persisted (fintech)</span><br><span class="check-passed">+ Turn 4: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 4: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 4: Avg relevance score: 0.50</span><br></td>
+            </tr>
+
+            <tr>
+                <td>5</td>
+                <td>Switch to biotech instead</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>biotechnology</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:10</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 5: Explicit switch detected</span><br><span class="check-passed">+ Turn 5: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 5: Avg relevance score: 0.25</span><br></td>
+            </tr>
+
+        </table>
+    </div>
+
+    <div class="persona">
+        <div class="persona-header passed">
+            <span>P3: Biotech ML Engineer (Expected: <code>biotechnology</code>)</span>
+            <span class="status">PASS</span>
+        </div>
+
+        <table>
+            <tr>
+                <th>Turn</th>
+                <th>Message</th>
+                <th>Route</th>
+                <th>Industry Key</th>
+                <th>Tiers</th>
+                <th>Companies</th>
+                <th>Checks</th>
+            </tr>
+
+            <tr>
+                <td>1</td>
+                <td>I want to work in biotech</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>biotechnology</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:10</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 1: ROUTE=search (correct)</span><br><span class="check-passed">+ Turn 1: 10 companies returned</span><br><span class="check-passed">+ Turn 1: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 1: Avg relevance score: 0.25</span><br></td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>ML engineering positions</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>biotechnology</code></td>
+                <td><span class="tier-badge tier-a">A:1</span> <span class="tier-badge tier-b">B:9</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 2: Anchor persisted (biotechnology)</span><br><span class="check-passed">+ Turn 2: Tier A present (1)</span><br><span class="check-passed">+ Turn 2: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 2: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 2: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 2: Avg relevance score: 0.24</span><br></td>
+            </tr>
+
+            <tr>
+                <td>3</td>
+                <td>Boston area preferred</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>biotechnology</code></td>
+                <td><span class="tier-badge tier-a">A:1</span> <span class="tier-badge tier-b">B:9</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 3: Anchor persisted (biotechnology)</span><br><span class="check-passed">+ Turn 3: Tier A present (1)</span><br><span class="check-passed">+ Turn 3: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 3: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 3: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 3: Avg relevance score: 0.50</span><br></td>
+            </tr>
+
+            <tr>
+                <td>4</td>
+                <td>With focus on drug discovery</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>biotechnology</code></td>
+                <td><span class="tier-badge tier-a">A:1</span> <span class="tier-badge tier-b">B:6</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>7</strong></td>
+                <td><span class="check-passed">+ Turn 4: Anchor persisted (biotechnology)</span><br><span class="check-passed">+ Turn 4: Tier A present (1)</span><br><span class="check-passed">+ Turn 4: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 4: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 4: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 4: Avg relevance score: 0.24</span><br></td>
+            </tr>
+
+            <tr>
+                <td>5</td>
+                <td>Remote options available?</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>biotechnology</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:10</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 5: Anchor preserved (no switch)</span><br><span class="check-passed">+ Turn 5: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 5: Avg relevance score: 0.50</span><br></td>
+            </tr>
+
+        </table>
+    </div>
+
+    <div class="persona">
+        <div class="persona-header passed">
+            <span>P4: Cybersecurity Engineer (Expected: <code>cybersecurity</code>)</span>
+            <span class="status">PASS</span>
+        </div>
+
+        <table>
+            <tr>
+                <th>Turn</th>
+                <th>Message</th>
+                <th>Route</th>
+                <th>Industry Key</th>
+                <th>Tiers</th>
+                <th>Companies</th>
+                <th>Checks</th>
+            </tr>
+
+            <tr>
+                <td>1</td>
+                <td>Show me cybersecurity companies</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>cybersecurity</code></td>
+                <td><span class="tier-badge tier-a">A:2</span> <span class="tier-badge tier-b">B:8</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 1: ROUTE=search (correct)</span><br><span class="check-passed">+ Turn 1: 10 companies returned</span><br><span class="check-passed">+ Turn 1: Tier A present (2)</span><br><span class="check-passed">+ Turn 1: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 1: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 1: Avg relevance score: 0.25</span><br></td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>Security engineering roles</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>cybersecurity</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:0</span> <span class="tier-badge tier-c">C:10</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 2: Anchor persisted (cybersecurity)</span><br><span class="check-passed">+ Turn 2: Tier C fallback correct (DB: 0)</span><br><span class="check-passed">+ Turn 2: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 2: LLM fallback path (no tiering needed)</span><br><span class="check-passed">+ Turn 2: Avg relevance score: 0.82</span><br></td>
+            </tr>
+
+            <tr>
+                <td>3</td>
+                <td>In Silicon Valley</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>cybersecurity</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:10</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 3: Anchor persisted (cybersecurity)</span><br><span class="check-passed">+ Turn 3: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 3: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 3: Avg relevance score: 0.50</span><br></td>
+            </tr>
+
+            <tr>
+                <td>4</td>
+                <td>Focus on cloud security</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>cybersecurity</code></td>
+                <td><span class="tier-badge tier-a">A:3</span> <span class="tier-badge tier-b">B:6</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>9</strong></td>
+                <td><span class="check-passed">+ Turn 4: Anchor persisted (cybersecurity)</span><br><span class="check-passed">+ Turn 4: Tier A present (3)</span><br><span class="check-passed">+ Turn 4: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 4: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 4: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 4: Avg relevance score: 0.25</span><br></td>
+            </tr>
+
+            <tr>
+                <td>5</td>
+                <td>Actually, show me fintech security</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>cybersecurity</code></td>
+                <td><span class="tier-badge tier-a">A:4</span> <span class="tier-badge tier-b">B:6</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 5: Anchor preserved (no switch)</span><br><span class="check-passed">+ Turn 5: Tier A present (4)</span><br><span class="check-passed">+ Turn 5: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 5: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 5: Avg relevance score: 0.25</span><br></td>
+            </tr>
+
+        </table>
+    </div>
+
+    <div class="persona">
+        <div class="persona-header passed">
+            <span>P5: SaaS Sales Leader (Expected: <code>b2b_saas</code>)</span>
+            <span class="status">PASS</span>
+        </div>
+
+        <table>
+            <tr>
+                <th>Turn</th>
+                <th>Message</th>
+                <th>Route</th>
+                <th>Industry Key</th>
+                <th>Tiers</th>
+                <th>Companies</th>
+                <th>Checks</th>
+            </tr>
+
+            <tr>
+                <td>1</td>
+                <td>B2B SaaS companies</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>b2b_saas</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:0</span> <span class="tier-badge tier-c">C:7</span></td>
+                <td><strong>7</strong></td>
+                <td><span class="check-passed">+ Turn 1: ROUTE=search (correct)</span><br><span class="check-passed">+ Turn 1: 7 companies returned</span><br><span class="check-passed">+ Turn 1: Tier C fallback correct (DB: 0)</span><br><span class="check-passed">+ Turn 1: LLM fallback path (no tiering needed)</span><br><span class="check-passed">+ Turn 1: Avg relevance score: 0.20</span><br></td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>Looking for sales leadership roles</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>b2b_saas</code></td>
+                <td><span class="tier-badge tier-a">A:1</span> <span class="tier-badge tier-b">B:2</span> <span class="tier-badge tier-c">C:0</span></td>
+                <td><strong>3</strong></td>
+                <td><span class="check-passed">+ Turn 2: Anchor persisted (b2b_saas)</span><br><span class="check-passed">+ Turn 2: Tier A present (1)</span><br><span class="check-passed">+ Turn 2: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 2: Tier A companies have matching jobs</span><br><span class="check-passed">+ Turn 2: Full search path executed: ['routing', 'db_search', 'tiering']</span><br><span class="check-passed">+ Turn 2: Avg relevance score: 0.50</span><br></td>
+            </tr>
+
+            <tr>
+                <td>3</td>
+                <td>New York based</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>b2b_saas</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:0</span> <span class="tier-badge tier-c">C:7</span></td>
+                <td><strong>7</strong></td>
+                <td><span class="check-passed">+ Turn 3: Anchor persisted (b2b_saas)</span><br><span class="check-passed">+ Turn 3: Tier C fallback correct (DB: 0)</span><br><span class="check-passed">+ Turn 3: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 3: LLM fallback path (no tiering needed)</span><br><span class="check-passed">+ Turn 3: Avg relevance score: 1.00</span><br></td>
+            </tr>
+
+            <tr>
+                <td>4</td>
+                <td>Enterprise sales focus</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>b2b_saas</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:0</span> <span class="tier-badge tier-c">C:10</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 4: Anchor persisted (b2b_saas)</span><br><span class="check-passed">+ Turn 4: Tier C fallback correct (DB: 0)</span><br><span class="check-passed">+ Turn 4: Route=search (acceptable for refinement)</span><br><span class="check-passed">+ Turn 4: LLM fallback path (no tiering needed)</span><br><span class="check-passed">+ Turn 4: Avg relevance score: 0.20</span><br></td>
+            </tr>
+
+            <tr>
+                <td>5</td>
+                <td>What about Series A startups?</td>
+                <td><span class="route-badge route-search">search</span></td>
+                <td><code>b2b_saas</code></td>
+                <td><span class="tier-badge tier-a">A:0</span> <span class="tier-badge tier-b">B:0</span> <span class="tier-badge tier-c">C:10</span></td>
+                <td><strong>10</strong></td>
+                <td><span class="check-passed">+ Turn 5: Anchor preserved (no switch)</span><br><span class="check-passed">+ Turn 5: Tier C fallback correct (DB: 0)</span><br><span class="check-passed">+ Turn 5: LLM fallback path (no tiering needed)</span><br><span class="check-passed">+ Turn 5: Avg relevance score: 1.00</span><br></td>
+            </tr>
+
+        </table>
+    </div>
+
+</body>
+</html>

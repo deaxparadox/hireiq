@@ -1,6 +1,6 @@
 # Career Advisor Bot - User Flow
 
-> **Last Updated:** December 25, 2024
+> **Version:** 5.0 | **Last Updated:** December 30, 2024
 
 ---
 
@@ -145,11 +145,17 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 - Context-aware: *"Only remote-friendly ones"*
 - Company deep-dive: *"Tell me more about Stripe"*
 
-**Routing Options:**
-- `SEARCH` → New company search
-- `FILTER` → Refine current results
-- `CLARIFY` → Ask for missing info
-- `RESPOND` → Answer questions
+**Routing Options (v3 Workflow):**
+- `SEARCH` → New company search (execute_search node)
+- `FILTER` → Refine current results (filter_context node)
+- `CLARIFY` → Ask for missing info (clarify_user node)
+- `RESPOND` → Answer questions directly (generate_response node)
+
+**Multi-Factor Routing (decide_route):**
+- Semantic analysis of query intent
+- Action inference from conversation trajectory
+- Reference resolution ("the first one", "that company")
+- Confidence-based decision thresholds
 
 ---
 
@@ -174,15 +180,19 @@ Interested → Applied → Interviewing → Offer
 
 **Triggered By:** Click "View Jobs" on company card
 
-**Tier System:**
+**Tier System (company_tiering_service.py):**
 
-| Tier | Description | Jobs? |
-|------|-------------|-------|
-| **A (Verified)** | Company in DB with `company_id`, has real jobs | Yes |
-| **B (Known)** | Company in DB, jobs may exist | Maybe |
-| **C (Discovered)** | LLM-found, not in DB | No |
+| Tier | Description | Jobs? | Source |
+|------|-------------|-------|--------|
+| **A (Verified)** | Company in DB with `company_id`, active jobs in `jobs` table | Yes | Database |
+| **B (Known)** | Company in DB, no active jobs but profile exists | Maybe | Database |
+| **C (Discovered)** | LLM-found company, not in database | No | Gemini Search |
 
-**Note:** Only Tier A/B companies show real jobs (60-day freshness window).
+**Job Matching (job_matching_service.py):**
+- Tier A companies: Full job matching with constraint-based filtering
+- 60-day freshness window for job postings
+- Profile-based scoring (skills, experience, location preferences)
+- Data-aware filtering respects user constraints (visa, remote, salary)
 
 ---
 
@@ -248,3 +258,5 @@ View Jobs → Add to Shortlist → Track Status → Apply
 ---
 
 *For technical implementation details, see `ARCHITECTURE.md`*
+*For directory structure, see `Directory_structure.md`*
+*For project overview, see `README.md`*

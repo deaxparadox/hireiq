@@ -193,7 +193,29 @@ async def startup_event():
         print(f"⚠️ Will fall back to file-based loading (slower performance)")
         import traceback
         traceback.print_exc()
-    
+
+    # Initialize field coverage cache for data-aware filtering
+    print(f"\n🚀 Initializing field coverage cache...")
+    try:
+        from core.field_coverage import refresh_coverage_cache, get_coverage_stats
+        from graph.nodes.search.utils import get_supabase_client
+
+        supabase_client, error = get_supabase_client()
+        if supabase_client:
+            await refresh_coverage_cache(supabase_client)
+            stats = get_coverage_stats()
+            print(f"✅ Field coverage cache initialized")
+            print(f"   📊 Coverages: {stats['coverages']}")
+            print(f"   📊 Always-hard fields: {stats['always_hard']}")
+            print(f"   📊 Dynamic fields: {stats['dynamic_fields']}")
+            print(f"   📊 Threshold: {stats['threshold']}%")
+        else:
+            print(f"⚠️ Supabase unavailable, field coverage cache not initialized: {error}")
+            print(f"   Will use safe defaults (all dynamic fields → soft boost)")
+    except Exception as e:
+        print(f"⚠️ Field coverage cache initialization failed: {e}")
+        print(f"   Will use safe defaults (all dynamic fields → soft boost)")
+
     # Test workflow initialization with enhanced logging
     print(f"\n🚀 Testing enhanced workflow compilation...")
     try:

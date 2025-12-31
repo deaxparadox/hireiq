@@ -1,6 +1,6 @@
 # Career Advisor Bot - Directory Structure
 
-> **Generated:** December 25, 2024
+> **Version:** 5.0 | **Generated:** December 30, 2024
 > **Purpose:** Complete project directory tree for developer reference
 
 ---
@@ -37,13 +37,14 @@ backend/
 ├── main.py                         # FastAPI entry point + all API routes
 ├── pytest.ini                      # Pytest configuration
 │
-├── core/                           # Core infrastructure
-│   ├── llm.py                      # Gemini LLM configuration (centralized)
+├── core/                           # Core infrastructure (8 files)
+│   ├── llm.py                      # Gemini LLM configuration (centralized singleton)
 │   ├── ontology_cache.py           # Domain ontology (9,200+ synonyms)
 │   ├── ontology_adapter.py         # Ontology lookup utilities
-│   ├── search_context.py           # SearchContext dataclass
+│   ├── search_context.py           # SearchContext dataclass (SSOT)
 │   ├── routing_config.py           # Centralized routing thresholds
 │   ├── embeddings.py               # Sentence-transformers embeddings
+│   ├── field_coverage.py           # Data-aware filtering (v5.0)
 │   └── metrics.py                  # Telemetry and metrics
 │
 ├── graph/                          # LangGraph workflow engine
@@ -84,12 +85,13 @@ backend/
 │       ├── feedback/               # Telemetry
 │       └── state_lifecycle/        # State management
 │
-├── domains/                        # v3.1 Hexagonal Architecture (business logic)
-│   ├── __init__.py
+├── domains/                        # Domain-Separated Architecture (15 files)
+│   ├── __init__.py                 # NOTE: 12/13 files import ConversationState
+│   │                               # Only turn_classification.py is pure domain logic
 │   │
 │   ├── conversation/               # Conversation domain (9 files)
-│   │   ├── turn_classification.py  # SINGLE SOURCE for turn type
-│   │   ├── routing.py              # Route decisions
+│   │   ├── turn_classification.py  # SINGLE SOURCE for turn type (framework-agnostic)
+│   │   ├── routing.py              # Route decisions (imports ConversationState)
 │   │   ├── context_memory.py       # Context management
 │   │   ├── context_filter.py       # Filter existing results
 │   │   ├── reference_resolution.py # Pronoun resolution
@@ -104,8 +106,8 @@ backend/
 │   │   ├── enrichment.py           # Enrich results
 │   │   └── feedback.py             # Process feedback
 │   │
-│   ├── nlu/                        # NLU domain (placeholder)
-│   └── search/                     # Search domain (placeholder)
+│   ├── nlu/                        # NLU domain (facade only)
+│   └── search/                     # Search domain (facade only)
 │
 ├── services/                       # Business logic services
 │   ├── company_display_service.py  # Company formatting
@@ -143,14 +145,17 @@ backend/
 ├── config/                         # Configuration
 │   └── settings.py                 # Pydantic settings
 │
-├── utils/                          # Utilities
-│   ├── db_auth.py                  # Database auth manager
-│   ├── profile_sanitizer.py
-│   ├── behavioral_analysis.py
-│   ├── workflow_monitor.py
-│   ├── state_validation.py
-│   ├── enrichment_cache.py
-│   └── schema_management_cli.py
+├── utils/                          # Utilities (10 files, ~2,960 LOC)
+│   ├── db_auth.py                  # Database auth manager (914 LOC)
+│   ├── behavioral_analysis.py      # Cross-session user analysis (503 LOC)
+│   ├── state_validation.py         # State corruption detection (408 LOC)
+│   ├── schema_management_cli.py    # Ontology CLI tool (337 LOC)
+│   ├── flight_recorder.py          # JSONL trace logging (253 LOC)
+│   ├── workflow_monitor.py         # SSE progress streaming (221 LOC)
+│   ├── enrichment_cache.py         # 24h TTL LLM cache (173 LOC)
+│   ├── profile_sanitizer.py        # Frontend sanitization (105 LOC)
+│   ├── company_size.py             # Size category mapping (45 LOC)
+│   └── __init__.py
 │
 ├── ontologies/                     # Domain ontologies (JSON)
 │   ├── industries.json             # 847 industries (NAICS, NACE)
@@ -404,43 +409,56 @@ scripts/
 
 ## Key File Counts
 
-| Directory | Files | Purpose |
-|-----------|-------|---------|
-| `backend/graph/nodes/` | 40+ | Legacy workflow node implementations |
-| `backend/graph/nodes_v3/` | 7 | v3.1 thin workflow wrappers |
-| `backend/domains/` | 13 | Hexagonal business logic |
-| `backend/services/` | 10 | Business logic services |
-| `backend/_deprecated/services/` | 4 | Deprecated (Serper, grounded job) |
-| `backend/ontologies/` | 18 | Domain ontology JSON files |
-| `backend/tests/invariants/` | 8 | Must-pass boundary tests |
-| `frontend/components/` | 50+ | React components |
-| `database/` | 20+ | SQL migrations |
-| `docs/` | 12+ | Documentation |
+| Directory | Files | LOC | Purpose |
+|-----------|-------|-----|---------|
+| `backend/core/` | 8 | ~1,200 | Core infrastructure (LLM, ontology, embeddings) |
+| `backend/graph/nodes_v3/` | 7 | ~500 | v3 thin workflow wrappers |
+| `backend/graph/nodes/` | 40+ | ~3,000 | Legacy node implementations |
+| `backend/domains/` | 15 | ~2,100 | Domain-separated business logic |
+| `backend/services/` | 10 | ~6,800 | Reusable business logic services |
+| `backend/utils/` | 10 | ~2,960 | Utilities and helpers |
+| `backend/_deprecated/services/` | 4 | - | Deprecated (Serper, grounded job) |
+| `backend/ontologies/` | 18 | - | Domain ontology JSON files |
+| `backend/tests/invariants/` | 8 | - | Must-pass boundary tests |
+| `frontend/components/` | 50+ | ~8,000 | React components |
+| `database/` | 20+ | - | SQL migrations |
+| `docs/` | 12+ | - | Documentation |
 
 ---
 
 ## Architecture Summary
 
 ```
-v3.1 Hexagonal Architecture:
+v5.0 Domain-Separated Architecture:
 
-  workflow_v3.py (StateGraph)
+  workflow_v3.py (StateGraph - 7 nodes)
         │
         ▼
   nodes_v3/ (thin wrappers, 7 files)
         │
-        ▼
-  domains/ (pure business logic)
-  ├── conversation/ (9 files)
-  ├── response/ (4 files)
-  └── search/, nlu/ (placeholders)
+        ├──────────────────────────┐
+        ▼                          ▼
+  domains/ (15 files)        services/ (10 files)
+  ├── conversation/ (9)      └── ~6,800 LOC
+  │   └── NOTE: 12/13 files       business logic
+  │       import ConversationState
+  │       (only turn_classification.py
+  │        is framework-agnostic)
+  ├── response/ (4)
+  └── nlu/, search/ (facades)
         │
         ▼
-  core/, services/, utils/
+  core/ (8 files) + utils/ (10 files)
+  └── ontology_cache (9,200+ synonyms)
+  └── field_coverage (data-aware filtering)
 ```
 
-**Key Principle:** `nodes_v3/` calls `domains/`, never legacy `graph/nodes/` directly.
+**Key Principles:**
+1. `nodes_v3/` orchestrates workflow, calls `domains/` for logic
+2. `services/` provides reusable business logic (~6,800 LOC)
+3. Domain layer is NOT purely hexagonal (12/13 files have LangGraph imports)
+4. Only `turn_classification.py` is truly framework-agnostic
 
 ---
 
-*Last updated: December 25, 2024*
+*Last updated: December 30, 2024*

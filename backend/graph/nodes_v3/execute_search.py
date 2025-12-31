@@ -52,14 +52,16 @@ async def _apply_tiering(
     thread_id: str
 ) -> list:
     """
-    Apply Tier A/B/C to companies using job-level constraints.
+    Apply Tier A/B/C to companies using query context.
 
-    CRITICAL FIX (2024-12-30):
-    - Reads constraint_strength from normalization_metadata
-    - Extracts job-level MUST constraints (layer == "job")
-    - Uses compute_tier_with_job_matching for actual job matching
-    - Tier A = has matching jobs (meets MUST constraints)
-    - Tier B = has jobs but none match constraints
+    SIMPLIFIED (2024-12-30):
+    - constraint_strength REMOVED - uses normalized_fields directly
+    - Passes query context for detailed job matching
+    - Job matching preserved for: profession, seniority, skills, languages, visa
+
+    Tier Logic:
+    - Tier A = has matching jobs (score >= 2)
+    - Tier B = has jobs but none match
     - Tier C = no jobs or company not in DB
 
     Args:
@@ -72,21 +74,18 @@ async def _apply_tiering(
     """
     try:
         # ======================================================================
-        # STEP 1: Extract job-level constraints from constraint_strength
+        # STEP 1: Build query_context from normalized_fields (SIMPLIFIED)
         # ======================================================================
-        normalization_metadata = state.get("normalization_metadata", {})
-        constraint_strength = normalization_metadata.get("constraint_strength", {})
+        normalized_fields = state.get("normalized_fields", {})
+        normalized_keys = state.get("normalized_keys", {})
 
-        # Extract ONLY job-level constraints (layer == "job")
-        job_constraints = {}
-        for field, cs in constraint_strength.items():
-            if isinstance(cs, dict) and cs.get("layer") == "job":
-                job_constraints[field] = cs
+        # Merge normalized_fields and normalized_keys for query_context
+        query_context = {
+            **normalized_fields,
+            **normalized_keys,  # Keys override display names
+        }
 
-        logger.info(f"[{thread_id}] 🎯 Job-level constraints for tiering: {list(job_constraints.keys())}")
-        if job_constraints:
-            for field, cs in job_constraints.items():
-                logger.info(f"[{thread_id}]   - {field}: strength={cs.get('strength')}, value={cs.get('value')}")
+        logger.info(f"[{thread_id}] 🎯 Query context for tiering: {list(query_context.keys())}")
 
         # ======================================================================
         # STEP 2: Get Supabase client for job queries
@@ -98,11 +97,11 @@ async def _apply_tiering(
             return _fallback_tiering(companies, thread_id)
 
         # ======================================================================
-        # STEP 3: Call job-based tiering (REPLACES compute_company_tiers)
+        # STEP 3: Call job-based tiering with query_context
         # ======================================================================
         tiered_companies = await compute_tier_with_job_matching(
             companies=companies,
-            job_constraints=job_constraints,
+            query_context=query_context,
             client=supabase_client,
             thread_id=thread_id
         )

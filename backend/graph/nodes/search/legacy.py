@@ -46,6 +46,13 @@ from services.job_matching_service import (
     validate_tiered_companies,
     sort_by_tier_then_score
 )
+from core.field_coverage import (
+    can_hard_filter,
+    get_boost_weight,
+    is_sparse_field,
+    ensure_cache_fresh,
+    ALWAYS_HARD_FIELDS,
+)
 from config.settings import settings
 from typing import Dict, Any, List, Optional, Tuple
 import json
@@ -659,118 +666,76 @@ async def _supabase_exact_match(
 
     try:
         # ═══════════════════════════════════════════════════════════════
-        # PHASE 1: LAYER-AWARE CONSTRAINT-BASED RETRIEVAL
-        # Uses constraint_strength {strength, layer, value} from normalization
-        # - Company-level: Hard filter when MUST
-        # - Taxonomy-level (industry): Hard filter when MUST (after retrieval_safe check)
-        # - Job-level: Collected for Tier A matching (NOT company filters)
+        # SIMPLIFIED SEARCH (2024-12-30): DATA-AWARE FILTERING
+        # - constraint_strength REMOVED - using field_coverage.py instead
+        # - Hard filters: location_key, company_type, working_language (always)
+        # - Dynamic filters: work_env_type, visa_sponsorship (when coverage > 50%)
+        # - Soft: industry (ontology text search), other fields (scoring boosts)
         # ═══════════════════════════════════════════════════════════════
         normalized_keys = filters.get("_normalized_keys", {})
+        explicit_fields = filters.get("_explicit_fields", {})
 
-        # Get constraint_strength from normalization (new layer-aware system)
-        constraint_strength = filters.get("constraint_strength", {})
+        logger.info(f"🔍 [{thread_id}] SIMPLIFIED SEARCH with data-aware filtering")
+        logger.info(f"[{thread_id}] normalized_keys: {list(normalized_keys.keys())}")
+        logger.info(f"[{thread_id}] explicit_fields: {list(explicit_fields.keys()) if explicit_fields else 'None'}")
 
-        # Fallback to old constraint_modifiers for backward compatibility
-        if not constraint_strength:
-            constraint_modifiers = filters.get("constraint_modifiers", {})
-            # Convert old format to new (minimal conversion for backward compat)
-            industry_key = normalized_keys.get("target_industry") if normalized_keys else None
-            if industry_key:
-                constraint_strength["target_industry"] = {
-                    "strength": "MUST",  # Old behavior: always MUST
-                    "layer": "taxonomy",
-                    "value": industry_key
-                }
-            location_key = normalized_keys.get("location")
-            if location_key:
-                loc_strength = "MUST" if constraint_modifiers.get("location") == "must" else "PREFER"
-                constraint_strength["location"] = {
-                    "strength": loc_strength,
-                    "layer": "company",
-                    "value": location_key
-                }
-        else:
-            logger.info(f"[{thread_id}] Using layer-aware constraint_strength: {list(constraint_strength.keys())}")
-
-        # ═══════════════════════════════════════════════════════════════
-        # STEP 4a: INDUSTRY IS ALWAYS PREFER (Soft Filter/Boost)
-        # SIMPLIFIED (2024-12-30): With text_search as primary strategy,
-        # industry is always a soft filter. No more PENDING_RETRIEVAL_CHECK.
-        # ═══════════════════════════════════════════════════════════════
-        ind_constraint = constraint_strength.get("target_industry", {}) or constraint_strength.get("industry", {})
-        if ind_constraint.get("strength") in ("PENDING_RETRIEVAL_CHECK", "MUST"):
-            # Always resolve to PREFER - text_search handles industry matching
-            industry_key = ind_constraint.get("value")
-            ind_constraint["strength"] = "PREFER"
-            logger.info(f"📊 [{thread_id}] Industry '{industry_key}' → PREFER (text_search primary)")
-
-            # Update in constraint_strength
-            if "target_industry" in constraint_strength:
-                constraint_strength["target_industry"]["strength"] = "PREFER"
-            elif "industry" in constraint_strength:
-                constraint_strength["industry"]["strength"] = "PREFER"
-
-        # ═══════════════════════════════════════════════════════════════
-        # STEP 4b: APPLY COMPANY-LEVEL CONSTRAINTS AS HARD FILTERS
-        # ═══════════════════════════════════════════════════════════════
+        # Build query with DATA-AWARE hard filters
         key_query = client.table("companies").select("*")
-        has_any_filter = False
-
-        # Location (company-level)
-        loc_constraint = constraint_strength.get("location", {})
-        if loc_constraint.get("strength") == "MUST" and loc_constraint.get("layer") == "company":
-            location_key = loc_constraint.get("value")
-            if location_key:
-                key_query = key_query.eq("location_key", location_key)
-                has_any_filter = True
-                logger.info(f"🔑 [{thread_id}] COMPANY FILTER: location_key={location_key}")
-
-        # Company type (company-level)
-        ct_constraint = constraint_strength.get("target_company_type", {}) or constraint_strength.get("company_type", {})
-        if ct_constraint.get("strength") == "MUST" and ct_constraint.get("layer") == "company":
-            company_type = ct_constraint.get("value")
-            if company_type:
-                key_query = key_query.eq("company_type", company_type)
-                has_any_filter = True
-                logger.info(f"🔑 [{thread_id}] COMPANY FILTER: company_type={company_type}")
+        applied_filters = []
 
         # ═══════════════════════════════════════════════════════════════
-        # STEP 4c: APPLY TAXONOMY-LEVEL CONSTRAINTS (INDUSTRY)
-        # Only if MUST (after retrieval_safe resolution)
+        # ALWAYS-SAFE HARD FILTERS (high coverage, reliable)
         # ═══════════════════════════════════════════════════════════════
-        ind_constraint = constraint_strength.get("target_industry", {}) or constraint_strength.get("industry", {})
-        industry_key = None
-        if ind_constraint.get("strength") == "MUST":
-            industry_key = ind_constraint.get("value")
-            if industry_key:
-                key_query = key_query.eq("industry_key", industry_key)
-                has_any_filter = True
-                logger.info(f"🔑 [{thread_id}] TAXONOMY FILTER: industry_key={industry_key}")
-        elif ind_constraint.get("strength") == "PREFER":
-            industry_key = ind_constraint.get("value")
-            logger.info(f"📊 [{thread_id}] Industry '{industry_key}' is PREFER → scoring only, not filtered")
+
+        # Location (always hard, ~100% populated)
+        location_key = normalized_keys.get("location")
+        if location_key:
+            key_query = key_query.eq("location_key", location_key)
+            applied_filters.append(f"location_key={location_key}")
+
+        # Company type (91% coverage, always safe)
+        company_type = normalized_keys.get("company_type") or filters.get("company_type")
+        if company_type:
+            key_query = key_query.eq("company_type", company_type)
+            applied_filters.append(f"company_type={company_type}")
+
+        # Working language (96.8% coverage, critical for Europe)
+        working_language = normalized_keys.get("working_language") or filters.get("working_language")
+        if working_language:
+            key_query = key_query.contains("working_languages", [working_language])
+            applied_filters.append(f"working_language={working_language}")
+
+        # Company name (when specified)
+        if filters.get("company_name"):
+            key_query = key_query.ilike("name", f"%{filters['company_name']}%")
+            applied_filters.append(f"name~={filters['company_name']}")
 
         # ═══════════════════════════════════════════════════════════════
-        # STEP 4d: COLLECT JOB-LEVEL CONSTRAINTS FOR TIER A MATCHING
-        # DO NOT apply as company hard filters!
+        # DYNAMIC HARD FILTERS (coverage-based)
         # ═══════════════════════════════════════════════════════════════
-        job_constraints = {}
-        for field in JOB_LEVEL_CONSTRAINT_FIELDS:
-            field_constraint = constraint_strength.get(field, {})
-            if field_constraint.get("strength") == "MUST":
-                job_constraints[field] = field_constraint
-                logger.info(f"📋 [{thread_id}] JOB-LEVEL MUST: {field} (for Tier A matching)")
 
-        # Store job constraints for Tier A matching (used in Step 6)
-        if job_constraints:
-            filters["job_level_must_constraints"] = job_constraints
-            logger.info(f"📋 [{thread_id}] Collected {len(job_constraints)} job-level MUST constraints for Tier A")
+        work_env_type = filters.get("work_env_type") or normalized_keys.get("work_env_type")
+        if work_env_type and can_hard_filter("work_env_type"):
+            key_query = key_query.eq("work_env_type", work_env_type)
+            applied_filters.append(f"work_env_type={work_env_type}")
 
-        # Backward compat: Also get legacy constraint_modifiers for old code paths
-        constraint_modifiers = filters.get("constraint_modifiers", {})
+        visa_sponsorship = filters.get("visa_sponsorship") or normalized_keys.get("visa_sponsorship")
+        if visa_sponsorship and can_hard_filter("visa_sponsorship"):
+            key_query = key_query.eq("visa_sponsorship", visa_sponsorship)
+            applied_filters.append(f"visa_sponsorship={visa_sponsorship}")
+
+        # ═══════════════════════════════════════════════════════════════
+        # INDUSTRY: Always soft (ontology text search in _supabase_text_search)
+        # ═══════════════════════════════════════════════════════════════
+        industry_key = normalized_keys.get("target_industry")
+        if industry_key:
+            logger.info(f"📊 [{thread_id}] Industry '{industry_key}' → soft (ontology text search)")
+
+        logger.info(f"🔑 [{thread_id}] DATA-AWARE hard filters: {applied_filters}")
 
         # Execute key-based query if we have filters
-        if has_any_filter or industry_key:
+        has_any_filter = len(applied_filters) > 0
+        if has_any_filter:
 
             # Apply other non-key filters that make sense at retrieval time
             if filters.get("company_type"):
@@ -938,9 +903,10 @@ async def _supabase_exact_match(
 
 # ============================================
 # PRIMARY TEXT SEARCH STRATEGY (2024-12-30)
-# Uses ontology synonyms+keywords as the main search mechanism
-# Location: MUST filter (key-based, reliable)
-# Industry: Soft filter via text search (catches mismatched keys)
+# Uses data-aware filtering from core/field_coverage.py
+# Always-hard: location_key, company_name, company_type, working_language
+# Dynamic-hard: work_env_type, visa_sponsorship (when coverage > 50%)
+# Soft: industry (ontology text search), other fields (scoring boosts)
 # ============================================
 
 async def _supabase_text_search(
@@ -951,32 +917,87 @@ async def _supabase_text_search(
     thread_id: str
 ) -> List[Dict]:
     """
-    Primary text-based search using ontology synonyms+keywords.
+    Primary text-based search with DATA-AWARE FILTERING.
 
-    This is the main search strategy that:
-    1. Always applies location_key as MUST filter (reliable key match)
-    2. Uses ontology terms for text search on name/industries/description
-    3. Catches companies with mismatched industry_key but matching text
+    Hard filters applied based on field coverage:
+    1. Always-safe: location_key, company_name, company_type, working_language
+    2. Dynamic: work_env_type, visa_sponsorship (when can_hard_filter() = True)
+
+    Soft filters (scoring boosts):
+    - Industry: ontology text search (catches mismatched keys)
+    - Other sparse fields: handled in scoring layer
 
     Example: "AI companies in London" finds companies tagged 'computer_systems'
     that mention 'AI' or 'machine learning' in their text fields.
     """
-    logger.info(f"🔍 [{thread_id}] PRIMARY TEXT SEARCH with ontology terms")
+    logger.info(f"🔍 [{thread_id}] PRIMARY TEXT SEARCH with data-aware filtering")
 
     try:
         normalized_keys = filters.get("_normalized_keys", {})
-        location_key = normalized_keys.get("location")
-        industry_key = normalized_keys.get("target_industry")
+        explicit_fields = filters.get("_explicit_fields", {})
 
         # Build base query
         query = client.table("companies").select("*")
+        applied_filters = []
 
-        # 1. ALWAYS apply location MUST filter (key-based, reliable)
+        # ═══════════════════════════════════════════════════════════════
+        # ALWAYS-SAFE HARD FILTERS (high coverage, tested)
+        # ═══════════════════════════════════════════════════════════════
+
+        # Location (always hard, ~100% populated)
+        location_key = normalized_keys.get("location")
         if location_key:
             query = query.eq("location_key", location_key)
-            logger.info(f"🔑 [{thread_id}] TEXT SEARCH: location_key={location_key} (MUST)")
+            applied_filters.append(f"location_key={location_key}")
 
-        # 2. Get ontology terms for industry text search
+        # Company name (always hard when specified)
+        company_name = filters.get("company_name")
+        if company_name:
+            query = query.ilike("name", f"%{company_name}%")
+            applied_filters.append(f"name~={company_name}")
+
+        # Company type (91% coverage, always safe)
+        company_type = normalized_keys.get("company_type") or filters.get("company_type")
+        if company_type:
+            query = query.eq("company_type", company_type)
+            applied_filters.append(f"company_type={company_type}")
+
+        # Working language (96.8% coverage, critical for Europe)
+        working_language = normalized_keys.get("working_language") or filters.get("working_language")
+        if working_language:
+            # working_languages is an array column
+            query = query.contains("working_languages", [working_language])
+            applied_filters.append(f"working_language={working_language}")
+
+        # ═══════════════════════════════════════════════════════════════
+        # DYNAMIC HARD FILTERS (coverage-based)
+        # Only apply if field has >50% coverage, else soft boost in scoring
+        # ═══════════════════════════════════════════════════════════════
+
+        # Work environment type (remote/hybrid/onsite)
+        work_env_type = filters.get("work_env_type") or normalized_keys.get("work_env_type")
+        if work_env_type:
+            if can_hard_filter("work_env_type"):
+                query = query.eq("work_env_type", work_env_type)
+                applied_filters.append(f"work_env_type={work_env_type} (hard)")
+            else:
+                logger.info(f"📊 [{thread_id}] work_env_type={work_env_type} → soft boost (sparse)")
+
+        # Visa sponsorship
+        visa_sponsorship = filters.get("visa_sponsorship") or normalized_keys.get("visa_sponsorship")
+        if visa_sponsorship:
+            if can_hard_filter("visa_sponsorship"):
+                query = query.eq("visa_sponsorship", visa_sponsorship)
+                applied_filters.append(f"visa_sponsorship={visa_sponsorship} (hard)")
+            else:
+                logger.info(f"📊 [{thread_id}] visa_sponsorship={visa_sponsorship} → soft boost (sparse)")
+
+        # ═══════════════════════════════════════════════════════════════
+        # INDUSTRY TEXT SEARCH (soft, ontology-based)
+        # Primary recall mechanism - catches mismatched industry_key
+        # ═══════════════════════════════════════════════════════════════
+
+        industry_key = normalized_keys.get("target_industry")
         if industry_key:
             ontology_terms = get_ontology_fallback_terms(industry_key)
             if ontology_terms:
@@ -986,9 +1007,7 @@ async def _supabase_text_search(
                     query = query.or_(combined_conditions)
                     logger.info(f"📋 [{thread_id}] TEXT SEARCH: Using {len(ontology_terms)} ontology terms for industry")
 
-        # 3. Apply other filters
-        if filters.get("company_type"):
-            query = query.eq("company_type", filters["company_type"])
+        logger.info(f"🔍 [{thread_id}] TEXT SEARCH hard filters: {applied_filters}")
 
         # Fetch more candidates for scoring pool
         retrieval_limit = min(limit * 3, 50)
@@ -1403,14 +1422,17 @@ Return ONLY a JSON array of 8-10 keywords."""
 # ============================================
 
 async def _search_supabase_multi_strategy(
-    client: Client, 
-    params: Dict[str, Any], 
+    client: Client,
+    params: Dict[str, Any],
     thread_id: str
 ) -> Dict[str, Any]:
     """
     REFACTORED: Execute Supabase search with multiple strategies and early termination
     """
-    
+
+    # Ensure field coverage cache is fresh for data-aware filtering/boosting
+    await ensure_cache_fresh(client)
+
     strategies = params.get("search_strategies", ["text_search", "exact_match", "fuzzy_match"])
     filters = params.get("filters", {})
     limit = min(params.get("limit", 10), MAX_COMPANIES_PER_SEARCH)
@@ -1518,8 +1540,7 @@ async def _search_supabase_multi_strategy(
         refinement_keywords = filters.get("_refinement_keywords", [])
 
         # Apply unified scoring
-        # Get constraint_strength for layer-aware PREFER handling
-        constraint_strength = filters.get("constraint_strength", {})
+        # SIMPLIFIED (2024-12-30): constraint_strength REMOVED - using data-aware filtering
 
         for company in unique_companies:
             try:
@@ -1530,8 +1551,7 @@ async def _search_supabase_multi_strategy(
                     normalization_metadata=None,
                     normalized_keys=normalized_keys,
                     constraint_modifiers=constraint_modifiers,  # P0.5: Enable prefer boosts
-                    refinement_keywords=refinement_keywords,  # P0 Anchor Fix: Keyword bonus
-                    constraint_strength=constraint_strength  # NEW: Layer-aware PREFER handling
+                    refinement_keywords=refinement_keywords  # P0 Anchor Fix: Keyword bonus
                 )
                 company["overall_score"] = score_result["overall_score"]
                 company["key_bonus_total"] = score_result.get("key_bonus_total", 0)
@@ -2072,7 +2092,10 @@ def _rank_companies(
     normalization_metadata = context.get("normalization_metadata", {})
     # P0.5: Get constraint_modifiers for prefer boosts, normalized_keys for key matching
     constraint_modifiers = normalization_metadata.get("constraint_modifiers", {})
-    normalized_keys = context.get("normalized_keys", {})
+    # PROVENANCE FIX (2024-12-31): normalized_keys is in params["filters"]["_normalized_keys"]
+    # Fall back to context["normalized_keys"] for backward compatibility
+    filters = params.get("filters", {})
+    normalized_keys = filters.get("_normalized_keys") or context.get("normalized_keys", {})
     # P0 Anchor Fix: Get refinement_keywords for scoring bonus
     refinement_keywords = context.get("refinement_keywords", [])
 
@@ -2087,21 +2110,18 @@ def _rank_companies(
 
     scored_companies = []
 
-    # Get constraint_strength for layer-aware PREFER handling
-    constraint_strength = context.get("constraint_strength", {})
+    # SIMPLIFIED (2024-12-30): constraint_strength REMOVED - using data-aware filtering
 
     for i, company in enumerate(companies):
         try:
             # PHASE 3 (2025-12): Pass normalization_metadata for ontology-powered bonuses
             # P0.5: Pass normalized_keys and constraint_modifiers for key matching + prefer boosts
             # P0 Anchor Fix: Pass refinement_keywords for keyword bonus scoring
-            # NEW: Pass constraint_strength for layer-aware PREFER handling
             scoring_result = calculate_simple_score(
                 company, profile, thread_id, normalization_metadata,
                 normalized_keys=normalized_keys,
                 constraint_modifiers=constraint_modifiers,
-                refinement_keywords=refinement_keywords,
-                constraint_strength=constraint_strength  # NEW: Layer-aware PREFER handling
+                refinement_keywords=refinement_keywords
             )
 
             # Get base multi-dimensional score
@@ -3008,18 +3028,24 @@ def _build_search_parameters(context: Dict[str, Any], state: ConversationState, 
         params["filters"]["_normalized_keys"] = normalized_keys
         logger.info(f"[{thread_id}] 🔑 PHASE1A: Added normalized_keys to filters: {normalized_keys}")
 
-    # P0: Pass constraint_modifiers to search strategies for must vs prefer handling
+    # ═══════════════════════════════════════════════════════════════
+    # SIMPLIFIED (2024-12-30): Pass explicit_fields instead of constraint_strength
+    # - constraint_strength REMOVED - using data-aware filtering
+    # - explicit_fields used for scoring boosts (explicit mention = higher weight)
+    # ═══════════════════════════════════════════════════════════════
     normalization_metadata = state.get("normalization_metadata", {})
+
+    # Pass explicit_fields for scoring boosts
+    explicit_fields = normalization_metadata.get("explicit_fields", {})
+    if explicit_fields:
+        params["filters"]["_explicit_fields"] = explicit_fields
+        logger.info(f"[{thread_id}] 🔑 EXPLICIT FIELDS: {list(explicit_fields.keys())}")
+
+    # Legacy constraint_modifiers - kept for backward compat with older code paths
     constraint_modifiers = normalization_metadata.get("constraint_modifiers", {})
     if constraint_modifiers:
         params["filters"]["constraint_modifiers"] = constraint_modifiers
-        logger.info(f"[{thread_id}] 🔑 P0: Added constraint_modifiers to filters: {constraint_modifiers}")
-
-    # NEW: Pass constraint_strength for layer-aware filtering
-    constraint_strength = normalization_metadata.get("constraint_strength", {})
-    if constraint_strength:
-        params["filters"]["constraint_strength"] = constraint_strength
-        logger.info(f"[{thread_id}] 🔑 LAYER-AWARE: Added constraint_strength to filters: {list(constraint_strength.keys())}")
+        logger.debug(f"[{thread_id}] Legacy constraint_modifiers: {constraint_modifiers}")
 
     # P0 Anchor Fix: Pass refinement_keywords for scoring bonus
     refinement_keywords = state.get("refinement_keywords", [])
@@ -3937,22 +3963,18 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         companies_for_tiering = processed_results.get("companies", [])
         if companies_for_tiering:
             try:
-                # Get constraint_strength from normalization_metadata
-                normalization_metadata = state.get("normalization_metadata", {})
-                constraint_strength = normalization_metadata.get("constraint_strength", {})
+                # SIMPLIFIED (2024-12-30): Build query_context from normalized fields
+                # constraint_strength REMOVED - using data-aware filtering
+                normalized_fields = state.get("normalized_fields", {})
+                normalized_keys = state.get("normalized_keys", {})
 
-                # Extract job-level MUST constraints for tier matching
-                job_level_fields = [
-                    "target_role", "profession", "skills", "visa",
-                    "work_arrangement", "salary", "career_level", "languages"
-                ]
-                job_constraints = {
-                    field: constraint_strength.get(field, {})
-                    for field in job_level_fields
-                    if constraint_strength.get(field, {}).get("strength") == "MUST"
+                # Merge normalized_fields and normalized_keys for query_context
+                query_context = {
+                    **normalized_fields,
+                    **normalized_keys,  # Keys override display names
                 }
 
-                logger.info(f"[{thread_id}] 🎯 TIER A MATCHING: {len(job_constraints)} job-level MUST constraints")
+                logger.info(f"[{thread_id}] 🎯 TIER A MATCHING: Using query_context with {len(query_context)} fields")
 
                 # Get Supabase client for job fetching
                 supabase_client, client_error = get_supabase_client()
@@ -3961,7 +3983,7 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
                     # Compute tiers with actual job matching
                     tiered_companies = await compute_tier_with_job_matching(
                         companies=companies_for_tiering,
-                        job_constraints=job_constraints,
+                        query_context=query_context,
                         client=supabase_client,
                         thread_id=thread_id
                     )
@@ -4006,17 +4028,33 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
             expected_tokens = INDUSTRY_SYNONYMS.get(original, {original})
 
             # Filter companies: keep only those matching any expected token
+            # PROVENANCE FIX (2024-12-31): Also check description (text search match)
+            # Companies found via text search should NOT be excluded just because
+            # their industries array doesn't contain the expected term
             def matches_industry(company):
                 company_industries = company.get("industries", [])
                 if isinstance(company_industries, str):
                     company_industries = [company_industries]
                 company_industries_lower = {(ind or "").lower() for ind in company_industries}
-                # Match if any expected token appears in any company industry
-                return any(
+
+                # Check 1: Match in industries array (field match)
+                field_match = any(
                     expected in ind_lower
                     for expected in expected_tokens
                     for ind_lower in company_industries_lower
                 )
+                if field_match:
+                    return True
+
+                # Check 2: Match in description (text search match - provenance)
+                # This preserves companies found via text search
+                description = (company.get("description") or "").lower()
+                name = (company.get("name") or "").lower()
+                text_match = any(
+                    expected in description or expected in name
+                    for expected in expected_tokens
+                )
+                return text_match
 
             filtered_companies = [c for c in processed_results.get("companies", []) if matches_industry(c)]
             filtered_count = len(filtered_companies)

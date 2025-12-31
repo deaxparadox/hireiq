@@ -1,8 +1,10 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 4.0 (Intent Precedence + Constraint System)
-**Last Updated:** 2024-12-29
-**Status:** Production-Ready ✅ Audited
+**Version:** 5.0 (Complete Architecture Audit)
+**Last Updated:** 2024-12-30
+**Status:** Production-Ready ✅ Fully Audited
+
+> **Architecture Audit:** This document was comprehensively audited on 2024-12-30 against the actual codebase. All sections reflect as-built behavior.
 
 ---
 
@@ -66,20 +68,25 @@
    - 4.2 Company Identity Contract
    - 4.3 Search & Tiering Policy (Matches vs Chat)
 5. [LangGraph Workflow](#5-langgraph-workflow)
+   - 5.4 Domain Layer Architecture
    - 5.9 Intent Precedence Layer (v4.0)
-   - 5.10 Constraint Classification System (v4.0)
+   - 5.10 Data-Aware Filtering (v5.0)
 6. [Memory Architecture](#6-memory-architecture)
 7. [Ontology System](#7-ontology-system)
 8. [Data Flow Example](#8-data-flow-example)
 9. [User Profile & GTM Workflow](#9-user-profile--gtm-workflow)
 10. [Services Architecture](#10-services-architecture)
+    - 10.1 Services Inventory
+    - 10.2 Service Dependency Graph
+    - 10.3 Utilities Layer
 11. [File Structure](#11-file-structure)
 12. [API Reference](#12-api-reference)
 13. [Quick Start Guide](#13-quick-start-guide)
 14. [Architecture Evolution](#14-architecture-evolution)
 15. [Deprecated Code](#15-deprecated-code)
 16. [Major Entry Points by File](#16-major-entry-points-by-file)
-17. [Related Documentation](#17-related-documentation)
+17. [Frontend Architecture](#17-frontend-architecture)
+18. [Related Documentation](#18-related-documentation)
 
 ---
 
@@ -505,20 +512,13 @@ ingest_and_prepare → extract_and_normalize → decide_route
 
 **Key Invariant:** `normalized_keys` contains ontology dictionary keys (e.g., `"finance_insurance"`), never computed from canonical names. This guarantees graph join correctness.
 
-### 5.4 Hexagonal Architecture (v3.1 - Domain Separation)
+### 5.4 Domain Layer Architecture (v5.0 - Transitional)
 
-**v3.1** introduces a clean **Hexagonal Architecture** (Ports & Adapters) pattern, separating LangGraph orchestration from business logic. This follows enterprise best practices for workflow systems.
+The codebase uses a **Domain-Separated Architecture** where business logic is organized in `domains/` while LangGraph orchestration lives in `nodes_v3/`.
 
-#### Why This Refactor?
+> **⚠️ Architecture Reality Check (2024-12-30 Audit):** The domain layer is NOT fully framework-agnostic. 12 of 13 implementation files import `ConversationState` from LangGraph. Only `turn_classification.py` is truly pure domain logic.
 
-| Problem (Before) | Solution (After) |
-|------------------|------------------|
-| Business logic mixed with LangGraph orchestration | Clean separation: orchestration in `nodes_v3/`, logic in `domains/` |
-| Hard to test business logic without mocking LangGraph | Domain functions are pure, framework-agnostic, easily testable |
-| Tight coupling to LangGraph framework | Business logic can work with any workflow engine |
-| 16 node files with mixed responsibilities | 7 thin orchestration wrappers + focused domain modules |
-
-#### Architecture Diagram
+#### Current Architecture (As-Built)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -527,81 +527,104 @@ ingest_and_prepare → extract_and_normalize → decide_route
 │         (LangGraph StateGraph definition, routing, edges)                    │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
-                                    │ imports from
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                      ORCHESTRATION LAYER                                     │
+│                      ORCHESTRATION LAYER (7 files)                           │
 │                       graph/nodes_v3/                                        │
 │                                                                              │
-│   ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐            │
-│   │ingest_and_      │  │extract_and_     │  │decide_route.py  │  ...       │
-│   │prepare.py       │  │normalize.py     │  │                 │            │
-│   └────────┬────────┘  └────────┬────────┘  └────────┬────────┘            │
-│            │                    │                    │                      │
-│   Responsibilities:                                                          │
-│   • Read state                                                               │
-│   • Call domain functions                                                    │
-│   • Write state                                                              │
-│   • Enforce budgets/timeouts                                                 │
-│   • Log telemetry                                                            │
-│                                                                              │
-│   NO BUSINESS LOGIC HERE                                                     │
+│   ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐      │
+│   │ingest_and_   │ │extract_and_  │ │decide_route  │ │execute_search│      │
+│   │prepare.py    │ │normalize.py  │ │.py           │ │.py           │      │
+│   └──────┬───────┘ └──────┬───────┘ └──────┬───────┘ └──────┬───────┘      │
+│          │                │                │                │               │
+│   Thin wrappers: read state → call domain → write state → log telemetry    │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
-                                    │ imports from
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                        DOMAIN LAYER                                          │
+│                        DOMAIN LAYER (15 files)                               │
 │                          domains/                                            │
 │                                                                              │
-│   ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐            │
-│   │ conversation/   │  │ response/       │  │ nlu/ (facade)   │            │
-│   │                 │  │                 │  │                 │            │
-│   │ • context_memory│  │ • response_gen  │  │ • extraction    │            │
-│   │ • user_check    │  │ • feedback      │  │ • normalization │            │
-│   │ • turn_utils    │  │ • enrichment    │  │                 │            │
-│   └─────────────────┘  └─────────────────┘  └─────────────────┘            │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │  conversation/ (9 files)                                             │   │
+│   │  ├── turn_classification.py  ← ONLY pure domain logic (no LangGraph)│   │
+│   │  ├── routing.py              ← imports ConversationState            │   │
+│   │  ├── action_inference.py     ← imports ConversationState            │   │
+│   │  ├── semantic_analysis.py    ← imports ConversationState            │   │
+│   │  ├── context_memory.py       ← imports ConversationState            │   │
+│   │  ├── reference_resolution.py ← imports ConversationState            │   │
+│   │  ├── context_filter.py       ← imports ConversationState            │   │
+│   │  ├── user_identity.py        ← imports ConversationState            │   │
+│   │  └── state_lifecycle.py      ← imports ConversationState            │   │
+│   └─────────────────────────────────────────────────────────────────────┘   │
 │                                                                              │
-│   Responsibilities:                                                          │
-│   • Pure business logic                                                      │
-│   • Framework-agnostic (no LangGraph imports)                               │
-│   • Independently testable                                                   │
-│   • Reusable across different workflow engines                              │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │  response/ (4 files)                                                 │   │
+│   │  ├── response.py      ← imports ConversationState                   │   │
+│   │  ├── clarification.py ← imports ConversationState                   │   │
+│   │  ├── enrichment.py    ← imports ConversationState                   │   │
+│   │  └── feedback.py      ← imports ConversationState                   │   │
+│   └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                              │
+│   ┌────────────────────────┐  ┌────────────────────────┐                   │
+│   │  nlu/ (facade)         │  │  search/ (facade)      │                   │
+│   │  Re-exports from       │  │  Re-exports from       │                   │
+│   │  graph/nodes/          │  │  graph/nodes/search/   │                   │
+│   └────────────────────────┘  └────────────────────────┘                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    SERVICES + CORE + UTILS                                   │
+│                                                                              │
+│   services/          core/              utils/                               │
+│   ├── 10 service     ├── llm.py         ├── db_auth.py                      │
+│   │   files          ├── ontology_      ├── behavioral_                     │
+│   │   (~6,800 LOC)   │   cache.py       │   analysis.py                     │
+│   │                  ├── metrics.py     ├── state_validation.py             │
+│   │                  └── ...            └── ...                              │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Import Rules (Enforced by Invariant Tests):**
+#### Framework Coupling Analysis
+
+| Domain Directory | Files | Pure Domain (No LangGraph) | Coupled to LangGraph |
+|------------------|-------|----------------------------|----------------------|
+| `conversation/` | 9 | 1 (`turn_classification.py`) | 8 |
+| `response/` | 4 | 0 | 4 |
+| `nlu/` | 1 | Facade only | N/A |
+| `search/` | 1 | Facade only | N/A |
+| **Total** | **15** | **1 (7%)** | **12 (93%)** |
+
+#### Why This Matters
+
+**Current State:**
+- Domain functions accept `ConversationState` directly (LangGraph type)
+- Cannot test domain logic without importing LangGraph
+- Cannot easily swap to different workflow engine
+
+**Benefits of Current Architecture:**
+- Business logic organized by domain (conversation, response, nlu)
+- Clearer separation than mixing all logic in node files
+- Easier to find related functionality
+
+#### Future Migration Path (True Hexagonal)
+
+To achieve true framework independence:
+1. Create `domains/types.py` with domain-specific types (not LangGraph)
+2. Add adapter layer to convert `ConversationState` → domain types
+3. Domain functions accept/return plain Python types
+4. All LangGraph coupling moves to `nodes_v3/` adapters
+
+#### Import Rules
 
 | Layer | Can Import From | Cannot Import From |
 |-------|-----------------|-------------------|
-| `workflow_v3.py` | `nodes_v3/`, `core/`, `graph/state.py` | `domains/` directly, `graph/nodes/` |
-| `nodes_v3/` | `domains/`, `core/`, `services/`, `graph/state.py` | `graph/nodes/` (old structure) |
-| `domains/` | `core/`, `services/`, `utils/` | `graph/` anything, LangGraph |
+| `workflow_v3.py` | `nodes_v3/`, `core/`, `graph/state.py` | `domains/` directly |
+| `nodes_v3/` | `domains/`, `core/`, `services/`, `graph/state.py` | `graph/nodes/` (legacy) |
+| `domains/` | `core/`, `services/`, `utils/`, `graph/state.py`* | Other LangGraph modules |
 
-**Tests:** `backend/tests/invariants/` (8 invariant test files enforce state, routing, and import boundaries)
-
-#### Benefits of This Architecture
-
-1. **Testability**: Domain functions can be unit tested without LangGraph mocks
-2. **Reusability**: Business logic could work with Temporal, Prefect, or any workflow engine
-3. **Maintainability**: Clear separation makes code easier to understand and modify
-4. **Team Scalability**: Teams can work on domain logic without understanding LangGraph
-5. **Framework Independence**: LangGraph API changes only affect `nodes_v3/`, not business logic
-
-#### Enterprise Pattern Alignment
-
-This architecture follows patterns used in production AI/ML systems:
-
-| Pattern | How We Apply It |
-|---------|-----------------|
-| **Hexagonal Architecture** | Orchestration adapters (`nodes_v3/`) around domain core (`domains/`) |
-| **Clean Architecture** | Dependencies point inward (workflow → orchestration → domain) |
-| **Domain-Driven Design** | Code organized by business domain (conversation, response, nlu) |
-| **Service Layer** | `nodes_v3/` acts as thin service layer coordinating domain objects |
-
-#### Migration Notes
-
-The old `graph/nodes/` directory contains **backward-compatible shims** that re-export from `domains/`. New code should import from `domains/` directly.
+*Note: `graph/state.py` imports are allowed for now but create framework coupling.
 
 ### 5.5 Response Generation Architecture
 
@@ -1450,9 +1473,203 @@ frontend/components/
 
 ## 10. Services Architecture
 
-The `/backend/services/` directory has grown to 11 files.
+The `/backend/services/` directory contains **10 service files** (~6,800 lines of code) providing core business logic.
 
-### 10.1 Flow-Specific Services
+### 10.1 Services Inventory (Complete)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        SERVICES LAYER OVERVIEW                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐    │
+│  │  TIERING & MATCHING (1,610 lines, NO LLM)                           │    │
+│  │                                                                      │    │
+│  │  job_matching_service.py (846 lines)                                │    │
+│  │  ├── compute_tier_with_job_matching()  → Tier A job filtering       │    │
+│  │  ├── filter_jobs_by_tier_constraints() → Constraint-based filtering │    │
+│  │  └── compute_job_relevance_reason()    → Why this job matches       │    │
+│  │                                                                      │    │
+│  │  company_tiering_service.py (764 lines)                             │    │
+│  │  ├── compute_company_tiers()      → Unified A/B/C classification   │    │
+│  │  ├── _normalize_source()          → "database" → "db" fix          │    │
+│  │  └── assert_tier_contract()       → Runtime validation             │    │
+│  └─────────────────────────────────────────────────────────────────────┘    │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐    │
+│  │  CAREER INTELLIGENCE (1,745 lines, NO LLM - Pure Ontology)          │    │
+│  │                                                                      │    │
+│  │  career_intelligence_service.py (1,416 lines)                       │    │
+│  │  ├── compute_skill_gap()           → Missing/required skills        │    │
+│  │  ├── compute_career_path()         → Level progression projection   │    │
+│  │  ├── compute_industry_fit()        → Industry compatibility score  │    │
+│  │  ├── compute_career_transitions()  → "Career GPS" feature          │    │
+│  │  └── compute_full_intelligence()   → All-in-one entry point        │    │
+│  │                                                                      │    │
+│  │  career_graph_service.py (329 lines)                                │    │
+│  │  ├── get_industries()       → P→I graph walk                       │    │
+│  │  ├── get_adjacent_roles()   → P→I→P walk (similar roles)           │    │
+│  │  └── rank_companies()       → P→I→Company ranking                  │    │
+│  └─────────────────────────────────────────────────────────────────────┘    │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐    │
+│  │  ENRICHMENT & DISPLAY (1,206 lines)                                 │    │
+│  │                                                                      │    │
+│  │  company_enrichment_service.py (212 lines) - LLM Indirect           │    │
+│  │  ├── enrich_companies_for_browse()  → Parallel enrichment           │    │
+│  │  └── Orchestrates: match_reasons + positioning + intelligence       │    │
+│  │                                                                      │    │
+│  │  positioning_advice_service.py (454 lines) - LLM                    │    │
+│  │  ├── generate_positioning_advice()  → Company-specific tips         │    │
+│  │  └── HOW to position yourself (vs WHY you match)                    │    │
+│  │                                                                      │    │
+│  │  company_display_service.py (540 lines) - NO LLM                    │    │
+│  │  ├── format_companies()      → Conversational/structured/minimal    │    │
+│  │  └── format_company_details() → Detailed single company view        │    │
+│  └─────────────────────────────────────────────────────────────────────┘    │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐    │
+│  │  EXPLANATION & PORTFOLIO (2,066 lines)                              │    │
+│  │                                                                      │    │
+│  │  explainability_service.py (1,109 lines) - NO LLM                   │    │
+│  │  ├── TemplateGenerator       → Dimension-based explanations         │    │
+│  │  ├── ConflictResolver        → Priority profile conflicts           │    │
+│  │  └── ComparativeAnalyzer     → Company vs company analysis          │    │
+│  │                                                                      │    │
+│  │  portfolio_service.py (957 lines) - HEAVY LLM                       │    │
+│  │  ├── generate_portfolio()    → Full portfolio from profile          │    │
+│  │  ├── _detect_persona()       → Engineer/Designer/Manager detection  │    │
+│  │  └── 5 strategic sections with LLM generation                       │    │
+│  └─────────────────────────────────────────────────────────────────────┘    │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────┐    │
+│  │  VALIDATION (256 lines)                                              │    │
+│  │                                                                      │    │
+│  │  company_validation_service.py (256 lines) - NO LLM                 │    │
+│  │  ├── validate_companies()    → Website accessibility checks         │    │
+│  │  └── Filters fake domains (example.com, company.com)                │    │
+│  └─────────────────────────────────────────────────────────────────────┘    │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+#### Services Summary Table
+
+| Service | Lines | LLM | Primary Purpose |
+|---------|-------|-----|-----------------|
+| `job_matching_service.py` | 846 | No | Tier A job matching, constraint filtering |
+| `company_tiering_service.py` | 764 | No | Unified A/B/C tier assignment |
+| `career_intelligence_service.py` | 1,416 | No | Skill gaps, career paths, industry fit |
+| `explainability_service.py` | 1,109 | No | Match explanations, conflict resolution |
+| `portfolio_service.py` | 957 | **Heavy** | Portfolio generation (5 LLM sections) |
+| `company_display_service.py` | 540 | No | Format companies for display |
+| `positioning_advice_service.py` | 454 | Yes | Company-specific positioning tips |
+| `career_graph_service.py` | 329 | No | P→I→P graph traversals |
+| `company_validation_service.py` | 256 | No | Website validation |
+| `company_enrichment_service.py` | 212 | Indirect | Parallel enrichment orchestration |
+
+### 10.2 Service Dependency Graph
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    SERVICE DEPENDENCY GRAPH                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   company_enrichment_service                                                 │
+│           │                                                                  │
+│           ├──→ graph/nodes/enrichment (_generate_match_reasons)             │
+│           ├──→ positioning_advice_service                                    │
+│           ├──→ career_intelligence_service                                   │
+│           └──→ utils/enrichment_cache                                        │
+│                                                                              │
+│   company_tiering_service                                                    │
+│           │                                                                  │
+│           ├──→ job_matching_service                                          │
+│           └──→ utils/company_size                                            │
+│                                                                              │
+│   career_intelligence_service                                                │
+│           │                                                                  │
+│           └──→ core/ontology_cache                                           │
+│                                                                              │
+│   career_graph_service                                                       │
+│           │                                                                  │
+│           └──→ ontologies/*.json (direct file access)                        │
+│                                                                              │
+│   portfolio_service                                                          │
+│           │                                                                  │
+│           ├──→ core/llm                                                      │
+│           └──→ utils/db_auth                                                 │
+│                                                                              │
+│   positioning_advice_service ──→ core/llm                                    │
+│   explainability_service     ──→ (no external deps)                         │
+│   company_display_service    ──→ (no external deps)                         │
+│   company_validation_service ──→ config/settings, aiohttp                   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 10.3 Utilities Layer (`backend/utils/`)
+
+The utils layer provides **10 utility files** (~2,960 lines) for cross-cutting concerns.
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        UTILITIES INVENTORY                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  DATABASE & AUTH                                                             │
+│  ────────────────                                                            │
+│  db_auth.py (914 lines)                                                      │
+│  ├── DatabaseAuthManager class      → Supabase operations                   │
+│  ├── migrate_session_to_user()      → Anonymous → authenticated migration  │
+│  ├── sync_profile_to_database()     → Profile persistence                   │
+│  ├── calculate_profile_completion() → 27-field completion %                 │
+│  └── get_user_search_patterns()     → Behavioral analytics                  │
+│                                                                              │
+│  BEHAVIORAL ANALYSIS                                                         │
+│  ───────────────────                                                         │
+│  behavioral_analysis.py (503 lines)                                          │
+│  ├── UserBehaviorAnalyzer class     → Cross-session analysis                │
+│  ├── analyze_search_behavior()      → Refiner/explorer/focused              │
+│  ├── analyze_career_signals()       → Transition/advancement detection      │
+│  └── _infer_career_stage()          → Transitioning/advancing/stable        │
+│                                                                              │
+│  STATE VALIDATION                                                            │
+│  ────────────────                                                            │
+│  state_validation.py (408 lines)                                             │
+│  ├── StateValidator class           → Corruption detection                  │
+│  ├── validate_conversation_state()  → Multi-level validation                │
+│  └── get_corruption_report()        → Pattern analysis                      │
+│                                                                              │
+│  CACHING                                                                     │
+│  ───────                                                                     │
+│  enrichment_cache.py (173 lines)                                             │
+│  ├── EnrichmentCache class          → 24h TTL cache                         │
+│  ├── Cache key: user_id:company_id:profile_hash                             │
+│  └── <10ms hit vs 500-800ms miss                                            │
+│                                                                              │
+│  MONITORING                                                                  │
+│  ──────────                                                                  │
+│  workflow_monitor.py (221 lines)                                             │
+│  ├── WorkflowMonitor class          → SSE progress streaming                │
+│  ├── subscribe()/unsubscribe()      → Pub/sub for threads                   │
+│  └── NODE_DISPLAY_NAMES             → Human-readable step names             │
+│                                                                              │
+│  flight_recorder.py (253 lines)                                              │
+│  ├── DeepFlightRecorder class       → JSONL trace logging                   │
+│  ├── NoOpFlightRecorder class       → Production (zero overhead)            │
+│  └── TRACE_LEVEL=deep to enable                                             │
+│                                                                              │
+│  HELPERS                                                                     │
+│  ───────                                                                     │
+│  profile_sanitizer.py (105 lines)   → Remove internal fields for frontend   │
+│  company_size.py (45 lines)         → Employee count → size category        │
+│  schema_management_cli.py (337 lines) → CLI for ontology management         │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 10.4 Flow-Specific Service Usage
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -1555,8 +1772,13 @@ backend/
 ├── config/settings.py               # Environment configuration
 ├── core/
 │   ├── llm.py                       # Gemini LLM setup (NEVER duplicate!)
-│   ├── ontology_cache.py            # Taxonomy O(1) lookups
-│   └── metrics.py                   # Performance tracking
+│   ├── ontology_cache.py            # Taxonomy O(1) lookups (9,200+ synonyms)
+│   ├── ontology_adapter.py          # Clean adapter for ontology access
+│   ├── metrics.py                   # Performance tracking
+│   ├── embeddings.py                # Sentence-transformers for semantic matching
+│   ├── routing_config.py            # Routing weights and configuration
+│   ├── search_context.py            # SearchContext dataclass (SSOT)
+│   └── field_coverage.py            # Data-aware filtering (v5.0)
 ├── graph/
 │   ├── workflow_v3.py               # Main workflow (7 composite nodes)
 │   ├── state.py                     # Conversation state schema
@@ -1573,20 +1795,27 @@ backend/
 │   │   └── generate_response.py     # Response orchestration
 │   └── nodes/                       # Legacy shims (re-export from domains/)
 │       └── ...
-├── domains/                         # DOMAIN LAYER (v3.1)
+├── domains/                         # DOMAIN LAYER (15 files)
 │   ├── __init__.py                  # Re-exports all domain functions
-│   ├── conversation/                # Conversation domain
-│   │   ├── context_memory.py        # Context management logic
-│   │   ├── user_check.py            # User identification logic
-│   │   └── turn_utils/              # Turn classification (SINGLE SOURCE)
-│   ├── response/                    # Response domain
-│   │   ├── response_generation.py   # Response generation logic
-│   │   ├── feedback.py              # Feedback processing logic
-│   │   └── enrichment.py            # Enrichment logic
-│   ├── nlu/                         # NLU domain (facade)
-│   │   └── __init__.py              # Re-exports extraction, normalization
-│   └── search/                      # Search domain (facade)
-│       └── __init__.py              # Re-exports search functions
+│   ├── conversation/                # Conversation domain (9 files)
+│   │   ├── turn_classification.py   # ONLY pure domain logic (no LangGraph!)
+│   │   ├── routing.py               # Hybrid intelligent routing
+│   │   ├── action_inference.py      # Multi-factor action inference
+│   │   ├── semantic_analysis.py     # Pattern matching, dimension detection
+│   │   ├── context_memory.py        # Context pollution prevention
+│   │   ├── context_filter.py        # Filter shown companies
+│   │   ├── reference_resolution.py  # Resolve "the second one" references
+│   │   ├── user_identity.py         # Returning user detection
+│   │   └── state_lifecycle.py       # Turn state management
+│   ├── response/                    # Response domain (4 files)
+│   │   ├── response.py              # Context-aware response generation
+│   │   ├── clarification.py         # Clarification question generation
+│   │   ├── enrichment.py            # Company enrichment, match reasons
+│   │   └── feedback.py              # Feedback processing, metrics
+│   ├── nlu/                         # NLU domain (facade only)
+│   │   └── __init__.py              # Re-exports from graph/nodes/
+│   └── search/                      # Search domain (facade only)
+│       └── __init__.py              # Re-exports from graph/nodes/search/
 ├── services/
 │   ├── company_display_service.py      # Chat: Format enriched data to text
 │   ├── company_enrichment_service.py   # Browse: Parallel enrichment with caching
@@ -1599,17 +1828,37 @@ backend/
 │   ├── job_matching_service.py         # Job-to-profile matching logic
 │   └── portfolio_service.py
 ├── utils/
-│   ├── enrichment_cache.py          # 24h TTL cache for browse enrichment
-│   ├── db_auth.py
-│   └── workflow_monitor.py
+│   ├── db_auth.py                   # Supabase operations (914 lines)
+│   ├── behavioral_analysis.py       # Cross-session behavior analysis
+│   ├── state_validation.py          # State corruption detection
+│   ├── enrichment_cache.py          # 24h TTL cache for enrichment
+│   ├── workflow_monitor.py          # SSE progress streaming
+│   ├── flight_recorder.py           # JSONL trace logging (optional)
+│   ├── profile_sanitizer.py         # Frontend data sanitization
+│   ├── company_size.py              # Employee count → size category
+│   └── schema_management_cli.py     # Ontology management CLI
+├── models/
+│   ├── profile.py                   # UserProfile (27 fields)
+│   ├── portfolio_schemas.py         # Portfolio templates and sections
+│   ├── career_graph_response.py     # Graph walk response contract
+│   └── user_interactions.py         # Feedback, bookmarks, reports (380 lines)
+├── routes/
+│   ├── portfolio_routes.py          # /portfolio/* endpoints
+│   └── user_interactions_routes.py  # /api/feedback, /api/bookmarks, etc.
 ├── middleware/
 │   ├── auth.py                      # JWT authentication
-│   └── error_handler.py
-└── ontologies/                      # Taxonomy JSON files
-    ├── industries.json
-    ├── professions.json
-    ├── skills.json
-    └── ... (8 more files)
+│   └── error_handler.py             # Global error handling
+└── ontologies/                      # Taxonomy JSON files (15 files)
+    ├── industries.json              # 847 industries (NAICS, NACE)
+    ├── professions.json             # 550 roles (ISCO, O*NET)
+    ├── skills.json                  # 1,267 skills
+    ├── locations.json               # 500+ locations (ISO 3166)
+    ├── languages.json               # 39 languages (ISO 639)
+    ├── career_levels.json           # 12 levels (IC + Management)
+    ├── education.json               # 380 fields (ISCED-F)
+    ├── profession_to_industries.json # P→I mapping (431 professions)
+    ├── industry_to_professions.json  # I→P mapping (57 industries)
+    └── ... (6 more mapping/audit files)
 ```
 
 ### 11.2 Frontend Organization
@@ -1912,6 +2161,8 @@ IMPORTANT RULES:
 | **State Consolidation** | 2024-12-27 | Unified tiering paths, removed flight recorder from prod |
 | **Constraint System (v4.0)** | 2024-12-28 | Must/prefer classification for hard vs soft constraints |
 | **Intent Precedence (v4.0)** | 2024-12-29 | Single decision point for industry anchor protection, strict 5-pattern detection |
+| **Data-Aware Filtering (v5.0)** | 2024-12-30 | Replaced constraint_strength with field coverage-based filtering |
+| **Full Architecture Audit (v5.0)** | 2024-12-30 | Complete codebase audit, updated domains/services/utils/frontend docs |
 
 ### 14.2 Key Bug Fixes
 
@@ -2087,7 +2338,240 @@ Each composite node delegates to domain business logic:
 
 ---
 
-## 17. Related Documentation
+## 17. Frontend Architecture
+
+The frontend is a **Next.js 15** application with **React 19**, **TypeScript**, and **Tailwind CSS v4**.
+
+### 17.1 Component Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    FRONTEND COMPONENT HIERARCHY                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  app/layout.tsx                                                              │
+│  └── Providers: SettingsProvider, ToastProvider                              │
+│       │                                                                      │
+│       └── app/page.tsx                                                       │
+│            └── MainLayout.tsx (orchestrator)                                 │
+│                 │                                                            │
+│                 ├── Sidebar.tsx (fixed, 80px)                               │
+│                 │   ├── Navigation icons (Matches, Explore, Saved, Profile)│
+│                 │   ├── Profile completion indicator                         │
+│                 │   └── Account dropdown (admin/user actions)               │
+│                 │                                                            │
+│                 └── ChatInterface.tsx (main content area)                   │
+│                      ├── Landing state (Perplexity-style search)            │
+│                      ├── MessageBubble.tsx (user/bot messages)              │
+│                      │   └── InlineCompanyCard.tsx (embedded results)       │
+│                      ├── ChatInput.tsx (auto-resize textarea)               │
+│                      └── TypingIndicator.tsx (SSE progress)                 │
+│                                                                              │
+│  MODAL COMPONENTS                                                            │
+│  ────────────────                                                            │
+│  ProfileModal.tsx      → Full-screen profile management (5 tabs)             │
+│  PortfolioRenderer.tsx → Portfolio generation with template selection        │
+│  SavedCompaniesKanban.tsx → 3-column Kanban board                           │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 17.2 Key Components
+
+| Component | Lines | Purpose |
+|-----------|-------|---------|
+| `ChatInterface.tsx` | ~600 | Main chat UI, company saving, progress display |
+| `ProfileModal.tsx` | ~700 | 5-tab profile editor (Goal, Priorities, Resume, Skills, Persona) |
+| `SavedCompaniesKanban.tsx` | ~800 | Kanban: Interested → Shortlist → Connect & Engage |
+| `Sidebar.tsx` | ~500 | Navigation, profile indicator, account dropdown |
+| `PortfolioRenderer.tsx` | ~400 | Portfolio generation with caching |
+| `MessageBubble.tsx` | ~300 | User/bot messages with inline company cards |
+
+### 17.3 State Management
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    STATE MANAGEMENT APPROACH                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  NO REDUX/ZUSTAND - Uses React hooks and context only                        │
+│                                                                              │
+│  CONTEXTS                                                                    │
+│  ────────                                                                    │
+│  SettingsContext.tsx                                                         │
+│  ├── theme, language, notifications, privacy settings                        │
+│  └── LocalStorage persistence                                                │
+│                                                                              │
+│  HOOKS                                                                       │
+│  ─────                                                                       │
+│  useAuth.ts (88 lines)                                                       │
+│  ├── user, session, loading, error state                                     │
+│  ├── signUp(), signIn(), signOut()                                           │
+│  └── Wraps Supabase Auth                                                     │
+│                                                                              │
+│  useChat.ts (~400 lines)                                                     │
+│  ├── messages, isLoading, sessionId state                                    │
+│  ├── SSE progress stream connection                                          │
+│  ├── Session persistence (sessionStorage)                                    │
+│  └── sendMessage() with auth headers                                         │
+│                                                                              │
+│  SESSION PERSISTENCE                                                         │
+│  ───────────────────                                                         │
+│  • Chat state: sessionStorage (per-tab)                                      │
+│  • Settings: localStorage (cross-tab)                                        │
+│  • Auth: Supabase JWT (HttpOnly cookie)                                     │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 17.4 Backend API Integration
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    FRONTEND → BACKEND API CALLS                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  CHAT (useChat.ts)                                                           │
+│  ────                                                                        │
+│  POST /chat/initialize    → Initialize conversation                          │
+│  POST /chat               → Send message                                     │
+│  GET  /chat/progress/{id} → SSE progress stream                             │
+│                                                                              │
+│  USER (Sidebar.tsx, ProfileModal.tsx)                                        │
+│  ────                                                                        │
+│  GET  /user/profile       → Fetch profile                                    │
+│  PUT  /user/profile       → Save profile (27 fields)                         │
+│  GET  /user/role          → Check admin status                               │
+│  DELETE /user/delete-all-data → GDPR deletion                               │
+│                                                                              │
+│  COMPANIES (ChatInterface.tsx, SavedCompaniesKanban.tsx)                     │
+│  ─────────                                                                   │
+│  POST   /api/companies/save           → Save from chat                       │
+│  GET    /api/companies/saved          → List saved                           │
+│  DELETE /api/companies/saved/remove   → Remove saved                         │
+│  PATCH  /api/companies/saved/{id}/status → Update Kanban status             │
+│                                                                              │
+│  JOBS (SavedCompaniesKanban.tsx)                                             │
+│  ────                                                                        │
+│  POST   /api/companies/{name}/jobs    → Fetch company jobs                   │
+│  POST   /api/jobs/shortlist           → Add to shortlist                     │
+│  GET    /api/jobs/shortlist           → List shortlisted                     │
+│  DELETE /api/jobs/shortlist/{id}      → Remove from shortlist                │
+│  POST   /api/jobs/connect-engage      → Generate networking guidance         │
+│                                                                              │
+│  PORTFOLIO (PortfolioRenderer.tsx)                                           │
+│  ─────────                                                                   │
+│  POST /portfolio/generate             → Generate portfolio                   │
+│                                                                              │
+│  INTERACTIONS (userInteractionsApi.ts)                                       │
+│  ────────────                                                                │
+│  POST /api/feedback                   → Submit thumbs up/down                │
+│  CRUD /api/bookmarks                  → Bookmark management                  │
+│  POST /api/reports                    → Report content                       │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 17.5 Real-Time Progress (SSE)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    SSE WORKFLOW PROGRESS FLOW                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  Frontend (useChat.ts)          Backend (workflow_monitor.py)               │
+│  ─────────────────────          ─────────────────────────────               │
+│                                                                              │
+│  1. User clicks "Send"                                                       │
+│         │                                                                    │
+│         ├──→ Connect to GET /chat/progress/{sessionId}                      │
+│         │         │                                                          │
+│         │         └──→ WorkflowMonitor.subscribe(sessionId)                 │
+│         │                      │                                             │
+│         └──→ POST /chat        │                                            │
+│               │                │                                             │
+│               ▼                ▼                                             │
+│  2. Workflow executes    Events broadcast via asyncio.Queue                  │
+│         │                                                                    │
+│         │    ←──── { type: "progress", step: "Extracting..." }              │
+│         │    ←──── { type: "progress", step: "Searching..." }               │
+│         │    ←──── { type: "progress", step: "Generating..." }              │
+│         │    ←──── { type: "complete" }                                     │
+│         │                                                                    │
+│  3. TypingIndicator.tsx shows step names                                     │
+│                                                                              │
+│  NODE_DISPLAY_NAMES (user-visible):                                          │
+│  • "Analyzing your request..."                                               │
+│  • "Finding companies..."                                                    │
+│  • "Enriching results..."                                                    │
+│  • "Generating response..."                                                  │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 17.6 File Structure
+
+```
+frontend/
+├── app/                              # Next.js App Router
+│   ├── page.tsx                      # Home → MainLayout
+│   ├── layout.tsx                    # Root providers
+│   ├── globals.css                   # Tailwind v4 imports
+│   ├── auth/
+│   │   ├── login/page.tsx            # Login form
+│   │   └── signup/page.tsx           # Signup form
+│   ├── admin/
+│   │   ├── page.tsx                  # Admin dashboard
+│   │   ├── users/page.tsx            # User management
+│   │   └── audit-logs/page.tsx       # Audit logs
+│   └── landing/page.tsx              # Marketing landing
+│
+├── components/
+│   ├── layout/
+│   │   └── MainLayout.tsx            # Main orchestrator
+│   ├── chat/
+│   │   ├── ChatInterface.tsx         # Primary chat UI
+│   │   ├── ChatInput.tsx             # Message input
+│   │   ├── MessageBubble.tsx         # Message rendering
+│   │   ├── TypingIndicator.tsx       # Progress display
+│   │   └── InlineCompanyCard.tsx     # Embedded company cards
+│   ├── sidebar/
+│   │   └── Sidebar.tsx               # Navigation sidebar
+│   ├── profile/
+│   │   └── ProfileModal.tsx          # Profile editor
+│   ├── dashboard/
+│   │   ├── SavedCompaniesKanban.tsx  # Kanban board
+│   │   ├── KanbanCompanyList.tsx     # Interested column
+│   │   ├── KanbanJobsPanel.tsx       # Jobs panel
+│   │   ├── KanbanShortlistPanel.tsx  # Shortlist column
+│   │   └── KanbanNetworkingPanel.tsx # Connect column
+│   ├── portfolio/
+│   │   └── PortfolioRenderer.tsx     # Portfolio generation
+│   ├── opportunities/
+│   │   ├── OpportunityCard.tsx       # Company card
+│   │   └── types.ts                  # Shared types
+│   └── ui/
+│       ├── Toast.tsx                 # Toast notifications
+│       └── LoadingSpinner.tsx        # Loading states
+│
+├── hooks/
+│   ├── useAuth.ts                    # Auth state management
+│   └── useChat.ts                    # Chat state + SSE
+│
+├── contexts/
+│   └── SettingsContext.tsx           # Global settings
+│
+├── lib/
+│   ├── supabase.ts                   # Supabase client
+│   └── userInteractionsApi.ts        # API client class
+│
+└── types/
+    └── index.ts                      # TypeScript interfaces
+```
+
+---
+
+## 18. Related Documentation
 
 | Document | Purpose |
 |----------|---------|
@@ -2128,7 +2612,7 @@ rg "def (ingest|extract|decide|execute|filter|clarify|generate)" backend/graph/n
 ls -la backend/_deprecated/
 ```
 
-**Last Audit:** 2024-12-26
+**Last Audit:** 2024-12-30 (Full codebase audit: all services, utils, domains, frontend verified)
 
 ---
 

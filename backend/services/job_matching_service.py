@@ -14,7 +14,7 @@ Created: 2024-12-24
 
 import re
 import logging
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Any
 
 logger = logging.getLogger(__name__)
 
@@ -375,22 +375,35 @@ MAX_TOTAL_JOBS = 500
 
 async def compute_tier_with_job_matching(
     companies: List[Dict],
-    job_constraints: Dict[str, Dict],
+    query_context: Dict[str, Any],
     client: Client,
     thread_id: str = "unknown"
 ) -> List[Dict]:
     """
     Compute tier based on actual job matching, not just company scoring.
 
+    SIMPLIFIED (2024-12-30): Uses query_context instead of constraint_strength.
+    Detailed job matching is PRESERVED for:
+    - profession/target_role (substring match on job title)
+    - career_level/seniority (level compatibility)
+    - skills (tech stack overlap)
+    - languages (working language match)
+    - visa_sponsorship
+
     AC4 COMPLIANCE:
     - Batched: Single query for all candidate companies
     - Capped: Max companies and jobs per company
     - Every company gets tier and reason
 
+    Tier Logic:
+    - Tier A: Has jobs matching user's criteria (score >= 2)
+    - Tier B: Has jobs but none match criteria
+    - Tier C: No jobs
+
     Args:
         companies: List of company dicts to tier
-        job_constraints: Job-level MUST constraints from constraint_strength
-            Format: {"visa": {"strength": "MUST", "layer": "job", "value": True}, ...}
+        query_context: Normalized fields from user query/profile
+            Contains: target_role, career_level, skills, languages, visa_sponsorship, etc.
         client: Supabase client
         thread_id: For logging
 
@@ -411,7 +424,7 @@ async def compute_tier_with_job_matching(
             company["tier_reason"] = "Company ID missing"
         return companies
 
-    logger.info(f"[{thread_id}] Computing tiers for {len(company_ids)} companies with {len(job_constraints)} job constraints")
+    logger.info(f"[{thread_id}] Computing tiers for {len(company_ids)} companies with query_context: {list(query_context.keys()) if query_context else 'empty'}")
 
     try:
         # Batched job fetch with cap
@@ -440,37 +453,30 @@ async def compute_tier_with_job_matching(
         if cid and len(jobs_by_company[cid]) < MAX_JOBS_PER_COMPANY:
             jobs_by_company[cid].append(job)
 
-    # Compute tier for EVERY company
+    # Compute tier for EVERY company using DETAILED job matching
     for company in companies:
         company_id = str(company.get("id", ""))
         company_jobs = jobs_by_company.get(company_id, [])
 
-        if job_constraints:
-            # Filter jobs by job-level MUST constraints
-            matching_jobs = filter_jobs_by_tier_constraints(company_jobs, job_constraints)
+        if not company_jobs:
+            company["tier"] = "C"
+            company["tier_reason"] = "No active job listings found - check careers page"
+            continue
 
-            if matching_jobs:
-                company["tier"] = "A"
-                company["tier_reason"] = f"Has {len(matching_jobs)} matching open job(s)"
-                company["matching_job_count"] = len(matching_jobs)
-                company["matching_jobs"] = matching_jobs[:3]  # Top 3 for display
-            elif company_jobs:
-                company["tier"] = "B"
-                company["tier_reason"] = "Has open jobs but none match your constraints"
-                company["total_job_count"] = len(company_jobs)
-            else:
-                company["tier"] = "C"
-                company["tier_reason"] = "No active job listings found - check careers page"
+        # Use detailed job matching (preserved from original implementation)
+        matching_jobs = _score_jobs_by_context(company_jobs, query_context, thread_id)
+
+        if matching_jobs:
+            # Sort by match score
+            matching_jobs.sort(key=lambda j: j.get("_match_score", 0), reverse=True)
+            company["tier"] = "A"
+            company["tier_reason"] = f"Has {len(matching_jobs)} job(s) matching your criteria"
+            company["matching_job_count"] = len(matching_jobs)
+            company["matching_jobs"] = matching_jobs[:3]  # Top 3 for display
         else:
-            # No job constraints - tier based on job presence only
-            if company_jobs:
-                company["tier"] = "A"
-                company["tier_reason"] = f"Has {len(company_jobs)} active job listing(s)"
-                company["matching_job_count"] = len(company_jobs)
-                company["matching_jobs"] = company_jobs[:3]
-            else:
-                company["tier"] = "B"
-                company["tier_reason"] = "No active job listings found - check careers page"
+            company["tier"] = "B"
+            company["tier_reason"] = f"Has {len(company_jobs)} jobs available (none match criteria)"
+            company["total_job_count"] = len(company_jobs)
 
     # Validate all companies have tier and reason (AC4 guardrail)
     validate_tiered_companies(companies)
@@ -586,6 +592,209 @@ def filter_jobs_by_tier_constraints(
             matching.append(job)
 
     return matching
+
+
+# ============================================
+# SIMPLIFIED JOB SCORING (2024-12-30)
+# Uses query_context directly instead of constraint_strength
+# ============================================
+
+LEVEL_ORDER = ["junior", "intern", "entry", "mid", "senior", "staff", "principal", "lead", "director", "vp", "c-level", "executive"]
+
+
+def _score_jobs_by_context(
+    jobs: List[Dict],
+    query_context: Dict[str, Any],
+    thread_id: str = "unknown"
+) -> List[Dict]:
+    """
+    Score jobs by how well they match user's EXPLICIT query criteria.
+
+    STRUCTURAL PRINCIPLE (2024-12-30):
+    What the user explicitly asked for becomes a Tier A criterion.
+
+    If user asked for:
+    - Industry (no role) → all jobs at matching companies = Tier A
+    - Visa → jobs with visa = Tier A
+    - Language → jobs with matching language = Tier A
+    - Work env type → jobs with matching arrangement = Tier A
+    - Role → jobs with matching title = Tier A
+
+    Each explicit criterion gives 2 points when matched.
+    Threshold: score >= 2 = Tier A
+
+    DETAILED MATCHING PRESERVED for:
+    - profession/target_role (substring match on job title)
+    - career_level/seniority (level compatibility)
+    - skills (tech stack overlap)
+    - languages (working language match)
+    - visa_sponsorship
+    - work_arrangement
+
+    Args:
+        jobs: List of job dicts
+        query_context: Normalized fields from user query/profile
+
+    Returns:
+        List of jobs with score >= 2 (matching jobs)
+    """
+    if not jobs:
+        return []
+
+    if not query_context:
+        # No context - return all jobs as matching (no filtering)
+        return jobs
+
+    # === EXTRACT ALL QUERY CRITERIA ===
+
+    # Role-level criteria (existing)
+    target_role = query_context.get("target_role") or query_context.get("profession")
+    career_level = query_context.get("career_level")
+    user_skills = query_context.get("skills") or query_context.get("skill_ids") or []
+
+    # Company-level criteria that affect job relevance (NEW)
+    target_industry = query_context.get("target_industry") or query_context.get("industry")
+    user_languages = query_context.get("languages") or query_context.get("working_language") or []
+    visa_required = query_context.get("visa_sponsorship") or query_context.get("visa")
+    work_env = query_context.get("work_env_type") or query_context.get("work_arrangement")
+
+    # Normalize to lists/sets
+    if isinstance(user_skills, str):
+        user_skills = [user_skills]
+    if isinstance(user_languages, str):
+        user_languages = [user_languages]
+
+    user_skills_set = set(str(s).lower() for s in user_skills if s)
+    user_languages_set = set(str(l).lower() for l in user_languages if l)
+
+    # === DETERMINE QUERY TYPE ===
+    # What did the user explicitly focus on?
+
+    has_role_criteria = bool(target_role or career_level or user_skills_set)
+    is_industry_focused = bool(target_industry) and not has_role_criteria
+    is_visa_focused = bool(visa_required)
+    is_language_focused = bool(user_languages_set)
+    is_work_env_focused = bool(work_env)
+
+    logger.info(
+        f"[{thread_id}] Query criteria: industry={bool(target_industry)}, "
+        f"role={has_role_criteria}, visa={is_visa_focused}, "
+        f"language={is_language_focused}, work_env={is_work_env_focused}"
+    )
+
+    # === INDUSTRY-FOCUSED QUERY (no role criteria) ===
+    # User asked for companies in an industry → all jobs there are relevant
+    # This is the TIER A REGRESSION FIX
+    if is_industry_focused:
+        logger.info(f"[{thread_id}] Industry-focused query - all {len(jobs)} jobs are relevant (Tier A fix)")
+        for job in jobs:
+            job["_match_score"] = 2
+            job["_match_reasons"] = [f"role at {target_industry} company"]
+        return jobs
+
+    # === SCORE EACH JOB ===
+    matching_jobs = []
+
+    for job in jobs:
+        score = 0
+        reasons = []
+
+        # 1. Role/profession match (2 points)
+        if target_role:
+            job_title = str(job.get("title", "")).lower()
+            target_role_lower = str(target_role).lower()
+            if target_role_lower in job_title or any(
+                word in job_title for word in target_role_lower.split()
+            ):
+                score += 2
+                reasons.append("role match")
+
+        # 2. Career level compatibility (1 point)
+        if career_level:
+            if _is_level_compatible(career_level, job.get("seniority_level") or job.get("career_level")):
+                score += 1
+                reasons.append("level match")
+
+        # 3. Skills overlap (2 points for 2+, 1 for 1)
+        job_skills = job.get("tech_stack", []) or job.get("required_skills", []) or []
+        job_skills_set = set(str(s).lower() for s in job_skills if s)
+
+        if user_skills_set and job_skills_set:
+            overlap = len(user_skills_set & job_skills_set)
+            if overlap >= 2:
+                score += 2
+                reasons.append(f"{overlap} skills match")
+            elif overlap >= 1:
+                score += 1
+                reasons.append("1 skill match")
+
+        # 4. Language match - NOW 2 POINTS when explicit (upgraded from 1)
+        job_languages = job.get("working_languages", []) or []
+        job_languages_set = set(str(l).lower() for l in job_languages if l)
+
+        if user_languages_set and job_languages_set:
+            if user_languages_set & job_languages_set:
+                # 2 points if language was explicit focus, 1 point otherwise
+                score += 2 if is_language_focused else 1
+                reasons.append("language match")
+
+        # 5. Visa sponsorship - NOW 2 POINTS when explicit (upgraded from 1)
+        if visa_required and job.get("visa_sponsorship"):
+            # 2 points if visa was explicit focus, 1 point otherwise
+            score += 2 if is_visa_focused else 1
+            reasons.append("visa sponsorship")
+
+        # 6. Work environment match - NEW (2 points when explicit)
+        if work_env:
+            job_arrangement = str(job.get("work_arrangement", "")).lower()
+            work_env_lower = str(work_env).lower()
+            if work_env_lower in job_arrangement or job_arrangement in work_env_lower:
+                score += 2
+                reasons.append("work arrangement match")
+
+        # Job matches if score >= 2
+        if score >= 2:
+            job["_match_score"] = score
+            job["_match_reasons"] = reasons
+            matching_jobs.append(job)
+            logger.debug(f"[{thread_id}] Job '{job.get('title')}' matches with score={score}: {reasons}")
+
+    logger.info(f"[{thread_id}] Job matching: {len(matching_jobs)}/{len(jobs)} jobs match (score >= 2)")
+    return matching_jobs
+
+
+def _is_level_compatible(user_level: str, job_level: str) -> bool:
+    """
+    Check if user's career level is compatible with job level.
+
+    Compatible means: same level OR within one level (user can apply to slightly higher).
+
+    Args:
+        user_level: User's career level
+        job_level: Job's required level
+
+    Returns:
+        True if compatible
+    """
+    if not user_level or not job_level:
+        return False
+
+    # Normalize levels
+    user_norm = str(user_level).lower().replace("_", " ")
+    job_norm = str(job_level).lower().replace("_", " ")
+
+    # Direct match
+    if user_norm in job_norm or job_norm in user_norm:
+        return True
+
+    # Level hierarchy compatibility (user can apply to same or one level up/down)
+    user_idx = next((i for i, l in enumerate(LEVEL_ORDER) if l in user_norm), -1)
+    job_idx = next((i for i, l in enumerate(LEVEL_ORDER) if l in job_norm), -1)
+
+    if user_idx >= 0 and job_idx >= 0:
+        return abs(user_idx - job_idx) <= 1  # Within one level
+
+    return False
 
 
 def validate_tiered_companies(companies: List[Dict]) -> bool:

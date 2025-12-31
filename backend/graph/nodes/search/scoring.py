@@ -24,6 +24,7 @@ import logging
 
 from graph.nodes.search.config import MATCHING_THRESHOLDS
 from graph.nodes.search.utils import safe_lower
+from core.field_coverage import DYNAMIC_FIELDS, get_boost_weight
 
 logger = logging.getLogger(__name__)
 
@@ -234,114 +235,340 @@ def _calculate_confidence_weighted_bonus(
 
 
 # ============================================
+# SPARSE FIELD SCORING (DYNAMIC_FIELDS)
+# Uses get_boost_weight() from field_coverage for data-aware boosting
+# ============================================
+
+def _calculate_sparse_field_bonuses(
+    company: Dict[str, Any],
+    profile: Dict[str, Any],
+    normalized_keys: Optional[Dict[str, Any]] = None,
+    explicit_fields: Optional[Dict[str, bool]] = None
+) -> Dict[str, float]:
+    """
+    Calculate bonuses for sparse/dynamic fields using data-aware boost weights.
+
+    For fields in DYNAMIC_FIELDS (work_env_type, visa_sponsorship, tech_stack):
+    - If company has matching value, apply boost from get_boost_weight()
+    - Higher boost for explicitly mentioned sparse fields (0.25 max)
+    - This ensures "remote" or "visa" queries prioritize matching companies
+
+    Args:
+        company: Company data dict
+        profile: User profile dict
+        normalized_keys: Normalized keys from extraction
+        explicit_fields: Dict mapping field names to True/False (was it explicit this turn)
+
+    Returns:
+        Dict with individual field bonuses and total
+    """
+    bonuses = {
+        "work_env_type_boost": 0.0,
+        "visa_sponsorship_boost": 0.0,
+        "tech_stack_boost": 0.0,
+        "sparse_field_total": 0.0
+    }
+
+    explicit = explicit_fields or {}
+    norm_keys = normalized_keys or {}
+
+    # ═══════════════════════════════════════════════════════════════
+    # 1. Work Environment Type (remote/hybrid/onsite)
+    # ═══════════════════════════════════════════════════════════════
+    company_work_env = safe_lower(company.get("work_env_type", ""))
+    user_work_pref = safe_lower(
+        profile.get("work_preference", "") or
+        profile.get("preferred_work_env", "") or
+        norm_keys.get("work_env_type", "") or
+        norm_keys.get("work_preference", "")
+    )
+
+    if company_work_env and user_work_pref:
+        # Check for match (exact or partial like "remote" in "remote-first")
+        if user_work_pref in company_work_env or company_work_env in user_work_pref:
+            is_explicit = explicit.get("work_env_type") or explicit.get("work_preference", False)
+            boost = get_boost_weight("work_env_type", is_explicit=is_explicit)
+            bonuses["work_env_type_boost"] = boost
+            logger.info(f"Applied sparse field boost: work_env_type +{boost:.2f} (explicit={is_explicit}, match='{user_work_pref}' in '{company_work_env}')")
+
+    # ═══════════════════════════════════════════════════════════════
+    # 2. Visa Sponsorship
+    # ═══════════════════════════════════════════════════════════════
+    company_visa = company.get("visa_sponsorship")
+    user_needs_visa = (
+        profile.get("needs_visa_sponsorship") or
+        profile.get("visa_required") or
+        norm_keys.get("visa_sponsorship") or
+        norm_keys.get("needs_visa")
+    )
+
+    # Normalize to boolean/truthy check
+    if user_needs_visa:
+        # User wants visa sponsorship - boost companies that offer it
+        if company_visa and str(company_visa).lower() in ("true", "yes", "1", "available"):
+            is_explicit = explicit.get("visa_sponsorship") or explicit.get("needs_visa", False)
+            boost = get_boost_weight("visa_sponsorship", is_explicit=is_explicit)
+            bonuses["visa_sponsorship_boost"] = boost
+            logger.info(f"Applied sparse field boost: visa_sponsorship +{boost:.2f} (explicit={is_explicit})")
+
+    # ═══════════════════════════════════════════════════════════════
+    # 3. Tech Stack
+    # ═══════════════════════════════════════════════════════════════
+    company_tech = company.get("tech_stack", [])
+    if isinstance(company_tech, str):
+        company_tech = [t.strip().lower() for t in company_tech.split(",") if t.strip()]
+    elif isinstance(company_tech, list):
+        company_tech = [safe_lower(t) for t in company_tech]
+    else:
+        company_tech = []
+
+    user_tech = norm_keys.get("tech_stack") or profile.get("skills", "")
+    if isinstance(user_tech, str):
+        user_tech = [t.strip().lower() for t in user_tech.split(",") if t.strip()]
+    elif isinstance(user_tech, list):
+        user_tech = [safe_lower(t) for t in user_tech]
+    else:
+        user_tech = []
+
+    if company_tech and user_tech:
+        # Check for tech stack overlap
+        overlap = set(company_tech) & set(user_tech)
+        if overlap:
+            is_explicit = explicit.get("tech_stack") or explicit.get("skills", False)
+            boost = get_boost_weight("tech_stack", is_explicit=is_explicit)
+            bonuses["tech_stack_boost"] = boost
+            logger.info(f"Applied sparse field boost: tech_stack +{boost:.2f} (explicit={is_explicit}, overlap={list(overlap)[:3]})")
+
+    # Calculate total
+    bonuses["sparse_field_total"] = (
+        bonuses["work_env_type_boost"] +
+        bonuses["visa_sponsorship_boost"] +
+        bonuses["tech_stack_boost"]
+    )
+
+    return bonuses
+
+
+# ============================================
+# MATCH PROVENANCE SYSTEM
+# Determines if a match was via structured field or text search
+# ============================================
+
+# Provenance bonus constants
+# - "field": Exact structured field match (full credit)
+# - "text": Found via text search, no/wrong structured field (partial credit)
+# - None: Field not queried (no bonus)
+PROVENANCE_BONUS = {
+    "field": 1.0,   # 100% of base bonus
+    "text": 0.5,    # 50% of base bonus (found via text, rewards relevance)
+    None: 0.0       # Not queried
+}
+
+
+def get_match_provenance(
+    company_value: Optional[str],
+    query_value: Optional[str]
+) -> Optional[str]:
+    """
+    Determine how a company matched a query criterion.
+
+    Logic:
+    - If query didn't ask for this field → None (no bonus)
+    - If company's field exactly matches query → "field" (full bonus)
+    - If company is in results but field doesn't match → "text" (partial bonus)
+      (The company was found via text search for this criterion)
+
+    Args:
+        company_value: Company's structured field value (e.g., industry_key)
+        query_value: Normalized query value (e.g., target_industry)
+
+    Returns:
+        "field", "text", or None
+    """
+    # Field not queried → no provenance
+    if query_value is None:
+        return None
+
+    # Normalize for comparison
+    company_val = safe_lower(company_value) if company_value else None
+    query_val = safe_lower(query_value) if query_value else None
+
+    # Exact match → field provenance (full bonus)
+    if company_val and company_val == query_val:
+        return "field"
+
+    # Company is in results but field doesn't match → text provenance
+    # (It was found via text search for this criterion)
+    return "text"
+
+
+# ============================================
 # KEY-BASED SCORING (TIER 1 - PRIMARY)
+# SIMPLIFIED (2024-12-30): Uses explicit_fields instead of constraint_strength
+# ENHANCED (2024-12-31): Uses match provenance for field vs text bonuses
 # ============================================
 
 def _calculate_key_based_bonus(
     company: Dict[str, Any],
     normalized_keys: Optional[Dict[str, Any]] = None,
-    constraint_modifiers: Optional[Dict[str, str]] = None,
-    constraint_strength: Optional[Dict[str, Dict]] = None  # NEW: Layer-aware constraints
+    explicit_fields: Optional[Dict[str, bool]] = None,  # Replaces constraint_strength
+    constraint_modifiers: Optional[Dict[str, str]] = None  # Legacy support
 ) -> Dict[str, float]:
     """
-    Calculate bonus based on normalized key matches.
+    Calculate bonus based on normalized key matches and explicit mentions.
 
-    TIER 1 (PRIMARY) - Key-based signals are prioritized over text matching.
-    These use exact key comparisons for precise matching.
+    SIMPLIFIED (2024-12-30): Uses explicit_fields instead of constraint_strength.
+    ENHANCED (2024-12-31): Uses MATCH PROVENANCE for field vs text bonuses.
 
-    Priority-ordered bonuses (max 0.62 total base with industry, +0.31 prefer boosts):
-    - industry_key match:      +0.20 base (+0.10 prefer boost = 0.30 max) [NEW - when PREFER]
-    - location_key match:      +0.12 base (+0.06 prefer boost = 0.18 max)
-    - career_level_key match:  +0.10 base (+0.05 prefer boost = 0.15 max)
-    - profession_keys overlap: +0.08 base (+0.04 prefer boost = 0.12 max)
-    - language_keys overlap:   +0.06 base (+0.03 prefer boost = 0.09 max)
-    - skill_ids overlap:       +0.06 base (+0.03 prefer boost = 0.09 max)
+    Match Provenance System:
+    - "field" match: Company's structured field matches query → full bonus
+    - "text" match: Company found via text search, field missing/wrong → 50% bonus
+    - None: Field not queried → no bonus
 
-    NEW: Uses constraint_strength {strength, layer, value} for layer-aware PREFER handling.
-    Industry PREFER bonus is critical - when industry is not hard-filtered, we need to
-    rank by industry match in scoring.
+    This ensures companies found via text search (like ElevenLabs for "AI")
+    get partial credit even without matching structured metadata.
 
-    P0.5: When constraint_modifiers indicates "prefer" for a field, apply extra
-    ranking boost (~50%) when that field matches. This ensures user preferences
-    like "prefer backend engineers" or "Boston preferred" rank higher.
+    Base bonuses (with provenance multiplier):
+    - industry:     +0.20 base × provenance (field=1.0, text=0.5) + explicit boost
+    - location:     +0.12 base × provenance (field=1.0, text=0.5) + explicit boost
+    - career_level: +0.10 base × provenance (field=1.0, text=0.5) + explicit boost
+    - profession:   +0.08 base (overlap check, no provenance)
+    - language:     +0.06 base (overlap check, no provenance)
+    - skills:       +0.06 base (overlap check, no provenance)
 
     Args:
         company: Company data with key columns
-        normalized_keys: Normalized keys from extraction (location, career_level, profession, language, skills)
-        constraint_modifiers: Dict mapping field names to "must" or "prefer" strictness (legacy)
-        constraint_strength: Dict mapping field names to {strength, layer, value} (new layer-aware)
+        normalized_keys: Normalized keys from extraction
+        explicit_fields: Dict mapping field names to True/False (was it explicit this turn)
+        constraint_modifiers: Legacy dict for "must"/"prefer" - kept for backward compat
 
     Returns:
-        Dict with individual bonuses, prefer boosts, and total
+        Dict with individual bonuses, explicit boosts, provenance info, and total
     """
     bonuses = {
-        "industry_key_bonus": 0.0,  # NEW: Industry bonus when PREFER
+        "industry_key_bonus": 0.0,
         "location_key_bonus": 0.0,
         "career_level_key_bonus": 0.0,
         "profession_keys_bonus": 0.0,
         "language_keys_bonus": 0.0,
         "skill_ids_bonus": 0.0,
-        # Track prefer boosts separately for transparency
-        "industry_prefer_boost": 0.0,  # NEW
-        "location_prefer_boost": 0.0,
-        "career_level_prefer_boost": 0.0,
-        "profession_prefer_boost": 0.0,
-        "language_prefer_boost": 0.0,
-        "skills_prefer_boost": 0.0,
+        # Track explicit boosts separately for transparency
+        "industry_explicit_boost": 0.0,
+        "location_explicit_boost": 0.0,
+        "career_level_explicit_boost": 0.0,
+        "profession_explicit_boost": 0.0,
+        "language_explicit_boost": 0.0,
+        "skills_explicit_boost": 0.0,
+        # Track match provenance for debugging
+        "industry_provenance": None,
+        "location_provenance": None,
+        "career_level_provenance": None,
         "total": 0.0,
-        "prefer_boost_total": 0.0
+        "explicit_boost_total": 0.0
     }
 
     if not normalized_keys:
         return bonuses
 
-    # P0.5: Get constraint modifiers (default to empty dict)
+    # Get explicit fields (default to empty dict)
+    explicit = explicit_fields or {}
     modifiers = constraint_modifiers or {}
-    cs = constraint_strength or {}
 
-    # Helper to check if a field is PREFER (works with both old and new systems)
-    def is_prefer(field: str) -> bool:
-        # New system: constraint_strength[field].strength == "PREFER"
-        if cs.get(field, {}).get("strength") == "PREFER":
+    # Helper to check if a field was explicit
+    def is_explicit(field: str) -> bool:
+        if explicit.get(field):
             return True
-        # Also check with "target_" prefix for industry
-        if cs.get(f"target_{field}", {}).get("strength") == "PREFER":
+        # Also check with "target_" prefix
+        if explicit.get(f"target_{field}"):
             return True
-        # Legacy fallback: constraint_modifiers[field] == "prefer"
-        return modifiers.get(field) == "prefer"
+        return False
 
-    # NEW: Industry match (+0.20 base, +0.10 prefer boost)
-    # CRITICAL: When industry is PREFER (not hard-filtered), we MUST rank by industry match
-    ind_constraint = cs.get("target_industry", {}) or cs.get("industry", {})
+    # ═══════════════════════════════════════════════════════════════
+    # 1. Industry match (+0.20 base × provenance multiplier)
+    # Uses MATCH PROVENANCE: field match = full bonus, text match = 50%
+    # This ensures text-searched companies (like ElevenLabs) get credit
+    # ═══════════════════════════════════════════════════════════════
     industry_key = normalized_keys.get("target_industry")
-    if ind_constraint.get("strength") == "PREFER" and industry_key:
-        # Industry is PREFER → not hard-filtered, so we need to score it
-        if company.get("industry_key") == industry_key:
-            bonuses["industry_key_bonus"] = 0.20  # Strong match bonus
-            bonuses["industry_prefer_boost"] = 0.10  # Extra PREFER boost
-            logger.debug(f"Key bonus: industry_key PREFER match ({industry_key}) +0.30 total")
+    industry_provenance = get_match_provenance(
+        company.get("industry_key"),
+        industry_key
+    )
+    bonuses["industry_provenance"] = industry_provenance
 
-    # 1. Location match (+0.12 base, +0.06 prefer boost)
+    if industry_provenance:
+        base_bonus = 0.20
+        provenance_mult = PROVENANCE_BONUS.get(industry_provenance, 0.0)
+        bonuses["industry_key_bonus"] = base_bonus * provenance_mult
+        logger.debug(
+            f"Key bonus: industry {industry_provenance} match "
+            f"(query={industry_key}, company={company.get('industry_key')}) "
+            f"+{bonuses['industry_key_bonus']:.2f}"
+        )
+        if is_explicit("target_industry") or is_explicit("industry"):
+            # Explicit boost is also scaled by provenance
+            bonuses["industry_explicit_boost"] = 0.10 * provenance_mult
+            logger.debug(
+                f"EXPLICIT BOOST: industry +{bonuses['industry_explicit_boost']:.2f} "
+                f"(total {bonuses['industry_key_bonus'] + bonuses['industry_explicit_boost']:.2f})"
+            )
+
+    # ═══════════════════════════════════════════════════════════════
+    # 2. Location match (+0.12 base × provenance multiplier)
+    # Location is typically hard-filtered, so most matches are "field"
+    # But provenance still applies for consistency
+    # ═══════════════════════════════════════════════════════════════
     location_key = normalized_keys.get("location")
-    if location_key and company.get("location_key") == location_key:
-        bonuses["location_key_bonus"] = 0.12
-        logger.debug(f"Key bonus: location_key match ({location_key}) +0.12")
-        # Apply prefer boost if user expressed preference
-        if is_prefer("location"):
-            bonuses["location_prefer_boost"] = 0.06
-            logger.debug(f"PREFER BOOST: location +0.06 (total 0.18)")
+    location_provenance = get_match_provenance(
+        company.get("location_key"),
+        location_key
+    )
+    bonuses["location_provenance"] = location_provenance
 
-    # 2. Career level match (+0.10 base, +0.05 prefer boost)
+    if location_provenance:
+        base_bonus = 0.12
+        provenance_mult = PROVENANCE_BONUS.get(location_provenance, 0.0)
+        bonuses["location_key_bonus"] = base_bonus * provenance_mult
+        logger.debug(
+            f"Key bonus: location {location_provenance} match "
+            f"(query={location_key}, company={company.get('location_key')}) "
+            f"+{bonuses['location_key_bonus']:.2f}"
+        )
+        if is_explicit("location"):
+            bonuses["location_explicit_boost"] = 0.06 * provenance_mult
+            logger.debug(
+                f"EXPLICIT BOOST: location +{bonuses['location_explicit_boost']:.2f} "
+                f"(total {bonuses['location_key_bonus'] + bonuses['location_explicit_boost']:.2f})"
+            )
+
+    # ═══════════════════════════════════════════════════════════════
+    # 3. Career level match (+0.10 base × provenance multiplier)
+    # ═══════════════════════════════════════════════════════════════
     career_level = normalized_keys.get("career_level")
-    if career_level and company.get("career_level_key") == career_level:
-        bonuses["career_level_key_bonus"] = 0.10
-        logger.debug(f"Key bonus: career_level_key match ({career_level}) +0.10")
-        # P0.5: Apply prefer boost
-        if modifiers.get("career_level") == "prefer":
-            bonuses["career_level_prefer_boost"] = 0.05
-            logger.debug(f"P0.5 PREFER BOOST: career_level +0.05 (total 0.15)")
+    career_provenance = get_match_provenance(
+        company.get("career_level_key"),
+        career_level
+    )
+    bonuses["career_level_provenance"] = career_provenance
 
-    # 3. Profession overlap (+0.08 base, +0.04 prefer boost)
+    if career_provenance:
+        base_bonus = 0.10
+        provenance_mult = PROVENANCE_BONUS.get(career_provenance, 0.0)
+        bonuses["career_level_key_bonus"] = base_bonus * provenance_mult
+        logger.debug(
+            f"Key bonus: career_level {career_provenance} match "
+            f"(query={career_level}, company={company.get('career_level_key')}) "
+            f"+{bonuses['career_level_key_bonus']:.2f}"
+        )
+        if is_explicit("career_level"):
+            bonuses["career_level_explicit_boost"] = 0.05 * provenance_mult
+            logger.debug(
+                f"EXPLICIT BOOST: career_level +{bonuses['career_level_explicit_boost']:.2f} "
+                f"(total {bonuses['career_level_key_bonus'] + bonuses['career_level_explicit_boost']:.2f})"
+            )
+
+    # ═══════════════════════════════════════════════════════════════
+    # 4. Profession overlap (+0.08 base, +0.04 explicit boost)
+    # ═══════════════════════════════════════════════════════════════
     prof_keys = normalized_keys.get("profession")
     if prof_keys:
         if isinstance(prof_keys, str):
@@ -350,27 +577,29 @@ def _calculate_key_based_bonus(
         if company_profs and any(p in company_profs for p in prof_keys):
             bonuses["profession_keys_bonus"] = 0.08
             logger.debug(f"Key bonus: profession_keys overlap ({prof_keys} ∩ {company_profs}) +0.08")
-            # P0.5: Apply prefer boost (target_role maps to profession)
-            if modifiers.get("target_role") == "prefer":
-                bonuses["profession_prefer_boost"] = 0.04
-                logger.debug(f"P0.5 PREFER BOOST: profession +0.04 (total 0.12)")
+            if is_explicit("target_role") or is_explicit("profession"):
+                bonuses["profession_explicit_boost"] = 0.04
+                logger.debug(f"EXPLICIT BOOST: profession +0.04 (total 0.12)")
 
-    # 4. Language overlap (+0.06 base, +0.03 prefer boost)
-    lang_keys = normalized_keys.get("language")
+    # ═══════════════════════════════════════════════════════════════
+    # 5. Language overlap (+0.06 base, +0.03 explicit boost)
+    # ═══════════════════════════════════════════════════════════════
+    lang_keys = normalized_keys.get("language") or normalized_keys.get("working_language")
     if lang_keys:
         if isinstance(lang_keys, str):
             lang_keys = [lang_keys]
-        company_langs = company.get("language_keys") or []
+        company_langs = company.get("language_keys") or company.get("working_languages") or []
         if company_langs and any(l in company_langs for l in lang_keys):
             bonuses["language_keys_bonus"] = 0.06
             logger.debug(f"Key bonus: language_keys overlap ({lang_keys} ∩ {company_langs}) +0.06")
-            # P0.5: Apply prefer boost (working_language maps to language)
-            if modifiers.get("working_language") == "prefer":
-                bonuses["language_prefer_boost"] = 0.03
-                logger.debug(f"P0.5 PREFER BOOST: language +0.03 (total 0.09)")
+            if is_explicit("working_language") or is_explicit("language"):
+                bonuses["language_explicit_boost"] = 0.03
+                logger.debug(f"EXPLICIT BOOST: language +0.03 (total 0.09)")
 
-    # 5. Skills overlap (+0.06 base, +0.03 prefer boost)
-    skill_ids = normalized_keys.get("skills")
+    # ═══════════════════════════════════════════════════════════════
+    # 6. Skills overlap (+0.06 base, +0.03 explicit boost)
+    # ═══════════════════════════════════════════════════════════════
+    skill_ids = normalized_keys.get("skills") or normalized_keys.get("skill_ids")
     if skill_ids:
         if isinstance(skill_ids, str):
             skill_ids = [skill_ids]
@@ -378,30 +607,29 @@ def _calculate_key_based_bonus(
         if company_skills and any(s in company_skills for s in skill_ids):
             bonuses["skill_ids_bonus"] = 0.06
             logger.debug(f"Key bonus: skill_ids overlap ({skill_ids} ∩ {company_skills}) +0.06")
-            # P0.5: Apply prefer boost
-            if modifiers.get("skills") == "prefer":
-                bonuses["skills_prefer_boost"] = 0.03
-                logger.debug(f"P0.5 PREFER BOOST: skills +0.03 (total 0.09)")
+            if is_explicit("skills"):
+                bonuses["skills_explicit_boost"] = 0.03
+                logger.debug(f"EXPLICIT BOOST: skills +0.03 (total 0.09)")
 
-    # Calculate prefer boost total
-    bonuses["prefer_boost_total"] = (
-        bonuses["industry_prefer_boost"] +  # NEW
-        bonuses["location_prefer_boost"] +
-        bonuses["career_level_prefer_boost"] +
-        bonuses["profession_prefer_boost"] +
-        bonuses["language_prefer_boost"] +
-        bonuses["skills_prefer_boost"]
+    # Calculate explicit boost total
+    bonuses["explicit_boost_total"] = (
+        bonuses["industry_explicit_boost"] +
+        bonuses["location_explicit_boost"] +
+        bonuses["career_level_explicit_boost"] +
+        bonuses["profession_explicit_boost"] +
+        bonuses["language_explicit_boost"] +
+        bonuses["skills_explicit_boost"]
     )
 
-    # Calculate total (base bonuses + prefer boosts)
+    # Calculate total (base bonuses + explicit boosts)
     bonuses["total"] = (
-        bonuses["industry_key_bonus"] +  # NEW
+        bonuses["industry_key_bonus"] +
         bonuses["location_key_bonus"] +
         bonuses["career_level_key_bonus"] +
         bonuses["profession_keys_bonus"] +
         bonuses["language_keys_bonus"] +
         bonuses["skill_ids_bonus"] +
-        bonuses["prefer_boost_total"]
+        bonuses["explicit_boost_total"]
     )
 
     return bonuses
@@ -419,18 +647,21 @@ def calculate_simple_score(
     normalized_keys: Optional[Dict[str, Any]] = None,
     constraint_modifiers: Optional[Dict[str, str]] = None,
     refinement_keywords: Optional[List[str]] = None,
-    constraint_strength: Optional[Dict[str, Dict]] = None  # NEW: Layer-aware constraints
+    explicit_fields: Optional[Dict[str, bool]] = None  # SIMPLIFIED: replaces constraint_strength
 ) -> Dict[str, Any]:
     """
     Calculate company match score based on REAL data fields.
 
-    TIER 1 - KEY-BASED BONUSES (PRIMARY, max 0.62 base + 0.31 prefer boosts):
-    - industry_key match:      +0.20 base (+0.10 prefer boost) [NEW - when PREFER]
-    - location_key match:      +0.12 base (+0.06 prefer boost)
-    - career_level_key match:  +0.10 base (+0.05 prefer boost)
-    - profession_keys overlap: +0.08 base (+0.04 prefer boost)
-    - language_keys overlap:   +0.06 base (+0.03 prefer boost)
-    - skill_ids overlap:       +0.06 base (+0.03 prefer boost)
+    SIMPLIFIED (2024-12-30): Uses explicit_fields instead of constraint_strength.
+    Explicit mention = higher boost (1.5x multiplier).
+
+    TIER 1 - KEY-BASED BONUSES (PRIMARY, max 0.72):
+    - industry_key match:      +0.20 base (+0.10 explicit boost = 0.30 max)
+    - location_key match:      +0.12 base (+0.06 explicit boost = 0.18 max)
+    - career_level_key match:  +0.10 base (+0.05 explicit boost = 0.15 max)
+    - profession_keys overlap: +0.08 base (+0.04 explicit boost = 0.12 max)
+    - language_keys overlap:   +0.06 base (+0.03 explicit boost = 0.09 max)
+    - skill_ids overlap:       +0.06 base (+0.03 explicit boost = 0.09 max)
 
     TIER 2 - TEXT/LEGACY SCORING (SECONDARY, max 1.03):
     - Industry match: +0.25
@@ -445,20 +676,15 @@ def calculate_simple_score(
     - Employment share bonus: +0.15 max (profession→industry weights)
     - Confidence weighted bonus: +0.08 max (normalization quality)
 
-    NEW: Uses constraint_strength {strength, layer, value} for layer-aware PREFER handling.
-    Industry PREFER bonus is critical when industry is not hard-filtered.
-
-    P0.5: When constraint_modifiers contains "prefer" for a field, apply
-    extra ranking boosts to companies that match those preferences.
-
     Args:
         company: Company data dict
         profile: User profile dict
         thread_id: Thread ID for logging
         normalization_metadata: Metadata about normalization confidence
-        normalized_keys: Normalized keys from extraction (location, career_level, profession, language, skills)
-        constraint_modifiers: Dict mapping field names to "must" or "prefer" strictness (legacy)
-        constraint_strength: Dict mapping field names to {strength, layer, value} (new layer-aware)
+        normalized_keys: Normalized keys from extraction
+        constraint_modifiers: Legacy dict for backward compat
+        refinement_keywords: Keywords for P0 anchor fix
+        explicit_fields: Dict mapping field names to True/False (was it explicit this turn)
 
     Returns dict with overall_score, dimension_scores, match_quality, explanation
     """
@@ -518,12 +744,21 @@ def calculate_simple_score(
     # TIER 1: KEY-BASED BONUSES (PRIMARY)
     # ============================================
     # These use exact key matches and are prioritized over text matching
-    # Pass constraint_strength for layer-aware PREFER handling (industry bonus)
-    # Also pass legacy constraint_modifiers for backward compatibility
+    # SIMPLIFIED (2024-12-30): Uses explicit_fields for boost weighting
     key_match_bonuses = _calculate_key_based_bonus(
-        company, normalized_keys, constraint_modifiers, constraint_strength
+        company, normalized_keys, explicit_fields, constraint_modifiers
     )
     score += key_match_bonuses["total"]
+
+    # ============================================
+    # SPARSE FIELD BONUSES (DYNAMIC_FIELDS)
+    # ============================================
+    # Uses get_boost_weight() for data-aware boosting of sparse fields
+    # (work_env_type, visa_sponsorship, tech_stack)
+    sparse_field_bonuses = _calculate_sparse_field_bonuses(
+        company, profile, normalized_keys, explicit_fields
+    )
+    score += sparse_field_bonuses["sparse_field_total"]
 
     # ============================================
     # P0 ANCHOR FIX: REFINEMENT KEYWORD BONUS
@@ -553,7 +788,12 @@ def calculate_simple_score(
     match_quality = determine_match_quality(overall_score)
 
     # Generate explanation (include all bonuses)
-    all_scores = {**score_breakdown, **ontology_bonuses, **{k: v for k, v in key_match_bonuses.items() if k != "total"}}
+    all_scores = {
+        **score_breakdown,
+        **ontology_bonuses,
+        **{k: v for k, v in key_match_bonuses.items() if k != "total"},
+        **{k: v for k, v in sparse_field_bonuses.items() if k != "sparse_field_total"}
+    }
     explanation = generate_score_explanation(all_scores, overall_score)
 
     # Return compatible structure
@@ -562,9 +802,11 @@ def calculate_simple_score(
         "dimension_scores": score_breakdown,
         "ontology_bonuses": ontology_bonuses,
         "key_match_bonuses": key_match_bonuses,  # Tier 1 key-based bonuses
+        "sparse_field_bonuses": sparse_field_bonuses,  # Sparse/dynamic field bonuses
         "active_dimensions": len([s for s in score_breakdown.values() if s > 0]),
         "ontology_bonus_total": employment_bonus + confidence_bonus,
         "key_bonus_total": key_match_bonuses["total"],  # Total key bonus (base + prefer)
+        "sparse_field_bonus_total": sparse_field_bonuses["sparse_field_total"],  # Sparse field bonus total
         "prefer_boost_total": key_match_bonuses.get("prefer_boost_total", 0.0),  # P0.5: Prefer boosts
         "multi_dimension_bonus": 0.0,  # Deprecated
         "profile_alignment_bonus": 0.0,  # Deprecated
@@ -573,10 +815,11 @@ def calculate_simple_score(
         "scoring_metadata": {
             "thread_id": thread_id,
             "timestamp": datetime.now().isoformat(),
-            "scoring_version": "simple_v4_prefer",  # P0.5: Updated with prefer boosts
+            "scoring_version": "simple_v5_sparse_boost",  # Updated with sparse field boosts
             "base_score": 0.20,
             "ontology_enabled": True,
             "key_scoring_enabled": True,
+            "sparse_field_boost_enabled": True,  # Track sparse field boost
             "prefer_boost_enabled": bool(constraint_modifiers)  # P0.5: Track if prefer active
         }
     }
@@ -774,9 +1017,10 @@ def generate_score_explanation(score_breakdown: Dict[str, float], overall_score:
     """Generate human-readable explanation for the score"""
     match_quality = determine_match_quality(overall_score)
 
-    # Find top scoring factors
+    # Find top scoring factors (filter out non-numeric values like provenance strings)
     sorted_factors = sorted(
-        [(k, v) for k, v in score_breakdown.items() if v > 0],
+        [(k, v) for k, v in score_breakdown.items()
+         if isinstance(v, (int, float)) and v > 0],
         key=lambda x: x[1],
         reverse=True
     )[:3]
