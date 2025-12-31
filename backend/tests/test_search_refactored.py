@@ -26,7 +26,7 @@ def test_search_strategies_config():
     # Verify required strategies exist
     assert "exact_match" in SEARCH_STRATEGIES
     assert "fuzzy_match" in SEARCH_STRATEGIES
-    assert "semantic_search" in SEARCH_STRATEGIES
+    assert "text_search" in SEARCH_STRATEGIES
 
     # Verify strategy configuration
     assert SEARCH_STRATEGIES["exact_match"]["enabled"] == True
@@ -165,7 +165,7 @@ class ManualTestScenarios:
 📋 Test 1: Multi-Strategy Database Search
 Query: "Show me AI companies in Netherlands"
 Expected:
-  ✓ Logs show: "Executing strategies: ['exact_match', 'fuzzy_match', 'semantic_search']"
+  ✓ Logs show: "Executing strategies: ['text_search', 'exact_match', 'fuzzy_match']"
   ✓ Logs show early termination if exact_match returns enough: "Got X companies, stopping cascade"
   ✓ Returns 10 companies from database
   ✓ Each company has source="database"
@@ -256,7 +256,7 @@ Expected:
 For each test, verify these log patterns:
 
 ✓ Multi-strategy:
-  "Executing Supabase strategies: ['exact_match', 'fuzzy_match', 'semantic_search']"
+  "Executing Supabase strategies: ['text_search', 'exact_match', 'fuzzy_match']"
   "Strategy exact_match: X results in Y.YYYs"
 
 ✓ Early termination:
