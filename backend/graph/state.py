@@ -327,9 +327,6 @@ class ConversationState(TypedDict):
     # Fields found by test_state_schema_contract.py expansion
     # ============================================
 
-    # Context memory node - tracks shown recruiter IDs for filtering
-    shown_recruiter_ids: Optional[List[str]]
-
     # Hybrid routing node - enrichment type for response generation
     enrichment_type: Optional[str]
 

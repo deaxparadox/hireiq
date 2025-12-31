@@ -114,63 +114,9 @@ class TestChatAPIContracts:
             assert "industry" in company or "industries" in company, \
                 "Company must have 'industry' or 'industries' field"
 
-
-    @pytest.mark.asyncio
-    async def test_chat_returns_recruiters(self, client, test_thread_id, test_user_id):
-        """
-        Test that POST /chat asking for recruiters returns panel_data with recruiters.
-
-        Contract:
-        - Response has panel_data for recruiter queries
-        - panel_data contains 'recruiters' list OR companies with recruiter info
-        - Action is appropriate for recruiter display
-        """
-        # Initialize conversation
-        init_response = await client.post(
-            "/chat/initialize",
-            json={"session_id": test_thread_id, "user_id": test_user_id}
-        )
-        assert init_response.status_code == 200
-
-        # Send recruiter query
-        chat_response = await client.post(
-            "/chat",
-            json={
-                "content": "Show me recruiters at tech companies in Amsterdam",
-                "session_id": test_thread_id,
-            }
-        )
-
-        assert chat_response.status_code == 200
-        data = chat_response.json()
-
-        # Check response structure
-        assert "message" in data or "response" in data
-        response_text = data.get("message") or data.get("response")
-        assert isinstance(response_text, str)
-
-        # Recruiters should return panel_data
-        # (Either as separate recruiters list or as companies with recruiter_info)
-        assert "panel_data" in data, \
-            "Recruiter queries should return panel_data"
-
-        panel_data = data["panel_data"]
-        if panel_data is not None:
-            assert isinstance(panel_data, dict)
-
-            # Check for recruiters OR companies with recruiter information
-            has_recruiters = "recruiters" in panel_data
-            has_companies = "companies" in panel_data
-
-            assert has_recruiters or has_companies, \
-                "panel_data must have 'recruiters' or 'companies' field"
-
-            if has_recruiters:
-                assert isinstance(panel_data["recruiters"], list)
-
-            if has_companies:
-                assert isinstance(panel_data["companies"], list)
-
+    # NOTE: test_chat_returns_recruiters removed (2024-12-31)
+    # Recruiter search via /chat is deprecated - system now only returns companies (Tier A/B/C)
+    # Connect & Engage feature still provides recruiter networking guidance separately
 
     @pytest.mark.asyncio
     async def test_query_overrides_profile(self, client, test_thread_id, test_user_id):
