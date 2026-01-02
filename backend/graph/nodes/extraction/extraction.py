@@ -200,10 +200,11 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
     # DEBUG: Track extraction entry point
     logger.info(f"🔍 [{thread_id}] EXTRACT_WITH_GEMINI ENTRY - Message: '{message}'")
 
-    # CRITICAL DEBUG: Log current_search from state for turn classification debugging
+    # DEBUG: Log current_search from state for turn classification debugging
+    # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level)
     current_search_from_state = context.get("current_search", {})
-    logger.error(f"🔴 [{thread_id}] EXTRACTION ENTRY - current_search from state: {current_search_from_state}")
-    logger.error(f"🔴 [{thread_id}] EXTRACTION ENTRY - conversation_context keys: {list(context.keys())}")
+    logger.debug(f"[{thread_id}] EXTRACTION ENTRY - current_search from state: {current_search_from_state}")
+    logger.debug(f"[{thread_id}] EXTRACTION ENTRY - conversation_context keys: {list(context.keys())}")
     profile = state.get("profile", {})
     messages = state.get("messages", [])
 

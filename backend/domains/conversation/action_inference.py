@@ -181,16 +181,36 @@ async def infer_action_from_trajectory(state: ConversationState) -> Conversation
         
         return state
 
+def _safe_dict_get(state: Dict, key: str, default: Any = None) -> Any:
+    """
+    HARDENING: Safely get a dict value, ensuring the result is the expected type.
+    Returns default if state is None/not a dict, or if value is not the expected type.
+    """
+    # CRITICAL: Check if state is None or not a dict first
+    if state is None or not isinstance(state, dict):
+        return default if default is not None else {}
+
+    value = state.get(key, default)
+    if default is None:
+        return value
+    if isinstance(default, dict) and not isinstance(value, dict):
+        return default
+    if isinstance(default, list) and not isinstance(value, list):
+        return default
+    return value
+
+
 def _gather_inference_context(state: ConversationState) -> Dict[str, Any]:
     """Gather comprehensive context for action inference"""
-    
-    trajectory = state.get("trajectory", {})
-    active_context = state.get("active_context", {})
-    semantic_analysis = state.get("semantic_analysis", {})
-    conversation_context = state.get("conversation_context", {})
-    
+
+    # HARDENING: Use safe dict access to prevent AttributeError on strings/None
+    trajectory = _safe_dict_get(state, "trajectory", {})
+    active_context = _safe_dict_get(state, "active_context", {})
+    semantic_analysis = _safe_dict_get(state, "semantic_analysis", {})
+    conversation_context = _safe_dict_get(state, "conversation_context", {})
+
     # Get recent trajectory data
-    recent_trajectory = get_recent_trajectory(trajectory, n=5)
+    recent_trajectory = get_recent_trajectory(trajectory, n=5) if isinstance(trajectory, dict) else {}
     
     return {
         # Trajectory analysis
@@ -220,8 +240,9 @@ def _gather_inference_context(state: ConversationState) -> Dict[str, Any]:
         
         # Current interaction
         "current_message": state.get("current_message", ""),
-        "extracted_fields": state.get("extracted_fields", {}),
-        "current_confidence": state.get("extraction_metadata", {}).get("confidence", 0.0),
+        "extracted_fields": _safe_dict_get(state, "extracted_fields", {}),
+        # HARDENING: Use safe dict access for nested .get() calls
+        "current_confidence": _safe_dict_get(state, "extraction_metadata", {}).get("confidence", 0.0),
         
         # Temporal context
         "timestamp": datetime.now().isoformat()

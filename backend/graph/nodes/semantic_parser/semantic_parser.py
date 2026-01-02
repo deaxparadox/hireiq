@@ -883,8 +883,9 @@ async def analyze_semantic_context(state: ConversationState) -> ConversationStat
     
     try:
         # CRITICAL: Log semantic_parser ENTRY
+        # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level for debug output)
         current_search_entry = state.get("conversation_context", {}).get("current_search", {})
-        logger.error(f"🔵 SEMANTIC_PARSER ENTRY: current_search = {current_search_entry}")
+        logger.debug(f"🔵 SEMANTIC_PARSER ENTRY: current_search = {current_search_entry}")
 
         # Get semantic parser instance
         parser = get_semantic_parser()

@@ -2,6 +2,8 @@
 """
 LLM-assisted normalization functions.
 
+HARDENING: Added retry logic with tenacity for resilience.
+
 Handles:
 - Industry normalization prompts
 - Location normalization prompts
@@ -14,14 +16,51 @@ import re
 import logging
 from typing import Dict, Any
 
+from tenacity import (
+    retry,
+    stop_after_attempt,
+    wait_exponential,
+    retry_if_exception_type,
+    before_sleep_log,
+)
+
 from core.llm import llm
 
 logger = logging.getLogger(__name__)
 
+# ============================================================================
+# HARDENING: LLM Retry Configuration
+# These constants control retry behavior for LLM calls in normalization
+# ============================================================================
+LLM_MAX_RETRIES = 3
+LLM_RETRY_MIN_WAIT = 1  # seconds
+LLM_RETRY_MAX_WAIT = 10  # seconds
+
+
+@retry(
+    stop=stop_after_attempt(LLM_MAX_RETRIES),
+    wait=wait_exponential(multiplier=1, min=LLM_RETRY_MIN_WAIT, max=LLM_RETRY_MAX_WAIT),
+    retry=retry_if_exception_type((TimeoutError, ConnectionError, OSError)),
+    before_sleep=before_sleep_log(logger, logging.WARNING),
+    reraise=True
+)
+async def _call_llm_with_retry(prompt: str) -> str:
+    """
+    Internal function to call LLM with retry logic.
+
+    HARDENING: Retries on transient network errors.
+    """
+    response = await llm.ainvoke(prompt)
+    return response.content.strip()
+
 
 async def llm_assisted_normalization(field_name: str, field_value: Any, context: Dict, thread_id: str) -> Dict[str, Any]:
-    """LLM-assisted normalization with context"""
+    """
+    LLM-assisted normalization with context.
 
+    HARDENING: Now includes retry logic via _call_llm_with_retry().
+    On final failure, returns degraded result with field_value preserved.
+    """
     try:
         # Build field-specific prompt
         if field_name == "target_industry":
@@ -33,8 +72,8 @@ async def llm_assisted_normalization(field_name: str, field_value: Any, context:
         else:
             prompt = build_generic_normalization_prompt(field_name, field_value, context)
 
-        response = await llm.ainvoke(prompt)
-        content = response.content.strip()
+        # HARDENING: Use retry-enabled LLM call
+        content = await _call_llm_with_retry(prompt)
 
         # Parse response
         json_match = re.search(r'\{.*\}', content, re.DOTALL)
@@ -60,9 +99,30 @@ async def llm_assisted_normalization(field_name: str, field_value: Any, context:
                 "metadata": {"method": "llm_direct_response"}
             }
 
+    except (TimeoutError, ConnectionError, OSError) as e:
+        # HARDENING: All retries exhausted - return degraded mode result
+        logger.warning(f"[{thread_id}] LLM normalization failed after {LLM_MAX_RETRIES} retries: {e}")
+        return {
+            "success": False,
+            "normalized_value": field_value,  # Preserve original value
+            "reason": f"LLM unavailable after retries: {str(e)}",
+            "metadata": {
+                "method": "llm_retry_exhausted",
+                "fallback_used": True,
+                "retries_attempted": LLM_MAX_RETRIES
+            }
+        }
     except Exception as e:
         logger.debug(f"[{thread_id}] LLM assisted normalization failed: {e}")
-        return {"success": False, "reason": str(e)}
+        return {
+            "success": False,
+            "normalized_value": field_value,  # Preserve original value
+            "reason": str(e),
+            "metadata": {
+                "method": "llm_error",
+                "fallback_used": True
+            }
+        }
 
 
 def build_industry_normalization_prompt(field_value: str, context: Dict) -> str:
@@ -181,4 +241,8 @@ __all__ = [
     'build_location_normalization_prompt',
     'build_company_type_normalization_prompt',
     'build_generic_normalization_prompt',
+    # HARDENING: Retry configuration constants
+    'LLM_MAX_RETRIES',
+    'LLM_RETRY_MIN_WAIT',
+    'LLM_RETRY_MAX_WAIT',
 ]

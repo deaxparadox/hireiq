@@ -471,10 +471,13 @@ def validate_normalized_fields_phase2(normalized_fields: Dict[str, Any], thread_
     """
     Validate that Phase 2 filled fields make sense
 
+    HARDENING: Enhanced validation for inferred fields
     Checks:
     1. Filled fields exist in taxonomies
     2. No over-generalization (e.g., "lawyer" shouldn't become "Technology")
     3. Fields are logically consistent
+    4. NEW: Semantic consistency between inferred industry and source profession
+    5. NEW: Reject top-level umbrella industries from inference (too generic)
     """
     try:
         # Get ontology cache for validation
@@ -484,21 +487,58 @@ def validate_normalized_fields_phase2(normalized_fields: Dict[str, Any], thread_
             logger.debug(f"[{thread_id}] Phase 2 validation: Ontology cache not available, skipping validation")
             return True
 
+        validation_passed = True
+        validation_warnings = []
+
+        # HARDENING: Umbrella industries that are too generic for inference
+        # These should never be inferred from profession/education
+        umbrella_industries = {
+            "technology", "business services", "professional services",
+            "finance", "healthcare", "manufacturing", "retail",
+            "other", "general", "various"
+        }
+
         # Validate target_industry if filled
         if normalized_fields.get("target_industry"):
             industry = normalized_fields["target_industry"]
+            industry_lower = industry.lower()
             industry_taxonomy = ontology_cache.get_industry_taxonomy()
             industries = industry_taxonomy.get('industries', {})
 
-            # Check if industry exists in taxonomy
+            # Check 1: Industry exists in taxonomy
             industry_exists = any(
-                data.get('canonical_name', '').lower() == industry.lower()
+                data.get('canonical_name', '').lower() == industry_lower
                 for data in industries.values()
             )
 
             if not industry_exists:
-                logger.warning(f"[{thread_id}] Phase 2 validation: Filled industry '{industry}' not found in taxonomy")
-                return False
+                validation_warnings.append(f"Industry '{industry}' not found in taxonomy")
+                validation_passed = False
+
+            # HARDENING Check 2: Reject umbrella industries from inference
+            if industry_lower in umbrella_industries:
+                validation_warnings.append(f"Industry '{industry}' is too generic for inference")
+                validation_passed = False
+                logger.warning(f"[{thread_id}] Phase 2 HARDENING: Rejected umbrella industry '{industry}'")
+
+            # HARDENING Check 3: Semantic consistency with profession (if both exist)
+            profession = normalized_fields.get("current_role")
+            if profession and industry:
+                # Use ontology to check if profession typically works in this industry
+                # Get industries associated with this profession
+                _, prof_meta = ontology_cache.normalize_term(profession, "profession")
+                associated_industries = prof_meta.get("industries", [])
+
+                if associated_industries:
+                    # Check if inferred industry is in the list of associated industries
+                    industry_key = None
+                    _, ind_meta = ontology_cache.normalize_term(industry, "industry")
+                    industry_key = ind_meta.get("key")
+
+                    if industry_key and industry_key not in associated_industries:
+                        logger.info(f"[{thread_id}] Phase 2 validation: Industry '{industry}' (key={industry_key}) not in profession's industries: {associated_industries}")
+                        # This is a soft warning, not a hard failure
+                        validation_warnings.append(f"Industry '{industry}' may not align with profession '{profession}'")
 
         # Validate current_role if filled
         if normalized_fields.get("current_role"):
@@ -513,11 +553,17 @@ def validate_normalized_fields_phase2(normalized_fields: Dict[str, Any], thread_
             )
 
             if not profession_exists:
-                logger.warning(f"[{thread_id}] Phase 2 validation: Filled profession '{role}' not found in taxonomy")
-                return False
+                validation_warnings.append(f"Profession '{role}' not found in taxonomy")
+                validation_passed = False
 
-        logger.debug(f"[{thread_id}] Phase 2 validation: All filled fields are valid")
-        return True
+        # Log validation results
+        if validation_warnings:
+            for warning in validation_warnings:
+                logger.warning(f"[{thread_id}] Phase 2 validation: {warning}")
+        else:
+            logger.debug(f"[{thread_id}] Phase 2 validation: All filled fields are valid")
+
+        return validation_passed
 
     except Exception as e:
         logger.error(f"[{thread_id}] Phase 2 validation error: {e}")

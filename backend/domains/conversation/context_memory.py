@@ -174,9 +174,9 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
         state["profile"] = profile
         state["dimensions"] = dimensions
 
-        # CRITICAL: Log context_memory EXIT
+        # Log context_memory EXIT (changed from ERROR to DEBUG)
         current_search_exit = context.get("current_search", {})
-        logger.error(f"🟢 CONTEXT_MEMORY EXIT: current_search = {current_search_exit}")
+        logger.debug(f"CONTEXT_MEMORY EXIT: current_search = {current_search_exit}")
         state["memory_metadata"] = {
             "processing_time": (datetime.now() - memory_start_time).total_seconds(),
             "context_size": len(json.dumps(context)),
@@ -476,9 +476,10 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         previous_search = context.get("current_search", {})
 
         # CRITICAL DEBUGGING: Check if previous context is actually passed
-        logger.error(f"🔍 [{thread_id}] PREVIOUS_SEARCH at start: {previous_search}")
-        logger.error(f"🔍 [{thread_id}] FULL CONTEXT KEYS: {list(context.keys())}")
-        logger.error(f"🔍 [{thread_id}] CURRENT_MESSAGE: '{inputs.get('current_message', 'NONE')}')")
+        # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level for debug output)
+        logger.debug(f"🔍 [{thread_id}] PREVIOUS_SEARCH at start: {previous_search}")
+        logger.debug(f"🔍 [{thread_id}] FULL CONTEXT KEYS: {list(context.keys())}")
+        logger.debug(f"🔍 [{thread_id}] CURRENT_MESSAGE: '{inputs.get('current_message', 'NONE')}')")
 
         # REFACTORED: Read turn_classification from extraction_metadata
         # This is the SINGLE SOURCE OF TRUTH - no duplicate pattern matching here
@@ -499,17 +500,19 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         should_merge = is_search_refinement or is_continuation_result
 
         # Log the decision for debugging
-        logger.error(f"🔧 [{thread_id}] REFINEMENT DECISIONS (turn_classification ONLY):")
-        logger.error(f"   turn_type from extraction: {turn_type}")
-        logger.error(f"   preserve_context: {preserve_context}")
-        logger.error(f"   is_refinement: {is_search_refinement}")
-        logger.error(f"   is_continuation: {is_continuation_result}")
-        logger.error(f"   final decision: {should_merge}")
+        # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level for debug output)
+        logger.debug(f"🔧 [{thread_id}] REFINEMENT DECISIONS (turn_classification ONLY):")
+        logger.debug(f"   turn_type from extraction: {turn_type}")
+        logger.debug(f"   preserve_context: {preserve_context}")
+        logger.debug(f"   is_refinement: {is_search_refinement}")
+        logger.debug(f"   is_continuation: {is_continuation_result}")
+        logger.debug(f"   final decision: {should_merge}")
 
         if should_merge:
             # SEARCH REFINEMENT - Merge with existing context
-            logger.error(f"✅ [{thread_id}] MERGING - Previous: {previous_search}")
-            logger.error(f"✅ [{thread_id}] MERGING - New: {extracted}")
+            # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level for debug output)
+            logger.debug(f"✅ [{thread_id}] MERGING - Previous: {previous_search}")
+            logger.debug(f"✅ [{thread_id}] MERGING - New: {extracted}")
             
             # Merge with existing search using preservation rules (with continuation metadata)
             continuation_metadata = inputs.get("continuation_metadata", {})
@@ -535,8 +538,9 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
                 # Fallback: direct write when state not available (legacy paths)
                 context["current_search"] = merged_search
 
-            logger.error(f"🎯 [{thread_id}] MERGE RESULT: {merged_search}")
-            logger.error(f"🎯 [{thread_id}] CONTEXT UPDATED: current_search = {context.get('current_search')}")
+            # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level for debug output)
+            logger.debug(f"🎯 [{thread_id}] MERGE RESULT: {merged_search}")
+            logger.debug(f"🎯 [{thread_id}] CONTEXT UPDATED: current_search = {context.get('current_search')}")
 
             # Update active task for multi-turn tracking (refinement case)
             _update_active_task(state, merged_search, intent, context["turn_count"])
@@ -552,9 +556,10 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
 
         else:
             # NEW SEARCH - Check if this is a context change
-            logger.error(f"❌ [{thread_id}] NOT MERGING - Creating new context")
-            logger.error(f"❌ [{thread_id}] Previous: {previous_search}")
-            logger.error(f"❌ [{thread_id}] New: {extracted}")
+            # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level for debug output)
+            logger.debug(f"❌ [{thread_id}] NOT MERGING - Creating new context")
+            logger.debug(f"❌ [{thread_id}] Previous: {previous_search}")
+            logger.debug(f"❌ [{thread_id}] New: {extracted}")
             
             context_changed = _detect_search_context_change(previous_search, normalized, extracted, thread_id)
             

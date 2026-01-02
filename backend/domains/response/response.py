@@ -453,7 +453,8 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     # 🔧 FIX: Use current_search from conversation_context (accumulated) instead of search_context (outdated)
     current_criteria = context.get("current_search", {})
     thread_id = state.get("thread_id", "unknown")
-    logging.error(f"🟡 Response Generation [{thread_id}]: Using current_criteria = {current_criteria}")
+    # FIXED: Changed from logging.error to logging.debug (was incorrectly using ERROR level for debug output)
+    logging.debug(f"🟡 Response Generation [{thread_id}]: Using current_criteria = {current_criteria}")
     
     # Check multiple sources for companies
     companies_from_query = query_results.get("companies", [])

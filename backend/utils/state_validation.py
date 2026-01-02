@@ -19,6 +19,20 @@ def _safe_location_str(value):
         return " ".join(str(item) for item in value).lower().strip()
     return str(value).lower().strip()
 
+def _safe_get_dict(container, key, default=None):
+    """
+    HARDENING: Safely get a value from a dict, ensuring None values don't cause errors.
+    If container is None/not a dict, or the key's value is None, returns default.
+    """
+    # CRITICAL: Check if container is None or not a dict first
+    if container is None or not isinstance(container, dict):
+        return default if default is not None else {}
+    value = container.get(key, default)
+    # If value is None but we expect a dict, return empty dict
+    if value is None and isinstance(default, dict):
+        return {}
+    return value if value is not None else default
+
 class StateCorruptionError(Exception):
     """Raised when state corruption is detected"""
     pass
@@ -118,11 +132,12 @@ class StateValidator:
     def _validate_search_context_consistency(self, state: Dict[str, Any], thread_id: str) -> List[str]:
         """Validate search context consistency"""
         issues = []
-        
-        conversation_context = state.get("conversation_context", {})
-        current_search = conversation_context.get("current_search", {})
-        extracted_fields = state.get("extracted_fields", {})
-        normalized_fields = state.get("normalized_fields", {})
+
+        # HARDENING: Use safe getters to handle None values
+        conversation_context = _safe_get_dict(state, "conversation_context", {})
+        current_search = _safe_get_dict(conversation_context, "current_search", {})
+        extracted_fields = _safe_get_dict(state, "extracted_fields", {})
+        normalized_fields = _safe_get_dict(state, "normalized_fields", {})
         
         # Check for search context inconsistencies
         if current_search:
@@ -154,17 +169,22 @@ class StateValidator:
     def _validate_industry_change_patterns(self, state: Dict[str, Any], thread_id: str) -> List[str]:
         """Validate industry change patterns for corruption detection"""
         issues = []
-        
-        conversation_context = state.get("conversation_context", {})
-        search_history = conversation_context.get("search_history", [])
-        current_search = conversation_context.get("current_search", {})
+
+        # HARDENING: Use safe getters to handle None values
+        conversation_context = _safe_get_dict(state, "conversation_context", {})
+        search_history = conversation_context.get("search_history") or []
+        current_search = _safe_get_dict(conversation_context, "current_search", {})
         
         if len(search_history) >= 2:
             # Get last two searches to detect pattern issues
             recent_searches = search_history[-2:]
-            
-            prev_search = recent_searches[0].get("search_context", {})
-            curr_search = recent_searches[1].get("search_context", {})
+
+            # HARDENING: Defensive guards - search_history items may not be dicts
+            prev_item = recent_searches[0] if isinstance(recent_searches[0], dict) else {}
+            curr_item = recent_searches[1] if isinstance(recent_searches[1], dict) else {}
+
+            prev_search = prev_item.get("search_context", {}) if isinstance(prev_item.get("search_context"), dict) else {}
+            curr_search = curr_item.get("search_context", {}) if isinstance(curr_item.get("search_context"), dict) else {}
             
             # Handle both string and list cases safely
             prev_industry_raw = prev_search.get("industry", "")
@@ -186,7 +206,8 @@ class StateValidator:
                 prev_industry != "technology"):  # Technology is common default
                 
                 # Check if this represents a genuine refinement vs potential corruption
-                context_change = recent_searches[1].get("context_change", False)
+                # HARDENING: Use curr_item (already validated as dict) instead of raw recent_searches[1]
+                context_change = curr_item.get("context_change", False)
                 if context_change:
                     issues.append(
                         f"SUSPICIOUS: Consecutive searches with same industry '{curr_industry}' "
@@ -198,9 +219,10 @@ class StateValidator:
     def _validate_company_results(self, state: Dict[str, Any], thread_id: str) -> List[str]:
         """Validate company results for duplication and relevance"""
         issues = []
-        
-        query_results = state.get("query_results", {})
-        companies = query_results.get("companies", [])
+
+        # HARDENING: Use safe getters to handle None values
+        query_results = _safe_get_dict(state, "query_results", {})
+        companies = query_results.get("companies") or []
         
         if companies:
             # Check for company duplications
@@ -233,12 +255,13 @@ class StateValidator:
     def _validate_force_refresh_consistency(self, state: Dict[str, Any], thread_id: str) -> List[str]:
         """Validate force_fresh_search flag consistency"""
         issues = []
-        
-        conversation_context = state.get("conversation_context", {})
+
+        # HARDENING: Use safe getters to handle None values
+        conversation_context = _safe_get_dict(state, "conversation_context", {})
         force_fresh_search = conversation_context.get("force_fresh_search", False)
-        current_search = conversation_context.get("current_search", {})
-        extracted_fields = state.get("extracted_fields", {})
-        normalized_fields = state.get("normalized_fields", {})
+        current_search = _safe_get_dict(conversation_context, "current_search", {})
+        extracted_fields = _safe_get_dict(state, "extracted_fields", {})
+        normalized_fields = _safe_get_dict(state, "normalized_fields", {})
         
         # If force_fresh_search is True, validate that there's a good reason
         if force_fresh_search:
@@ -310,9 +333,10 @@ class StateValidator:
     
     def _create_state_summary(self, state: Dict[str, Any]) -> Dict[str, Any]:
         """Create a summary of the state for logging"""
-        
-        conversation_context = state.get("conversation_context", {})
-        current_search = conversation_context.get("current_search", {})
+
+        # HARDENING: Use safe getters to handle None values
+        conversation_context = _safe_get_dict(state, "conversation_context", {})
+        current_search = _safe_get_dict(conversation_context, "current_search", {})
         
         return {
             "has_current_search": bool(current_search),

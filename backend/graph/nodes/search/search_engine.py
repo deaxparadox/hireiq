@@ -1267,8 +1267,9 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
             logger.warning(f"[{thread_id}] State validation issues before search: {issues_before}")
 
         # CRITICAL: Log search ENTRY
+        # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level for debug output)
         current_search_search = state.get("conversation_context", {}).get("current_search", {})
-        logger.error(f"🔴 SEARCH ENTRY: current_search = {current_search_search}")
+        logger.debug(f"🔴 SEARCH ENTRY: current_search = {current_search_search}")
 
         # 🔍 CRITICAL DIAGNOSTIC: What does search node actually read?
         conversation_context = state.get("conversation_context", {})

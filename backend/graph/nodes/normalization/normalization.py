@@ -33,6 +33,13 @@ from graph.nodes.normalization.normalization_completion import (
     validate_normalized_fields_phase2,
 )
 
+# Phase 1 Hardening: Anchor management with single decision point
+from graph.nodes.normalization.normalization_anchor import (
+    AnchorManager,
+    AnchorDecision,
+    get_or_recover_active_context,
+)
+
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("normalization")
 
@@ -483,6 +490,20 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
 
         logger.info(f"[{thread_id}] 🔒 ANCHOR SNAPSHOT: industry='{previous_anchor_industry}' (key={previous_anchor_industry_key}), location='{previous_anchor_location}' (key={previous_anchor_location_key})")
 
+        # ============================================================================
+        # PHASE 1 HARDENING: Initialize AnchorManager (single decision point)
+        # All anchor decisions now flow through AnchorManager.should_update_anchor()
+        # ============================================================================
+        explicit_fields = state.get("extraction_metadata", {}).get("explicit_fields", {})
+        anchor_manager = AnchorManager(
+            previous_anchors=sticky_context_snapshot,
+            previous_keys=state.get("normalized_keys", {}),
+            explicit_fields=explicit_fields,
+            thread_id=thread_id
+        )
+        # Store for use in later phases
+        normalization_context["anchor_manager"] = anchor_manager
+
         # OPTIMIZED: Batch process fields by strategy for better performance
         # Start with raw_normalized results (from Phase 0 - clean separation)
         normalization_results = dict(raw_normalized)  # Copy from Phase 0
@@ -636,6 +657,37 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # Convert sets to lists for JSON serialization
         normalization_metadata["strategies_used"] = list(normalization_metadata["strategies_used"])
 
+        # ============================================================================
+        # HARDENING: Track fallback usage for observability
+        # Detect when normalization used fallback strategies instead of ontology matches
+        # ============================================================================
+        fallback_methods = {
+            "fallback_preservation", "fallback_unchanged", "batch_fallback",
+            "fast_industry_fallback", "fast_education_fallback", "fast_profession_fallback",
+            "location_fallback_title_case", "location_error_fallback", "cached_fallback",
+            "cached_error_fallback", "batch_error_fallback", "batch_fallback_preservation"
+        }
+
+        fields_using_fallback = []
+        for field_name, result in normalization_metadata["field_results"].items():
+            method = result.get("metadata", {}).get("method", "")
+            is_fallback = method in fallback_methods or "fallback" in method.lower()
+            # Also check if success is False or normalized_key is None
+            no_ontology_key = result.get("normalized_key") is None
+            if is_fallback or (not result.get("success", True) and no_ontology_key):
+                fields_using_fallback.append(field_name)
+                # Mark in field result for transparency
+                if "metadata" not in result:
+                    result["metadata"] = {}
+                result["metadata"]["fallback_used"] = True
+
+        # Set top-level fallback_used flag
+        normalization_metadata["fallback_used"] = len(fields_using_fallback) > 0
+        normalization_metadata["fields_using_fallback"] = fields_using_fallback
+
+        if fields_using_fallback:
+            logger.warning(f"[{thread_id}] FALLBACK USED for fields: {fields_using_fallback}")
+
         # Calculate processing time
         processing_time = (datetime.now() - normalization_start_time).total_seconds()
         normalization_metadata["processing_time"] = processing_time
@@ -665,6 +717,63 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             normalized_keys["profession"] = profession_key
             logger.info(f"[{thread_id}] 🔑 PROFESSION KEY ALIGNMENT: Set normalized_keys['profession'] = '{profession_key}'")
 
+        # ============================================================================
+        # PHASE 1.5 HARDENING: Make anchor decisions using AnchorManager
+        # This is the SINGLE DECISION POINT for all anchor updates.
+        # Decisions are made AFTER ontology normalization, using validated keys.
+        # ============================================================================
+        current_message = state.get("current_message", "")
+
+        # Get ontology confidence for normalized values
+        industry_result = normalization_metadata["field_results"].get("target_industry", {})
+        industry_confidence = industry_result.get("metadata", {}).get("confidence", 0.5)
+        is_industry_ontology_hit = industry_result.get("success", False) and industry_result.get("normalized_key") is not None
+
+        location_result = normalization_metadata["field_results"].get("location", {})
+        location_confidence = location_result.get("metadata", {}).get("confidence", 0.5)
+        is_location_ontology_hit = location_result.get("success", False) and location_result.get("normalized_key") is not None
+
+        # Make anchor decisions via AnchorManager (single decision point)
+        industry_decision = anchor_manager.should_update_anchor(
+            field="target_industry",
+            new_value=normalization_results.get("target_industry"),
+            new_key=normalized_keys.get("target_industry"),
+            confidence=industry_confidence,
+            message=current_message,
+            is_ontology_hit=is_industry_ontology_hit
+        )
+
+        location_decision = anchor_manager.should_update_anchor(
+            field="location",
+            new_value=normalization_results.get("location"),
+            new_key=normalized_keys.get("location"),
+            confidence=location_confidence,
+            message=current_message,
+            is_ontology_hit=is_location_ontology_hit
+        )
+
+        # Store anchor decisions in metadata for Phase 4b and final invariant
+        normalization_metadata["anchor_decisions"] = {
+            "industry": {
+                "should_update": industry_decision.should_update,
+                "final_value": industry_decision.final_value,
+                "final_key": industry_decision.final_key,
+                "state": industry_decision.state.value,
+                "reason": industry_decision.reason,
+                "confidence": industry_decision.confidence
+            },
+            "location": {
+                "should_update": location_decision.should_update,
+                "final_value": location_decision.final_value,
+                "final_key": location_decision.final_key,
+                "state": location_decision.state.value,
+                "reason": location_decision.reason,
+                "confidence": location_decision.confidence
+            }
+        }
+
+        logger.info(f"[{thread_id}] 🔐 ANCHOR DECISIONS: industry={industry_decision.reason}, location={location_decision.reason}")
+
         # Update state
         state["normalized_fields"] = normalization_results
         state["normalized_keys"] = normalized_keys  # Keys for guaranteed graph joins
@@ -682,18 +791,31 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         phase2_filled_fields = []
 
         # ============================================================================
-        # CRITICAL: Respect anchor locks in Phase 2
-        # INVARIANT: Phase 2 must never change anchors when locked.
+        # CRITICAL: Respect anchor decisions in Phase 2
+        # HARDENING: Use AnchorManager decisions instead of raw anchor_locks
+        # INVARIANT: Phase 2 must never change anchors when LOCKED state.
         # The industry/location may be "missing" because anchor lock blocked it - don't bypass.
         # ============================================================================
-        industry_locked = anchor_locks["industry_locked"]
-        location_locked = anchor_locks["location_locked"]
+        # Use anchor_decisions from AnchorManager (Phase 1.5 Hardening)
+        anchor_decisions = normalization_metadata.get("anchor_decisions", {})
+        industry_state = anchor_decisions.get("industry", {}).get("state", "unset")
+        location_state = anchor_decisions.get("location", {}).get("state", "unset")
+
+        # Anchor is considered locked if state is "locked" (not switching, not unset)
+        industry_locked = industry_state == "locked"
+        location_locked = location_state == "locked"
+
+        # Also check legacy anchor_locks for backward compatibility during transition
+        if not industry_locked:
+            industry_locked = anchor_locks.get("industry_locked", False)
+        if not location_locked:
+            location_locked = anchor_locks.get("location_locked", False)
 
         # PRIORITY 1: Fill target_industry from current_role (profession mapping)
         # SKIP if anchor is locked (preserving previous anchor)
         if not normalization_results.get("target_industry") and normalization_results.get("current_role"):
             if industry_locked and previous_anchor_industry:
-                logger.info(f"[{thread_id}] Phase 2: SKIPPED industry inference - anchor locked, preserving '{previous_anchor_industry}'")
+                logger.info(f"[{thread_id}] Phase 2: SKIPPED industry inference - anchor locked (state={industry_state}), preserving '{previous_anchor_industry}'")
             else:
                 logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from current_role...")
                 industry = fill_missing_industry_from_profession(normalization_results, thread_id)
@@ -707,7 +829,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # SKIP if anchor is locked (preserving previous anchor)
         if not normalization_results.get("target_industry") and normalization_results.get("education"):
             if industry_locked and previous_anchor_industry:
-                logger.info(f"[{thread_id}] Phase 2: SKIPPED industry inference from education - anchor locked, preserving '{previous_anchor_industry}'")
+                logger.info(f"[{thread_id}] Phase 2: SKIPPED industry inference from education - anchor locked (state={industry_state}), preserving '{previous_anchor_industry}'")
             else:
                 logger.info(f"[{thread_id}] Phase 2: Attempting to fill target_industry from education...")
                 industry = fill_missing_industry_from_education(normalization_results, thread_id)
@@ -759,12 +881,11 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         logger.info(f"PHASE 3: STICKY CONTEXT INHERITANCE")
         logger.info(f"{'='*80}")
 
-        # Get active_context from state
-        active_context = state.get("active_context", {})
-        if not active_context:
-            from graph.state import initialize_active_context
-            active_context = initialize_active_context()
-            state["active_context"] = active_context
+        # HARDENING: Use get_or_recover_active_context() to prevent anchor loss
+        # This function guarantees we NEVER lose anchors due to state corruption
+        # If active_context is missing, it recovers from normalized_fields/normalized_keys
+        active_context = get_or_recover_active_context(state, thread_id)
+        state["active_context"] = active_context
 
         sticky_context = active_context.get("sticky_context", {
             "location": None,
@@ -999,15 +1120,15 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
 
         # ============================================================================
         # POST-NORMALIZATION NEW SEARCH DETECTION
+        # HARDENING: Use AnchorManager.detect_new_search() for consistent logic
         # If BOTH ontology-validated keys changed vs previous, treat as new_search.
         # This only fires when both keys are valid AND actually different.
         # ============================================================================
         new_industry_key = normalized_keys.get("target_industry")
         new_location_key = normalized_keys.get("location")
 
-        is_new_search = check_new_search_post_normalization(
-            previous_industry_key=previous_anchor_industry_key,
-            previous_location_key=previous_anchor_location_key,
+        # Use AnchorManager for consistent new_search detection
+        is_new_search = anchor_manager.detect_new_search(
             new_industry_key=new_industry_key,
             new_location_key=new_location_key
         )
@@ -1017,22 +1138,42 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             anchor_locks["industry_locked"] = False
             anchor_locks["location_locked"] = False
             anchor_locks["intent"] = "new_search"
-            logger.info(f"[{thread_id}] NEW SEARCH DETECTED (post-ontology): both anchors changed, unlocking")
+            # Update anchor_decisions to reflect new_search state
+            normalization_metadata["anchor_decisions"]["industry"]["state"] = "set"
+            normalization_metadata["anchor_decisions"]["location"]["state"] = "set"
+            logger.info(f"[{thread_id}] NEW SEARCH DETECTED (via AnchorManager): both anchors changed, unlocking")
 
         # ============================================================================
-        # FINAL INVARIANT ENFORCEMENT: Anchor locks are absolute
-        # If locked, the key/value MUST equal previous anchor. This is the single
-        # structural gate - all upstream mutations are irrelevant.
+        # FINAL INVARIANT ENFORCEMENT: AnchorManager decisions are authoritative
+        # HARDENING: Use AnchorDecision.final_key/final_value from Phase 1.5
+        # If anchor state is LOCKED, the key/value MUST equal what AnchorManager decided.
+        # This is the single structural gate - all upstream mutations are irrelevant.
         # ============================================================================
-        if anchor_locks["industry_locked"] and previous_anchor_industry_key:
+        anchor_decisions = normalization_metadata.get("anchor_decisions", {})
+
+        # Industry anchor enforcement
+        industry_decision = anchor_decisions.get("industry", {})
+        if industry_decision.get("state") == "locked" and industry_decision.get("final_key"):
+            normalized_keys["target_industry"] = industry_decision["final_key"]
+            normalization_results["target_industry"] = industry_decision["final_value"]
+            logger.info(f"[{thread_id}] 🔐 ANCHOR ENFORCED (industry): key='{industry_decision['final_key']}' [{industry_decision.get('reason', 'locked')}]")
+        elif anchor_locks.get("industry_locked") and previous_anchor_industry_key:
+            # Fallback to legacy anchor_locks during transition
             normalized_keys["target_industry"] = previous_anchor_industry_key
             normalization_results["target_industry"] = previous_anchor_industry
-            logger.info(f"[{thread_id}] ANCHOR ENFORCED (industry): key='{previous_anchor_industry_key}'")
+            logger.info(f"[{thread_id}] 🔐 ANCHOR ENFORCED (industry, legacy): key='{previous_anchor_industry_key}'")
 
-        if anchor_locks["location_locked"] and previous_anchor_location_key:
+        # Location anchor enforcement
+        location_decision = anchor_decisions.get("location", {})
+        if location_decision.get("state") == "locked" and location_decision.get("final_key"):
+            normalized_keys["location"] = location_decision["final_key"]
+            normalization_results["location"] = location_decision["final_value"]
+            logger.info(f"[{thread_id}] 🔐 ANCHOR ENFORCED (location): key='{location_decision['final_key']}' [{location_decision.get('reason', 'locked')}]")
+        elif anchor_locks.get("location_locked") and previous_anchor_location_key:
+            # Fallback to legacy anchor_locks during transition
             normalized_keys["location"] = previous_anchor_location_key
             normalization_results["location"] = previous_anchor_location
-            logger.info(f"[{thread_id}] ANCHOR ENFORCED (location): key='{previous_anchor_location_key}'")
+            logger.info(f"[{thread_id}] 🔐 ANCHOR ENFORCED (location, legacy): key='{previous_anchor_location_key}'")
 
         # Update state with final normalized_keys
         state["normalized_keys"] = normalized_keys
