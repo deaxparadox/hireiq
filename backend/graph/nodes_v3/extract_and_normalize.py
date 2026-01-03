@@ -7,20 +7,22 @@ Extract intent/entities, normalize via ontology, update SearchContext.
 Merges: extraction + normalization + context_memory
 LLM: Gemini Flash (for extraction only)
 
-Orchestration Only - thin wrapper that calls domain functions.
+Orchestration Only - thin wrapper that calls services.
 
-Logic previously in:
-- graph/nodes/extraction.py -> domains/nlu (extract_with_gemini)
-- graph/nodes/normalization.py -> domains/nlu (normalize_fields)
-- graph/nodes/context_memory.py -> domains/conversation (update_context_memory)
+Architecture (2025-01-04):
+- ExtractionService: Stateless extraction (services/extraction_service.py)
+- normalize_fields: Ontology normalization (graph/nodes/normalization)
+- update_context_memory: Context management (domains/conversation)
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Import directly from graph/nodes/ (removing domains/ facade indirection)
-from graph.nodes.extraction import extract_with_gemini
+# Service imports (stateless business logic)
+from services.extraction_service import get_extraction_service
+
+# Direct imports (to be migrated to services in future PRs)
 from graph.nodes.normalization import normalize_fields
 from domains.conversation import update_context_memory
 
@@ -57,10 +59,41 @@ async def extract_and_normalize_node(
 
     try:
         message = state.get("current_message", "")
+        context = state.get("conversation_context", {})
+        profile = state.get("profile", {})
+        messages = state.get("messages", [])
         logger.info(f"[{thread_id}] EXTRACT_AND_NORMALIZE: Processing '{message[:50]}...'")
 
-        # Step 1: Extraction (LLM call)
-        state = await extract_with_gemini(state)
+        # Step 1: Extraction via ExtractionService (stateless)
+        extraction_service = get_extraction_service()
+        extraction_result = await extraction_service.extract(
+            message=message,
+            context=context,
+            profile=profile,
+            messages=messages,
+            thread_id=thread_id
+        )
+
+        # Update state with extraction results
+        state["extracted_fields"] = extraction_result.extracted_fields
+        state["raw_extractions"] = extraction_result.raw_extractions
+        state["extraction_metadata"] = {
+            "success": extraction_result.success,
+            "intent": extraction_result.intent,
+            "confidence": extraction_result.confidence,
+            "quality": extraction_result.quality,
+            "method": extraction_result.method,
+            "turn_classification": {
+                "turn_type": extraction_result.turn_type,
+                "preserve_context": extraction_result.preserve_context,
+            },
+            "constraint_modifiers": extraction_result.constraint_modifiers,
+            "explicit_fields": extraction_result.explicit_fields,
+            "gemini_calls": extraction_result.gemini_calls,
+            "processing_time": extraction_result.processing_time,
+            "fallback_used": extraction_result.fallback_used,
+        }
+        state["dimensions"] = extraction_result.dimensions
 
         extracted_fields = state.get("extracted_fields", {})
         metadata = state.get("extraction_metadata", {})
