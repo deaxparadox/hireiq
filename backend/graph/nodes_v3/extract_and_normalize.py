@@ -12,7 +12,7 @@ Orchestration Only - thin wrapper that calls services.
 Architecture (2025-01-04):
 - ExtractionService: Stateless extraction (services/extraction_service.py)
 - NormalizationService: Stateless ontology normalization (services/normalization_service.py)
-- update_context_memory: Context management (domains/conversation)
+- ContextMemoryService: Stateless context management (services/context_memory_service.py)
 """
 
 from graph.state import ConversationState
@@ -22,9 +22,7 @@ import logging
 # Service imports (stateless business logic)
 from services.extraction_service import get_extraction_service
 from services.normalization_service import get_normalization_service
-
-# Direct imports (to be migrated to services in future PRs)
-from domains.conversation import update_context_memory
+from services.context_memory_service import get_context_memory_service
 
 # Import error handling
 from middleware.error_handler import global_error_handler
@@ -144,8 +142,38 @@ async def extract_and_normalize_node(
         normalized_fields = state.get("normalized_fields", {})
         logger.info(f"[{thread_id}]   Normalized: {len(normalized_fields)} fields")
 
-        # Step 3: Context memory update (no LLM)
-        state = await update_context_memory(state)
+        # Step 3: Context memory update via ContextMemoryService (stateless)
+        context_memory_service = get_context_memory_service()
+        context_result = await context_memory_service.update_context(
+            conversation_context=state.get("conversation_context", {}),
+            extracted_fields=state.get("extracted_fields", {}),
+            normalized_fields=state.get("normalized_fields", {}),
+            extraction_metadata=state.get("extraction_metadata", {}),
+            query_results=state.get("query_results", {}),
+            profile=state.get("profile", {}),
+            active_context=state.get("active_context", {}),
+            dimensions=state.get("dimensions", {}),
+            current_message=state.get("current_message", ""),
+            search_context=state.get("search_context"),
+            thread_id=thread_id
+        )
+
+        # Update state with context memory results
+        state["conversation_context"] = context_result.conversation_context
+        state["profile"] = context_result.profile
+        state["dimensions"] = context_result.dimensions
+        state["memory_metadata"] = {
+            "success": context_result.success,
+            "processing_time": context_result.processing_time,
+            "context_size": context_result.context_size,
+            "profile_size": context_result.profile_size,
+            "conversation_phase": context_result.conversation_phase,
+            "phase_changed": context_result.phase_changed,
+            "search_context_updated": context_result.search_context_updated,
+            "turn_count": context_result.turn_count,
+            "shown_companies_count": context_result.shown_companies_count,
+            "memory_health_score": context_result.memory_health_score,
+        }
 
         context = state.get("conversation_context", {})
         logger.info(f"[{thread_id}]   Context updated: turn={context.get('turn_count', 0)}")
