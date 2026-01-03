@@ -83,6 +83,40 @@ QUALITY_THRESHOLDS = {
     "min_helpfulness_score": 0.7
 }
 
+# Phase 3.3 Hardening: Prompt versioning for A/B testing and regression tracking
+PROMPT_VERSION = "v2.0"
+
+
+# Phase 3.1 Hardening: Centralized inline display count logic
+def _calculate_inline_display_count(context: Dict[str, Any]) -> int:
+    """
+    Calculate how many companies to show inline in the response message.
+
+    Logic:
+    - 1: Specific company query ("tell me about X")
+    - 2: Industry + location search (focused)
+    - 3: Broad search (industry OR location only)
+    - 2-3: Continuation queries
+
+    This function replaces duplicated logic in multiple places.
+    """
+    if context.get("has_resolved_reference"):
+        return 1  # Specific company query
+
+    has_industry = bool(context.get("industry") or context.get("search_context", {}).get("industry"))
+    has_location = bool(context.get("location") or context.get("search_context", {}).get("location"))
+    is_continuation = context.get("is_continuation", False)
+
+    if has_industry and has_location:
+        return 2  # Focused search
+    elif has_industry or has_location:
+        return 3  # Broad search
+    elif is_continuation:
+        return 2  # Continuation
+    else:
+        return 3  # Default broad
+
+
 # Natural content analysis patterns
 FRUSTRATION_PATTERNS = [
     r'\b(fuck|fucking|damn|shit|suck|sucks|hate)\b',
@@ -578,30 +612,31 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
             reverse=True
         )
 
-        # Get top 2 company names for highlighting in message
-        top_companies = [c.get("name") for c in sorted_companies[:2] if c.get("name")]
+        # Phase 2.2 Hardening: Increased from 2 to 4 companies for richer standouts
+        top_companies = [c.get("name") for c in sorted_companies[:4] if c.get("name")]
 
         # Find common skill gaps across companies
         all_skill_gaps = []
-        for company in enriched_results:
+        for company in enriched_results[:5]:  # Sample top 5 companies
             career_intel = company.get("career_intelligence", {})
             skill_gap = career_intel.get("skill_gap", {})
             priority_skills = skill_gap.get("priority_skills_to_learn", [])
             all_skill_gaps.extend(priority_skills[:2])  # Top 2 from each company
 
-        # Find most common skill gap (appears in multiple companies)
-        from collections import Counter
+        # Phase 2.2 Hardening: Get top 2 skill gaps instead of 1
         skill_counts = Counter(all_skill_gaps)
-        common_skill = skill_counts.most_common(1)[0][0] if skill_counts else None
+        top_skill_gaps = [skill for skill, _ in skill_counts.most_common(2)]
+        common_skill = top_skill_gaps[0] if top_skill_gaps else None
 
         # Get career trajectory from first company (applies to user)
         first_intel = sorted_companies[0].get("career_intelligence", {}) if sorted_companies else {}
         career_path = first_intel.get("career_path", {})
 
-        # Build simplified summary - only what message needs
+        # Build simplified summary - expanded for richer messages
         career_intelligence_summary = {
-            "top_companies": top_companies,  # ["Fastned", "GreenFlux"]
+            "top_companies": top_companies,  # ["Fastned", "GreenFlux", "NewMotion", "EVBox"]
             "common_skill_gap": common_skill,  # "distributed energy systems"
+            "skill_gaps": top_skill_gaps,  # Phase 2.2: Now includes top 2 gaps
             "next_level_name": career_path.get("next_level_name", ""),  # "Director"
             "years_to_next": career_path.get("years_to_next_level", ""),  # "2-3 years"
         }
@@ -848,6 +883,143 @@ def _format_company_types(type_counter: Counter) -> str:
         items.append(f"{count} {comp_type}{'s' if count > 1 else ''}")
     return ", ".join(items) if items else "various companies"
 
+
+# ============================================
+# SPARSE CRITERIA DETECTION (Phase 1.1 Hardening)
+# ============================================
+
+# ============================================
+# EMOTIONAL STATE DETECTION (Phase 2.3 Hardening)
+# ============================================
+
+def _get_emotional_state(context: Dict[str, Any]) -> str:
+    """
+    Detect user's emotional state from message and context.
+
+    Used to adjust response tone (empathetic if frustrated, enthusiastic if excited).
+    """
+    message = context.get("current_message", "").lower()
+
+    # Check for frustration patterns
+    frustration_words = ["useless", "terrible", "awful", "frustrated", "annoying",
+                         "waste", "stupid", "dumb", "broken", "doesn't work", "hate"]
+    if any(word in message for word in frustration_words):
+        return "frustrated"
+
+    # Check for explicit frustration from turn_classification
+    turn_classification = context.get("turn_classification", {})
+    if turn_classification.get("emotional_state") == "frustrated":
+        return "frustrated"
+
+    # Check for confusion patterns
+    confusion_words = ["confused", "don't understand", "what do you mean", "lost", "unclear"]
+    if any(word in message for word in confusion_words):
+        return "confused"
+
+    # Check for excitement/enthusiasm
+    excitement_words = ["excited", "great", "perfect", "awesome", "love", "amazing"]
+    if any(word in message for word in excitement_words):
+        return "excited"
+
+    return "neutral"
+
+
+# ============================================
+# USER PREFERENCE EXTRACTION (Phase 2.1 Hardening)
+# ============================================
+
+def _extract_user_preferences(context: Dict[str, Any]) -> List[str]:
+    """
+    Extract user's stated preferences from profile and context.
+
+    Used to ensure responses acknowledge user's priorities
+    (e.g., "Based on your preference for work-life balance...").
+    """
+    preferences = []
+
+    # Check profile for explicit preferences
+    profile = context.get("user_profile", {})
+
+    # Work-life balance
+    if profile.get("work_life_balance_priority") or profile.get("priorities", {}).get("work_life_balance"):
+        preferences.append("work-life balance")
+
+    # Remote work
+    if profile.get("remote_preference") or profile.get("prefers_remote"):
+        preferences.append("remote work")
+
+    # Visa sponsorship
+    if profile.get("needs_visa") or profile.get("visa_required"):
+        preferences.append("visa sponsorship")
+
+    # Company size preference
+    company_size_pref = profile.get("preferred_company_size") or profile.get("company_size_preference")
+    if company_size_pref:
+        preferences.append(f"{company_size_pref} companies")
+
+    # Career growth
+    if profile.get("career_growth_priority") or profile.get("priorities", {}).get("growth"):
+        preferences.append("career growth opportunities")
+
+    # Check search context for implicit preferences
+    search_context = context.get("search_context", {})
+    if search_context.get("remote_friendly"):
+        if "remote work" not in preferences:
+            preferences.append("remote work")
+    if search_context.get("visa_sponsorship"):
+        if "visa sponsorship" not in preferences:
+            preferences.append("visa sponsorship")
+
+    return preferences[:3]  # Limit to 3 for readability
+
+
+def _detect_sparse_criteria(context: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Detect when user provided minimal search criteria.
+
+    When user searches broadly (e.g., "remote visa companies" without industry/location),
+    we need to acknowledge this in the response so they understand why results are diverse.
+
+    Returns:
+        Dict with:
+        - is_sparse: bool - True if 2+ criteria missing
+        - missing: List[str] - Which criteria were not specified
+        - acknowledgment: str - Phrase to include in response
+    """
+    sparse = []
+
+    # Check search_context (canonical source)
+    search_context = context.get("search_context", {})
+
+    # Also check direct context fields (fallback)
+    industry = search_context.get("industry") or context.get("industry")
+    location = search_context.get("location") or context.get("location")
+    role = search_context.get("role") or context.get("role")
+
+    if not industry:
+        sparse.append("industry")
+    if not location:
+        sparse.append("location")
+    if not role:
+        sparse.append("role")
+
+    # Build acknowledgment phrase
+    if len(sparse) >= 2:
+        missing_str = " or ".join(sparse[:2])  # Only mention first 2 for readability
+        acknowledgment = f"Since you searched broadly without specifying {missing_str}, I found diverse results across sectors."
+        narrowing_hint = "To get more targeted results, try specifying an industry like fintech or healthcare, or a location like Amsterdam or Berlin."
+    else:
+        acknowledgment = ""
+        narrowing_hint = ""
+
+    return {
+        "is_sparse": len(sparse) >= 2,
+        "missing": sparse,
+        "acknowledgment": acknowledgment,
+        "narrowing_hint": narrowing_hint
+    }
+
+
 def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
     """
     Generate a RICH, EDUCATIONAL response with market context.
@@ -958,10 +1130,22 @@ Write your response:"""
         # Format company types for display
         company_types_str = _format_company_types(market['company_types'])
 
-        prompt = f"""You are Akira, a thoughtful career advisor providing educational, market-aware guidance.
+        # Phase 1.1 Hardening: Detect sparse search criteria
+        sparse_info = _detect_sparse_criteria(context)
+
+        # Phase 2.1 Hardening: Extract user preferences for acknowledgment
+        user_preferences = _extract_user_preferences(context)
+
+        # Phase 2.3 Hardening: Detect emotional state for tone adjustment
+        emotional_state = _get_emotional_state(context)
+
+        prompt = f"""[PROMPT_VERSION: {PROMPT_VERSION}]
+You are Akira, a thoughtful career advisor providing educational, market-aware guidance.
 
 USER'S MESSAGE: "{user_message}"
 USER'S BACKGROUND: {background}
+{f"USER'S PRIORITIES: {', '.join(user_preferences)}" if user_preferences else ""}
+{f"USER'S TONE: {emotional_state.upper()} - adjust your response accordingly" if emotional_state != "neutral" else ""}
 
 ═══════════════════════════════════════════════════════════════════════
 MARKET DATA
@@ -975,9 +1159,11 @@ Average Skill Match: {market['avg_skill_match']:.0%}
 Top Companies (by career fit):
 1. {top_companies[0] if len(top_companies) > 0 else 'N/A'}
 2. {top_companies[1] if len(top_companies) > 1 else 'N/A'}
+{f"3. {top_companies[2]}" if len(top_companies) > 2 else ""}
+{f"4. {top_companies[3]}" if len(top_companies) > 3 else ""}
 
 Career Context:
-- Common Skill Gap: {common_skill_gap if common_skill_gap else 'None identified'}
+- Skill Gaps to Address: {", ".join(career_summary.get("skill_gaps", [])) if career_summary.get("skill_gaps") else (common_skill_gap if common_skill_gap else 'None identified')}
 - Career Trajectory: {next_level_name + (' in ' + years_to_next if years_to_next else '') if next_level_name else 'Varies by company'}
 
 ═══════════════════════════════════════════════════════════════════════
@@ -1056,22 +1242,64 @@ CRITICAL RULES - MUST FOLLOW
 - Merge next steps into educational guidance paragraph
 
 SCENARIO GUIDANCE: {scenario_hints[scenario]}
+{f'''
+═══════════════════════════════════════════════════════════════════════
+⚠️ SPARSE SEARCH ACKNOWLEDGMENT (MANDATORY)
+═══════════════════════════════════════════════════════════════════════
+The user searched WITHOUT specifying: {", ".join(sparse_info["missing"])}
 
+YOU MUST include in Section 1 (Market Context):
+"{sparse_info["acknowledgment"]}"
+
+YOU MUST include at the end of Section 3 (Educational Guidance):
+"{sparse_info["narrowing_hint"]}"
+''' if sparse_info["is_sparse"] else ''}{f'''
+═══════════════════════════════════════════════════════════════════════
+👤 USER PREFERENCE ECHO (RECOMMENDED)
+═══════════════════════════════════════════════════════════════════════
+The user cares about: {", ".join(user_preferences)}
+
+Mention at least ONE of these in Section 2 or 3:
+Example: "Given your preference for {user_preferences[0]}, companies like X are particularly relevant..."
+''' if user_preferences else ''}{f'''
+═══════════════════════════════════════════════════════════════════════
+💭 TONE ADJUSTMENT (IMPORTANT)
+═══════════════════════════════════════════════════════════════════════
+User seems {emotional_state.upper()}. Adjust your tone:
+{
+"- Acknowledge the difficulty first" + chr(10) +
+"- Focus on actionable solutions" + chr(10) +
+"- Avoid overly cheerful language" + chr(10) +
+"- Be empathetic but solution-oriented"
+if emotional_state == "frustrated" else
+"- Help clarify the confusion" + chr(10) +
+"- Use simpler explanations" + chr(10) +
+"- Offer concrete examples"
+if emotional_state == "confused" else
+"- Match their enthusiasm!" + chr(10) +
+"- Highlight exciting opportunities" + chr(10) +
+"- Be energetic in your response"
+}
+''' if emotional_state != "neutral" else ''}
 NOW WRITE YOUR RESPONSE FOLLOWING THE EXACT FORMAT ABOVE:"""
 
     return prompt
 
 def _build_no_results_prompt(context: Dict[str, Any]) -> str:
-    """Build prompt for no results response"""
-    
+    """Build prompt for no results response with diagnostics."""
+
     intent = context["intent"]
     user_message = context["current_message"]
     search_attempted = context.get("search_success", False)
     is_continuation = context.get("is_continuation", False)
     shown_previously = context.get("shown_companies_total", 0)
-    
+
+    # Phase 3.2 Hardening: Diagnose why no results
+    diagnosis = _diagnose_no_results(context)
+
     if is_continuation and shown_previously > 0:
-        prompt = f"""You are Akira, a friendly Netherlands job search companion helping professionals find companies and opportunities. The user asked for more companies but no additional results were found.
+        prompt = f"""[PROMPT_VERSION: {PROMPT_VERSION}]
+You are Akira, a friendly Netherlands job search companion helping professionals find companies and opportunities. The user asked for more companies but no additional results were found.
 
 CRITICAL: You are ALWAYS in career discovery mode - helping users find companies and opportunities. Never provide general information unrelated to career discovery.
 
@@ -1091,7 +1319,8 @@ RESPONSE GUIDELINES:
 
 Write a helpful response that guides them to next steps:"""
     else:
-        prompt = f"""You are Akira, a friendly Netherlands job search companion helping professionals find companies and opportunities. The user searched for companies but no results were found. Generate a helpful, encouraging response.
+        prompt = f"""[PROMPT_VERSION: {PROMPT_VERSION}]
+You are Akira, a friendly Netherlands job search companion helping professionals find companies and opportunities. The user searched for companies but no results were found. Generate a helpful, encouraging response.
 
 CRITICAL: You are ALWAYS in career discovery mode - helping users find companies and opportunities. Never provide general information unrelated to career discovery.
 
@@ -1099,19 +1328,26 @@ USER'S MESSAGE: "{user_message}"
 INTENT: {intent}
 SEARCH ATTEMPTED: {search_attempted}
 
+═══════════════════════════════════════════════════════════════════════
+DIAGNOSIS (Phase 3.2)
+═══════════════════════════════════════════════════════════════════════
+Why no results: {diagnosis["diagnosis"].upper()}
+Reason: {diagnosis["reason"]}
+Suggested action: {diagnosis["suggestion"]}
+
 RESPONSE GUIDELINES:
 1. Acknowledge their search in a positive way
-2. Suggest specific alternatives or refinements
-3. Offer concrete examples of what they could try
-4. Keep the tone encouraging and solution-focused
-5. Provide 2-3 actionable suggestions
+2. Explain WHY no results (use the diagnosis above)
+3. Provide the specific suggestion from diagnosis
+4. Offer 1-2 concrete examples of what they could try
+5. Keep the tone encouraging and solution-focused
 
 AVOID:
 - Apologizing excessively
 - Making it sound like a failure
 - Being vague or unhelpful
 
-Write a helpful, encouraging response:"""
+Write a helpful, encouraging response that includes the specific suggestion:"""
 
     return prompt
 
@@ -1267,32 +1503,92 @@ Write a helpful response:"""
     return prompt
 
 def _generate_template_response(strategy: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> str:
-    """Generate response using templates (fallback)"""
-    
-    strategy_name = strategy["name"]
-    
-    templates = {
-        "greeting": "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?",
+    """
+    Generate context-aware fallback response using templates.
 
-        "acknowledge_info": "Thanks for sharing that information! What kind of companies or opportunities would you like to explore?",
-        
-        "no_results": "I didn't find specific matches for that search, but let's try a different approach! You could search by industry, location, or company type. What interests you most?",
-        
-        "companies_found": f"I found {min(context.get('company_count', 3), 3)} companies that match your interests. Would you like to see more companies or refine your search?",
-        
-        "error_fallback": "I'm having a bit of trouble right now, but I'm here to help! Try asking me about companies in a specific industry or location.",
-        
-        "general_helpful": "I'm here to help you discover great companies and opportunities! Tell me what you're looking for - industry, location, company type, or share your interests.",
-        
-        "handle_frustration": "I understand this can be frustrating - finding the right opportunity takes time and the process isn't always smooth. Let me help you get better results! What specific type of companies or roles are you looking for?",
-        
-        "clarify_vague": "I'd love to help you find the perfect career opportunity! To give you the most relevant suggestions, could you be more specific? For example: 'Show me fintech companies in London' or 'Find AI startups for software engineers'."
+    Phase 1.3 Hardening: Templates now include user's search context
+    (industry, location) so fallback responses feel personalized.
+    """
+
+    strategy_name = strategy["name"]
+
+    # Extract context for personalization
+    search_context = context.get("search_context", {})
+    industry = search_context.get("industry") or context.get("industry", "")
+    location = search_context.get("location") or context.get("location", "")
+    company_count = context.get("company_count", 0)
+
+    # Build context phrase for natural language
+    context_phrase = ""
+    if industry and location:
+        context_phrase = f" in {industry} in {location}"
+    elif industry:
+        context_phrase = f" in {industry}"
+    elif location:
+        context_phrase = f" in {location}"
+
+    # Context-aware templates
+    templates = {
+        "greeting": (
+            "Hey there! I'm Akira\n\n"
+            "I find companies in the Netherlands where you can actually get hired - "
+            "visa sponsorship, culture fit, the works. Save them, and I'll show you "
+            "matching jobs and who to contact.\n\n"
+            "What industry are you interested in?"
+        ),
+
+        "acknowledge_info": (
+            "Thanks for sharing that information! "
+            "What kind of companies or opportunities would you like to explore?"
+        ),
+
+        "no_results": (
+            f"I didn't find companies{context_phrase}. "
+            f"{'Try a different location or ' if industry else 'Try specifying an industry like fintech or healthcare, or '}"
+            f"broaden your search criteria. What would you like to explore?"
+        ),
+
+        "companies_found": (
+            f"I found {company_count} companies{context_phrase}. "
+            f"Check the cards for details!\n\n"
+            f"🎯 Next Steps:\n"
+            f"Save your favorites to the dashboard and use our proprietary outbound system "
+            f"to reach hiring managers directly."
+        ),
+
+        "error_fallback": (
+            "I'm having a bit of trouble right now, but I'm here to help! "
+            f"{'I was looking' + context_phrase + '. ' if context_phrase else ''}"
+            "Try asking me about companies in a specific industry or location."
+        ),
+
+        "general_helpful": (
+            "I'm here to help you discover great companies and opportunities! "
+            "Tell me what you're looking for - industry, location, company type, "
+            "or share your interests."
+        ),
+
+        "handle_frustration": (
+            "I understand this can be frustrating - finding the right opportunity "
+            "takes time and the process isn't always smooth. "
+            f"{'I was searching' + context_phrase + '. ' if context_phrase else ''}"
+            "Let me help you get better results! What specific type of companies "
+            "or roles are you looking for?"
+        ),
+
+        "clarify_vague": (
+            "I'd love to help you find the perfect career opportunity! "
+            "To give you the most relevant suggestions, could you be more specific? "
+            "For example: 'Show me fintech companies in Amsterdam' or "
+            "'Find AI startups for software engineers'."
+        )
     }
-    
+
     response = templates.get(strategy_name, templates["general_helpful"])
-    
-    logger.debug(f"[{thread_id}] Using template response for {strategy_name}")
-    
+
+    logger.info(f"[{thread_id}] Using context-aware template for {strategy_name}"
+                f"{' (context: ' + context_phrase.strip() + ')' if context_phrase else ''}")
+
     return response
 
 def _enhance_response_with_strategy(response_text: str, strategy: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> str:
@@ -1352,6 +1648,83 @@ def _generate_action_suggestions(context: Dict[str, Any]) -> str:
     
     return ""
 
+
+# ============================================
+# CTA VALIDATION (Phase 1.2 Hardening)
+# ============================================
+
+def _validate_cta_elements(response_text: str, strategy_name: str) -> List[str]:
+    """
+    Validate required CTA elements are present in response.
+
+    For "companies_found" strategy, we REQUIRE:
+    - "🎯 Next Steps:" marker
+    - "dashboard" mention
+    - "outbound" mention (for proprietary outbound system)
+
+    Returns list of issues found.
+    """
+    issues = []
+
+    if strategy_name == "companies_found":
+        # Check for Next Steps marker (case-insensitive for the text part)
+        if "🎯" not in response_text or "next steps" not in response_text.lower():
+            issues.append("missing_next_steps_marker")
+
+        if "dashboard" not in response_text.lower():
+            issues.append("missing_dashboard_cta")
+
+        if "outbound" not in response_text.lower():
+            issues.append("missing_outbound_cta")
+
+    return issues
+
+
+# Phase 3.2 Hardening: No-results diagnostics
+def _diagnose_no_results(context: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Diagnose why no results were found to provide better guidance.
+
+    Returns:
+        Dict with diagnosis and suggested action.
+    """
+    extracted_fields = context.get("extracted_fields", {})
+    extracted_count = len([v for v in extracted_fields.values() if v])
+    search_success = context.get("search_success", False)
+
+    if not search_success:
+        return {
+            "diagnosis": "search_failed",
+            "reason": "There was an issue with the search.",
+            "suggestion": "Please try again or rephrase your request."
+        }
+    elif extracted_count >= 4:
+        return {
+            "diagnosis": "too_narrow",
+            "reason": "Your search criteria might be too specific.",
+            "suggestion": "Try removing one filter (e.g., search by industry OR location, not both with additional constraints)."
+        }
+    elif extracted_count <= 1:
+        return {
+            "diagnosis": "too_vague",
+            "reason": "I need more details to find relevant companies.",
+            "suggestion": "Try specifying an industry (like fintech or healthcare) or a location (like Amsterdam or Berlin)."
+        }
+    else:
+        return {
+            "diagnosis": "no_matches",
+            "reason": "No companies matched your specific criteria.",
+            "suggestion": "Try broadening your search or exploring a related industry."
+        }
+
+
+# Standard CTA to inject when missing
+FALLBACK_CTA = """
+
+🎯 Next Steps:
+Save companies to your dashboard and use our proprietary outbound system to connect with hiring managers."""
+
+
 def _validate_and_enhance_response(response_result: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
     """Validate response quality and apply enhancements"""
     
@@ -1370,10 +1743,21 @@ def _validate_and_enhance_response(response_result: Dict[str, Any], context: Dic
     # Helpfulness check (basic)
     helpfulness_indicators = ["you can", "try", "search", "explore", "find", "discover", "ask", "tell me"]
     helpfulness_score = sum(1 for indicator in helpfulness_indicators if indicator in response_text.lower()) / len(helpfulness_indicators)
-    
+
     if helpfulness_score < QUALITY_THRESHOLDS["min_helpfulness_score"]:
         quality_issues.append("low_helpfulness")
-    
+
+    # Phase 1.2 Hardening: CTA validation for companies_found responses
+    strategy_name = context.get("strategy_name", "")
+    cta_issues = _validate_cta_elements(response_text, strategy_name)
+    quality_issues.extend(cta_issues)
+
+    # If critical CTA elements missing, inject the fallback CTA
+    if "missing_next_steps_marker" in cta_issues:
+        logger.warning(f"[{thread_id}] CTA missing - injecting fallback. Issues: {cta_issues}")
+        response_text += FALLBACK_CTA
+        quality_issues.append("cta_injected")
+
     # Apply final touches
     if not response_text.endswith(("?", "!", ".")):
         response_text += "!"
