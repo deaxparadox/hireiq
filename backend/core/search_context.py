@@ -272,43 +272,9 @@ def set_search_context(state: Dict[str, Any], ctx: SearchContext) -> None:
     # This ensures state can be serialized for checkpointing
     state["search_context"] = ctx.to_json_safe_dict()
 
-    # TEMPORARY: Mirror to legacy location for backwards compatibility
-    # TODO: Remove this after all nodes are migrated to use get_search_context()
-
-    if "conversation_context" not in state:
-        state["conversation_context"] = {}
-
-    state["conversation_context"]["current_search"] = {
-        "industry": ctx.industry,
-        "location": ctx.location,
-        "role": ctx.role,
-        "company_type": ctx.company_type,
-        "company_name": ctx.company_name,
-        "remote_friendly": ctx.remote_friendly,
-        "skills": ctx.skills,
-    }
-
-    # Also mirror to sticky_context if this is a new search or continuation
-    # Sticky context persists across turns
-    if ctx.source in ["search_companies", "new_search", "continuation"]:
-        if "active_context" not in state:
-            state["active_context"] = {}
-        if "sticky_context" not in state["active_context"]:
-            state["active_context"]["sticky_context"] = {}
-
-        sticky = state["active_context"]["sticky_context"]
-
-        # Update sticky with non-None values
-        if ctx.industry:
-            sticky["industry"] = ctx.industry
-        if ctx.location:
-            sticky["location"] = ctx.location
-        if ctx.role:
-            sticky["role"] = ctx.role
-        if ctx.company_type:
-            sticky["company_type"] = ctx.company_type
-
-        sticky["last_updated_turn"] = ctx.turn_number
+    # Phase 4 Complete: Dual-writes removed
+    # All readers now use get_search_context() which reads from state["search_context"]
+    # Normalization.py handles sticky_context updates for anchor persistence separately
 
 
 # =============================================================================

@@ -130,6 +130,12 @@ class PendingClarification(TypedDict, total=False):
 
 class ConversationState(TypedDict):
     """Enhanced state for comprehensive discovery conversations"""
+    # Schema version for state migrations (Phase 5 of SearchContext migration)
+    # Version history:
+    # - 1.0.0: Legacy state with scattered context (current_search, sticky_context)
+    # - 2.0.0: Canonical search_context with SearchContext dataclass
+    _schema_version: Optional[str]
+
     # Conversation memory
     messages: Annotated[List[BaseMessage], add_messages]
     
@@ -481,3 +487,87 @@ def get_context_summary(state: "ConversationState") -> Dict[str, Any]:
         "last_trajectory_update": trajectory.get("timestamps", [None])[-1],
         "last_context_update": active_context.get("last_update")
     }
+
+
+# =============================================================================
+# STATE SCHEMA MIGRATIONS (Phase 5 of SearchContext migration)
+# =============================================================================
+
+CURRENT_SCHEMA_VERSION = "2.0.0"
+
+
+def get_schema_version(state: Dict[str, Any]) -> str:
+    """Get the schema version of a state dict, defaulting to 1.0.0 for legacy states."""
+    return state.get("_schema_version", "1.0.0")
+
+
+def migrate_state_schema(state: Dict[str, Any], target_version: str = None) -> Dict[str, Any]:
+    """
+    Migrate state between schema versions.
+
+    This function handles schema evolution for conversation state. It's called
+    when loading checkpointed state to ensure compatibility with current code.
+
+    Args:
+        state: The state dict to migrate
+        target_version: Target version (defaults to CURRENT_SCHEMA_VERSION)
+
+    Returns:
+        Migrated state dict with updated _schema_version
+
+    Version History:
+        1.0.0 → 2.0.0: Migrate scattered context to canonical search_context
+            - current_search → search_context
+            - sticky_context → retained for anchor persistence (separate concern)
+    """
+    if target_version is None:
+        target_version = CURRENT_SCHEMA_VERSION
+
+    current_version = get_schema_version(state)
+
+    # Already at target version
+    if current_version == target_version:
+        return state
+
+    # Migration: 1.0.0 → 2.0.0
+    if current_version == "1.0.0" and target_version == "2.0.0":
+        # Import SearchContext here to avoid circular imports
+        from core.search_context import SearchContext
+
+        # Migrate current_search → search_context (if not already present)
+        if "search_context" not in state or state["search_context"] is None:
+            old_search = state.get("conversation_context", {}).get("current_search", {})
+            if old_search:
+                # Create SearchContext from legacy data
+                search_ctx = SearchContext(
+                    industry=old_search.get("industry"),
+                    location=old_search.get("location"),
+                    role=old_search.get("role"),
+                    company_type=old_search.get("company_type"),
+                    company_name=old_search.get("company_name"),
+                    remote_friendly=old_search.get("remote_friendly"),
+                    skills=old_search.get("skills", []),
+                    turn_number=state.get("turn_count", 1),
+                    source="migrated_from_1.0.0"
+                )
+                state["search_context"] = search_ctx.to_json_safe_dict()
+
+        # Update version
+        state["_schema_version"] = "2.0.0"
+        return state
+
+    # Unknown migration path
+    raise ValueError(f"No migration path from {current_version} to {target_version}")
+
+
+def ensure_current_schema(state: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Ensure state is at current schema version, migrating if necessary.
+
+    This is the main entry point for schema migration. Call this when
+    loading state from checkpoints or external sources.
+    """
+    current = get_schema_version(state)
+    if current != CURRENT_SCHEMA_VERSION:
+        return migrate_state_schema(state, CURRENT_SCHEMA_VERSION)
+    return state
