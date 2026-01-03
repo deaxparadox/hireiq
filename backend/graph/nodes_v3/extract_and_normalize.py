@@ -11,7 +11,7 @@ Orchestration Only - thin wrapper that calls services.
 
 Architecture (2025-01-04):
 - ExtractionService: Stateless extraction (services/extraction_service.py)
-- normalize_fields: Ontology normalization (graph/nodes/normalization)
+- NormalizationService: Stateless ontology normalization (services/normalization_service.py)
 - update_context_memory: Context management (domains/conversation)
 """
 
@@ -21,9 +21,9 @@ import logging
 
 # Service imports (stateless business logic)
 from services.extraction_service import get_extraction_service
+from services.normalization_service import get_normalization_service
 
 # Direct imports (to be migrated to services in future PRs)
-from graph.nodes.normalization import normalize_fields
 from domains.conversation import update_context_memory
 
 # Import error handling
@@ -102,8 +102,44 @@ async def extract_and_normalize_node(
             f"Intent: {metadata.get('intent', 'unknown')}"
         )
 
-        # Step 2: Normalization (ontology lookup, no LLM)
-        state = await normalize_fields(state)
+        # Step 2: Normalization via NormalizationService (stateless)
+        normalization_service = get_normalization_service()
+        normalization_result = await normalization_service.normalize(
+            extracted_fields=state.get("extracted_fields", {}),
+            raw_extractions=state.get("raw_extractions", []),
+            conversation_context=state.get("conversation_context", {}),
+            active_context=state.get("active_context", {}),
+            extraction_metadata=state.get("extraction_metadata", {}),
+            profile=state.get("profile", {}),
+            normalized_keys=state.get("normalized_keys", {}),
+            turn_count=state.get("turn_count", 0),
+            thread_id=thread_id
+        )
+
+        # Update state with normalization results
+        state["normalized_fields"] = normalization_result.normalized_fields
+        state["normalized_keys"] = normalization_result.normalized_keys
+        state["normalization_metadata"] = {
+            "success": normalization_result.success,
+            "fields_processed": normalization_result.fields_processed,
+            "strategies_used": normalization_result.strategies_used,
+            "processing_time": normalization_result.processing_time,
+            "field_results": normalization_result.field_results,
+            "field_sources": normalization_result.field_sources,
+            "anchor_decisions": normalization_result.anchor_decisions,
+            "anchor_locks": normalization_result.anchor_locks,
+            "phase2_filled_fields": normalization_result.phase2_filled_fields,
+            "phase3_inherited_fields": normalization_result.phase3_inherited_fields,
+            "phase4_inherited_keys": normalization_result.phase4_inherited_keys,
+            "constraint_modifiers": normalization_result.constraint_modifiers,
+            "enhancements_applied": normalization_result.enhancements_applied,
+            "cross_industry_enrichments": normalization_result.cross_industry_enrichments,
+            "validation_errors": normalization_result.validation_errors,
+            "fallback_used": normalization_result.fallback_used,
+            "fields_using_fallback": normalization_result.fields_using_fallback,
+        }
+        # CRITICAL: Update active_context with sticky_context for multi-turn
+        state["active_context"] = normalization_result.updated_active_context
 
         normalized_fields = state.get("normalized_fields", {})
         logger.info(f"[{thread_id}]   Normalized: {len(normalized_fields)} fields")
