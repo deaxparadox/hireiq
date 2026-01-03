@@ -1472,13 +1472,14 @@ async def llm_classify_turn(
         last_results = conversation_context.get("last_results_summary", "")
 
         # Build minimal context for the LLM
+        # Migration: Use .get() consistently instead of [] access for safety
         context_summary = []
-        if current_search.get("industry"):
-            context_summary.append(f"Industry: {current_search['industry']}")
-        if current_search.get("location"):
-            context_summary.append(f"Location: {current_search['location']}")
-        if current_search.get("company_type"):
-            context_summary.append(f"Company type: {current_search['company_type']}")
+        if industry := current_search.get("industry"):
+            context_summary.append(f"Industry: {industry}")
+        if location := current_search.get("location"):
+            context_summary.append(f"Location: {location}")
+        if company_type := current_search.get("company_type"):
+            context_summary.append(f"Company type: {company_type}")
 
         context_str = ", ".join(context_summary) if context_summary else "None"
 

@@ -2878,6 +2878,47 @@ async def get_migration_status(request: Request):
         raise HTTPException(status_code=500, detail=f"Failed to get status: {str(e)}")
 
 
+@app.get("/admin/deprecation-report")
+async def get_deprecation_report_endpoint(request: Request):
+    """
+    Get report of deprecated state access patterns (debug mode only).
+
+    This endpoint exposes the deprecation tracker from core/search_context.py,
+    showing which files are still using legacy state access patterns and need
+    migration to the new SearchContext API.
+
+    Use this to:
+    - Identify files that need migration
+    - Track migration progress
+    - Prioritize refactoring work based on access frequency
+
+    Returns:
+        - started_at: When tracking began
+        - total_accesses: Total deprecated access count
+        - unique_locations: Number of unique code locations
+        - by_location: Counts per file:line:type
+        - files_needing_migration: List of files to update
+    """
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    try:
+        from core.search_context import get_deprecation_report
+        report = get_deprecation_report()
+
+        logger.info(f"📊 DEPRECATION_REPORT: {report['total_accesses']} total accesses, "
+                   f"{report['unique_locations']} unique locations")
+
+        return {
+            "deprecation_report": report,
+            "migration_status": "phase_1_monitoring",
+            "debug_mode": True
+        }
+    except Exception as e:
+        logger.error(f"❌ DEPRECATION_REPORT FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get report: {str(e)}")
+
+
 class SetRoleRequest(BaseModel):
     """Request model for setting user role"""
     target_user_id: str = Field(..., description="User ID to update")

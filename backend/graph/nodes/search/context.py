@@ -257,6 +257,10 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
     shown_companies = conversation_context.get("shown_companies", [])
     shown_company_names = conversation_context.get("shown_company_names", set())
 
+    # MIGRATION (Phase 2): Use SearchContext as unified source
+    search_ctx = get_search_context(state)
+    logger.info(f"[{thread_id}] 🔍 SEARCH_CTX in gather: {search_ctx}")
+
     normalized_company_type = normalized.get("target_company_type")
     extracted_company_type = extracted.get("target_company_type")
     final_company_type = normalized_company_type or extracted_company_type
@@ -281,26 +285,26 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
 
     logger.info(f"🔄 TURN_CLASS [{thread_id}]: type={turn_type}, preserve_context={preserve_context}, preserve_shown={preserve_shown}")
 
-    if is_continuation and current_search:
-        logger.info(f"🔧 CONTINUATION FIX [{thread_id}]: Using current_search as base: {current_search}")
+    # MIGRATION (Phase 2): Use search_ctx instead of current_search for continuation
+    if is_continuation and (current_search or not search_ctx.is_empty()):
+        logger.info(f"🔧 CONTINUATION FIX [{thread_id}]: Using SearchContext as base: {search_ctx}")
 
-        # FIX: current_search stores industry under "industry" key, not "target_industry"
-        # This was causing context loss on "show me more" queries
+        # MIGRATION: Use SearchContext fields instead of current_search.get()
         search_context = {
             "intent": intent,
             "confidence": metadata.get("confidence", 0.5),
-            "target_industry": current_search.get("industry") or current_search.get("target_industry"),
-            "location": current_search.get("location"),
-            "company_type": current_search.get("company_type"),
-            "company": current_search.get("company_name") or current_search.get("company"),
-            "skills": current_search.get("skills") or (user_profile.get("skills") if user_profile else None),
-            "education": current_search.get("education"),
+            "target_industry": search_ctx.industry,
+            "location": search_ctx.location,
+            "company_type": search_ctx.company_type,
+            "company": search_ctx.company_name,
+            "skills": search_ctx.skills or (user_profile.get("skills") if user_profile else None),
+            "education": current_search.get("education") if current_search else None,  # Keep legacy - not in SearchContext
             "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
-            "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),  # FIX (2024-12-05): Fallback to current_role if no target_role
-            "original_target_industry": current_search.get("original_target_industry"),
-            "original_location": current_search.get("original_location"),
-            "original_education": current_search.get("original_education"),
-            "current_search": current_search,
+            "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),
+            "original_target_industry": current_search.get("original_target_industry") if current_search else None,
+            "original_location": current_search.get("original_location") if current_search else None,
+            "original_education": current_search.get("original_education") if current_search else None,
+            "current_search": current_search,  # Keep for backwards compatibility
             "shown_companies": shown_companies,
             "shown_company_names": shown_company_names,
             "conversation_phase": context.get("conversation_phase"),
@@ -354,12 +358,13 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
         conversation_context = state.get("conversation_context", {})
         force_fresh_search = conversation_context.get("force_fresh_search", False)
 
-        if current_search and not force_fresh_search:
-            logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using current_search as primary source (search refinement context)")
+        # MIGRATION (Phase 2): Use search_ctx for refinement context
+        if (current_search or not search_ctx.is_empty()) and not force_fresh_search:
+            logger.info(f"🔧 SEARCH CONTEXT FIX [{thread_id}]: Using SearchContext as primary source (search refinement context): {search_ctx}")
 
             # Check if industry was gated by ontology
             industry_gated = normalization_metadata.get("field_results", {}).get("target_industry", {}).get("ontology_gated", False)
-            refinement_industry = current_search.get("industry") or normalized.get("target_industry")
+            refinement_industry = search_ctx.industry or normalized.get("target_industry")
             if not refinement_industry and not industry_gated:
                 refinement_industry = extracted.get("target_industry")  # Only fallback if not gated
 
@@ -367,11 +372,11 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "intent": intent,
                 "confidence": metadata.get("confidence", 0.5),
                 "target_industry": refinement_industry,
-                "location": current_search.get("location") or normalized.get("location") or extracted.get("location"),
-                "company_type": current_search.get("company_type") or final_company_type,
-                "company": current_search.get("company_name") or normalized.get("company") or extracted.get("company"),
-                "skills": current_search.get("skills") or normalized.get("skills") or extracted.get("skills") or (user_profile.get("skills") if user_profile else None),
-                "education": current_search.get("education") or normalized.get("education") or extracted.get("education"),
+                "location": search_ctx.location or normalized.get("location") or extracted.get("location"),
+                "company_type": search_ctx.company_type or final_company_type,
+                "company": search_ctx.company_name or normalized.get("company") or extracted.get("company"),
+                "skills": search_ctx.skills or normalized.get("skills") or extracted.get("skills") or (user_profile.get("skills") if user_profile else None),
+                "education": (current_search.get("education") if current_search else None) or normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
                 "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),  # FIX (2024-12-05): Fallback to current_role if no target_role
                 "original_target_industry": extracted.get("target_industry"),
@@ -432,7 +437,7 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "is_refinement": False,
                 "is_company_exploration": False,
                 "is_fresh_search": True,
-                "previous_industry": current_search.get("industry") if current_search else None,
+                "previous_industry": search_ctx.industry,  # MIGRATION: Use SearchContext
                 "user_profile": state.get("profile", {}),
                 "dimensions": dimensions,
                 "thread_id": state.get("thread_id"),
@@ -577,6 +582,11 @@ def build_search_parameters(context: Dict[str, Any], state: ConversationState, t
     active_context = state.get("active_context", {})
     sticky_context = active_context.get("sticky_context", {})
 
+    # MIGRATION (Phase 2): Use SearchContext as unified read point
+    # SearchContext consolidates current_search + sticky_context + normalized_fields
+    search_ctx = get_search_context(state)
+    logger.info(f"[{thread_id}] 🔍 SEARCH_CONTEXT: {search_ctx}")
+
     logger.info(f"[{thread_id}] 🔍 FORCE_FRESH_SEARCH: {force_fresh_search}")
     logger.info(f"[{thread_id}] 🔍 HAS_CURRENT_SEARCH: {bool(current_search)}")
     logger.info(f"[{thread_id}] 🔍 STICKY_CONTEXT: industry='{sticky_context.get('industry')}', location='{sticky_context.get('location')}'")
@@ -683,40 +693,45 @@ def build_search_parameters(context: Dict[str, Any], state: ConversationState, t
 
             filters = {}
 
-            # STEP 1.1 FIX: Industry with sticky_context fallback
-            if current_search.get("industry"):
-                filters["industry"] = current_search["industry"]
-                logger.info(f"🔧 FILTER FIX [{thread_id}]: Using merged industry: '{current_search['industry']}'")
+            # MIGRATION (Phase 2): Use SearchContext for industry (consolidates current_search + sticky_context)
+            if search_ctx.industry:
+                filters["industry"] = search_ctx.industry
+                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using industry: '{search_ctx.industry}'")
             elif context.get("target_industry"):
+                # Fallback: raw context field (shouldn't happen if SearchContext working)
                 filters["industry"] = context["target_industry"]
+                logger.info(f"[{thread_id}] Fallback to context target_industry: '{context['target_industry']}'")
             elif context.get("education"):
                 filters["industry"] = context["education"]
-                logger.info(f"[{thread_id}] Using education as industry: {context['education']}")
-            elif sticky_context.get("industry"):
-                # STEP 1.1: Fallback to sticky_context for multi-turn refinement
-                filters["industry"] = sticky_context["industry"]
-                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky industry: '{sticky_context['industry']}' (preserved from previous search)")
+                logger.info(f"[{thread_id}] Using education as industry: '{context['education']}'")
             elif context.get("current_role"):
                 # Phase 3: Trust normalized target_industry from normalization node
                 # Normalization already mapped profession → industry via ontology
                 if not filters.get("industry"):
                     logger.warning(f"🔧 FILTER FIX [{thread_id}]: ⚠️ current_role present but no target_industry in normalized context - normalization should have filled this from profession '{context['current_role']}'")
 
-            # STEP 1.1 FIX: Location with sticky_context fallback
-            if current_search.get("location") or context.get("location"):
-                filters["location"] = current_search.get("location") or context["location"]
-                logger.info(f"🔧 FILTER FIX [{thread_id}]: Using location: '{filters['location']}'")
-            elif sticky_context.get("location"):
-                # STEP 1.1: Fallback to sticky_context for multi-turn refinement
-                filters["location"] = sticky_context["location"]
-                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky location: '{sticky_context['location']}' (preserved from previous search)")
+            # MIGRATION (Phase 2): Use SearchContext for location (consolidates current_search + sticky_context)
+            if search_ctx.location:
+                filters["location"] = search_ctx.location
+                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using location: '{search_ctx.location}'")
+            elif context.get("location"):
+                # Fallback: raw context field
+                filters["location"] = context["location"]
+                logger.info(f"[{thread_id}] Fallback to context location: '{context['location']}'")
 
-            if current_search.get("company_type") or context.get("company_type"):
-                filters["company_type"] = current_search.get("company_type") or context["company_type"]
-                logger.info(f"🔧 FILTER FIX [{thread_id}]: Using company_type: '{filters['company_type']}'")
+            # MIGRATION (Phase 2): Use SearchContext for company_type
+            if search_ctx.company_type:
+                filters["company_type"] = search_ctx.company_type
+                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using company_type: '{search_ctx.company_type}'")
+            elif context.get("company_type"):
+                filters["company_type"] = context["company_type"]
+                logger.info(f"[{thread_id}] Fallback to context company_type: '{context['company_type']}'")
 
-            if current_search.get("company_name") or context.get("company"):
-                filters["company_name"] = current_search.get("company_name") or context["company"]
+            # MIGRATION (Phase 2): Use SearchContext for company_name
+            if search_ctx.company_name:
+                filters["company_name"] = search_ctx.company_name
+            elif context.get("company"):
+                filters["company_name"] = context["company"]
 
             if context.get("original_target_industry") and context["original_target_industry"] != filters.get("industry"):
                 filters["original_industry"] = context["original_target_industry"]
@@ -731,33 +746,35 @@ def build_search_parameters(context: Dict[str, Any], state: ConversationState, t
 
             filters = {}
 
-            # STEP 1.1 FIX: Industry with sticky_context fallback for refinements
+            # MIGRATION NOTE: In force_fresh_search, we prioritize fresh context over search_ctx
+            # because search_ctx may contain stale current_search values we want to replace.
+            # Fallback to search_ctx (which includes sticky_context) for multi-turn preservation.
             if context.get("target_industry"):
                 filters["industry"] = context["target_industry"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW industry: '{context['target_industry']}'")
-                if current_search and current_search.get("industry"):
-                    logger.info(f"🚨 FRESH FILTER [{thread_id}]: Previous industry was: '{current_search['industry']}'")
+                # Log previous industry for debugging (from SearchContext)
+                if search_ctx.industry and search_ctx.industry != context["target_industry"]:
+                    logger.info(f"🚨 FRESH FILTER [{thread_id}]: Previous industry was: '{search_ctx.industry}'")
             elif context.get("education"):
                 filters["industry"] = context["education"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using education as industry: {context['education']}")
-            elif sticky_context.get("industry"):
-                # STEP 1.1: Fallback to sticky_context for multi-turn refinement
-                filters["industry"] = sticky_context["industry"]
-                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky industry: '{sticky_context['industry']}' (preserved from previous search)")
+            elif search_ctx.industry:
+                # MIGRATION (Phase 2): Fallback to SearchContext (includes sticky_context)
+                filters["industry"] = search_ctx.industry
+                logger.info(f"✅ SEARCH_CTX [{thread_id}]: force_fresh fallback to preserved industry: '{search_ctx.industry}'")
             elif context.get("current_role"):
                 # Phase 3: Trust normalized target_industry from normalization node
-                # Normalization already mapped profession → industry via ontology
                 if not filters.get("industry"):
                     logger.warning(f"🚨 FRESH FILTER [{thread_id}]: ⚠️ current_role present but no target_industry in normalized context - normalization should have filled this from profession '{context['current_role']}'")
 
-            # STEP 1.1 FIX: Location with sticky_context fallback for refinements
+            # MIGRATION (Phase 2): Location with SearchContext fallback
             if context.get("location"):
                 filters["location"] = context["location"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW location: '{context['location']}'")
-            elif sticky_context.get("location"):
-                # STEP 1.1: Fallback to sticky_context for multi-turn refinement
-                filters["location"] = sticky_context["location"]
-                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky location: '{sticky_context['location']}' (preserved from previous search)")
+            elif search_ctx.location:
+                # Fallback to SearchContext (includes sticky_context)
+                filters["location"] = search_ctx.location
+                logger.info(f"✅ SEARCH_CTX [{thread_id}]: force_fresh fallback to preserved location: '{search_ctx.location}'")
 
             if context.get("company_type"):
                 filters["company_type"] = context["company_type"]
@@ -808,11 +825,11 @@ def build_search_parameters(context: Dict[str, Any], state: ConversationState, t
                     filters["original_industry"] = context["original_education"]
                 logger.info(f"✅ [{thread_id}] QUERY PRIORITY: Using education as industry: {context['education']}")
             else:
-                # No explicit industry in query - check sticky_context first, then profile as fallback
-                # STEP 1.1 FIX: Check sticky_context BEFORE profile for multi-turn refinements
-                if sticky_context.get("industry"):
-                    filters["industry"] = sticky_context["industry"]
-                    logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky industry: '{sticky_context['industry']}' (preserved from previous search)")
+                # No explicit industry in query - check SearchContext first, then profile as fallback
+                # MIGRATION (Phase 2): Use SearchContext (includes sticky_context)
+                if search_ctx.industry:
+                    filters["industry"] = search_ctx.industry
+                    logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using preserved industry: '{search_ctx.industry}'")
                 else:
                     # user_profile already loaded at function start
                     profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
@@ -831,23 +848,23 @@ def build_search_parameters(context: Dict[str, Any], state: ConversationState, t
                             logger.warning(f"[{thread_id}] ⚠️ BROADENING: No industry, defaulting to Technology")
                         # STRICT: Leave industry empty - return fewer results
 
-            # STEP 1.1 FIX: Location with sticky_context fallback + PROFILE FALLBACK
+            # MIGRATION (Phase 2): Location with SearchContext fallback + PROFILE FALLBACK
             if context.get("location"):
                 filters["location"] = context["location"]
-            elif sticky_context.get("location"):
-                filters["location"] = sticky_context["location"]
-                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky location: '{sticky_context['location']}' (preserved from previous search)")
+            elif search_ctx.location:
+                filters["location"] = search_ctx.location
+                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using preserved location: '{search_ctx.location}'")
             elif user_profile.get("target_location"):
                 filters["location"] = user_profile["target_location"]
                 logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile target_location: '{user_profile['target_location']}'")
 
-            # Company type with sticky_context fallback + PROFILE FALLBACK
+            # MIGRATION (Phase 2): Company type with SearchContext fallback + PROFILE FALLBACK
             if context.get("company_type"):
                 filters["company_type"] = context["company_type"]
                 logger.info(f"[{thread_id}] ✅ Added company_type filter: '{context['company_type']}'")
-            elif sticky_context.get("company_type"):
-                filters["company_type"] = sticky_context["company_type"]
-                logger.info(f"🔄 STICKY_CONTEXT [{thread_id}]: Using sticky company_type: '{sticky_context['company_type']}'")
+            elif search_ctx.company_type:
+                filters["company_type"] = search_ctx.company_type
+                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using preserved company_type: '{search_ctx.company_type}'")
             elif user_profile.get("target_company_type"):
                 filters["company_type"] = user_profile["target_company_type"]
                 logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile target_company_type: '{user_profile['target_company_type']}'")

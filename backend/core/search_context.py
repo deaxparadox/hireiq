@@ -309,3 +309,195 @@ def set_search_context(state: Dict[str, Any], ctx: SearchContext) -> None:
             sticky["company_type"] = ctx.company_type
 
         sticky["last_updated_turn"] = ctx.turn_number
+
+
+# =============================================================================
+# DEPRECATION TRACKING LAYER
+# =============================================================================
+# This section provides instrumentation to identify legacy state access patterns
+# that need migration. It logs warnings with caller location for easy tracking.
+#
+# IMPORTANT: This is a temporary layer for Phase 1 migration visibility.
+# Remove after all readers are migrated to get_search_context()/set_search_context().
+# =============================================================================
+
+import traceback
+from dataclasses import dataclass as dc_dataclass, field as dc_field
+from typing import Set
+from collections import defaultdict
+from datetime import datetime
+
+# Dedicated logger for deprecation tracking - separate from main logger
+_deprecation_logger = logging.getLogger("deprecated.state_access")
+
+
+@dc_dataclass
+class DeprecationTracker:
+    """
+    Tracks deprecated state access patterns for migration planning.
+
+    This class collects and reports legacy access patterns, making it easy
+    to identify which files need migration and how frequently they access
+    deprecated paths.
+
+    Thread-safe: Uses defaultdict for atomic increment.
+    """
+    # Access counts by (file, line, access_type)
+    _access_counts: Dict[str, int] = dc_field(default_factory=lambda: defaultdict(int))
+    # Unique caller locations
+    _unique_callers: Set[str] = dc_field(default_factory=set)
+    # When tracking started
+    _started_at: str = dc_field(default_factory=lambda: datetime.now().isoformat())
+
+    def record_access(self, caller_file: str, caller_line: int, access_type: str) -> None:
+        """Record a deprecated access pattern."""
+        key = f"{caller_file}:{caller_line}:{access_type}"
+        self._access_counts[key] += 1
+        self._unique_callers.add(f"{caller_file}:{caller_line}")
+
+    def get_report(self) -> Dict[str, Any]:
+        """Generate a summary report for migration planning."""
+        return {
+            "started_at": self._started_at,
+            "total_accesses": sum(self._access_counts.values()),
+            "unique_locations": len(self._unique_callers),
+            "by_location": dict(self._access_counts),
+            "files_needing_migration": sorted(set(
+                loc.rsplit(":", 1)[0] for loc in self._unique_callers
+            ))
+        }
+
+
+# Global tracker instance
+_tracker = DeprecationTracker()
+
+
+def _get_caller_info(stack_depth: int = 3) -> tuple:
+    """
+    Get caller file and line from stack.
+
+    Args:
+        stack_depth: How far up the stack to look (default 3 for wrapper calls)
+
+    Returns:
+        Tuple of (filename, line_number)
+    """
+    try:
+        stack = traceback.extract_stack()
+        if len(stack) >= stack_depth:
+            caller = stack[-stack_depth]
+            return caller.filename, caller.lineno
+    except Exception:
+        pass
+    return "unknown", 0
+
+
+def get_current_search_DEPRECATED(state: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    DEPRECATED: Use get_search_context() instead.
+
+    This wrapper provides backwards compatibility while logging deprecation
+    warnings to identify code that needs migration.
+
+    Migration path:
+        # OLD (deprecated):
+        current_search = state.get("conversation_context", {}).get("current_search", {})
+        industry = current_search.get("industry")
+
+        # NEW (recommended):
+        from core.search_context import get_search_context
+        ctx = get_search_context(state)
+        industry = ctx.industry
+
+    Args:
+        state: ConversationState dict
+
+    Returns:
+        Legacy current_search dict (may be empty)
+    """
+    caller_file, caller_line = _get_caller_info()
+
+    # Record for migration tracking
+    _tracker.record_access(caller_file, caller_line, "current_search")
+
+    # Log warning with caller location
+    _deprecation_logger.warning(
+        f"[DEPRECATED] current_search accessed from {caller_file}:{caller_line} - "
+        f"Migrate to get_search_context()"
+    )
+
+    # Return legacy data (backwards compatible)
+    return state.get("conversation_context", {}).get("current_search", {})
+
+
+def get_sticky_context_DEPRECATED(state: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    DEPRECATED: Use get_search_context() for search params, get_anchor_state() for anchors.
+
+    This wrapper provides backwards compatibility while logging deprecation
+    warnings to identify code that needs migration.
+
+    Migration path:
+        # OLD (deprecated):
+        sticky = state.get("active_context", {}).get("sticky_context", {})
+        industry = sticky.get("industry")
+
+        # NEW for search params:
+        from core.search_context import get_search_context
+        ctx = get_search_context(state)
+        industry = ctx.industry
+
+        # NEW for anchor state (multi-turn preservation):
+        # Use AnchorManager in normalization_anchor.py
+
+    Args:
+        state: ConversationState dict
+
+    Returns:
+        Legacy sticky_context dict (may be empty)
+    """
+    caller_file, caller_line = _get_caller_info()
+
+    # Record for migration tracking
+    _tracker.record_access(caller_file, caller_line, "sticky_context")
+
+    # Log warning with caller location
+    _deprecation_logger.warning(
+        f"[DEPRECATED] sticky_context accessed from {caller_file}:{caller_line} - "
+        f"Migrate to get_search_context() or AnchorManager"
+    )
+
+    # Return legacy data (backwards compatible)
+    return state.get("active_context", {}).get("sticky_context", {})
+
+
+def get_deprecation_report() -> Dict[str, Any]:
+    """
+    Get a report of all deprecated access patterns.
+
+    Use this to identify which files need migration and prioritize work.
+
+    Returns:
+        Dict with:
+        - started_at: When tracking began
+        - total_accesses: Total deprecated access count
+        - unique_locations: Number of unique code locations
+        - by_location: Counts per file:line:type
+        - files_needing_migration: List of files to update
+
+    Example usage:
+        from core.search_context import get_deprecation_report
+        report = get_deprecation_report()
+        print(f"Files to migrate: {report['files_needing_migration']}")
+    """
+    return _tracker.get_report()
+
+
+def reset_deprecation_tracker() -> None:
+    """
+    Reset the deprecation tracker (for testing).
+
+    This clears all recorded access patterns and restarts tracking.
+    """
+    global _tracker
+    _tracker = DeprecationTracker()
