@@ -355,6 +355,27 @@ REFINEMENT_QUALIFIERS: List[str] = [
     "large",
 ]
 
+# ---- NATURAL SWITCH PATTERNS ----
+# User intentionally wants to SWITCH one anchor while preserving others
+# These patterns indicate a conscious change, not a complete restart
+# Triggers: turn_type="anchor_switch", preserve non-switched fields
+# Example: "AI in London" → "actually I prefer Berlin" → preserve AI, switch location
+NATURAL_SWITCH_PATTERNS: List[str] = [
+    "actually",          # "actually I prefer Berlin"
+    "instead",           # "instead show me Berlin"
+    "rather",            # "rather in Berlin"
+    "prefer ",           # "I prefer Berlin" (space to avoid "preference")
+    "change to",         # "change to Berlin"
+    "switch to",         # "switch to Berlin"
+    "how about",         # "how about Berlin?"
+    "what about",        # "what about Berlin?"
+    "let's try",         # "let's try Berlin"
+    "try ",              # "try Berlin instead"
+    "move to",           # "move to Berlin"
+    "now in",            # "now in Berlin"
+    "but in",            # "but in Berlin"
+]
+
 # ============================================
 # STATE DIFF DETECTION (PRIMARY LOGIC)
 # ============================================
@@ -696,6 +717,51 @@ def detect_reference_patterns(message: str, thread_id: str = "") -> Dict[str, An
         )
 
     return result
+
+
+# ============================================
+# NATURAL SWITCH DETECTION
+# ============================================
+
+
+def detect_natural_switch(message: str, thread_id: str = "") -> Dict[str, Any]:
+    """
+    Detect if user is intentionally switching an anchor (not starting fresh).
+
+    Natural switches are phrases like "actually I prefer Berlin" or "how about London?"
+    These indicate the user wants to REPLACE one field while KEEPING others.
+
+    This is different from a true new search where user wants to start completely fresh.
+
+    Args:
+        message: User message
+        thread_id: For logging
+
+    Returns:
+        Dict with:
+        - is_natural_switch: bool - whether a switch pattern was detected
+        - switch_patterns: List[str] - matched patterns
+        - confidence: float (0.0-1.0)
+    """
+    message_lower = message.lower()
+    matched_patterns = []
+
+    for pattern in NATURAL_SWITCH_PATTERNS:
+        if pattern in message_lower:
+            matched_patterns.append(pattern)
+
+    is_switch = len(matched_patterns) > 0
+    # Higher confidence with more matches or stronger patterns
+    confidence = min(1.0, len(matched_patterns) * 0.4 + (0.3 if "actually" in matched_patterns else 0))
+
+    if is_switch and thread_id:
+        logger.info(f"[{thread_id}] NATURAL SWITCH detected: patterns={matched_patterns}, confidence={confidence:.2f}")
+
+    return {
+        "is_natural_switch": is_switch,
+        "switch_patterns": matched_patterns,
+        "confidence": confidence,
+    }
 
 
 # ============================================
@@ -1064,6 +1130,26 @@ def classify_turn_structural(
                     logger.info(f"[{thread_id}] TURN: refinement (work-arrangement) - {result['reasoning']}")
                     return result
 
+                # 🔥 FIX V1 (2025-01-03): Natural switch detection
+                # Check if user is intentionally switching ONE field while preserving others
+                # Example: "actually I prefer Berlin" after "AI in London" → switch location, keep AI
+                natural_switch = detect_natural_switch(message, thread_id)
+                if natural_switch["is_natural_switch"]:
+                    # User is consciously switching - preserve non-switched fields
+                    switched_fields = list(state_diff["core_changed"])
+                    result["turn_type"] = "anchor_switch"
+                    result["preserve_context"] = True  # KEY FIX: preserve non-switched anchors
+                    result["preserve_shown"] = False   # New search needed with updated criteria
+                    result["reasoning"] = (
+                        f"Natural switch: {natural_switch['switch_patterns'][:2]} → "
+                        f"switching {switched_fields}, preserving other anchors"
+                    )
+                    result["signals"]["natural_switch"] = natural_switch
+                    result["signals"]["switched_fields"] = switched_fields
+                    logger.info(f"[{thread_id}] TURN: anchor_switch - {result['reasoning']}")
+                    return result
+
+                # No natural switch pattern - this is a true new search (user starting fresh)
                 result["turn_type"] = "new_search"
                 result["preserve_context"] = False
                 result["preserve_shown"] = False
@@ -1238,6 +1324,29 @@ def is_new_search(turn_classification: Dict[str, Any]) -> bool:
 
 # Alias for backwards compatibility
 is_new_search_turn = is_new_search
+
+
+def is_anchor_switch(turn_classification: Dict[str, Any]) -> bool:
+    """
+    Check if this is an anchor switch turn (user intentionally switching one core field).
+
+    🔥 FIX V1 (2025-01-03): Added for field-level preservation during switches.
+
+    Examples: "actually I prefer Berlin" (after AI in London → switch location, keep AI)
+              "let's try healthcare instead" (after fintech search → switch industry)
+
+    Key difference from new_search:
+    - new_search: User starting completely fresh, no preservation
+    - anchor_switch: User consciously changing ONE dimension, preserve others
+
+    Returns:
+        True if turn_type is "anchor_switch"
+    """
+    return turn_classification.get("turn_type") == "anchor_switch"
+
+
+# Alias for backwards compatibility
+is_anchor_switch_turn = is_anchor_switch
 
 
 def is_clarification_answer(turn_classification: Dict[str, Any]) -> bool:
@@ -1724,6 +1833,16 @@ def get_preserve_fields(turn_classification: Dict[str, Any]) -> List[str]:
         # Preserve everything for "show me more"
         # User wants more results with the same criteria
         return ['industry', 'location', 'role', 'company_type', 'skills', 'remote_friendly']
+
+    elif turn_type == 'anchor_switch':
+        # 🔥 FIX V1 (2025-01-03): Field-level preservation for anchor switches
+        # User is consciously switching ONE field while preserving others
+        # Example: "actually I prefer Berlin" after "AI in London" → switch location, keep industry
+        # Preserve ALL core fields EXCEPT the ones being switched
+        all_core_fields = ['industry', 'location', 'role']
+        switched_fields = turn_classification.get('signals', {}).get('switched_fields', [])
+        preserve = [f for f in all_core_fields if f not in switched_fields]
+        return preserve
 
     else:  # new_search, greeting, etc.
         # Don't preserve anything - user is starting fresh
