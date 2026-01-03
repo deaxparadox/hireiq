@@ -31,8 +31,9 @@ from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Phase 4: Import from domains/ (facade re-exports from original locations)
-from domains.search import search_companies_supabase, update_search_context_after_search
+# Import directly from graph/nodes/search/ (removing domains/ facade indirection)
+from graph.nodes.search import search_companies_supabase
+from graph.nodes.search.post_context import update_search_context_after_search
 
 # Import job-based tiering (uses actual job constraints for Tier A/B/C)
 from services.job_matching_service import compute_tier_with_job_matching

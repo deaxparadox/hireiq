@@ -19,8 +19,9 @@ from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Phase 4: Import from domains/ (re-exports from original locations)
-from domains.nlu import extract_with_gemini, normalize_fields
+# Import directly from graph/nodes/ (removing domains/ facade indirection)
+from graph.nodes.extraction import extract_with_gemini
+from graph.nodes.normalization import normalize_fields
 from domains.conversation import update_context_memory
 
 # Import error handling
