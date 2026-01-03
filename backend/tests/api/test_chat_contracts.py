@@ -20,10 +20,21 @@ import uuid
 
 
 @pytest.fixture
-def client():
-    """httpx async client for API contract testing."""
+async def client():
+    """
+    httpx async client for API contract testing.
+
+    Resets the global checkpointer before each test to avoid
+    'bound to different event loop' errors when tests run in
+    different event loops (per pytest-asyncio function scope).
+    """
+    # Reset global checkpointer to bind to current event loop
+    from graph.memory import reset_checkpointer
+    await reset_checkpointer()
+
     transport = ASGITransport(app=app)
-    return httpx.AsyncClient(transport=transport, base_url="http://test")
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        yield client
 
 
 @pytest.fixture
