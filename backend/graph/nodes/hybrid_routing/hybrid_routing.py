@@ -17,11 +17,45 @@ from core.routing_config import (
 )
 from middleware.error_handler import get_error_handler
 from core.search_context import get_search_context
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 import logging
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
+
+
+# =============================================================================
+# HARDENING: Safe accessor functions to prevent NoneType errors
+# =============================================================================
+
+def _safe_get_dict(value: Any, default: Optional[Dict] = None) -> Dict[str, Any]:
+    """
+    Safely get a dict value, returning default if value is None or not a dict.
+    Prevents "'NoneType' object has no attribute 'get'" and "'str' object has no attribute 'get'" errors.
+    """
+    if value is None or not isinstance(value, dict):
+        return default if default is not None else {}
+    return value
+
+
+def _safe_get_list(value: Any, default: Optional[list] = None) -> list:
+    """
+    Safely get a list value, returning default if value is None or not a list.
+    """
+    if value is None or not isinstance(value, list):
+        return default if default is not None else []
+    return value
+
+
+def _safe_get_str(value: Any, default: str = "") -> str:
+    """
+    Safely get a string value, returning default if value is None or not a string.
+    """
+    if value is None:
+        return default
+    return str(value)
+
+
 error_handler = get_error_handler("hybrid_routing")
 
 # Enhanced routing weights - optimized based on performance analysis
@@ -235,46 +269,56 @@ async def hybrid_intelligent_routing(state: ConversationState) -> ConversationSt
 
 def _gather_hybrid_inputs(state: ConversationState) -> Dict[str, Any]:
     """Gather inputs from all decision factors"""
-    
+
+    # HARDENING: Use safe accessors to prevent NoneType errors
+    extraction_metadata = _safe_get_dict(state.get("extraction_metadata"))
+    conversation_context = _safe_get_dict(state.get("conversation_context"))
+    active_context = _safe_get_dict(state.get("active_context"))
+    profile = _safe_get_dict(state.get("profile"))
+
+    # Safe list access for shown_companies and search_history
+    shown_companies = _safe_get_list(conversation_context.get("shown_companies"))
+    search_history = _safe_get_list(conversation_context.get("search_history"))
+
     return {
         # Traditional intent detection
         "intent_data": {
-            "intent": state.get("extraction_metadata", {}).get("intent", "unclear"),
-            "confidence": state.get("extraction_metadata", {}).get("confidence", 0.0),
-            "success": state.get("extraction_metadata", {}).get("success", False),
-            "ambiguities": state.get("extraction_metadata", {}).get("ambiguities", [])
+            "intent": extraction_metadata.get("intent", "unclear") or "unclear",
+            "confidence": extraction_metadata.get("confidence", 0.0) or 0.0,
+            "success": extraction_metadata.get("success", False) or False,
+            "ambiguities": _safe_get_list(extraction_metadata.get("ambiguities"))
         },
-        
-        # Semantic analysis results
-        "semantic_data": state.get("semantic_analysis", {}),
-        
-        # Action inference results  
-        "action_data": state.get("action_inference", {}),
-        
+
+        # Semantic analysis results - HARDENING: ensure it's a dict
+        "semantic_data": _safe_get_dict(state.get("semantic_analysis")),
+
+        # Action inference results - HARDENING: ensure it's a dict
+        "action_data": _safe_get_dict(state.get("action_inference")),
+
         # Context state
         # STRUCTURAL FIX (2024-12-14): Read shown_companies from conversation_context (where post_search_context stores it)
         # Previously read from active_context which was stale/empty
         "context_data": {
-            "conversation_context": state.get("conversation_context", {}),
-            "active_context": state.get("active_context", {}),
-            "trajectory": state.get("trajectory", {}),
-            "turn_count": state.get("conversation_context", {}).get("turn_count", 0),
-            "shown_companies": len(state.get("conversation_context", {}).get("shown_companies", [])),
-            "has_search_history": len(state.get("conversation_context", {}).get("search_history", [])) > 0
+            "conversation_context": conversation_context,
+            "active_context": active_context,
+            "trajectory": _safe_get_dict(state.get("trajectory")),
+            "turn_count": conversation_context.get("turn_count", 0) or 0,
+            "shown_companies": len(shown_companies),
+            "has_search_history": len(search_history) > 0
         },
-        
+
         # Current message and extracted fields
         "message_data": {
-            "current_message": state.get("current_message", ""),
-            "extracted_fields": state.get("extracted_fields", {}),
-            "normalized_fields": state.get("normalized_fields", {})
+            "current_message": state.get("current_message", "") or "",
+            "extracted_fields": _safe_get_dict(state.get("extracted_fields")),
+            "normalized_fields": _safe_get_dict(state.get("normalized_fields"))
         },
-        
+
         # User and session info
         "user_data": {
             "thread_id": state.get("thread_id"),
-            "authenticated": state.get("authenticated", False),
-            "profile_completeness": len(state.get("profile", {}))
+            "authenticated": state.get("authenticated", False) or False,
+            "profile_completeness": len(profile)
         }
     }
 
@@ -358,7 +402,10 @@ def _analyze_intent_factor(intent_data: Dict[str, Any], thread_id: str) -> Dict[
 
 def _analyze_semantic_factor(semantic_data: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
     """Analyze semantic analysis factor"""
-    
+
+    # HARDENING: Ensure semantic_data is a dict
+    semantic_data = _safe_get_dict(semantic_data)
+
     if not semantic_data:
         return {
             "factor_name": "semantic",
@@ -367,53 +414,57 @@ def _analyze_semantic_factor(semantic_data: Dict[str, Any], thread_id: str) -> D
             "route_preferences": {},
             "reasoning": ["no_semantic_analysis"]
         }
-    
-    action_signals = semantic_data.get("action_signals", {})
-    suggested_action = action_signals.get("suggested_action", "")
-    confidence = action_signals.get("confidence", 0.0)
-    
+
+    # HARDENING: Use safe accessors for nested dicts
+    action_signals = _safe_get_dict(semantic_data.get("action_signals"))
+    suggested_action = _safe_get_str(action_signals.get("suggested_action"), "")
+    confidence = action_signals.get("confidence", 0.0) or 0.0
+
     route_preferences = {}
     reasoning = []
-    
+
     # Map semantic action to routes
     if suggested_action in ["search", "filter", "refine"]:
         route_preferences["search"] = confidence * 0.9
         reasoning.append(f"semantic_suggests_search: {confidence:.2f}")
-        
+
     elif suggested_action == "continuation":
         route_preferences["search"] = confidence * 0.8
         reasoning.append(f"semantic_suggests_continuation: {confidence:.2f}")
-        
+
     elif suggested_action == "reference":
         route_preferences["enrichment"] = confidence * 0.9
         route_preferences["response_generation"] = confidence * 0.3
         reasoning.append(f"semantic_suggests_reference: {confidence:.2f}")
-        
+
     elif suggested_action == "clarification":
         route_preferences["clarification"] = confidence * 0.9
         reasoning.append(f"semantic_suggests_clarification: {confidence:.2f}")
-    
-    # Consider reference analysis
-    ref_analysis = semantic_data.get("reference_analysis", {})
+
+    # Consider reference analysis - HARDENING: ensure it's a dict
+    ref_analysis = _safe_get_dict(semantic_data.get("reference_analysis"))
     if ref_analysis.get("has_references", False):
-        ref_confidence = ref_analysis.get("confidence", 0.0)
+        ref_confidence = ref_analysis.get("confidence", 0.0) or 0.0
         route_preferences["enrichment"] = route_preferences.get("enrichment", 0) + (ref_confidence * 0.7)
         reasoning.append(f"has_references: {ref_confidence:.2f}")
-    
-    # Pattern detection boost
-    patterns = semantic_data.get("patterns_detected", [])
+
+    # Pattern detection boost - HARDENING: ensure patterns is a list
+    patterns = _safe_get_list(semantic_data.get("patterns_detected"))
     for pattern in patterns:
-        if "filter" in pattern:
+        pattern_str = _safe_get_str(pattern, "")
+        if "filter" in pattern_str:
             route_preferences["search"] = route_preferences.get("search", 0) + 0.1
-        elif "reference" in pattern:
+        elif "reference" in pattern_str:
             route_preferences["enrichment"] = route_preferences.get("enrichment", 0) + 0.1
-        elif "continuation" in pattern:
+        elif "continuation" in pattern_str:
             route_preferences["search"] = route_preferences.get("search", 0) + 0.1
-    
-    overall_confidence = semantic_data.get("confidence_factors", {}).get("overall_confidence", 0.0)
-    
+
+    # HARDENING: ensure confidence_factors is a dict
+    confidence_factors = _safe_get_dict(semantic_data.get("confidence_factors"))
+    overall_confidence = confidence_factors.get("overall_confidence", 0.0) or 0.0
+
     logger.debug(f"[{thread_id}] Semantic analysis: {suggested_action} -> {route_preferences}")
-    
+
     return {
         "factor_name": "semantic",
         "factor_confidence": overall_confidence,
@@ -424,7 +475,10 @@ def _analyze_semantic_factor(semantic_data: Dict[str, Any], thread_id: str) -> D
 
 def _analyze_action_factor(action_data: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
     """Analyze action inference factor"""
-    
+
+    # HARDENING: Ensure action_data is a dict
+    action_data = _safe_get_dict(action_data)
+
     if not action_data or action_data.get("error"):
         return {
             "factor_name": "action_inference",
@@ -433,23 +487,25 @@ def _analyze_action_factor(action_data: Dict[str, Any], thread_id: str) -> Dict[
             "route_preferences": {},
             "reasoning": ["no_action_inference"]
         }
-    
-    final_decision = action_data.get("final_decision", {})
+
+    # HARDENING: Use safe accessors for nested dicts
+    final_decision = _safe_get_dict(action_data.get("final_decision"))
     inferred_action = final_decision.get("action")
-    confidence = final_decision.get("confidence", 0.0)
-    
+    confidence = final_decision.get("confidence", 0.0) or 0.0
+
     route_preferences = {}
-    reasoning = final_decision.get("reasoning", [])
-    
+    # HARDENING: Ensure reasoning is a list
+    reasoning = _safe_get_list(final_decision.get("reasoning"))
+
     # Map inferred action to routes
     if inferred_action:
         action_type = inferred_action if isinstance(inferred_action, ActionType) else None
-        
+
         if action_type and action_type in ACTION_ROUTE_MAP:
             preferred_route = ACTION_ROUTE_MAP[action_type]
             route_preferences[preferred_route] = confidence * 0.9
             reasoning.append(f"inferred_action: {action_type.value if action_type else inferred_action}")
-        
+
         # Add secondary preferences
         if action_type in [ActionType.SEARCH, ActionType.NEW_SEARCH, ActionType.FILTER, ActionType.REFINE]:
             route_preferences["search"] = route_preferences.get("search", 0) + (confidence * 0.8)
@@ -457,11 +513,11 @@ def _analyze_action_factor(action_data: Dict[str, Any], thread_id: str) -> Dict[
             route_preferences["enrichment"] = route_preferences.get("enrichment", 0) + (confidence * 0.9)
         elif action_type == ActionType.CLARIFY:
             route_preferences["clarification"] = route_preferences.get("clarification", 0) + (confidence * 0.9)
-    
+
     logger.debug(f"[{thread_id}] Action analysis: {inferred_action} -> {route_preferences}")
-    
+
     return {
-        "factor_name": "action_inference", 
+        "factor_name": "action_inference",
         "factor_confidence": confidence,
         "factor_success": bool(final_decision),
         "route_preferences": route_preferences,
@@ -477,12 +533,16 @@ def _analyze_turn_classification_factor(state: Dict[str, Any], context_data: Dic
 
     This eliminates the need for post-hoc override blocks in routing.
     """
-    extraction_metadata = state.get("extraction_metadata", {})
-    turn_classification = extraction_metadata.get("turn_classification", {})
-    turn_type = turn_classification.get("turn_type", "unknown")
-    preserve_shown = turn_classification.get("preserve_shown", False)
+    # HARDENING: Ensure state and context_data are dicts
+    state = _safe_get_dict(state)
+    context_data = _safe_get_dict(context_data)
 
-    shown_companies = context_data.get("shown_companies", 0)
+    extraction_metadata = _safe_get_dict(state.get("extraction_metadata"))
+    turn_classification = _safe_get_dict(extraction_metadata.get("turn_classification"))
+    turn_type = turn_classification.get("turn_type", "unknown") or "unknown"
+    preserve_shown = turn_classification.get("preserve_shown", False) or False
+
+    shown_companies = context_data.get("shown_companies", 0) or 0
 
     route_preferences = {}
     reasoning = []
@@ -921,23 +981,32 @@ def _assess_analysis_quality(factor_analyses: Dict[str, Any], inputs: Dict[str, 
 
 def _log_routing_inputs(inputs: Dict[str, Any], thread_id: str):
     """Log routing inputs for debugging"""
-    
-    intent_data = inputs.get("intent_data", {})
-    context_data = inputs.get("context_data", {})
-    
+
+    # HARDENING: Use safe accessors
+    inputs = _safe_get_dict(inputs)
+    intent_data = _safe_get_dict(inputs.get("intent_data"))
+    context_data = _safe_get_dict(inputs.get("context_data"))
+
     logger.info(f"[{thread_id}] HYBRID ROUTING INPUTS:")
-    logger.info(f"  Intent: {intent_data.get('intent')} (confidence: {intent_data.get('confidence', 0):.2f})")
-    logger.info(f"  Turn Count: {context_data.get('turn_count', 0)}")
-    logger.info(f"  Shown Companies: {context_data.get('shown_companies', 0)}")
-    logger.info(f"  Has Search History: {context_data.get('has_search_history', False)}")
-    
-    if inputs.get("semantic_data"):
-        semantic_action = inputs["semantic_data"].get("action_signals", {}).get("suggested_action")
+    confidence = intent_data.get('confidence', 0) or 0
+    logger.info(f"  Intent: {intent_data.get('intent')} (confidence: {confidence:.2f})")
+    logger.info(f"  Turn Count: {context_data.get('turn_count', 0) or 0}")
+    logger.info(f"  Shown Companies: {context_data.get('shown_companies', 0) or 0}")
+    logger.info(f"  Has Search History: {context_data.get('has_search_history', False) or False}")
+
+    # HARDENING: Safe access to nested semantic_data
+    semantic_data = _safe_get_dict(inputs.get("semantic_data"))
+    if semantic_data:
+        action_signals = _safe_get_dict(semantic_data.get("action_signals"))
+        semantic_action = action_signals.get("suggested_action")
         if semantic_action:
             logger.info(f"  Semantic Suggestion: {semantic_action}")
-    
-    if inputs.get("action_data"):
-        inferred_action = inputs["action_data"].get("final_decision", {}).get("action")
+
+    # HARDENING: Safe access to nested action_data
+    action_data = _safe_get_dict(inputs.get("action_data"))
+    if action_data:
+        final_decision = _safe_get_dict(action_data.get("final_decision"))
+        inferred_action = final_decision.get("action")
         if inferred_action:
             action_name = inferred_action.value if isinstance(inferred_action, ActionType) else str(inferred_action)
             logger.info(f"  Inferred Action: {action_name}")
@@ -976,35 +1045,35 @@ def _gather_enhanced_inputs(state: ConversationState) -> Dict[str, Any]:
     """
     # Get basic inputs first
     basic_inputs = _gather_hybrid_inputs(state)
-    
-    # Add enhanced extraction metadata
-    extraction_metadata = state.get("extraction_metadata", {})
+
+    # HARDENING: Use safe accessors for all state access
+    extraction_metadata = _safe_get_dict(state.get("extraction_metadata"))
     enhanced_inputs = basic_inputs.copy()
-    
+
     # Enhanced intent analysis
     enhanced_inputs["intent_analysis"] = {
-        "intent": extraction_metadata.get("intent", "unclear"),
-        "confidence": extraction_metadata.get("confidence", 0.5),
-        "quality": extraction_metadata.get("quality", "medium"),
-        "method": extraction_metadata.get("method", "unknown"),
-        "agreement": extraction_metadata.get("agreement", False),
-        "calibration_factors": extraction_metadata.get("confidence_factors", [])
+        "intent": extraction_metadata.get("intent", "unclear") or "unclear",
+        "confidence": extraction_metadata.get("confidence", 0.5) or 0.5,
+        "quality": extraction_metadata.get("quality", "medium") or "medium",
+        "method": extraction_metadata.get("method", "unknown") or "unknown",
+        "agreement": extraction_metadata.get("agreement", False) or False,
+        "calibration_factors": _safe_get_list(extraction_metadata.get("confidence_factors"))
     }
-    
-    # Enhanced semantic analysis
-    semantic_analysis = state.get("semantic_analysis", {})
+
+    # Enhanced semantic analysis - HARDENING: ensure semantic_analysis is a dict
+    semantic_analysis = _safe_get_dict(state.get("semantic_analysis"))
     enhanced_inputs["semantic_analysis"] = {
-        "patterns_detected": semantic_analysis.get("patterns_detected", {}),
-        "intent_validation": semantic_analysis.get("intent_validation", {}),
-        "action_signals": semantic_analysis.get("action_signals", {}),
-        "confidence_factors": semantic_analysis.get("confidence_factors", {}),
-        "reference_analysis": semantic_analysis.get("reference_analysis", {})
+        "patterns_detected": _safe_get_dict(semantic_analysis.get("patterns_detected")),
+        "intent_validation": _safe_get_dict(semantic_analysis.get("intent_validation")),
+        "action_signals": _safe_get_dict(semantic_analysis.get("action_signals")),
+        "confidence_factors": _safe_get_dict(semantic_analysis.get("confidence_factors")),
+        "reference_analysis": _safe_get_dict(semantic_analysis.get("reference_analysis"))
     }
-    
+
     # Context richness assessment
-    context = state.get("conversation_context", {})
+    context = _safe_get_dict(state.get("conversation_context"))
     enhanced_inputs["context_richness"] = _assess_context_richness(context)
-    
+
     return enhanced_inputs
 
 def _perform_enhanced_analysis(routing_inputs: Dict[str, Any], thread_id: str, state: ConversationState = None) -> Dict[str, Any]:
@@ -1125,33 +1194,36 @@ def _assess_context_richness(context: Dict[str, Any]) -> str:
     """
     Assess the richness of conversation context for confidence calibration.
     """
+    # HARDENING: Ensure context is a dict
+    context = _safe_get_dict(context)
+
     score = 0
-    
+
     # Conversation history
-    turn_count = context.get("turn_count", 0)
+    turn_count = context.get("turn_count", 0) or 0
     if turn_count > 3:
         score += 3
     elif turn_count > 1:
         score += 1
-    
-    # Shown companies
-    shown_companies = context.get("shown_companies", [])
+
+    # Shown companies - HARDENING: ensure it's a list
+    shown_companies = _safe_get_list(context.get("shown_companies"))
     if len(shown_companies) > 5:
         score += 2
     elif len(shown_companies) > 0:
         score += 1
-    
+
     # Search history
     if context.get("last_search"):
         score += 1
-    
-    # Profile completeness
-    profile = context.get("profile", {})
+
+    # Profile completeness - HARDENING: ensure it's a dict
+    profile = _safe_get_dict(context.get("profile"))
     if len(profile) > 5:
         score += 2
     elif len(profile) > 0:
         score += 1
-    
+
     # Map score to richness level
     if score >= 6:
         return "rich_context"
@@ -1168,10 +1240,12 @@ def _check_context_requirements(requirements: List[str], routing_inputs: Dict[st
     """
     if not requirements:
         return True
-    
-    context_data = routing_inputs.get("context_data", {})
-    semantic_data = routing_inputs.get("semantic_analysis", {})
-    
+
+    # HARDENING: Use safe accessors
+    routing_inputs = _safe_get_dict(routing_inputs)
+    context_data = _safe_get_dict(routing_inputs.get("context_data"))
+    semantic_data = _safe_get_dict(routing_inputs.get("semantic_analysis"))
+
     for requirement in requirements:
         if requirement == "previous_results":
             if not context_data.get("shown_companies"):
@@ -1182,5 +1256,5 @@ def _check_context_requirements(requirements: List[str], routing_inputs: Dict[st
         elif requirement == "search_history":
             if not context_data.get("has_search_history"):
                 return False
-    
+
     return True

@@ -9,10 +9,44 @@ from graph.state import update_trajectory, get_recent_trajectory, get_context_su
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 import logging
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
+
+
+# =============================================================================
+# HARDENING: Safe accessor functions to prevent NoneType errors
+# =============================================================================
+
+def _safe_get_dict(value: Any, default: Optional[Dict] = None) -> Dict[str, Any]:
+    """
+    Safely get a dict value, returning default if value is None or not a dict.
+    Prevents "'NoneType' object has no attribute 'get'" and "'str' object has no attribute 'get'" errors.
+    """
+    if value is None or not isinstance(value, dict):
+        return default if default is not None else {}
+    return value
+
+
+def _safe_get_list(value: Any, default: Optional[list] = None) -> list:
+    """
+    Safely get a list value, returning default if value is None or not a list.
+    """
+    if value is None or not isinstance(value, list):
+        return default if default is not None else []
+    return value
+
+
+def _safe_get_str(value: Any, default: str = "") -> str:
+    """
+    Safely get a string value, returning default if value is None or not a string.
+    """
+    if value is None:
+        return default
+    return str(value)
+
+
 error_handler = get_error_handler("action_inference")
 
 # Action inference weights and thresholds
@@ -183,46 +217,49 @@ async def infer_action_from_trajectory(state: ConversationState) -> Conversation
 
 def _gather_inference_context(state: ConversationState) -> Dict[str, Any]:
     """Gather comprehensive context for action inference"""
-    
-    trajectory = state.get("trajectory", {})
-    active_context = state.get("active_context", {})
-    semantic_analysis = state.get("semantic_analysis", {})
-    conversation_context = state.get("conversation_context", {})
-    
-    # Get recent trajectory data
+
+    # HARDENING: Use safe accessors to prevent NoneType errors
+    trajectory = _safe_get_dict(state.get("trajectory"))
+    active_context = _safe_get_dict(state.get("active_context"))
+    semantic_analysis = _safe_get_dict(state.get("semantic_analysis"))
+    conversation_context = _safe_get_dict(state.get("conversation_context"))
+    extraction_metadata = _safe_get_dict(state.get("extraction_metadata"))
+
+    # Get recent trajectory data - handle None return
     recent_trajectory = get_recent_trajectory(trajectory, n=5)
-    
+    recent_trajectory = _safe_get_dict(recent_trajectory)
+
     return {
         # Trajectory analysis
-        "recent_actions": recent_trajectory.get("actions", []),
-        "recent_intents": recent_trajectory.get("intents", []),
-        "recent_entities": recent_trajectory.get("entities", []),
-        "recent_confidences": recent_trajectory.get("confidence_scores", []),
-        "recent_timestamps": recent_trajectory.get("timestamps", []),
-        
+        "recent_actions": _safe_get_list(recent_trajectory.get("actions")),
+        "recent_intents": _safe_get_list(recent_trajectory.get("intents")),
+        "recent_entities": _safe_get_list(recent_trajectory.get("entities")),
+        "recent_confidences": _safe_get_list(recent_trajectory.get("confidence_scores")),
+        "recent_timestamps": _safe_get_list(recent_trajectory.get("timestamps")),
+
         # Active context
-        "shown_companies": active_context.get("shown_companies", []),
-        "active_filters": active_context.get("active_filters", {}),
-        "search_params": active_context.get("search_params", {}),
-        "filter_stack": active_context.get("filter_stack", []),
-        
-        # Semantic signals
-        "semantic_signals": semantic_analysis.get("action_signals", {}),
-        "reference_analysis": semantic_analysis.get("reference_analysis", {}),
-        "pattern_detection": semantic_analysis.get("patterns_detected", []),
-        "similarity_scores": semantic_analysis.get("similarity_scores", {}),
-        
+        "shown_companies": _safe_get_list(active_context.get("shown_companies")),
+        "active_filters": _safe_get_dict(active_context.get("active_filters")),
+        "search_params": _safe_get_dict(active_context.get("search_params")),
+        "filter_stack": _safe_get_list(active_context.get("filter_stack")),
+
+        # Semantic signals - HARDENING: ensure these are dicts
+        "semantic_signals": _safe_get_dict(semantic_analysis.get("action_signals")),
+        "reference_analysis": _safe_get_dict(semantic_analysis.get("reference_analysis")),
+        "pattern_detection": _safe_get_list(semantic_analysis.get("patterns_detected")),
+        "similarity_scores": _safe_get_dict(semantic_analysis.get("similarity_scores")),
+
         # Conversation context
-        "turn_count": conversation_context.get("turn_count", 0),
+        "turn_count": conversation_context.get("turn_count", 0) or 0,
         "conversation_phase": conversation_context.get("conversation_phase"),
-        "search_history": conversation_context.get("search_history", []),
+        "search_history": _safe_get_list(conversation_context.get("search_history")),
         "current_search": conversation_context.get("current_search"),
-        
+
         # Current interaction
-        "current_message": state.get("current_message", ""),
-        "extracted_fields": state.get("extracted_fields", {}),
-        "current_confidence": state.get("extraction_metadata", {}).get("confidence", 0.0),
-        
+        "current_message": state.get("current_message", "") or "",
+        "extracted_fields": _safe_get_dict(state.get("extracted_fields")),
+        "current_confidence": extraction_metadata.get("confidence", 0.0) or 0.0,
+
         # Temporal context
         "timestamp": datetime.now().isoformat()
     }
@@ -326,12 +363,14 @@ def _analyze_trajectory_fit(action_type: ActionType, context: Dict[str, Any], th
         elif last_action in trajectory_indicators:  # Semantic match
             score += 0.2
     
-    # Intent pattern matching
+    # Intent pattern matching - HARDENING: ensure intent is a string before calling .lower()
     if recent_intents:
         for intent in recent_intents[-3:]:
-            for indicator in trajectory_indicators:
-                if indicator in intent.lower():
-                    score += 0.1
+            intent_str = _safe_get_str(intent, "")
+            if intent_str:
+                for indicator in trajectory_indicators:
+                    if indicator in intent_str.lower():
+                        score += 0.1
     
     # Trajectory progression analysis
     if len(recent_actions) >= 2:
@@ -383,14 +422,17 @@ def _analyze_context_fit(action_type: ActionType, context: Dict[str, Any], threa
                 
         elif requirement == "new_topic":
             # Detect topic changes in extracted entities
-            recent_entities = context.get("recent_entities", [])
-            current_entities = context.get("extracted_fields", {})
-            
+            recent_entities = _safe_get_list(context.get("recent_entities"))
+            current_entities = _safe_get_dict(context.get("extracted_fields"))
+
             if recent_entities and current_entities:
                 # Simple topic change detection
-                last_industry = recent_entities[-1].get("target_industry") if recent_entities else None
+                # HARDENING: Ensure last entity is a dict before calling .get()
+                last_entity = recent_entities[-1] if recent_entities else None
+                last_entity = _safe_get_dict(last_entity)
+                last_industry = last_entity.get("target_industry") if last_entity else None
                 current_industry = current_entities.get("target_industry")
-                
+
                 if current_industry and current_industry != last_industry:
                     score += 1.0 / total_requirements
                     
@@ -582,19 +624,22 @@ def _finalize_action_decision(analysis: Dict[str, Any], context: Dict[str, Any],
 
 def _determine_fallback_action(state: ConversationState, thread_id: str) -> str:
     """Determine fallback action when inference fails"""
-    
+
+    # HARDENING: Use safe accessors to prevent NoneType errors
     # Check semantic analysis first
-    semantic_analysis = state.get("semantic_analysis", {})
+    semantic_analysis = _safe_get_dict(state.get("semantic_analysis"))
     if semantic_analysis:
-        suggested_action = semantic_analysis.get("action_signals", {}).get("suggested_action")
+        action_signals = _safe_get_dict(semantic_analysis.get("action_signals"))
+        suggested_action = action_signals.get("suggested_action")
         if suggested_action and suggested_action != "unclear":
-            return suggested_action
-    
+            return _safe_get_str(suggested_action, ActionType.SEARCH.value)
+
     # Check if we have companies shown
-    active_context = state.get("active_context", {})
-    if active_context and len(active_context.get("shown_companies", [])) > 0:
+    active_context = _safe_get_dict(state.get("active_context"))
+    shown_companies = _safe_get_list(active_context.get("shown_companies"))
+    if len(shown_companies) > 0:
         return ActionType.CONTINUE.value
-    
+
     # Default to search
     return ActionType.SEARCH.value
 

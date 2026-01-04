@@ -10,7 +10,7 @@ from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import log_workflow_summary
 # NOTE: search_recruiters import removed - recruiters now come from parallel search in search node
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 import json
 import logging
 import statistics
@@ -93,8 +93,40 @@ VAGUE_PATTERNS = [
 ]
 
 import re
-COMPILED_FRUSTRATION = [re.compile(p, re.IGNORECASE) for p in FRUSTRATION_PATTERNS]  
+COMPILED_FRUSTRATION = [re.compile(p, re.IGNORECASE) for p in FRUSTRATION_PATTERNS]
 COMPILED_VAGUE = [re.compile(p, re.IGNORECASE) for p in VAGUE_PATTERNS]
+
+
+# =============================================================================
+# HARDENING: Safe accessor functions to prevent NoneType errors
+# =============================================================================
+
+def _safe_get_dict(value: Any, default: Optional[Dict] = None) -> Dict[str, Any]:
+    """
+    Safely get a dict value, returning default if value is None or not a dict.
+    Prevents "'NoneType' object has no attribute 'get'" and "'str' object has no attribute 'get'" errors.
+    """
+    if value is None or not isinstance(value, dict):
+        return default if default is not None else {}
+    return value
+
+
+def _safe_get_list(value: Any, default: Optional[List] = None) -> List:
+    """
+    Safely get a list value, returning default if value is None or not a list.
+    """
+    if value is None or not isinstance(value, list):
+        return default if default is not None else []
+    return value
+
+
+def _safe_get_str(value: Any, default: str = "") -> str:
+    """
+    Safely get a string value, returning default if value is None or not a string.
+    """
+    if value is None:
+        return default
+    return str(value)
 
 @track_node_execution("response")
 async def generate_contextual_response(state: ConversationState) -> ConversationState:
@@ -168,11 +200,11 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         
     except Exception as e:
         error_id = error_handler.capture_error(
-            e, 
+            e,
             thread_id=thread_id,
             context={"stage": "response_generation"}
         )
-        
+
         logger.error(f"[{thread_id}] Response generation error: {error_id}")
         
         # Graceful fallback response
@@ -229,10 +261,12 @@ def _determine_inline_display_count(
         return count
 
     # Broad search - check specificity based on search params
-    if current_search:
-        has_industry = bool(current_search.get("industry"))
-        has_location = bool(current_search.get("location"))
-        has_company_type = bool(current_search.get("company_type"))
+    # HARDENING: Ensure current_search is a dict before calling .get()
+    safe_search = _safe_get_dict(current_search)
+    if safe_search:
+        has_industry = bool(safe_search.get("industry"))
+        has_location = bool(safe_search.get("location"))
+        has_company_type = bool(safe_search.get("company_type"))
 
         # More specific search (industry + location) → 2 companies
         # Less specific (just industry or location) → 3 companies
@@ -253,15 +287,16 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     CRITICAL FIX: Always use fresh search results when available
     This fixes state corruption where cached companies were shown instead of fresh search results
     """
-    
+
+    # HARDENING: Use safe accessors to prevent NoneType errors
     # Get context to check for force_fresh_search flag
-    context = state.get("conversation_context", {})
-    force_fresh_search = context.get("force_fresh_search", False)
-    
+    context = _safe_get_dict(state.get("conversation_context"))
+    force_fresh_search = context.get("force_fresh_search", False) if context else False
+
     # Get current companies from the search
-    enriched_results = state.get("enriched_results", [])
-    query_results = state.get("query_results", {})
-    companies_from_query = query_results.get("companies", [])
+    enriched_results = _safe_get_list(state.get("enriched_results"))
+    query_results = _safe_get_dict(state.get("query_results"))
+    companies_from_query = _safe_get_list(query_results.get("companies"))
     
     # DEBUGGING: Force logging the decision path
     logger.info(f"[{thread_id}] 🔍 RESPONSE DATA SELECTION DEBUG:")
@@ -329,19 +364,20 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
             logger.info(f"[{thread_id}] ✅ First query company: {first_company} (has match_reasons: {has_match_reasons})")
     
     if companies_to_display:
-        context = state.get("conversation_context", {})
-        metadata = state.get("extraction_metadata", {})
+        # HARDENING: Use safe accessors to prevent NoneType errors
+        context = _safe_get_dict(state.get("conversation_context"))
+        metadata = _safe_get_dict(state.get("extraction_metadata"))
 
         # Get shown companies from correct context location (FIXED)
-        shown_companies = context.get("shown_companies", [])
+        shown_companies = _safe_get_list(context.get("shown_companies"))
 
         # Determine if this is a continuation
-        intent = metadata.get("intent", "")
+        intent = _safe_get_str(metadata.get("intent"), "")
         is_continuation = intent in ["get_more_results", "refine_search"]
 
         # Get user message and current search for inline count determination
-        user_message = state.get("current_message", "")
-        current_search = context.get("current_search", {})
+        user_message = _safe_get_str(state.get("current_message"), "")
+        current_search = _safe_get_dict(context.get("current_search"))
 
         # Determine how many companies to show inline (1-3)
         inline_display_count = _determine_inline_display_count(
@@ -407,15 +443,17 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
 def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     """Gather comprehensive context for response generation"""
 
-    enriched_results = state.get("enriched_results", [])
-    query_results = state.get("query_results", {})
-    metadata = state.get("extraction_metadata", {})
-    context = state.get("conversation_context", {})
-    profile = state.get("profile", {})
-    routing_decision = state.get("routing_decision", {})
+    # HARDENING: Use safe accessors to prevent NoneType errors
+    enriched_results = _safe_get_list(state.get("enriched_results"))
+    query_results = _safe_get_dict(state.get("query_results"))
+    metadata = _safe_get_dict(state.get("extraction_metadata"))
+    context = _safe_get_dict(state.get("conversation_context"))
+    profile = _safe_get_dict(state.get("profile"))
+    routing_decision = _safe_get_dict(state.get("routing_decision"))
 
     # Get search context for better continuation handling
-    search_context = context.get("search_context", {})
+    # HARDENING: context is now guaranteed to be a dict
+    search_context = _safe_get_dict(context.get("search_context"))
 
     # shown_companies: Read from conversation_context (written by post_search_context.py)
     # Contains full company objects for "tell me more" type queries
@@ -425,15 +463,16 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     # Two sources of resolution:
     # 1. reference_resolver node → state["reference_resolution"]
     # 2. turn_utils.py → extraction_metadata["turn_classification"]["signals"]["positional_resolution"]
-    reference_resolution = state.get("reference_resolution", {})
-    resolved_companies = reference_resolution.get("resolved_companies", [])
+    # HARDENING: Use safe accessors to prevent NoneType errors on nested dicts
+    reference_resolution = _safe_get_dict(state.get("reference_resolution"))
+    resolved_companies = _safe_get_list(reference_resolution.get("resolved_companies"))
 
     # Fallback: Check extraction_metadata for positional_resolution (turn_utils path)
     if not resolved_companies:
-        extraction_metadata = state.get("extraction_metadata", {})
-        turn_classification = extraction_metadata.get("turn_classification", {})
-        signals = turn_classification.get("signals", {})
-        positional_resolution = signals.get("positional_resolution", {})
+        extraction_metadata = _safe_get_dict(state.get("extraction_metadata"))
+        turn_classification = _safe_get_dict(extraction_metadata.get("turn_classification"))
+        signals = _safe_get_dict(turn_classification.get("signals"))
+        positional_resolution = _safe_get_dict(signals.get("positional_resolution"))
 
         if positional_resolution.get("resolved") and positional_resolution.get("target_company"):
             # turn_utils resolved a positional reference (e.g., "the first one")
@@ -726,21 +765,25 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
 
 def _analyze_market_context(companies: List[Dict]) -> Dict[str, Any]:
     """Analyze hiring market from company data to provide market intelligence"""
+    # HARDENING: Ensure we only process dict items and handle None values
+    valid_companies = [c for c in companies if isinstance(c, dict)]
+
     # FIX: Use `or 0` to handle both missing keys AND explicit None values
-    total_jobs = sum((c.get("active_job_count") or 0) for c in companies)
+    total_jobs = sum((c.get("active_job_count") or 0) for c in valid_companies)
 
     # Calculate hiring activity based on active_job_count (real field)
     # NOTE: Removed phantom field hiring_intent_score
-    job_counts = [(c.get("active_job_count") or 0) for c in companies]
+    job_counts = [(c.get("active_job_count") or 0) for c in valid_companies]
     avg_job_count = statistics.mean(job_counts) if job_counts else 0
 
     # FIX: Use `or {}` for career_intelligence to handle None, then `or 0.5` for score
-    skill_scores = [(c.get("career_intelligence") or {}).get("overall_match_score") or 0.5
-                    for c in companies]
+    # HARDENING: Use _safe_get_dict for career_intelligence
+    skill_scores = [(_safe_get_dict(c.get("career_intelligence"))).get("overall_match_score") or 0.5
+                    for c in valid_companies]
     avg_skill_match = statistics.mean(skill_scores) if skill_scores else 0.5
 
     # Company type distribution
-    company_types = Counter(c.get("company_type", "company") for c in companies)
+    company_types = Counter(c.get("company_type", "company") for c in valid_companies)
 
     # Market sentiment based on job count (replaced phantom hiring_intent_score)
     if avg_job_count > 50:

@@ -98,9 +98,11 @@ async def infer_action_from_trajectory(state: ConversationState) -> Conversation
             state["active_context"] = initialize_active_context()
         
         # Update trajectory with current interaction
-        current_intent = state.get("extraction_metadata", {}).get("intent", "unclear")
-        current_entities = state.get("extracted_fields", {})
-        current_confidence = state.get("extraction_metadata", {}).get("confidence", 0.0)
+        # HARDENING: Use safe dict access for extraction_metadata (could be string/None)
+        extraction_metadata = _safe_dict_get(state, "extraction_metadata", {})
+        current_intent = extraction_metadata.get("intent", "unclear") if isinstance(extraction_metadata, dict) else "unclear"
+        current_entities = _safe_dict_get(state, "extracted_fields", {})
+        current_confidence = extraction_metadata.get("confidence", 0.0) if isinstance(extraction_metadata, dict) else 0.0
         
         state["trajectory"] = update_trajectory(
             state["trajectory"],
@@ -131,8 +133,9 @@ async def infer_action_from_trajectory(state: ConversationState) -> Conversation
             "confidence": final_decision.get("confidence", 0.0),
             "reasoning": final_decision.get("reasoning", ""),
             "alternatives": [
-                {"action": a["action"].value if isinstance(a.get("action"), ActionType) else str(a.get("action", "")), "confidence": a.get("confidence", 0)}
+                {"action": a["action"].value if isinstance(a, dict) and isinstance(a.get("action"), ActionType) else str(a.get("action", "") if isinstance(a, dict) else a), "confidence": a.get("confidence", 0) if isinstance(a, dict) else 0}
                 for a in final_decision.get("alternatives", [])
+                if isinstance(a, dict)  # HARDENING: Skip non-dict alternatives
             ] if final_decision.get("alternatives") else []
         }
 
@@ -163,11 +166,11 @@ async def infer_action_from_trajectory(state: ConversationState) -> Conversation
         
     except Exception as e:
         error_id = error_handler.capture_error(
-            e, 
+            e,
             thread_id=thread_id,
             context={"stage": "action_inference"}
         )
-        
+
         logger.error(f"[{thread_id}] Action inference error: {error_id}")
         
         # Fallback to semantic analysis or basic routing
@@ -197,6 +200,25 @@ def _safe_dict_get(state: Dict, key: str, default: Any = None) -> Any:
         return default
     if isinstance(default, list) and not isinstance(value, list):
         return default
+    return value
+
+
+def _safe_get_str(value: Any, default: str = "") -> str:
+    """
+    HARDENING: Safely get a string value, returning default if value is None or not a string.
+    Prevents "'NoneType' object has no attribute 'lower'" errors.
+    """
+    if value is None:
+        return default
+    return str(value)
+
+
+def _safe_get_list(value: Any, default: list = None) -> list:
+    """
+    HARDENING: Safely get a list value, returning default if value is None or not a list.
+    """
+    if value is None or not isinstance(value, list):
+        return default if default is not None else []
     return value
 
 
@@ -299,7 +321,8 @@ def _perform_action_inference(context: Dict[str, Any], thread_id: str) -> Dict[s
         pattern_bonus = _calculate_pattern_bonus(action_type, context)
         overall_score = min(1.0, overall_score + pattern_bonus)
         
-        action_scores[action_type] = {
+        # HARDENING: Use string keys for JSON serialization (ActionType enum can't be dict key)
+        action_scores[action_type.value] = {
             "overall_score": overall_score,
             "components": score_components,
             "pattern_bonus": pattern_bonus
@@ -312,15 +335,17 @@ def _perform_action_inference(context: Dict[str, Any], thread_id: str) -> Dict[s
                     f"Te:{score_components.get('temporal_score', 0.0):.2f}, "
                     f"B:{pattern_bonus:.2f})")
     
+    # HARDENING: Use safe accessors to prevent NoneType/str errors on nested dicts
+    semantic_signals = _safe_dict_get(context, "semantic_signals", {})
     return {
         "action_scores": action_scores,
         "analysis_timestamp": datetime.now().isoformat(),
         "context_factors": {
-            "has_shown_companies": len(context.get("shown_companies", [])) > 0,
-            "has_active_filters": len(context.get("active_filters", {})) > 0,
-            "has_search_history": len(context.get("search_history", [])) > 0,
-            "trajectory_length": len(context.get("recent_actions", [])),
-            "semantic_confidence": context.get("semantic_signals", {}).get("confidence", 0.0)
+            "has_shown_companies": len(_safe_get_list(context.get("shown_companies"))) > 0,
+            "has_active_filters": len(_safe_dict_get(context, "active_filters", {})) > 0,
+            "has_search_history": len(_safe_get_list(context.get("search_history"))) > 0,
+            "trajectory_length": len(_safe_get_list(context.get("recent_actions"))),
+            "semantic_confidence": semantic_signals.get("confidence", 0.0) if isinstance(semantic_signals, dict) else 0.0
         }
     }
 
@@ -347,12 +372,14 @@ def _analyze_trajectory_fit(action_type: ActionType, context: Dict[str, Any], th
         elif last_action in trajectory_indicators:  # Semantic match
             score += 0.2
     
-    # Intent pattern matching
+    # Intent pattern matching - HARDENING: ensure intent is a string before calling .lower()
     if recent_intents:
         for intent in recent_intents[-3:]:
-            for indicator in trajectory_indicators:
-                if indicator in intent.lower():
-                    score += 0.1
+            intent_str = _safe_get_str(intent, "")
+            if intent_str:
+                for indicator in trajectory_indicators:
+                    if indicator in intent_str.lower():
+                        score += 0.1
     
     # Trajectory progression analysis
     if len(recent_actions) >= 2:
@@ -373,45 +400,54 @@ def _analyze_trajectory_fit(action_type: ActionType, context: Dict[str, Any], th
 
 def _analyze_context_fit(action_type: ActionType, context: Dict[str, Any], thread_id: str) -> float:
     """Analyze how well action fits current context state"""
-    
+
     pattern = ACTION_PATTERNS.get(action_type, {})
-    context_requirements = pattern.get("context_requirements", [])
-    
+    context_requirements = _safe_get_list(pattern.get("context_requirements") if isinstance(pattern, dict) else None)
+
     score = 0.0
     total_requirements = len(context_requirements)
-    
+
     if total_requirements == 0:
         return 0.5  # Neutral for actions with no context requirements
-    
+
     for requirement in context_requirements:
         if requirement == "has_shown_companies":
-            if len(context.get("shown_companies", [])) > 0:
+            # HARDENING: Use safe accessor for shown_companies
+            if len(_safe_get_list(context.get("shown_companies"))) > 0:
                 score += 1.0 / total_requirements
-                
+
         elif requirement == "has_search_history":
-            if len(context.get("search_history", [])) > 0:
+            # HARDENING: Use safe accessor for search_history
+            if len(_safe_get_list(context.get("search_history"))) > 0:
                 score += 1.0 / total_requirements
-                
+
         elif requirement == "refinement_criteria":
-            extracted = context.get("extracted_fields", {})
+            # HARDENING: Use safe accessor for extracted_fields
+            extracted = _safe_dict_get(context, "extracted_fields", {})
             if any(field in extracted for field in ["location", "company_size", "company_type"]):
                 score += 1.0 / total_requirements
-                
+
         elif requirement == "reference_detected":
-            ref_analysis = context.get("reference_analysis", {})
-            if ref_analysis.get("has_references", False):
+            # HARDENING: Use safe accessor for reference_analysis
+            ref_analysis = _safe_dict_get(context, "reference_analysis", {})
+            if ref_analysis.get("has_references", False) if isinstance(ref_analysis, dict) else False:
                 score += 1.0 / total_requirements
-                
+
         elif requirement == "new_topic":
             # Detect topic changes in extracted entities
-            recent_entities = context.get("recent_entities", [])
-            current_entities = context.get("extracted_fields", {})
-            
+            recent_entities = _safe_get_list(context.get("recent_entities"))
+            current_entities = _safe_dict_get(context, "extracted_fields", {})
+
             if recent_entities and current_entities:
                 # Simple topic change detection
-                last_industry = recent_entities[-1].get("target_industry") if recent_entities else None
+                # HARDENING: Ensure last entity is a dict before calling .get()
+                last_entity = recent_entities[-1] if recent_entities else None
+                if last_entity is not None and isinstance(last_entity, dict):
+                    last_industry = last_entity.get("target_industry")
+                else:
+                    last_industry = None
                 current_industry = current_entities.get("target_industry")
-                
+
                 if current_industry and current_industry != last_industry:
                     score += 1.0 / total_requirements
                     
@@ -420,32 +456,38 @@ def _analyze_context_fit(action_type: ActionType, context: Dict[str, Any], threa
             current_search = context.get("current_search")
             if current_search:
                 score += 1.0 / total_requirements
-                
+
         elif requirement == "clear_criteria":
-            extracted = context.get("extracted_fields", {})
+            # HARDENING: Use safe accessor for extracted_fields
+            extracted = _safe_dict_get(context, "extracted_fields", {})
             if len(extracted) >= 2:  # Has multiple search criteria
                 score += 1.0 / total_requirements
-    
+
     return score
 
 def _analyze_semantic_fit(action_type: ActionType, context: Dict[str, Any], thread_id: str) -> float:
     """Analyze semantic alignment with detected patterns and signals"""
-    
-    semantic_signals = context.get("semantic_signals", {})
-    pattern_detection = context.get("pattern_detection", [])
-    
+
+    # HARDENING: Use safe accessors to prevent NoneType/str errors
+    semantic_signals = _safe_dict_get(context, "semantic_signals", {})
+    pattern_detection = _safe_get_list(context.get("pattern_detection"))
+
     if not semantic_signals and not pattern_detection:
         return 0.5  # Neutral for missing semantic analysis
-    
+
     score = 0.0
-    
-    # Direct semantic signal matching
-    suggested_action = semantic_signals.get("suggested_action", "")
-    semantic_confidence = semantic_signals.get("confidence", 0.0)
-    
+
+    # Direct semantic signal matching - HARDENING: ensure semantic_signals is a dict
+    if isinstance(semantic_signals, dict):
+        suggested_action = _safe_get_str(semantic_signals.get("suggested_action"), "")
+        semantic_confidence = semantic_signals.get("confidence", 0.0) or 0.0
+    else:
+        suggested_action = ""
+        semantic_confidence = 0.0
+
     if suggested_action == action_type.value:
         score += semantic_confidence * 0.6  # Direct match, weighted by confidence
-    
+
     # Pattern-based scoring
     action_pattern_map = {
         "reference_detected": [ActionType.REFERENCE, ActionType.FILTER],
@@ -453,15 +495,17 @@ def _analyze_semantic_fit(action_type: ActionType, context: Dict[str, Any], thre
         "continuation_detected": [ActionType.CONTINUE, ActionType.SEARCH],
         "new_search_detected": [ActionType.NEW_SEARCH, ActionType.SEARCH]
     }
-    
+
     for pattern in pattern_detection:
-        if pattern in action_pattern_map:
-            if action_type in action_pattern_map[pattern]:
+        # HARDENING: ensure pattern is a string
+        pattern_str = _safe_get_str(pattern, "")
+        if pattern_str in action_pattern_map:
+            if action_type in action_pattern_map[pattern_str]:
                 score += 0.2
     
-    # Reference analysis integration
-    ref_analysis = context.get("reference_analysis", {})
-    if ref_analysis.get("has_references") and action_type == ActionType.REFERENCE:
+    # Reference analysis integration - HARDENING: ensure ref_analysis is a dict
+    ref_analysis = _safe_dict_get(context, "reference_analysis", {})
+    if isinstance(ref_analysis, dict) and ref_analysis.get("has_references") and action_type == ActionType.REFERENCE:
         score += ref_analysis.get("confidence", 0.0) * 0.3
     
     return min(1.0, score)
@@ -526,29 +570,31 @@ def _analyze_temporal_fit(action_type: ActionType, context: Dict[str, Any], thre
 
 def _calculate_pattern_bonus(action_type: ActionType, context: Dict[str, Any]) -> float:
     """Calculate bonus for strong pattern matches"""
-    
+
     pattern = ACTION_PATTERNS.get(action_type, {})
-    base_bonus = pattern.get("confidence_boost", 0.0)
-    
+    base_bonus = pattern.get("confidence_boost", 0.0) if isinstance(pattern, dict) else 0.0
+
     # Apply bonus only if multiple strong signals align
     strong_signals = 0
-    
-    # Strong semantic signal
-    semantic_signals = context.get("semantic_signals", {})
-    if (semantic_signals.get("suggested_action") == action_type.value and 
-        semantic_signals.get("confidence", 0.0) > 0.7):
-        strong_signals += 1
-    
-    # Strong reference signal
-    if action_type == ActionType.REFERENCE:
-        ref_analysis = context.get("reference_analysis", {})
-        if ref_analysis.get("confidence", 0.0) > 0.7:
+
+    # Strong semantic signal - HARDENING: ensure semantic_signals is a dict
+    semantic_signals = _safe_dict_get(context, "semantic_signals", {})
+    if isinstance(semantic_signals, dict):
+        if (semantic_signals.get("suggested_action") == action_type.value and
+            (semantic_signals.get("confidence", 0.0) or 0.0) > 0.7):
             strong_signals += 1
-    
-    # Strong context fit
-    if len(context.get("shown_companies", [])) > 0 and action_type in [ActionType.FILTER, ActionType.CONTINUE, ActionType.REFERENCE]:
+
+    # Strong reference signal - HARDENING: ensure ref_analysis is a dict
+    if action_type == ActionType.REFERENCE:
+        ref_analysis = _safe_dict_get(context, "reference_analysis", {})
+        if isinstance(ref_analysis, dict) and (ref_analysis.get("confidence", 0.0) or 0.0) > 0.7:
+            strong_signals += 1
+
+    # Strong context fit - HARDENING: ensure shown_companies is a list
+    shown_companies = _safe_get_list(context.get("shown_companies"))
+    if len(shown_companies) > 0 and action_type in [ActionType.FILTER, ActionType.CONTINUE, ActionType.REFERENCE]:
         strong_signals += 1
-    
+
     # Apply bonus if multiple signals align
     if strong_signals >= 2:
         return base_bonus
@@ -603,19 +649,22 @@ def _finalize_action_decision(analysis: Dict[str, Any], context: Dict[str, Any],
 
 def _determine_fallback_action(state: ConversationState, thread_id: str) -> str:
     """Determine fallback action when inference fails"""
-    
+
+    # HARDENING: Use safe accessors to prevent NoneType errors
     # Check semantic analysis first
-    semantic_analysis = state.get("semantic_analysis", {})
+    semantic_analysis = _safe_dict_get(state, "semantic_analysis", {})
     if semantic_analysis:
-        suggested_action = semantic_analysis.get("action_signals", {}).get("suggested_action")
+        action_signals = _safe_dict_get(semantic_analysis, "action_signals", {}) if isinstance(semantic_analysis, dict) else {}
+        suggested_action = action_signals.get("suggested_action") if isinstance(action_signals, dict) else None
         if suggested_action and suggested_action != "unclear":
-            return suggested_action
-    
+            return _safe_get_str(suggested_action, ActionType.SEARCH.value)
+
     # Check if we have companies shown
-    active_context = state.get("active_context", {})
-    if active_context and len(active_context.get("shown_companies", [])) > 0:
+    active_context = _safe_dict_get(state, "active_context", {})
+    shown_companies = _safe_get_list(active_context.get("shown_companies") if isinstance(active_context, dict) else [])
+    if len(shown_companies) > 0:
         return ActionType.CONTINUE.value
-    
+
     # Default to search
     return ActionType.SEARCH.value
 
@@ -659,18 +708,22 @@ def _categorize_confidence(confidence: float) -> str:
 
 def _log_inference_context(context: Dict[str, Any], thread_id: str):
     """Log inference context for debugging"""
-    
+
+    # HARDENING: Use safe accessors for logging
     logger.info(f"[{thread_id}] INFERENCE CONTEXT:")
-    logger.info(f"  Recent Actions: {context.get('recent_actions', [])}")
-    logger.info(f"  Recent Intents: {context.get('recent_intents', [])}")
-    logger.info(f"  Shown Companies: {len(context.get('shown_companies', []))}")
-    logger.info(f"  Active Filters: {len(context.get('active_filters', {}))}")
+    logger.info(f"  Recent Actions: {_safe_get_list(context.get('recent_actions'))}")
+    logger.info(f"  Recent Intents: {_safe_get_list(context.get('recent_intents'))}")
+    logger.info(f"  Shown Companies: {len(_safe_get_list(context.get('shown_companies')))}")
+    logger.info(f"  Active Filters: {len(_safe_dict_get(context, 'active_filters', {}))}")
     logger.info(f"  Turn Count: {context.get('turn_count', 0)}")
-    
-    semantic_signals = context.get("semantic_signals", {})
-    if semantic_signals:
-        logger.info(f"  Semantic Suggestion: {semantic_signals.get('suggested_action')} "
-                   f"(confidence: {semantic_signals.get('confidence', 0):.2f})")
+
+    # HARDENING: Use safe accessor for semantic_signals
+    semantic_signals = _safe_dict_get(context, "semantic_signals", {})
+    if semantic_signals and isinstance(semantic_signals, dict):
+        suggested_action = semantic_signals.get('suggested_action', 'unknown')
+        confidence = semantic_signals.get('confidence', 0) or 0
+        logger.info(f"  Semantic Suggestion: {suggested_action} "
+                   f"(confidence: {confidence:.2f})")
 
 def _log_inference_result(decision: Dict[str, Any], thread_id: str):
     """Log final inference result"""

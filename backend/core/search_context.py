@@ -188,10 +188,13 @@ def get_search_context(state: Dict[str, Any]) -> SearchContext:
     # Priority 2: Build from scattered legacy locations
     # This is the "messy" code we're replacing, but we need it during migration
 
-    current_search = state.get("conversation_context", {}).get("current_search", {})
-    sticky = state.get("active_context", {}).get("sticky_context", {})
-    normalized = state.get("normalized_fields", {})
-    extracted = state.get("extracted_fields", {})
+    # HARDENING: Use `or {}` to handle explicit None values (not just missing keys)
+    conv_context = state.get("conversation_context") or {}
+    current_search = (conv_context.get("current_search") if isinstance(conv_context, dict) else None) or {}
+    active_ctx = state.get("active_context") or {}
+    sticky = (active_ctx.get("sticky_context") if isinstance(active_ctx, dict) else None) or {}
+    normalized = state.get("normalized_fields") or {}
+    extracted = state.get("extracted_fields") or {}
 
     # Reconstruct SearchContext from scattered state
     # Use fallback chains one last time, then this goes away after migration
