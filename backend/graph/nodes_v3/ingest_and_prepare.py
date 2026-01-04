@@ -7,19 +7,18 @@ Entry point - user identification and state initialization.
 Merges: check_user + clear_turn_state
 LLM: None
 
-Orchestration Only - thin wrapper that calls domain functions.
+Orchestration Only - thin wrapper that calls services.
 
-Logic previously in:
-- graph/nodes/user_check.py -> domains/conversation (check_user_status)
-- graph/nodes/state_lifecycle.py -> domains/conversation (clear_turn_state)
+Architecture (2025-01-04):
+- UserService: Stateless user management (services/user_service.py)
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Phase 4: Import from domains/ (re-exports from original locations)
-from domains.conversation import check_user_status, clear_turn_state
+# Service imports (stateless business logic)
+from services.user_service import get_user_service
 
 # Import metrics and error handling
 from core.metrics import metrics_collector
@@ -61,20 +60,55 @@ async def ingest_and_prepare_node(
     try:
         logger.info(f"[{thread_id}] INGEST_AND_PREPARE: Starting")
 
-        # Step 1: Check user status (call existing function)
+        # Get user service
+        user_service = get_user_service()
+
+        # Step 1: Check user status via UserService
         metrics_collector.track_conversation_start(thread_id)
-        state = await check_user_status(state)
+        user_result = await user_service.check_user_status(
+            current_message=state.get("current_message", ""),
+            profile=state.get("profile", {}),
+            messages=state.get("messages", []),
+            conversation_context=state.get("conversation_context", {}),
+            thread_id=thread_id
+        )
+
+        # Update state with user status results
+        state["is_returning_user"] = user_result.is_returning_user
+        if user_result.user_greeting:
+            state["user_greeting"] = user_result.user_greeting
 
         # Step 2: Check if we should skip to greeting response
-        if state.get("user_greeting"):
+        if user_result.skip_to_response:
             logger.info(f"[{thread_id}] INGEST_AND_PREPARE: User greeting detected, skipping to response")
             state["_skip_to_response"] = True
             if node_tracker:
                 node_tracker.track_node_end("ingest_and_prepare", True, thread_id, state)
             return state
 
-        # Step 3: Clear turn-scoped state (call existing function)
-        state = await clear_turn_state(state)
+        # Step 3: Clear turn-scoped state via UserService
+        clear_result = await user_service.clear_turn_state(
+            routing_decision=state.get("routing_decision", {}),
+            extraction_metadata=state.get("extraction_metadata", {}),
+            enriched_results=state.get("enriched_results", []),
+            query_results=state.get("query_results"),
+            panel_data=state.get("panel_data"),
+            response=state.get("response", ""),
+            clarification_needed=state.get("clarification_needed"),
+            thread_id=thread_id
+        )
+
+        # Apply cleared state
+        if not clear_result.state_preserved:
+            state["enriched_results"] = clear_result.enriched_results
+            state["query_results"] = clear_result.query_results
+            state["panel_data"] = clear_result.panel_data
+            state["response"] = clear_result.response
+            state["clarification_needed"] = clear_result.clarification_needed
+            if clear_result.fields_cleared:
+                logger.info(f"[{thread_id}] Cleared: {', '.join(clear_result.fields_cleared)}")
+        else:
+            logger.info(f"[{thread_id}] Preserved search state ({clear_result.preserve_reason})")
 
         state["_skip_to_response"] = False
         logger.info(f"[{thread_id}] INGEST_AND_PREPARE: Complete")
