@@ -2,19 +2,24 @@
 """
 Conversation Domain - Turn Understanding + Routing
 
-Contains logic previously in:
-- graph/nodes/turn_utils/ -> turn_classification.py
-- graph/nodes/semantic_parser/ -> semantic_analysis.py
-- graph/nodes/action_inference/ -> action_inference.py
-- graph/nodes/reference_resolver/ -> reference_resolution.py
-- graph/nodes/hybrid_routing/ -> routing.py
-- graph/nodes/context_memory/ -> context_memory.py
-- graph/nodes/context_filter/ -> context_filter.py
-- graph/nodes/user_check/ -> user_identity.py
-- graph/nodes/state_lifecycle/ -> state_lifecycle.py
+MIGRATION STATUS:
+- user_identity.py: ✅ MIGRATED - delegates to services/user_service.py
+- state_lifecycle.py: ✅ MIGRATED - delegates to services/user_service.py
+- context_filter.py: delegates to services/filter_service.py
+- routing.py: delegates to services/routing_service.py
+- context_memory.py: delegates to services/context_memory_service.py
 
-Phase 5: Implementations now live here directly.
-Old graph/nodes/*/ locations contain shims that re-export from here.
+Pending migration (logic still here):
+- turn_classification.py: complex, 800+ lines
+- semantic_analysis.py: complex, 600+ lines
+- action_inference.py: complex, 700+ lines
+- reference_resolution.py: moderate, 300+ lines
+
+Current: nodes_v3 → services → domains (some services delegate here)
+Target: nodes_v3 → services (services contain logic, domains deleted)
+
+Phase 5: Implementations live here.
+Phase 6: Logic migrating to services/ (in progress)
 """
 
 # Turn classification (from turn_utils/)

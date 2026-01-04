@@ -2,14 +2,19 @@
 """
 Response Domain - Response Generation + Telemetry
 
-Contains logic previously in:
-- graph/nodes/response/ -> response.py
-- graph/nodes/enrichment/ -> enrichment.py
-- graph/nodes/feedback/ -> feedback.py
-- graph/nodes/clarification/ -> clarification.py
+MIGRATION STATUS:
+- Logic should migrate to: services/response_service.py
+- Current: nodes_v3 → services → domains (services delegate here)
+- Target: nodes_v3 → services (services contain logic, domains deleted)
 
-Phase 5: Implementations now live here directly.
-Old graph/nodes/*/ locations contain shims that re-export from here.
+Files in this module:
+- response.py: generate_contextual_response → ResponseService.generate_response
+- enrichment.py: enrich_results → ResponseService.enrich_results
+- feedback.py: process_feedback → ResponseService.process_feedback
+- clarification.py: generate_clarification → ResponseService.generate_clarification
+
+Phase 5: Implementations live here.
+Phase 6: Logic should migrate to services/response_service.py
 """
 
 # Response generation
