@@ -7,18 +7,19 @@ Filter existing shown_companies for refinement turns.
 From: context_filter (no merge, logic unchanged)
 LLM: None
 
-Orchestration Only - thin wrapper that calls domain functions.
+Orchestration Only - thin wrapper that calls service layer.
 
-Logic previously in:
-- graph/nodes/context_filter.py -> domains/conversation (filter_shown_companies)
+Architecture:
+- Service: FilterService.filter_shown_companies() handles logic
+- Node: Handles state mutation using service results
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Phase 4: Import from domains/ (re-exports from original locations)
-from domains.conversation import filter_shown_companies
+# Service layer import
+from services.filter_service import get_filter_service
 
 # Import error handling
 from middleware.error_handler import global_error_handler
@@ -52,12 +53,45 @@ async def filter_context_node(
     try:
         logger.info(f"[{thread_id}] FILTER_CONTEXT: Filtering shown companies")
 
-        # Call existing filter function
-        state = await filter_shown_companies(state)
+        # Get service instance
+        filter_service = get_filter_service()
 
-        context = state.get("conversation_context", {})
-        shown = len(context.get("shown_companies", []))
-        logger.info(f"[{thread_id}]   Filtered to: {shown} companies")
+        # Get shown companies from conversation context
+        conversation_context = state.get("conversation_context", {})
+        shown_companies = conversation_context.get("shown_companies", [])
+
+        # Call service with explicit state fields
+        result = await filter_service.filter_shown_companies(
+            shown_companies=shown_companies,
+            current_message=state.get("current_message", ""),
+            extracted_fields=state.get("extracted_fields", {}),
+            normalized_fields=state.get("normalized_fields", {}),
+            conversation_context=conversation_context,
+            thread_id=thread_id,
+        )
+
+        # Apply results to state (explicit state mutation)
+        if result.success and not result.fallback_to_search:
+            state["panel_data"] = {
+                "companies": result.filtered_companies,
+                "filter_applied": result.filter_applied,
+                "filter_criteria": result.filter_criteria,
+                "original_count": result.original_count,
+                "filtered_count": result.filtered_count,
+            }
+            state["query_results"] = {
+                "companies": result.filtered_companies,
+                "total_count": result.filtered_count,
+                "source": "context_filter",
+                "filter_criteria": result.filter_criteria,
+            }
+            state["search_completed"] = True
+            logger.info(f"[{thread_id}]   Filtered to: {result.filtered_count} companies")
+        elif result.fallback_to_search:
+            # Fallback to new search
+            state["next_action"] = "search"
+            state["context_filter_fallback"] = True
+            logger.info(f"[{thread_id}]   Falling back to search (no filterable context)")
 
         logger.info(f"[{thread_id}] FILTER_CONTEXT: Complete")
 

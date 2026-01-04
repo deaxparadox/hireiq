@@ -79,6 +79,17 @@ class FeedbackResult:
     error_id: Optional[str] = None
 
 
+@dataclass
+class ClarificationResult:
+    """Typed result from clarification service."""
+    success: bool
+    response: str = ""
+    response_type: str = "clarification"
+    clarification_metadata: Dict[str, Any] = field(default_factory=dict)
+    processing_time: float = 0.0
+    error_id: Optional[str] = None
+
+
 class ResponseService:
     """
     Stateless response service.
@@ -279,6 +290,76 @@ class ResponseService:
             logger.error(f"[{thread_id}] ResponseService.process_feedback failed: {e}")
             return FeedbackResult(
                 success=False,
+                error_id=str(e),
+            )
+
+    async def generate_clarification(
+        self,
+        clarification_needed: str,
+        extraction_metadata: Dict[str, Any],
+        conversation_context: Dict[str, Any],
+        profile: Dict[str, Any],
+        current_message: str,
+        extracted_fields: Dict[str, Any],
+        pending_clarifications: List[Dict[str, Any]],
+        turn_count: int,
+        thread_id: str = "unknown"
+    ) -> ClarificationResult:
+        """
+        Generate clarification questions for ambiguous intent.
+
+        Args:
+            clarification_needed: Type of clarification needed
+            extraction_metadata: Extraction metadata (intent, needs_clarification, etc.)
+            conversation_context: Conversation context
+            profile: User profile
+            current_message: User's message
+            extracted_fields: Extracted fields from message
+            pending_clarifications: List of pending clarification questions
+            turn_count: Current turn count
+            thread_id: Thread ID for logging
+
+        Returns:
+            ClarificationResult with clarification response
+        """
+        logger.info(f"[{thread_id}] ResponseService.generate_clarification called")
+
+        # Import here to avoid circular dependency
+        from domains.response import generate_clarification
+
+        # Build temporary state dict for existing function
+        temp_state = {
+            "clarification_needed": clarification_needed or "general",
+            "extraction_metadata": extraction_metadata or {},
+            "conversation_context": conversation_context or {},
+            "profile": profile or {},
+            "current_message": current_message or "",
+            "extracted_fields": extracted_fields or {},
+            "pending_clarifications": pending_clarifications or [],
+            "turn_count": turn_count or 0,
+            "thread_id": thread_id,
+        }
+
+        try:
+            result_state = await generate_clarification(temp_state)
+
+            response = result_state.get("response", "")
+            response_type = result_state.get("response_type", "clarification")
+            clarification_metadata = result_state.get("clarification_metadata", {})
+
+            return ClarificationResult(
+                success=True,
+                response=response,
+                response_type=response_type,
+                clarification_metadata=clarification_metadata,
+            )
+
+        except Exception as e:
+            logger.error(f"[{thread_id}] ResponseService.generate_clarification failed: {e}")
+            return ClarificationResult(
+                success=False,
+                response="What would you like to explore? I can help you find companies and opportunities.",
+                response_type="clarification",
                 error_id=str(e),
             )
 

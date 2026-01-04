@@ -7,18 +7,19 @@ Generate clarification questions.
 From: clarification (no merge, logic unchanged)
 LLM: Gemini Flash (for generating clarification)
 
-Orchestration Only - thin wrapper that calls domain functions.
+Orchestration Only - thin wrapper that calls service layer.
 
-Logic previously in:
-- graph/nodes/clarification.py -> domains/response (generate_clarification)
+Architecture:
+- Service: ResponseService.generate_clarification() handles logic
+- Node: Handles state mutation using service results
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Phase 4: Import from domains/ (re-exports from original locations)
-from domains.response import generate_clarification
+# Service layer import
+from services.response_service import get_response_service
 
 # Import error handling
 from middleware.error_handler import global_error_handler
@@ -48,12 +49,34 @@ async def clarify_user_node(
     try:
         logger.info(f"[{thread_id}] CLARIFY_USER: Generating clarification")
 
-        # Call existing clarification function
-        state = await generate_clarification(state)
+        # Get service instance
+        response_service = get_response_service()
 
-        response = state.get("response", "")
-        logger.info(f"[{thread_id}]   Clarification: {len(response)} chars")
+        # Call service with explicit state fields
+        result = await response_service.generate_clarification(
+            clarification_needed=state.get("clarification_needed", "general"),
+            extraction_metadata=state.get("extraction_metadata", {}),
+            conversation_context=state.get("conversation_context", {}),
+            profile=state.get("profile", {}),
+            current_message=state.get("current_message", ""),
+            extracted_fields=state.get("extracted_fields", {}),
+            pending_clarifications=state.get("pending_clarifications", []),
+            turn_count=state.get("turn_count", 0),
+            thread_id=thread_id,
+        )
 
+        # Apply results to state (explicit state mutation)
+        if result.success:
+            state["response"] = result.response
+            state["response_type"] = result.response_type
+            if result.clarification_metadata:
+                state["clarification_metadata"] = result.clarification_metadata
+        else:
+            # Service failed but returned fallback
+            state["response"] = result.response
+            state["response_type"] = result.response_type
+
+        logger.info(f"[{thread_id}]   Clarification: {len(result.response)} chars")
         logger.info(f"[{thread_id}] CLARIFY_USER: Complete")
 
         if node_tracker:
