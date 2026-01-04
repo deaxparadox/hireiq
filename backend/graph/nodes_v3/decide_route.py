@@ -7,26 +7,18 @@ Determine next action based on turn classification + context.
 Merges: semantic_parser + action_inference + reference_resolver + hybrid_routing
 LLM: None (95% deterministic), Gemini Flash fallback (5% ambiguous)
 
-Orchestration Only - thin wrapper that calls domain functions.
+Orchestration Only - thin wrapper that calls services.
 
-Logic previously in:
-- graph/nodes/semantic_parser.py -> domains/conversation (analyze_semantic_context)
-- graph/nodes/action_inference.py -> domains/conversation (infer_action_from_trajectory)
-- graph/nodes/reference_resolver.py -> domains/conversation (resolve_references)
-- graph/nodes/hybrid_routing.py -> domains/conversation (hybrid_intelligent_routing)
+Architecture (2025-01-04):
+- RoutingService: Stateless routing decisions (services/routing_service.py)
 """
 
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
 
-# Phase 4: Import from domains/ (re-exports from original locations)
-from domains.conversation import (
-    analyze_semantic_context,
-    infer_action_from_trajectory,
-    resolve_references,
-    hybrid_intelligent_routing,
-)
+# Service imports (stateless business logic)
+from services.routing_service import get_routing_service
 
 # Import error handling
 from middleware.error_handler import global_error_handler
@@ -62,33 +54,54 @@ async def decide_route_node(
     try:
         logger.info(f"[{thread_id}] DECIDE_ROUTE: Analyzing routing factors")
 
-        # Step 1: Semantic analysis (pattern matching, no LLM)
-        state = await analyze_semantic_context(state)
+        # Get routing service
+        routing_service = get_routing_service()
 
-        semantic = state.get("semantic_analysis", {})
-        suggested = semantic.get("action_signals", {}).get("suggested_action", "unknown")
+        # Get conversation context for shown_companies
+        conversation_context = state.get("conversation_context", {})
+        shown_companies = conversation_context.get("shown_companies", [])
+
+        # Make routing decision via RoutingService (runs all 4 phases)
+        routing_result = await routing_service.decide_route(
+            current_message=state.get("current_message", ""),
+            extraction_metadata=state.get("extraction_metadata", {}),
+            conversation_context=conversation_context,
+            normalized_fields=state.get("normalized_fields", {}),
+            extracted_fields=state.get("extracted_fields", {}),
+            shown_companies=shown_companies,
+            messages=state.get("messages", []),
+            profile=state.get("profile", {}),
+            query_results=state.get("query_results", {}),
+            thread_id=thread_id
+        )
+
+        # Update state with intermediate results
+        state["semantic_analysis"] = routing_result.semantic_analysis
+        state["action_inference"] = routing_result.action_inference
+        state["reference_resolution"] = routing_result.reference_resolution
+
+        # Log intermediate steps
+        suggested = routing_result.semantic_analysis.get("action_signals", {}).get("suggested_action", "unknown")
         logger.info(f"[{thread_id}]   Semantic suggestion: {suggested}")
 
-        # Step 2: Action inference (trajectory analysis, no LLM)
-        state = await infer_action_from_trajectory(state)
-
-        action_inference = state.get("action_inference", {})
-        inferred = action_inference.get("final_decision", {}).get("action", "unknown")
+        inferred = routing_result.action_inference.get("final_decision", {}).get("action", "unknown")
         logger.info(f"[{thread_id}]   Inferred action: {inferred}")
 
-        # Step 3: Reference resolution (positional references, optional embeddings)
-        state = await resolve_references(state)
-
-        ref_resolution = state.get("reference_resolution", {})
-        has_refs = ref_resolution.get("has_references", False)
+        has_refs = routing_result.reference_resolution.get("has_references", False)
         logger.info(f"[{thread_id}]   Has references: {has_refs}")
 
-        # Step 4: Hybrid routing decision (weighted factors, optional LLM fallback)
-        state = await hybrid_intelligent_routing(state)
+        # Update state with final routing decision
+        state["routing_decision"] = {
+            "route": routing_result.route,
+            "method": routing_result.method,
+            "confidence": routing_result.confidence,
+            "contributing_factors": routing_result.contributing_factors,
+        }
+        state["next_action"] = routing_result.route
+        state["routing_confidence"] = routing_result.confidence
 
-        routing = state.get("routing_decision", {})
-        route = routing.get("route", "response_generation")
-        confidence = routing.get("confidence", 0.0)
+        route = routing_result.route
+        confidence = routing_result.confidence
         logger.info(f"[{thread_id}]   Final route: {route} (confidence: {confidence:.3f})")
 
         logger.info(f"[{thread_id}] DECIDE_ROUTE: Complete")
