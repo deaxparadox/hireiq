@@ -7,12 +7,10 @@ Generate NL response + panel_data + telemetry.
 Merges: enrichment + response_generation + feedback
 LLM: Gemini Flash (for response generation)
 
-Orchestration Only - thin wrapper that calls domain functions.
+Orchestration Only - thin wrapper that calls services.
 
-Logic previously in:
-- graph/nodes/enrichment.py -> domains/response (enrich_results)
-- graph/nodes/response.py -> domains/response (generate_contextual_response)
-- graph/nodes/feedback.py -> domains/response (process_feedback)
+Architecture (2025-01-04):
+- ResponseService: Stateless response generation (services/response_service.py)
 """
 
 from graph.state import ConversationState, ConversationPhase
@@ -20,8 +18,8 @@ from langchain_core.messages import AIMessage
 from typing import Dict, Any
 import logging
 
-# Phase 4: Import from domains/ (re-exports from original locations)
-from domains.response import enrich_results, generate_contextual_response, process_feedback
+# Service imports (stateless business logic)
+from services.response_service import get_response_service
 
 # Import metrics
 from core.metrics import metrics_collector
@@ -80,28 +78,67 @@ async def generate_response_node(
             companies_changed                 # Company list changed
         )
 
+        # Get response service
+        response_service = get_response_service()
+
         if needs_enrichment:
             if existing_enriched:
                 logger.info(f"[{thread_id}]   Re-enriching: companies changed ({len(existing_enriched)} -> {len(companies)})")
-                # Clear stale enriched results before re-enriching
                 state["enriched_results"] = []
             logger.info(f"[{thread_id}]   Enriching {len(companies)} companies")
-            state = await enrich_results(state)
-            enriched = state.get("enriched_results", [])
+
+            # Step 1: Enrich results via ResponseService
+            enrich_result = await response_service.enrich_results(
+                companies=companies,
+                normalized_fields=state.get("normalized_fields", {}),
+                profile=state.get("profile", {}),
+                extraction_metadata=state.get("extraction_metadata", {}),
+                conversation_context=state.get("conversation_context", {}),
+                query_results=query_results,
+                thread_id=thread_id
+            )
+            state["enriched_results"] = enrich_result.enriched_results
+            state["enrichment_metadata"] = enrich_result.enrichment_metadata
+            enriched = enrich_result.enriched_results
             logger.info(f"[{thread_id}]   Enriched: {len(enriched)} companies")
 
-        # Step 2: Generate response (LLM call)
-        state = await generate_contextual_response(state)
+        # Step 2: Generate response via ResponseService (LLM call)
+        response_result = await response_service.generate_response(
+            enriched_results=state.get("enriched_results", []),
+            extraction_metadata=state.get("extraction_metadata", {}),
+            conversation_context=state.get("conversation_context", {}),
+            normalized_fields=state.get("normalized_fields", {}),
+            profile=state.get("profile", {}),
+            current_message=state.get("current_message", ""),
+            messages=state.get("messages", []),
+            query_results=state.get("query_results", {}),
+            thread_id=thread_id
+        )
+        state["response"] = response_result.response
+        state["response_type"] = response_result.response_type
+        state["panel_data"] = response_result.panel_data
+        state["response_metadata"] = {
+            "success": response_result.success,
+            "processing_time": response_result.processing_time,
+            "llm_calls": response_result.llm_calls,
+        }
 
         response = state.get("response", "")
         logger.info(f"[{thread_id}]   Response: {len(response)} chars")
 
-        # Step 3: Process feedback and metrics
+        # Step 3: Process feedback via ResponseService
         context = state.get("conversation_context", {})
         phase = context.get("conversation_phase", ConversationPhase.GREETING)
         phase_name = phase.value if hasattr(phase, 'value') else str(phase)
 
-        state = await process_feedback(state)
+        feedback_result = await response_service.process_feedback(
+            response=state.get("response", ""),
+            response_type=state.get("response_type", "generated"),
+            conversation_context=state.get("conversation_context", {}),
+            extraction_metadata=state.get("extraction_metadata", {}),
+            query_results=state.get("query_results", {}),
+            thread_id=thread_id
+        )
 
         # Track metrics
         if node_tracker:
