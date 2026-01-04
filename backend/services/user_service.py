@@ -9,9 +9,7 @@ Architecture:
 - Service: Takes explicit inputs, returns typed results (stateless)
 - Node: Handles state mutation using service results
 
-Current Implementation:
-- Delegates to domains/conversation for actual logic (bridge pattern)
-- Future: Refactor logic to be fully stateless
+Logic migrated from: domains/conversation/user_identity.py
 
 Usage:
     service = UserService()
@@ -76,11 +74,7 @@ class UserService:
     without mutating any external state. All inputs are explicit parameters,
     and results are typed dataclass objects.
 
-    Current Implementation Note:
-    Currently delegates to existing functions in domains/conversation which
-    still operate on state. This service wraps them to provide a cleaner
-    interface. Future refactoring will make the underlying implementation
-    fully stateless.
+    Logic migrated from: domains/conversation/user_identity.py
     """
 
     async def check_user_status(
@@ -106,31 +100,51 @@ class UserService:
         """
         logger.info(f"[{thread_id}] UserService.check_user_status called")
 
-        # Import here to avoid circular dependency
-        from domains.conversation import check_user_status
-
-        # Build temporary state dict for existing function
-        temp_state = {
-            "current_message": current_message,
-            "profile": profile or {},
-            "messages": messages or [],
-            "conversation_context": conversation_context or {},
-            "thread_id": thread_id,
-        }
-
         try:
-            result_state = await check_user_status(temp_state)
+            profile = profile or {}
+            messages = messages or []
+            conversation_context = conversation_context or {}
 
-            is_returning = result_state.get("is_returning_user", False)
-            greeting = result_state.get("user_greeting")
-            skip_to_response = bool(greeting)  # If greeting exists, skip to response
+            # Check if this is initialization (no current message)
+            if not current_message:
+                # Analyze user status
+                user_analysis = self._analyze_user_status(
+                    profile, messages, thread_id, conversation_context
+                )
 
-            return UserStatusResult(
-                success=True,
-                is_returning_user=is_returning,
-                user_greeting=greeting,
-                skip_to_response=skip_to_response,
-            )
+                if user_analysis["is_returning"] and (
+                    user_analysis["has_meaningful_profile"] or
+                    user_analysis["search_context"]["has_current_search"]
+                ):
+                    # Returning user with profile OR search history
+                    greeting = self._generate_returning_user_greeting(profile, user_analysis)
+                    is_returning = True
+                    logger.info(
+                        f"[{thread_id}] Returning user detected - "
+                        f"Profile: {user_analysis['profile_completeness']} fields, "
+                        f"Search context: {user_analysis['search_context']['has_current_search']}"
+                    )
+                else:
+                    # New user or minimal context
+                    greeting = self._generate_new_user_greeting(user_analysis)
+                    is_returning = False
+                    logger.info(f"[{thread_id}] New user detected")
+
+                return UserStatusResult(
+                    success=True,
+                    is_returning_user=is_returning,
+                    user_greeting=greeting,
+                    skip_to_response=True,
+                )
+            else:
+                # Regular message processing - no greeting needed
+                logger.info(f"[{thread_id}] Processing regular message")
+                return UserStatusResult(
+                    success=True,
+                    is_returning_user=bool(profile),
+                    user_greeting=None,
+                    skip_to_response=False,
+                )
 
         except Exception as e:
             logger.error(f"[{thread_id}] UserService.check_user_status failed: {e}")
@@ -141,6 +155,102 @@ class UserService:
                 skip_to_response=True,
                 error_id=str(e),
             )
+
+    def _analyze_user_status(
+        self,
+        profile: Dict[str, Any],
+        messages: List[Any],
+        thread_id: str,
+        conversation_context: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Analyze user status and conversation history with search context."""
+        profile_completeness = len([v for v in profile.values() if v])
+        has_meaningful_profile = profile_completeness >= 3
+
+        # Analyze conversation history
+        conversation_depth = len(messages)
+        has_conversation_history = conversation_depth > 2
+
+        # Analyze search context
+        current_search = conversation_context.get("current_search", {}) if conversation_context else {}
+        search_history = conversation_context.get("search_history", []) if conversation_context else []
+        shown_companies = conversation_context.get("shown_companies", []) if conversation_context else []
+
+        search_context = {
+            "has_current_search": bool(current_search),
+            "current_search": current_search,
+            "search_count": len(search_history),
+            "companies_shown": len(shown_companies),
+            "last_industry": current_search.get("industry") if current_search else None,
+            "last_location": current_search.get("location") if current_search else None
+        }
+
+        return {
+            "is_returning": has_meaningful_profile or has_conversation_history,
+            "has_meaningful_profile": has_meaningful_profile,
+            "profile_completeness": profile_completeness,
+            "conversation_depth": conversation_depth,
+            "key_profile_fields": list(profile.keys()) if profile else [],
+            "search_context": search_context
+        }
+
+    def _generate_returning_user_greeting(
+        self,
+        profile: Dict[str, Any],
+        analysis: Dict[str, Any]
+    ) -> str:
+        """Generate personalized greeting for returning user with search context."""
+        name = profile.get("name", "")
+        role = profile.get("current_role", "")
+        goal = profile.get("career_goal", "")
+        search_context = analysis.get("search_context", {})
+
+        # Start greeting
+        greeting = f"Welcome back{' ' + name if name else ''}! "
+
+        # Add search context if available
+        if search_context.get("has_current_search"):
+            last_industry = search_context.get("last_industry")
+            last_location = search_context.get("last_location")
+            companies_shown = search_context.get("companies_shown", 0)
+
+            if last_industry:
+                greeting += f"Last time you were exploring {last_industry} companies"
+                if last_location:
+                    greeting += f" in {last_location}"
+                greeting += ". "
+
+                if companies_shown > 0:
+                    greeting += f"I showed you {companies_shown} companies. "
+                    greeting += "Would you like to see more results or start a new search?"
+                else:
+                    greeting += "Would you like to continue that search or explore something different?"
+            else:
+                greeting += "Ready to continue exploring opportunities?"
+
+        elif goal and goal != role:
+            greeting += f"Ready to continue exploring {goal} opportunities? "
+            greeting += "What would you like to discover today?"
+
+        elif role:
+            greeting += f"Let's find great opportunities that match your {role} experience. "
+            greeting += "What would you like to explore?"
+
+        else:
+            greeting += "Ready to discover some amazing companies? "
+            greeting += "What would you like to explore today?"
+
+        return greeting
+
+    def _generate_new_user_greeting(self, analysis: Dict[str, Any]) -> str:
+        """Generate greeting for new user."""
+        return (
+            "Hey there! I'm Akira\n\n"
+            "I find companies in the Netherlands where you can actually get hired - "
+            "visa sponsorship, culture fit, the works. Save them, and I'll show you "
+            "matching jobs and who to contact.\n\n"
+            "What industry are you interested in?"
+        )
 
     async def clear_turn_state(
         self,
@@ -155,6 +265,11 @@ class UserService:
     ) -> ClearTurnStateResult:
         """
         Clear turn-scoped state fields unless continuing search flow.
+
+        This prevents state pollution by clearing transient fields between turns
+        while preserving conversation-scoped data like search history.
+
+        Logic migrated from: domains/conversation/state_lifecycle.py
 
         Args:
             routing_decision: Last routing decision
@@ -171,29 +286,15 @@ class UserService:
         """
         logger.info(f"[{thread_id}] UserService.clear_turn_state called")
 
-        # Import here to avoid circular dependency
-        from domains.conversation import clear_turn_state
-
-        # Build temporary state dict for existing function
-        temp_state = {
-            "routing_decision": routing_decision or {},
-            "extraction_metadata": extraction_metadata or {},
-            "enriched_results": enriched_results or [],
-            "query_results": query_results,
-            "panel_data": panel_data,
-            "response": response or "",
-            "clarification_needed": clarification_needed,
-            "thread_id": thread_id,
-        }
-
         try:
-            result_state = await clear_turn_state(temp_state)
-
             # Determine what was cleared/preserved
             last_route = routing_decision.get("route") if routing_decision else None
             current_intent = extraction_metadata.get("intent") if extraction_metadata else None
 
+            # Routes that indicate active search flow (preserve search data)
             search_routes = ["search", "context_filter", "enrichment"]
+
+            # Intents that indicate search continuation (preserve search data)
             continuation_intents = ["get_more_results", "search_companies"]
 
             should_preserve = (
@@ -202,6 +303,10 @@ class UserService:
             )
 
             if should_preserve:
+                logger.info(
+                    f"[{thread_id}] Preserved search state "
+                    f"(last_route={last_route}, intent={current_intent})"
+                )
                 return ClearTurnStateResult(
                     success=True,
                     fields_cleared=[],
@@ -214,9 +319,29 @@ class UserService:
                     clarification_needed=clarification_needed,
                 )
             else:
+                # Determine which fields are being cleared
+                fields_cleared = []
+                if enriched_results:
+                    fields_cleared.append("enriched_results")
+                if query_results:
+                    fields_cleared.append("query_results")
+                if panel_data:
+                    fields_cleared.append("panel_data")
+                if response:
+                    fields_cleared.append("response")
+                if clarification_needed:
+                    fields_cleared.append("clarification_needed")
+
+                if fields_cleared:
+                    logger.info(
+                        f"[{thread_id}] Cleared turn-scoped fields: {', '.join(fields_cleared)}"
+                    )
+                else:
+                    logger.debug(f"[{thread_id}] No turn-scoped fields to clear")
+
                 return ClearTurnStateResult(
                     success=True,
-                    fields_cleared=["enriched_results", "query_results", "panel_data", "response", "clarification_needed"],
+                    fields_cleared=fields_cleared,
                     state_preserved=False,
                     enriched_results=[],
                     query_results=None,
@@ -231,6 +356,31 @@ class UserService:
                 success=False,
                 error_id=str(e),
             )
+
+    def get_turn_scoped_summary(
+        self,
+        enriched_results: List[Dict[str, Any]],
+        query_results: Optional[Dict[str, Any]],
+        panel_data: Optional[Dict[str, Any]],
+        response: str,
+        clarification_needed: Optional[Dict[str, Any]],
+        routing_decision: Optional[Dict[str, Any]],
+        extraction_metadata: Optional[Dict[str, Any]]
+    ) -> Dict[str, Any]:
+        """
+        Get summary of turn-scoped state for debugging.
+
+        Logic migrated from: domains/conversation/state_lifecycle.py
+        """
+        return {
+            "enriched_results_count": len(enriched_results or []),
+            "has_query_results": bool(query_results),
+            "has_panel_data": bool(panel_data),
+            "has_response": bool(response),
+            "has_clarification": bool(clarification_needed),
+            "last_route": routing_decision.get("route") if routing_decision else None,
+            "current_intent": extraction_metadata.get("intent") if extraction_metadata else None
+        }
 
 
 # Singleton instance for convenience

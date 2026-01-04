@@ -2,17 +2,8 @@
 """
 Turn-scoped state lifecycle management.
 
-Contains logic previously in: graph/nodes/state_lifecycle/state_lifecycle.py
-
-Prevents state pollution by clearing transient fields between turns while preserving
-conversation-scoped data like search history and profile information.
-
-This solves CRITICAL #1, #5, and MAJOR #1 from ARCHITECTURE_AUDIT.md:
-- enriched_results never cleared → old companies persist forever
-- Enrichment always runs → response contamination
-- No state lifecycle management → everything persists
-
-Reference: IMPLEMENTATION_PLAN.md Target 1
+DEPRECATED: Logic has been migrated to services/user_service.py
+This file now delegates to UserService for backwards compatibility.
 """
 
 from graph.state import ConversationState
@@ -21,7 +12,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# Fields that should be cleared each turn unless continuing a search flow
+# Constants kept for backwards compatibility
 TURN_SCOPED_FIELDS = {
     "enriched_results": [],
     "query_results": None,
@@ -29,86 +20,66 @@ TURN_SCOPED_FIELDS = {
     "response": "",
     "clarification_needed": None
 }
-
-# Routes that indicate active search flow (preserve search data)
 SEARCH_ROUTES = ["search", "context_filter", "enrichment"]
-
-# Intents that indicate search continuation (preserve search data)
 CONTINUATION_INTENTS = ["get_more_results", "search_companies"]
 
 
 async def clear_turn_state(state: ConversationState) -> ConversationState:
     """
-    Clear transient fields unless continuing search flow
+    Clear transient fields unless continuing search flow.
 
-    This node runs after check_user and before extraction to ensure each turn
-    starts with a clean slate, preventing old search results from contaminating
-    new queries.
-
-    Preservation logic:
-    - IF last route was search/enrichment OR current intent is continuation
-      → PRESERVE search data (enriched_results, query_results, panel_data)
-    - ELSE → CLEAR all turn-scoped fields
-
-    Args:
-        state: Current conversation state
-
-    Returns:
-        Updated state with cleared or preserved fields
+    DEPRECATED: Delegates to services/user_service.py
     """
     thread_id = state.get("thread_id", "unknown")
 
-    # Check if last turn was search-related
-    last_route = state.get("routing_decision", {}).get("route")
+    try:
+        # Import service (avoid circular import at module level)
+        from services.user_service import get_user_service
 
-    # Check current intent (may be set from previous extraction)
-    current_intent = state.get("extraction_metadata", {}).get("intent")
+        service = get_user_service()
 
-    # Determine if we should preserve search state
-    should_preserve = (
-        last_route in SEARCH_ROUTES or
-        current_intent in CONTINUATION_INTENTS
-    )
-
-    if not should_preserve:
-        # Clear turn-scoped fields
-        cleared_fields = []
-        for field, default_value in TURN_SCOPED_FIELDS.items():
-            if state.get(field) != default_value:
-                cleared_fields.append(field)
-                state[field] = default_value
-
-        if cleared_fields:
-            logger.info(
-                f"[{thread_id}] Cleared turn-scoped fields: {', '.join(cleared_fields)}"
-            )
-        else:
-            logger.debug(f"[{thread_id}] No turn-scoped fields to clear")
-    else:
-        logger.info(
-            f"[{thread_id}] Preserved search state "
-            f"(last_route={last_route}, intent={current_intent})"
+        # Call service with explicit inputs
+        result = await service.clear_turn_state(
+            routing_decision=state.get("routing_decision", {}),
+            extraction_metadata=state.get("extraction_metadata", {}),
+            enriched_results=state.get("enriched_results", []),
+            query_results=state.get("query_results"),
+            panel_data=state.get("panel_data"),
+            response=state.get("response", ""),
+            clarification_needed=state.get("clarification_needed"),
+            thread_id=thread_id,
         )
 
-    return state
+        # Apply results to state
+        if not result.state_preserved:
+            state["enriched_results"] = result.enriched_results
+            state["query_results"] = result.query_results
+            state["panel_data"] = result.panel_data
+            state["response"] = result.response
+            state["clarification_needed"] = result.clarification_needed
+
+        return state
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] clear_turn_state error: {e}")
+        return state
 
 
 def get_turn_scoped_summary(state: ConversationState) -> Dict[str, Any]:
     """
-    Get summary of turn-scoped state for debugging
+    Get summary of turn-scoped state for debugging.
 
-    Args:
-        state: Current conversation state
-
-    Returns:
-        Dictionary with counts and status of turn-scoped fields
+    DEPRECATED: Delegates to services/user_service.py
     """
-    return {
-        "enriched_results_count": len(state.get("enriched_results", [])),
-        "has_query_results": bool(state.get("query_results")),
-        "has_panel_data": bool(state.get("panel_data")),
-        "has_response": bool(state.get("response")),
-        "has_clarification": bool(state.get("clarification_needed")),
-        "last_route": state.get("routing_decision", {}).get("route"),
-        "current_intent": state.get("extraction_metadata", {}).get("intent")
-    }
+    from services.user_service import get_user_service
+
+    service = get_user_service()
+    return service.get_turn_scoped_summary(
+        enriched_results=state.get("enriched_results", []),
+        query_results=state.get("query_results"),
+        panel_data=state.get("panel_data"),
+        response=state.get("response", ""),
+        clarification_needed=state.get("clarification_needed"),
+        routing_decision=state.get("routing_decision"),
+        extraction_metadata=state.get("extraction_metadata"),
+    )
