@@ -50,6 +50,8 @@ def pytest_collection_modifyitems(config, items):
         pytest -m "unit"              # Only unit tests
         pytest -m "e2e"               # Only e2e tests
         pytest -m "e2e and not slow"  # E2E but not slow ones
+        pytest -m "llm"               # Only LLM tests (explicit opt-in)
+        RUN_LLM_TESTS=true pytest     # Include LLM tests
     """
     # Check if we're in CI mode (skip slow tests by default)
     if os.environ.get("CI") == "true":
@@ -58,6 +60,19 @@ def pytest_collection_modifyitems(config, items):
             if "slow" in item.keywords and "e2e" in item.keywords:
                 # Only skip if both slow AND e2e
                 item.add_marker(skip_slow)
+
+    # Skip LLM tests unless explicitly requested
+    # LLM tests require actual API calls and are expensive
+    run_llm_tests = os.environ.get("RUN_LLM_TESTS", "").lower() == "true"
+    user_selected_llm = config.option.markexpr and "llm" in config.option.markexpr
+
+    if not run_llm_tests and not user_selected_llm:
+        skip_llm = pytest.mark.skip(
+            reason="LLM tests skipped by default. Set RUN_LLM_TESTS=true or use -m llm to run."
+        )
+        for item in items:
+            if "llm" in item.keywords:
+                item.add_marker(skip_llm)
 
 
 # ============================================================================

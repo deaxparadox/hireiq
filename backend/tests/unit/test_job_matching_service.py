@@ -104,7 +104,8 @@ class TestComputeJobRelevanceReason:
 
     def test_matches_origin_uses_skills(self):
         """Matches origin should fall back to skills if no target_role match."""
-        job = {"title": "Backend Engineer", "requirements": "Python, Django", "description": ""}
+        # Note: code uses 'required_skills' (list) not 'requirements' (string)
+        job = {"title": "Backend Engineer", "required_skills": ["Python", "Django"], "description": ""}
         user_profile = {"target_role": "Frontend Developer", "skills": ["Python", "Django", "FastAPI"]}
 
         reason = compute_job_relevance_reason(
@@ -224,7 +225,8 @@ class TestChatFallbackToProfile:
 
     def test_chat_fallback_to_skills(self):
         """When chat query doesn't match, should try profile skills."""
-        job = {"title": "Backend Developer", "requirements": "Python, Django", "description": ""}
+        # Note: code uses 'required_skills' (list) not 'requirements' (string)
+        job = {"title": "Backend Developer", "required_skills": ["Python", "Django"], "description": ""}
         search_context = {"query": "underwater basket weaving", "origin": "chat"}
         user_profile = {"skills": ["Python", "Django"]}
 
