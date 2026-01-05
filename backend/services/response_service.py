@@ -101,6 +101,7 @@ class ClarificationResult:
     response: str = ""
     response_type: str = "clarification"
     clarification_metadata: Dict[str, Any] = field(default_factory=dict)
+    pending_clarifications_updated: List[Dict[str, Any]] = field(default_factory=list)
     processing_time: float = 0.0
     error_id: Optional[str] = None
 
@@ -597,6 +598,9 @@ Summary:"""
         """
         Generate clarification questions for ambiguous intent.
 
+        Stateless implementation - returns all data needed for state updates.
+        Logic migrated from: domains/response/clarification.py
+
         Args:
             clarification_needed: Type of clarification needed
             extraction_metadata: Extraction metadata (intent, needs_clarification, etc.)
@@ -609,38 +613,74 @@ Summary:"""
             thread_id: Thread ID for logging
 
         Returns:
-            ClarificationResult with clarification response
+            ClarificationResult with clarification response and updated pending clarifications
         """
         logger.info(f"[{thread_id}] ResponseService.generate_clarification called")
-
-        # Import here to avoid circular dependency
-        from domains.response import generate_clarification
-
-        # Build temporary state dict for existing function
-        temp_state = {
-            "clarification_needed": clarification_needed or "general",
-            "extraction_metadata": extraction_metadata or {},
-            "conversation_context": conversation_context or {},
-            "profile": profile or {},
-            "current_message": current_message or "",
-            "extracted_fields": extracted_fields or {},
-            "pending_clarifications": pending_clarifications or [],
-            "turn_count": turn_count or 0,
-            "thread_id": thread_id,
-        }
+        start_time = datetime.now()
 
         try:
-            result_state = await generate_clarification(temp_state)
+            metadata = extraction_metadata or {}
+            updated_pending = list(pending_clarifications) if pending_clarifications else []
 
-            response = result_state.get("response", "")
-            response_type = result_state.get("response_type", "clarification")
-            clarification_metadata = result_state.get("clarification_metadata", {})
+            # Check for context-aware clarification needs
+            if metadata.get("needs_clarification"):
+                logger.info(f"[{thread_id}] ResponseService: generating contextual clarification")
+                result = self._generate_contextual_clarification(
+                    metadata, conversation_context, thread_id
+                )
+                processing_time = (datetime.now() - start_time).total_seconds()
+                return ClarificationResult(
+                    success=True,
+                    response=result["response"],
+                    response_type="clarification",
+                    clarification_metadata=result.get("metadata", {}),
+                    pending_clarifications_updated=updated_pending,
+                    processing_time=processing_time
+                )
+
+            # Try multi-turn clarification first
+            clarification_text, updated_pending = self._create_pending_clarifications(
+                extracted_fields, pending_clarifications, turn_count, thread_id
+            )
+
+            if clarification_text:
+                logger.info(f"[{thread_id}] ResponseService: using multi-turn clarification")
+                processing_time = (datetime.now() - start_time).total_seconds()
+                return ClarificationResult(
+                    success=True,
+                    response=clarification_text,
+                    response_type="clarification",
+                    clarification_metadata={"type": "multi_turn"},
+                    pending_clarifications_updated=updated_pending,
+                    processing_time=processing_time
+                )
+
+            # Fallback to traditional clarification based on type
+            clarification_type = clarification_needed or "general"
+            logger.info(f"[{thread_id}] ResponseService: generating {clarification_type} clarification")
+
+            if clarification_type == "new_search_prompt":
+                response = self._generate_new_search_prompt()
+            elif clarification_type == "search_criteria":
+                response = await self._generate_search_criteria_clarification(
+                    conversation_context, profile, thread_id
+                )
+            elif clarification_type == "which_company":
+                response = self._generate_company_clarification()
+            elif clarification_type == "understand_intent":
+                response = await self._generate_intent_clarification(current_message, thread_id)
+            else:
+                response = self._generate_general_clarification()
+
+            processing_time = (datetime.now() - start_time).total_seconds()
 
             return ClarificationResult(
                 success=True,
                 response=response,
-                response_type=response_type,
-                clarification_metadata=clarification_metadata,
+                response_type="clarification",
+                clarification_metadata={"type": clarification_type},
+                pending_clarifications_updated=updated_pending,
+                processing_time=processing_time
             )
 
         except Exception as e:
@@ -649,8 +689,246 @@ Summary:"""
                 success=False,
                 response="What would you like to explore? I can help you find companies and opportunities.",
                 response_type="clarification",
-                error_id=str(e),
+                error_id=str(e)
             )
+
+    def _generate_contextual_clarification(
+        self,
+        metadata: Dict[str, Any],
+        conversation_context: Dict[str, Any],
+        thread_id: str
+    ) -> Dict[str, Any]:
+        """Generate smart clarifications for ambiguous intents. Stateless helper."""
+        clarification_context = metadata.get("clarification_context", {})
+        reason = clarification_context.get("reason", "")
+        current = clarification_context.get("current", {})
+        new_context = clarification_context.get("new", {})
+
+        if reason == "location_after_industry":
+            industry = current.get("industry", "companies")
+            location = new_context.get("location", "that location")
+            response = f"""I see you're interested in {location}. Would you like to:
+
+1. See **{industry} companies** specifically in {location}
+2. See **all types of companies** in {location} (new search)
+
+Just let me know which you prefer, or tell me more about what you're looking for!"""
+
+        elif reason == "industry_after_location":
+            location = current.get("location", "that location")
+            industry = new_context.get("industry", "that industry")
+            response = f"""I notice you mentioned {industry}. Would you like to:
+
+1. See **{industry} companies** in {location} (refining current search)
+2. See **{industry} companies** anywhere (new search)
+
+Which would be more helpful?"""
+
+        elif reason == "no_previous_search":
+            response = """I'd be happy to show you more companies! However, I don't have a previous search to continue from.
+
+Could you tell me what type of companies you're interested in? For example:
+- An industry (like "AI companies" or "fintech startups")
+- A location (like "companies in Amsterdam")
+- A company type (like "scale-ups" or "remote-first companies")"""
+
+        else:
+            response = """I want to make sure I understand what you're looking for. Could you clarify:
+
+Are you looking to:
+- Continue exploring the same type of companies?
+- Refine your current search with additional criteria?
+- Start a completely new search?
+
+Just let me know what would be most helpful!"""
+
+        logger.info(f"[{thread_id}] ResponseService: generated contextual clarification for reason: {reason}")
+
+        return {
+            "response": response,
+            "metadata": {
+                "reason": reason,
+                "generated_at": datetime.now().isoformat(),
+                "context": clarification_context
+            }
+        }
+
+    def _create_pending_clarifications(
+        self,
+        extracted_fields: Dict[str, Any],
+        pending_clarifications: List[Dict[str, Any]],
+        turn_count: int,
+        thread_id: str
+    ) -> tuple:
+        """
+        Create pending clarification questions for missing fields.
+        Returns (clarification_text, updated_pending_list).
+        """
+        extracted = extracted_fields or {}
+        pending = list(pending_clarifications) if pending_clarifications else []
+
+        # Detect what's missing for search
+        missing_fields = []
+        if not extracted.get("target_industry"):
+            missing_fields.append(("target_industry", "What industry are you interested in?"))
+        if not extracted.get("location"):
+            missing_fields.append(("location", "What location are you looking for?"))
+
+        # Check for existing open questions
+        open_questions = [c for c in pending if c.get("status") == "open"]
+
+        if open_questions:
+            logger.info(f"[{thread_id}] ResponseService: repeating existing clarification: {open_questions[0]['question_id']}")
+            return open_questions[0]["question_text"], pending
+
+        # Create new clarification if we have missing fields
+        if missing_fields:
+            field_name, question_text = missing_fields[0]  # Ask one at a time
+            question_id = f"q{turn_count}_{field_name}"
+
+            new_clarification = {
+                "question_id": question_id,
+                "asked_field": field_name,
+                "question_text": question_text,
+                "asked_at_turn": turn_count,
+                "status": "open"
+            }
+
+            pending.append(new_clarification)
+            logger.info(f"[{thread_id}] ResponseService: created clarification {question_id} for field '{field_name}'")
+            return question_text, pending
+
+        return None, pending
+
+    def _generate_new_search_prompt(self) -> str:
+        """Generate prompt for new search request."""
+        return (
+            "Perfect! Let's start a fresh search. What are you looking for?\n\n"
+            "You can search by:\n"
+            "• **Industry** → 'FinTech companies' or 'Music Technology'\n"
+            "• **Location** → 'Companies in Amsterdam' or 'Remote opportunities'\n"
+            "• **Company type** → 'Startups' or 'Enterprise companies'\n"
+            "• **Combination** → 'FinTech startups in London'\n\n"
+            "What interests you most?"
+        )
+
+    async def _generate_search_criteria_clarification(
+        self,
+        context: Dict[str, Any],
+        profile: Dict[str, Any],
+        thread_id: str
+    ) -> str:
+        """Generate search criteria clarification using LLM."""
+        from core.llm import llm
+        import json
+
+        profile_context = json.dumps(profile, indent=2) if profile else "No profile information yet"
+
+        prompt = f"""Generate a helpful clarification question for a user who wants to search for companies but hasn't provided enough criteria.
+
+USER PROFILE:
+{profile_context}
+
+CONVERSATION CONTEXT:
+- Turn count: {context.get('turn_count', 0) if context else 0}
+- Previous searches: {len(context.get('search_history', [])) if context else 0}
+
+Generate a question that:
+1. Asks for specific search criteria (industry, location, company type)
+2. Gives concrete examples
+3. Is encouraging and helpful
+4. Takes their profile into account if available
+
+Keep it conversational and action-oriented."""
+
+        try:
+            response = await llm.ainvoke(prompt)
+            return response.content.strip()
+        except Exception as e:
+            logger.warning(f"[{thread_id}] ResponseService: LLM clarification failed: {e}")
+            return (
+                "What kind of companies are you looking for? You can tell me:\n"
+                "• An industry (e.g., 'fintech', 'sustainability', 'robotics')\n"
+                "• A location (e.g., 'Amsterdam', 'remote', 'Berlin')\n"
+                "• A company type (e.g., 'startups', 'enterprises')\n"
+                "• Or combine them (e.g., 'AI startups in London')"
+            )
+
+    def _generate_company_clarification(self) -> str:
+        """Generate company-specific clarification."""
+        return (
+            "Which company would you like to know more about?\n"
+            "Just tell me the company name and I'll find information for you."
+        )
+
+    async def _generate_intent_clarification(self, message: str, thread_id: str) -> str:
+        """Generate intent clarification using LLM."""
+        from core.llm import llm
+
+        prompt = f"""The user said: "{message}"
+
+I'm not sure what they want to do. Generate a helpful response that:
+1. Acknowledges their message
+2. Explains what I can help with
+3. Gives specific examples
+4. Asks a clarifying question
+
+Keep it friendly and helpful."""
+
+        try:
+            response = await llm.ainvoke(prompt)
+            return response.content.strip()
+        except Exception as e:
+            logger.warning(f"[{thread_id}] ResponseService: LLM intent clarification failed: {e}")
+            return (
+                "I want to help you find great opportunities! You can:\n"
+                "• Search for companies: 'show me companies in solar energy'\n"
+                "• Explore by location: 'tech companies in Paris'\n"
+                "• Get specific: 'tell me about Tesla'\n"
+                "• Or share your background and I'll guide you\n\n"
+                "What would you like to do?"
+            )
+
+    def _generate_general_clarification(self) -> str:
+        """Generate enhanced general clarification with helpful examples."""
+        clarifications = [
+            "I'd love to help you find the perfect career opportunity! To give you the most relevant suggestions, could you be more specific?\n\n💡 For example:\n• 'Show me fintech companies in London'\n• 'Find AI startups for software engineers'\n• 'I'm looking for healthcare companies in Amsterdam'\n\nWhat industry, location, or type of role interests you most?",
+
+            "Great! I'm here to help you discover amazing companies. To provide the best matches, I need to understand what you're looking for.\n\n🎯 Try being more specific like:\n• 'Find remote-friendly startups in Europe'\n• 'Show me companies that use Python and React'\n• 'I want to work at a Series B fintech company'\n\nWhat would you like to focus on?",
+
+            "I'm excited to help you find your next career move! To give you tailored suggestions, could you share more details?\n\n💼 Some helpful details might be:\n• Industry (fintech, healthcare, AI, etc.)\n• Location preference (London, San Francisco, remote)\n• Company stage (startup, scaleup, enterprise)\n• Your background or role\n\nWhat matters most to you in your search?"
+        ]
+
+        # Simple rotation based on current time
+        index = datetime.now().minute % len(clarifications)
+        return clarifications[index]
+
+    def should_request_clarification(
+        self,
+        extraction_metadata: Dict[str, Any],
+        clarification_confidence_min: float = 0.3
+    ) -> bool:
+        """
+        Determine if clarification should be requested.
+        Stateless helper for routing decisions.
+        """
+        metadata = extraction_metadata or {}
+
+        # Check for explicit clarification need
+        if metadata.get("needs_clarification"):
+            return True
+
+        # Check for ambiguous intent
+        intent = metadata.get("intent", "")
+        if intent == "ambiguous_refinement":
+            return True
+
+        # Check for very low confidence
+        confidence = metadata.get("confidence", 0.0)
+        if confidence < clarification_confidence_min and intent != "greeting":
+            return True
+
+        return False
 
 
 # Singleton instance for convenience

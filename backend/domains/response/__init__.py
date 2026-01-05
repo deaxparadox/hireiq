@@ -4,9 +4,9 @@ Response Domain - Response Generation + Telemetry
 
 MIGRATION STATUS:
 - feedback.py: ✅ MIGRATED - delegates to services/response_service.py
+- clarification.py: ✅ MIGRATED - delegates to services/response_service.py
 - response.py: ⏳ PENDING - generate_contextual_response → ResponseService.generate_response
 - enrichment.py: ⏳ PENDING - enrich_results → ResponseService.enrich_results
-- clarification.py: ⏳ PENDING - generate_clarification → ResponseService.generate_clarification
 
 Current: nodes_v3 → services → domains (services delegate here)
 Target: nodes_v3 → services (services contain logic, domains deleted)
