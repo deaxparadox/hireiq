@@ -10,11 +10,11 @@ Tests verify:
 
 import pytest
 from graph.nodes import turn_utils
-# NOTE: We must patch domains.conversation.turn_classification (not turn_utils)
+# NOTE: We must patch services.turn_classification_service (not turn_utils)
 # because classify_turn_with_fallback() calls classify_turn_structural() via
 # local module reference. The turn_utils shim only re-exports; patching it
 # doesn't intercept calls within the actual implementation module.
-from domains.conversation import turn_classification
+from services import turn_classification_service as turn_classification
 
 
 @pytest.fixture

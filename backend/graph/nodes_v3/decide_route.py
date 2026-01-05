@@ -10,7 +10,10 @@ LLM: None (95% deterministic), Gemini Flash fallback (5% ambiguous)
 Orchestration Only - thin wrapper that calls services.
 
 Architecture (2025-01-04):
-- RoutingService: Stateless routing decisions (services/routing_service.py)
+- SemanticAnalysisService: Pattern matching, dimension detection (services/semantic_analysis_service.py)
+- ActionInferenceService: Trajectory-based action inference (services/action_inference_service.py)
+- ReferenceResolutionService: Company reference resolution (services/reference_resolution_service.py)
+- RoutingService: Final hybrid routing decisions (services/routing_service.py)
 """
 
 from graph.state import ConversationState
@@ -19,6 +22,9 @@ import logging
 
 # Service imports (stateless business logic)
 from services.routing_service import get_routing_service
+from services.semantic_analysis_service import get_semantic_analysis_service
+from services.action_inference_service import get_action_inference_service
+from services.reference_resolution_service import get_reference_resolution_service
 
 # Import error handling
 from middleware.error_handler import global_error_handler
@@ -54,48 +60,143 @@ async def decide_route_node(
     try:
         logger.info(f"[{thread_id}] DECIDE_ROUTE: Analyzing routing factors")
 
-        # Get routing service
-        routing_service = get_routing_service()
+        # Extract common state values
+        current_message = state.get("current_message", "")
+        conversation_context = state.get("conversation_context", {}) or {}
+        extracted_fields = state.get("extracted_fields", {}) or {}
+        normalized_fields = state.get("normalized_fields", {}) or {}
+        extraction_metadata = state.get("extraction_metadata", {}) or {}
+        messages = state.get("messages", []) or []
+        profile = state.get("profile", {}) or {}
+        trajectory = state.get("trajectory", {}) or {}
+        active_context = state.get("active_context", {}) or {}
+        search_context = state.get("search_context", {}) or {}
+        shown_companies = conversation_context.get("shown_companies", []) or []
 
-        # Get conversation context for shown_companies
-        conversation_context = state.get("conversation_context", {})
-        shown_companies = conversation_context.get("shown_companies", [])
-
-        # Make routing decision via RoutingService (runs all 4 phases)
-        routing_result = await routing_service.decide_route(
-            current_message=state.get("current_message", ""),
-            extraction_metadata=state.get("extraction_metadata", {}),
+        # =====================================================================
+        # Phase 1: Semantic Analysis
+        # =====================================================================
+        logger.info(f"[{thread_id}]   Phase 1: Semantic analysis")
+        semantic_service = get_semantic_analysis_service()
+        semantic_result = await semantic_service.analyze(
+            current_message=current_message,
+            extracted_fields=extracted_fields,
             conversation_context=conversation_context,
-            normalized_fields=state.get("normalized_fields", {}),
-            extracted_fields=state.get("extracted_fields", {}),
-            shown_companies=shown_companies,
-            messages=state.get("messages", []),
-            profile=state.get("profile", {}),
-            query_results=state.get("query_results", {}),
+            messages=messages,
             thread_id=thread_id
         )
 
-        # Update state with intermediate results
-        state["semantic_analysis"] = routing_result.semantic_analysis
-        state["action_inference"] = routing_result.action_inference
-        state["reference_resolution"] = routing_result.reference_resolution
+        # Convert result to dict for state storage
+        semantic_analysis = {
+            "success": semantic_result.success,
+            "query": semantic_result.query,
+            "normalized_query": semantic_result.normalized_query,
+            "patterns": semantic_result.patterns,
+            "dimensions": semantic_result.dimensions,
+            "context_analysis": semantic_result.context_analysis,
+            "references": semantic_result.references,
+            "action_signals": semantic_result.action_signals,
+            "confidence_factors": semantic_result.confidence_factors,
+        }
 
-        # Log intermediate steps
-        suggested = routing_result.semantic_analysis.get("action_signals", {}).get("suggested_action", "unknown")
+        suggested = semantic_result.action_signals.get("suggested_action", "unknown")
         logger.info(f"[{thread_id}]   Semantic suggestion: {suggested}")
 
-        inferred = routing_result.action_inference.get("final_decision", {}).get("action", "unknown")
+        # =====================================================================
+        # Phase 2: Action Inference
+        # =====================================================================
+        logger.info(f"[{thread_id}]   Phase 2: Action inference")
+        action_service = get_action_inference_service()
+        action_result = await action_service.infer_action(
+            current_message=current_message,
+            trajectory=trajectory,
+            active_context=active_context,
+            semantic_analysis=semantic_analysis,
+            conversation_context=conversation_context,
+            extracted_fields=extracted_fields,
+            extraction_metadata=extraction_metadata,
+            thread_id=thread_id
+        )
+
+        # Convert result to dict for state storage
+        action_inference = {
+            "success": action_result.success,
+            "final_decision": {
+                "action": action_result.inferred_action,
+                "confidence": action_result.confidence,
+                "reasoning": action_result.reasoning,
+            },
+            "alternatives": action_result.alternatives,
+            "action_scores": action_result.action_scores,
+            "context_factors": action_result.context_factors,
+            "analysis_quality": action_result.analysis_quality,
+        }
+
+        inferred = action_result.inferred_action
         logger.info(f"[{thread_id}]   Inferred action: {inferred}")
 
-        has_refs = routing_result.reference_resolution.get("has_references", False)
+        # =====================================================================
+        # Phase 3: Reference Resolution
+        # =====================================================================
+        logger.info(f"[{thread_id}]   Phase 3: Reference resolution")
+        reference_service = get_reference_resolution_service()
+        reference_result = await reference_service.resolve_references(
+            current_message=current_message,
+            shown_companies=shown_companies,
+            thread_id=thread_id
+        )
+
+        # Convert result to dict for state storage
+        reference_resolution = {
+            "success": reference_result.success,
+            "has_references": reference_result.has_references,
+            "resolved_companies": reference_result.resolved_companies,
+            "resolution_methods": reference_result.resolution_methods,
+            "overall_confidence": reference_result.overall_confidence,
+            "total_resolved": reference_result.total_resolved,
+        }
+
+        has_refs = reference_result.has_references
         logger.info(f"[{thread_id}]   Has references: {has_refs}")
 
-        # Update state with final routing decision
+        # =====================================================================
+        # Phase 4: Hybrid Routing Decision
+        # =====================================================================
+        logger.info(f"[{thread_id}]   Phase 4: Hybrid routing")
+        routing_service = get_routing_service()
+        routing_result = await routing_service.decide_route(
+            current_message=current_message,
+            extraction_metadata=extraction_metadata,
+            semantic_analysis=semantic_analysis,
+            action_inference=action_inference,
+            conversation_context=conversation_context,
+            extracted_fields=extracted_fields,
+            normalized_fields=normalized_fields,
+            active_context=active_context,
+            trajectory=trajectory,
+            profile=profile,
+            search_context=search_context,
+            thread_id=thread_id
+        )
+
+        # =====================================================================
+        # Update State with Results
+        # =====================================================================
+
+        # Store intermediate results
+        state["semantic_analysis"] = semantic_analysis
+        state["action_inference"] = action_inference
+        state["reference_resolution"] = reference_resolution
+
+        # Store final routing decision
         state["routing_decision"] = {
             "route": routing_result.route,
             "method": routing_result.method,
             "confidence": routing_result.confidence,
-            "contributing_factors": routing_result.contributing_factors,
+            "reasoning": routing_result.reasoning,
+            "alternatives": routing_result.alternatives,
+            "all_scores": routing_result.all_scores,
+            "adjustments": routing_result.adjustments,
         }
         state["next_action"] = routing_result.route
         state["routing_confidence"] = routing_result.confidence
@@ -129,4 +230,7 @@ async def decide_route_node(
             "error_id": error_id,
             "confidence": 0.2
         }
+        state["semantic_analysis"] = state.get("semantic_analysis", {})
+        state["action_inference"] = state.get("action_inference", {})
+        state["reference_resolution"] = state.get("reference_resolution", {})
         return state

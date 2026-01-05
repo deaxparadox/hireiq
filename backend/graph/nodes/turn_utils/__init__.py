@@ -1,10 +1,10 @@
 # graph/nodes/turn_utils/__init__.py
 """
-SHIM: This module re-exports from domains/conversation.
-Implementation moved to: backend/domains/conversation/turn_classification.py
+SHIM: This module re-exports from services/turn_classification_service.py
+Implementation moved from: backend/domains/conversation/turn_classification.py
 """
 
-from domains.conversation import (
+from services.turn_classification_service import (
     # Configuration constants
     USE_TURN_LLM_FALLBACK,
     MAX_LLM_CALLS_PER_TURN,
@@ -36,6 +36,7 @@ from domains.conversation import (
     was_llm_fallback_used,
     was_ambiguous,
     is_ambiguous,
+    get_preserve_fields,
 )
 
 __all__ = [
@@ -65,4 +66,5 @@ __all__ = [
     'is_ambiguous',
     'llm_classify_turn',
     'classify_turn_with_fallback',
+    'get_preserve_fields',
 ]

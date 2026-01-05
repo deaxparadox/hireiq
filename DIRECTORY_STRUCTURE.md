@@ -1,6 +1,6 @@
 # Career Advisor Bot - Directory Structure
 
-> **Version:** 5.0 | **Generated:** December 30, 2024
+> **Version:** 6.0 | **Generated:** January 5, 2025
 > **Purpose:** Complete project directory tree for developer reference
 
 ---
@@ -64,7 +64,7 @@ backend/
 │   │   ├── clarify_user.py         # Generate clarifications
 │   │   └── generate_response.py    # Enrich + respond + telemetry
 │   │
-│   └── nodes/                      # Legacy node implementations
+│   └── nodes/                      # Node wrappers (call services)
 │       ├── extraction/             # Entity extraction (Gemini)
 │       ├── normalization/          # Ontology normalization
 │       ├── search/                 # Multi-strategy search
@@ -85,41 +85,27 @@ backend/
 │       ├── feedback/               # Telemetry
 │       └── state_lifecycle/        # State management
 │
-├── domains/                        # Domain-Separated Architecture (15 files)
-│   ├── __init__.py                 # NOTE: 12/13 files import ConversationState
-│   │                               # Only turn_classification.py is pure domain logic
-│   │
-│   ├── conversation/               # Conversation domain (9 files)
-│   │   ├── turn_classification.py  # SINGLE SOURCE for turn type (framework-agnostic)
-│   │   ├── routing.py              # Route decisions (imports ConversationState)
-│   │   ├── context_memory.py       # Context management
-│   │   ├── context_filter.py       # Filter existing results
-│   │   ├── reference_resolution.py # Pronoun resolution
-│   │   ├── action_inference.py     # Intent inference
-│   │   ├── semantic_analysis.py    # Semantic parsing
-│   │   ├── user_identity.py        # User identification
-│   │   └── state_lifecycle.py      # State init/cleanup
-│   │
-│   ├── response/                   # Response domain (4 files)
-│   │   ├── response.py             # Generate responses
-│   │   ├── clarification.py        # Generate clarifications
-│   │   ├── enrichment.py           # Enrich results
-│   │   └── feedback.py             # Process feedback
-│   │
-│   ├── nlu/                        # NLU domain (facade only)
-│   └── search/                     # Search domain (facade only)
-│
-├── services/                       # Business logic services
-│   ├── company_display_service.py  # Company formatting
-│   ├── company_enrichment_service.py # LLM enrichment
-│   ├── company_validation_service.py
-│   ├── company_tiering_service.py  # A/B/C tier classification
-│   ├── career_intelligence_service.py
-│   ├── career_graph_service.py     # P→I graph walks
-│   ├── explainability_service.py   # Match explanations
-│   ├── positioning_advice_service.py
-│   ├── portfolio_service.py        # Portfolio generation
-│   └── job_matching_service.py     # Job matching logic
+├── services/                       # Business logic services (SINGLE SOURCE OF TRUTH)
+│   ├── turn_classification_service.py  # Turn type classification (1,100+ LOC)
+│   ├── routing_service.py              # Hybrid routing decisions
+│   ├── semantic_analysis_service.py    # Semantic pattern analysis
+│   ├── action_inference_service.py     # Trajectory-based action inference
+│   ├── reference_resolution_service.py # Company reference resolution
+│   ├── filter_service.py               # Context filtering logic
+│   ├── context_memory_service.py       # Context memory management
+│   ├── user_service.py                 # User identity and state lifecycle
+│   ├── response_service.py             # Response generation orchestration
+│   ├── browse_service.py               # Browse endpoint logic
+│   ├── company_display_service.py      # Company formatting
+│   ├── company_enrichment_service.py   # LLM enrichment
+│   ├── company_validation_service.py   # Company data validation
+│   ├── company_tiering_service.py      # A/B/C tier classification
+│   ├── career_intelligence_service.py  # Career insights
+│   ├── career_graph_service.py         # P→I graph walks
+│   ├── explainability_service.py       # Match explanations
+│   ├── positioning_advice_service.py   # Career positioning
+│   ├── portfolio_service.py            # Portfolio generation
+│   └── job_matching_service.py         # Job matching logic
 │
 ├── _deprecated/                    # Deprecated code (preserved for reference)
 │   ├── README.md                   # Deprecation notes
@@ -413,9 +399,8 @@ scripts/
 |-----------|-------|-----|---------|
 | `backend/core/` | 8 | ~1,200 | Core infrastructure (LLM, ontology, embeddings) |
 | `backend/graph/nodes_v3/` | 7 | ~500 | v3 thin workflow wrappers |
-| `backend/graph/nodes/` | 40+ | ~3,000 | Legacy node implementations |
-| `backend/domains/` | 15 | ~2,100 | Domain-separated business logic |
-| `backend/services/` | 10 | ~6,800 | Reusable business logic services |
+| `backend/graph/nodes/` | 40+ | ~3,000 | Node wrappers (call services) |
+| `backend/services/` | 20+ | ~12,000 | Business logic (SINGLE SOURCE OF TRUTH) |
 | `backend/utils/` | 10 | ~2,960 | Utilities and helpers |
 | `backend/_deprecated/services/` | 4 | - | Deprecated (Serper, grounded job) |
 | `backend/ontologies/` | 18 | - | Domain ontology JSON files |
@@ -429,23 +414,29 @@ scripts/
 ## Architecture Summary
 
 ```
-v5.0 Domain-Separated Architecture:
+v6.0 Services-First Architecture:
 
   workflow_v3.py (StateGraph - 7 nodes)
         │
         ▼
   nodes_v3/ (thin wrappers, 7 files)
         │
-        ├──────────────────────────┐
-        ▼                          ▼
-  domains/ (15 files)        services/ (10 files)
-  ├── conversation/ (9)      └── ~6,800 LOC
-  │   └── NOTE: 12/13 files       business logic
-  │       import ConversationState
-  │       (only turn_classification.py
-  │        is framework-agnostic)
-  ├── response/ (4)
-  └── nlu/, search/ (facades)
+        ▼
+  services/ (20+ files, ~12,000 LOC)
+  └── SINGLE SOURCE OF TRUTH
+      ├── turn_classification_service.py (1,100+ LOC)
+      ├── routing_service.py
+      ├── semantic_analysis_service.py
+      ├── action_inference_service.py
+      ├── reference_resolution_service.py
+      ├── filter_service.py
+      ├── response_service.py
+      └── ...
+        │
+        ▼
+  graph/nodes/ (thin wrappers)
+  └── State mutation wrappers
+      that call services
         │
         ▼
   core/ (8 files) + utils/ (10 files)
@@ -454,11 +445,11 @@ v5.0 Domain-Separated Architecture:
 ```
 
 **Key Principles:**
-1. `nodes_v3/` orchestrates workflow, calls `domains/` for logic
-2. `services/` provides reusable business logic (~6,800 LOC)
-3. Domain layer is NOT purely hexagonal (12/13 files have LangGraph imports)
-4. Only `turn_classification.py` is truly framework-agnostic
+1. `services/` contains ALL business logic (stateless, typed results)
+2. `nodes_v3/` orchestrates workflow, calls services directly
+3. `graph/nodes/` provides backward-compatible wrappers that call services
+4. No `domains/` directory - logic consolidated in services (v6.0)
 
 ---
 
-*Last updated: December 30, 2024*
+*Last updated: January 5, 2025*

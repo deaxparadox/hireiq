@@ -134,7 +134,7 @@ class ContextMemoryService:
         logger.info(f"[{thread_id}] ContextMemoryService.update_context called")
 
         # Import here to avoid circular dependency
-        from domains.conversation import update_context_memory
+        from graph.nodes.context_memory import update_context_memory
 
         # Build temporary state dict for existing context_memory function
         # This is a bridge until update_context_memory is refactored to be stateless

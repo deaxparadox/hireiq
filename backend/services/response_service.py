@@ -591,8 +591,8 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
         Returns:
             ResponseGenerationResult with response, panel_data, and metadata
         """
-        # Import response generation helpers from domain (keeps code in one place)
-        from domains.response.response import (
+        # Import response generation helpers from graph/nodes
+        from graph.nodes.response.response import (
             _gather_response_context,
             _determine_response_strategy,
             _generate_response_with_strategy,

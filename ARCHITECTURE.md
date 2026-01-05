@@ -1,10 +1,10 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 5.1 (Search Cleanup + Field-Weighted Scoring)
-**Last Updated:** 2024-12-31
+**Version:** 6.0 (Services-First Architecture)
+**Last Updated:** 2025-01-05
 **Status:** Production-Ready ✅ Fully Audited
 
-> **Architecture Audit:** This document was comprehensively audited on 2024-12-30 against the actual codebase. Updated 2024-12-31 with field-weighted scoring and search subsystem cleanup.
+> **Architecture Update (2025-01-05):** Migrated from domain-separated to services-first architecture. All business logic consolidated in `services/` (~12,000 LOC). The `domains/` directory has been eliminated.
 
 ---
 
@@ -512,11 +512,11 @@ ingest_and_prepare → extract_and_normalize → decide_route
 
 **Key Invariant:** `normalized_keys` contains ontology dictionary keys (e.g., `"finance_insurance"`), never computed from canonical names. This guarantees graph join correctness.
 
-### 5.4 Domain Layer Architecture (v5.0 - Transitional)
+### 5.4 Services-First Architecture (v6.0)
 
-The codebase uses a **Domain-Separated Architecture** where business logic is organized in `domains/` while LangGraph orchestration lives in `nodes_v3/`.
+The codebase uses a **Services-First Architecture** where all business logic lives in `services/` (stateless, typed results), and workflow orchestration lives in `nodes_v3/`.
 
-> **⚠️ Architecture Reality Check (2024-12-30 Audit):** The domain layer is NOT fully framework-agnostic. 12 of 13 implementation files import `ConversationState` from LangGraph. Only `turn_classification.py` is truly pure domain logic.
+> **✅ Architecture Update (2025-01-05):** The `domains/` directory has been eliminated. All business logic is now consolidated in `services/` with typed dataclass results.
 
 #### Current Architecture (As-Built)
 
@@ -537,94 +537,100 @@ The codebase uses a **Domain-Separated Architecture** where business logic is or
 │   │prepare.py    │ │normalize.py  │ │.py           │ │.py           │      │
 │   └──────┬───────┘ └──────┬───────┘ └──────┬───────┘ └──────┬───────┘      │
 │          │                │                │                │               │
-│   Thin wrappers: read state → call domain → write state → log telemetry    │
+│   Thin wrappers: read state → call service → write state → log telemetry   │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                        DOMAIN LAYER (15 files)                               │
-│                          domains/                                            │
+│                     SERVICES LAYER (~12,000 LOC)                             │
+│                         services/                                            │
+│                    SINGLE SOURCE OF TRUTH                                    │
 │                                                                              │
 │   ┌─────────────────────────────────────────────────────────────────────┐   │
-│   │  conversation/ (9 files)                                             │   │
-│   │  ├── turn_classification.py  ← ONLY pure domain logic (no LangGraph)│   │
-│   │  ├── routing.py              ← imports ConversationState            │   │
-│   │  ├── action_inference.py     ← imports ConversationState            │   │
-│   │  ├── semantic_analysis.py    ← imports ConversationState            │   │
-│   │  ├── context_memory.py       ← imports ConversationState            │   │
-│   │  ├── reference_resolution.py ← imports ConversationState            │   │
-│   │  ├── context_filter.py       ← imports ConversationState            │   │
-│   │  ├── user_identity.py        ← imports ConversationState            │   │
-│   │  └── state_lifecycle.py      ← imports ConversationState            │   │
+│   │  Conversation Services                                               │   │
+│   │  ├── turn_classification_service.py  (1,100+ LOC)                   │   │
+│   │  ├── routing_service.py                                              │   │
+│   │  ├── semantic_analysis_service.py                                    │   │
+│   │  ├── action_inference_service.py                                     │   │
+│   │  ├── reference_resolution_service.py                                 │   │
+│   │  ├── context_memory_service.py                                       │   │
+│   │  ├── filter_service.py                                               │   │
+│   │  └── user_service.py                                                 │   │
 │   └─────────────────────────────────────────────────────────────────────┘   │
 │                                                                              │
 │   ┌─────────────────────────────────────────────────────────────────────┐   │
-│   │  response/ (4 files)                                                 │   │
-│   │  ├── response.py      ← imports ConversationState                   │   │
-│   │  ├── clarification.py ← imports ConversationState                   │   │
-│   │  ├── enrichment.py    ← imports ConversationState                   │   │
-│   │  └── feedback.py      ← imports ConversationState                   │   │
+│   │  Response Services                                                   │   │
+│   │  ├── response_service.py                                             │   │
+│   │  └── browse_service.py                                               │   │
 │   └─────────────────────────────────────────────────────────────────────┘   │
 │                                                                              │
-│   ┌────────────────────────┐  ┌────────────────────────┐                   │
-│   │  nlu/ (facade)         │  │  search/ (facade)      │                   │
-│   │  Re-exports from       │  │  Re-exports from       │                   │
-│   │  graph/nodes/          │  │  graph/nodes/search/   │                   │
-│   └────────────────────────┘  └────────────────────────┘                   │
+│   ┌─────────────────────────────────────────────────────────────────────┐   │
+│   │  Company & Career Services                                           │   │
+│   │  ├── company_tiering_service.py                                      │   │
+│   │  ├── company_display_service.py                                      │   │
+│   │  ├── career_intelligence_service.py                                  │   │
+│   │  └── ...                                                              │   │
+│   └─────────────────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                    SERVICES + CORE + UTILS                                   │
+│                    graph/nodes/ (Backward-Compatible Wrappers)               │
 │                                                                              │
-│   services/          core/              utils/                               │
-│   ├── 10 service     ├── llm.py         ├── db_auth.py                      │
-│   │   files          ├── ontology_      ├── behavioral_                     │
-│   │   (~6,800 LOC)   │   cache.py       │   analysis.py                     │
-│   │                  ├── metrics.py     ├── state_validation.py             │
-│   │                  └── ...            └── ...                              │
+│   Thin wrappers that:                                                        │
+│   1. Take ConversationState                                                  │
+│   2. Extract inputs, call services                                           │
+│   3. Apply results back to state                                             │
+│                                                                              │
+│   Used by: tests, legacy code paths                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         CORE + UTILS                                         │
+│                                                                              │
+│   core/                          utils/                                      │
+│   ├── llm.py                     ├── db_auth.py                             │
+│   ├── ontology_cache.py          ├── behavioral_analysis.py                 │
+│   ├── metrics.py                 ├── state_validation.py                    │
+│   └── ...                        └── ...                                     │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-#### Framework Coupling Analysis
+#### Service Pattern
 
-| Domain Directory | Files | Pure Domain (No LangGraph) | Coupled to LangGraph |
-|------------------|-------|----------------------------|----------------------|
-| `conversation/` | 9 | 1 (`turn_classification.py`) | 8 |
-| `response/` | 4 | 0 | 4 |
-| `nlu/` | 1 | Facade only | N/A |
-| `search/` | 1 | Facade only | N/A |
-| **Total** | **15** | **1 (7%)** | **12 (93%)** |
+All services follow the same pattern:
 
-#### Why This Matters
+```python
+@dataclass
+class ServiceResult:
+    success: bool
+    # ... typed fields
 
-**Current State:**
-- Domain functions accept `ConversationState` directly (LangGraph type)
-- Cannot test domain logic without importing LangGraph
-- Cannot easily swap to different workflow engine
+class SomeService:
+    async def some_method(
+        self,
+        explicit_input_1: Type1,
+        explicit_input_2: Type2,
+        thread_id: str = "unknown"
+    ) -> ServiceResult:
+        # Stateless logic, returns typed result
+```
 
-**Benefits of Current Architecture:**
-- Business logic organized by domain (conversation, response, nlu)
-- Clearer separation than mixing all logic in node files
-- Easier to find related functionality
-
-#### Future Migration Path (True Hexagonal)
-
-To achieve true framework independence:
-1. Create `domains/types.py` with domain-specific types (not LangGraph)
-2. Add adapter layer to convert `ConversationState` → domain types
-3. Domain functions accept/return plain Python types
-4. All LangGraph coupling moves to `nodes_v3/` adapters
+**Key Principles:**
+- Services are **stateless** - no `ConversationState` coupling
+- Services take **explicit inputs** - easy to test
+- Services return **typed dataclasses** - predictable output
+- State mutation happens in **nodes/wrappers only**
 
 #### Import Rules
 
 | Layer | Can Import From | Cannot Import From |
 |-------|-----------------|-------------------|
-| `workflow_v3.py` | `nodes_v3/`, `core/`, `graph/state.py` | `domains/` directly |
-| `nodes_v3/` | `domains/`, `core/`, `services/`, `graph/state.py` | `graph/nodes/` (legacy) |
-| `domains/` | `core/`, `services/`, `utils/`, `graph/state.py`* | Other LangGraph modules |
-
-*Note: `graph/state.py` imports are allowed for now but create framework coupling.
+| `workflow_v3.py` | `nodes_v3/`, `core/`, `graph/state.py` | `services/` directly |
+| `nodes_v3/` | `services/`, `core/`, `graph/state.py` | `graph/nodes/` |
+| `graph/nodes/` | `services/`, `core/`, `graph/state.py` | Each other |
+| `services/` | `core/`, `utils/` | `graph/` (no LangGraph) |
 
 ### 5.5 Response Generation Architecture
 
@@ -645,7 +651,7 @@ To achieve true framework independence:
 
 ### 5.6 Turn Classification System
 
-**File:** `backend/domains/conversation/turn_classification.py` (canonical location; `graph/nodes/turn_utils/` contains shims)
+**File:** `backend/services/turn_classification_service.py` (SINGLE SOURCE OF TRUTH; `graph/nodes/turn_utils/` re-exports)
 
 The turn classification system provides a **SINGLE SOURCE OF TRUTH** for multi-turn conversation handling with a **HYBRID ARCHITECTURE** (95% deterministic, 5% LLM fallback).
 
@@ -2186,6 +2192,7 @@ IMPORTANT RULES:
 | **Full Architecture Audit (v5.0)** | 2024-12-30 | Complete codebase audit, updated domains/services/utils/frontend docs |
 | **Field-Weighted Text Scoring** | 2024-12-31 | Elasticsearch BM25F-style scoring: name=100%, industries=80%, desc+producer=60%, desc=30% |
 | **Search Dead Code Removal** | 2024-12-31 | Removed ~2,500 lines: orphaned strategies/ folder, disabled semantic/broad_search |
+| **Services-First Architecture (v6.0)** | 2025-01-05 | Eliminated `domains/`, consolidated logic in `services/` (~12,000 LOC), stateless typed results |
 
 ### 14.2 Key Bug Fixes
 
