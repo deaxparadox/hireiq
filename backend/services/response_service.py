@@ -64,6 +64,8 @@ class EnrichmentResult:
     success: bool
     enriched_results: List[Dict[str, Any]] = field(default_factory=list)
     enrichment_metadata: Dict[str, Any] = field(default_factory=dict)
+    enrichment_completed: bool = False
+    workflow_step: str = ""
     processing_time: float = 0.0
     error_id: Optional[str] = None
 
@@ -129,58 +131,422 @@ class ResponseService:
         extraction_metadata: Dict[str, Any],
         conversation_context: Dict[str, Any],
         query_results: Dict[str, Any],
+        extracted_fields: Dict[str, Any],
+        dimensions: Dict[str, Any],
+        active_context: Dict[str, Any],
+        semantic_analysis: Dict[str, Any],
+        trajectory: Dict[str, Any],
+        skip_llm_enrichment: bool = False,
         thread_id: str = "unknown"
     ) -> EnrichmentResult:
         """
-        Enrich company results with match reasons and scoring.
+        Enrich company results with match reasons, positioning advice, and scoring.
+
+        Stateless implementation - all inputs passed explicitly.
+        Logic migrated from: domains/response/enrichment.py
 
         Args:
             companies: List of companies from search
             normalized_fields: Normalized fields for matching
-            profile: User profile data
+            profile: User profile data (fresh from DB for authenticated users)
             extraction_metadata: Extraction metadata
             conversation_context: Conversation context
             query_results: Full query results
+            extracted_fields: Fields extracted from current message
+            dimensions: Dimensional analysis data
+            active_context: Active context data
+            semantic_analysis: Semantic analysis data
+            trajectory: User trajectory data
+            skip_llm_enrichment: Skip LLM calls for faster processing
             thread_id: Thread ID for logging
 
         Returns:
             EnrichmentResult with enriched companies
         """
-        logger.info(f"[{thread_id}] ResponseService.enrich_results called")
+        import asyncio
+        from services.positioning_advice_service import generate_positioning_advice_for_company
+        from services.career_intelligence_service import compute_full_intelligence
 
-        # Import here to avoid circular dependency
-        from domains.response import enrich_results
-
-        # Build temporary state dict for existing function
-        temp_state = {
-            "query_results": query_results or {"companies": companies},
-            "normalized_fields": normalized_fields or {},
-            "profile": profile or {},
-            "extraction_metadata": extraction_metadata or {},
-            "conversation_context": conversation_context or {},
-            "thread_id": thread_id,
-        }
+        logger.info(f"[{thread_id}] ResponseService.enrich_results called with {len(companies)} companies")
+        start_time = datetime.now()
 
         try:
-            result_state = await enrich_results(temp_state)
+            if not companies:
+                logger.info(f"[{thread_id}] ResponseService: no companies to enrich")
+                return EnrichmentResult(
+                    success=True,
+                    enriched_results=[],
+                    enrichment_completed=True,
+                    workflow_step="enrichment_complete_empty",
+                    processing_time=0.0
+                )
 
-            enriched = result_state.get("enriched_results", [])
-            metadata = result_state.get("enrichment_metadata", {})
+            search_params = query_results.get("search_params", {}) if query_results else {}
+            current_message = conversation_context.get("current_message", "") if conversation_context else ""
+
+            # Build comprehensive context once for all companies
+            comprehensive_context = {
+                "profile": profile or {},
+                "current_message": current_message,
+                "extracted_fields": extracted_fields or {},
+                "search_params": search_params,
+                "normalized_fields": normalized_fields or {},
+                "dimensions": dimensions or {},
+                "conversation_context": conversation_context or {},
+                "active_context": active_context or {},
+                "semantic_analysis": semantic_analysis or {},
+                "trajectory": trajectory or {}
+            }
+
+            # FAST PATH: Skip LLM enrichment when configured
+            if skip_llm_enrichment:
+                logger.info(f"[{thread_id}] ResponseService: FAST PATH - skipping LLM enrichment")
+                enriched = []
+                for company in companies:
+                    enriched_company = company.copy()
+                    # Ensure industry field for UI
+                    if not enriched_company.get("industry") and enriched_company.get("industries"):
+                        industries_array = enriched_company.get("industries", [])
+                        if industries_array:
+                            enriched_company["industry"] = industries_array[0]
+                    # Add placeholder match reasons
+                    enriched_company["match_reasons"] = ["Good match based on your search criteria"]
+                    enriched_company["positioning_advice"] = []
+                    # Calculate relevance score (fast, synchronous)
+                    relevance_score = self._calculate_relevance_score(company, search_params, profile)
+                    enriched_company["relevance_score"] = relevance_score
+                    # Add insights (fast, synchronous)
+                    insights = self._generate_company_insights(company, profile)
+                    enriched_company["insights"] = insights
+                    enriched.append(enriched_company)
+
+                processing_time = (datetime.now() - start_time).total_seconds()
+                return EnrichmentResult(
+                    success=True,
+                    enriched_results=enriched,
+                    enrichment_completed=True,
+                    workflow_step="enrichment_complete_fast",
+                    processing_time=processing_time
+                )
+
+            logger.info(f"[{thread_id}] ResponseService: starting PARALLEL enrichment")
+
+            # Process all companies in parallel
+            async def enrich_single_company(company: Dict[str, Any], index: int) -> Dict[str, Any]:
+                """Enrich a single company with match reasons, positioning advice, and scoring."""
+                enriched_company = company.copy()
+                company_name = company.get("name", "Unknown")
+
+                try:
+                    # Ensure consistent industry field
+                    if not enriched_company.get("industry") and enriched_company.get("industries"):
+                        industries_array = enriched_company.get("industries", [])
+                        if industries_array:
+                            enriched_company["industry"] = industries_array[0]
+
+                    # Generate match reasons (LLM call)
+                    match_reasons = await self._generate_match_reasons(company, comprehensive_context)
+                    enriched_company["match_reasons"] = match_reasons
+
+                    # Generate positioning advice
+                    target_role = (extracted_fields or {}).get("target_role") or (profile or {}).get("target_role", "")
+                    positioning_advice = await generate_positioning_advice_for_company(
+                        company=company,
+                        user_profile=profile or {},
+                        target_role=target_role
+                    )
+                    enriched_company["positioning_advice"] = positioning_advice
+
+                    # Career intelligence
+                    try:
+                        career_intelligence = compute_full_intelligence(
+                            user_profile=profile or {},
+                            company=company,
+                            target_role=target_role
+                        )
+                        enriched_company["career_intelligence"] = career_intelligence
+                        enriched_company["skill_match_score"] = career_intelligence.get("skill_gap", {}).get("skill_match_percentage", 0.5)
+                        enriched_company["industry_fit_score"] = career_intelligence.get("industry_fit", {}).get("fit_score", 0.5)
+                        enriched_company["overall_career_score"] = career_intelligence.get("overall_match_score", 0.5)
+                        enriched_company["key_insights"] = career_intelligence.get("key_insights", [])
+                    except Exception as ci_error:
+                        logger.warning(f"[{thread_id}] Career intelligence failed for {company_name}: {ci_error}")
+                        enriched_company["career_intelligence"] = {}
+                        enriched_company["key_insights"] = []
+
+                    logger.info(f"[{thread_id}] ResponseService: {index+1}/{len(companies)} {company_name}: {len(match_reasons)} reasons")
+
+                except Exception as e:
+                    logger.error(f"[{thread_id}] ResponseService: enrichment failed for {company_name}: {e}")
+                    enriched_company["match_reasons"] = ["Good match based on your search criteria"]
+                    enriched_company["positioning_advice"] = []
+
+                # Calculate relevance score
+                relevance_score = self._calculate_relevance_score(company, search_params, profile)
+                enriched_company["relevance_score"] = relevance_score
+
+                # Add insights
+                insights = self._generate_company_insights(company, profile)
+                enriched_company["insights"] = insights
+
+                return enriched_company
+
+            # Execute all enrichments in parallel
+            enrichment_tasks = [enrich_single_company(company, i) for i, company in enumerate(companies)]
+            enriched = await asyncio.gather(*enrichment_tasks)
+
+            # Sort: database/grounded_search companies first, then by relevance
+            db_companies = [c for c in enriched if c.get("source") in ["database", "grounded_search", "supabase"]]
+            llm_companies = [c for c in enriched if c.get("source") == "llm_generated"]
+            other_companies = [c for c in enriched if c.get("source") not in ["database", "grounded_search", "supabase", "llm_generated"]]
+
+            db_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+            llm_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+            other_companies.sort(key=lambda x: x.get("relevance_score", 0), reverse=True)
+
+            enriched = db_companies + llm_companies + other_companies
+
+            processing_time = (datetime.now() - start_time).total_seconds()
+            logger.info(f"[{thread_id}] ResponseService: enrichment complete for {len(enriched)} companies in {processing_time:.2f}s")
 
             return EnrichmentResult(
                 success=True,
-                enriched_results=enriched,
-                enrichment_metadata=metadata,
-                processing_time=metadata.get("processing_time", 0.0),
+                enriched_results=list(enriched),
+                enrichment_completed=True,
+                workflow_step="enrichment_complete",
+                processing_time=processing_time
             )
 
         except Exception as e:
             logger.error(f"[{thread_id}] ResponseService.enrich_results failed: {e}")
+            # Fallback: return original companies with basic enrichment
+            fallback_enriched = []
+            for company in companies:
+                company_copy = company.copy()
+                if not company_copy.get("industry") and company_copy.get("industries"):
+                    industries_array = company_copy.get("industries", [])
+                    if industries_array:
+                        company_copy["industry"] = industries_array[0]
+                company_copy["match_reasons"] = ["Matches your search criteria"]
+                company_copy["positioning_advice"] = []
+                fallback_enriched.append(company_copy)
+
             return EnrichmentResult(
                 success=False,
-                enriched_results=companies,  # Fallback to original
-                error_id=str(e),
+                enriched_results=fallback_enriched,
+                enrichment_completed=True,
+                workflow_step="enrichment_fallback",
+                error_id=str(e)
             )
+
+    async def _generate_match_reasons(
+        self,
+        company: Dict[str, Any],
+        user_context: Dict[str, Any]
+    ) -> List[str]:
+        """Generate intelligent match reasons using LLM. Stateless helper."""
+        company_name = company.get("name", "Unknown")
+
+        try:
+            reasons = await self._generate_llm_match_reasons(company, user_context)
+            if reasons:
+                return reasons[:2]
+        except Exception as e:
+            logger.warning(f"ResponseService: LLM match reason failed for {company_name}: {e}")
+
+        return [f"Strong match with {company_name} based on your search criteria"]
+
+    async def _generate_llm_match_reasons(
+        self,
+        company: Dict[str, Any],
+        user_context: Dict[str, Any]
+    ) -> List[str]:
+        """Generate rich, personalized match reasons using LLM."""
+        from core.llm import llm
+
+        company_name = company.get("name", "Unknown")
+        profile = user_context.get("profile", {})
+        extracted_fields = user_context.get("extracted_fields", {})
+        search_params = user_context.get("search_params", {})
+        filters = search_params.get("filters", {})
+
+        # Get industry
+        industry = company.get("industry")
+        if not industry:
+            industries_list = company.get("industries", [])
+            industry = industries_list[0] if industries_list else ""
+
+        company_info = {
+            "name": company_name,
+            "description": (company.get("description") or "")[:300],
+            "industry": industry,
+            "location": company.get("location", ""),
+            "company_type": company.get("company_type", ""),
+            "tech_stack": (company.get("tech_stack") or [])[:8],
+            "size": company.get("size", ""),
+        }
+
+        # Build user profile with fallback
+        def get_with_fallback(field_name, default=None):
+            value = extracted_fields.get(field_name)
+            if value:
+                return value
+            value = profile.get(field_name if field_name != "location" else "location_preference")
+            if value:
+                return value
+            return default
+
+        user_profile = {
+            "skills": get_with_fallback("skills", []),
+            "current_role": get_with_fallback("current_role", ""),
+            "target_role": get_with_fallback("target_role", ""),
+            "years_experience": get_with_fallback("years_experience", ""),
+            "target_industry": get_with_fallback("target_industry", ""),
+        }
+
+        # Check if we have enough profile data
+        has_profile = bool(
+            user_profile.get("skills") or
+            (user_profile.get("current_role") and user_profile["current_role"] != "Not specified") or
+            (user_profile.get("target_role") and user_profile["target_role"] != "Not specified")
+        )
+
+        candidate_skills = ', '.join(user_profile['skills'][:8]) if user_profile['skills'] else 'Not specified'
+        candidate_role = user_profile['current_role'] or 'Not specified'
+        candidate_target = user_profile['target_role'] or user_profile['target_industry'] or 'career opportunities'
+
+        if not has_profile:
+            # Sparse profile - focus on company facts
+            match_prompt = f"""Write ONE compelling sentence (20-30 words) about why {company_info['name']} is worth exploring.
+
+Focus on COMPANY FACTS:
+- What makes this company unique in the {company_info['industry']} space?
+- What's their market position or competitive advantage?
+
+Company: {company_info['name']}
+Industry: {company_info['industry']}
+Location: {company_info['location']}
+Description: {company_info['description'] if company_info['description'] else 'No description available'}
+
+Return EXACTLY ONE sentence, 20-30 words, NO emojis."""
+        else:
+            # Good profile - personalized prompt
+            match_prompt = f"""You're explaining to a job seeker why {company_info['name']} is a compelling match.
+
+COMPANY: {company_info['name']}
+What they do: {company_info['description'] if company_info['description'] else f"{company_info['industry']} company"}
+Location: {company_info['location']} | Type: {company_info['company_type']} | Size: {company_info['size']}
+
+CANDIDATE:
+Current role: {candidate_role}
+Skills: {candidate_skills}
+Looking for: {candidate_target}
+
+Write ONE compelling sentence (20-35 words) that connects something SPECIFIC about the candidate to something SPECIFIC about this company.
+
+Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-edge", "leverage"."""
+
+        try:
+            response = await llm.ainvoke(match_prompt)
+            generated = response.content.strip()
+
+            # Parse response
+            reasons = []
+            for line in generated.split('\n'):
+                line = line.strip()
+                if line.startswith('- '):
+                    line = line[2:]
+                # Strip emojis
+                for emoji in ['🚀', '📈', '💰', '🔧', '🎯', '💼']:
+                    line = line.replace(emoji, '').strip()
+                if line and len(line) >= 20:
+                    # Filter placeholder text
+                    if not any(p in line for p in ['[Candidate', '[candidate', "Candidate's Specific"]):
+                        reasons.append(line)
+                        break
+
+            return reasons[:2] if reasons else []
+
+        except Exception as e:
+            logger.warning(f"ResponseService: LLM match generation failed for {company_name}: {e}")
+            # Fallback to template-based reasons
+            reasons = []
+            if filters.get("industry") and company_info.get("industry"):
+                reasons.append(f"Strong opportunity in {company_info['industry']} at {company_name}")
+            if not reasons:
+                reasons.append(f"Strong opportunity at {company_name} in the {company_info.get('industry', 'technology')} sector")
+            return reasons[:2]
+
+    def _calculate_relevance_score(
+        self,
+        company: Dict[str, Any],
+        search_params: Dict[str, Any],
+        profile: Dict[str, Any]
+    ) -> float:
+        """Calculate relevance score for ranking. Stateless helper."""
+        score = 0.5  # Base score
+        filters = search_params.get("filters", {}) if search_params else {}
+
+        # Industry match (40% weight)
+        if filters.get("industry") and company.get("industry"):
+            filter_industry_raw = filters["industry"] or ""
+            if isinstance(filter_industry_raw, list):
+                filter_industry = str(filter_industry_raw[0]).lower() if filter_industry_raw else ""
+            else:
+                filter_industry = str(filter_industry_raw).lower()
+            company_industry = str(company.get("industry") or "").lower()
+            if filter_industry == company_industry:
+                score += 0.4
+            elif filter_industry in company_industry:
+                score += 0.3
+
+        # Location match (30% weight)
+        if filters.get("location") and company.get("location"):
+            filter_location_raw = filters["location"] or ""
+            if isinstance(filter_location_raw, list):
+                filter_location = str(filter_location_raw[0]).lower() if filter_location_raw else ""
+            else:
+                filter_location = str(filter_location_raw).lower()
+            company_location = str(company.get("location") or "").lower()
+            if filter_location in company_location:
+                score += 0.3
+
+        # Company type match (20% weight)
+        if filters.get("company_type") and company.get("company_type"):
+            if filters["company_type"] == company["company_type"]:
+                score += 0.2
+
+        # Profile alignment (10% weight)
+        if profile and profile.get("years_experience") and company.get("experience_range"):
+            score += 0.1
+
+        return min(score, 1.0)
+
+    def _generate_company_insights(
+        self,
+        company: Dict[str, Any],
+        profile: Dict[str, Any]
+    ) -> List[str]:
+        """Generate actionable insights about the company. Stateless helper."""
+        insights = []
+
+        # Growth stage insight
+        if company.get("company_type") == "startup":
+            insights.append("Early-stage company with high growth potential")
+        elif company.get("company_type") == "scaleup":
+            insights.append("Scaling company with established product-market fit")
+
+        # Industry insights
+        industry = (company.get("industry") or "").lower()
+        if any(term in industry for term in ["sustainability", "cleantech", "renewable"]):
+            insights.append("Contributing to environmental impact")
+
+        # Location insights
+        location = (company.get("location") or "").lower()
+        if location == "remote":
+            insights.append("Offers location flexibility")
+
+        return insights
 
     async def generate_response(
         self,
