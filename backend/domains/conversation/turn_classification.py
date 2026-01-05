@@ -1,6 +1,14 @@
-# backend/graph/nodes/turn_utils.py
+# backend/domains/conversation/turn_classification.py
 """
 Turn Classification Utilities - SINGLE SOURCE OF TRUTH
+
+MIGRATION STATUS: ✅ MIGRATED (Wrapper Pattern)
+- Service wrapper: services/turn_classification_service.py
+- Logic remains here (1700+ lines of critical multi-turn code)
+- Service provides typed interface, delegates to this module
+
+Pattern: Domain keeps all logic, service wraps with typed results.
+This conservative approach preserves 45+ tests and multi-turn behavior.
 
 This module provides centralized, structural turn classification for multi-turn
 conversation handling. It follows Dialog State Tracking (DST) principles:

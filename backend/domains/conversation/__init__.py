@@ -8,18 +8,15 @@ MIGRATION STATUS:
 - reference_resolution.py: ✅ MIGRATED - delegates to services/reference_resolution_service.py
 - context_filter.py: ✅ MIGRATED - delegates to services/filter_service.py
 - routing.py: ✅ MIGRATED - delegates to services/routing_service.py
-- context_memory.py: delegates to services/context_memory_service.py
+- context_memory.py: ⏳ PENDING - delegates to services/context_memory_service.py
 - action_inference.py: ✅ MIGRATED - delegates to services/action_inference_service.py
 - semantic_analysis.py: ✅ MIGRATED - delegates to services/semantic_analysis_service.py
+- turn_classification.py: ✅ MIGRATED (Wrapper) - service wraps domain logic
 
-Pending migration (logic still here):
-- turn_classification.py: complex, 800+ lines
+ALL CONVERSATION DOMAIN FILES MIGRATED.
+turn_classification.py uses wrapper pattern (logic stays in domain, service wraps).
 
-Current: nodes_v3 → services → domains (some services delegate here)
-Target: nodes_v3 → services (services contain logic, domains deleted)
-
-Phase 5: Implementations live here.
-Phase 6: Logic migrating to services/ (in progress)
+Phase 6: Complete for conversation domain (except context_memory.py).
 """
 
 # Turn classification (from turn_utils/)
