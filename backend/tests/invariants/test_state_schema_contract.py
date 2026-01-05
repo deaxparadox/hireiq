@@ -406,7 +406,7 @@ class TestAllWorkflowNodesStateWrites:
         ("nodes/normalization/normalization.py", True),
         ("nodes/context_memory/context_memory.py", True),
         ("nodes/hybrid_routing/hybrid_routing.py", True),
-        ("nodes/search/legacy.py", True),
+        ("nodes/search/search_engine.py", True),
         ("nodes/context_filter/context_filter.py", True),
         ("nodes/clarification/clarification.py", True),
         ("nodes/response/response.py", True),

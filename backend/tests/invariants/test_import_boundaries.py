@@ -43,12 +43,12 @@ BACKEND_ROOT = Path(__file__).parent.parent.parent
 
 # STRICT ALLOWLIST: nodes_v3 can ONLY import from these top-level packages
 NODES_V3_ALLOWED_PREFIXES = {
-    # Domain layer (new organization)
-    'domains',
-    'domains.conversation',
-    'domains.response',
-    'domains.nlu',
-    'domains.search',
+    # Node wrapper layer (v6.0 services-first architecture)
+    # nodes_v3 orchestrates by calling graph.nodes wrappers which call services
+    'graph.nodes',
+    'graph.nodes.search',
+    'graph.nodes.search.post_context',
+    'graph.nodes.search.utils',
     # Core infrastructure
     'core',
     'core.llm',
