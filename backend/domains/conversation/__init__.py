@@ -5,15 +5,15 @@ Conversation Domain - Turn Understanding + Routing
 MIGRATION STATUS:
 - user_identity.py: ✅ MIGRATED - delegates to services/user_service.py
 - state_lifecycle.py: ✅ MIGRATED - delegates to services/user_service.py
-- context_filter.py: delegates to services/filter_service.py
-- routing.py: delegates to services/routing_service.py
+- reference_resolution.py: ✅ MIGRATED - delegates to services/reference_resolution_service.py
+- context_filter.py: ✅ MIGRATED - delegates to services/filter_service.py
+- routing.py: ✅ MIGRATED - delegates to services/routing_service.py
 - context_memory.py: delegates to services/context_memory_service.py
+- action_inference.py: ✅ MIGRATED - delegates to services/action_inference_service.py
+- semantic_analysis.py: ✅ MIGRATED - delegates to services/semantic_analysis_service.py
 
 Pending migration (logic still here):
 - turn_classification.py: complex, 800+ lines
-- semantic_analysis.py: complex, 600+ lines
-- action_inference.py: complex, 700+ lines
-- reference_resolution.py: moderate, 300+ lines
 
 Current: nodes_v3 → services → domains (some services delegate here)
 Target: nodes_v3 → services (services contain logic, domains deleted)
@@ -79,6 +79,12 @@ from domains.conversation.reference_resolution import (
 # Routing (from hybrid_routing/)
 from domains.conversation.routing import (
     hybrid_intelligent_routing,
+    # Re-export constants for backward compatibility
+    ROUTING_WEIGHTS,
+    CONFIDENCE_CALIBRATION,
+    ENHANCED_ROUTE_MAPPING,
+    ACTION_ROUTE_MAP,
+    FALLBACK_ROUTING_RULES,
 )
 
 # Context memory (from context_memory/)
@@ -147,6 +153,11 @@ __all__ = [
     "get_reference_confidence",
     # Routing
     "hybrid_intelligent_routing",
+    "ROUTING_WEIGHTS",
+    "CONFIDENCE_CALIBRATION",
+    "ENHANCED_ROUTE_MAPPING",
+    "ACTION_ROUTE_MAP",
+    "FALLBACK_ROUTING_RULES",
     # Context memory
     "update_context_memory",
     # Context filtering
