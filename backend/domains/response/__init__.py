@@ -3,18 +3,16 @@
 Response Domain - Response Generation + Telemetry
 
 MIGRATION STATUS:
-- Logic should migrate to: services/response_service.py
-- Current: nodes_v3 → services → domains (services delegate here)
-- Target: nodes_v3 → services (services contain logic, domains deleted)
+- feedback.py: ✅ MIGRATED - delegates to services/response_service.py
+- response.py: ⏳ PENDING - generate_contextual_response → ResponseService.generate_response
+- enrichment.py: ⏳ PENDING - enrich_results → ResponseService.enrich_results
+- clarification.py: ⏳ PENDING - generate_clarification → ResponseService.generate_clarification
 
-Files in this module:
-- response.py: generate_contextual_response → ResponseService.generate_response
-- enrichment.py: enrich_results → ResponseService.enrich_results
-- feedback.py: process_feedback → ResponseService.process_feedback
-- clarification.py: generate_clarification → ResponseService.generate_clarification
+Current: nodes_v3 → services → domains (services delegate here)
+Target: nodes_v3 → services (services contain logic, domains deleted)
 
 Phase 5: Implementations live here.
-Phase 6: Logic should migrate to services/response_service.py
+Phase 6: Logic migrating to services/response_service.py (in progress)
 """
 
 # Response generation
@@ -30,6 +28,10 @@ from domains.response.enrichment import (
 # Feedback/telemetry
 from domains.response.feedback import (
     process_feedback,
+    # Constants re-exported for backward compatibility
+    MAX_MESSAGES_BEFORE_SUMMARIZATION,
+    MESSAGES_TO_KEEP_FULL,
+    MESSAGES_TO_SUMMARIZE,
 )
 
 # Clarification
@@ -46,6 +48,9 @@ __all__ = [
     "enrich_results",
     # Feedback/telemetry
     "process_feedback",
+    "MAX_MESSAGES_BEFORE_SUMMARIZATION",
+    "MESSAGES_TO_KEEP_FULL",
+    "MESSAGES_TO_SUMMARIZE",
     # Clarification
     "generate_clarification",
     "generate_contextual_clarification",
