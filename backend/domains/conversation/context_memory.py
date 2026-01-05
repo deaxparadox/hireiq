@@ -2,6 +2,11 @@
 """
 Context memory management for conversation state.
 
+MIGRATION STATUS: ✅ MIGRATED (Wrapper Pattern)
+- Service wrapper: services/context_memory_service.py
+- Logic remains here (1400+ lines of critical context management)
+- Service provides typed ContextMemoryResult interface, delegates to this module
+
 Contains logic previously in: graph/nodes/context_memory/context_memory.py
 
 Enhanced context management with intelligent state tracking and context pollution prevention.
