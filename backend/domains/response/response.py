@@ -1,7 +1,14 @@
-# backend/graph/nodes/response.py
+# backend/domains/response/response.py
 """
 Enhanced response generation with context-aware natural language generation
-Implements sophisticated response strategies with full observability
+
+MIGRATION STATUS: ✅ MIGRATED
+- Main orchestration delegated to: services/response_service.py
+- Helper functions remain here (imported by service)
+- This file: wrapper that extracts state, calls service, applies results
+
+Pattern: Node handles state mutation, service handles orchestration.
+Helper functions (_gather_response_context, etc.) are kept here and imported by service.
 """
 
 from graph.state import ConversationState, ConversationPhase
@@ -131,73 +138,81 @@ def _safe_get_str(value: Any, default: str = "") -> str:
 @track_node_execution("response")
 async def generate_contextual_response(state: ConversationState) -> ConversationState:
     """
-    Enhanced contextual response generation with comprehensive observability
-    
-    Features:
-    - Context-aware response strategies
-    - LLM-powered natural language generation
-    - Response quality validation
-    - Personalization based on user profile
-    - Action-oriented guidance
-    - Comprehensive logging and metrics
+    Enhanced contextual response generation with comprehensive observability.
+
+    MIGRATED: Delegates to ResponseService for orchestration.
+    This wrapper:
+    1. Extracts inputs from state
+    2. Calls stateless service
+    3. Applies service result to state (state mutation happens here, not in service)
     """
+    from services.response_service import get_response_service, ResponseGenerationResult
+
     thread_id = state.get("thread_id", "unknown")
-    
+
     logger.info(f"\n{'='*80}")
-    logger.info(f"RESPONSE NODE - CONTEXTUAL RESPONSE GENERATION")
+    logger.info(f"RESPONSE NODE - DELEGATING TO SERVICE")
     logger.info(f"Thread ID: {thread_id}")
     logger.info(f"{'='*80}")
-    
+
     response_start_time = datetime.now()
-    
+
     try:
-        # Check for pre-set responses
-        if state.get("user_greeting"):
-            logger.info(f"[{thread_id}] Using pre-set greeting response")
-            state["response"] = state["user_greeting"]
-            state["response_type"] = "greeting"
-            _log_response_metrics(state, response_start_time, thread_id)
-            return state
-        
-        if state.get("response"):
-            logger.info(f"[{thread_id}] Response already set by previous node")
-            _check_and_add_panel_data(state, thread_id)
-            _log_response_metrics(state, response_start_time, thread_id)
-            return state
-        
-        # Gather response context
-        response_context = _gather_response_context(state)
-        
-        # Log response context
-        _log_response_context(response_context, thread_id)
-        
-        # Determine response strategy
-        response_strategy = _determine_response_strategy(response_context, thread_id)
-        
-        # Generate response using selected strategy
-        response_result = await _generate_response_with_strategy(
-            response_strategy, response_context, thread_id
+        # Extract inputs from state
+        enriched_results = state.get("enriched_results", [])
+        extraction_metadata = state.get("extraction_metadata", {})
+        conversation_context = state.get("conversation_context", {})
+        normalized_fields = state.get("normalized_fields", {})
+        profile = state.get("profile", {})
+        current_message = state.get("current_message", "")
+        messages = state.get("messages", [])
+        query_results = state.get("query_results", {})
+        user_greeting = state.get("user_greeting")
+        pre_set_response = state.get("response")
+        pre_set_response_type = state.get("response_type")
+        routing_decision = state.get("routing_decision", {})
+        reference_resolution = state.get("reference_resolution", {})
+
+        # Call stateless service
+        service = get_response_service()
+        result: ResponseGenerationResult = await service.generate_response(
+            enriched_results=enriched_results,
+            extraction_metadata=extraction_metadata,
+            conversation_context=conversation_context,
+            normalized_fields=normalized_fields,
+            profile=profile,
+            current_message=current_message,
+            messages=messages,
+            query_results=query_results,
+            user_greeting=user_greeting,
+            pre_set_response=pre_set_response,
+            pre_set_response_type=pre_set_response_type,
+            routing_decision=routing_decision,
+            reference_resolution=reference_resolution,
+            thread_id=thread_id
         )
-        
-        # Validate and enhance response
-        validated_response = _validate_and_enhance_response(
-            response_result, response_context, thread_id
-        )
-        
-        # Update state with response
-        _update_state_with_response(state, validated_response, response_strategy, thread_id)
-        
-        # CRITICAL FIX: Always check and add panel_data when companies exist
-        _check_and_add_panel_data(state, thread_id)
-        
-        # Log response completion
-        _log_response_completion(validated_response, response_start_time, thread_id)
-        
+
+        # Apply service results to state (state mutation happens in wrapper, not service)
+        state["response"] = result.response
+        state["response_type"] = result.response_type
+
+        if result.panel_data:
+            state["panel_data"] = result.panel_data
+
+        if result.response_metadata:
+            state["response_metadata"] = result.response_metadata
+
+        if not result.success:
+            logger.warning(f"[{thread_id}] Response service returned error: {result.error_id}")
+
+        # Log completion
+        _log_response_metrics(state, response_start_time, thread_id)
+
         # Log complete workflow execution path for monitoring
         log_workflow_summary(thread_id)
-        
+
         return state
-        
+
     except Exception as e:
         error_id = error_handler.capture_error(
             e,
@@ -206,12 +221,12 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         )
 
         logger.error(f"[{thread_id}] Response generation error: {error_id}")
-        
+
         # Graceful fallback response
         fallback_response = _generate_fallback_response(state, error_id)
         state["response"] = fallback_response
         state["response_type"] = "error_fallback"
-        
+
         return state
 
 def _determine_inline_display_count(

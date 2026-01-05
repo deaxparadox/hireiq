@@ -77,6 +77,7 @@ class ResponseGenerationResult:
     response: str = ""
     response_type: str = "generated"
     panel_data: Dict[str, Any] = field(default_factory=dict)
+    response_metadata: Dict[str, Any] = field(default_factory=dict)
     processing_time: float = 0.0
     llm_calls: int = 0
     error_id: Optional[str] = None
@@ -558,10 +559,18 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
         current_message: str,
         messages: List[Any],
         query_results: Dict[str, Any],
+        user_greeting: Optional[str] = None,
+        pre_set_response: Optional[str] = None,
+        pre_set_response_type: Optional[str] = None,
+        routing_decision: Dict[str, Any] = None,
+        reference_resolution: Dict[str, Any] = None,
         thread_id: str = "unknown"
     ) -> ResponseGenerationResult:
         """
         Generate contextual response with panel data.
+
+        Stateless implementation - orchestrates response generation.
+        Logic migrated from: domains/response/response.py
 
         Args:
             enriched_results: Enriched company results
@@ -572,44 +581,125 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
             current_message: User's message
             messages: Conversation history
             query_results: Query results
+            user_greeting: Pre-set greeting response
+            pre_set_response: Pre-set response from previous node
+            pre_set_response_type: Type of pre-set response
+            routing_decision: Routing decision info
+            reference_resolution: Reference resolution data
             thread_id: Thread ID for logging
 
         Returns:
-            ResponseGenerationResult with response and panel_data
+            ResponseGenerationResult with response, panel_data, and metadata
         """
+        # Import response generation helpers from domain (keeps code in one place)
+        from domains.response.response import (
+            _gather_response_context,
+            _determine_response_strategy,
+            _generate_response_with_strategy,
+            _validate_and_enhance_response,
+            _check_and_add_panel_data,
+            RESPONSE_STRATEGIES
+        )
+
         logger.info(f"[{thread_id}] ResponseService.generate_response called")
-
-        # Import here to avoid circular dependency
-        from domains.response import generate_contextual_response
-
-        # Build temporary state dict for existing function
-        temp_state = {
-            "enriched_results": enriched_results or [],
-            "extraction_metadata": extraction_metadata or {},
-            "conversation_context": conversation_context or {},
-            "normalized_fields": normalized_fields or {},
-            "profile": profile or {},
-            "current_message": current_message or "",
-            "messages": messages or [],
-            "query_results": query_results or {},
-            "thread_id": thread_id,
-        }
+        start_time = datetime.now()
 
         try:
-            result_state = await generate_contextual_response(temp_state)
+            # Check for pre-set greeting response
+            if user_greeting:
+                logger.info(f"[{thread_id}] ResponseService: using pre-set greeting response")
+                return ResponseGenerationResult(
+                    success=True,
+                    response=user_greeting,
+                    response_type="greeting",
+                    processing_time=(datetime.now() - start_time).total_seconds()
+                )
 
-            response = result_state.get("response", "")
-            response_type = result_state.get("response_type", "generated")
-            panel_data = result_state.get("panel_data", {})
-            response_metadata = result_state.get("response_metadata", {})
+            # Check for pre-set response from previous node
+            if pre_set_response:
+                logger.info(f"[{thread_id}] ResponseService: response already set by previous node")
+                # Still need to generate panel_data if we have companies
+                panel_data = self._build_panel_data(
+                    enriched_results, query_results, extraction_metadata,
+                    conversation_context, current_message, thread_id
+                )
+                return ResponseGenerationResult(
+                    success=True,
+                    response=pre_set_response,
+                    response_type=pre_set_response_type or "generated",
+                    panel_data=panel_data,
+                    processing_time=(datetime.now() - start_time).total_seconds()
+                )
+
+            # Build temporary state for helper functions
+            # NOTE: Helper functions expect state dict format
+            temp_state = {
+                "enriched_results": enriched_results or [],
+                "extraction_metadata": extraction_metadata or {},
+                "conversation_context": conversation_context or {},
+                "normalized_fields": normalized_fields or {},
+                "profile": profile or {},
+                "current_message": current_message or "",
+                "messages": messages or [],
+                "query_results": query_results or {},
+                "routing_decision": routing_decision or {},
+                "reference_resolution": reference_resolution or {},
+                "thread_id": thread_id,
+            }
+
+            # Gather response context
+            response_context = _gather_response_context(temp_state)
+
+            # Log response context
+            logger.info(f"[{thread_id}] ResponseService: response context gathered")
+            logger.info(f"  - Intent: {response_context.get('intent')}")
+            logger.info(f"  - Has companies: {response_context.get('has_companies')} ({response_context.get('company_count')})")
+            logger.info(f"  - Is continuation: {response_context.get('is_continuation')}")
+
+            # Determine response strategy
+            response_strategy = _determine_response_strategy(response_context, thread_id)
+            logger.info(f"[{thread_id}] ResponseService: selected strategy '{response_strategy.get('name')}'")
+
+            # Generate response using selected strategy
+            response_result = await _generate_response_with_strategy(
+                response_strategy, response_context, thread_id
+            )
+
+            # Validate and enhance response
+            validated_response = _validate_and_enhance_response(
+                response_result, response_context, thread_id
+            )
+
+            # Build panel data
+            panel_data = self._build_panel_data(
+                enriched_results, query_results, extraction_metadata,
+                conversation_context, current_message, thread_id
+            )
+
+            processing_time = (datetime.now() - start_time).total_seconds()
+
+            # Build response metadata
+            response_metadata = {
+                "strategy_used": validated_response.get("strategy_used"),
+                "generation_method": validated_response.get("generation_method"),
+                "quality_score": validated_response.get("quality_score"),
+                "quality_issues": validated_response.get("quality_issues", []),
+                "word_count": validated_response.get("word_count"),
+                "char_count": validated_response.get("char_count"),
+                "validation_passed": validated_response.get("validation_passed"),
+                "timestamp": datetime.now().isoformat()
+            }
+
+            logger.info(f"[{thread_id}] ResponseService: response generated in {processing_time:.2f}s")
 
             return ResponseGenerationResult(
                 success=True,
-                response=response,
-                response_type=response_type,
+                response=validated_response.get("text", ""),
+                response_type=response_strategy.get("name", "generated"),
                 panel_data=panel_data,
-                processing_time=response_metadata.get("processing_time", 0.0),
-                llm_calls=response_metadata.get("llm_calls", 1),
+                response_metadata=response_metadata,
+                processing_time=processing_time,
+                llm_calls=1 if response_strategy.get("use_llm") else 0
             )
 
         except Exception as e:
@@ -618,8 +708,89 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
                 success=False,
                 response="I'm here to help you discover great companies and opportunities! What would you like to explore?",
                 response_type="error_fallback",
-                error_id=str(e),
+                error_id=str(e)
             )
+
+    def _build_panel_data(
+        self,
+        enriched_results: List[Dict[str, Any]],
+        query_results: Dict[str, Any],
+        extraction_metadata: Dict[str, Any],
+        conversation_context: Dict[str, Any],
+        current_message: str,
+        thread_id: str
+    ) -> Dict[str, Any]:
+        """Build panel data for company display. Stateless helper."""
+        companies_from_query = (query_results or {}).get("companies", [])
+        companies_to_display = enriched_results or companies_from_query
+
+        if not companies_to_display:
+            return {}
+
+        metadata = extraction_metadata or {}
+        context = conversation_context or {}
+        intent = metadata.get("intent", "")
+        is_continuation = intent in ["get_more_results", "refine_search"]
+        shown_companies = context.get("shown_companies", [])
+
+        # Determine inline display count
+        inline_display_count = self._determine_inline_display_count(
+            intent=intent,
+            user_message=current_message,
+            total_companies=len(companies_to_display),
+            current_search=context.get("current_search", {})
+        )
+
+        panel_data = {
+            "action": "show_companies",
+            "companies": companies_to_display[:10],
+            "inline_display_count": inline_display_count,
+            "isNewSearch": not is_continuation,
+            "totalShown": len(shown_companies),
+            "previouslyShown": shown_companies if is_continuation else [],
+            "searchContext": {
+                "intent": intent,
+                "continuation": is_continuation,
+                "total_available": len(companies_to_display),
+                "query_override_info": (query_results or {}).get("query_override_info", {})
+            }
+        }
+
+        logger.info(f"[{thread_id}] ResponseService: built panel_data with {len(panel_data['companies'])} companies")
+        return panel_data
+
+    def _determine_inline_display_count(
+        self,
+        intent: str,
+        user_message: str,
+        total_companies: int,
+        current_search: Dict[str, Any]
+    ) -> int:
+        """Determine how many companies to display inline (1-3). Stateless helper."""
+        default_count = 2
+
+        # Check for specific company queries
+        specific_patterns = ["tell me about", "info on", "information on", "details about", "about the company"]
+        message_lower = (user_message or "").lower()
+
+        if any(pattern in message_lower for pattern in specific_patterns):
+            return 1
+
+        if intent in ["get_more_results", "refine_search"]:
+            return 3 if (total_companies is not None and total_companies >= 5) else 2
+
+        # Check search specificity
+        if current_search:
+            has_industry = bool(current_search.get("industry"))
+            has_location = bool(current_search.get("location"))
+            has_company_type = bool(current_search.get("company_type"))
+
+            if has_industry and has_location:
+                return 2
+            elif has_industry or has_location or has_company_type:
+                return 3
+
+        return default_count
 
     async def process_feedback(
         self,
