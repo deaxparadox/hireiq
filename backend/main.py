@@ -1459,423 +1459,63 @@ async def browse_companies(
     Browse companies from the database (public endpoint for discovery)
     Returns a list of companies from Supabase with filtering and sorting
 
+    MIGRATED: Delegates to BrowseService for logic.
+
     Query params:
-    - limit: Max number of companies to return (default 15)
+    - limit: Max number of companies to return (default 10)
     - sort: Sort mode - 'best_match', 'trending', 'newest' (default 'best_match')
     - industry: Filter by industry category (e.g., 'technology', 'finance')
     - search: Search query to filter by company name or description
+    - enrich: Enable/disable LLM enrichment (default true)
     """
+    from services.browse_service import get_browse_service
+
     try:
         logger.info(f"🔍 BROWSE_COMPANIES: Fetching companies from database")
         logger.info(f"   - Params: limit={limit}, sort={sort}, industry={industry}, search={search}, enrich={enrich}")
 
-        # Import database manager
-        from utils.db_auth import db_auth_manager
-
-        if not db_auth_manager.is_available():
-            raise HTTPException(status_code=500, detail="Database not available")
-
-        # Try to get user profile for best_match scoring
+        # Get user profile for personalized scoring/enrichment
         user_profile = None
-        current_user = None
-        if sort == 'best_match':
-            current_user = get_current_user(request)
-            if current_user:
-                try:
-                    user_profile = await get_user_profile(current_user.id)
-                    if user_profile:
-                        logger.info(f"   - User profile found for best_match scoring")
-                        logger.info(f"   - Skills: {user_profile.get('skills', [])}")
-                        logger.info(f"   - Target Industry: {user_profile.get('target_industry', '')}")
-                        logger.info(f"   - Target Role: {user_profile.get('target_role', '')}")
-                        logger.info(f"   - Location: {user_profile.get('location', '')}")
-                        logger.info(f"   - Career Goal: {user_profile.get('career_goal', '')[:50]}...")
-                except Exception as e:
-                    logger.warning(f"   - Could not fetch user profile: {e}")
+        current_user = get_current_user(request)
+        user_id = None
 
-        # Determine if enrichment should be applied
-        # Enrichment requires: enrich flag + authenticated user + user profile
-        should_enrich = False
-        if enrich:
-            if not current_user:
-                current_user = get_current_user(request)
-
-            if current_user and user_profile:
-                should_enrich = True
-                logger.info(f"✨ Enrichment ENABLED for user {current_user.id}")
-            elif current_user and not user_profile:
-                # Authenticated but no profile - try to fetch it
-                try:
-                    user_profile = await get_user_profile(current_user.id)
-                    if user_profile:
-                        should_enrich = True
-                        logger.info(f"✨ Enrichment ENABLED for user {current_user.id} (profile fetched)")
-                    else:
-                        logger.info(f"ℹ️  Enrichment DISABLED (authenticated but no profile)")
-                except Exception as e:
-                    logger.warning(f"ℹ️  Enrichment DISABLED (profile fetch failed): {e}")
-            else:
-                logger.info(f"ℹ️  Enrichment DISABLED (anonymous user)")
-
-        # ============================================
-        # ONTOLOGY-BASED KEY RETRIEVAL (Same as chat endpoint)
-        # Uses get_ontology_cache() for normalization + industry_key for DB filtering
-        # ============================================
-        from core.ontology_cache import get_ontology_cache
-
-        ontology_cache = get_ontology_cache()
-
-        # Determine industry_key from search or industry parameter
-        industry_key = None
-        normalized_term = None
-        normalization_metadata = {}
-
-        # First try search param (user query), then industry param (filter)
-        term_to_normalize = search or industry
-        if term_to_normalize:
-            normalized_term, normalization_metadata = ontology_cache.normalize_term(
-                term_to_normalize.strip(), "industry"
-            )
-            industry_key = normalization_metadata.get("key")
-
-            if industry_key:
-                logger.info(f"🔑 BROWSE: Normalized '{term_to_normalize}' → key='{industry_key}' (confidence={normalization_metadata.get('confidence', 0):.2f})")
-            else:
-                logger.info(f"⚠️ BROWSE: No industry_key found for '{term_to_normalize}', will use label fallback")
-
-        # Build the query with jobs-first ordering
-        query = db_auth_manager.supabase.table('companies').select('*')
-
-        # STAGE 1: KEY-BASED RETRIEVAL (primary path)
-        key_based_results = []
-        if industry_key:
-            key_query = db_auth_manager.supabase.table('companies').select('*')
-            key_query = key_query.eq('industry_key', industry_key)
-            # Jobs-first ordering
-            key_query = key_query.order('active_job_count', desc=True, nullsfirst=False)
-            key_query = key_query.limit(limit * 3)  # Fetch more for scoring
-
-            key_result = key_query.execute()
-            key_based_results = key_result.data or []
-
-            if key_based_results:
-                logger.info(f"🔑 BROWSE: KEY-BASED RETRIEVAL: {len(key_based_results)} companies for industry_key='{industry_key}'")
-
-        # STAGE 2: LABEL FALLBACK (only if key-based returns 0 results)
-        filtered_companies = key_based_results
-        if not filtered_companies and term_to_normalize:
-            logger.info(f"📝 BROWSE: Key-based search returned 0, falling back to label search")
-
-            # Get DB label terms from ontology for expanded matching
-            db_labels = []
-            if industry_key:
-                db_labels = ontology_cache.get_db_label_terms(industry_key, "industry", limit=15)
-
-            # Build label-based query
-            label_query = db_auth_manager.supabase.table('companies').select('*')
-            label_query = label_query.order('active_job_count', desc=True, nullsfirst=False)
-            label_query = label_query.limit(limit * 5)
-
-            label_result = label_query.execute()
-            all_companies = label_result.data or []
-
-            # Client-side filter using ontology labels + original term
-            search_terms = [term_to_normalize.lower()]
-            if normalized_term:
-                search_terms.append(normalized_term.lower())
-            search_terms.extend([label.lower() for label in db_labels])
-            search_terms = list(set(search_terms))
-
-            def matches_label(company):
-                name = (company.get('name') or '').lower()
-                description = (company.get('description') or '').lower()
-                industries = company.get('industries') or []
-                industries_text = ' '.join([str(i).lower() for i in industries if i])
-
-                for term in search_terms:
-                    if term in name or term in description or term in industries_text:
-                        return True
-                return False
-
-            filtered_companies = [c for c in all_companies if matches_label(c)]
-            logger.info(f"📝 BROWSE: Label fallback matched {len(filtered_companies)} companies")
-
-        # If no search/industry, just fetch trending companies (jobs first)
-        if not term_to_normalize:
-            # Apply sorting based on sort mode
-            if sort == 'newest':
-                query = query.order('created_at', desc=True)
-            elif sort == 'trending':
-                query = query.order('updated_at', desc=True)
-            else:
-                # Default: jobs-first, then by name
-                query = query.order('active_job_count', desc=True, nullsfirst=False)
-
-            query = query.limit(limit * 3 if sort == 'best_match' and user_profile else limit)
-            result = query.execute()
-            filtered_companies = result.data or []
-
-        # Apply best_match scoring based on user profile
-        if sort == 'best_match' and user_profile:
-            def calculate_match_score(company):
-                """Calculate a match score between user profile and company"""
-                score = 0
-
-                # Get user profile data - use actual field names from database schema
-                user_skills = [s.lower() for s in (user_profile.get('skills') or [])]
-                # target_industry is a single string, not an array
-                target_industry = (user_profile.get('target_industry') or '').lower()
-                # target_role is a single string, not an array
-                target_role = (user_profile.get('target_role') or '').lower()
-                # location is a single string, not an array
-                user_location = (user_profile.get('location') or '').lower()
-                # Also use career_goal for matching
-                career_goal = (user_profile.get('career_goal') or '').lower()
-                # current_role can also help with matching
-                current_role = (user_profile.get('current_role') or '').lower()
-
-                # Get company data
-                company_industries = [i.lower() for i in (company.get('industries') or [])]
-                company_description = (company.get('description') or '').lower()
-                company_name = (company.get('name') or '').lower()
-                company_locations = [l.lower() for l in (company.get('locations') or [])]
-                company_location = (company.get('location') or '').lower()
-                company_skills = [s.lower() for s in (company.get('required_skills') or [])]
-
-                # Industry match (high weight - 30 points)
-                if target_industry:
-                    for comp_ind in company_industries:
-                        if target_industry in comp_ind or comp_ind in target_industry:
-                            score += 30
-                            break
-                    # Also check description for industry keywords
-                    if target_industry in company_description:
-                        score += 15
-
-                # Skills match (medium weight - 5 points per skill)
-                for user_skill in user_skills:
-                    if user_skill in company_description:
-                        score += 5
-                    for comp_skill in company_skills:
-                        if user_skill in comp_skill or comp_skill in user_skill:
-                            score += 5
-                            break
-
-                # Target role match in description (medium weight - 20 points)
-                if target_role:
-                    if target_role in company_description:
-                        score += 20
-                    # Check for role keywords
-                    role_words = target_role.split()
-                    for word in role_words:
-                        if len(word) > 3 and word in company_description:
-                            score += 5
-
-                # Current role match (shows relevant experience) - 10 points
-                if current_role:
-                    role_words = current_role.split()
-                    for word in role_words:
-                        if len(word) > 3 and word in company_description:
-                            score += 3
-
-                # Career goal match - 15 points
-                if career_goal:
-                    goal_words = career_goal.split()
-                    for word in goal_words:
-                        if len(word) > 4 and word in company_description:
-                            score += 5
-                        if len(word) > 4 and word in company_name:
-                            score += 10
-
-                # Location match (medium weight - 15 points)
-                if user_location:
-                    for comp_loc in company_locations:
-                        if user_location in comp_loc or comp_loc in user_location:
-                            score += 15
-                            break
-                    if user_location in company_location:
-                        score += 15
-
-                return score
-
-            # Score and sort companies by match
-            scored_companies = [(c, calculate_match_score(c)) for c in filtered_companies]
-            scored_companies.sort(key=lambda x: x[1], reverse=True)
-            # Keep scores for response
-            company_scores = {c.get('id'): score for c, score in scored_companies}
-
-            # Log top company scores for debugging
-            if scored_companies:
-                logger.info(f"   - Top 3 company scores:")
-                for idx, (company, score) in enumerate(scored_companies[:3]):
-                    logger.info(f"     #{idx+1}: {company.get('name')} - Score: {score}")
-                if len(scored_companies) >= 10:
-                    logger.info(f"   - 10th company: {scored_companies[9][0].get('name')} - Score: {scored_companies[9][1]}")
-
-            # Quality-based filtering
-            # Only show companies with meaningful match scores
-            MIN_SCORE_THRESHOLD = 15  # At least some meaningful match
-            IDEAL_SCORE_THRESHOLD = 40  # Good match score
-
-            # Filter out companies with very low scores
-            quality_filtered = [c for c, score in scored_companies if score >= MIN_SCORE_THRESHOLD]
-
-            # Adaptive limit based on quality
-            high_quality_matches = [c for c, score in scored_companies if score >= IDEAL_SCORE_THRESHOLD]
-
-            if len(high_quality_matches) >= 10:
-                # We have 10+ great matches, show top 10
-                filtered_companies = high_quality_matches[:10]
-            elif len(high_quality_matches) >= 8:
-                # We have 8-9 great matches, show them all
-                filtered_companies = high_quality_matches
-            elif len(quality_filtered) >= 10:
-                # We have 10+ decent matches (score >= 15), show top 10
-                filtered_companies = quality_filtered[:10]
-            elif len(quality_filtered) >= 8:
-                # We have 8-9 decent matches, show them all
-                filtered_companies = quality_filtered
-            else:
-                # Fewer than 8 matches, show what we have (up to 8)
-                filtered_companies = quality_filtered[:8]
-
-            logger.info(f"   - Quality filtering: showing {len(filtered_companies)} companies")
-            if filtered_companies:
-                first_score = company_scores.get(filtered_companies[0].get('id'), 0)
-                last_score = company_scores.get(filtered_companies[-1].get('id'), 0)
-                logger.info(f"   - Score range: {first_score} to {last_score}")
-        else:
-            company_scores = {}
-            # For non-scored results, just apply the limit
-            filtered_companies = filtered_companies[:limit]
-
-        # Apply enrichment with personalized insights
-        if should_enrich and filtered_companies:
-            logger.info(f"✨ Starting enrichment for {len(filtered_companies)} companies")
-            enrichment_service = CompanyEnrichmentService()
-
+        if current_user:
+            user_id = current_user.id
             try:
-                filtered_companies = await enrichment_service.enrich_companies_for_browse(
-                    companies=filtered_companies,
-                    user_profile=user_profile,
-                    target_role=user_profile.get("target_role"),
-                    user_id=current_user.id,
-                    cache=enrichment_cache  # Pass cache to service
-                )
-                logger.info(f"✅ Enrichment complete: {len(filtered_companies)} companies enriched")
+                user_profile = await get_user_profile(current_user.id)
+                if user_profile:
+                    logger.info(f"   - User profile found for best_match scoring")
             except Exception as e:
-                logger.error(f"❌ Enrichment failed: {e}")
-                # Continue with unenriched data (graceful degradation)
-                import traceback
-                traceback.print_exc()
+                logger.warning(f"   - Could not fetch user profile: {e}")
 
-        # Transform to frontend-friendly format
-        companies = []
-        for idx, c in enumerate(filtered_companies):
-            company_id = c.get("id")
-            match_score = company_scores.get(company_id, 0) if company_scores else None
-            # Extract funding info from JSONB
-            funding_status = c.get("funding_status") or {}
-            funding_type = funding_status.get("type") if isinstance(funding_status, dict) else None
-
-            # Extract salary range summary from JSONB
-            salary_ranges = c.get("salary_ranges") or {}
-            salary_summary = None
-            if isinstance(salary_ranges, dict) and salary_ranges:
-                # Get first role's salary as a sample
-                first_role = next(iter(salary_ranges.values()), {})
-                if isinstance(first_role, dict) and first_role.get("min") and first_role.get("max"):
-                    currency = first_role.get("currency", "USD")
-                    salary_summary = f"{currency} {first_role['min']//1000}k-{first_role['max']//1000}k"
-
-            companies.append({
-                "id": company_id,
-                "name": c.get("name"),
-                "industry": c.get("industries", [None])[0] if c.get("industries") else None,
-                "location": c.get("location") or c.get("locations", [None])[0] if c.get("locations") else None,
-                "description": c.get("description"),
-                "website": c.get("website"),
-                "size": employee_count_to_size_category(c.get("employee_count")),
-                "company_type": c.get("company_type"),
-                "founded": c.get("founded"),
-                # Rich data fields
-                "tech_stack": c.get("tech_stack", [])[:5] if c.get("tech_stack") else [],  # Limit to 5 for display
-                "perks": c.get("perks", [])[:4] if c.get("perks") else [],  # Limit to 4 for display
-                "funding_type": funding_type,
-                "salary_summary": salary_summary,
-                "work_env_type": c.get("work_env_type"),
-                "active_job_count": c.get("active_job_count"),
-                "review_scores": c.get("review_scores"),
-                # Add flags for trending/new based on sort mode or position
-                "is_trending": sort == 'trending' and idx < 3,
-                "is_new": sort == 'newest' and idx < 5,
-                # Add match score for best_match mode
-                "match_score": match_score,
-                # Add enrichment fields (from enrichment service if enrich=true)
-                "match_reasons": c.get("match_reasons"),
-                "positioning_advice": c.get("positioning_advice"),
-                "career_intelligence": c.get("career_intelligence"),
-                "skill_match_score": c.get("skill_match_score"),
-                "industry_fit_score": c.get("industry_fit_score"),
-                "overall_career_score": c.get("overall_career_score"),
-                "key_insights": c.get("key_insights"),
-                # Normalized key columns (ontology-backed, for consistency with chat endpoint)
-                "industry_key": c.get("industry_key"),
-                "location_key": c.get("location_key"),
-                "career_level_key": c.get("career_level_key"),
-                "profession_keys": c.get("profession_keys"),
-                "language_keys": c.get("language_keys"),
-                "skill_ids": c.get("skill_ids"),
-            })
-
-        # ============================================
-        # TIER A/B/C ASSIGNMENT (Unified backend contract)
-        # Uses company_tiering_service for consistent tier assignment
-        # ============================================
-        from services.company_tiering_service import compute_company_tiers, MatchingContext
-
-        # Build matching context for tiering (aligned with /chat endpoint)
-        # FIX: Include intent, filters, and target_industry for consistent tiering
-        matching_context: MatchingContext = {
-            "origin": "matches",
-            "query": search,  # Search query if any
-            "intent": "browse_companies",  # Explicit intent for consistency with /chat
-            "filters": {  # Filters from URL params
-                "industry": industry,
-                "search": search,
-                "sort": sort
-            },
-            "user_profile": user_profile if user_profile else {},
-            "target_industry": normalized_term  # For industry-based job matching
-        }
-
-        # Compute tiers for all companies
-        tiered_companies = await compute_company_tiers(
-            companies=companies,
-            matching_context=matching_context,
-            max_companies=limit
+        # Call BrowseService
+        service = get_browse_service()
+        result = await service.browse_companies(
+            limit=limit,
+            sort=sort,
+            industry=industry,
+            search=search,
+            user_profile=user_profile,
+            enrich=enrich,
+            user_id=user_id,
+            enrichment_cache=enrichment_cache
         )
 
-        logger.info(f"   - Found: {len(tiered_companies)} companies (after filtering and tiering)")
+        if not result.success:
+            raise HTTPException(status_code=500, detail=f"Browse failed: {result.error_id}")
 
-        # Log tier distribution
-        tier_a_count = sum(1 for c in tiered_companies if c.get("tier") == "A")
-        tier_b_count = sum(1 for c in tiered_companies if c.get("tier") == "B")
-        tier_c_count = sum(1 for c in tiered_companies if c.get("tier") == "C")
-        logger.info(f"   - Tier distribution: A={tier_a_count}, B={tier_b_count}, C={tier_c_count}")
+        # Build response from service result
+        logger.info(f"   - Found: {result.total} companies (after filtering and tiering)")
+        logger.info(f"   - Tier distribution: A={result.tier_distribution.get('A', 0)}, "
+                   f"B={result.tier_distribution.get('B', 0)}, C={result.tier_distribution.get('C', 0)}")
 
         return {
             "success": True,
-            "action": "show_companies",  # Matches /chat panel_data format
-            "companies": tiered_companies,
-            "total": len(tiered_companies),
-            "enriched": should_enrich,
-            "tier_distribution": {
-                "A": tier_a_count,
-                "B": tier_b_count,
-                "C": tier_c_count
-            },
-            # Aligned with /chat searchContext format
+            "action": "show_companies",
+            "companies": result.companies,
+            "total": result.total,
+            "enriched": result.enriched,
+            "tier_distribution": result.tier_distribution,
             "searchContext": {
                 "intent": "browse_companies",
                 "filters": {
@@ -1883,7 +1523,7 @@ async def browse_companies(
                     "search": search,
                     "sort": sort
                 },
-                "target_industry": normalized_term
+                "target_industry": result.normalized_term
             },
             "filters_applied": {
                 "sort": sort,
