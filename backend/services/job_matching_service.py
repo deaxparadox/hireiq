@@ -92,13 +92,35 @@ def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str =
     if target_role_lower in job_title_lower:
         return True
 
+    # QA/Testing role synonyms - hardcoded because ontology may be incomplete
+    # These are known synonyms that should always match each other
+    qa_terms = {
+        "quality engineer", "qa engineer", "test engineer", "sdet",
+        "quality assurance", "qa", "software test", "automation engineer",
+        "test automation", "qa analyst", "testing engineer", "qe",
+        "software quality", "quality assurance engineer", "quality assurance lead"
+    }
+
+    # Check if target role is QA-related FIRST
+    # This ensures QA synonyms work even when ontology returns limited results
+    is_qa_role = any(qa_term in target_role_lower for qa_term in qa_terms)
+
+    if is_qa_role:
+        # For QA roles, match against known QA job titles
+        for qa_term in qa_terms:
+            pattern = r'\b' + re.escape(qa_term) + r'\b'
+            if re.search(pattern, job_title_lower):
+                logger.debug(f"[{thread_id}] QA role match: '{qa_term}' in '{job_title}'")
+                return True
+        # QA role didn't match any QA job titles - this is NOT a match
+        return False
+
+    # For non-QA roles, try ontology synonym expansion
     try:
-        # Get ontology synonyms for semantic expansion
         from core.ontology_cache import get_cache
 
         cache = get_cache()
         expanded_terms = cache.get_synonyms_for_term(target_role, "profession")
-        # e.g., ["Quality Engineer", "QA Engineer", "Test Engineer", "quality assurance engineer"]
 
         if expanded_terms and len(expanded_terms) > 1:
             # Ontology found synonyms - use them for matching
@@ -110,7 +132,6 @@ def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str =
                 if re.search(pattern, job_title_lower):
                     logger.debug(f"[{thread_id}] Role match via ontology: '{term}' in '{job_title}'")
                     return True
-            return False
 
     except Exception as e:
         logger.debug(f"[{thread_id}] Ontology lookup failed for '{target_role}': {e}")
@@ -120,26 +141,6 @@ def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str =
     pattern = r'\b' + re.escape(target_role_lower) + r'\b'
     if re.search(pattern, job_title_lower):
         return True
-
-    # Special handling for QA/Testing roles - these have known synonyms
-    # even if ontology lookup fails
-    qa_terms = {
-        "quality engineer", "qa engineer", "test engineer", "sdet",
-        "quality assurance", "qa", "software test", "automation engineer",
-        "test automation", "qa analyst", "testing engineer", "qe"
-    }
-
-    # Check if target role is QA-related
-    is_qa_role = any(qa_term in target_role_lower for qa_term in qa_terms)
-
-    if is_qa_role:
-        # For QA roles, only match QA-related job titles
-        for qa_term in qa_terms:
-            pattern = r'\b' + re.escape(qa_term) + r'\b'
-            if re.search(pattern, job_title_lower):
-                logger.debug(f"[{thread_id}] QA role match: '{qa_term}' in '{job_title}'")
-                return True
-        return False
 
     # For non-QA roles, don't do word-splitting fallback
     # This prevents "engineer" from matching everything

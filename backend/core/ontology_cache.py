@@ -2345,18 +2345,48 @@ class OntologyCache:
         return metadata
 
 
-# Global instance - will be initialized at startup
+# Global instance - will be initialized at startup or lazily
 ontology_cache: Optional[OntologyCache] = None
+_cache_init_attempted: bool = False
 
 def get_ontology_cache() -> OntologyCache:
-    """Get the global ontology cache instance"""
-    global ontology_cache
+    """
+    Get the global ontology cache instance.
+
+    Supports lazy initialization for tests while preferring explicit startup init.
+    If cache is not initialized, attempts lazy init once.
+    """
+    global ontology_cache, _cache_init_attempted
     if ontology_cache is None:
-        raise RuntimeError("Ontology cache not initialized. This should be done at startup.")
+        if not _cache_init_attempted:
+            _cache_init_attempted = True
+            logger.info("Ontology cache not initialized - performing lazy initialization")
+            try:
+                init_ontology_cache()
+            except Exception as e:
+                logger.error(f"Lazy ontology cache init failed: {e}")
+                raise RuntimeError(f"Ontology cache initialization failed: {e}")
+        else:
+            raise RuntimeError("Ontology cache initialization already attempted and failed.")
     return ontology_cache
+
+
+# Alias for backwards compatibility and simpler imports
+get_cache = get_ontology_cache
+
 
 def init_ontology_cache() -> CacheStats:
     """Initialize the global ontology cache (called at startup)"""
-    global ontology_cache
+    global ontology_cache, _cache_init_attempted
+    _cache_init_attempted = True
     ontology_cache = OntologyCache()
     return ontology_cache.load_all_ontologies()
+
+
+def reset_ontology_cache():
+    """Reset the ontology cache state (for testing only)"""
+    global ontology_cache, _cache_init_attempted
+    if ontology_cache:
+        ontology_cache.clear_cache()
+    ontology_cache = None
+    _cache_init_attempted = False
