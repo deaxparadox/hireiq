@@ -17,6 +17,7 @@ Uses ONLY public payload fields:
 Reference: /Users/amritabhui/.claude/plans/woolly-petting-kahan.md
 """
 
+import os
 import pytest
 import httpx
 from httpx import ASGITransport
@@ -627,12 +628,19 @@ async def test_tier_abc_distribution_with_fixtures():
 
 
 @pytest.mark.asyncio
-async def test_qe_role_matching_without_hardcoded_fallback():
+async def test_qe_role_matching_with_required_fallback():
     """
-    Unit test: QE role matching precision WITHOUT relying on hardcoded fallback.
+    Unit test: QE role matching precision WITH hardcoded fallback.
 
-    This tests the boundary-aware regex matching for QA roles.
-    Documents when ontology is used vs when fallback is used.
+    WHY FALLBACK IS REQUIRED:
+    The profession ontology lacks complete QA/Testing synonyms, so we use
+    a hardcoded qa_terms set ["qa", "test", "quality", "sdet", "automation"]
+    to ensure QE profiles correctly match QA-related job titles.
+
+    This test documents:
+    - Which job titles match (via qa_fallback)
+    - Which job titles correctly DON'T match (no_match)
+    - The boundary-aware regex prevents "Backend Engineer" matching "Engineer"
     """
     from services.job_matching_service import _match_role_with_ontology
 
@@ -698,3 +706,160 @@ async def test_qe_role_matching_without_hardcoded_fallback():
         f"QE role matching failed for {len(failures)} cases:\n" +
         "\n".join(f"  - {f}" for f in failures)
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(
+    os.getenv("SKIP_LLM_TESTS", "").lower() == "true",
+    reason="Skipping LLM-dependent test"
+)
+async def test_industry_key_hard_filter_enforcement():
+    """
+    Invariant test: When industry_key is explicit AND has data,
+    ALL returned companies must have that industry_key.
+
+    Two-path strategy verification:
+    - Path 1: industry_key has data → hard filter → all results have industry_key
+    - Path 2: industry_key has NO data → fallback with warning logged
+
+    This test uses finance_insurance (has data) to verify Path 1.
+    """
+    from graph.nodes.search.strategies.text_search import supabase_text_search
+    from utils.db_auth import db_auth_manager
+
+    if not db_auth_manager.is_available():
+        pytest.skip("Database not available")
+
+    # Test with finance_insurance (known to have data)
+    filters = {
+        "_normalized_keys": {
+            "target_industry": "finance_insurance",
+            "location": "london"
+        },
+        "_explicit_fields": {
+            "target_industry": True,
+            "location": True
+        }
+    }
+
+    companies = await supabase_text_search(
+        client=db_auth_manager.supabase,
+        filters=filters,
+        limit=10,
+        offset=0,
+        thread_id="test-industry-invariant"
+    )
+
+    # Print results for verification
+    print("\n" + "=" * 80)
+    print("INDUSTRY_KEY HARD FILTER INVARIANT TEST")
+    print("=" * 80)
+    print(f"Query: Fintech companies in London")
+    print(f"Expected: All results have industry_key=finance_insurance")
+    print(f"Results: {len(companies)} companies")
+    print("-" * 80)
+
+    violations = []
+    for company in companies[:20]:  # Check first 20
+        industry_key = company.get("industry_key")
+        name = company.get("name", "Unknown")
+        location_key = company.get("location_key")
+
+        print(f"  - {name}: industry_key={industry_key}, location_key={location_key}")
+
+        # When industry_key hard filter is used, ALL results must have that key
+        if industry_key != "finance_insurance":
+            violations.append(f"{name} has industry_key={industry_key}, expected finance_insurance")
+
+    print("=" * 80)
+
+    if violations:
+        print(f"\n❌ VIOLATIONS ({len(violations)}):")
+        for v in violations[:5]:
+            print(f"  - {v}")
+
+    # Assert no violations
+    assert not violations, (
+        f"Industry hard filter violation: {len(violations)} companies don't have "
+        f"industry_key=finance_insurance.\n"
+        f"First 5 violations:\n" +
+        "\n".join(f"  - {v}" for v in violations[:5])
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(
+    os.getenv("SKIP_LLM_TESTS", "").lower() == "true",
+    reason="Skipping LLM-dependent test"
+)
+async def test_industry_fallback_when_no_data():
+    """
+    Invariant test: When industry_key has NO data in DB,
+    system falls back to synonym expansion (not zero results).
+
+    This verifies the two-path strategy Path 2:
+    - artificial_intelligence has no data in DB
+    - System should fallback to synonym expansion
+    - Results should still be returned (not empty)
+
+    NOTE: This is a DATA QUALITY issue, not a code bug.
+    The warning log should be generated.
+    """
+    from graph.nodes.search.strategies.text_search import supabase_text_search
+    from utils.db_auth import db_auth_manager
+
+    if not db_auth_manager.is_available():
+        pytest.skip("Database not available")
+
+    # Test with artificial_intelligence (known to have NO data)
+    filters = {
+        "_normalized_keys": {
+            "target_industry": "artificial_intelligence",
+            "location": "london"
+        },
+        "_explicit_fields": {
+            "target_industry": True,
+            "location": True
+        }
+    }
+
+    companies = await supabase_text_search(
+        client=db_auth_manager.supabase,
+        filters=filters,
+        limit=10,
+        offset=0,
+        thread_id="test-ai-fallback"
+    )
+
+    # Print results for verification
+    print("\n" + "=" * 80)
+    print("INDUSTRY FALLBACK INVARIANT TEST (DATA QUALITY CHECK)")
+    print("=" * 80)
+    print(f"Query: AI companies in London")
+    print(f"Expected: Fallback to synonym expansion (industry_key=artificial_intelligence has 0 matches)")
+    print(f"Results: {len(companies)} companies (via synonym expansion)")
+    print("-" * 80)
+
+    # Show sample of industry_keys returned
+    industry_keys = set()
+    for company in companies[:10]:
+        industry_key = company.get("industry_key")
+        name = company.get("name", "Unknown")
+        industry_keys.add(industry_key)
+        print(f"  - {name}: industry_key={industry_key}")
+
+    print("-" * 80)
+    print(f"Unique industry_keys in results: {industry_keys}")
+    print("=" * 80)
+
+    # The system should NOT return zero results - fallback should work
+    assert len(companies) > 0, (
+        "Industry fallback failed: Expected >0 results via synonym expansion, "
+        "but got 0. The two-path strategy fallback is not working."
+    )
+
+    # Document that this is a data quality issue
+    print("\n⚠️  DATA QUALITY NOTE:")
+    print("   No companies have industry_key='artificial_intelligence' in the database.")
+    print("   The system correctly falls back to synonym expansion.")
+    print("   To fix: Update company industry_key values in the database.")

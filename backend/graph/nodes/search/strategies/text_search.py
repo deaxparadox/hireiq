@@ -112,19 +112,44 @@ async def supabase_text_search(
                 logger.info(f"📊 [{thread_id}] visa_sponsorship={visa_sponsorship} → soft boost (sparse)")
 
         # ═══════════════════════════════════════════════════════════════
-        # INDUSTRY TEXT SEARCH (soft, ontology-based)
-        # Primary recall mechanism - catches mismatched industry_key
+        # INDUSTRY FILTERING (two-path strategy)
+        # Path 1: Try industry_key hard filter FIRST (like location_key)
+        # Path 2: Fall back to synonym expansion if key returns 0 results
         # ═══════════════════════════════════════════════════════════════
 
         industry_key = normalized_keys.get("target_industry")
-        if industry_key:
+        is_industry_explicit = explicit_fields.get("target_industry", False) if isinstance(explicit_fields, dict) else "target_industry" in explicit_fields
+        use_industry_hard_filter = False
+
+        if industry_key and is_industry_explicit:
+            # Path 1: Try hard filter on industry_key first
+            # This ensures "AI companies" returns only companies with AI industry_key
+            test_query = client.table("companies").select("id").eq("industry_key", industry_key).limit(1)
+            test_result = test_query.execute()
+
+            if test_result.data:
+                # industry_key has data - use hard filter
+                query = query.eq("industry_key", industry_key)
+                applied_filters.append(f"industry_key={industry_key}")
+                use_industry_hard_filter = True
+                logger.info(f"🔑 [{thread_id}] INDUSTRY HARD FILTER: industry_key={industry_key} (explicit constraint)")
+            else:
+                # industry_key returns 0 - fall back to synonym expansion
+                logger.warning(
+                    f"⚠️ [{thread_id}] INDUSTRY FALLBACK: industry_key={industry_key} has 0 matches, "
+                    f"using synonym expansion. DATA QUALITY ISSUE - consider fixing industry_key mappings."
+                )
+
+        if industry_key and not use_industry_hard_filter:
+            # Path 2: Synonym expansion fallback
+            # Used when: (a) industry not explicit, or (b) industry_key has no data
             ontology_terms = get_ontology_fallback_terms(industry_key)
             if ontology_terms:
                 text_conditions = build_text_fallback_conditions(ontology_terms, thread_id)
                 if text_conditions:
                     combined_conditions = ",".join(text_conditions)
                     query = query.or_(combined_conditions)
-                    logger.info(f"📋 [{thread_id}] TEXT SEARCH: Using {len(ontology_terms)} ontology terms for industry")
+                    logger.info(f"📋 [{thread_id}] TEXT SEARCH: Using {len(ontology_terms)} ontology terms for industry (fallback)")
 
         logger.info(f"🔍 [{thread_id}] TEXT SEARCH hard filters: {applied_filters}")
 
