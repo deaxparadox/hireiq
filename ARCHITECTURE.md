@@ -1,12 +1,12 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 6.1 (Services-First Architecture)
+**Version:** 6.2 (Services-First Architecture with Domain Organization)
 **Last Updated:** 2025-01-06
 **Status:** Production-Ready ✅ Fully Audited
 
-> **Architecture Update (2025-01-06):** Added unified search pipeline (`core_search_service.py`). Both `/chat` and `/browse` now use identical retrieval chain with three-tier classification (A/B/C). Industry filtering now uses two-path strategy: hard filter when `industry_key` has data, synonym expansion fallback otherwise.
+> **Architecture Update (2025-01-06):** Directory restructure for semantic clarity: `graph/nodes/` → `graph/components/` (reusable building blocks), `graph/nodes_v3/` → `graph/workflow/nodes/` (LangGraph orchestrators), `graph/workflow_v3.py` → `graph/workflow/graph.py`. Services reorganized by domain: `services/{search,tiering,intelligence,enrichment,conversation,extraction,user}/`.
 >
-> **Previous (2025-01-05):** Migrated from domain-separated to services-first architecture. All business logic consolidated in `services/` (~15,000 LOC). The `domains/` directory was eliminated.
+> **Previous (2025-01-06):** Added unified search pipeline (`core_search_service.py`). Both `/chat` and `/browse` now use identical retrieval chain with three-tier classification (A/B/C). Industry filtering now uses two-path strategy: hard filter when `industry_key` has data, synonym expansion fallback otherwise.
 
 ---
 
@@ -269,7 +269,7 @@ causing all DB companies to be misclassified as Tier C.
 | `None` + no ID | `"llm"` | Assume LLM-generated |
 | `unknown` + `company_id` | `"db"` | Trust the ID |
 
-**Implementation:** `_normalize_source()` in `services/company_tiering_service.py:27-56`
+**Implementation:** `_normalize_source()` in `services/tiering/company_tiering_service.py:27-56`
 
 #### Enrichment Merge Contract
 
@@ -303,7 +303,7 @@ data overwrote original company data.
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Implementation:** `_check_and_add_panel_data()` in `graph/nodes/response/response.py:251-350`
+**Implementation:** `_check_and_add_panel_data()` in `graph/components/response/response.py:251-350`
 
 #### Runtime Assertions
 
@@ -323,11 +323,11 @@ Three assertion points enforce the contract:
 
 | File | Purpose |
 |------|---------|
-| `services/company_tiering_service.py:27-56` | `_normalize_source()` function |
-| `services/company_tiering_service.py:185-195` | Tiering classification using normalized source |
-| `graph/nodes/response/response.py:251-350` | Stable join key merge pattern |
-| `graph/nodes_v3/execute_search.py:87-111` | Post-tiering invariant assertions |
-| `graph/nodes/search/legacy.py:1449,2351,2529` | Canonical source values at producer |
+| `services/tiering/company_tiering_service.py:27-56` | `_normalize_source()` function |
+| `services/tiering/company_tiering_service.py:185-195` | Tiering classification using normalized source |
+| `graph/components/response/response.py:251-350` | Stable join key merge pattern |
+| `graph/workflow/nodes/execute_search.py:87-111` | Post-tiering invariant assertions |
+| `graph/components/search/legacy.py:1449,2351,2529` | Canonical source values at producer |
 | `tests/invariants/test_tiering_source_contract.py` | 17 regression tests |
 
 #### Verification
@@ -356,7 +356,7 @@ pytest tests/invariants/test_tiering_source_contract.py -v
 | **DB-First** | Tier A/B only; Tier C **only** if DB empty | Tier A/B first; Tier C supplements if `<10` results |
 | **Enrichment** | Always applied | Always applied |
 | **Save/Heart** | Enabled (all have `company_id`) | Enabled only if `company_id` exists |
-| **Code Location** | `main.py:1664-1870` | `nodes_v3/execute_search.py:168-213` |
+| **Code Location** | `main.py:1664-1870` | `graph/workflow/nodes/execute_search.py:168-213` |
 
 #### A) Matches Surface (`/api/companies/matches`)
 
@@ -385,7 +385,7 @@ pytest tests/invariants/test_tiering_source_contract.py -v
 
 #### B) Chat Surface (`/chat`)
 
-**Endpoint:** `POST /chat` → workflow → `execute_search_node` (`backend/graph/nodes_v3/execute_search.py:134-245`)
+**Endpoint:** `POST /chat` → workflow → `execute_search_node` (`backend/graph/workflow/nodes/execute_search.py:134-245`)
 
 **Behavior:**
 1. **Search Execution** (line 162): Calls `search_companies_supabase()` (multi-strategy)
@@ -514,25 +514,25 @@ ingest_and_prepare → extract_and_normalize → decide_route
 
 **Key Invariant:** `normalized_keys` contains ontology dictionary keys (e.g., `"finance_insurance"`), never computed from canonical names. This guarantees graph join correctness.
 
-### 5.4 Services-First Architecture (v6.0)
+### 5.4 Services-First Architecture (v6.2)
 
-The codebase uses a **Services-First Architecture** where all business logic lives in `services/` (stateless, typed results), and workflow orchestration lives in `nodes_v3/`.
+The codebase uses a **Services-First Architecture** where all business logic lives in `services/` organized by domain (stateless, typed results), and workflow orchestration lives in `graph/workflow/nodes/`.
 
-> **✅ Architecture Update (2025-01-05):** The `domains/` directory has been eliminated. All business logic is now consolidated in `services/` with typed dataclass results.
+> **✅ Architecture Update (2025-01-06):** Directory restructure for semantic clarity. Services now organized by domain (`services/{search,tiering,intelligence,...}/`). Graph layer renamed: `nodes/` → `components/`, `nodes_v3/` → `workflow/nodes/`.
 
 #### Current Architecture (As-Built)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                         WORKFLOW LAYER                                       │
-│                    graph/workflow_v3.py                                      │
+│                    graph/workflow/graph.py                                   │
 │         (LangGraph StateGraph definition, routing, edges)                    │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                      ORCHESTRATION LAYER (7 files)                           │
-│                       graph/nodes_v3/                                        │
+│                       graph/workflow/nodes/                                  │
 │                                                                              │
 │   ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐      │
 │   │ingest_and_   │ │extract_and_  │ │decide_route  │ │execute_search│      │
@@ -544,47 +544,45 @@ The codebase uses a **Services-First Architecture** where all business logic liv
                                     │
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                     SERVICES LAYER (~12,000 LOC)                             │
-│                         services/                                            │
+│                     SERVICES LAYER (~15,000 LOC)                             │
+│                   services/{domain}/ (7 domains)                             │
 │                    SINGLE SOURCE OF TRUTH                                    │
 │                                                                              │
 │   ┌─────────────────────────────────────────────────────────────────────┐   │
-│   │  Conversation Services                                               │   │
-│   │  ├── turn_classification_service.py  (1,100+ LOC)                   │   │
-│   │  ├── routing_service.py                                              │   │
-│   │  ├── semantic_analysis_service.py                                    │   │
-│   │  ├── action_inference_service.py                                     │   │
-│   │  ├── reference_resolution_service.py                                 │   │
-│   │  ├── context_memory_service.py                                       │   │
-│   │  ├── filter_service.py                                               │   │
-│   │  └── user_service.py                                                 │   │
+│   │  services/conversation/  (Conversation Handling)                     │   │
+│   │  ├── routing_service.py, response_service.py                         │   │
+│   │  ├── context_memory_service.py, action_inference_service.py          │   │
+│   │  ├── semantic_analysis_service.py, reference_resolution_service.py   │   │
+│   │  └── filter_service.py                                               │   │
 │   └─────────────────────────────────────────────────────────────────────┘   │
 │                                                                              │
 │   ┌─────────────────────────────────────────────────────────────────────┐   │
-│   │  Response Services                                                   │   │
-│   │  ├── response_service.py                                             │   │
-│   │  └── browse_service.py                                               │   │
+│   │  services/search/  (Search & Matching)                               │   │
+│   │  ├── core_search_service.py   (unified /chat + /browse)              │   │
+│   │  ├── job_matching_service.py                                          │   │
+│   │  └── filter_service.py                                               │   │
 │   └─────────────────────────────────────────────────────────────────────┘   │
 │                                                                              │
 │   ┌─────────────────────────────────────────────────────────────────────┐   │
-│   │  Company & Career Services                                           │   │
-│   │  ├── company_tiering_service.py                                      │   │
-│   │  ├── company_display_service.py                                      │   │
-│   │  ├── career_intelligence_service.py                                  │   │
-│   │  └── ...                                                              │   │
+│   │  Other Domains:                                                      │   │
+│   │  ├── services/tiering/        (company_tiering, validation)          │   │
+│   │  ├── services/intelligence/   (career_intelligence, career_graph)    │   │
+│   │  ├── services/enrichment/     (company_enrichment, explainability)   │   │
+│   │  ├── services/extraction/     (extraction, normalization)            │   │
+│   │  └── services/user/           (user, browse, portfolio)              │   │
 │   └─────────────────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                    graph/nodes/ (Backward-Compatible Wrappers)               │
+│                    graph/components/ (Reusable Building Blocks)              │
 │                                                                              │
-│   Thin wrappers that:                                                        │
-│   1. Take ConversationState                                                  │
-│   2. Extract inputs, call services                                           │
-│   3. Apply results back to state                                             │
+│   Modular logic units (extraction, normalization, search strategies):        │
+│   1. Called by services layer                                                │
+│   2. Pure functions with explicit inputs                                     │
+│   3. No state mutation                                                       │
 │                                                                              │
-│   Used by: tests, legacy code paths                                          │
+│   18 subdirectories: extraction/, normalization/, search/, enrichment/...    │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
                                     ▼
@@ -629,10 +627,10 @@ class SomeService:
 
 | Layer | Can Import From | Cannot Import From |
 |-------|-----------------|-------------------|
-| `workflow_v3.py` | `nodes_v3/`, `core/`, `graph/state.py` | `services/` directly |
-| `nodes_v3/` | `services/`, `core/`, `graph/state.py` | `graph/nodes/` |
-| `graph/nodes/` | `services/`, `core/`, `graph/state.py` | Each other |
-| `services/` | `core/`, `utils/` | `graph/` (no LangGraph) |
+| `graph/workflow/graph.py` | `workflow/nodes/`, `core/`, `graph/state.py` | `services/` directly |
+| `graph/workflow/nodes/` | `services/`, `core/`, `graph/state.py` | `graph/components/` |
+| `graph/components/` | `services/`, `core/`, `graph/state.py` | Each other |
+| `services/{domain}/` | `core/`, `utils/`, `graph/components/` | `graph/workflow/` (no LangGraph) |
 
 ### 5.5 Response Generation Architecture
 
@@ -653,7 +651,7 @@ class SomeService:
 
 ### 5.6 Turn Classification System
 
-**File:** `backend/services/turn_classification_service.py` (SINGLE SOURCE OF TRUTH; `graph/nodes/turn_utils/` re-exports)
+**File:** `backend/services/conversation/turn_classification_service.py` (SINGLE SOURCE OF TRUTH; `graph/components/turn_utils/` re-exports)
 
 The turn classification system provides a **SINGLE SOURCE OF TRUTH** for multi-turn conversation handling with a **HYBRID ARCHITECTURE** (95% deterministic, 5% LLM fallback).
 
@@ -712,7 +710,7 @@ User Message → classify_turn_with_fallback()
 3. **TELEMETRY FOR OBSERVABILITY:** Monitor LLM fallback rate < 5%
 4. **PER-TURN LLM BUDGET:** MAX_LLM_CALLS_PER_TURN prevents runaway costs
 
-**Documentation:** See `backend/graph/nodes/TURN_CLASSIFICATION.md` for full details.
+**Documentation:** See `backend/graph/components/TURN_CLASSIFICATION.md` for full details.
 
 ### 5.7 State Management Architecture
 
@@ -822,9 +820,9 @@ UNIFIED SEARCH PIPELINE (core_search_service.py)
 - `/browse`: UI-selected filters are explicit, profile-derived are not
 
 **Key Files:**
-- `backend/services/core_search_service.py` - Unified entry point
-- `backend/services/job_matching_service.py` - Role matching and scoring
-- `backend/services/company_tiering_service.py` - Tier classification
+- `backend/services/search/core_search_service.py` - Unified entry point
+- `backend/services/search/job_matching_service.py` - Role matching and scoring
+- `backend/services/tiering/company_tiering_service.py` - Tier classification
 
 **Field-Weighted Text Scoring (v5.0):**
 
@@ -853,13 +851,13 @@ For text-based matches (companies found via description search rather than exact
 
 This ensures precision when data exists while maintaining recall for sparse industry mappings.
 
-**Key Files:** `backend/graph/nodes/search/strategies/text_search.py`, `scoring.py`, `config.py`
+**Key Files:** `backend/graph/components/search/strategies/text_search.py`, `scoring.py`, `config.py`
 
 *Note: `semantic_search` and `broad_search` strategies were removed in v5.0 cleanup (redundant with `text_search`).*
 
 ### 5.9 Intent Precedence Layer (v4.0)
 
-**File:** `backend/graph/nodes/normalization/normalization.py:129-175, 337-373`
+**File:** `backend/graph/components/normalization/normalization.py:129-175, 337-373`
 
 **Purpose:** Consolidate industry anchor protection into a single decision point that computes intent BEFORE any state mutation.
 
@@ -940,7 +938,7 @@ normalization_metadata["intent_decision"] = {
 
 ### 5.10 Constraint Classification System (v4.0)
 
-**File:** `backend/graph/nodes/normalization/normalization.py` (constraint detection integrated)
+**File:** `backend/graph/components/normalization/normalization.py` (constraint detection integrated)
 
 **Purpose:** Distinguish between hard requirements ("must") and soft preferences ("prefer") in user queries.
 
@@ -1135,7 +1133,7 @@ Per-user namespace structure:
 | **P→I→P** | Profession → Industry → Profession | "What other roles work alongside mine?" | `get_adjacent_roles()` |
 | **P→I→Company** | Profession → Industry → Company | "Rank companies by industry fit" | `rank_companies()` |
 
-**Service:** `backend/services/career_graph_service.py`
+**Service:** `backend/services/intelligence/career_graph_service.py`
 **Response Contract:** `backend/models/career_graph_response.py`
 
 ### 7.5 Extraction → Normalization Contract (2024-12)
@@ -1689,7 +1687,7 @@ The `/backend/services/` directory contains **24 service files** (~15,000 lines 
 │                                                                              │
 │   company_enrichment_service                                                 │
 │           │                                                                  │
-│           ├──→ graph/nodes/enrichment (_generate_match_reasons)             │
+│           ├──→ graph/components/enrichment (_generate_match_reasons)        │
 │           ├──→ positioning_advice_service                                    │
 │           ├──→ career_intelligence_service                                   │
 │           └──→ utils/enrichment_cache                                        │
@@ -1884,7 +1882,7 @@ backend/
 ├── config/settings.py               # Environment configuration
 ├── core/
 │   ├── llm.py                       # Gemini LLM setup (NEVER duplicate!)
-│   ├── ontology_cache.py            # Taxonomy O(1) lookups (9,200+ synonyms)
+│   ├── ontology_cache.py            # Taxonomy O(1) lookups (10,800+ synonyms)
 │   ├── ontology_adapter.py          # Clean adapter for ontology access
 │   ├── metrics.py                   # Performance tracking
 │   ├── embeddings.py                # Sentence-transformers for semantic matching
@@ -1892,34 +1890,59 @@ backend/
 │   ├── search_context.py            # SearchContext dataclass (SSOT)
 │   └── field_coverage.py            # Data-aware filtering (v5.0)
 ├── graph/
-│   ├── workflow_v3.py               # Main workflow (7 composite nodes)
 │   ├── state.py                     # Conversation state schema
 │   ├── memory.py                    # Checkpointer (short-term)
 │   ├── store.py                     # LangGraph Store (long-term)
-│   ├── nodes_v3/                    # ORCHESTRATION LAYER (v3.1)
-│   │   ├── __init__.py              # Exports 7 composite node functions
-│   │   ├── ingest_and_prepare.py    # Entry point orchestration
-│   │   ├── extract_and_normalize.py # Extraction + normalization orchestration
-│   │   ├── decide_route.py          # Routing orchestration
-│   │   ├── execute_search.py        # Search orchestration
-│   │   ├── filter_context.py        # Filter orchestration
-│   │   ├── clarify_user.py          # Clarification orchestration
-│   │   └── generate_response.py     # Response orchestration
-│   └── nodes/                       # Legacy wrappers (call services)
-├── services/                           # Business logic (24 modules, ~15K LOC)
-│   ├── core_search_service.py          # ★ Unified /chat + /browse pipeline
-│   ├── extraction_service.py           # Entity extraction (Gemini)
-│   ├── normalization_service.py        # Field normalization (ontology)
-│   ├── turn_classification_service.py  # Turn type classification
-│   ├── routing_service.py              # Hybrid routing decisions
-│   ├── response_service.py             # Response orchestration
-│   ├── company_display_service.py      # Chat: Format enriched data to text
-│   ├── company_enrichment_service.py   # Browse: Parallel enrichment with caching
-│   ├── company_tiering_service.py      # Tier A/B/C classification
-│   ├── job_matching_service.py         # Job-to-profile matching logic
-│   ├── career_intelligence_service.py  # Compute skill gaps, career paths
-│   ├── career_graph_service.py         # P→I, I→P, P→I→P graph traversals
-│   └── [12 more services]              # See §10.1 for complete list
+│   ├── workflow/                    # WORKFLOW LAYER (v6.2)
+│   │   ├── graph.py                 # Main workflow (7 composite nodes)
+│   │   ├── __init__.py              # Package exports
+│   │   └── nodes/                   # ORCHESTRATION LAYER
+│   │       ├── __init__.py          # Exports 7 composite node functions
+│   │       ├── ingest_and_prepare.py
+│   │       ├── extract_and_normalize.py
+│   │       ├── decide_route.py
+│   │       ├── execute_search.py
+│   │       ├── filter_context.py
+│   │       ├── clarify_user.py
+│   │       └── generate_response.py
+│   └── components/                  # REUSABLE BUILDING BLOCKS (18 modules)
+│       ├── extraction/              # Entity extraction logic
+│       ├── normalization/           # Field normalization logic
+│       ├── search/                  # Search strategies, scoring, ranking
+│       ├── enrichment/              # Result enrichment logic
+│       ├── response/                # Response generation logic
+│       └── ... (13 more modules)    # clarification, context_filter, etc.
+├── services/                        # BUSINESS LOGIC BY DOMAIN (~15K LOC)
+│   ├── search/                      # Search domain
+│   │   ├── core_search_service.py   # ★ Unified /chat + /browse pipeline
+│   │   ├── job_matching_service.py  # Job-to-profile matching
+│   │   └── filter_service.py        # Result filtering
+│   ├── tiering/                     # Tiering domain
+│   │   ├── company_tiering_service.py   # Tier A/B/C classification
+│   │   └── company_validation_service.py
+│   ├── intelligence/                # Career intelligence domain
+│   │   ├── career_intelligence_service.py  # Skill gaps, career paths
+│   │   ├── career_graph_service.py  # P→I, I→P graph traversals
+│   │   └── positioning_advice_service.py
+│   ├── enrichment/                  # Result enrichment domain
+│   │   ├── company_enrichment_service.py  # LLM enrichment with caching
+│   │   ├── company_display_service.py     # Format for display
+│   │   └── explainability_service.py
+│   ├── conversation/                # Conversation handling domain
+│   │   ├── routing_service.py       # Hybrid routing decisions
+│   │   ├── response_service.py      # Response orchestration
+│   │   ├── context_memory_service.py
+│   │   ├── turn_classification_service.py
+│   │   ├── action_inference_service.py
+│   │   ├── semantic_analysis_service.py
+│   │   └── reference_resolution_service.py
+│   ├── extraction/                  # Extraction domain
+│   │   ├── extraction_service.py    # Entity extraction (Gemini)
+│   │   └── normalization_service.py # Field normalization (ontology)
+│   └── user/                        # User domain
+│       ├── user_service.py          # User management
+│       ├── browse_service.py        # Browse endpoint logic
+│       └── portfolio_service.py     # Portfolio generation
 ├── utils/
 │   ├── db_auth.py                   # Supabase operations (914 lines)
 │   ├── behavioral_analysis.py       # Cross-session behavior analysis
@@ -2213,12 +2236,13 @@ FRONTEND URL:      http://localhost:3000
 API DOCS:          http://localhost:8000/docs
 
 KEY FILES:
-  Workflow:          backend/graph/workflow_v3.py (7 composite nodes)
-  Orchestration:     backend/graph/nodes_v3/ (thin wrappers, no business logic)
-  Business Logic:    backend/services/ (24 services, ~15K LOC - SSOT)
-  Unified Search:    backend/services/core_search_service.py (/chat + /browse)
+  Workflow:          backend/graph/workflow/graph.py (7 composite nodes)
+  Orchestration:     backend/graph/workflow/nodes/ (thin wrappers, no business logic)
+  Components:        backend/graph/components/ (18 reusable building blocks)
+  Business Logic:    backend/services/{domain}/ (7 domains, ~15K LOC - SSOT)
+  Unified Search:    backend/services/search/core_search_service.py (/chat + /browse)
   State Schema:      backend/graph/state.py
-  Turn Classification: backend/services/turn_classification_service.py (SINGLE SOURCE!)
+  Turn Classification: backend/services/conversation/turn_classification_service.py (SINGLE SOURCE!)
   LLM Config:        backend/core/llm.py (NEVER duplicate genai.configure!)
   Invariant Tests:   backend/tests/invariants/ (18 test files guard contracts)
 
@@ -2261,6 +2285,7 @@ IMPORTANT RULES:
 | **Search Dead Code Removal** | 2024-12-31 | Removed ~2,500 lines: orphaned strategies/ folder, disabled semantic/broad_search |
 | **Services-First Architecture (v6.0)** | 2025-01-05 | Eliminated `domains/`, consolidated logic in `services/` (~15,000 LOC), stateless typed results |
 | **Unified Search Pipeline (v6.1)** | 2025-01-06 | `core_search_service.py` unifies /chat and /browse; explicit field tracking; three-tier classification (A/B/C) |
+| **Directory Restructure (v6.2)** | 2025-01-06 | Semantic naming: `nodes/`→`components/`, `nodes_v3/`→`workflow/nodes/`, `services/` by domain (7 domains) |
 
 ### 14.2 Key Bug Fixes
 
@@ -2327,7 +2352,7 @@ backend/_deprecated/
 - **`@app.get("/api/schema/industries")`** - List all normalized industries
 - **`@app.post("/api/schema/normalize")`** - Normalize an industry term
 
-### Workflow Engine (`backend/graph/workflow_v3.py`)
+### Workflow Engine (`backend/graph/workflow/graph.py`)
 
 #### Core Functions
 - **`create_workflow_v3()`** (line 231) - Build the StateGraph workflow
@@ -2356,7 +2381,7 @@ backend/_deprecated/
 
 ### Backend Services
 
-#### CompanyDisplayService (`services/company_display_service.py`)
+#### CompanyDisplayService (`services/enrichment/company_display_service.py`)
 - **`prepare_companies_for_display()`** - Format company data for frontend display
 - **`group_companies_by_relevance()`** - Group companies by relevance scores
 - **`calculate_match_score()`** - Calculate user-company compatibility scores
@@ -2364,7 +2389,7 @@ backend/_deprecated/
 - **`prepare_profile_for_frontend()`** - Sanitize profile data for frontend
 - **`prepare_extracted_for_profile()`** - Format extracted data for profile use
 
-#### PortfolioGeneratorService (`services/portfolio_service.py`)
+#### PortfolioGeneratorService (`services/user/portfolio_service.py`)
 - **`generate_portfolio()`** - Generate complete user portfolio
 - **`generate_section()`** - Generate individual portfolio sections
 - **`format_for_template()`** - Format portfolio data for specific templates
@@ -2387,42 +2412,60 @@ backend/_deprecated/
 - **`get_user_search_patterns()`** - Analyze user search behavior patterns
 - **`is_database_available()`** - Global function to check database availability
 
-### Node Implementation Layer (`backend/graph/nodes_v3/`)
+### Node Implementation Layer (`backend/graph/workflow/nodes/`)
 
 Each composite node delegates to services (stateless, typed results):
 
-| Node File | Main Export | Delegates To (services/) |
-|-----------|-------------|--------------------------|
-| `ingest_and_prepare.py` | `ingest_and_prepare()` | `user_service.py` |
-| `extract_and_normalize.py` | `extract_and_normalize()` | `extraction_service.py`, `normalization_service.py` |
-| `decide_route.py` | `decide_route()` | `routing_service.py`, `turn_classification_service.py` |
-| `execute_search.py` | `execute_search()` | `core_search_service.py`, `company_tiering_service.py` |
-| `filter_context.py` | `filter_context()` | `filter_service.py` |
-| `clarify_user.py` | `clarify_user()` | `response_service.py` |
-| `generate_response.py` | `generate_response()` | `response_service.py`, `company_display_service.py` |
+| Node File | Main Export | Delegates To (services/{domain}/) |
+|-----------|-------------|-----------------------------------|
+| `ingest_and_prepare.py` | `ingest_and_prepare()` | `user/user_service.py` |
+| `extract_and_normalize.py` | `extract_and_normalize()` | `extraction/extraction_service.py`, `extraction/normalization_service.py` |
+| `decide_route.py` | `decide_route()` | `conversation/routing_service.py`, `conversation/turn_classification_service.py` |
+| `execute_search.py` | `execute_search()` | `search/core_search_service.py`, `tiering/company_tiering_service.py` |
+| `filter_context.py` | `filter_context()` | `search/filter_service.py` |
+| `clarify_user.py` | `clarify_user()` | `conversation/response_service.py` |
+| `generate_response.py` | `generate_response()` | `conversation/response_service.py`, `enrichment/company_display_service.py` |
 
-### Services Business Logic (`backend/services/`)
+### Services Business Logic (`backend/services/{domain}/`)
 
-All business logic consolidated in services (v6.0). Key services:
+All business logic consolidated in 7 domain directories (v6.2):
 
-**Conversation Services:**
+**services/conversation/** - Conversation Handling:
 - **`turn_classification_service.py`** - Classify turn type (1,100+ LOC)
 - **`routing_service.py`** - Hybrid routing decisions
 - **`context_memory_service.py`** - Context and conversation memory
-- **`filter_service.py`** - Filter existing results by new criteria
 - **`reference_resolution_service.py`** - Resolve "these", "those" references
 - **`action_inference_service.py`** - Infer user intent from message
 - **`semantic_analysis_service.py`** - Semantic parsing of user input
+- **`response_service.py`** - Response orchestration
 
-**Search Services:**
+**services/search/** - Search & Matching:
 - **`core_search_service.py`** - Unified /chat + /browse pipeline
 - **`job_matching_service.py`** - Job-to-profile matching
-- **`company_tiering_service.py`** - A/B/C tier classification
+- **`filter_service.py`** - Filter existing results by new criteria
 
-**Response Services:**
-- **`response_service.py`** - Response orchestration
+**services/tiering/** - Tier Classification:
+- **`company_tiering_service.py`** - A/B/C tier classification
+- **`company_validation_service.py`** - Validation logic
+
+**services/enrichment/** - Result Enrichment:
 - **`company_display_service.py`** - Format companies for display
 - **`company_enrichment_service.py`** - LLM enrichment with caching
+- **`explainability_service.py`** - Match reason generation
+
+**services/intelligence/** - Career Intelligence:
+- **`career_intelligence_service.py`** - Skill gaps, career paths
+- **`career_graph_service.py`** - P→I, I→P graph traversals
+- **`positioning_advice_service.py`** - Positioning recommendations
+
+**services/extraction/** - Entity Extraction:
+- **`extraction_service.py`** - Entity extraction (Gemini)
+- **`normalization_service.py`** - Field normalization (ontology)
+
+**services/user/** - User Domain:
+- **`user_service.py`** - User management
+- **`browse_service.py`** - Browse endpoint logic
+- **`portfolio_service.py`** - Portfolio generation
 
 ### Configuration & Middleware
 
@@ -2702,13 +2745,13 @@ frontend/
 **Validation Commands:**
 ```bash
 # Verify tiering tiers exist
-rg "tier.*[ABC]" backend/services/company_tiering_service.py
+rg "tier.*[ABC]" backend/services/tiering/company_tiering_service.py
 
-# Verify services exist
-ls backend/services/*.py | wc -l
+# Verify services exist (by domain)
+find backend/services -name "*.py" -type f | wc -l
 
 # Verify workflow nodes
-rg "def (ingest|extract|decide|execute|filter|clarify|generate)" backend/graph/nodes_v3/
+rg "def (ingest|extract|decide|execute|filter|clarify|generate)" backend/graph/workflow/nodes/
 
 # Check deprecated folder structure
 ls -la backend/_deprecated/
@@ -2734,7 +2777,7 @@ This appendix contains detailed implementation content moved from the main body 
 
 Detailed search architecture including:
 - Multi-strategy cascade: TEXT_SEARCH → EXACT → FUZZY → LLM FALLBACK (if <2 DB results)
-- Module structure: `backend/graph/nodes/search/` with processing/, ranking/
+- Module structure: `backend/graph/components/search/` with processing/, ranking/
 - Field-weighted text scoring: BM25F-style relevance (name > industries > description)
 - Producer vs Consumer detection: Companies that BUILD a technology rank higher than users
 - Intent-filter pipeline: Producer vs User distinction (e.g., Intel vs Dell for "semiconductor")
