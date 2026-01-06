@@ -120,14 +120,51 @@ async def _apply_tiering(
         logger.info(f"[{thread_id}]   - From extraction (this turn): {[k for k,v in explicit_fields_dict.items() if v]}")
         logger.info(f"[{thread_id}]   - From anchor (previous turns): {[k for k,v in explicit_when_set.items() if v]}")
 
+        # ======================================================================
+        # STEP 1.6: Get profile for FALLBACK role criteria
+        # User profile provides target_role/skills when not explicitly mentioned
+        # This enables proper tiering: Tier A = jobs matching user's profession
+        # ======================================================================
+        profile = state.get("profile", {})
+
         # Merge normalized_fields and normalized_keys for query_context
         # CRITICAL: Include _explicit_fields for hard MUST filtering in tiering
+        # CRITICAL: Include profile fields as FALLBACK for job matching
         query_context = {
             **normalized_fields,
             **normalized_keys,  # Keys override display names
-            "_explicit_fields": list(explicit_fields),  # NEW: For hard MUST filtering
+            "_explicit_fields": list(explicit_fields),  # For hard MUST filtering
             "_mode": "chat",
         }
+
+        # ======================================================================
+        # STEP 1.7: Merge profile fields as FALLBACK (extracted overrides profile)
+        # This ensures tiering uses user's profession/skills even when not mentioned
+        # Example: QE searching "AI companies" → Tier A = AI companies with QE jobs
+        # ======================================================================
+        if not query_context.get("target_role"):
+            profile_role = profile.get("target_role") or profile.get("current_role")
+            if profile_role:
+                query_context["target_role"] = profile_role
+                logger.info(f"[{thread_id}] 📋 Using profile target_role for tiering: {profile_role}")
+
+        if not query_context.get("profession"):
+            profile_profession = profile.get("profession")
+            if profile_profession:
+                query_context["profession"] = profile_profession
+                logger.info(f"[{thread_id}] 📋 Using profile profession for tiering: {profile_profession}")
+
+        if not query_context.get("skills"):
+            profile_skills = profile.get("skills", [])
+            if profile_skills:
+                query_context["skills"] = profile_skills
+                logger.info(f"[{thread_id}] 📋 Using profile skills for tiering: {len(profile_skills)} skills")
+
+        if not query_context.get("career_level"):
+            profile_level = profile.get("career_level")
+            if profile_level:
+                query_context["career_level"] = profile_level
+                logger.info(f"[{thread_id}] 📋 Using profile career_level for tiering: {profile_level}")
 
         logger.info(f"[{thread_id}] 🎯 Query context for tiering: {list(query_context.keys())}")
 
