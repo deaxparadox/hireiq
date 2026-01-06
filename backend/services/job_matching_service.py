@@ -463,8 +463,14 @@ async def compute_tier_with_job_matching(
             company["tier_reason"] = "No active job listings found - check careers page"
             continue
 
-        # Use detailed job matching (preserved from original implementation)
-        matching_jobs = _score_jobs_by_context(company_jobs, query_context, thread_id)
+        # Extract explicit_fields from query_context (set by core_search_service)
+        explicit_fields_list = query_context.get("_explicit_fields", [])
+        explicit_fields = set(explicit_fields_list) if explicit_fields_list else set()
+
+        # Use detailed job matching with HARD MUST filtering for explicit fields
+        matching_jobs = _score_jobs_by_context(
+            company_jobs, query_context, thread_id, explicit_fields
+        )
 
         if matching_jobs:
             # Sort by match score
@@ -605,38 +611,44 @@ LEVEL_ORDER = ["junior", "intern", "entry", "mid", "senior", "staff", "principal
 def _score_jobs_by_context(
     jobs: List[Dict],
     query_context: Dict[str, Any],
-    thread_id: str = "unknown"
+    thread_id: str = "unknown",
+    explicit_fields: Set[str] = None
 ) -> List[Dict]:
     """
-    Score jobs by how well they match user's EXPLICIT query criteria.
+    Score jobs by how well they match user's query criteria.
 
-    STRUCTURAL PRINCIPLE (2024-12-30):
-    What the user explicitly asked for becomes a Tier A criterion.
+    UPDATED (2025-01-05): Added HARD MUST FILTER stage for explicit fields.
 
-    If user asked for:
-    - Industry (no role) → all jobs at matching companies = Tier A
-    - Visa → jobs with visa = Tier A
-    - Language → jobs with matching language = Tier A
-    - Work env type → jobs with matching arrangement = Tier A
-    - Role → jobs with matching title = Tier A
+    TWO-STAGE PROCESS:
+    1. HARD FILTER: If a field is EXPLICIT (in explicit_fields set), jobs that
+       don't match are EXCLUDED entirely. This ensures explicit constraints
+       are treated as MUST requirements, not soft preferences.
+    2. POINT SCORING: After filtering, remaining jobs are scored for ranking.
 
-    Each explicit criterion gives 2 points when matched.
-    Threshold: score >= 2 = Tier A
+    HARD FILTER RULES (explicit fields only):
+    - visa_sponsorship EXPLICIT + user wants visa → jobs without visa EXCLUDED
+    - career_level EXPLICIT → incompatible level jobs EXCLUDED
+    - work_arrangement EXPLICIT → non-matching arrangement EXCLUDED
 
-    DETAILED MATCHING PRESERVED for:
-    - profession/target_role (substring match on job title)
-    - career_level/seniority (level compatibility)
-    - skills (tech stack overlap)
-    - languages (working language match)
-    - visa_sponsorship
-    - work_arrangement
+    POINT SCORING (unchanged):
+    - Role match: 2 points
+    - Career level compatible: 1 point
+    - Skills overlap: 1-2 points
+    - Language match: 1-2 points
+    - Visa match: 1-2 points
+    - Work arrangement match: 2 points
+
+    Threshold: score >= 2 = Tier A (after hard filter)
 
     Args:
         jobs: List of job dicts
         query_context: Normalized fields from user query/profile
+        thread_id: For logging
+        explicit_fields: Set of field names that were explicitly set by user
+            (MUST constraints). If None, no hard filtering is applied.
 
     Returns:
-        List of jobs with score >= 2 (matching jobs)
+        List of jobs with score >= 2 (matching jobs) after hard filtering
     """
     if not jobs:
         return []
@@ -644,6 +656,8 @@ def _score_jobs_by_context(
     if not query_context:
         # No context - return all jobs as matching (no filtering)
         return jobs
+
+    explicit_fields = explicit_fields or set()
 
     # === EXTRACT ALL QUERY CRITERIA ===
 
@@ -681,6 +695,73 @@ def _score_jobs_by_context(
         f"role={has_role_criteria}, visa={is_visa_focused}, "
         f"language={is_language_focused}, work_env={is_work_env_focused}"
     )
+    logger.info(f"[{thread_id}] Explicit fields for MUST filtering: {explicit_fields}")
+
+    # ============================================================
+    # STAGE 1: HARD FILTER - Explicit fields are MUST constraints
+    # Jobs that fail explicit constraints are EXCLUDED entirely
+    # This ensures "visa required" actually requires visa, not just boosts it
+    # ============================================================
+    if explicit_fields:
+        filtered_jobs = []
+        excluded_count = {"visa": 0, "career_level": 0, "work_arrangement": 0, "target_role": 0}
+
+        for job in jobs:
+            exclude = False
+            exclude_reason = None
+
+            # Visa: MUST if explicit
+            if ("visa_sponsorship" in explicit_fields or "visa" in explicit_fields) and visa_required:
+                if not job.get("visa_sponsorship"):
+                    exclude = True
+                    exclude_reason = "no visa sponsorship"
+                    excluded_count["visa"] += 1
+
+            # Career level: MUST if explicit
+            if not exclude and "career_level" in explicit_fields and career_level:
+                job_level = job.get("seniority_level") or job.get("career_level")
+                if not _is_level_compatible(career_level, job_level):
+                    exclude = True
+                    exclude_reason = f"level incompatible ({job_level} vs {career_level})"
+                    excluded_count["career_level"] += 1
+
+            # Work arrangement: MUST if explicit
+            if not exclude and ("work_env_type" in explicit_fields or "work_arrangement" in explicit_fields) and work_env:
+                job_arrangement = str(job.get("work_arrangement", "")).lower()
+                work_env_lower = str(work_env).lower()
+                if work_env_lower not in job_arrangement and job_arrangement not in work_env_lower:
+                    exclude = True
+                    exclude_reason = f"work arrangement mismatch ({job_arrangement} vs {work_env})"
+                    excluded_count["work_arrangement"] += 1
+
+            # Target role: MUST if explicit (for strict role matching)
+            if not exclude and "target_role" in explicit_fields and target_role:
+                job_title = str(job.get("title", "")).lower()
+                target_role_lower = str(target_role).lower()
+                # Check if role appears in job title
+                if target_role_lower not in job_title and not any(
+                    word in job_title for word in target_role_lower.split() if len(word) > 3
+                ):
+                    exclude = True
+                    exclude_reason = f"role mismatch ({job_title})"
+                    excluded_count["target_role"] += 1
+
+            if exclude:
+                logger.debug(f"[{thread_id}] HARD FILTER: Excluding job '{job.get('title')}' - {exclude_reason}")
+            else:
+                filtered_jobs.append(job)
+
+        # Log hard filter results
+        total_excluded = sum(excluded_count.values())
+        if total_excluded > 0:
+            logger.info(
+                f"[{thread_id}] HARD FILTER: {len(filtered_jobs)}/{len(jobs)} jobs pass MUST constraints "
+                f"(excluded: visa={excluded_count['visa']}, level={excluded_count['career_level']}, "
+                f"work_arr={excluded_count['work_arrangement']}, role={excluded_count['target_role']})"
+            )
+
+        # Use filtered jobs for the rest of processing
+        jobs = filtered_jobs
 
     # === INDUSTRY-FOCUSED QUERY (no role criteria) ===
     # User asked for companies in an industry → all jobs there are relevant

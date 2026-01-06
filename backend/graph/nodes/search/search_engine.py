@@ -480,17 +480,25 @@ async def _search_supabase_multi_strategy(
 
         # ═══════════════════════════════════════════════════════════════
         # STAGE 3: UNIFIED RANKING
-        # Sort by: has_jobs DESC, overall_score DESC, employee_count DESC
+        # Sort by: active_job_count DESC, overall_score DESC, employee_count DESC
+        # This ensures companies with more jobs are prioritized
+        #
+        # HISTORY (commit 83d8d07): Originally used "total_jobs" which was NEVER SET,
+        # causing all companies to sort by overall_score only. Fixed to use "active_job_count"
+        # which is the actual database field. At 83d8d07, text_search.py had no ORDER BY
+        # and only retrieved 50 companies, so Eleven Labs appeared by chance (arbitrary
+        # Postgres row order). With database growth (357+ AI companies), explicit ordering
+        # by active_job_count became necessary to ensure relevant companies are retrieved.
         # ═══════════════════════════════════════════════════════════════
         unique_companies.sort(key=lambda c: (
-            -(c.get("total_jobs") or 0),
+            -(c.get("active_job_count") or 0),
             -c.get("overall_score", 0),
             -(c.get("employee_count") or 0)
         ))
 
         # Log top 3 by score
         top_3 = unique_companies[:3]
-        top_3_info = [(c.get("name", "?"), f"{c.get('overall_score', 0):.2f}", c.get("total_jobs", 0)) for c in top_3]
+        top_3_info = [(c.get("name", "?"), f"{c.get('overall_score', 0):.2f}", c.get("active_job_count", 0)) for c in top_3]
         logger.info(f"🏆 [{thread_id}] Top 3 by score: {top_3_info}")
 
         # Return top `limit` results

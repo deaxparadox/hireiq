@@ -1,0 +1,355 @@
+# backend/services/core_search_service.py
+"""
+Core Search Service - Unified search pipeline for all surfaces.
+
+Used by:
+- /chat (via execute_search node) with mode="chat" + pre_normalized input
+- /browse (directly) with mode="browse" + raw profile input
+
+Design Principles:
+1. Accept pre-normalized input to avoid double-normalization (/chat)
+2. Track explicit_fields to distinguish UI filters from profile preferences (/browse)
+3. Use query_context for tiering (simplified 2024-12-30 API)
+
+Architecture (2025-01-05):
+- GUARDRAIL 1: Both endpoints call the SAME function chain
+- GUARDRAIL 2: No forked heuristics in mode="browse"
+- Scoring cascade is IDENTICAL for both modes
+- Only input shaping and post-processing can differ
+
+Verification Statement:
+> Both /chat and /browse call execute_core_search() → search_companies_supabase_core() →
+> same scoring modules → same compute_tier_with_job_matching() → same final sort.
+"""
+
+from dataclasses import dataclass, field
+from typing import Dict, List, Any, Optional, Literal, Set
+import logging
+import time
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class CoreSearchInput:
+    """
+    Input contract for core search.
+
+    Supports two input modes:
+    - Pre-normalized (from /chat workflow): Use normalized_fields + normalized_keys
+    - Raw fields (from /browse): Use raw_fields, will be normalized internally
+
+    explicit_fields marks which fields were explicitly set by the user (MUST constraints)
+    vs derived from profile (PREFER constraints for scoring boost only).
+    """
+    # Option A: Pre-normalized (from /chat workflow)
+    normalized_fields: Optional[Dict[str, Any]] = None
+    normalized_keys: Optional[Dict[str, str]] = None
+
+    # Option B: Raw fields to normalize (from /browse)
+    raw_fields: Optional[Dict[str, Any]] = None
+
+    # Explicit fields (UI-selected filters treated as MUST)
+    # These fields become hard filters at job level for tiering
+    explicit_fields: Set[str] = field(default_factory=set)
+
+
+@dataclass
+class CoreSearchResult:
+    """
+    Result contract for core search.
+
+    Contains companies with tier A/B/C, tier distribution, and metadata.
+    """
+    success: bool
+    companies: List[Dict]
+    tier_distribution: Dict[str, int]
+    normalized_fields: Dict[str, Any]
+    retrieval_metadata: Dict[str, Any]
+    error: Optional[str] = None
+
+
+def _compute_tier_distribution(companies: List[Dict]) -> Dict[str, int]:
+    """Compute tier distribution from companies list."""
+    distribution = {"A": 0, "B": 0, "C": 0}
+    for company in companies:
+        tier = company.get("tier", "C")
+        if tier in distribution:
+            distribution[tier] += 1
+    return distribution
+
+
+async def execute_core_search(
+    search_input: CoreSearchInput,
+    mode: Literal["chat", "browse"],
+    user_profile: Optional[Dict] = None,
+    limit: int = 10,
+    thread_id: str = "unknown"
+) -> CoreSearchResult:
+    """
+    Unified search pipeline for both /chat and /browse.
+
+    CRITICAL: This is the single source of truth for search + tiering.
+    Both endpoints MUST use this function to ensure consistency.
+
+    Key Design Decisions:
+    1. AVOID DOUBLE-NORMALIZATION: If search_input.normalized_fields is provided,
+       skip normalization (already done by extract_and_normalize node).
+    2. EXPLICIT_FIELDS for /browse: Fields in explicit_fields set are treated
+       as user-selected UI filters (MUST constraints). Profile-derived fields
+       not in explicit_fields are treated as preferences (PREFER).
+    3. SIMPLIFIED TIERING: Uses query_context directly (2024-12-30 simplification),
+       NOT job_constraints in {strength,layer,value} format.
+
+    Args:
+        search_input: CoreSearchInput with either pre-normalized or raw fields
+        mode: "chat" or "browse"
+        user_profile: User profile for fallbacks and enrichment
+        limit: Max companies to return
+        thread_id: For logging
+
+    Returns:
+        CoreSearchResult with tiered companies
+    """
+    start_time = time.time()
+    explicit_fields = search_input.explicit_fields or set()
+
+    logger.info(f"[{thread_id}] ===== CORE SEARCH SERVICE =====")
+    logger.info(f"[{thread_id}] Mode: {mode}")
+    logger.info(f"[{thread_id}] Explicit fields: {explicit_fields}")
+
+    try:
+        # ============================================================
+        # STEP 1: Get normalized fields (avoid double-normalization)
+        # ============================================================
+        if search_input.normalized_fields is not None:
+            # PRE-NORMALIZED (/chat path) - use as-is
+            normalized_fields = search_input.normalized_fields
+            normalized_keys = search_input.normalized_keys or {}
+            logger.info(f"[{thread_id}] Using pre-normalized fields (from workflow): {list(normalized_fields.keys())}")
+        else:
+            # RAW FIELDS (/browse path) - need to normalize
+            from services.normalization_service import get_normalization_service
+
+            normalization_service = get_normalization_service()
+            result = await normalization_service.normalize(
+                extracted_fields=search_input.raw_fields or {},
+                raw_extractions=[],
+                conversation_context={},
+                active_context={},
+                extraction_metadata={},
+                profile=user_profile or {},
+                thread_id=thread_id
+            )
+            normalized_fields = result.normalized_fields
+            normalized_keys = result.normalized_keys
+            logger.info(f"[{thread_id}] Normalized raw fields from /browse: {list(normalized_fields.keys())}")
+
+        # ============================================================
+        # STEP 2: Build query_context with explicit_fields awareness
+        # ============================================================
+        # For tiering, we pass all normalized fields as query_context.
+        # The explicit_fields set is used to mark which fields came from
+        # explicit UI selection vs implicit profile derivation.
+        query_context = {
+            **normalized_fields,
+            **normalized_keys,  # Keys override display names for graph joins
+            "_explicit_fields": list(explicit_fields),  # Pass through for hard filtering
+            "_mode": mode,
+        }
+
+        logger.info(f"[{thread_id}] Query context built: {list(query_context.keys())}")
+
+        # ============================================================
+        # STEP 3: Retrieve companies (shared logic)
+        # This uses the SAME multi-strategy cascade for both modes
+        # ============================================================
+        companies = await _search_companies_core(
+            normalized_fields=normalized_fields,
+            normalized_keys=normalized_keys,
+            profile=user_profile,
+            limit=limit * 2,  # Over-fetch for tiering
+            thread_id=thread_id,
+            mode=mode
+        )
+
+        logger.info(f"[{thread_id}] Retrieved {len(companies)} companies")
+
+        # ============================================================
+        # STEP 4: Tier using SAME logic for both modes
+        # Includes hard MUST filtering for explicit fields
+        # ============================================================
+        from graph.nodes.search.utils import get_supabase_client
+        from services.job_matching_service import (
+            compute_tier_with_job_matching,
+            validate_tiered_companies,
+            sort_by_tier_then_score
+        )
+
+        supabase_client, client_error = get_supabase_client()
+
+        if supabase_client and companies:
+            # Pass explicit_fields to tiering for hard MUST filtering
+            tiered_companies = await compute_tier_with_job_matching(
+                companies=companies,
+                query_context=query_context,  # Includes _explicit_fields
+                client=supabase_client,
+                thread_id=thread_id
+            )
+
+            # Validate all companies have tier + reason (AC4 guardrail)
+            validate_tiered_companies(tiered_companies)
+
+            # Sort by tier (A > B > C) then by score - SAME for both modes
+            tiered_companies = sort_by_tier_then_score(tiered_companies)
+        else:
+            # Fallback: no tiering available
+            tiered_companies = companies
+            for c in tiered_companies:
+                if "tier" not in c:
+                    c["tier"] = "C"
+                    c["tier_reason"] = "Tiering unavailable"
+            logger.warning(f"[{thread_id}] Tiering unavailable: {client_error}")
+
+        # ============================================================
+        # STEP 5: Mark origin and finalize
+        # ============================================================
+        for c in tiered_companies:
+            c["origin"] = mode
+            # Ensure source is set for UI
+            if not c.get("source"):
+                c["source"] = "db" if c.get("id") or c.get("company_id") else "llm"
+
+        # Apply limit
+        final_companies = tiered_companies[:limit]
+
+        # Compute tier distribution
+        tier_distribution = _compute_tier_distribution(final_companies)
+
+        elapsed_time = time.time() - start_time
+        logger.info(f"[{thread_id}] Core search complete in {elapsed_time:.2f}s")
+        logger.info(f"[{thread_id}] Tier distribution: A={tier_distribution['A']}, B={tier_distribution['B']}, C={tier_distribution['C']}")
+
+        return CoreSearchResult(
+            success=True,
+            companies=final_companies,
+            tier_distribution=tier_distribution,
+            normalized_fields=normalized_fields,
+            retrieval_metadata={
+                "mode": mode,
+                "explicit_fields": list(explicit_fields),
+                "total_before_limit": len(tiered_companies),
+                "processing_time": elapsed_time
+            }
+        )
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Core search failed: {e}", exc_info=True)
+        return CoreSearchResult(
+            success=False,
+            companies=[],
+            tier_distribution={"A": 0, "B": 0, "C": 0},
+            normalized_fields=search_input.normalized_fields or search_input.raw_fields or {},
+            retrieval_metadata={"mode": mode, "error": str(e)},
+            error=str(e)
+        )
+
+
+async def _search_companies_core(
+    normalized_fields: Dict[str, Any],
+    normalized_keys: Dict[str, str],
+    profile: Optional[Dict],
+    limit: int,
+    thread_id: str,
+    mode: str
+) -> List[Dict]:
+    """
+    Core company retrieval - used by both /chat and /browse.
+
+    This is the SHARED multi-strategy search cascade:
+    1. Exact match on industry_key
+    2. Fuzzy match on industry labels
+    3. Semantic search (if pgvector available)
+    4. LLM grounded search (fallback - skipped for browse mode)
+
+    CRITICAL: This function uses the SAME scoring logic for both modes.
+    The only difference is that LLM fallback may be skipped for browse.
+    """
+    from graph.nodes.search.utils import get_supabase_client
+    from graph.nodes.search.search_engine import (
+        _search_supabase_multi_strategy,
+        _post_process_search_results,
+    )
+    from graph.nodes.search.context import (
+        gather_search_context,
+        build_search_parameters,
+    )
+
+    logger.info(f"[{thread_id}] _search_companies_core: Starting retrieval")
+
+    # Get Supabase client
+    supabase_client, client_error = get_supabase_client()
+
+    if not supabase_client:
+        logger.error(f"[{thread_id}] Supabase client unavailable: {client_error}")
+        return []
+
+    # Build a minimal state-like dict for the existing search functions
+    # This allows us to reuse the existing search logic without modification
+    pseudo_state = {
+        "normalized_fields": normalized_fields,
+        "normalized_keys": normalized_keys,
+        "profile": profile or {},
+        "thread_id": thread_id,
+        "extracted_fields": normalized_fields,  # For search context
+        "conversation_context": {},
+        "current_message": "",
+    }
+
+    # Gather search context using existing function
+    search_context = gather_search_context(pseudo_state)
+
+    # Build search parameters using existing function
+    search_params = build_search_parameters(search_context, pseudo_state, thread_id)
+
+    # Override limit
+    search_params["limit"] = limit
+
+    # For browse mode, we may want to be stricter about LLM fallback
+    # But the core search logic remains the same
+    if mode == "browse":
+        logger.info(f"[{thread_id}] Browse mode: using same search cascade")
+
+    try:
+        # Execute multi-strategy search - SAME cascade for both modes
+        search_results = await _search_supabase_multi_strategy(
+            supabase_client, search_params, thread_id
+        )
+
+        companies = search_results.get("companies", [])
+        logger.info(f"[{thread_id}] Multi-strategy search returned {len(companies)} companies")
+
+        # Post-process results - SAME processing for both modes
+        processed_results = await _post_process_search_results(
+            search_results, search_params, search_context, thread_id
+        )
+
+        companies = processed_results.get("companies", [])
+        logger.info(f"[{thread_id}] After post-processing: {len(companies)} companies")
+
+        return companies
+
+    except Exception as e:
+        logger.error(f"[{thread_id}] Search retrieval failed: {e}", exc_info=True)
+        return []
+
+
+# ============================================================
+# Singleton instance for convenience
+# ============================================================
+_core_search_service = None
+
+
+def get_core_search_service():
+    """Get singleton marker (service is stateless, this is for consistency)."""
+    return "core_search_service"

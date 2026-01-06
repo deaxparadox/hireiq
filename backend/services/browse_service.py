@@ -2,15 +2,20 @@
 """
 Browse Service - Company Discovery and Retrieval
 
-Provides a stateless interface for browsing companies with:
-- Ontology-based key retrieval (same as chat endpoint)
-- Key-based and label-based fallback retrieval
-- User profile-based match scoring
-- Quality filtering and tier assignment
+UPDATED (2025-01-06): Restored proven retrieval logic with unified tiering.
 
 Architecture:
-- Service: Takes explicit inputs, returns typed BrowseResult (stateless)
-- Endpoint: Thin wrapper that calls service
+- Retrieval: Uses browse's proven multi-stage search (key-based + label fallback + text matching)
+- Tiering: Uses job_matching_service.py (SAME as /chat) for consistent Tier A/B/C
+- Enrichment: Browse-specific post-processing
+
+Design Decision (2025-01-06):
+The original browse retrieval with label fallback correctly finds companies like ElevenLabs
+via text matching in description/name fields. Routing through /chat's complex search pipeline
+(which expects full ConversationState) broke this functionality.
+
+Solution: Keep browse's proven retrieval, unify ONLY the tiering layer.
+This aligns with "Phase 1" of the unification plan: tier consistency for overlapping companies.
 
 Usage:
     service = BrowseService()
@@ -26,7 +31,7 @@ Usage:
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional, Tuple, Set
 import logging
 
 logger = logging.getLogger(__name__)
@@ -52,6 +57,65 @@ SCORE_WEIGHTS = {
 # Quality thresholds
 MIN_SCORE_THRESHOLD = 15  # At least some meaningful match
 IDEAL_SCORE_THRESHOLD = 40  # Good match score
+
+
+# ============================================
+# EXPLICIT FIELDS HELPER (for MUST constraints)
+# ============================================
+
+def _build_browse_explicitness(
+    ui_filters: Dict[str, Any],
+    user_profile: Dict[str, Any]
+) -> Tuple[Dict[str, Any], Set[str]]:
+    """
+    Build raw_fields and explicit_fields for /browse endpoint.
+
+    Rules:
+    - UI-selected filter → EXPLICIT (MUST constraint for tiering)
+    - Profile-derived field → NOT explicit (PREFER, for scoring boost only)
+
+    Covers ALL constraint fields:
+    - industry, location, role, skills, visa, career_level, languages, work_arrangement
+
+    Args:
+        ui_filters: Dict of UI-selected filters (industry, location, search, etc.)
+        user_profile: User's profile data
+
+    Returns:
+        Tuple of (raw_fields dict, explicit_fields set)
+    """
+    raw_fields: Dict[str, Any] = {}
+    explicit_fields: Set[str] = set()
+
+    # ============================================================
+    # FIELD MAPPING: UI filter key → (query_context key, profile fallback key)
+    # ============================================================
+    FIELD_MAPPINGS = {
+        # UI filter key: (query_context key, profile fallback key)
+        "industry": ("target_industry", "target_industry"),
+        "location": ("location", "target_location"),
+        "role": ("target_role", "target_role"),
+        "skills": ("skills", "skills"),
+        "visa": ("visa_sponsorship", "visa_required"),
+        "career_level": ("career_level", "career_level"),
+        "languages": ("languages", "working_languages"),
+        "work_arrangement": ("work_env_type", "work_env_type"),
+        "search": ("search_query", None),  # No profile fallback for search
+    }
+
+    for ui_key, (field_name, profile_key) in FIELD_MAPPINGS.items():
+        ui_value = ui_filters.get(ui_key)
+
+        if ui_value:
+            # UI-selected → EXPLICIT (MUST constraint)
+            raw_fields[field_name] = ui_value
+            explicit_fields.add(field_name)
+        elif profile_key and user_profile.get(profile_key):
+            # Profile-derived → NOT explicit (PREFER only)
+            raw_fields[field_name] = user_profile.get(profile_key)
+            # NOT added to explicit_fields - will be used for scoring boost only
+
+    return raw_fields, explicit_fields
 
 
 @dataclass
@@ -108,7 +172,16 @@ class BrowseService:
         enrichment_cache: Optional[Any] = None,
     ) -> BrowseResult:
         """
-        Browse companies with ontology-based retrieval and scoring.
+        Browse companies using browse's proven retrieval + UNIFIED tiering.
+
+        UPDATED (2025-01-06): Restored original retrieval logic that correctly finds
+        companies like ElevenLabs via text matching. Uses job_matching_service for
+        tiering to ensure tier consistency with /chat.
+
+        Architecture:
+        - Retrieval: Browse's multi-stage search (key-based → label fallback → text match)
+        - Scoring: Browse's profile-based match scoring
+        - Tiering: job_matching_service.py (SAME as /chat) for consistent Tier A/B/C
 
         Args:
             limit: Max companies to return
@@ -124,86 +197,105 @@ class BrowseService:
             BrowseResult with companies and metadata
         """
         from datetime import datetime
-        start_time = datetime.now()
+        from core.ontology_cache import get_ontology_cache
+        from utils.db_auth import db_auth_manager
 
-        logger.info(f"🔍 BrowseService.browse_companies called")
+        start_time = datetime.now()
+        thread_id = f"browse_{user_id or 'anon'}"
+
+        logger.info(f"🔍 BrowseService.browse_companies called (PROVEN RETRIEVAL + UNIFIED TIERING)")
         logger.info(f"   - Params: limit={limit}, sort={sort}, industry={industry}, search={search}, enrich={enrich}")
 
         try:
-            # Import dependencies
-            from utils.db_auth import db_auth_manager
-            from core.ontology_cache import get_ontology_cache
-
-            if not db_auth_manager.is_available():
-                return BrowseResult(
-                    success=False,
-                    error_id="database_unavailable"
-                )
-
+            # Get dependencies
             ontology_cache = get_ontology_cache()
+            db_manager = db_auth_manager
 
-            # Step 1: Normalize search/industry term
+            if not db_manager or not db_manager.supabase:
+                logger.error(f"[{thread_id}] Database manager not available")
+                return BrowseResult(success=False, error_id="db_unavailable")
+
+            # ============================================================
+            # STEP 1: Normalize search/industry term
+            # ============================================================
             industry_key, normalized_term, normalization_metadata = self._normalize_search_term(
                 search=search,
                 industry=industry,
                 ontology_cache=ontology_cache
             )
 
-            # Step 2: Retrieve companies (key-based or label fallback)
+            # ============================================================
+            # STEP 2: Retrieve companies (browse's proven multi-stage search)
+            # This correctly finds ElevenLabs via text matching!
+            # ============================================================
+            term_to_normalize = search or industry
             filtered_companies, retrieval_method = await self._retrieve_companies(
                 industry_key=industry_key,
                 normalized_term=normalized_term,
-                term_to_normalize=search or industry,
+                term_to_normalize=term_to_normalize,
                 ontology_cache=ontology_cache,
-                db_manager=db_auth_manager,
+                db_manager=db_manager,
                 limit=limit,
                 sort=sort,
                 user_profile=user_profile
             )
 
-            # Step 3: Apply best_match scoring if applicable
+            logger.info(f"[{thread_id}] Retrieved {len(filtered_companies)} companies via {retrieval_method}")
+
+            # ============================================================
+            # STEP 3: Apply match scoring (profile-based)
+            # ============================================================
             company_scores = {}
             score_range = None
-            if sort == 'best_match' and user_profile:
+
+            if user_profile and sort == 'best_match' and filtered_companies:
                 filtered_companies, company_scores, score_range = self._apply_match_scoring(
                     companies=filtered_companies,
                     user_profile=user_profile
                 )
 
-            # Step 4: Apply enrichment if enabled
-            should_enrich = enrich and user_id and user_profile
-            if should_enrich and filtered_companies:
-                filtered_companies = await self._apply_enrichment(
-                    companies=filtered_companies,
-                    user_profile=user_profile,
-                    user_id=user_id,
-                    enrichment_cache=enrichment_cache
-                )
-
-            # Step 5: Transform to frontend format
-            companies = self._transform_companies(
+            # ============================================================
+            # STEP 4: Apply UNIFIED tiering via job_matching_service
+            # This ensures tier consistency with /chat endpoint
+            # ============================================================
+            tiered_companies, tier_distribution = await self._apply_unified_tiering(
                 companies=filtered_companies,
-                company_scores=company_scores,
-                sort=sort
-            )
-
-            # Step 6: Apply tier assignment
-            tiered_companies, tier_distribution = await self._apply_tiering(
-                companies=companies,
                 search=search,
                 industry=industry,
                 sort=sort,
                 normalized_term=normalized_term,
                 user_profile=user_profile,
-                limit=limit
+                limit=limit,
+                thread_id=thread_id
+            )
+
+            # ============================================================
+            # STEP 5: Apply enrichment (optional)
+            # ============================================================
+            should_enrich = enrich and user_id and user_profile
+            if should_enrich and tiered_companies:
+                tiered_companies = await self._apply_enrichment(
+                    companies=tiered_companies,
+                    user_profile=user_profile,
+                    user_id=user_id,
+                    enrichment_cache=enrichment_cache
+                )
+
+            # ============================================================
+            # STEP 6: Transform to frontend format
+            # ============================================================
+            transformed_companies = self._transform_companies(
+                companies=tiered_companies,
+                company_scores=company_scores,
+                sort=sort
             )
 
             processing_time = (datetime.now() - start_time).total_seconds()
 
             return BrowseResult(
                 success=True,
-                companies=tiered_companies,
-                total=len(tiered_companies),
+                companies=transformed_companies,
+                total=len(transformed_companies),
                 tier_distribution=tier_distribution,
                 enriched=should_enrich,
                 normalized_term=normalized_term,
@@ -297,9 +389,12 @@ class BrowseService:
             if industry_key:
                 db_labels = ontology_cache.get_db_label_terms(industry_key, "industry", limit=15)
 
+            # Fetch more candidates for client-side filtering (increased from limit*5 to 200)
+            # Why: With 357+ companies matching 'ai', 50 is too few to find all relevant ones
+            # The client-side filter needs a larger pool to work with
             label_query = db_manager.supabase.table('companies').select('*')
             label_query = label_query.order('active_job_count', desc=True, nullsfirst=False)
-            label_query = label_query.limit(limit * 5)
+            label_query = label_query.limit(200)
 
             label_result = label_query.execute()
             all_companies = label_result.data or []
@@ -312,7 +407,7 @@ class BrowseService:
             search_terms = list(set(search_terms))
 
             filtered_companies = [c for c in all_companies if self._matches_label(c, search_terms)]
-            logger.info(f"📝 BROWSE: Label fallback matched {len(filtered_companies)} companies")
+            logger.info(f"📝 BROWSE: Label fallback matched {len(filtered_companies)} out of {len(all_companies)} candidates")
 
         # STAGE 3: DEFAULT (no search/industry filter)
         if not term_to_normalize:
@@ -494,6 +589,236 @@ class BrowseService:
             logger.error(f"❌ Enrichment failed: {e}")
             return companies  # Graceful degradation
 
+    async def _apply_unified_tiering(
+        self,
+        companies: List[Dict[str, Any]],
+        search: Optional[str],
+        industry: Optional[str],
+        sort: str,
+        normalized_term: Optional[str],
+        user_profile: Optional[Dict[str, Any]],
+        limit: int,
+        thread_id: str
+    ) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
+        """
+        Apply UNIFIED tiering using job_matching_service.
+
+        This ensures tier consistency between /browse and /chat endpoints.
+        Both now use the same tiering logic based on actual job matching.
+
+        Key difference from legacy _apply_tiering:
+        - OLD: company_tiering_service.py (simpler heuristics)
+        - NEW: job_matching_service.py (actual job matching, same as /chat)
+
+        Args:
+            companies: Companies to tier
+            search: Search query
+            industry: Industry filter
+            sort: Sort mode
+            normalized_term: Normalized industry term
+            user_profile: User profile
+            limit: Max companies
+            thread_id: Thread ID for logging
+
+        Returns:
+            Tuple of (tiered_companies, tier_distribution)
+        """
+        from services.job_matching_service import (
+            compute_tier_with_job_matching,
+            validate_tiered_companies,
+            sort_by_tier_then_score
+        )
+        from graph.nodes.search.utils import get_supabase_client
+
+        logger.info(f"[{thread_id}] Applying UNIFIED tiering via job_matching_service")
+
+        if not companies:
+            return [], {"A": 0, "B": 0, "C": 0}
+
+        try:
+            # Build query_context for tiering (same format as /chat)
+            query_context = {
+                "target_industry": normalized_term or industry,
+                "search_query": search,
+            }
+
+            # Add user profile fields to query_context for job matching
+            if user_profile:
+                query_context.update({
+                    "target_role": user_profile.get("target_role"),
+                    "skills": user_profile.get("skills"),
+                    "career_level": user_profile.get("career_level"),
+                    "visa_sponsorship": user_profile.get("visa_required"),
+                    "location": user_profile.get("target_location"),
+                })
+
+            # Get Supabase client for job fetching
+            supabase_client, client_error = get_supabase_client()
+
+            if supabase_client:
+                # Compute tiers with SAME logic as /chat
+                tiered_companies = await compute_tier_with_job_matching(
+                    companies=companies,
+                    query_context=query_context,
+                    client=supabase_client,
+                    thread_id=thread_id
+                )
+
+                # Validate all companies have tier + reason
+                validate_tiered_companies(tiered_companies)
+
+                # Sort by tier (A > B > C) then score
+                sorted_companies = sort_by_tier_then_score(tiered_companies)
+
+                # Apply limit
+                sorted_companies = sorted_companies[:limit]
+
+                # Calculate tier distribution
+                tier_distribution = {"A": 0, "B": 0, "C": 0}
+                for c in sorted_companies:
+                    tier = c.get("tier", "C")
+                    tier_distribution[tier] = tier_distribution.get(tier, 0) + 1
+
+                logger.info(f"[{thread_id}] ✅ UNIFIED TIERING: A={tier_distribution['A']}, B={tier_distribution['B']}, C={tier_distribution['C']}")
+
+                return sorted_companies, tier_distribution
+
+            else:
+                logger.warning(f"[{thread_id}] ⚠️ Supabase unavailable for job matching, falling back to legacy tiering")
+                return await self._apply_tiering(
+                    companies=companies,
+                    search=search,
+                    industry=industry,
+                    sort=sort,
+                    normalized_term=normalized_term,
+                    user_profile=user_profile,
+                    limit=limit
+                )
+
+        except Exception as e:
+            logger.error(f"[{thread_id}] ❌ Unified tiering failed: {e}, falling back to legacy")
+            import traceback
+            traceback.print_exc()
+            return await self._apply_tiering(
+                companies=companies,
+                search=search,
+                industry=industry,
+                sort=sort,
+                normalized_term=normalized_term,
+                user_profile=user_profile,
+                limit=limit
+            )
+
+    def _transform_companies_from_core(
+        self,
+        companies: List[Dict[str, Any]],
+        sort: str
+    ) -> List[Dict[str, Any]]:
+        """
+        Transform companies from core search output to frontend format.
+
+        Core search already provides tiered companies with all scoring,
+        so we just need to ensure the frontend-friendly format.
+        """
+        from main import employee_count_to_size_category
+
+        transformed = []
+        for idx, c in enumerate(companies):
+            company_id = c.get("id") or c.get("company_id")
+
+            # Extract funding info
+            funding_status = c.get("funding_status") or {}
+            funding_type = funding_status.get("type") if isinstance(funding_status, dict) else None
+
+            # Extract salary summary
+            salary_ranges = c.get("salary_ranges") or {}
+            salary_summary = None
+            if isinstance(salary_ranges, dict) and salary_ranges:
+                first_role = next(iter(salary_ranges.values()), {})
+                if isinstance(first_role, dict) and first_role.get("min") and first_role.get("max"):
+                    currency = first_role.get("currency", "USD")
+                    salary_summary = f"{currency} {first_role['min']//1000}k-{first_role['max']//1000}k"
+
+            # Preserve tier information from core search
+            tier = c.get("tier", "C")
+            tier_reason = c.get("tier_reason", "")
+
+            transformed.append({
+                # Identity
+                "id": company_id,
+                "company_id": company_id,
+                "name": c.get("name"),
+
+                # Core fields
+                "industry": c.get("industries", [None])[0] if c.get("industries") else c.get("industry"),
+                "location": c.get("location") or (c.get("locations", [None])[0] if c.get("locations") else None),
+                "description": c.get("description"),
+                "website": c.get("website"),
+                "size": employee_count_to_size_category(c.get("employee_count")),
+                "company_type": c.get("company_type"),
+                "founded": c.get("founded"),
+
+                # Tech & perks
+                "tech_stack": (c.get("tech_stack") or [])[:5],
+                "perks": (c.get("perks") or [])[:4],
+
+                # Financials
+                "funding_type": funding_type,
+                "salary_summary": salary_summary,
+
+                # Work environment
+                "work_env_type": c.get("work_env_type"),
+
+                # Jobs
+                "active_job_count": c.get("active_job_count"),
+                "has_matching_jobs": c.get("has_matching_jobs", tier == "A"),
+                "matching_job_count": c.get("matching_job_count", 0),
+                "matching_jobs": c.get("matching_jobs", []),
+
+                # Reviews
+                "review_scores": c.get("review_scores"),
+
+                # Sort indicators
+                "is_trending": sort == 'trending' and idx < 3,
+                "is_new": sort == 'newest' and idx < 5,
+
+                # Tiering (from core search - CRITICAL)
+                "tier": tier,
+                "tier_reason": tier_reason,
+
+                # Scoring
+                "match_score": c.get("match_score") or c.get("_match_score"),
+                "score": c.get("score"),
+
+                # Source tracking
+                "source": c.get("source", "db"),
+                "origin": c.get("origin", "browse"),
+
+                # Enrichment fields (if present from post-processing)
+                "match_reasons": c.get("match_reasons"),
+                "positioning_advice": c.get("positioning_advice"),
+                "career_intelligence": c.get("career_intelligence"),
+                "skill_match_score": c.get("skill_match_score"),
+                "industry_fit_score": c.get("industry_fit_score"),
+                "overall_career_score": c.get("overall_career_score"),
+                "key_insights": c.get("key_insights"),
+
+                # Key columns
+                "industry_key": c.get("industry_key"),
+                "location_key": c.get("location_key"),
+                "career_level_key": c.get("career_level_key"),
+                "profession_keys": c.get("profession_keys"),
+                "language_keys": c.get("language_keys"),
+                "skill_ids": c.get("skill_ids"),
+            })
+
+        return transformed
+
+    # ============================================================
+    # LEGACY METHODS (kept for backwards compatibility)
+    # These are no longer used by browse_companies but may be used elsewhere
+    # ============================================================
+
     def _transform_companies(
         self,
         companies: List[Dict[str, Any]],
@@ -521,6 +846,10 @@ class BrowseService:
                     currency = first_role.get("currency", "USD")
                     salary_summary = f"{currency} {first_role['min']//1000}k-{first_role['max']//1000}k"
 
+            # Preserve tier information from unified tiering
+            tier = c.get("tier", "C")
+            tier_reason = c.get("tier_reason", "")
+
             transformed.append({
                 "id": company_id,
                 "name": c.get("name"),
@@ -541,6 +870,12 @@ class BrowseService:
                 "is_trending": sort == 'trending' and idx < 3,
                 "is_new": sort == 'newest' and idx < 5,
                 "match_score": match_score,
+                # Tiering fields (critical for consistency with /chat)
+                "tier": tier,
+                "tier_reason": tier_reason,
+                "has_matching_jobs": c.get("has_matching_jobs", tier == "A"),
+                "matching_job_count": c.get("matching_job_count", 0),
+                "matching_jobs": c.get("matching_jobs", []),
                 # Enrichment fields
                 "match_reasons": c.get("match_reasons"),
                 "positioning_advice": c.get("positioning_advice"),

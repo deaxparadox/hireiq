@@ -95,6 +95,11 @@ async def generate_response_node(
                 extraction_metadata=state.get("extraction_metadata", {}),
                 conversation_context=state.get("conversation_context", {}),
                 query_results=query_results,
+                extracted_fields=state.get("extracted_fields", {}),
+                dimensions=state.get("dimensions", {}),
+                active_context=state.get("active_context", {}),
+                semantic_analysis=state.get("semantic_analysis", {}),
+                trajectory=state.get("trajectory", {}),
                 thread_id=thread_id
             )
             state["enriched_results"] = enrich_result.enriched_results
@@ -134,9 +139,15 @@ async def generate_response_node(
         feedback_result = await response_service.process_feedback(
             response=state.get("response", ""),
             response_type=state.get("response_type", "generated"),
+            messages=state.get("messages", []),
+            profile=state.get("profile", {}),
             conversation_context=state.get("conversation_context", {}),
             extraction_metadata=state.get("extraction_metadata", {}),
             query_results=state.get("query_results", {}),
+            enriched_results=state.get("enriched_results", []),
+            conversation_phase=phase_name,
+            routing_confidence=state.get("routing_decision", {}).get("confidence", 0.5),
+            normalization_metadata=state.get("normalization_metadata", {}),
             thread_id=thread_id
         )
 

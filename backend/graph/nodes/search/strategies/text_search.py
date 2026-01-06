@@ -128,8 +128,17 @@ async def supabase_text_search(
 
         logger.info(f"🔍 [{thread_id}] TEXT SEARCH hard filters: {applied_filters}")
 
-        # Fetch more candidates for scoring pool
-        retrieval_limit = min(limit * 3, 50)
+        # Fetch MORE candidates for scoring pool
+        # Why: With 357+ companies matching 'ai', 50 is too few
+        # The scoring/tiering layer will rank by actual job matches, not just count
+        # This applies to both /chat and /browse endpoints (unified pipeline)
+        # Fixed: Use max(limit * 5, 150) to ensure at least 150 candidates
+        retrieval_limit = max(limit * 5, 150)
+
+        # ORDER BY active_job_count DESC ensures companies with jobs are retrieved first
+        # This maximizes the chance of finding companies with matching jobs for tiering
+        # The tiering layer will then rank by actual job matches, not just count
+        query = query.order("active_job_count", desc=True, nullsfirst=False)
         query = query.range(offset, offset + retrieval_limit - 1)
 
         result = query.execute()

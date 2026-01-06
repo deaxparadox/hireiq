@@ -220,6 +220,10 @@ class ConversationState(TypedDict):
     query_results: Dict[str, Any]
     enriched_results: List[Dict[str, Any]]
 
+    # Enrichment metadata - contains enrichment quality metrics and processing info
+    # Written by: generate_response node (via ResponseService.enrich_results)
+    enrichment_metadata: Optional[Dict[str, Any]]
+
     # NEW: Panel data for UI display
     panel_data: Optional[Dict[str, Any]]
 

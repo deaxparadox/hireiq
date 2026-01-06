@@ -9,22 +9,32 @@ LLM: Gemini Flash (grounded search fallback)
 
 Orchestration Only - thin wrapper that calls domain functions.
 
-Logic previously in:
-- graph/nodes/search/ -> domains/search (FACADE - implementation not moved)
-- graph/nodes/search/post_context.py -> domains/search (update_search_context_after_search)
+UPDATED (2025-01-05): Unified Pipeline with /browse
+- Now uses SAME tiering logic as /browse via job_matching_service.py
+- Passes explicit_fields for HARD MUST filtering (visa, career_level, etc.)
+- Explicit fields extracted from extraction_metadata + sticky_context.explicit_when_set
 
-Tiering (added 2024-12-24):
+Tiering (2024-12-24, updated 2025-01-05):
 - Applies Tier A/B/C to companies AFTER search, BEFORE context update
-- Ensures tiered companies are in state BEFORE response generation
-- Uses services/company_tiering_service.py (single shared contract)
+- Tier A = has matching jobs (score >= 2) AFTER hard MUST filtering
+- Tier B = has jobs but none match
+- Tier C = no jobs or company not in DB
+- Uses services/job_matching_service.py (SAME as /browse)
 
-DB-First Policy (added 2024-12-26):
-- Chat: query-driven → DB A/B first; if DB < N, supplement with LLM Tier C; if DB empty, Tier C only.
-- Matches: profile-driven → strict industry → DB A/B only; Tier C only if DB empty.
-- Save/heart button is DISABLED for Tier C companies (only verified companies can be saved).
+HARD MUST Filtering (2025-01-05):
+- If visa is EXPLICIT and user wants visa → jobs without visa are EXCLUDED
+- If career_level is EXPLICIT → incompatible level jobs are EXCLUDED
+- This ensures explicit constraints are enforced, not just scored
 
-Note: Search is the largest subsystem and is NOT physically moved in this refactor.
-domains/search/ is a thin facade re-exporting from graph/nodes/search/.
+DB-First Policy (2024-12-26):
+- Chat: query-driven → DB A/B first; if DB < N, supplement with LLM Tier C
+- Matches: profile-driven → strict industry → DB A/B only
+- Save/heart button is DISABLED for Tier C companies
+
+Unified Pipeline Guarantee:
+> Both /chat and /browse use the identical retrieval, scoring, boosting, and sorting pipeline.
+> Differences between modes are limited to input shaping and post-processing.
+> No forked ranking logic exists.
 """
 
 from graph.state import ConversationState
@@ -55,14 +65,16 @@ async def _apply_tiering(
     """
     Apply Tier A/B/C to companies using query context.
 
-    SIMPLIFIED (2024-12-30):
-    - constraint_strength REMOVED - uses normalized_fields directly
-    - Passes query context for detailed job matching
-    - Job matching preserved for: profession, seniority, skills, languages, visa
+    UPDATED (2025-01-05): Now passes explicit_fields for HARD MUST filtering.
+
+    CRITICAL FIX: explicit_fields extraction
+    - extraction_metadata.explicit_fields = what user said THIS turn
+    - sticky_context.explicit_when_set = anchored fields that were explicit when set
+    - DO NOT set all normalized_fields as explicit (many are inferred/anchored)
 
     Tier Logic:
-    - Tier A = has matching jobs (score >= 2)
-    - Tier B = has jobs but none match
+    - Tier A = has matching jobs (score >= 2) AFTER hard filtering
+    - Tier B = has jobs but none match criteria
     - Tier C = no jobs or company not in DB
 
     Args:
@@ -75,15 +87,46 @@ async def _apply_tiering(
     """
     try:
         # ======================================================================
-        # STEP 1: Build query_context from normalized_fields (SIMPLIFIED)
+        # STEP 1: Build query_context from normalized_fields
         # ======================================================================
         normalized_fields = state.get("normalized_fields", {})
         normalized_keys = state.get("normalized_keys", {})
 
+        # ======================================================================
+        # STEP 1.5: CRITICAL - Extract explicit_fields CORRECTLY
+        # - extraction_metadata.explicit_fields = what user said THIS turn
+        # - sticky_context.explicit_when_set = anchored fields that were explicit when set
+        # - DO NOT set all normalized_fields as explicit (many are inferred/anchored)
+        # ======================================================================
+        extraction_metadata = state.get("extraction_metadata", {})
+        active_context = state.get("active_context", {})
+        sticky_context = active_context.get("sticky_context", {})
+
+        # Get explicit fields from extraction (this turn's explicit mentions)
+        explicit_fields_dict = extraction_metadata.get("explicit_fields", {})
+        # Get anchored explicit fields (from previous turns, but were explicit when set)
+        explicit_when_set = sticky_context.get("explicit_when_set", {})
+
+        # Build explicit_fields set: fields that are True in either source
+        explicit_fields = set()
+        for field_name, is_explicit in explicit_fields_dict.items():
+            if is_explicit:
+                explicit_fields.add(field_name)
+        for field_name, is_explicit in explicit_when_set.items():
+            if is_explicit:
+                explicit_fields.add(field_name)
+
+        logger.info(f"[{thread_id}] 🎯 Explicit fields for MUST filtering: {explicit_fields}")
+        logger.info(f"[{thread_id}]   - From extraction (this turn): {[k for k,v in explicit_fields_dict.items() if v]}")
+        logger.info(f"[{thread_id}]   - From anchor (previous turns): {[k for k,v in explicit_when_set.items() if v]}")
+
         # Merge normalized_fields and normalized_keys for query_context
+        # CRITICAL: Include _explicit_fields for hard MUST filtering in tiering
         query_context = {
             **normalized_fields,
             **normalized_keys,  # Keys override display names
+            "_explicit_fields": list(explicit_fields),  # NEW: For hard MUST filtering
+            "_mode": "chat",
         }
 
         logger.info(f"[{thread_id}] 🎯 Query context for tiering: {list(query_context.keys())}")
