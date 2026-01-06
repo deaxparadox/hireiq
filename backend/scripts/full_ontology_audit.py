@@ -588,7 +588,7 @@ class OntologyAuditor:
     def _check_fallback_config(self) -> AuditResult:
         """Check fallback configuration is correct."""
         try:
-            from graph.nodes.search.fallback_config import get_fallback_config, is_fallback_allowed
+            from graph.components.search.fallback_config import get_fallback_config, is_fallback_allowed
 
             config = get_fallback_config()
             field_modes = dict(config.field_modes)
@@ -620,7 +620,7 @@ class OntologyAuditor:
     def _check_fallback_behavior(self) -> AuditResult:
         """Verify fallback behavior for each field."""
         try:
-            from graph.nodes.search.fallback_config import get_zero_result_stats
+            from graph.components.search.fallback_config import get_zero_result_stats
 
             stats = get_zero_result_stats()
 

@@ -624,7 +624,7 @@ class BrowseService:
             validate_tiered_companies,
             sort_by_tier_then_score
         )
-        from graph.nodes.search.utils import get_supabase_client
+        from graph.components.search.utils import get_supabase_client
 
         logger.info(f"[{thread_id}] Applying UNIFIED tiering via job_matching_service")
 

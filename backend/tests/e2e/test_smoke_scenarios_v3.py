@@ -173,7 +173,7 @@ def search_context_contains(ctx: Dict[str, Any], field: str, expected: Any) -> b
 @pytest.fixture
 async def test_workflow():
     """Get the real workflow_v3 for testing."""
-    from graph.workflow_v3 import get_workflow_v3
+    from graph.workflow.graph import get_workflow_v3
     workflow = await get_workflow_v3()
     return workflow
 

@@ -9,7 +9,7 @@ Tests verify:
 """
 
 import pytest
-from graph.nodes import turn_utils
+from graph.components import turn_utils
 
 
 class TestExtractionTurnClassificationIntegration:
@@ -18,7 +18,7 @@ class TestExtractionTurnClassificationIntegration:
     @pytest.mark.asyncio
     async def test_update_state_with_results_is_async(self):
         """Verify _update_state_with_results is async function."""
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
         import asyncio
 
         assert asyncio.iscoroutinefunction(_update_state_with_results), \
@@ -43,7 +43,7 @@ class TestExtractionTurnClassificationIntegration:
         monkeypatch.setattr(turn_utils, "classify_turn_with_fallback", fake_classify)
 
         # Import after monkeypatch
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
 
         # Create minimal state
         state = {
@@ -92,7 +92,7 @@ class TestExtractionTurnClassificationIntegration:
 
         monkeypatch.setattr(turn_utils, "classify_turn_with_fallback", fake_classify)
 
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
 
         state = {
             "extracted_fields": {},
@@ -141,7 +141,7 @@ class TestExtractionTurnClassificationIntegration:
 
         monkeypatch.setattr(turn_utils, "classify_turn_with_fallback", fake_classify)
 
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
 
         state = {
             "extracted_fields": {},
@@ -185,7 +185,7 @@ class TestExtractionTurnClassificationIntegration:
 
         monkeypatch.setattr(turn_utils, "classify_turn_with_fallback", fake_classify)
 
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
 
         state = {
             "extracted_fields": {},
@@ -228,7 +228,7 @@ class TestExtractionTurnClassificationIntegration:
 
         monkeypatch.setattr(turn_utils, "classify_turn_with_fallback", fake_classify)
 
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
 
         state = {
             "extracted_fields": {},
@@ -266,7 +266,7 @@ class TestTurnClassificationDownstreamUsage:
     @pytest.mark.asyncio
     async def test_context_memory_can_read_turn_classification(self, monkeypatch):
         """Verify context_memory helper functions work with turn_classification."""
-        from graph.nodes.turn_utils import (
+        from graph.components.turn_utils import (
             should_preserve_context,
             should_preserve_shown_companies,
             is_refinement_turn,
@@ -314,7 +314,7 @@ class TestTurnClassificationDownstreamUsage:
 
         monkeypatch.setattr(turn_utils, "classify_turn_with_fallback", fake_classify)
 
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
 
         state = {
             "extracted_fields": {},
@@ -361,7 +361,7 @@ class TestRealClassificationEndToEnd:
         # Disable LLM fallback for deterministic test
         monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", False)
 
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
 
         state = {
             "extracted_fields": {},
@@ -404,7 +404,7 @@ class TestRealClassificationEndToEnd:
         """Real test: changing industry should be new_search."""
         monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", False)
 
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
 
         state = {
             "extracted_fields": {},
@@ -446,7 +446,7 @@ class TestRealClassificationEndToEnd:
         """Real test: 'the second one' should resolve to company index 1."""
         monkeypatch.setattr(turn_utils, "USE_TURN_LLM_FALLBACK", False)
 
-        from graph.nodes.extraction import _update_state_with_results
+        from graph.components.extraction import _update_state_with_results
 
         state = {
             "extracted_fields": {},

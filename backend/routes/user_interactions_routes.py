@@ -40,7 +40,7 @@ async def validate_session(thread_id: str, user_id: Optional[str] = None):
     """
     try:
         # Import here to avoid circular imports
-        from graph.workflow_v3 import get_enhanced_workflow
+        from graph.workflow.graph import get_enhanced_workflow
 
         # Check LangGraph checkpointer first (most critical)
         workflow = await get_enhanced_workflow()

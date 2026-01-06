@@ -28,7 +28,7 @@ async def main():
     print("TEST: 'AI companies in London'")
     print("="*70)
 
-    from graph.workflow_v3 import get_enhanced_workflow
+    from graph.workflow.graph import get_enhanced_workflow
     import uuid
 
     thread_id = f"ai-london-{uuid.uuid4().hex[:6]}"

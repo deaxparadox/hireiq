@@ -216,7 +216,7 @@ async def execute_core_search(
         # STEP 4: Tier using SAME logic for both modes
         # Includes hard MUST filtering for explicit fields
         # ============================================================
-        from graph.nodes.search.utils import get_supabase_client
+        from graph.components.search.utils import get_supabase_client
         from services.job_matching_service import (
             compute_tier_with_job_matching,
             validate_tiered_companies,
@@ -312,12 +312,12 @@ async def _search_companies_core(
     CRITICAL: This function uses the SAME scoring logic for both modes.
     The only difference is that LLM fallback may be skipped for browse.
     """
-    from graph.nodes.search.utils import get_supabase_client
-    from graph.nodes.search.search_engine import (
+    from graph.components.search.utils import get_supabase_client
+    from graph.components.search.search_engine import (
         _search_supabase_multi_strategy,
         _post_process_search_results,
     )
-    from graph.nodes.search.context import (
+    from graph.components.search.context import (
         gather_search_context,
         build_search_parameters,
     )

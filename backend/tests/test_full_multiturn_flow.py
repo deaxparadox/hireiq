@@ -7,7 +7,7 @@ Tests the complete conversation flow to verify context preservation works correc
 
 import pytest
 from graph.state import ConversationState
-from graph.nodes.extraction import extract_with_gemini
+from graph.components.extraction import extract_with_gemini
 
 @pytest.mark.asyncio
 async def test_complete_three_turn_conversation():

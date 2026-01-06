@@ -39,7 +39,7 @@ async def test_visa_only_cold_start():
     print("Query: 'show me companies that sponsor visa'")
     print("="*80 + "\n")
 
-    from graph.workflow_v3 import get_enhanced_workflow
+    from graph.workflow.graph import get_enhanced_workflow
     from graph.state import ConversationState
     import uuid
 
@@ -139,7 +139,7 @@ async def test_multi_turn_anchor_carryover():
     print("Turn 2: 'only senior roles'")
     print("="*80 + "\n")
 
-    from graph.workflow_v3 import get_enhanced_workflow
+    from graph.workflow.graph import get_enhanced_workflow
     from graph.state import ConversationState
     import uuid
 

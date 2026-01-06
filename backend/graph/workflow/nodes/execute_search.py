@@ -1,0 +1,209 @@
+# backend/graph/nodes_v3/execute_search.py
+"""
+Composite Node 4: EXECUTE SEARCH
+
+Multi-strategy search cascade + context update + tiering.
+
+Merges: search + post_search_context + tiering
+LLM: Gemini Flash (grounded search fallback)
+
+Orchestration Only - thin wrapper that calls domain functions.
+
+UPDATED (2025-01-05): Unified Pipeline with /browse
+- Now uses SAME tiering logic as /browse via job_matching_service.py
+- Passes explicit_fields for HARD MUST filtering (visa, career_level, etc.)
+- Explicit fields extracted from extraction_metadata + sticky_context.explicit_when_set
+
+Tiering (2024-12-24, updated 2025-01-05):
+- Applies Tier A/B/C to companies AFTER search, BEFORE context update
+- Tier A = has matching jobs (score >= 2) AFTER hard MUST filtering
+- Tier B = has jobs but none match
+- Tier C = no jobs or company not in DB
+- Uses services/job_matching_service.py (SAME as /browse)
+
+HARD MUST Filtering (2025-01-05):
+- If visa is EXPLICIT and user wants visa → jobs without visa are EXCLUDED
+- If career_level is EXPLICIT → incompatible level jobs are EXCLUDED
+- This ensures explicit constraints are enforced, not just scored
+
+DB-First Policy (2024-12-26):
+- Chat: query-driven → DB A/B first; if DB < N, supplement with LLM Tier C
+- Matches: profile-driven → strict industry → DB A/B only
+- Save/heart button is DISABLED for Tier C companies
+
+Unified Pipeline Guarantee:
+> Both /chat and /browse use the identical retrieval, scoring, boosting, and sorting pipeline.
+> Differences between modes are limited to input shaping and post-processing.
+> No forked ranking logic exists.
+"""
+
+from graph.state import ConversationState
+from typing import Dict, Any, Set
+import logging
+
+# UNIFIED SEARCH: Single source of truth for both /chat and /browse
+from services.core_search_service import execute_core_search, CoreSearchInput
+
+# Context update (post-search)
+from graph.components.search.post_context import update_search_context_after_search
+
+# Import error handling
+from middleware.error_handler import global_error_handler
+
+logger = logging.getLogger(__name__)
+
+
+def _build_explicit_fields_from_state(state: ConversationState, thread_id: str) -> Set[str]:
+    """
+    Extract explicit_fields from conversation state.
+
+    Sources:
+    1. extraction_metadata.explicit_fields - what user said THIS turn
+    2. sticky_context.explicit_when_set - anchored fields from previous turns
+
+    Returns:
+        Set of field names that are explicitly set (MUST constraints for tiering)
+    """
+    extraction_metadata = state.get("extraction_metadata", {})
+    active_context = state.get("active_context", {})
+    sticky_context = active_context.get("sticky_context", {})
+
+    # Get explicit fields from extraction (this turn's explicit mentions)
+    explicit_fields_dict = extraction_metadata.get("explicit_fields", {})
+    # Get anchored explicit fields (from previous turns, but were explicit when set)
+    explicit_when_set = sticky_context.get("explicit_when_set", {})
+
+    # Build explicit_fields set: fields that are True in either source
+    explicit_fields: Set[str] = set()
+    for field_name, is_explicit in explicit_fields_dict.items():
+        if is_explicit:
+            explicit_fields.add(field_name)
+    for field_name, is_explicit in explicit_when_set.items():
+        if is_explicit:
+            explicit_fields.add(field_name)
+
+    logger.info(f"[{thread_id}] 🎯 Explicit fields: {explicit_fields}")
+    logger.info(f"[{thread_id}]   - From extraction (this turn): {[k for k,v in explicit_fields_dict.items() if v]}")
+    logger.info(f"[{thread_id}]   - From anchor (previous turns): {[k for k,v in explicit_when_set.items() if v]}")
+
+    return explicit_fields
+
+
+async def execute_search_node(
+    state: ConversationState,
+    node_tracker: Any = None
+) -> ConversationState:
+    """
+    Composite Node 4: Multi-strategy search cascade + context update.
+
+    Flow:
+    1. Execute multi-strategy search (exact, fuzzy, semantic, grounded)
+    2. Update conversation_context["shown_companies"]
+    3. Always proceed to enrichment
+
+    Args:
+        state: Current conversation state
+        node_tracker: Optional NodeTracker instance for execution tracking
+
+    Returns:
+        Updated state with search results and updated context
+    """
+    thread_id = state.get("thread_id", "unknown")
+
+    if node_tracker:
+        node_tracker.track_node_start("execute_search", thread_id)
+
+    try:
+        logger.info(f"[{thread_id}] EXECUTE_SEARCH: Using unified core_search_service")
+
+        # ======================================================================
+        # STEP 1: Build CoreSearchInput from conversation state
+        # /chat path uses pre-normalized fields from extract_and_normalize node
+        # ======================================================================
+        normalized_fields = state.get("normalized_fields", {})
+        normalized_keys = state.get("normalized_keys", {})
+        profile = state.get("profile", {})
+
+        # Extract explicit_fields from state (MUST constraints for tiering)
+        explicit_fields = _build_explicit_fields_from_state(state, thread_id)
+
+        # Build search input
+        search_input = CoreSearchInput(
+            normalized_fields=normalized_fields,
+            normalized_keys=normalized_keys,
+            explicit_fields=explicit_fields
+        )
+
+        logger.info(f"[{thread_id}]   Normalized fields: {list(normalized_fields.keys())}")
+        logger.info(f"[{thread_id}]   Normalized keys: {list(normalized_keys.keys())}")
+
+        # ======================================================================
+        # STEP 2: Call unified search pipeline
+        # SAME function as /browse - single source of truth
+        # Profile fallback merge happens inside core_search_service
+        # ======================================================================
+        result = await execute_core_search(
+            search_input=search_input,
+            mode="chat",
+            user_profile=profile,
+            limit=10,
+            thread_id=thread_id
+        )
+
+        # ======================================================================
+        # STEP 3: Update state with search results
+        # ======================================================================
+        if result.success:
+            # Store tiered companies in query_results
+            state["query_results"] = {
+                "companies": result.companies,
+                "success": True,
+                "tier_distribution": result.tier_distribution,
+                "retrieval_metadata": result.retrieval_metadata
+            }
+            logger.info(
+                f"[{thread_id}]   Search complete: {len(result.companies)} companies "
+                f"(A={result.tier_distribution['A']}, B={result.tier_distribution['B']}, "
+                f"C={result.tier_distribution['C']})"
+            )
+        else:
+            state["query_results"] = {
+                "companies": [],
+                "success": False,
+                "error": result.error
+            }
+            logger.error(f"[{thread_id}]   Search failed: {result.error}")
+
+        # ======================================================================
+        # STEP 4: Update context with search results
+        # ======================================================================
+        state = await update_search_context_after_search(state)
+
+        context = state.get("conversation_context", {})
+        shown = len(context.get("shown_companies", []))
+        logger.info(f"[{thread_id}]   Context updated: {shown} shown_companies")
+
+        logger.info(f"[{thread_id}] EXECUTE_SEARCH: Complete")
+
+        if node_tracker:
+            node_tracker.track_node_end("execute_search", True, thread_id, state)
+
+        return state
+
+    except Exception as e:
+        error_id = global_error_handler.capture_error(
+            e, node_name="execute_search", thread_id=thread_id
+        )
+        logger.error(f"[{thread_id}] EXECUTE_SEARCH FAILED: {error_id} - {e}")
+
+        if node_tracker:
+            node_tracker.track_node_end("execute_search", False, thread_id)
+
+        # Empty search results
+        state["query_results"] = {
+            "companies": [],
+            "error": str(e),
+            "error_id": error_id,
+            "success": False
+        }
+        return state

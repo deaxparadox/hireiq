@@ -22,7 +22,7 @@ class TestAnchorManager:
 
     def test_anchor_manager_initialization(self):
         """AnchorManager should initialize with previous anchors."""
-        from graph.nodes.normalization.normalization_anchor import AnchorManager
+        from graph.components.normalization.normalization_anchor import AnchorManager
 
         manager = AnchorManager(
             previous_anchors={"industry": "AI", "location": "London"},
@@ -38,7 +38,7 @@ class TestAnchorManager:
 
     def test_anchor_unset_state_accepts_new_value(self):
         """When no previous anchor, new valid value should be accepted."""
-        from graph.nodes.normalization.normalization_anchor import AnchorManager, AnchorState
+        from graph.components.normalization.normalization_anchor import AnchorManager, AnchorState
 
         manager = AnchorManager(
             previous_anchors={},
@@ -63,7 +63,7 @@ class TestAnchorManager:
 
     def test_anchor_locked_state_blocks_change(self):
         """When anchor is locked, new different value should be blocked."""
-        from graph.nodes.normalization.normalization_anchor import AnchorManager, AnchorState
+        from graph.components.normalization.normalization_anchor import AnchorManager, AnchorState
 
         manager = AnchorManager(
             previous_anchors={"industry": "AI"},
@@ -88,7 +88,7 @@ class TestAnchorManager:
 
     def test_anchor_switch_intent_detected(self):
         """Switch intent should unlock anchor for change."""
-        from graph.nodes.normalization.normalization_anchor import AnchorManager, AnchorState
+        from graph.components.normalization.normalization_anchor import AnchorManager, AnchorState
 
         manager = AnchorManager(
             previous_anchors={"industry": "AI"},
@@ -113,7 +113,7 @@ class TestAnchorManager:
 
     def test_anchor_same_key_no_conflict(self):
         """Same key should not trigger lock conflict."""
-        from graph.nodes.normalization.normalization_anchor import AnchorManager, AnchorState
+        from graph.components.normalization.normalization_anchor import AnchorManager, AnchorState
 
         manager = AnchorManager(
             previous_anchors={"industry": "AI"},
@@ -142,7 +142,7 @@ class TestAnchorRecovery:
 
     def test_recovery_when_active_context_exists(self):
         """Should return existing active_context when present."""
-        from graph.nodes.normalization.normalization_anchor import get_or_recover_active_context
+        from graph.components.normalization.normalization_anchor import get_or_recover_active_context
 
         state = {
             "active_context": {
@@ -160,7 +160,7 @@ class TestAnchorRecovery:
 
     def test_recovery_from_normalized_fields(self):
         """Should recover anchors from normalized_fields when active_context missing."""
-        from graph.nodes.normalization.normalization_anchor import get_or_recover_active_context
+        from graph.components.normalization.normalization_anchor import get_or_recover_active_context
 
         state = {
             "active_context": None,  # Missing
@@ -187,7 +187,7 @@ class TestNewSearchDetection:
 
     def test_new_search_when_both_anchors_change(self):
         """Should detect new search when both industry and location change."""
-        from graph.nodes.normalization.normalization_anchor import AnchorManager
+        from graph.components.normalization.normalization_anchor import AnchorManager
 
         manager = AnchorManager(
             previous_anchors={"industry": "AI", "location": "London"},
@@ -205,7 +205,7 @@ class TestNewSearchDetection:
 
     def test_not_new_search_when_only_industry_changes(self):
         """Should not detect new search when only industry changes."""
-        from graph.nodes.normalization.normalization_anchor import AnchorManager
+        from graph.components.normalization.normalization_anchor import AnchorManager
 
         manager = AnchorManager(
             previous_anchors={"industry": "AI", "location": "London"},
@@ -227,7 +227,7 @@ class TestSwitchPatterns:
 
     def test_industry_switch_patterns(self):
         """Industry switch patterns should be detected."""
-        from graph.nodes.normalization.normalization_anchor import INDUSTRY_SWITCH_PATTERNS
+        from graph.components.normalization.normalization_anchor import INDUSTRY_SWITCH_PATTERNS
         import re
 
         test_cases = [
@@ -245,7 +245,7 @@ class TestSwitchPatterns:
 
     def test_location_switch_patterns(self):
         """Location switch patterns should be detected."""
-        from graph.nodes.normalization.normalization_anchor import LOCATION_SWITCH_PATTERNS
+        from graph.components.normalization.normalization_anchor import LOCATION_SWITCH_PATTERNS
         import re
 
         test_cases = [
@@ -267,7 +267,7 @@ class TestPhase2Validation:
 
     def test_umbrella_industry_rejected(self):
         """Umbrella industries should be rejected during Phase 2 validation."""
-        from graph.nodes.normalization.normalization_completion import validate_normalized_fields_phase2
+        from graph.components.normalization.normalization_completion import validate_normalized_fields_phase2
 
         with patch('graph.nodes.normalization.normalization_cached._get_cached_ontologies') as mock_cache:
             mock_ontology = MagicMock()
@@ -308,7 +308,7 @@ class TestLLMRetryConfiguration:
 
     def test_retry_constants_defined(self):
         """LLM retry constants should be defined."""
-        from graph.nodes.normalization.normalization_llm import (
+        from graph.components.normalization.normalization_llm import (
             LLM_MAX_RETRIES,
             LLM_RETRY_MIN_WAIT,
             LLM_RETRY_MAX_WAIT
@@ -320,7 +320,7 @@ class TestLLMRetryConfiguration:
 
     def test_retry_constants_reasonable(self):
         """Retry constants should have reasonable values."""
-        from graph.nodes.normalization.normalization_llm import (
+        from graph.components.normalization.normalization_llm import (
             LLM_MAX_RETRIES,
             LLM_RETRY_MIN_WAIT,
             LLM_RETRY_MAX_WAIT
@@ -335,7 +335,7 @@ class TestAnchorDecision:
 
     def test_anchor_decision_creation(self):
         """AnchorDecision should be properly created."""
-        from graph.nodes.normalization.normalization_anchor import AnchorDecision, AnchorState
+        from graph.components.normalization.normalization_anchor import AnchorDecision, AnchorState
 
         decision = AnchorDecision(
             should_update=True,
@@ -354,7 +354,7 @@ class TestAnchorDecision:
 
     def test_anchor_state_enum_values(self):
         """AnchorState enum should have all expected values."""
-        from graph.nodes.normalization.normalization_anchor import AnchorState
+        from graph.components.normalization.normalization_anchor import AnchorState
 
         assert AnchorState.UNSET.value == "unset"
         assert AnchorState.SET.value == "set"

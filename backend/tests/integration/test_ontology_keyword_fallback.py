@@ -33,7 +33,7 @@ class TestOntologyFallbackHelpers:
 
     def test_get_ontology_fallback_terms_for_ai(self):
         """Verify ontology fallback returns terms for artificial_intelligence."""
-        from graph.nodes.search.search_engine import get_ontology_fallback_terms
+        from graph.components.search.search_engine import get_ontology_fallback_terms
 
         terms = get_ontology_fallback_terms("artificial_intelligence")
 
@@ -46,7 +46,7 @@ class TestOntologyFallbackHelpers:
 
     def test_get_ontology_fallback_terms_empty_for_invalid_key(self):
         """Verify empty result for invalid key."""
-        from graph.nodes.search.search_engine import get_ontology_fallback_terms
+        from graph.components.search.search_engine import get_ontology_fallback_terms
 
         terms = get_ontology_fallback_terms("nonexistent_industry_xyz")
 
@@ -54,7 +54,7 @@ class TestOntologyFallbackHelpers:
 
     def test_get_ontology_fallback_terms_handles_none(self):
         """Verify handles None gracefully."""
-        from graph.nodes.search.search_engine import get_ontology_fallback_terms
+        from graph.components.search.search_engine import get_ontology_fallback_terms
 
         terms = get_ontology_fallback_terms(None)
         assert terms == [], "Should return empty list for None"
@@ -64,7 +64,7 @@ class TestOntologyFallbackHelpers:
 
     def test_build_text_fallback_conditions(self):
         """Verify text fallback conditions are built correctly."""
-        from graph.nodes.search.search_engine import _build_text_fallback_conditions
+        from graph.components.search.search_engine import _build_text_fallback_conditions
 
         terms = ["AI", "machine learning"]
         conditions = _build_text_fallback_conditions(terms, "test-thread")
@@ -79,7 +79,7 @@ class TestOntologyFallbackHelpers:
 
     def test_escape_supabase_term(self):
         """Verify special characters are escaped."""
-        from graph.nodes.search.search_engine import _escape_supabase_term
+        from graph.components.search.search_engine import _escape_supabase_term
 
         # Normal term
         assert _escape_supabase_term("AI") == "AI"
@@ -109,7 +109,7 @@ class TestOntologyFallbackIntegration:
 
     def test_fallback_query_structure(self, supabase_client):
         """Test that fallback query structure is valid."""
-        from graph.nodes.search.search_engine import (
+        from graph.components.search.search_engine import (
             get_ontology_fallback_terms,
             _build_text_fallback_conditions
         )
@@ -138,7 +138,7 @@ class TestOntologyFallbackIntegration:
         This is the key architectural requirement - when falling back,
         we DROP the industry_key filter and search via text only.
         """
-        from graph.nodes.search.search_engine import _build_text_fallback_conditions
+        from graph.components.search.search_engine import _build_text_fallback_conditions
 
         terms = ["AI", "machine learning"]
         conditions = _build_text_fallback_conditions(terms, "test-thread")
@@ -161,7 +161,7 @@ class TestOntologyTermsQuality:
     ])
     def test_expected_terms_present(self, industry_key, expected_terms):
         """Verify expected terms are in ontology fallback."""
-        from graph.nodes.search.search_engine import get_ontology_fallback_terms
+        from graph.components.search.search_engine import get_ontology_fallback_terms
 
         terms = get_ontology_fallback_terms(industry_key)
         terms_lower = [t.lower() for t in terms]
@@ -172,7 +172,7 @@ class TestOntologyTermsQuality:
 
     def test_terms_capped_at_max(self):
         """Verify terms are capped to prevent query explosion."""
-        from graph.nodes.search.search_engine import get_ontology_fallback_terms, MAX_FALLBACK_TERMS
+        from graph.components.search.search_engine import get_ontology_fallback_terms, MAX_FALLBACK_TERMS
 
         terms = get_ontology_fallback_terms("artificial_intelligence")
 

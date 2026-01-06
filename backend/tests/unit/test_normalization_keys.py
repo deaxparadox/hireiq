@@ -47,7 +47,7 @@ class TestNormalizationKeys:
 
     def test_known_term_returns_key_and_value(self):
         """FinTech ⇒ key=finance_insurance, value='Finance & Insurance'"""
-        from graph.nodes.normalization.normalization_cached import fast_industry_lookup
+        from graph.components.normalization.normalization_cached import fast_industry_lookup
 
         result = fast_industry_lookup("fintech", "FinTech", SAMPLE_INDUSTRIES)
 
@@ -58,7 +58,7 @@ class TestNormalizationKeys:
 
     def test_unknown_term_returns_none_key(self):
         """Unknown term ⇒ key=None, value=fallback string"""
-        from graph.nodes.normalization.normalization_cached import fast_industry_lookup
+        from graph.components.normalization.normalization_cached import fast_industry_lookup
 
         result = fast_industry_lookup("xyzindustry", "XYZIndustry", SAMPLE_INDUSTRIES)
 
@@ -68,7 +68,7 @@ class TestNormalizationKeys:
 
     def test_normalized_keys_are_real_ontology_keys(self):
         """Ensure keys match actual taxonomy node keys, not derived values"""
-        from graph.nodes.normalization.normalization_cached import fast_industry_lookup
+        from graph.components.normalization.normalization_cached import fast_industry_lookup
 
         # Test with synonym "fintech" - should return the actual dict key
         result = fast_industry_lookup("fintech", "FinTech", SAMPLE_INDUSTRIES)
@@ -83,7 +83,7 @@ class TestNormalizationKeys:
 
     def test_direct_key_input_matches(self):
         """User giving 'finance_insurance' should hit directly"""
-        from graph.nodes.normalization.normalization_cached import fast_industry_lookup
+        from graph.components.normalization.normalization_cached import fast_industry_lookup
 
         result = fast_industry_lookup("finance_insurance", "finance_insurance", SAMPLE_INDUSTRIES)
 
@@ -94,7 +94,7 @@ class TestNormalizationKeys:
 
     def test_direct_key_with_spaces_matches(self):
         """User giving 'finance insurance' (spaces instead of underscores) should hit"""
-        from graph.nodes.normalization.normalization_cached import fast_industry_lookup
+        from graph.components.normalization.normalization_cached import fast_industry_lookup
 
         result = fast_industry_lookup("finance insurance", "finance insurance", SAMPLE_INDUSTRIES)
 
@@ -104,7 +104,7 @@ class TestNormalizationKeys:
 
     def test_profession_lookup_returns_key(self):
         """Profession lookup also returns normalized_key"""
-        from graph.nodes.normalization.normalization_cached import fast_profession_lookup
+        from graph.components.normalization.normalization_cached import fast_profession_lookup
 
         result = fast_profession_lookup("programmer", "Programmer", SAMPLE_PROFESSIONS)
 
@@ -114,7 +114,7 @@ class TestNormalizationKeys:
 
     def test_exact_canonical_name_match_returns_key(self):
         """Exact canonical name match returns the correct key"""
-        from graph.nodes.normalization.normalization_cached import fast_industry_lookup
+        from graph.components.normalization.normalization_cached import fast_industry_lookup
 
         result = fast_industry_lookup("finance & insurance", "Finance & Insurance", SAMPLE_INDUSTRIES)
 
@@ -154,7 +154,7 @@ class TestNormalizationKeysEdgeCases:
 
     def test_fallback_returns_none_key(self):
         """Fallback path must explicitly include normalized_key: None"""
-        from graph.nodes.normalization.normalization_cached import fast_industry_lookup
+        from graph.components.normalization.normalization_cached import fast_industry_lookup
 
         result = fast_industry_lookup("nonexistent_industry", "Nonexistent Industry", SAMPLE_INDUSTRIES)
 
@@ -164,7 +164,7 @@ class TestNormalizationKeysEdgeCases:
 
     def test_synonym_match_returns_correct_key(self):
         """Synonym match returns the parent node's key, not the synonym"""
-        from graph.nodes.normalization.normalization_cached import fast_industry_lookup
+        from graph.components.normalization.normalization_cached import fast_industry_lookup
 
         # "banking" is a synonym for finance_insurance
         result = fast_industry_lookup("banking", "Banking", SAMPLE_INDUSTRIES)
@@ -187,35 +187,35 @@ class TestPreprocessingForLookup:
 
     def test_preprocessing_splits_on_comma(self):
         """Comma-separated values should be split into candidates"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("fintech, banking")
         assert result == ["fintech", "banking"]
 
     def test_preprocessing_splits_on_and(self):
         """'and' should split values"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("tech and healthcare")
         assert result == ["tech", "healthcare"]
 
     def test_preprocessing_splits_on_or(self):
         """'or' should split values"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("finance or technology")
         assert result == ["finance", "technology"]
 
     def test_preprocessing_splits_on_slash(self):
         """Slash should split values"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("sales/marketing")
         assert result == ["sales", "marketing"]
 
     def test_preprocessing_does_not_split_on_ampersand(self):
         """Ampersand should NOT split - preserves 'R&D', 'Finance & Insurance'"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("R&D")
         assert result == ["r&d"]
@@ -225,35 +225,35 @@ class TestPreprocessingForLookup:
 
     def test_preprocessing_strips_companies_suffix(self):
         """'companies' suffix should be stripped"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("fintech companies")
         assert result == ["fintech"]
 
     def test_preprocessing_strips_industry_suffix(self):
         """'industry' suffix should be stripped"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("the banking industry")
         assert result == ["banking"]
 
     def test_preprocessing_strips_sector_suffix(self):
         """'sector' suffix should be stripped"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("tech sector")
         assert result == ["tech"]
 
     def test_preprocessing_never_returns_empty(self):
         """Empty input should return empty list"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         assert preprocess_for_lookup_candidates("") == []
         assert preprocess_for_lookup_candidates("   ") == []
 
     def test_preprocessing_never_returns_noise_words(self):
         """Pure noise words should not be returned"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         assert preprocess_for_lookup_candidates("the") == []
         assert preprocess_for_lookup_candidates("a, the, and") == []
@@ -264,7 +264,7 @@ class TestPreprocessingForLookup:
 
     def test_preprocessing_caps_at_5_candidates(self):
         """Max 5 candidates to prevent slowdowns"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         # The function itself doesn't cap, but usage should cap with [:5]
         result = preprocess_for_lookup_candidates("a, b, c, d, e, f, g, h")
@@ -273,21 +273,21 @@ class TestPreprocessingForLookup:
 
     def test_preprocessing_preserves_multi_word_terms(self):
         """Multi-word terms should be preserved"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("machine learning")
         assert result == ["machine learning"]
 
     def test_preprocessing_lowercases_for_matching(self):
         """All candidates should be lowercase"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("FinTech, BANKING")
         assert result == ["fintech", "banking"]
 
     def test_preprocessing_deduplicates_candidates(self):
         """Duplicate candidates should be removed"""
-        from graph.nodes.normalization.normalization_completion import preprocess_for_lookup_candidates
+        from graph.components.normalization.normalization_completion import preprocess_for_lookup_candidates
 
         result = preprocess_for_lookup_candidates("tech, Tech, TECH")
         assert result == ["tech"]  # Only one instance
@@ -557,7 +557,7 @@ class TestPhase2LocationDbLabels:
 
     def test_context_filter_matches_location_with_db_labels(self):
         """_matches_location uses DB labels for exact matching when provided"""
-        from graph.nodes.context_filter.context_filter import _matches_location
+        from graph.components.context_filter.context_filter import _matches_location
 
         company = {"location": "Amsterdam, Netherlands", "name": "TechCo"}
         db_labels = ["Amsterdam, Netherlands", "Rotterdam, Netherlands"]
@@ -567,7 +567,7 @@ class TestPhase2LocationDbLabels:
 
     def test_context_filter_matches_location_partial_match_with_db_labels(self):
         """_matches_location handles partial matches with DB labels"""
-        from graph.nodes.context_filter.context_filter import _matches_location
+        from graph.components.context_filter.context_filter import _matches_location
 
         # Company has shorter location string
         company = {"location": "Amsterdam", "name": "TechCo"}
@@ -578,7 +578,7 @@ class TestPhase2LocationDbLabels:
 
     def test_context_filter_no_match_with_db_labels(self):
         """_matches_location returns False when company location not in DB labels"""
-        from graph.nodes.context_filter.context_filter import _matches_location
+        from graph.components.context_filter.context_filter import _matches_location
 
         company = {"location": "Berlin, Germany", "name": "TechCo"}
         db_labels = ["Amsterdam, Netherlands", "Rotterdam, Netherlands"]
@@ -588,7 +588,7 @@ class TestPhase2LocationDbLabels:
 
     def test_context_filter_fallback_to_string_match(self):
         """_matches_location falls back to string matching when no DB labels"""
-        from graph.nodes.context_filter.context_filter import _matches_location
+        from graph.components.context_filter.context_filter import _matches_location
 
         company = {"location": "Amsterdam, Netherlands", "name": "TechCo"}
 

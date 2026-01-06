@@ -2,7 +2,7 @@
 
 import pytest
 from graph.state import ConversationState
-from graph.nodes.extraction import extract_with_gemini
+from graph.components.extraction import extract_with_gemini
 
 async def run_turn(message, prev_context=None):
     """Helper to run a single turn"""

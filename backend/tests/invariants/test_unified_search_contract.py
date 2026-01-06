@@ -724,7 +724,7 @@ async def test_industry_key_hard_filter_enforcement():
 
     This test uses finance_insurance (has data) to verify Path 1.
     """
-    from graph.nodes.search.strategies.text_search import supabase_text_search
+    from graph.components.search.strategies.text_search import supabase_text_search
     from utils.db_auth import db_auth_manager
 
     if not db_auth_manager.is_available():
@@ -805,7 +805,7 @@ async def test_industry_fallback_when_no_data():
     NOTE: This is a DATA QUALITY issue, not a code bug.
     The warning log should be generated.
     """
-    from graph.nodes.search.strategies.text_search import supabase_text_search
+    from graph.components.search.strategies.text_search import supabase_text_search
     from utils.db_auth import db_auth_manager
 
     if not db_auth_manager.is_available():

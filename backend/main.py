@@ -8,25 +8,25 @@ import importlib
 
 # Force reload - import first, then reload
 try:
-    import graph.nodes.search.search_engine as search_legacy
-    import graph.nodes.hybrid_routing.hybrid_routing as hybrid_routing_module
-    import graph.nodes.search.post_context as post_context_module
+    import graph.components.search.search_engine as search_legacy
+    import graph.components.hybrid_routing.hybrid_routing as hybrid_routing_module
+    import graph.components.search.post_context as post_context_module
     import services.job_matching_service as job_matching_module
     import services.company_tiering_service as tiering_module
-    import graph.workflow_v3
+    import graph.workflow.graph
     print("🔄 FORCING MODULE RELOADS")
     importlib.reload(search_legacy)
     importlib.reload(hybrid_routing_module)
     importlib.reload(post_context_module)
     importlib.reload(job_matching_module)
     importlib.reload(tiering_module)
-    importlib.reload(graph.workflow_v3)
-    print("✅ Modules reloaded: search.legacy, hybrid_routing, post_context, job_matching, tiering, workflow_v3")
+    importlib.reload(graph.workflow.graph)
+    print("✅ Modules reloaded: search.legacy, hybrid_routing, post_context, job_matching, tiering, workflow.graph")
 except Exception as e:
     print(f"⚠️ Module reload issue: {e}")
 
 # Now import normally - using v3 (7-node refactored workflow)
-from graph.workflow_v3 import get_enhanced_workflow
+from graph.workflow.graph import get_enhanced_workflow
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -169,7 +169,7 @@ async def startup_event():
     # Show enhanced workflow integration status first
     print(f"🚀 Loading enhanced workflow integration status...")
     try:
-        from graph.workflow_v3 import log_integration_status
+        from graph.workflow.graph import log_integration_status
         log_integration_status()
     except Exception as e:
         print(f"⚠️ Could not load integration status: {e}")
@@ -198,7 +198,7 @@ async def startup_event():
     print(f"\n🚀 Initializing field coverage cache...")
     try:
         from core.field_coverage import refresh_coverage_cache, get_coverage_stats
-        from graph.nodes.search.utils import get_supabase_client
+        from graph.components.search.utils import get_supabase_client
 
         supabase_client, error = get_supabase_client()
         if supabase_client:
@@ -224,14 +224,14 @@ async def startup_event():
         
         # Verify enhanced features are available
         try:
-            from graph.workflow_v3 import NodeTracker
+            from graph.workflow.graph import NodeTracker
             print(f"✅ NodeTracker class available for execution tracking")
         except ImportError:
             print(f"⚠️ NodeTracker class not available")
             
         # Test workflow health
         try:
-            from graph.workflow_v3 import workflow_health_check
+            from graph.workflow.graph import workflow_health_check
             health_result = await workflow_health_check()
             print(f"✅ Workflow health check: {'PASSED' if health_result else 'FAILED'}")
         except Exception as e:
@@ -363,7 +363,7 @@ def get_search_metrics_endpoint():
 
     Phase 3: Track fallback rates to monitor ontology migration progress.
     """
-    from graph.nodes.search.metrics import get_search_metrics
+    from graph.components.search.metrics import get_search_metrics
     metrics = get_search_metrics()
     return metrics.get_summary()
 
@@ -373,7 +373,7 @@ def reset_search_metrics_endpoint():
     """Reset search metrics counters."""
     if not settings.debug:
         raise HTTPException(status_code=404, detail="Debug endpoints disabled")
-    from graph.nodes.search.metrics import reset_search_metrics
+    from graph.components.search.metrics import reset_search_metrics
     reset_search_metrics()
     return {"status": "reset", "message": "Search metrics reset successfully"}
 
@@ -385,12 +385,12 @@ def get_fallback_status():
     Returns per-field modes, coverage thresholds, and recommendations.
     Now supports different modes for industry vs location.
     """
-    from graph.nodes.search.fallback_config import (
+    from graph.components.search.fallback_config import (
         get_fallback_config,
         check_coverage_and_update_mode,
         get_zero_result_stats,
     )
-    from graph.nodes.search.metrics import get_search_metrics
+    from graph.components.search.metrics import get_search_metrics
 
     config = get_fallback_config()
     metrics = get_search_metrics()
@@ -501,7 +501,7 @@ def set_fallback_mode_endpoint(mode: str, field: str = None):
             detail=f"Invalid field. Must be one of: {[f for f in valid_fields if f]}"
         )
 
-    from graph.nodes.search.fallback_config import set_fallback_mode, get_fallback_config
+    from graph.components.search.fallback_config import set_fallback_mode, get_fallback_config
 
     config = get_fallback_config()
 
@@ -535,7 +535,7 @@ async def debug_get_context(thread_id: str):
         raise HTTPException(status_code=404, detail="Debug endpoints disabled")
     
     try:
-        from graph.workflow_v3 import get_enhanced_workflow
+        from graph.workflow.graph import get_enhanced_workflow
 
         # Get conversation state from checkpointer
         workflow = await get_enhanced_workflow()
@@ -1712,7 +1712,7 @@ async def get_profile_matches(request: Request, limit: int = 10):
         }
 
         # 5. CALL CANONICAL SEARCH PIPELINE
-        from graph.nodes.search.companies import search_companies, gather_search_context, build_search_parameters
+        from graph.components.search.companies import search_companies, gather_search_context, build_search_parameters
 
         # Gather context from state (uses normalized_fields, extracted_fields, profile)
         search_context = gather_search_context(state)

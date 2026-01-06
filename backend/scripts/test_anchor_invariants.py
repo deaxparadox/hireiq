@@ -265,7 +265,7 @@ def create_test_state(
 
 async def run_normalization_only(state: Dict[str, Any]) -> Dict[str, Any]:
     """Run only the normalization node (no extraction LLM call)."""
-    from graph.nodes.normalization.normalization import normalize_fields
+    from graph.components.normalization.normalization import normalize_fields
     return await normalize_fields(state)
 
 

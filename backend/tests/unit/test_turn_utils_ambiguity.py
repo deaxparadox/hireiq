@@ -6,7 +6,7 @@ Tests verify that ambiguity detection correctly identifies:
 - Truly ambiguous cases → LLM fallback path
 """
 
-from graph.nodes.turn_utils import is_ambiguous
+from graph.components.turn_utils import is_ambiguous
 
 
 class TestIsAmbiguousClearSignals:

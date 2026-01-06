@@ -109,7 +109,7 @@ class TestConstraintModifierDetection:
 
     def test_must_pattern_only(self):
         """'only' keyword should trigger must classification."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"location": "Boston"}
         modifiers = detect_constraint_modifiers("only Boston companies", entities)
@@ -120,7 +120,7 @@ class TestConstraintModifierDetection:
 
     def test_must_pattern_in_location(self):
         """'in [location]' pattern should trigger must classification."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"location": "Boston"}
         modifiers = detect_constraint_modifiers("companies in Boston", entities)
@@ -131,7 +131,7 @@ class TestConstraintModifierDetection:
 
     def test_prefer_pattern_preferably(self):
         """'preferably' keyword should trigger prefer classification."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"location": "Boston"}
         modifiers = detect_constraint_modifiers("preferably Boston based", entities)
@@ -142,7 +142,7 @@ class TestConstraintModifierDetection:
 
     def test_prefer_pattern_preferred(self):
         """'[location] preferred' pattern should trigger prefer classification."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"location": "Boston"}
         modifiers = detect_constraint_modifiers("Boston preferred", entities)
@@ -153,7 +153,7 @@ class TestConstraintModifierDetection:
 
     def test_prefer_pattern_ideally(self):
         """'ideally' keyword should trigger prefer classification."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"target_role": "backend engineer"}
         modifiers = detect_constraint_modifiers("ideally backend engineers", entities)
@@ -164,7 +164,7 @@ class TestConstraintModifierDetection:
 
     def test_remote_only_is_must(self):
         """'remote only' should be must for work_arrangement."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"work_arrangement": "remote"}
         modifiers = detect_constraint_modifiers("remote only positions", entities)
@@ -175,7 +175,7 @@ class TestConstraintModifierDetection:
 
     def test_no_modifier_when_no_pattern(self):
         """No modifier when no must/prefer pattern detected."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"location": "Boston"}
         modifiers = detect_constraint_modifiers("show me Boston companies", entities)
@@ -190,7 +190,7 @@ class TestConstraintModifierForAllFields:
 
     def test_career_level_must(self):
         """career_level with 'must be' pattern."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"career_level": "senior"}
         modifiers = detect_constraint_modifiers("must be senior level", entities)
@@ -201,7 +201,7 @@ class TestConstraintModifierForAllFields:
 
     def test_career_level_prefer(self):
         """career_level with 'prefer' pattern."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"career_level": "senior"}
         modifiers = detect_constraint_modifiers("prefer senior level positions", entities)
@@ -212,7 +212,7 @@ class TestConstraintModifierForAllFields:
 
     def test_language_must(self):
         """working_language with 'require' pattern."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"working_language": "English"}
         modifiers = detect_constraint_modifiers("require English speaking", entities)
@@ -223,7 +223,7 @@ class TestConstraintModifierForAllFields:
 
     def test_skills_prefer(self):
         """skills with 'bonus if' pattern."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         entities = {"skills": ["Python", "React"]}
         modifiers = detect_constraint_modifiers("Python experience, bonus if React", entities)
@@ -247,7 +247,7 @@ class TestPreferBoostScoring:
 
     def test_prefer_location_adds_boost(self):
         """Explicit location should add extra scoring boost."""
-        from graph.nodes.search.scoring import _calculate_key_based_bonus
+        from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"location_key": "boston"}
         normalized_keys = {"location": "boston"}
@@ -262,7 +262,7 @@ class TestPreferBoostScoring:
 
     def test_prefer_profession_adds_boost(self):
         """Explicit target_role should add extra scoring boost."""
-        from graph.nodes.search.scoring import _calculate_key_based_bonus
+        from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"profession_keys": ["backend_engineer"]}
         normalized_keys = {"profession": ["backend_engineer"]}
@@ -276,7 +276,7 @@ class TestPreferBoostScoring:
 
     def test_no_boost_for_must(self):
         """Non-explicit fields should not add explicit boosts."""
-        from graph.nodes.search.scoring import _calculate_key_based_bonus
+        from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"location_key": "boston"}
         normalized_keys = {"location": "boston"}
@@ -291,7 +291,7 @@ class TestPreferBoostScoring:
 
     def test_no_boost_without_match(self):
         """Text match provenance gives partial bonus when field doesn't match exactly."""
-        from graph.nodes.search.scoring import _calculate_key_based_bonus
+        from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"location_key": "new_york"}  # Different location
         normalized_keys = {"location": "boston"}
@@ -316,7 +316,7 @@ class TestScoringWithConstraintModifiers:
 
     def test_calculate_simple_score_with_prefer(self):
         """calculate_simple_score should accept and use explicit_fields."""
-        from graph.nodes.search.scoring import calculate_simple_score
+        from graph.components.search.scoring import calculate_simple_score
         from unittest.mock import patch
 
         company = {
@@ -358,7 +358,7 @@ class TestNormalizationEdgeCases:
 
     def test_empty_entities_returns_empty_modifiers(self):
         """Empty entities should return empty modifiers."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         modifiers = detect_constraint_modifiers("only Boston companies", {})
 
@@ -367,7 +367,7 @@ class TestNormalizationEdgeCases:
 
     def test_none_entities_handled_gracefully(self):
         """None entities should not crash - return empty dict."""
-        from graph.nodes.extraction.extraction_llm import detect_constraint_modifiers
+        from graph.components.extraction.extraction_llm import detect_constraint_modifiers
 
         # Should not raise exception - return empty dict for None entities
         modifiers = detect_constraint_modifiers("only Boston", None)
@@ -376,7 +376,7 @@ class TestNormalizationEdgeCases:
 
     def test_scoring_handles_none_constraint_modifiers(self):
         """Scoring should work when explicit_fields is None."""
-        from graph.nodes.search.scoring import _calculate_key_based_bonus
+        from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"location_key": "boston"}
         normalized_keys = {"location": "boston"}

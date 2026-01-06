@@ -68,7 +68,7 @@ class TestNewSearchClassification:
 
     def test_first_search_is_new_search(self, empty_context):
         """First search with no prior context is new_search."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Show me fintech companies in Europe",
@@ -86,7 +86,7 @@ class TestNewSearchClassification:
 
     def test_industry_change_is_new_search(self, existing_context):
         """Changing industry (fintech → healthcare) is new_search."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Show me healthcare companies instead",
@@ -104,7 +104,7 @@ class TestNewSearchClassification:
 
     def test_different_topic_is_new_search(self, existing_context):
         """Completely different topic is new_search."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="What about AI companies in Berlin?",
@@ -139,7 +139,7 @@ class TestRefinementClassification:
 
     def test_which_ones_in_location_is_refinement(self, fintech_context):
         """'Which ones are in London?' is refinement."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Which ones are in London?",
@@ -157,7 +157,7 @@ class TestRefinementClassification:
 
     def test_only_remote_ones_is_refinement(self, fintech_context):
         """'Only the remote ones' is refinement."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Only the remote ones",
@@ -174,7 +174,7 @@ class TestRefinementClassification:
 
     def test_just_startups_is_refinement(self, fintech_context):
         """'Just startups' is refinement."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Just startups",
@@ -191,7 +191,7 @@ class TestRefinementClassification:
 
     def test_filter_to_pattern_is_refinement(self, fintech_context):
         """'Filter to those in Amsterdam' is refinement."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Filter to those in Amsterdam",
@@ -208,7 +208,7 @@ class TestRefinementClassification:
 
     def test_out_of_these_is_refinement_with_preserve_shown(self, fintech_context):
         """'Out of these, which are remote?' preserves shown_companies."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Out of these, which ones are remote?",
@@ -240,7 +240,7 @@ class TestContinuationClassification:
 
     def test_show_me_more_is_continuation(self, search_context):
         """'Show me more' is continuation."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Show me more",
@@ -258,7 +258,7 @@ class TestContinuationClassification:
 
     def test_tell_me_more_about_first_is_continuation(self, search_context):
         """'Tell me more about the first one' is continuation with positional."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Tell me more about the first one",
@@ -276,7 +276,7 @@ class TestContinuationClassification:
 
     def test_what_else_is_continuation(self, search_context):
         """'What else?' is continuation."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="What else?",
@@ -314,7 +314,7 @@ class TestClarificationAnswerClassification:
 
     def test_short_answer_to_clarification(self, clarification_context, open_clarification):
         """Short answer to open clarification is clarification_answer."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="fintech",
@@ -335,7 +335,7 @@ class TestProfileShareClassification:
 
     def test_sharing_experience_is_profile_share(self):
         """Sharing experience without search intent is profile_share."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="I have 5 years of Python experience",
@@ -352,7 +352,7 @@ class TestProfileShareClassification:
 
     def test_sharing_role_is_profile_share(self):
         """Sharing current role is profile_share."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="I'm a senior software engineer",
@@ -372,7 +372,7 @@ class TestGreetingClassification:
 
     def test_hello_is_greeting(self):
         """'Hello' is greeting."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Hello",
@@ -389,7 +389,7 @@ class TestGreetingClassification:
 
     def test_hi_is_greeting(self):
         """'Hi!' is greeting."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Hi!",
@@ -405,7 +405,7 @@ class TestGreetingClassification:
 
     def test_thanks_is_greeting(self):
         """'Thanks' is greeting."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Thanks",
@@ -429,7 +429,7 @@ class TestPreserveFlagsInvariants:
 
     def test_new_search_never_preserves(self):
         """new_search must always have preserve_context=False and preserve_shown=False."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         # First turn search
         result = classify_turn_structural(
@@ -450,7 +450,7 @@ class TestPreserveFlagsInvariants:
 
     def test_refinement_always_preserves_context(self):
         """refinement must always have preserve_context=True."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Only the remote ones",
@@ -471,7 +471,7 @@ class TestPreserveFlagsInvariants:
 
     def test_continuation_always_preserves_both(self):
         """continuation must always have preserve_context=True and preserve_shown=True."""
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Show me more",
@@ -498,7 +498,7 @@ class TestHelperFunctions:
 
     def test_should_preserve_context_helper(self):
         """Test should_preserve_context helper function."""
-        from graph.nodes.turn_utils import should_preserve_context
+        from graph.components.turn_utils import should_preserve_context
 
         assert should_preserve_context({"preserve_context": True}) is True
         assert should_preserve_context({"preserve_context": False}) is False
@@ -506,7 +506,7 @@ class TestHelperFunctions:
 
     def test_should_preserve_shown_companies_helper(self):
         """Test should_preserve_shown_companies helper function."""
-        from graph.nodes.turn_utils import should_preserve_shown_companies
+        from graph.components.turn_utils import should_preserve_shown_companies
 
         assert should_preserve_shown_companies({"preserve_shown": True}) is True
         assert should_preserve_shown_companies({"preserve_shown": False}) is False
@@ -514,7 +514,7 @@ class TestHelperFunctions:
 
     def test_is_refinement_helper(self):
         """Test is_refinement helper function."""
-        from graph.nodes.turn_utils import is_refinement
+        from graph.components.turn_utils import is_refinement
 
         assert is_refinement({"turn_type": "refinement"}) is True
         assert is_refinement({"turn_type": "new_search"}) is False
@@ -522,7 +522,7 @@ class TestHelperFunctions:
 
     def test_is_new_search_helper(self):
         """Test is_new_search helper function."""
-        from graph.nodes.turn_utils import is_new_search
+        from graph.components.turn_utils import is_new_search
 
         assert is_new_search({"turn_type": "new_search"}) is True
         assert is_new_search({"turn_type": "refinement"}) is False
@@ -530,7 +530,7 @@ class TestHelperFunctions:
 
     def test_is_continuation_helper(self):
         """Test is_continuation helper function."""
-        from graph.nodes.turn_utils import is_continuation
+        from graph.components.turn_utils import is_continuation
 
         assert is_continuation({"turn_type": "continuation"}) is True
         assert is_continuation({"turn_type": "new_search"}) is False
@@ -538,7 +538,7 @@ class TestHelperFunctions:
 
     def test_get_target_company_id_helper(self):
         """Test get_target_company_id helper function."""
-        from graph.nodes.turn_utils import get_target_company_id
+        from graph.components.turn_utils import get_target_company_id
 
         # With positional resolution
         result = get_target_company_id({

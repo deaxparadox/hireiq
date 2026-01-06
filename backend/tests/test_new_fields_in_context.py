@@ -1,7 +1,7 @@
 """
 Minimal test to verify new preference fields are in search_context dict.
 """
-from graph.nodes.search.search_engine import _gather_search_context
+from graph.components.search.search_engine import _gather_search_context
 
 
 def test_new_fields_present_in_continuation_context():

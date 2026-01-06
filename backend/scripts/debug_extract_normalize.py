@@ -297,19 +297,19 @@ def print_report(
 
 async def run_extraction(state: Dict[str, Any]) -> Dict[str, Any]:
     """Run extraction node."""
-    from graph.nodes.extraction.extraction import extract_with_gemini
+    from graph.components.extraction.extraction import extract_with_gemini
     return await extract_with_gemini(state)
 
 
 async def run_normalization(state: Dict[str, Any]) -> Dict[str, Any]:
     """Run normalization node."""
-    from graph.nodes.normalization.normalization import normalize_fields
+    from graph.components.normalization.normalization import normalize_fields
     return await normalize_fields(state)
 
 
 async def run_context_memory(state: Dict[str, Any]) -> Dict[str, Any]:
     """Run context memory node (optional)."""
-    from graph.nodes.context_memory.context_memory import update_context_memory
+    from graph.components.context_memory.context_memory import update_context_memory
     return await update_context_memory(state)
 
 

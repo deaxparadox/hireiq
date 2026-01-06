@@ -284,7 +284,7 @@ class TestDbFirstWithLlmSupplement:
 
     def test_sufficient_db_results_skips_llm(self):
         """When DB has >= 2 results, LLM fallback should be skipped."""
-        from graph.nodes.search.config import MIN_DB_RESULTS_BEFORE_LLM_FALLBACK
+        from graph.components.search.config import MIN_DB_RESULTS_BEFORE_LLM_FALLBACK
 
         db_result_count = 5
 
@@ -298,7 +298,7 @@ class TestDbFirstWithLlmSupplement:
 
     def test_insufficient_db_results_triggers_llm(self):
         """When DB has < 2 results, LLM fallback should trigger."""
-        from graph.nodes.search.config import MIN_DB_RESULTS_BEFORE_LLM_FALLBACK
+        from graph.components.search.config import MIN_DB_RESULTS_BEFORE_LLM_FALLBACK
 
         db_result_count = 1
 
@@ -307,7 +307,7 @@ class TestDbFirstWithLlmSupplement:
 
     def test_zero_db_results_triggers_llm(self):
         """When DB has 0 results, LLM fallback should trigger."""
-        from graph.nodes.search.config import MIN_DB_RESULTS_BEFORE_LLM_FALLBACK
+        from graph.components.search.config import MIN_DB_RESULTS_BEFORE_LLM_FALLBACK
 
         db_result_count = 0
 

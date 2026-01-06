@@ -139,7 +139,7 @@ async def run_workflow_turn(
     turn_number: int
 ) -> Dict[str, Any]:
     """Run a single workflow turn and return results."""
-    from graph.workflow_v3 import get_enhanced_workflow
+    from graph.workflow.graph import get_enhanced_workflow
 
     workflow = await get_enhanced_workflow()
 

@@ -42,7 +42,7 @@ class TestRoutingHelperSignatures:
 
         This was the source of the 'state not defined' bug.
         """
-        from graph.nodes.hybrid_routing.hybrid_routing import _perform_hybrid_analysis
+        from graph.components.hybrid_routing.hybrid_routing import _perform_hybrid_analysis
 
         sig = inspect.signature(_perform_hybrid_analysis)
         param_names = list(sig.parameters.keys())
@@ -54,7 +54,7 @@ class TestRoutingHelperSignatures:
 
     def test_perform_enhanced_analysis_has_state_param(self):
         """_perform_enhanced_analysis must have explicit state parameter."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _perform_enhanced_analysis
+        from graph.components.hybrid_routing.hybrid_routing import _perform_enhanced_analysis
 
         sig = inspect.signature(_perform_enhanced_analysis)
         param_names = list(sig.parameters.keys())
@@ -66,7 +66,7 @@ class TestRoutingHelperSignatures:
 
     def test_analyze_turn_classification_factor_has_state_param(self):
         """_analyze_turn_classification_factor must have explicit state parameter."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_turn_classification_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_turn_classification_factor
 
         sig = inspect.signature(_analyze_turn_classification_factor)
         param_names = list(sig.parameters.keys())
@@ -78,7 +78,7 @@ class TestRoutingHelperSignatures:
 
     def test_validate_decision_has_state_param(self):
         """_validate_decision must have explicit state parameter."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _validate_decision
+        from graph.components.hybrid_routing.hybrid_routing import _validate_decision
 
         sig = inspect.signature(_validate_decision)
         param_names = list(sig.parameters.keys())
@@ -89,7 +89,7 @@ class TestRoutingHelperSignatures:
 
     def test_apply_hybrid_decision_has_state_param(self):
         """_apply_hybrid_decision must have explicit state parameter."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _apply_hybrid_decision
+        from graph.components.hybrid_routing.hybrid_routing import _apply_hybrid_decision
 
         sig = inspect.signature(_apply_hybrid_decision)
         param_names = list(sig.parameters.keys())
@@ -100,7 +100,7 @@ class TestRoutingHelperSignatures:
 
     def test_gather_enhanced_inputs_has_state_param(self):
         """_gather_enhanced_inputs must have explicit state parameter."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _gather_enhanced_inputs
+        from graph.components.hybrid_routing.hybrid_routing import _gather_enhanced_inputs
 
         sig = inspect.signature(_gather_enhanced_inputs)
         param_names = list(sig.parameters.keys())
@@ -111,7 +111,7 @@ class TestRoutingHelperSignatures:
 
     def test_gather_hybrid_inputs_has_state_param(self):
         """_gather_hybrid_inputs must have explicit state parameter."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _gather_hybrid_inputs
+        from graph.components.hybrid_routing.hybrid_routing import _gather_hybrid_inputs
 
         sig = inspect.signature(_gather_hybrid_inputs)
         param_names = list(sig.parameters.keys())
@@ -162,7 +162,7 @@ class TestRoutingHelpersRunWithMinimalState:
 
     def test_analyze_intent_factor_runs(self):
         """_analyze_intent_factor runs without error."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_intent_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_intent_factor
 
         result = _analyze_intent_factor(
             {"intent": "search_companies", "confidence": 0.8},
@@ -174,7 +174,7 @@ class TestRoutingHelpersRunWithMinimalState:
 
     def test_analyze_semantic_factor_runs(self):
         """_analyze_semantic_factor runs without error."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_semantic_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_semantic_factor
 
         result = _analyze_semantic_factor(
             {"query_type": "search", "confidence": 0.7},
@@ -185,7 +185,7 @@ class TestRoutingHelpersRunWithMinimalState:
 
     def test_analyze_action_factor_runs(self):
         """_analyze_action_factor runs without error."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_action_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_action_factor
 
         result = _analyze_action_factor(
             {"inferred_action": "search", "confidence": 0.8},
@@ -196,7 +196,7 @@ class TestRoutingHelpersRunWithMinimalState:
 
     def test_analyze_turn_classification_factor_runs(self):
         """_analyze_turn_classification_factor runs without error."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_turn_classification_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_turn_classification_factor
 
         state = self.get_minimal_state()
         context_data = state["conversation_context"]
@@ -207,7 +207,7 @@ class TestRoutingHelpersRunWithMinimalState:
 
     def test_analyze_context_factor_runs(self):
         """_analyze_context_factor runs without error."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_context_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_context_factor
 
         result = _analyze_context_factor(
             {"current_search": {}, "shown_companies": []},
@@ -218,7 +218,7 @@ class TestRoutingHelpersRunWithMinimalState:
 
     def test_perform_hybrid_analysis_runs(self):
         """_perform_hybrid_analysis runs without error."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _perform_hybrid_analysis
+        from graph.components.hybrid_routing.hybrid_routing import _perform_hybrid_analysis
 
         state = self.get_minimal_state()
         inputs = {
@@ -234,7 +234,7 @@ class TestRoutingHelpersRunWithMinimalState:
 
     def test_perform_enhanced_analysis_runs(self):
         """_perform_enhanced_analysis runs without error."""
-        from graph.nodes.hybrid_routing.hybrid_routing import _perform_enhanced_analysis
+        from graph.components.hybrid_routing.hybrid_routing import _perform_enhanced_analysis
 
         state = self.get_minimal_state()
         routing_inputs = {

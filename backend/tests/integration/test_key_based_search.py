@@ -128,13 +128,13 @@ class TestSearchMetrics:
 
     def test_metrics_module_imports(self):
         """Verify metrics module can be imported."""
-        from graph.nodes.search.metrics import get_search_metrics, reset_search_metrics
+        from graph.components.search.metrics import get_search_metrics, reset_search_metrics
         assert get_search_metrics is not None
         assert reset_search_metrics is not None
 
     def test_metrics_recording(self):
         """Test recording metrics."""
-        from graph.nodes.search.metrics import get_search_metrics, reset_search_metrics
+        from graph.components.search.metrics import get_search_metrics, reset_search_metrics
 
         # Reset to clean state
         reset_search_metrics()
@@ -152,7 +152,7 @@ class TestSearchMetrics:
 
     def test_metrics_summary(self):
         """Test metrics summary generation."""
-        from graph.nodes.search.metrics import get_search_metrics, reset_search_metrics
+        from graph.components.search.metrics import get_search_metrics, reset_search_metrics
 
         reset_search_metrics()
         metrics = get_search_metrics()

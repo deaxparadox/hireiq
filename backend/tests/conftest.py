@@ -213,7 +213,7 @@ def initialize_ontology_cache():
 @pytest.fixture
 async def workflow():
     """Get the compiled workflow for reuse across tests."""
-    from graph.workflow_v3 import get_enhanced_workflow
+    from graph.workflow.graph import get_enhanced_workflow
     return await get_enhanced_workflow()
 
 
@@ -231,7 +231,7 @@ async def test_workflow(initialize_ontology_cache):
         async def test_my_feature(test_workflow):
             result = await test_workflow.ainvoke(...)
     """
-    from graph.workflow_v3 import create_test_workflow
+    from graph.workflow.graph import create_test_workflow
     return await create_test_workflow()
 
 
@@ -245,7 +245,7 @@ def reset_telemetry():
     yield
 
     try:
-        from graph.nodes.turn_utils import reset_turn_telemetry
+        from graph.components.turn_utils import reset_turn_telemetry
         reset_turn_telemetry()
     except ImportError:
         pass  # Module not available

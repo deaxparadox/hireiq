@@ -21,7 +21,7 @@ import asyncio
 import logging
 from typing import Dict, List, Optional
 
-from graph.nodes.enrichment.enrichment import _generate_match_reasons
+from graph.components.enrichment.enrichment import _generate_match_reasons
 from services.positioning_advice_service import generate_positioning_advice_for_company
 from services.career_intelligence_service import compute_full_intelligence
 from utils.enrichment_cache import EnrichmentCache

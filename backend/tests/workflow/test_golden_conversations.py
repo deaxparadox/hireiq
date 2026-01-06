@@ -18,7 +18,7 @@ Test Categories:
 import pytest
 import uuid
 from typing import Dict, Any
-from graph.workflow_v3 import get_enhanced_workflow
+from graph.workflow.graph import get_enhanced_workflow
 
 
 @pytest.fixture

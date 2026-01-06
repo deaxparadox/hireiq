@@ -40,7 +40,7 @@ class TestViewJobsDBOnly:
 
     def test_no_web_search_in_company_search_node(self):
         """Verify that company search node does not perform job verification."""
-        from graph.nodes.search import companies
+        from graph.components.search import companies
         import inspect
         source = inspect.getsource(companies.search_companies)
 

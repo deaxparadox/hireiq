@@ -265,7 +265,7 @@ def test_nodes_v3_exports_all_node_functions():
     ]
 
     # Import and check
-    from graph.nodes_v3 import __all__ as actual_all
+    from graph.workflow.nodes import __all__ as actual_all
 
     missing = [exp for exp in expected_exports if exp not in actual_all]
     extra = [act for act in actual_all if act not in expected_exports]
@@ -295,7 +295,7 @@ def test_workflow_v3_uses_nodes_v3():
         if 'graph.nodes.' in module and 'nodes_v3' not in module
     ]
 
-    assert has_nodes_v3_import, "workflow_v3.py should import from graph.nodes_v3"
+    assert has_nodes_v3_import, "workflow_v3.py should import from graph.workflow.nodes"
 
     # Allow old node imports for now (will be removed in Phase 8)
     if old_node_imports:

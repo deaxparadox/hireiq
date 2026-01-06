@@ -8,9 +8,9 @@ Bug Report: TODO.md - Critical Bug: Industry Change Not Detected
 """
 
 import pytest
-from graph.nodes.extraction.extraction import extract_with_gemini
-from graph.nodes.normalization.normalization import normalize_fields
-from graph.nodes.turn_utils.turn_utils import classify_turn_with_fallback
+from graph.components.extraction.extraction import extract_with_gemini
+from graph.components.normalization.normalization import normalize_fields
+from graph.components.turn_utils.turn_utils import classify_turn_with_fallback
 from graph.state import ConversationState
 
 

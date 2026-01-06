@@ -19,7 +19,7 @@ class TestCaseSensitivity:
 
     def test_acronym_case_insensitive(self):
         """Both 'PM' and 'pm' should be detected."""
-        from graph.nodes.extraction.extraction_predetect import KNOWN_ACRONYMS
+        from graph.components.extraction.extraction_predetect import KNOWN_ACRONYMS
 
         # Test that lookup works case-insensitively
         acronym_lower_map = {k.lower(): v for k, v in KNOWN_ACRONYMS.items()}
@@ -29,7 +29,7 @@ class TestCaseSensitivity:
 
     def test_specialized_terms_case_insensitive(self):
         """Specialized terms like 'startup' should match regardless of case."""
-        from graph.nodes.extraction.extraction_predetect import SPECIALIZED_TERMS
+        from graph.components.extraction.extraction_predetect import SPECIALIZED_TERMS
 
         # Build lowercase map
         term_lower_map = {k.lower(): v for k, v in SPECIALIZED_TERMS.items()}
@@ -43,7 +43,7 @@ class TestMultiFieldValidation:
 
     def test_validation_config_has_all_fields(self):
         """All 7 critical fields should have validation config."""
-        from graph.nodes.extraction.extraction_validate import VALIDATION_CONFIG
+        from graph.components.extraction.extraction_validate import VALIDATION_CONFIG
 
         expected_fields = [
             "target_industry",
@@ -60,7 +60,7 @@ class TestMultiFieldValidation:
 
     def test_validation_config_has_required_keys(self):
         """Each field config should have validator, valid_values/ontology_type, and fallback."""
-        from graph.nodes.extraction.extraction_validate import VALIDATION_CONFIG
+        from graph.components.extraction.extraction_validate import VALIDATION_CONFIG
 
         for field_name, config in VALIDATION_CONFIG.items():
             assert "validator" in config, f"Missing 'validator' in {field_name}"
@@ -76,7 +76,7 @@ class TestMultiFieldValidation:
 
     def test_validate_all_fields_returns_dict(self):
         """validate_all_fields should return a dict with validation results."""
-        from graph.nodes.extraction.extraction_validate import validate_all_fields
+        from graph.components.extraction.extraction_validate import validate_all_fields
 
         test_extraction = {
             "target_industry": "fintech",
@@ -91,7 +91,7 @@ class TestMultiFieldValidation:
 
     def test_enum_validation_accepts_valid_values(self):
         """Enum validator should accept valid values."""
-        from graph.nodes.extraction.extraction_validate import VALIDATION_CONFIG
+        from graph.components.extraction.extraction_validate import VALIDATION_CONFIG
 
         company_type_config = VALIDATION_CONFIG.get("target_company_type", {})
         valid_values = company_type_config.get("valid_values", [])
@@ -101,7 +101,7 @@ class TestMultiFieldValidation:
 
     def test_work_arrangement_validation_values(self):
         """Work arrangement should have remote/hybrid/onsite options."""
-        from graph.nodes.extraction.extraction_validate import VALIDATION_CONFIG
+        from graph.components.extraction.extraction_validate import VALIDATION_CONFIG
 
         work_config = VALIDATION_CONFIG.get("work_arrangement", {})
         valid_values = work_config.get("valid_values", [])
@@ -116,14 +116,14 @@ class TestNegativeContextPatterns:
 
     def test_negative_context_patterns_exist(self):
         """NEGATIVE_CONTEXT_PATTERNS should be defined and non-empty."""
-        from graph.nodes.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
+        from graph.components.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
 
         assert len(NEGATIVE_CONTEXT_PATTERNS) > 0
         assert len(NEGATIVE_CONTEXT_PATTERNS) >= 15  # Should have 15+ patterns
 
     def test_exclusion_patterns_present(self):
         """Key exclusion patterns like 'except' and 'other than' should be present."""
-        from graph.nodes.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
+        from graph.components.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
 
         pattern_text = " ".join(NEGATIVE_CONTEXT_PATTERNS)
 
@@ -133,7 +133,7 @@ class TestNegativeContextPatterns:
 
     def test_negation_patterns_present(self):
         """Basic negation patterns like 'not' and 'no' should be present."""
-        from graph.nodes.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
+        from graph.components.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
 
         pattern_text = " ".join(NEGATIVE_CONTEXT_PATTERNS)
 
@@ -142,7 +142,7 @@ class TestNegativeContextPatterns:
 
     def test_avoidance_patterns_present(self):
         """Avoidance patterns like 'avoid' and 'skip' should be present."""
-        from graph.nodes.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
+        from graph.components.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
 
         pattern_text = " ".join(NEGATIVE_CONTEXT_PATTERNS)
 
@@ -151,7 +151,7 @@ class TestNegativeContextPatterns:
 
     def test_except_fintech_detected(self):
         """'except fintech' should match exclusion pattern."""
-        from graph.nodes.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
+        from graph.components.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
 
         test_message = "show me companies in any industry except fintech"
 
@@ -165,7 +165,7 @@ class TestNegativeContextPatterns:
 
     def test_not_london_detected(self):
         """'not in London' should match negation pattern."""
-        from graph.nodes.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
+        from graph.components.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
 
         test_message = "companies not in London"
 
@@ -179,7 +179,7 @@ class TestNegativeContextPatterns:
 
     def test_other_than_healthcare_detected(self):
         """'other than healthcare' should match exclusion pattern."""
-        from graph.nodes.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
+        from graph.components.extraction.extraction_predetect import NEGATIVE_CONTEXT_PATTERNS
 
         test_message = "any industry other than healthcare"
 
@@ -197,7 +197,7 @@ class TestLLMRetryConfiguration:
 
     def test_retry_constants_defined(self):
         """LLM retry constants should be defined in extraction module."""
-        from graph.nodes.extraction import extraction
+        from graph.components.extraction import extraction
 
         assert hasattr(extraction, 'LLM_MAX_RETRIES')
         assert hasattr(extraction, 'LLM_RETRY_MIN_WAIT')
@@ -205,7 +205,7 @@ class TestLLMRetryConfiguration:
 
     def test_retry_constants_reasonable_values(self):
         """Retry constants should have reasonable values."""
-        from graph.nodes.extraction.extraction import (
+        from graph.components.extraction.extraction import (
             LLM_MAX_RETRIES,
             LLM_RETRY_MIN_WAIT,
             LLM_RETRY_MAX_WAIT
@@ -222,7 +222,7 @@ class TestValidationIntegration:
 
     def test_validate_all_fields_handles_empty_input(self):
         """validate_all_fields should handle empty extraction gracefully."""
-        from graph.nodes.extraction.extraction_validate import validate_all_fields
+        from graph.components.extraction.extraction_validate import validate_all_fields
 
         result = validate_all_fields({}, "test message", "test-thread", {})
 
@@ -232,7 +232,7 @@ class TestValidationIntegration:
 
     def test_validate_all_fields_handles_unknown_field(self):
         """validate_all_fields should ignore fields not in VALIDATION_CONFIG."""
-        from graph.nodes.extraction.extraction_validate import validate_all_fields
+        from graph.components.extraction.extraction_validate import validate_all_fields
 
         test_extraction = {
             "unknown_field": "some value",
@@ -252,12 +252,12 @@ class TestConfidenceWeightedMerge:
 
     def test_merge_function_exists(self):
         """merge_extraction_results should be importable."""
-        from graph.nodes.extraction.extraction_postprocess import merge_extraction_results
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
         assert callable(merge_extraction_results)
 
     def test_high_confidence_llm_overrides_predetection(self):
         """LLM with confidence >= 0.8 should override pre-detection."""
-        from graph.nodes.extraction.extraction_postprocess import merge_extraction_results
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'Technology'}
         llm = {'target_industry': 'Fintech'}
@@ -269,7 +269,7 @@ class TestConfidenceWeightedMerge:
 
     def test_low_confidence_prefers_predetection(self):
         """Low confidence LLM should defer to pre-detection when value in message."""
-        from graph.nodes.extraction.extraction_postprocess import merge_extraction_results
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'Fintech'}
         llm = {'target_industry': 'Technology'}
@@ -281,7 +281,7 @@ class TestConfidenceWeightedMerge:
 
     def test_no_conflict_uses_llm(self):
         """When values match, no conflict resolution needed."""
-        from graph.nodes.extraction.extraction_postprocess import merge_extraction_results
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'AI'}
         llm = {'target_industry': 'Artificial Intelligence', 'location': 'London'}
@@ -294,7 +294,7 @@ class TestConfidenceWeightedMerge:
 
     def test_predetection_fills_missing_llm_fields(self):
         """Pre-detection should fill in fields LLM missed."""
-        from graph.nodes.extraction.extraction_postprocess import merge_extraction_results
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'Fintech', 'target_company_type': 'startup'}
         llm = {'location': 'London'}

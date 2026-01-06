@@ -9,7 +9,7 @@ Tests verify:
 """
 
 import pytest
-from graph.nodes import turn_utils
+from graph.components import turn_utils
 # NOTE: We must patch services.turn_classification_service (not turn_utils)
 # because classify_turn_with_fallback() calls classify_turn_structural() via
 # local module reference. The turn_utils shim only re-exports; patching it

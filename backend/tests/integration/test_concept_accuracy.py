@@ -19,7 +19,7 @@ Purpose: Automated regression testing for the Dell-for-semiconductor bug class
 
 import pytest
 import logging
-from graph.nodes.search.processing.intent_filter import (
+from graph.components.search.processing.intent_filter import (
     filter_by_intent,
     verify_company_intent,
     calculate_concept_match_rate,

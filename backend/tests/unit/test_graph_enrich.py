@@ -8,7 +8,7 @@ of career_intelligence.
 import pytest
 from unittest.mock import patch, MagicMock
 
-from graph.nodes.enrichment.enrichment import (
+from graph.components.enrichment.enrichment import (
     _reset_graph_enrich_metrics,
     _clear_industry_key_cache,
     _get_cached_industry_key,
@@ -31,7 +31,7 @@ class TestGraphEnrichMetrics:
         _reset_graph_enrich_metrics()
 
         # Now import the current state
-        from graph.nodes.enrichment import enrichment
+        from graph.components.enrichment import enrichment
         metrics = enrichment._graph_enrich_metrics
 
         assert "hit" in metrics
@@ -48,7 +48,7 @@ class TestGraphEnrichMetrics:
         """Verify metrics can be incremented."""
         _reset_graph_enrich_metrics()
 
-        from graph.nodes.enrichment import enrichment
+        from graph.components.enrichment import enrichment
         enrichment._graph_enrich_metrics["hit"] += 1
         enrichment._graph_enrich_metrics["miss_no_profession"] += 2
 

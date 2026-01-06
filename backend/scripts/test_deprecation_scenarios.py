@@ -46,7 +46,7 @@ class DeprecationTestRunner:
 
     async def run_workflow(self, message: str, scenario_name: str) -> Dict[str, Any]:
         """Run a single message through the workflow."""
-        from graph.workflow_v3 import get_enhanced_workflow
+        from graph.workflow.graph import get_enhanced_workflow
         from graph.state import ConversationState
 
         print(f"\n{'='*60}")

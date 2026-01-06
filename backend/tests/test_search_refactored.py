@@ -6,12 +6,12 @@ PHASE 2 REFACTOR: Updated for simplified scoring system
 """
 
 import pytest
-from graph.nodes.search.scoring import (
+from graph.components.search.scoring import (
     calculate_simple_score,
     determine_match_quality,
     generate_score_explanation,
 )
-from graph.nodes.search.config import (
+from graph.components.search.config import (
     SEARCH_STRATEGIES,
     MATCHING_THRESHOLDS,
 )

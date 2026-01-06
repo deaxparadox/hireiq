@@ -78,7 +78,7 @@ class TestShouldRequestClarification:
         When extraction_metadata.needs_clarification is True,
         should_request_clarification returns True.
         """
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         state = {
             "extraction_metadata": {
@@ -94,7 +94,7 @@ class TestShouldRequestClarification:
         """
         When intent is "ambiguous_refinement", should request clarification.
         """
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         state = {
             "extraction_metadata": {
@@ -112,7 +112,7 @@ class TestShouldRequestClarification:
 
         This locks the threshold: confidence < 0.4 → clarification
         """
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         state = {
             "extraction_metadata": {
@@ -130,7 +130,7 @@ class TestShouldRequestClarification:
 
         This locks the threshold: confidence >= 0.4 → no clarification from this rule
         """
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         state = {
             "extraction_metadata": {
@@ -146,7 +146,7 @@ class TestShouldRequestClarification:
         """
         Greetings should not trigger clarification even with low confidence.
         """
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         state = {
             "extraction_metadata": {
@@ -162,7 +162,7 @@ class TestShouldRequestClarification:
         """
         High confidence search intent should NOT trigger clarification.
         """
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         state = {
             "extraction_metadata": {
@@ -187,7 +187,7 @@ class TestIntentFactorClarificationScoring:
         """
         Intent == "unclear" should produce high clarification score (>= 0.8).
         """
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_intent_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_intent_factor
 
         intent_data = {
             "intent": "unclear",
@@ -208,7 +208,7 @@ class TestIntentFactorClarificationScoring:
         """
         Intent == "unclear" with confidence > 0.7 should maximize clarification score.
         """
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_intent_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_intent_factor
 
         intent_data = {
             "intent": "unclear",
@@ -231,7 +231,7 @@ class TestIntentFactorClarificationScoring:
 
         This tests the line: confidence * 0.2 if confidence < 0.5 else 0.0
         """
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_intent_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_intent_factor
 
         intent_data = {
             "intent": "search_companies",
@@ -254,7 +254,7 @@ class TestIntentFactorClarificationScoring:
 
         This locks the boundary: confidence >= 0.5 → no clarification for search intents
         """
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_intent_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_intent_factor
 
         intent_data = {
             "intent": "search_companies",
@@ -306,7 +306,7 @@ class TestRoutingBoundaryScenarios:
 
         This is a near-boundary case where the query is clearly too vague.
         """
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         state = minimal_state_for_routing.copy()
         state["current_message"] = "help me find something"
@@ -327,7 +327,7 @@ class TestRoutingBoundaryScenarios:
 
         This is a near-boundary case where the query is clearly a search.
         """
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         state = minimal_state_for_routing.copy()
         state["current_message"] = "show me fintech companies in Amsterdam"
@@ -353,7 +353,7 @@ class TestRoutingBoundaryScenarios:
 
         This locks the exact boundary.
         """
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         # Below boundary (0.39) → clarification
         state_low = minimal_state_for_routing.copy()
@@ -388,7 +388,7 @@ class TestConfigThresholds:
         Verify that CLARIFICATION_CONFIDENCE_MIN from config is used.
         """
         from core.routing_config import CLARIFICATION_CONFIDENCE_MIN
-        from graph.nodes.clarification import should_request_clarification
+        from graph.components.clarification import should_request_clarification
 
         # Value just below threshold should trigger clarification
         state_below = {
@@ -418,7 +418,7 @@ class TestConfigThresholds:
             SEARCH_INTENT_CONFIDENCE_THRESHOLD,
             UNCLEAR_INTENT_MAX_CLARIFICATION_SCORE,
         )
-        from graph.nodes.hybrid_routing.hybrid_routing import _analyze_intent_factor
+        from graph.components.hybrid_routing.hybrid_routing import _analyze_intent_factor
 
         # Below threshold should add clarification score
         result_below = _analyze_intent_factor(
@@ -461,7 +461,7 @@ class TestTurnClassificationAffectsRouting:
 
         This tests that turn classification drives routing behavior.
         """
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         # User answers clarification with valid industry
         result = classify_turn_structural(
@@ -491,7 +491,7 @@ class TestTurnClassificationAffectsRouting:
         When turn_type is "new_search", context should be cleared.
         This ensures subsequent routing doesn't inherit stale state.
         """
-        from graph.nodes.turn_utils import classify_turn_structural
+        from graph.components.turn_utils import classify_turn_structural
 
         result = classify_turn_structural(
             message="Show me AI companies in Berlin",

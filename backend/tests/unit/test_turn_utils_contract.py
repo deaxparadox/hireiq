@@ -181,7 +181,7 @@ class TestTurnUtilsContract:
 
     def test_turn_utils_exports_required_helpers(self):
         """Verify turn_utils exports all required helper functions."""
-        from graph.nodes import turn_utils
+        from graph.components import turn_utils
 
         required_exports = [
             # Main classification
@@ -220,7 +220,7 @@ class TestTurnUtilsContract:
 
     def test_helper_functions_are_callable(self):
         """Verify all helper functions are callable."""
-        from graph.nodes.turn_utils import (
+        from graph.components.turn_utils import (
             should_preserve_context,
             should_preserve_shown_companies,
             is_refinement,
@@ -255,7 +255,7 @@ class TestTurnUtilsContract:
 
     def test_helper_functions_return_correct_types(self):
         """Verify helper functions return correct types for valid input."""
-        from graph.nodes.turn_utils import (
+        from graph.components.turn_utils import (
             should_preserve_context,
             should_preserve_shown_companies,
             is_refinement,
@@ -300,7 +300,7 @@ class TestTurnUtilsTelemetryContract:
 
     def test_telemetry_functions_exist(self):
         """Verify telemetry functions are exported."""
-        from graph.nodes import turn_utils
+        from graph.components import turn_utils
 
         assert hasattr(turn_utils, "get_turn_telemetry")
         assert hasattr(turn_utils, "reset_turn_telemetry")
@@ -309,7 +309,7 @@ class TestTurnUtilsTelemetryContract:
 
     def test_telemetry_returns_dict(self):
         """Verify get_turn_telemetry returns a dict with expected keys."""
-        from graph.nodes.turn_utils import get_turn_telemetry, reset_turn_telemetry
+        from graph.components.turn_utils import get_turn_telemetry, reset_turn_telemetry
 
         # Reset first
         reset_turn_telemetry()
@@ -324,7 +324,7 @@ class TestTurnUtilsTelemetryContract:
 
     def test_telemetry_is_isolated(self):
         """Verify get_turn_telemetry returns a copy (not the original dict)."""
-        from graph.nodes.turn_utils import get_turn_telemetry, reset_turn_telemetry
+        from graph.components.turn_utils import get_turn_telemetry, reset_turn_telemetry
 
         reset_turn_telemetry()
 
@@ -342,14 +342,14 @@ class TestConfigurationContract:
 
     def test_use_turn_llm_fallback_exists(self):
         """Verify USE_TURN_LLM_FALLBACK config exists."""
-        from graph.nodes import turn_utils
+        from graph.components import turn_utils
 
         assert hasattr(turn_utils, "USE_TURN_LLM_FALLBACK")
         assert isinstance(turn_utils.USE_TURN_LLM_FALLBACK, bool)
 
     def test_max_llm_calls_per_turn_exists(self):
         """Verify MAX_LLM_CALLS_PER_TURN config exists."""
-        from graph.nodes import turn_utils
+        from graph.components import turn_utils
 
         assert hasattr(turn_utils, "MAX_LLM_CALLS_PER_TURN")
         assert isinstance(turn_utils.MAX_LLM_CALLS_PER_TURN, int)

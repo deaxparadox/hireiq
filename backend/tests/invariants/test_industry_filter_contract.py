@@ -14,7 +14,7 @@ class TestIndustryFilterContract:
         Assert that the final returned list in strict fintech mode excludes
         companies whose industries are ONLY {Technology, HealthTech, Mobility}.
         """
-        from graph.nodes.search.search_engine import search_companies_supabase
+        from graph.components.search.search_engine import search_companies_supabase
 
         # Stubbed companies: mix of fintech and non-fintech
         # Note: Must include website field to pass validation
@@ -106,7 +106,7 @@ class TestIndustryFilterContract:
 
     def test_strict_mode_enabled_with_target_industry(self):
         """Verify strict_industry_mode = context.get('strict_industry', bool(target_industry))"""
-        from graph.nodes.search.search_engine import _build_search_parameters
+        from graph.components.search.search_engine import _build_search_parameters
 
         # Case 1: target_industry exists → strict mode enabled
         context = {"intent": "search_companies", "target_industry": "Financial Technology", "location": "Amsterdam"}
@@ -130,7 +130,7 @@ class TestIndustryFilterContract:
 
     def test_filters_include_industry_in_strict_mode(self):
         """Verify filters['industry'] is set when strict mode is on."""
-        from graph.nodes.search.search_engine import _build_search_parameters
+        from graph.components.search.search_engine import _build_search_parameters
 
         context = {"intent": "search_companies", "target_industry": "Financial Technology", "location": "Amsterdam"}
         mock_state = {"conversation_context": {}, "profile": {}, "normalized_fields": {}, "extracted_fields": {}, "active_context": {}}
@@ -159,7 +159,7 @@ class TestSearchCompaniesE2E:
         2. filters["industry"] = "Financial Technology" (exact term only)
         3. The execution path receives correct parameters
         """
-        from graph.nodes.search.companies import search_companies, build_search_parameters
+        from graph.components.search.companies import search_companies, build_search_parameters
 
         # Build state with strict mode enabled
         mock_state = {

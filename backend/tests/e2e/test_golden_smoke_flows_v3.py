@@ -130,7 +130,7 @@ def is_clarification_response(state: Dict[str, Any]) -> bool:
 @pytest.fixture
 def test_workflow():
     """Get the real workflow_v3 for testing."""
-    from graph.workflow_v3 import get_enhanced_workflow
+    from graph.workflow.graph import get_enhanced_workflow
     return get_enhanced_workflow()
 
 

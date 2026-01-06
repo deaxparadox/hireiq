@@ -112,7 +112,7 @@ class ExtractionService:
         logger.info(f"[{thread_id}] ExtractionService.extract called")
 
         # Import here to avoid circular dependency
-        from graph.nodes.extraction import extract_with_gemini
+        from graph.components.extraction import extract_with_gemini
 
         # Build temporary state dict for existing extraction function
         # This is a bridge until extract_with_gemini is refactored to be stateless

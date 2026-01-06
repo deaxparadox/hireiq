@@ -92,7 +92,7 @@ def test_employment_bonus_does_not_match_substrings():
     INVARIANT: Industry comparisons MUST use canonical key equality,
     never substring containment.
     """
-    from graph.nodes.search.scoring import _calculate_employment_share_bonus
+    from graph.components.search.scoring import _calculate_employment_share_bonus
 
     # Setup: Mock ontology cache with software_engineer → information_technology mapping
     mock_cache = MagicMock()
@@ -160,7 +160,7 @@ def test_employment_bonus_matches_correct_industry():
 
     Expected: Non-zero bonus returned
     """
-    from graph.nodes.search.scoring import _calculate_employment_share_bonus
+    from graph.components.search.scoring import _calculate_employment_share_bonus
 
     mock_cache = MagicMock()
 
@@ -225,7 +225,7 @@ def test_industry_opportunity_does_not_match_profession_substrings():
     # The actual implementation test would need the full service setup
     # For now, we test the key normalization logic
 
-    from graph.nodes.search.scoring import _normalize_to_industry_key
+    from graph.components.search.scoring import _normalize_to_industry_key
 
     # These should produce different keys
     assert _normalize_to_industry_key("Engineer") != _normalize_to_industry_key("Sales Engineering Manager")
@@ -243,7 +243,7 @@ def test_confidence_bonus_handles_missing_metadata():
 
     Scoring must not crash when metadata is None, empty, or malformed.
     """
-    from graph.nodes.search.scoring import _calculate_confidence_weighted_bonus
+    from graph.components.search.scoring import _calculate_confidence_weighted_bonus
 
     company = {"industry": "Technology", "location": "San Francisco"}
     profile = {"target_industry": "Tech"}
@@ -269,7 +269,7 @@ def test_employment_bonus_handles_missing_cache():
     """
     INVARIANT 5: Must not crash when ontology cache is unavailable.
     """
-    from graph.nodes.search.scoring import _calculate_employment_share_bonus
+    from graph.components.search.scoring import _calculate_employment_share_bonus
 
     company = {"industry": "Technology"}
     profile = {"current_role": "engineer"}
@@ -282,7 +282,7 @@ def test_employment_bonus_handles_missing_profile_fields():
     """
     INVARIANT 5: Must not crash when profile fields are missing.
     """
-    from graph.nodes.search.scoring import _calculate_employment_share_bonus
+    from graph.components.search.scoring import _calculate_employment_share_bonus
 
     mock_cache = MagicMock()
     mock_cache.lookup_term.return_value = None
@@ -308,7 +308,7 @@ def test_score_clamping_at_boundaries():
 
     This verifies the clamp happens once at the end.
     """
-    from graph.nodes.search.scoring import calculate_simple_score
+    from graph.components.search.scoring import calculate_simple_score
 
     # Test with minimal company/profile that should score low
     company = {}
@@ -340,7 +340,7 @@ def test_score_does_not_exceed_maximum():
 
     Must be clamped to 1.0
     """
-    from graph.nodes.search.scoring import calculate_simple_score
+    from graph.components.search.scoring import calculate_simple_score
 
     # Perfect match company
     company = {
@@ -394,7 +394,7 @@ def test_normalize_to_industry_key():
     This is critical for INVARIANT 1 - consistent key format
     enables exact matching instead of substring matching.
     """
-    from graph.nodes.search.scoring import _normalize_to_industry_key
+    from graph.components.search.scoring import _normalize_to_industry_key
 
     # Standard cases
     assert _normalize_to_industry_key("Information Technology") == "information_technology"

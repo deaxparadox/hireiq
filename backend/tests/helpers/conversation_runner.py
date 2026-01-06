@@ -101,7 +101,7 @@ async def run_conversation(
     Returns:
         List of TurnResult objects, one per turn, containing state snapshots and outputs
     """
-    from graph.workflow_v3 import create_test_workflow
+    from graph.workflow.graph import create_test_workflow
 
     # Generate session ID if not provided
     if session_id is None:
@@ -218,7 +218,7 @@ class ConversationTestContext:
         self.results: List[TurnResult] = []
 
     async def __aenter__(self):
-        from graph.workflow_v3 import create_test_workflow
+        from graph.workflow.graph import create_test_workflow
         self.workflow = await create_test_workflow()
         return self
 

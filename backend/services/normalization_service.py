@@ -138,7 +138,7 @@ class NormalizationService:
         logger.info(f"[{thread_id}] NormalizationService.normalize called")
 
         # Import here to avoid circular dependency
-        from graph.nodes.normalization import normalize_fields
+        from graph.components.normalization import normalize_fields
 
         # Build temporary state dict for existing normalization function
         # This is a bridge until normalize_fields is refactored to be stateless

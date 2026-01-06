@@ -115,7 +115,7 @@ class TestStateSchemaContract:
 
         workflow_path = os.path.join(
             os.path.dirname(__file__),
-            "..", "..", "graph", "workflow_v3.py"
+            "..", "..", "graph", "workflow/graph.py"
         )
 
         with open(workflow_path, "r") as f:
@@ -306,13 +306,13 @@ class TestAllWorkflowNodesStateWrites:
     # Define the active workflow nodes and their expected source files
     # Format: (node_name, relative_path_from_graph/, expected_fields_written)
     ACTIVE_WORKFLOW_NODES = [
-        ("ingest_and_prepare", "workflow_v3.py", {"_skip_to_response", "is_returning_user", "profile", "turn_count"}),
-        ("extract_and_normalize", "workflow_v3.py", {"extracted_fields", "extraction_metadata", "normalized_fields", "raw_extractions", "conversation_context", "pending_clarifications"}),
-        ("decide_route", "workflow_v3.py", {"routing_decision", "routing_confidence", "next_action", "semantic_analysis", "action_inference", "reference_resolution", "shown_companies"}),
-        ("execute_search", "workflow_v3.py", {"query_results", "conversation_context", "shown_companies", "enriched_results"}),
-        ("filter_context", "workflow_v3.py", {"query_results", "conversation_context", "shown_companies"}),
-        ("clarify_user", "workflow_v3.py", {"response", "response_type", "clarification_metadata", "pending_clarifications"}),
-        ("generate_response", "workflow_v3.py", {"response", "response_type", "panel_data", "enriched_results"}),
+        ("ingest_and_prepare", "workflow/graph.py", {"_skip_to_response", "is_returning_user", "profile", "turn_count"}),
+        ("extract_and_normalize", "workflow/graph.py", {"extracted_fields", "extraction_metadata", "normalized_fields", "raw_extractions", "conversation_context", "pending_clarifications"}),
+        ("decide_route", "workflow/graph.py", {"routing_decision", "routing_confidence", "next_action", "semantic_analysis", "action_inference", "reference_resolution", "shown_companies"}),
+        ("execute_search", "workflow/graph.py", {"query_results", "conversation_context", "shown_companies", "enriched_results"}),
+        ("filter_context", "workflow/graph.py", {"query_results", "conversation_context", "shown_companies"}),
+        ("clarify_user", "workflow/graph.py", {"response", "response_type", "clarification_metadata", "pending_clarifications"}),
+        ("generate_response", "workflow/graph.py", {"response", "response_type", "panel_data", "enriched_results"}),
     ]
 
     def test_all_active_nodes_covered(self):
@@ -327,7 +327,7 @@ class TestAllWorkflowNodesStateWrites:
 
         workflow_path = os.path.join(
             os.path.dirname(__file__),
-            "..", "..", "graph", "workflow_v3.py"
+            "..", "..", "graph", "workflow/graph.py"
         )
 
         with open(workflow_path, "r") as f:
@@ -368,7 +368,7 @@ class TestAllWorkflowNodesStateWrites:
 
         workflow_path = os.path.join(
             os.path.dirname(__file__),
-            "..", "..", "graph", "workflow_v3.py"
+            "..", "..", "graph", "workflow/graph.py"
         )
 
         with open(workflow_path, "r") as f:
