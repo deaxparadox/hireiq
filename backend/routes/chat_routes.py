@@ -1,0 +1,748 @@
+# backend/routes/chat_routes.py
+"""
+Chat and conversation management endpoints.
+Extracted from main.py for better separation of concerns.
+"""
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import StreamingResponse
+from typing import Dict, Any, Optional
+from datetime import datetime
+import asyncio
+import uuid
+import json
+import logging
+
+from pydantic import BaseModel
+from config.settings import settings
+from models.profile import ChatMessage, ChatResponse
+from langchain_core.messages import HumanMessage
+from middleware.auth import get_current_user, is_authenticated
+from graph.workflow.graph import get_enhanced_workflow
+from utils.db_auth import (
+    migrate_session_to_user,
+    create_user_session,
+    update_conversation_session,
+    log_user_interaction,
+)
+from utils.workflow_monitor import get_workflow_monitor
+
+logger = logging.getLogger(__name__)
+
+# Create router with chat prefix
+router = APIRouter(tags=["chat"])
+
+
+# ============================================
+# REQUEST MODELS
+# ============================================
+
+class InitializeRequest(BaseModel):
+    """Request model for conversation initialization"""
+    session_id: Optional[str] = None
+
+# ============================================
+# PROFILE SANITIZER AVAILABILITY CHECK
+# ============================================
+
+try:
+    from services.company_display_service import (
+        prepare_profile_for_frontend,
+        prepare_extracted_for_profile
+    )
+    PROFILE_SANITIZER_AVAILABLE = True
+except ImportError:
+    PROFILE_SANITIZER_AVAILABLE = False
+    logger.warning("Profile sanitizer not available, using raw profile data")
+
+    def prepare_profile_for_frontend(profile):
+        return profile
+
+    def prepare_extracted_for_profile(extracted):
+        return extracted
+
+
+# ============================================
+# WORKFLOW PROGRESS STREAMING (SSE)
+# ============================================
+
+@router.get("/chat/progress/{session_id}")
+async def stream_workflow_progress(session_id: str):
+    """
+    Server-Sent Events endpoint for real-time workflow progress streaming.
+    Frontend subscribes to this before sending a chat message.
+    """
+    monitor = get_workflow_monitor()
+    queue = monitor.subscribe(session_id)
+
+    async def event_generator():
+        try:
+            while True:
+                try:
+                    # Wait for next event with timeout
+                    event = await asyncio.wait_for(queue.get(), timeout=60.0)
+
+                    # Format as SSE
+                    yield f"data: {json.dumps(event)}\n\n"
+
+                    # If complete event, stop streaming
+                    if event.get("type") == "complete":
+                        break
+                except asyncio.TimeoutError:
+                    # Send keepalive ping
+                    yield f"data: {json.dumps({'type': 'ping'})}\n\n"
+        finally:
+            monitor.unsubscribe(session_id, queue)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no"  # Disable nginx buffering
+        }
+    )
+
+# ============================================
+# CONVERSATION INITIALIZATION WITH ENHANCED DEBUGGING
+# ============================================
+
+@router.post("/chat/initialize")
+async def initialize_chat(request: InitializeRequest, http_request: Request):
+    """
+    Initialize or resume conversation with comprehensive debugging
+    Supports both authenticated and anonymous users with session migration
+    """
+    try:
+        # Extract user information with enhanced debugging
+        current_user = get_current_user(http_request)
+        user_id = current_user.id if current_user else None
+        is_auth = is_authenticated(http_request)
+
+        logger.info(f"\n{'🎬' * 80}")
+        logger.info(f"🎬 CONVERSATION INITIALIZATION")
+        logger.info(f"🎬 Request Session ID: {request.session_id}")
+        logger.info(f"🎬 Authenticated: {is_auth}")
+        if current_user:
+            logger.info(f"🎬 User ID: {user_id}")
+            logger.info(f"🎬 User Email: {current_user.email}")
+        logger.info(f"{'🎬' * 80}")
+
+        # Get workflow instance
+        workflow = await get_enhanced_workflow()
+
+        # Handle returning user conversation
+        if request.session_id:
+            logger.info(f"🎬 RETURNING USER: Loading existing conversation")
+            logger.info(f"   - Session ID: {request.session_id}")
+
+            config = {"configurable": {"thread_id": request.session_id}}
+            existing_state = await workflow.aget_state(config)
+
+            if existing_state and existing_state.values:
+                # Log existing state for debugging
+                context = existing_state.values.get('conversation_context', {})
+                current_search = context.get('current_search')
+                shown_companies = context.get('shown_companies', [])
+
+                logger.info(f"🎬 EXISTING STATE LOADED:")
+                logger.info(f"   - Context keys: {list(context.keys())}")
+                logger.info(f"   - Current search exists: {bool(current_search)}")
+                logger.info(f"   - Shown companies: {len(shown_companies)}")
+                logger.info(f"   - Context user ID: {context.get('user_id')}")
+
+                # Handle authentication state changes
+                context_user_id = context.get("user_id")
+                if current_user and not context_user_id:
+                    logger.info(f"🔄 INIT: User became authenticated - migrating session")
+                    migration_result = await migrate_session_to_user(request.session_id, user_id)
+                    logger.info(f"   - Migration result: {migration_result}")
+
+                    # Update context with user info
+                    context["user_id"] = user_id
+                    context["authenticated"] = is_auth
+
+                # Extract conversation data
+                raw_profile = existing_state.values.get("profile", {})
+                messages = existing_state.values.get("messages", [])
+                last_interaction = existing_state.values.get("last_interaction")
+
+                # Sanitize profile for frontend
+                if PROFILE_SANITIZER_AVAILABLE:
+                    sanitized_profile = prepare_profile_for_frontend(raw_profile)
+                else:
+                    sanitized_profile = raw_profile
+
+                logger.info(f"🎬 RETURNING USER PROFILE:")
+                logger.info(f"   - Profile fields: {list(raw_profile.keys())}")
+                logger.info(f"   - Previous messages: {len(messages)}")
+                logger.info(f"   - Last interaction: {last_interaction}")
+
+                # Generate returning user greeting through workflow
+                input_state = {
+                    "thread_id": request.session_id,
+                    "profile": raw_profile,
+                    "messages": messages,
+                    "conversation_context": context,
+                    "is_returning_user": True,
+                    "current_message": "",  # Empty for initialization
+                    "user_id": user_id,
+                    "authenticated": is_auth
+                }
+
+                result = await workflow.ainvoke(input_state, config)
+
+                logger.info(f"✅ INIT: Returning user greeting generated")
+
+                return {
+                    "message": result.get("response", "Welcome back! 🎯 Ready to continue your career discovery journey?\n\n💡 **Here's what I can help you with today:**\n• Find more companies that match your interests\n• Explore different industries or locations  \n• Update your profile with new skills or preferences\n• Get insights about specific companies\n• Generate a portfolio for applications\n\nWhat would you like to explore?"),
+                    "session_id": request.session_id,
+                    "profile": sanitized_profile,
+                    "is_returning": True,
+                    "authenticated": is_auth,
+                    "user_email": current_user.email if current_user else None,
+                    "last_interaction": last_interaction
+                }
+
+        # Handle new user conversation
+        logger.info(f"🎬 NEW USER: Creating fresh conversation")
+        thread_id = str(uuid.uuid4())
+        logger.info(f"   - Generated Thread ID: {thread_id}")
+
+        # Generate new user greeting through workflow
+        input_state = {
+            "thread_id": thread_id,
+            "profile": {},
+            "messages": [],
+            "conversation_context": {
+                "user_id": user_id,
+                "authenticated": is_auth
+            },
+            "is_returning_user": False,
+            "current_message": "",
+            "user_id": user_id,
+            "authenticated": is_auth
+        }
+
+        config = {"configurable": {"thread_id": thread_id}}
+        result = await workflow.ainvoke(input_state, config)
+
+        # Create session record for authenticated users
+        if current_user:
+            logger.info(f"🔄 INIT: Creating session record for authenticated user")
+            session_created = await create_user_session(thread_id, user_id)
+            logger.info(f"   - Session creation result: {session_created}")
+
+            # Update session with initialization data
+            try:
+                session_updates = {
+                    'conversation_title': 'New Conversation',
+                    'first_message': 'Conversation initialized',
+                    'total_turns': 0,
+                    'message_count': 0,
+                    'has_companies': False
+                }
+
+                session_updated = await update_conversation_session(thread_id, session_updates)
+                logger.info(f"   - Session initialization update result: {session_updated}")
+
+            except Exception as e:
+                logger.error(f"⚠️ INIT: Failed to update session: {e}")
+
+        logger.info(f"✅ INIT: New user conversation initialized")
+
+        return {
+            "message": result.get("response", "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"),
+            "session_id": thread_id,
+            "profile": {},
+            "is_returning": False,
+            "authenticated": is_auth,
+            "user_email": current_user.email if current_user else None
+        }
+
+    except Exception as e:
+        logger.error(f"❌ INIT FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Initialization failed: {str(e)}")
+
+# ============================================
+# CHAT PROCESSING WITH COMPREHENSIVE DEBUGGING (MODIFIED: REMOVED AUTO-SYNC)
+# ============================================
+
+@router.post("/chat", response_model=ChatResponse)
+async def chat(message: ChatMessage, request: Request):
+    """
+    Process chat message with enhanced debugging and profile management
+    MODIFIED: Includes panel_data for company display in side panel
+    """
+    try:
+        # Extract user information with comprehensive debugging
+        current_user = get_current_user(request)
+        user_id = current_user.id if current_user else None
+        is_auth = is_authenticated(request)
+
+        logger.info(f"\n{'💬' * 80}")
+        logger.info(f"💬 CHAT MESSAGE PROCESSING - PENDING SUGGESTIONS MODE")
+        logger.info(f"💬 Session ID: {message.session_id}")
+        logger.info(f"💬 Message: '{message.content[:100]}...' ({len(message.content)} chars)")
+        logger.info(f"💬 Authenticated: {is_auth}")
+        if current_user:
+            logger.info(f"💬 User: {current_user.email}")
+            logger.info(f"💬 User ID: {user_id}")
+        logger.info(f"{'💬' * 80}")
+
+        # Validate session ID
+        if not message.session_id:
+            logger.error(f"❌ CHAT: Missing session ID")
+            raise HTTPException(status_code=400, detail="Session ID is required. Please initialize conversation first.")
+
+        thread_id = message.session_id
+
+        # Get workflow instance
+        workflow = await get_enhanced_workflow()
+
+        # Load existing conversation state with debugging
+        config = {"configurable": {"thread_id": thread_id}}
+        existing_state = await workflow.aget_state(config)
+
+        if existing_state and existing_state.values:
+            logger.info(f"💬 EXISTING CONVERSATION: State loaded")
+
+            # Debug existing state
+            context = existing_state.values.get('conversation_context', {})
+            current_search = context.get('current_search')
+            shown_companies = context.get('shown_companies', [])
+
+            logger.info(f"   - Context keys: {list(context.keys())}")
+            logger.info(f"   - Current search: {bool(current_search)}")
+            logger.info(f"   - Shown companies: {len(shown_companies)}")
+            logger.info(f"   - Turn count: {context.get('turn_count', 0)}")
+
+            # Handle session migration for newly authenticated users
+            context_user_id = context.get("user_id")
+            needs_migration = current_user and not context_user_id
+            needs_session_creation = current_user and not context.get("session_created")
+
+            if needs_migration:
+                logger.info(f"🔄 CHAT: User authentication state changed - migrating session")
+                migration_result = await migrate_session_to_user(thread_id, user_id)
+                logger.info(f"   - Migration result: {migration_result}")
+
+                if not migration_result:
+                    logger.info(f"🔄 CHAT: Migration failed, creating new session")
+                    session_created = await create_user_session(thread_id, user_id)
+                    logger.info(f"   - Fallback session creation: {session_created}")
+
+                context["session_created"] = True
+
+            elif needs_session_creation:
+                logger.info(f"🔄 CHAT: Creating missing session record")
+                session_created = await create_user_session(thread_id, user_id)
+                logger.info(f"   - Session creation result: {session_created}")
+                context["session_created"] = True
+
+            # Continue existing conversation
+            messages = existing_state.values.get('messages', [])
+            profile = existing_state.values.get('profile', {})
+
+            # Update context with current user info
+            context["user_id"] = user_id
+            context["authenticated"] = is_auth
+
+            logger.info(f"💬 CONVERSATION CONTEXT:")
+            logger.info(f"   - Previous messages: {len(messages)}")
+            logger.info(f"   - Profile fields: {list(profile.keys())}")
+            logger.info(f"   - Turn count: {context.get('turn_count', 0)}")
+
+            # Prepare input state
+            input_state = {
+                "current_message": message.content,
+                "messages": messages,
+                "profile": profile,
+                "conversation_context": context,
+                "thread_id": thread_id,
+                "turn_count": context.get("turn_count", 0),
+                "user_id": user_id,
+                "authenticated": is_auth,
+                # Clear old response data
+                "response": None,
+                "response_type": None,
+                "user_greeting": None,
+                "extracted_fields": {},
+                "extraction_metadata": {}
+            }
+        else:
+            logger.info(f"💬 NEW CONVERSATION: Creating initial state")
+
+            # First message in new conversation
+            input_state = {
+                "current_message": message.content,
+                "messages": [],
+                "profile": {},
+                "conversation_context": {
+                    "user_id": user_id,
+                    "authenticated": is_auth
+                },
+                "thread_id": thread_id,
+                "turn_count": 0,
+                "user_id": user_id,
+                "authenticated": is_auth
+            }
+
+        # Add current user message to conversation (using filtered content)
+        input_state["messages"] = input_state["messages"] + [HumanMessage(content=message.content)]
+
+        # Process message through enhanced workflow
+        logger.info(f"💬 PROCESSING: Invoking enhanced workflow")
+        result = await workflow.ainvoke(input_state, config)
+
+        # Extract processing results with comprehensive debugging
+        response_content = result.get("response", "I'm having trouble understanding. Could you rephrase that?")
+
+        # FIX: Use normalized_fields (includes sticky context) instead of raw extracted_fields
+        # normalized_fields contains the output from normalization Phase 3 with inherited context
+        normalized_fields = result.get("normalized_fields", {})
+        raw_extracted = result.get("extracted_fields", {})
+
+        # Use normalized_fields if available, fallback to extracted_fields for backward compatibility
+        extracted_fields = normalized_fields if normalized_fields else raw_extracted
+
+        extraction_metadata = result.get("extraction_metadata", {})
+
+        # Get updated conversation state - THIS IS WHERE PANEL_DATA SHOULD BE
+        saved_state = await workflow.aget_state(config)
+
+        # DEBUG: See EVERYTHING in saved_state
+        logger.info(f"🔍 DEBUG - Saved state keys: {list(saved_state.values.keys()) if saved_state and saved_state.values else 'No state'}")
+
+        # DEBUG: Check specifically for panel_data and company-related keys
+        if saved_state and saved_state.values:
+            # Look for panel_data
+            if 'panel_data' in saved_state.values:
+                logger.info(f"🔍 DEBUG - panel_data FOUND in saved_state!")
+                logger.info(f"🔍 DEBUG - panel_data content: {saved_state.values['panel_data']}")
+            else:
+                logger.info(f"🔍 DEBUG - panel_data NOT in saved_state")
+
+            # Look for enriched_results (where companies are)
+            if 'enriched_results' in saved_state.values:
+                enriched = saved_state.values['enriched_results']
+                logger.info(f"🔍 DEBUG - enriched_results found with {len(enriched) if enriched else 0} companies")
+                if enriched and len(enriched) > 0:
+                    logger.info(f"🔍 DEBUG - First company: {enriched[0].get('name', 'Unknown')}")
+
+            # Look for query_results
+            if 'query_results' in saved_state.values:
+                query = saved_state.values['query_results']
+                companies = query.get('companies', []) if query else []
+                logger.info(f"🔍 DEBUG - query_results found with {len(companies)} companies")
+
+        # Get profile and suggestions from saved state
+        raw_profile = saved_state.values.get('profile', {})
+
+        # FIX: Get panel_data from workflow result (not saved_state)
+        # The workflow returns the complete state dict, so panel_data should be in result
+        panel_data = result.get('panel_data')
+        current_intent = extraction_metadata.get("intent", "")
+
+        # FIX BUG #3: Explicitly clear panel for non-search intents
+        # When user asks information questions (e.g., "Tell me about Hugging Face"),
+        # we should clear the old company cards, not keep showing previous search results
+        search_intents = ['search_companies', 'get_more_results', 'refine_search', 'context_filter']
+
+        # STRUCTURAL FIX: Check for positional_resolution (e.g., "tell me about the first one")
+        # When user references a specific company by position, don't clear panel - show that company
+        turn_classification = extraction_metadata.get("turn_classification", {})
+        signals = turn_classification.get("signals", {})
+        positional_resolution = signals.get("positional_resolution", {})
+        has_positional_reference = positional_resolution.get("resolved") and positional_resolution.get("target_company")
+
+        if has_positional_reference:
+            # User referenced a specific company - show ONLY that company in panel
+            target_company = positional_resolution["target_company"]
+            panel_data = {
+                "action": "show_companies",
+                "companies": [target_company],
+                "isNewSearch": False,
+                "source": "positional_reference"
+            }
+            logger.info(f"💬 📍 Showing resolved company: {target_company.get('name', 'unknown')}")
+        elif current_intent not in search_intents:
+            # Clear for non-search intents (only if no positional reference)
+            panel_data = {"action": "clear"}
+            logger.info(f"💬 🧹 Clearing panel for non-search intent: {current_intent}")
+
+        if panel_data:
+            logger.info(f"💬 ✅ Panel data retrieved from workflow result for intent: {current_intent}")
+            if panel_data.get("action") == "clear":
+                logger.info(f"💬 Panel action: CLEAR (removing old company cards)")
+            else:
+                logger.info(f"💬 Panel data contains {len(panel_data.get('companies', []))} companies")
+        else:
+            logger.info(f"💬 ❌ No panel_data in workflow result for intent: {current_intent}")
+
+        logger.info(f"💬 PROCESSING RESULTS:")
+        logger.info(f"   - Response generated: {bool(response_content)}")
+        logger.info(f"   - Response length: {len(response_content)} chars")
+        logger.info(f"   - Response type: {result.get('response_type', 'unknown')}")
+        logger.info(f"   - Extracted fields: {list(extracted_fields.keys())}")
+        logger.info(f"   - Intent: {extraction_metadata.get('intent', 'unknown')}")
+        logger.info(f"   - Confidence: {extraction_metadata.get('confidence', 0.0):.2f}")
+
+        # Log panel_data status
+        if panel_data:
+            logger.info(f"   - Panel data: YES - action={panel_data.get('action', 'unknown')}")
+            logger.info(f"   - Companies in panel: {len(panel_data.get('companies', []))}")
+            logger.info(f"   - Is new search: {panel_data.get('isNewSearch', True)}")
+        else:
+            logger.info(f"   - Panel data: NO")
+
+        logger.info(f"💬 PROFILE STATUS:")
+        logger.info(f"   - Profile fields: {list(raw_profile.keys())}")
+        logger.info(f"   - Profile field count: {len(raw_profile)}")
+        logger.info(f"   - NO AUTO-SYNC PERFORMED ✅")
+
+        # Sanitize data for frontend
+        if PROFILE_SANITIZER_AVAILABLE:
+            sanitized_extracted = prepare_extracted_for_profile(extracted_fields)
+            sanitized_profile = prepare_profile_for_frontend(raw_profile)
+        else:
+            sanitized_extracted = extracted_fields
+            sanitized_profile = raw_profile
+
+        # Log interaction to database (PRESERVED)
+        if current_user:
+            try:
+                logger.info(f"📝 CHAT: Logging interaction to database")
+
+                turn_count = saved_state.values.get('conversation_context', {}).get('turn_count', 0)
+
+                interaction_data = {
+                    'turn_number': turn_count,
+                    'user_message': message.content,
+                    'bot_response': response_content,
+                    'intent': extraction_metadata.get('intent', 'unknown'),
+                    'confidence_score': extraction_metadata.get('confidence', 0.0),
+                    'extraction_success': extraction_metadata.get('success', False),
+                    'search_performed': bool(result.get('query_results', {}).get('companies')),
+                    'companies_returned': len(result.get('query_results', {}).get('companies', [])),
+                    'response_time_ms': int(extraction_metadata.get('processing_time', 0) * 1000),
+                    'errors': [],
+                    'warnings': result.get('interaction_feedback', {}).get('quality_issues', []),
+                    'processing_node': 'chat_endpoint',
+                    'model_version': settings.llm_model
+                }
+
+                interaction_logged = await log_user_interaction(thread_id, user_id, interaction_data)
+                logger.info(f"   - Interaction logging result: {interaction_logged}")
+
+            except Exception as e:
+                logger.error(f"⚠️ CHAT: Failed to log interaction: {e}")
+                # Don't fail the request if logging fails
+
+        # Update conversation session with rich context data (only for authenticated users)
+        if is_auth and current_user:
+            try:
+                logger.info(f"📝 CHAT: Updating conversation session with context data")
+
+                # Extract rich session data from conversation state
+                conversation_context = saved_state.values.get('conversation_context', {}) if saved_state and saved_state.values else {}
+                current_profile = saved_state.values.get('profile', {}) if saved_state and saved_state.values else {}
+
+                # Prepare session update data
+                session_updates = {
+                    'conversation_context': conversation_context,
+                    'user_profile': current_profile if current_profile else None,
+                    'total_turns': conversation_context.get('turn_count', 0),
+                    'message_count': len(saved_state.values.get('messages', [])) if saved_state and saved_state.values else 1,
+                    'has_companies': bool(panel_data and panel_data.get('companies')),
+                    'companies_explored': len(panel_data.get('companies', [])) if panel_data else 0,
+                    'last_message_preview': message.content[:200] if message.content else None,
+                    'conversation_title': f"Chat {datetime.now().strftime('%m/%d %H:%M')}"
+                }
+
+                # Add first message if this is the start of conversation
+                if conversation_context.get('turn_count', 0) <= 1:
+                    session_updates['first_message'] = message.content[:500] if message.content else None
+
+                # Update the session
+                session_updated = await update_conversation_session(thread_id, session_updates)
+                logger.info(f"   - Session update result: {session_updated}")
+
+            except Exception as e:
+                logger.error(f"⚠️ CHAT: Failed to update session: {e}")
+                # Don't fail the request if session update fails
+        else:
+            logger.info(f"📝 CHAT: Skipping session update (user not authenticated)")
+
+        # Create response with pending suggestions AND panel_data
+        response = ChatResponse(
+            message=response_content,  # REVERTED: Back to 'message' field for compatibility
+            extracted_fields=sanitized_extracted,
+            profile_completion={},
+            show_value=False,
+            session_id=thread_id,
+            panel_data=panel_data,  # Include panel_data in response
+            companies=panel_data.get('companies') if panel_data else None,  # FIX: Also populate companies field for backwards compatibility
+            extraction_metadata=extraction_metadata  # Include extraction metadata with turn classification
+        )
+
+        # Add debug information in debug mode
+        if settings.debug:
+            # Calculate tier statistics for audit visibility
+            companies_list = panel_data.get('companies', []) if panel_data else []
+            tier_stats = {"A": 0, "B": 0, "C": 0}
+            for c in companies_list:
+                tier = c.get("tier", "C")
+                tier_stats[tier] = tier_stats.get(tier, 0) + 1
+
+            response.raw_extraction = {
+                "intent": extraction_metadata.get("intent"),
+                "confidence": extraction_metadata.get("confidence"),
+                "phase": str(result.get("conversation_phase", "unknown")),
+                "authenticated": is_auth,
+                "user_id": user_id,
+                "profile_fields": list(raw_profile.keys()),
+                "processing_successful": bool(response_content),
+                "has_panel_data": bool(panel_data),
+                "panel_companies_count": len(panel_data.get('companies', [])) if panel_data else 0,
+                # Audit fields: normalized_keys and tier stats for multi-turn persona audits
+                "normalized_keys": result.get("normalized_keys", {}),
+                "normalized_fields": result.get("normalized_fields", {}),
+                "tier_stats": tier_stats,
+                "constraint_modifiers": result.get("normalization_metadata", {}).get("constraint_modifiers", {}),
+                # Flight recorder trace_id for linking to JSONL traces
+                "trace_id": result.get("_trace_id", thread_id),
+                # Routing decision for audit assertions (route, effective_keys)
+                "routing_decision": result.get("routing_decision", {})
+            }
+
+        logger.info(f"✅ CHAT: Processing complete")
+        logger.info(f"   - Session ID: {thread_id}")
+        logger.info(f"   - Response delivered: {len(response_content)} chars")
+        logger.info(f"   - Panel data included: {bool(panel_data)}")
+        if panel_data:
+            logger.info(f"   - Companies for panel: {len(panel_data.get('companies', []))}")
+        logger.info(f"{'💬' * 80}\n")
+
+        # Broadcast completion to SSE subscribers
+        monitor = get_workflow_monitor()
+        await monitor.broadcast_complete(thread_id)
+
+        return response
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ CHAT FAILED: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Chat processing failed: {str(e)}")
+
+
+# ============================================
+# CONVERSATION MANAGEMENT ENDPOINTS (PRESERVED)
+# ============================================
+
+@router.get("/conversation/{thread_id}")
+async def get_conversation(thread_id: str, request: Request):
+    """Get conversation history and state with access control"""
+    try:
+        current_user = get_current_user(request)
+        user_id = current_user.id if current_user else None
+
+        logger.info(f"📖 GET_CONVERSATION: {thread_id}")
+        logger.info(f"   - Requesting user: {user_id}")
+
+        workflow = await get_enhanced_workflow()
+        config = {"configurable": {"thread_id": thread_id}}
+        state = await workflow.aget_state(config)
+
+        if not state or not state.values:
+            logger.error(f"   - Conversation not found")
+            raise HTTPException(status_code=404, detail="Conversation not found")
+
+        # Access control validation
+        context = state.values.get("conversation_context", {})
+        conversation_user_id = context.get("user_id")
+
+        # Allow access if no user associated or current user owns conversation
+        if conversation_user_id and user_id != conversation_user_id:
+            logger.error(f"   - Access denied: {user_id} != {conversation_user_id}")
+            raise HTTPException(status_code=403, detail="Access denied")
+
+        # Sanitize profile data
+        raw_profile = state.values.get("profile", {})
+        if PROFILE_SANITIZER_AVAILABLE:
+            sanitized_profile = prepare_profile_for_frontend(raw_profile)
+        else:
+            sanitized_profile = raw_profile
+
+        # Extract conversation data
+        messages = state.values.get("messages", [])
+        turn_count = context.get("turn_count", 0)
+        conversation_phase = state.values.get("conversation_phase", "unknown")
+
+        logger.info(f"   - Messages: {len(messages)}")
+        logger.info(f"   - Turn count: {turn_count}")
+        logger.info(f"   - Profile fields: {len(sanitized_profile)}")
+
+        return {
+            "thread_id": thread_id,
+            "profile": sanitized_profile,
+            "messages": [
+                {
+                    "role": "human" if isinstance(msg, HumanMessage) else "assistant",
+                    "content": msg.content
+                }
+                for msg in messages
+                if hasattr(msg, 'content')
+            ],
+            "turn_count": turn_count,
+            "conversation_phase": str(conversation_phase),
+            "authenticated": bool(conversation_user_id),
+            "user_id": conversation_user_id
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ GET_CONVERSATION FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get conversation: {str(e)}")
+
+@router.delete("/conversation/{thread_id}")
+async def clear_conversation(thread_id: str, request: Request):
+    """Clear conversation history with access control"""
+    try:
+        current_user = get_current_user(request)
+        user_id = current_user.id if current_user else None
+
+        logger.info(f"🗑️ CLEAR_CONVERSATION: {thread_id}")
+        logger.info(f"   - Requesting user: {user_id}")
+
+        # Validate access before deletion
+        workflow = await get_enhanced_workflow()
+        config = {"configurable": {"thread_id": thread_id}}
+        state = await workflow.aget_state(config)
+
+        if state and state.values:
+            context = state.values.get("conversation_context", {})
+            conversation_user_id = context.get("user_id")
+
+            if conversation_user_id and user_id != conversation_user_id:
+                logger.error(f"   - Access denied for deletion")
+                raise HTTPException(status_code=403, detail="Access denied")
+
+        # Note: Actual clearing implementation depends on checkpointer capabilities
+        # This would need to be implemented based on the specific checkpointer being used
+
+        logger.info(f"   - Conversation marked for clearing")
+        return {"message": f"Conversation {thread_id} cleared", "success": True}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ CLEAR_CONVERSATION FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to clear conversation: {str(e)}")
