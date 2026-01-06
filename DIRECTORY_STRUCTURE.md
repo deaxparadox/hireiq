@@ -1,6 +1,6 @@
 # Career Advisor Bot - Directory Structure
 
-> **Version:** 6.1 | **Updated:** January 6, 2025
+> **Version:** 6.2 | **Updated:** January 7, 2025
 > **Purpose:** Scannable 2-level project overview for developers
 
 ---
@@ -49,7 +49,7 @@ backend/
 │   └── [16 more]                   # See ARCHITECTURE.md §10.1
 │
 ├── models/                     # Pydantic schemas (4 files)
-├── routes/                     # API routes (2 files)
+├── routes/                     # API routes (6 files)
 ├── middleware/                 # Auth + error handling (2 files)
 ├── config/                     # Settings (1 file)
 │
@@ -63,7 +63,7 @@ backend/
 │   └── [16 more]               #   skills, mappings, locations
 │
 ├── tests/                      # Test suite (60+ files)
-│   ├── invariants/             #   Contract tests (18 files)
+│   ├── invariants/             #   Contract tests (19 files)
 │   ├── unit/                   #   Unit tests
 │   ├── integration/            #   Integration tests
 │   └── e2e/                    #   End-to-end tests
@@ -139,7 +139,7 @@ frontend/
 
 ---
 
-## Unified Search Pipeline (v6.1)
+## Unified Search Pipeline (v6.2)
 
 ```
 /chat endpoint ──┐
@@ -156,10 +156,10 @@ frontend/
                              │
                              ▼
                     ┌──────────────────┐
-                    │ Hard Filters     │
-                    │ • visa_required  │
-                    │ • career_level   │
-                    │ • work_arrange   │
+                    │ Filter Strategy  │
+                    │ EXPLICIT → HARD  │
+                    │ PROFILE  → SOFT  │
+                    │ (scoring only)   │
                     └────────┬─────────┘
                              │
                              ▼
@@ -180,11 +180,12 @@ frontend/
 | Directory | Files | LOC | Purpose |
 |-----------|-------|-----|---------|
 | `backend/core/` | 9 | ~1,200 | LLM, ontology, embeddings |
-| `backend/services/` | 24 | ~15,000 | Business logic (SSOT) |
-| `backend/graph/nodes_v3/` | 7 | ~500 | Workflow orchestration |
+| `backend/services/` | 24 | ~15,000 | Business logic (7 domains) |
+| `backend/routes/` | 6 | ~3,500 | API route handlers |
+| `backend/graph/workflow/nodes/` | 7 | ~500 | Workflow orchestration |
 | `backend/utils/` | 10 | ~3,000 | Utilities and helpers |
 | `backend/ontologies/` | 20 | - | JSON + schema + docs |
-| `backend/tests/` | 60 | - | Unit, integration, e2e, invariants |
+| `backend/tests/` | 60+ | - | Unit, integration, e2e, invariants |
 | `frontend/components/` | 49 | ~8,000 | React components (10 subdirs) |
 
 ---
@@ -192,11 +193,12 @@ frontend/
 ## Key Principles
 
 1. **services/** contains ALL business logic (stateless, typed results)
-2. **nodes_v3/** orchestrates workflow, calls services directly
-3. No **domains/** directory - logic consolidated in services (v6.0)
-4. **core_search_service.py** unifies /chat and /browse search (v6.1)
-5. Three-tier classification (A/B/C) with explicit field tracking
+2. **workflow/nodes/** orchestrates workflow, calls services directly
+3. **routes/** handles HTTP concerns, delegates to services
+4. **core_search_service.py** unifies /chat and /browse search
+5. **Explicit vs Profile**: Query fields → hard filters, profile fields → soft (scoring)
+6. Three-tier classification (A/B/C) with job-level matching
 
 ---
 
-*Last updated: January 6, 2025 (v6.1)*
+*Last updated: January 7, 2025 (v6.2)*

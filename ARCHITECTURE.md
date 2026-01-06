@@ -1,12 +1,12 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 6.2 (Services-First Architecture with Domain Organization)
-**Last Updated:** 2025-01-06
+**Version:** 6.3 (Explicit vs Profile Filter Contract)
+**Last Updated:** 2025-01-07
 **Status:** Production-Ready ✅ Fully Audited
 
-> **Architecture Update (2025-01-06):** Directory restructure for semantic clarity: `graph/nodes/` → `graph/components/` (reusable building blocks), `graph/nodes_v3/` → `graph/workflow/nodes/` (LangGraph orchestrators), `graph/workflow_v3.py` → `graph/workflow/graph.py`. Services reorganized by domain: `services/{search,tiering,intelligence,enrichment,conversation,extraction,user}/`.
+> **Architecture Update (2025-01-07):** Explicit vs Profile filter contract: query/UI fields → hard filters, profile fields → soft preferences (scoring only). Prevents profile from collapsing results. Routes extracted to 6 files in `routes/`.
 >
-> **Previous (2025-01-06):** Added unified search pipeline (`core_search_service.py`). Both `/chat` and `/browse` now use identical retrieval chain with three-tier classification (A/B/C). Industry filtering now uses two-path strategy: hard filter when `industry_key` has data, synonym expansion fallback otherwise.
+> **Previous (2025-01-06):** Directory restructure: `graph/nodes/` → `graph/components/`, `graph/nodes_v3/` → `graph/workflow/nodes/`. Services reorganized by domain. Unified search pipeline (`core_search_service.py`) with three-tier classification (A/B/C).
 
 ---
 
@@ -69,6 +69,7 @@
    - 4.1 Tiered Company Classification
    - 4.2 Company Identity Contract
    - 4.3 Search & Tiering Policy (Matches vs Chat)
+   - 4.4 Explicit vs Profile Filter Contract (v6.3)
 5. [LangGraph Workflow](#5-langgraph-workflow)
    - 5.4 Domain Layer Architecture
    - 5.9 Intent Precedence Layer (v4.0)
@@ -447,6 +448,34 @@ if (!canSave) {
 cd backend && source venv/bin/activate
 pytest tests/invariants/ -v
 ```
+
+### 4.4 Explicit vs Profile Filter Contract (v6.3)
+
+**Purpose:** Distinguish between hard requirements (explicit) and soft preferences (profile) to prevent profile fields from collapsing results to zero.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│              FILTER STRATEGY (v6.3)                          │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  SOURCE          FILTER TYPE      BEHAVIOR                   │
+│  ──────          ───────────      ────────                   │
+│  Query/UI        HARD             Exclude non-matches        │
+│  Profile         SOFT             Boost score, never exclude │
+│                                                              │
+├─────────────────────────────────────────────────────────────┤
+│  /chat:   hard_filter_fields = [explicit query fields only]  │
+│  /browse: hard_filter_fields = [industry, location]          │
+│           soft_preferences   = [company_type, visa, etc.]    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Invariants:**
+- Profile preference fields never appear in `hard_filter_fields`
+- `retrieval_metadata.hard_filter_fields` exposed for debugging
+- `retrieval_metadata.soft_preferences` contains profile-derived fields
+
+**Test:** `tests/invariants/test_unified_search_contract.py` (5 tests)
 
 ---
 
@@ -1958,7 +1987,11 @@ backend/
 │   ├── portfolio_schemas.py         # Portfolio templates and sections
 │   ├── career_graph_response.py     # Graph walk response contract
 │   └── user_interactions.py         # Feedback, bookmarks, reports (380 lines)
-├── routes/
+├── routes/                          # API route handlers (6 files)
+│   ├── admin_routes.py              # /admin/* endpoints
+│   ├── chat_routes.py               # /chat/* endpoints
+│   ├── companies_routes.py          # /api/companies/* endpoints
+│   ├── jobs_routes.py               # /api/jobs/* endpoints
 │   ├── portfolio_routes.py          # /portfolio/* endpoints
 │   └── user_interactions_routes.py  # /api/feedback, /api/bookmarks, etc.
 ├── middleware/
@@ -2054,13 +2087,17 @@ frontend/
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 12.2 Full Endpoint Listing (50 Total)
+### 12.2 Full Endpoint Listing (50+ Total)
 
-**Router Mounts** (main.py:138-139):
+**Router Mounts** (main.py):
 | Router File | Prefix | Purpose |
 |-------------|--------|---------|
-| `routes/user_interactions_routes.py` | `/api` | Feedback, bookmarks, reports |
+| `routes/admin_routes.py` | `/admin` | Admin dashboard, health |
+| `routes/chat_routes.py` | `/chat` | Chat workflow, initialize |
+| `routes/companies_routes.py` | `/api/companies` | Browse, matches, save |
+| `routes/jobs_routes.py` | `/api/jobs` | View jobs, job details |
 | `routes/portfolio_routes.py` | `/portfolio` | Portfolio generation |
+| `routes/user_interactions_routes.py` | `/api` | Feedback, bookmarks, reports |
 
 ```
 MAIN ROUTES (32 endpoints in main.py)
