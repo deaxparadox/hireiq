@@ -4187,7 +4187,7 @@ You will follow the logic demonstrated in the example below to map the user's ta
 async def list_industries():
     """List all normalized industries"""
     try:
-        from backend.ontologies.schema_manager import industry_schema
+        from ontologies.schema_manager import industry_schema
         industries = industry_schema.get_all_industries()
         return {
             "count": len(industries),
@@ -4202,7 +4202,7 @@ async def list_industries():
 async def normalize_term(term: str):
     """Normalize an industry term"""
     try:
-        from backend.ontologies.schema_manager import industry_schema
+        from ontologies.schema_manager import industry_schema
         result = industry_schema.normalize(term)
         return {
             "original": term,
