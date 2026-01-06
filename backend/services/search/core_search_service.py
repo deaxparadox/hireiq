@@ -201,7 +201,7 @@ async def execute_core_search(
         # STEP 3: Retrieve companies (shared logic)
         # This uses the SAME multi-strategy cascade for both modes
         # ============================================================
-        companies = await _search_companies_core(
+        retrieval = await _search_companies_core(
             normalized_fields=normalized_fields,
             normalized_keys=normalized_keys,
             profile=user_profile,
@@ -209,6 +209,11 @@ async def execute_core_search(
             thread_id=thread_id,
             mode=mode
         )
+
+        # Extract companies and metadata from retrieval
+        companies = retrieval.companies
+        hard_filter_fields = retrieval.hard_filter_fields
+        soft_preferences = retrieval.soft_preferences
 
         logger.info(f"[{thread_id}] Retrieved {len(companies)} companies")
 
@@ -275,6 +280,8 @@ async def execute_core_search(
             retrieval_metadata={
                 "mode": mode,
                 "explicit_fields": list(explicit_fields),
+                "hard_filter_fields": hard_filter_fields,
+                "soft_preferences": soft_preferences,
                 "total_before_limit": len(tiered_companies),
                 "processing_time": elapsed_time
             }
@@ -292,6 +299,14 @@ async def execute_core_search(
         )
 
 
+@dataclass
+class CoreSearchRetrieval:
+    """Internal result from _search_companies_core with metadata."""
+    companies: List[Dict]
+    hard_filter_fields: List[str]
+    soft_preferences: Dict[str, Any]
+
+
 async def _search_companies_core(
     normalized_fields: Dict[str, Any],
     normalized_keys: Dict[str, str],
@@ -299,7 +314,7 @@ async def _search_companies_core(
     limit: int,
     thread_id: str,
     mode: str
-) -> List[Dict]:
+) -> CoreSearchRetrieval:
     """
     Core company retrieval - used by both /chat and /browse.
 
@@ -311,6 +326,9 @@ async def _search_companies_core(
 
     CRITICAL: This function uses the SAME scoring logic for both modes.
     The only difference is that LLM fallback may be skipped for browse.
+
+    Returns:
+        CoreSearchRetrieval with companies and metadata (hard_filter_fields, soft_preferences)
     """
     from graph.components.search.utils import get_supabase_client
     from graph.components.search.search_engine import (
@@ -329,7 +347,7 @@ async def _search_companies_core(
 
     if not supabase_client:
         logger.error(f"[{thread_id}] Supabase client unavailable: {client_error}")
-        return []
+        return CoreSearchRetrieval(companies=[], hard_filter_fields=[], soft_preferences={})
 
     # Build a minimal state-like dict for the existing search functions
     # This allows us to reuse the existing search logic without modification
@@ -347,10 +365,15 @@ async def _search_companies_core(
     search_context = gather_search_context(pseudo_state)
 
     # Build search parameters using existing function
-    search_params = build_search_parameters(search_context, pseudo_state, thread_id)
+    # FIX (2025-01-06): Pass mode to control profile fallback behavior
+    search_params = build_search_parameters(search_context, pseudo_state, thread_id, mode=mode)
 
     # Override limit
     search_params["limit"] = limit
+
+    # Extract metadata for return
+    hard_filter_fields = search_params.get("hard_filter_fields", [])
+    soft_preferences = search_params.get("soft_preferences", {})
 
     # For browse mode, we may want to be stricter about LLM fallback
     # But the core search logic remains the same
@@ -374,11 +397,15 @@ async def _search_companies_core(
         companies = processed_results.get("companies", [])
         logger.info(f"[{thread_id}] After post-processing: {len(companies)} companies")
 
-        return companies
+        return CoreSearchRetrieval(
+            companies=companies,
+            hard_filter_fields=hard_filter_fields,
+            soft_preferences=soft_preferences
+        )
 
     except Exception as e:
         logger.error(f"[{thread_id}] Search retrieval failed: {e}", exc_info=True)
-        return []
+        return CoreSearchRetrieval(companies=[], hard_filter_fields=hard_filter_fields, soft_preferences=soft_preferences)
 
 
 # ============================================================

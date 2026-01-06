@@ -615,7 +615,9 @@ async def get_profile_matches(request: Request, limit: int = 10):
         search_context["strict_industry"] = True
 
         # Build search parameters from context (will inherit strict_industry from context)
-        search_params = build_search_parameters(search_context, state, request_id)
+        # FIX (2025-01-06): Pass mode="browse" for matches endpoint
+        # Profile industry/location are hard filters, other fields are soft
+        search_params = build_search_parameters(search_context, state, request_id, mode="browse")
 
         # Increase limit for tiering buffer
         search_params["limit"] = limit * 3

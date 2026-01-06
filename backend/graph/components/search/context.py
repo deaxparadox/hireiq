@@ -558,16 +558,26 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
 # BUILD SEARCH PARAMETERS
 # ============================================
 
-def build_search_parameters(context: Dict[str, Any], state: ConversationState, thread_id: str) -> Dict[str, Any]:
+def build_search_parameters(
+    context: Dict[str, Any],
+    state: ConversationState,
+    thread_id: str,
+    mode: str = "chat"  # "chat" or "browse" - controls profile fallback behavior
+) -> Dict[str, Any]:
     """
     REFACTORED: Build search parameters with multi-strategy enabled
 
     STEP 1.1 FIX: Added sticky_context as fallback for industry/location
     sticky_context preserves values across multi-turn conversations when
     user refines search (e.g., "startup only please" after "travel in netherlands")
+
+    EXPLICIT vs PROFILE FIX (2025-01-06):
+    - /chat: Hard filters come ONLY from context fields (explicit in query)
+    - /browse: Industry+location from profile are hard (defines search space)
+    - Other profile fields (company_type, visa, etc.) are SOFT preferences (scoring only)
     """
 
-    logger.info(f"[{thread_id}] Building search parameters")
+    logger.info(f"[{thread_id}] Building search parameters (mode={mode})")
 
     conversation_context = state.get("conversation_context", {})
     force_fresh_search = conversation_context.get("force_fresh_search", False)
@@ -834,13 +844,22 @@ def build_search_parameters(context: Dict[str, Any], state: ConversationState, t
                     # user_profile already loaded at function start
                     profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
 
-                    if profile_industry:
+                    # FIX (2025-01-06): Profile fallback ONLY for /browse mode
+                    if mode == "browse" and profile_industry:
+                        # /browse ONLY: profile industry is hard (defines search space)
                         filters["industry"] = profile_industry
-                        logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: No industry in query, using profile industry: '{profile_industry}'")
-                    elif context.get("current_role"):
-                        # Last resort: Use current_role (normalization should have mapped this to industry)
+                        logger.info(f"📊 [{thread_id}] PROFILE FALLBACK (browse): Using profile industry: '{profile_industry}'")
+                    # /chat mode: Don't add profile industry to hard filters
+                    # Profile industry will be used for scoring boost via soft_preferences
+
+                    # Log warnings for edge cases (both modes)
+                    if context.get("current_role") and "industry" not in filters:
+                        # current_role present but no target_industry - normalization may have failed
                         logger.warning(f"⚠️ [{thread_id}] current_role present but no target_industry - normalization may have failed")
-                    elif context.get("location") or context.get("company_type"):
+
+                    # Legacy default to Technology (only for /chat when no industry)
+                    # FIX (2025-01-06): Only apply this default for /chat mode, NOT /browse
+                    if mode == "chat" and "industry" not in filters and (context.get("location") or context.get("company_type")):
                         # Only location/company_type specified
                         if not strict_industry_mode:
                             # LEGACY: Only default to Technology when no industry was specified
@@ -848,28 +867,29 @@ def build_search_parameters(context: Dict[str, Any], state: ConversationState, t
                             logger.warning(f"[{thread_id}] ⚠️ BROADENING: No industry, defaulting to Technology")
                         # STRICT: Leave industry empty - return fewer results
 
-            # MIGRATION (Phase 2): Location with SearchContext fallback + PROFILE FALLBACK
+            # MIGRATION (Phase 2): Location with SearchContext fallback
+            # FIX (2025-01-06): Profile fallback ONLY for /browse mode
             if context.get("location"):
                 filters["location"] = context["location"]
             elif search_ctx.location:
                 filters["location"] = search_ctx.location
                 logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using preserved location: '{search_ctx.location}'")
-            elif user_profile.get("target_location"):
+            elif mode == "browse" and user_profile.get("target_location"):
+                # /browse ONLY: profile location is hard (defines search space)
                 filters["location"] = user_profile["target_location"]
-                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile target_location: '{user_profile['target_location']}'")
+                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK (browse): Using profile target_location: '{user_profile['target_location']}'")
+            # /chat: If not in context, don't add to hard filters (scoring will handle)
 
-            # MIGRATION (Phase 2): Company type with SearchContext fallback + PROFILE FALLBACK
+            # MIGRATION (Phase 2): Company type with SearchContext fallback
+            # FIX (2025-01-06): REMOVED profile fallback - company_type is SOFT preference
             if context.get("company_type"):
                 filters["company_type"] = context["company_type"]
                 logger.info(f"[{thread_id}] ✅ Added company_type filter: '{context['company_type']}'")
             elif search_ctx.company_type:
                 filters["company_type"] = search_ctx.company_type
                 logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using preserved company_type: '{search_ctx.company_type}'")
-            elif user_profile.get("target_company_type"):
-                filters["company_type"] = user_profile["target_company_type"]
-                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile target_company_type: '{user_profile['target_company_type']}'")
-            else:
-                logger.warning(f"[{thread_id}] ❌ No company_type in context, sticky, or profile: {list(context.keys())}")
+            # REMOVED: Profile fallback for company_type - now SOFT preference only
+            # Profile company_type will be used for scoring boost, not hard filter
 
             # NOTE: role and skills removed from company search filters (2024-12-04)
             # Companies hire for MANY roles and have MANY departments
@@ -877,32 +897,55 @@ def build_search_parameters(context: Dict[str, Any], state: ConversationState, t
             # See PARAMETER_FLOW_ANALYSIS.md for updated hierarchy
 
             # ============================================
-            # NEW PREFERENCE FIELDS WITH PROFILE FALLBACK (2024-12-04)
+            # PREFERENCE FIELDS - FIX (2025-01-06): NO PROFILE FALLBACK
+            # These are SOFT preferences (scoring boost only), not hard filters
+            # Profile values will be used for ranking, not exclusion
             # ============================================
 
-            # Visa sponsorship requirement
+            # Visa sponsorship requirement - Hard ONLY if explicit in context
             if context.get("visa_sponsorship"):
                 filters["visa_sponsorship"] = context["visa_sponsorship"]
-                logger.info(f"[{thread_id}] ✅ Added visa filter: '{context['visa_sponsorship']}'")
-            elif user_profile.get("visa_sponsorship_required"):
-                filters["visa_sponsorship"] = user_profile["visa_sponsorship_required"]
-                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile visa_sponsorship_required: '{user_profile['visa_sponsorship_required']}'")
+                logger.info(f"[{thread_id}] ✅ Added visa filter (explicit): '{context['visa_sponsorship']}'")
+            # REMOVED: Profile fallback for visa - now SOFT preference only
 
-            # Minimum salary requirement
+            # Minimum salary requirement - Hard ONLY if explicit in context
             if context.get("min_salary"):
                 filters["min_salary"] = context["min_salary"]
-                logger.info(f"[{thread_id}] ✅ Added min_salary filter: {context['min_salary']}")
-            elif user_profile.get("min_salary_fulltime"):
-                filters["min_salary"] = user_profile["min_salary_fulltime"]
-                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile min_salary_fulltime: {user_profile['min_salary_fulltime']}")
+                logger.info(f"[{thread_id}] ✅ Added min_salary filter (explicit): {context['min_salary']}")
+            # REMOVED: Profile fallback for min_salary - now SOFT preference only
 
-            # Working language preference
+            # Working language preference - Hard ONLY if explicit in context
             if context.get("working_language"):
                 filters["working_language"] = context["working_language"]
-                logger.info(f"[{thread_id}] ✅ Added working_language filter: '{context['working_language']}'")
-            elif user_profile.get("working_language_pref"):
-                filters["working_language"] = user_profile["working_language_pref"]
-                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK: Using profile working_language_pref: '{user_profile['working_language_pref']}'")
+                logger.info(f"[{thread_id}] ✅ Added working_language filter (explicit): '{context['working_language']}'")
+            # REMOVED: Profile fallback for working_language - now SOFT preference only
+
+            # ============================================
+            # BUILD SOFT PREFERENCES FOR SCORING (2025-01-06)
+            # Profile fields not in hard_filters go here for ranking boost
+            # ============================================
+            soft_preferences = {}
+            PREFERENCE_FIELD_MAPPINGS = {
+                "target_industry": "industry",
+                "target_location": "location",
+                "target_company_type": "company_type",
+                "visa_sponsorship_required": "visa_sponsorship",
+                "min_salary_fulltime": "min_salary",
+                "working_language_pref": "working_language",
+            }
+
+            for profile_key, filter_key in PREFERENCE_FIELD_MAPPINGS.items():
+                if filter_key not in filters and user_profile.get(profile_key):
+                    soft_preferences[filter_key] = user_profile[profile_key]
+
+            if soft_preferences:
+                # Store as SEPARATE top-level key, NOT inside filters
+                params["soft_preferences"] = soft_preferences
+                logger.info(f"📊 [{thread_id}] SOFT PREFERENCES (scoring only): {list(soft_preferences.keys())}")
+
+            # Track hard filter fields for debugging/testing
+            params["hard_filter_fields"] = list(filters.keys())
+            logger.info(f"🔒 [{thread_id}] HARD FILTERS: {params['hard_filter_fields']}")
 
             # ============================================
             # PRIORITY CONTEXT (metadata for job verification, not filters)

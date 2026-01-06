@@ -863,3 +863,340 @@ async def test_industry_fallback_when_no_data():
     print("   No companies have industry_key='artificial_intelligence' in the database.")
     print("   The system correctly falls back to synonym expansion.")
     print("   To fix: Update company industry_key values in the database.")
+
+
+# ============================================================================
+# EXPLICIT vs PROFILE FIELD HANDLING TESTS (2025-01-06)
+# ============================================================================
+# These tests verify the fix for the bug where profile fallback fields
+# (company_type, visa_sponsorship, min_salary, working_language) were being
+# treated as HARD filters instead of SOFT preferences.
+#
+# Design Principle (Elasticsearch filter vs should pattern):
+# - Explicit fields (query/UI-selected) = HARD filters (exclude non-matches)
+# - Profile fallback fields = SOFT preferences (boost matches, never exclude)
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_profile_preferences_never_collapse_results_browse():
+    """
+    Invariant: Profile prefs boost ranking, never exclude.
+
+    SCENARIO: /browse with restrictive profile (company_type=startup,
+    visa_sponsorship=True, working_language=English, min_salary=80000).
+
+    EXPECTED: Results returned (not collapsed to zero).
+    The soft preferences (company_type, visa, etc.) should NOT be in hard_filter_fields.
+
+    This prevents the "/browse returns 0 companies" bug.
+    """
+    from services.search.core_search_service import execute_core_search, CoreSearchInput
+
+    # Restrictive profile that was causing 0 results
+    profile = {
+        "target_industry": "artificial_intelligence",
+        "target_location": "london",
+        "target_company_type": "startup",
+        "visa_sponsorship_required": True,
+        "working_language_pref": "English",
+        "min_salary_fulltime": 80000
+    }
+
+    search_input = CoreSearchInput(
+        normalized_fields={"target_industry": "artificial_intelligence", "location": "london"},
+        normalized_keys={"target_industry": "artificial_intelligence", "location": "london"},
+        explicit_fields=set()  # Nothing explicit from UI
+    )
+
+    result = await execute_core_search(
+        search_input=search_input,
+        mode="browse",
+        user_profile=profile,
+        limit=10,
+        thread_id="test_invariant_browse_soft"
+    )
+
+    # ============================================================
+    # INVARIANT 1: Search should succeed
+    # ============================================================
+    assert result.success, f"Search should succeed, got error: {result.error}"
+
+    # ============================================================
+    # INVARIANT 2: Results should NOT collapse to zero
+    # ============================================================
+    assert len(result.companies) > 0, (
+        "Profile preferences collapsed results to zero! "
+        "Soft preferences (company_type, visa, etc.) are being treated as hard filters. "
+        "Expected: Profile fields = soft (scoring boost only), not hard (exclude non-matches)."
+    )
+
+    # ============================================================
+    # INVARIANT 3: Preference fields should NOT be in hard_filter_fields
+    # ============================================================
+    hard_filters = result.retrieval_metadata.get("hard_filter_fields", [])
+
+    preference_fields_in_hard = []
+    for field in ["company_type", "visa_sponsorship", "working_language", "min_salary"]:
+        if field in hard_filters:
+            preference_fields_in_hard.append(field)
+
+    assert not preference_fields_in_hard, (
+        f"Profile preference fields became hard filters: {preference_fields_in_hard}. "
+        f"Hard filters: {hard_filters}. "
+        f"Expected: Only 'industry' and 'location' should be hard filters for /browse."
+    )
+
+    # Print summary for debugging
+    print("\n" + "=" * 60)
+    print("PROFILE PREFERENCES SOFT FILTER TEST (BROWSE)")
+    print("=" * 60)
+    print(f"Profile: company_type=startup, visa=True, language=English, salary=80000")
+    print(f"Result: {len(result.companies)} companies returned")
+    print(f"Hard filters: {hard_filters}")
+    print(f"Soft preferences: {result.retrieval_metadata.get('soft_preferences', {})}")
+    print("=" * 60)
+
+
+@pytest.mark.asyncio
+async def test_chat_profile_fields_do_not_become_hard_filters():
+    """
+    Invariant: Profile fields without explicit mention = soft only.
+
+    SCENARIO: /chat query "AI companies in London" with profile that has
+    target_company_type=startup (NOT mentioned in query).
+
+    EXPECTED: company_type should NOT appear in hard_filter_fields.
+    It should be in soft_preferences (for scoring boost only).
+    """
+    from services.search.core_search_service import execute_core_search, CoreSearchInput
+
+    profile = {
+        "target_company_type": "startup",  # NOT mentioned in query
+        "target_industry": "technology"
+    }
+
+    # Query explicitly mentions AI + London, NOT company_type
+    search_input = CoreSearchInput(
+        normalized_fields={"target_industry": "artificial_intelligence", "location": "london"},
+        normalized_keys={"target_industry": "artificial_intelligence", "location": "london"},
+        explicit_fields={"target_industry", "location"}  # Only these are explicit from query
+    )
+
+    result = await execute_core_search(
+        search_input=search_input,
+        mode="chat",
+        user_profile=profile,
+        limit=10,
+        thread_id="test_invariant_chat_soft"
+    )
+
+    assert result.success, f"Search should succeed, got error: {result.error}"
+
+    # ============================================================
+    # INVARIANT: company_type should NOT be in hard filters
+    # ============================================================
+    hard_filters = result.retrieval_metadata.get("hard_filter_fields", [])
+
+    assert "company_type" not in hard_filters, (
+        f"Profile company_type became hard filter in /chat! "
+        f"Hard filters: {hard_filters}. "
+        f"Expected: company_type should be soft (scoring boost only) since not mentioned in query."
+    )
+
+    # Print summary for debugging
+    print("\n" + "=" * 60)
+    print("CHAT PROFILE FIELDS SOFT FILTER TEST")
+    print("=" * 60)
+    print(f"Query: 'AI companies in London' (explicit: industry, location)")
+    print(f"Profile: target_company_type=startup (NOT in query)")
+    print(f"Hard filters: {hard_filters}")
+    print(f"Soft preferences: {result.retrieval_metadata.get('soft_preferences', {})}")
+    print(f"PASS: company_type NOT in hard filters")
+    print("=" * 60)
+
+
+@pytest.mark.asyncio
+async def test_chat_explicit_fields_do_become_hard_filters():
+    """
+    Invariant: Explicit query fields = hard filters.
+
+    SCENARIO: /chat query that explicitly mentions visa sponsorship.
+
+    EXPECTED: visa_sponsorship should be tracked in explicit_fields.
+    Tier A companies should have visa-sponsored matching jobs.
+    """
+    from services.search.core_search_service import execute_core_search, CoreSearchInput
+
+    search_input = CoreSearchInput(
+        normalized_fields={
+            "target_industry": "artificial_intelligence",
+            "location": "london",
+            "visa_sponsorship": True
+        },
+        normalized_keys={"target_industry": "artificial_intelligence", "location": "london"},
+        explicit_fields={"target_industry", "location", "visa_sponsorship"}  # Visa is explicit
+    )
+
+    result = await execute_core_search(
+        search_input=search_input,
+        mode="chat",
+        user_profile={},
+        limit=10,
+        thread_id="test_invariant_explicit_visa"
+    )
+
+    assert result.success, f"Search should succeed, got error: {result.error}"
+
+    # ============================================================
+    # INVARIANT 1: visa_sponsorship SHOULD be tracked as explicit
+    # ============================================================
+    explicit_fields = result.retrieval_metadata.get("explicit_fields", [])
+
+    assert "visa_sponsorship" in explicit_fields, (
+        f"Explicit visa_sponsorship not tracked! "
+        f"Explicit fields: {explicit_fields}. "
+        f"Expected: visa_sponsorship should be in explicit_fields when user mentions it."
+    )
+
+    # ============================================================
+    # INVARIANT 2: Tier A companies should have visa-sponsored matching jobs
+    # ============================================================
+    tier_a_companies = [c for c in result.companies if c.get("tier") == "A"]
+
+    violations = []
+    for company in tier_a_companies:
+        matching_jobs = company.get("matching_jobs", [])
+        if matching_jobs:
+            # At least one matching job should have visa sponsorship
+            has_visa_job = any(job.get("visa_sponsorship") for job in matching_jobs)
+            if not has_visa_job:
+                violations.append(company.get("name", "Unknown"))
+
+    # Only assert if we have Tier A companies with matching_jobs populated
+    if tier_a_companies and any(c.get("matching_jobs") for c in tier_a_companies):
+        assert not violations, (
+            f"Tier A companies with no visa-sponsored jobs: {violations}. "
+            f"When visa is explicit, Tier A should only have companies with visa-sponsored matching jobs."
+        )
+
+    # Print summary for debugging
+    print("\n" + "=" * 60)
+    print("CHAT EXPLICIT FIELDS HARD FILTER TEST")
+    print("=" * 60)
+    print(f"Query: 'AI companies in London with visa sponsorship'")
+    print(f"Explicit fields: {explicit_fields}")
+    print(f"Tier A companies: {len(tier_a_companies)}")
+    print(f"PASS: visa_sponsorship tracked as explicit")
+    print("=" * 60)
+
+
+@pytest.mark.asyncio
+async def test_browse_industry_location_are_hard_filters():
+    """
+    Invariant: /browse uses industry+location from profile as hard filters.
+
+    SCENARIO: /browse with profile industry=AI and location=London.
+
+    EXPECTED: industry and location should be in hard_filter_fields.
+    These define the search space for /browse.
+    """
+    from services.search.core_search_service import execute_core_search, CoreSearchInput
+
+    profile = {
+        "target_industry": "artificial_intelligence",
+        "target_location": "london"
+    }
+
+    search_input = CoreSearchInput(
+        normalized_fields={"target_industry": "artificial_intelligence", "location": "london"},
+        normalized_keys={"target_industry": "artificial_intelligence", "location": "london"},
+        explicit_fields=set()  # From profile, not UI
+    )
+
+    result = await execute_core_search(
+        search_input=search_input,
+        mode="browse",
+        user_profile=profile,
+        limit=10,
+        thread_id="test_invariant_browse_hard"
+    )
+
+    assert result.success, f"Search should succeed, got error: {result.error}"
+
+    # ============================================================
+    # INVARIANT: industry and location should be in hard filters
+    # ============================================================
+    hard_filters = result.retrieval_metadata.get("hard_filter_fields", [])
+
+    industry_is_hard = "industry" in hard_filters or "target_industry" in hard_filters
+    location_is_hard = "location" in hard_filters
+
+    assert industry_is_hard, (
+        f"Industry should be hard filter for /browse. Hard filters: {hard_filters}. "
+        f"Expected: Profile industry defines search space → hard filter."
+    )
+
+    assert location_is_hard, (
+        f"Location should be hard filter for /browse. Hard filters: {hard_filters}. "
+        f"Expected: Profile location defines search space → hard filter."
+    )
+
+    # Print summary for debugging
+    print("\n" + "=" * 60)
+    print("BROWSE INDUSTRY+LOCATION HARD FILTER TEST")
+    print("=" * 60)
+    print(f"Profile: industry=AI, location=London")
+    print(f"Hard filters: {hard_filters}")
+    print(f"Result: {len(result.companies)} companies returned")
+    print(f"PASS: industry and location are hard filters for /browse")
+    print("=" * 60)
+
+
+@pytest.mark.asyncio
+async def test_hard_filter_fields_metadata_exposed():
+    """
+    Invariant: retrieval_metadata.hard_filter_fields is always populated.
+
+    This is a guardrail test to ensure the metadata is exposed for debugging
+    and testing purposes.
+    """
+    from services.search.core_search_service import execute_core_search, CoreSearchInput
+
+    search_input = CoreSearchInput(
+        normalized_fields={"target_industry": "technology", "location": "london"},
+        normalized_keys={"target_industry": "technology", "location": "london"},
+        explicit_fields={"target_industry", "location"}
+    )
+
+    result = await execute_core_search(
+        search_input=search_input,
+        mode="chat",
+        user_profile={},
+        limit=5,
+        thread_id="test_metadata_exposed"
+    )
+
+    assert result.success, f"Search should succeed, got error: {result.error}"
+
+    # ============================================================
+    # INVARIANT: hard_filter_fields metadata should be present
+    # ============================================================
+    assert "hard_filter_fields" in result.retrieval_metadata, (
+        "retrieval_metadata.hard_filter_fields is missing! "
+        "This metadata is required for debugging and testing."
+    )
+
+    hard_filters = result.retrieval_metadata["hard_filter_fields"]
+    assert isinstance(hard_filters, list), (
+        f"hard_filter_fields should be a list, got {type(hard_filters)}"
+    )
+
+    print("\n" + "=" * 60)
+    print("METADATA EXPOSURE TEST")
+    print("=" * 60)
+    print(f"hard_filter_fields: {hard_filters}")
+    print(f"explicit_fields: {result.retrieval_metadata.get('explicit_fields', [])}")
+    print(f"mode: {result.retrieval_metadata.get('mode')}")
+    print("PASS: hard_filter_fields metadata is exposed")
+    print("=" * 60)
