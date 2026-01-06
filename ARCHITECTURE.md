@@ -1,10 +1,12 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 6.0 (Services-First Architecture)
-**Last Updated:** 2025-01-05
+**Version:** 6.1 (Services-First Architecture)
+**Last Updated:** 2025-01-06
 **Status:** Production-Ready ✅ Fully Audited
 
-> **Architecture Update (2025-01-05):** Migrated from domain-separated to services-first architecture. All business logic consolidated in `services/` (~12,000 LOC). The `domains/` directory has been eliminated.
+> **Architecture Update (2025-01-06):** Added unified search pipeline (`core_search_service.py`). Both `/chat` and `/browse` now use identical retrieval chain with three-tier classification (A/B/C).
+>
+> **Previous (2025-01-05):** Migrated from domain-separated to services-first architecture. All business logic consolidated in `services/` (~15,000 LOC). The `domains/` directory was eliminated.
 
 ---
 
@@ -746,6 +748,83 @@ See **Section 5.3** for the state contract (ConversationState field ownership).
 | Base score | 0.20 | Always applied |
 
 **Match Thresholds:** Excellent ≥0.85 | Good ≥0.70 | Decent ≥0.55 | Poor ≥0.40
+
+### 5.8.1 Unified Search Pipeline (v6.1)
+
+Both `/chat` and `/browse` endpoints now use the same core search pipeline:
+
+```
+UNIFIED SEARCH PIPELINE (core_search_service.py)
+════════════════════════════════════════════════
+
+/chat endpoint ──┐
+                 │
+                 ├──► execute_core_search()
+                 │         │
+/browse endpoint─┘         ▼
+                    ┌──────────────────┐
+                    │ Input Shaping    │
+                    │ • Extract fields │
+                    │ • Merge profile  │
+                    │ • Set explicit[] │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │ retrieve_        │
+                    │ companies()      │
+                    │ (max 150 results)│
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │ apply_hard_      │
+                    │ filters()        │
+                    │ • visa_required  │
+                    │ • career_level   │
+                    │ • work_arrange   │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │ score_and_rank() │
+                    │ job_matching_    │
+                    │ service.py       │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │ tier_classifica- │
+                    │ tion()           │
+                    │ ┌──────────────┐ │
+                    │ │ Tier A: Role │ │
+                    │ │ match + jobs │ │
+                    │ ├──────────────┤ │
+                    │ │ Tier B: Jobs │ │
+                    │ │ but no match │ │
+                    │ ├──────────────┤ │
+                    │ │ Tier C: No   │ │
+                    │ │ active jobs  │ │
+                    │ └──────────────┘ │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                      Tiered Results
+```
+
+**Three-Tier Classification Contract:**
+- **Tier A**: Explicit filters + matching jobs for role criteria
+- **Tier B**: Explicit filters + jobs but NO role match
+- **Tier C**: Explicit filters + NO active jobs
+
+**Explicit Fields Pattern:**
+- `/chat`: `extraction_metadata.explicit_fields + sticky_context.explicit_when_set`
+- `/browse`: UI-selected filters are explicit, profile-derived are not
+
+**Key Files:**
+- `backend/services/core_search_service.py` - Unified entry point
+- `backend/services/job_matching_service.py` - Role matching and scoring
+- `backend/services/company_tiering_service.py` - Tier classification
 
 **Field-Weighted Text Scoring (v5.0):**
 
@@ -1500,7 +1579,7 @@ frontend/components/
 
 ## 10. Services Architecture
 
-The `/backend/services/` directory contains **10 service files** (~6,800 lines of code) providing core business logic.
+The `/backend/services/` directory contains **24 service files** (~15,000 lines of code) providing core business logic.
 
 ### 10.1 Services Inventory (Complete)
 
@@ -1820,40 +1899,21 @@ backend/
 │   │   ├── filter_context.py        # Filter orchestration
 │   │   ├── clarify_user.py          # Clarification orchestration
 │   │   └── generate_response.py     # Response orchestration
-│   └── nodes/                       # Legacy shims (re-export from domains/)
-│       └── ...
-├── domains/                         # DOMAIN LAYER (15 files)
-│   ├── __init__.py                  # Re-exports all domain functions
-│   ├── conversation/                # Conversation domain (9 files)
-│   │   ├── turn_classification.py   # ONLY pure domain logic (no LangGraph!)
-│   │   ├── routing.py               # Hybrid intelligent routing
-│   │   ├── action_inference.py      # Multi-factor action inference
-│   │   ├── semantic_analysis.py     # Pattern matching, dimension detection
-│   │   ├── context_memory.py        # Context pollution prevention
-│   │   ├── context_filter.py        # Filter shown companies
-│   │   ├── reference_resolution.py  # Resolve "the second one" references
-│   │   ├── user_identity.py         # Returning user detection
-│   │   └── state_lifecycle.py       # Turn state management
-│   ├── response/                    # Response domain (4 files)
-│   │   ├── response.py              # Context-aware response generation
-│   │   ├── clarification.py         # Clarification question generation
-│   │   ├── enrichment.py            # Company enrichment, match reasons
-│   │   └── feedback.py              # Feedback processing, metrics
-│   ├── nlu/                         # NLU domain (facade only)
-│   │   └── __init__.py              # Re-exports from graph/nodes/
-│   └── search/                      # Search domain (facade only)
-│       └── __init__.py              # Re-exports from graph/nodes/search/
-├── services/
+│   └── nodes/                       # Legacy wrappers (call services)
+├── services/                           # Business logic (24 modules, ~15K LOC)
+│   ├── core_search_service.py          # ★ Unified /chat + /browse pipeline
+│   ├── extraction_service.py           # Entity extraction (Gemini)
+│   ├── normalization_service.py        # Field normalization (ontology)
+│   ├── turn_classification_service.py  # Turn type classification
+│   ├── routing_service.py              # Hybrid routing decisions
+│   ├── response_service.py             # Response orchestration
 │   ├── company_display_service.py      # Chat: Format enriched data to text
 │   ├── company_enrichment_service.py   # Browse: Parallel enrichment with caching
-│   ├── company_tiering_service.py      # Tier A/B/C classification for companies
-│   ├── company_validation_service.py   # Validate company data integrity
-│   ├── positioning_advice_service.py   # Generate positioning advice (shared)
-│   ├── career_intelligence_service.py  # Compute skill gaps, career paths (shared)
-│   ├── career_graph_service.py         # P→I, I→P, P→I→P graph traversals
-│   ├── explainability_service.py       # Generate human-readable explanations
+│   ├── company_tiering_service.py      # Tier A/B/C classification
 │   ├── job_matching_service.py         # Job-to-profile matching logic
-│   └── portfolio_service.py
+│   ├── career_intelligence_service.py  # Compute skill gaps, career paths
+│   ├── career_graph_service.py         # P→I, I→P, P→I→P graph traversals
+│   └── [12 more services]              # See §10.1 for complete list
 ├── utils/
 │   ├── db_auth.py                   # Supabase operations (914 lines)
 │   ├── behavioral_analysis.py       # Cross-session behavior analysis
@@ -2149,11 +2209,12 @@ API DOCS:          http://localhost:8000/docs
 KEY FILES:
   Workflow:          backend/graph/workflow_v3.py (7 composite nodes)
   Orchestration:     backend/graph/nodes_v3/ (thin wrappers, no business logic)
-  Domain Logic:      backend/domains/ (pure business logic, framework-agnostic)
+  Business Logic:    backend/services/ (24 services, ~15K LOC - SSOT)
+  Unified Search:    backend/services/core_search_service.py (/chat + /browse)
   State Schema:      backend/graph/state.py
-  Turn Classification: backend/domains/conversation/turn_classification.py (SINGLE SOURCE!)
+  Turn Classification: backend/services/turn_classification_service.py (SINGLE SOURCE!)
   LLM Config:        backend/core/llm.py (NEVER duplicate genai.configure!)
-  Invariant Tests:   backend/tests/invariants/ (8 test files guard state/routing/imports)
+  Invariant Tests:   backend/tests/invariants/ (18 test files guard contracts)
 
 IMPORTANT RULES:
   1. ALWAYS activate venv before running Python
@@ -2192,7 +2253,8 @@ IMPORTANT RULES:
 | **Full Architecture Audit (v5.0)** | 2024-12-30 | Complete codebase audit, updated domains/services/utils/frontend docs |
 | **Field-Weighted Text Scoring** | 2024-12-31 | Elasticsearch BM25F-style scoring: name=100%, industries=80%, desc+producer=60%, desc=30% |
 | **Search Dead Code Removal** | 2024-12-31 | Removed ~2,500 lines: orphaned strategies/ folder, disabled semantic/broad_search |
-| **Services-First Architecture (v6.0)** | 2025-01-05 | Eliminated `domains/`, consolidated logic in `services/` (~12,000 LOC), stateless typed results |
+| **Services-First Architecture (v6.0)** | 2025-01-05 | Eliminated `domains/`, consolidated logic in `services/` (~15,000 LOC), stateless typed results |
+| **Unified Search Pipeline (v6.1)** | 2025-01-06 | `core_search_service.py` unifies /chat and /browse; explicit field tracking; three-tier classification (A/B/C) |
 
 ### 14.2 Key Bug Fixes
 
@@ -2321,36 +2383,40 @@ backend/_deprecated/
 
 ### Node Implementation Layer (`backend/graph/nodes_v3/`)
 
-Each composite node delegates to domain business logic:
+Each composite node delegates to services (stateless, typed results):
 
-| Node File | Main Export | Delegates To |
-|-----------|-------------|--------------|
-| `ingest_and_prepare.py` | `ingest_and_prepare()` | `domains/conversation/user_identity.py`, `state_lifecycle.py` |
-| `extract_and_normalize.py` | `extract_and_normalize()` | `core/llm.py`, `core/ontology_cache.py` |
-| `decide_route.py` | `decide_route()` | `domains/conversation/routing.py`, `turn_classification.py` |
-| `execute_search.py` | `execute_search()` | Supabase queries, `services/company_tiering_service.py` |
-| `filter_context.py` | `filter_context()` | `domains/conversation/context_filter.py` |
-| `clarify_user.py` | `clarify_user()` | `domains/response/clarification.py` |
-| `generate_response.py` | `generate_response()` | `domains/response/response.py`, `services/company_display_service.py` |
+| Node File | Main Export | Delegates To (services/) |
+|-----------|-------------|--------------------------|
+| `ingest_and_prepare.py` | `ingest_and_prepare()` | `user_service.py` |
+| `extract_and_normalize.py` | `extract_and_normalize()` | `extraction_service.py`, `normalization_service.py` |
+| `decide_route.py` | `decide_route()` | `routing_service.py`, `turn_classification_service.py` |
+| `execute_search.py` | `execute_search()` | `core_search_service.py`, `company_tiering_service.py` |
+| `filter_context.py` | `filter_context()` | `filter_service.py` |
+| `clarify_user.py` | `clarify_user()` | `response_service.py` |
+| `generate_response.py` | `generate_response()` | `response_service.py`, `company_display_service.py` |
 
-### Domain Business Logic (`backend/domains/`)
+### Services Business Logic (`backend/services/`)
 
-**conversation/** (9 files):
-- **`turn_classification.py`** - Classify turn type (search, filter, clarify, general)
-- **`routing.py`** - Route decisions based on turn type and context
-- **`context_memory.py`** - Manage conversation context and history
-- **`context_filter.py`** - Filter existing results by new criteria
-- **`reference_resolution.py`** - Resolve "these", "those", pronouns
-- **`action_inference.py`** - Infer user intent from message
-- **`semantic_analysis.py`** - Semantic parsing of user input
-- **`user_identity.py`** - User identification and returning user detection
-- **`state_lifecycle.py`** - State initialization and cleanup
+All business logic consolidated in services (v6.0). Key services:
 
-**response/** (4 files):
-- **`response.py`** - Generate contextual responses
-- **`clarification.py`** - Generate clarification requests
-- **`enrichment.py`** - Enrich search results
-- **`feedback.py`** - Process user feedback
+**Conversation Services:**
+- **`turn_classification_service.py`** - Classify turn type (1,100+ LOC)
+- **`routing_service.py`** - Hybrid routing decisions
+- **`context_memory_service.py`** - Context and conversation memory
+- **`filter_service.py`** - Filter existing results by new criteria
+- **`reference_resolution_service.py`** - Resolve "these", "those" references
+- **`action_inference_service.py`** - Infer user intent from message
+- **`semantic_analysis_service.py`** - Semantic parsing of user input
+
+**Search Services:**
+- **`core_search_service.py`** - Unified /chat + /browse pipeline
+- **`job_matching_service.py`** - Job-to-profile matching
+- **`company_tiering_service.py`** - A/B/C tier classification
+
+**Response Services:**
+- **`response_service.py`** - Response orchestration
+- **`company_display_service.py`** - Format companies for display
+- **`company_enrichment_service.py`** - LLM enrichment with caching
 
 ### Configuration & Middleware
 
