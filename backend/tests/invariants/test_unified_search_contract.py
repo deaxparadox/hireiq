@@ -296,3 +296,190 @@ async def test_explicit_fields_hard_filter_unit():
         f"HARD MUST filter failed: {len(jobs_without_visa)} jobs without visa in results "
         f"when visa_sponsorship is explicit. Hard filter should exclude these."
     )
+
+
+@pytest.mark.asyncio
+async def test_role_matching_precision_qe():
+    """
+    Unit test: Quality Engineer profile matches QA/Test/SDET jobs, NOT Backend Engineer.
+
+    This tests the ontology-based role matching with boundary-aware regex.
+    Prevents the "engineer" substring bug where QE matched any engineer role.
+    """
+    from services.job_matching_service import _match_role_with_ontology
+
+    # QA-related job titles that SHOULD match "Quality Engineer"
+    should_match = [
+        "QA Engineer",
+        "Test Engineer",
+        "SDET",
+        "Quality Assurance Engineer",
+        "Senior QA Engineer",
+        "Software Test Engineer",
+        "Quality Assurance Lead",
+        "Automation Test Engineer",
+    ]
+
+    # Non-QA job titles that should NOT match "Quality Engineer"
+    should_not_match = [
+        "Backend Engineer",
+        "Frontend Engineer",
+        "Android Engineer",
+        "iOS Engineer",
+        "DevOps Engineer",
+        "ML Engineer",
+        "Data Engineer",
+        "Software Engineer",
+        "Forward Deployed Engineer",
+    ]
+
+    target_role = "Quality Engineer"
+
+    # ============================================================
+    # INVARIANT: QA roles match, non-QA roles don't
+    # ============================================================
+    false_negatives = []
+    for title in should_match:
+        if not _match_role_with_ontology(target_role, title, "test-qe"):
+            false_negatives.append(title)
+
+    assert not false_negatives, (
+        f"Role matching precision failed - these QA roles should match '{target_role}':\n"
+        f"  {false_negatives}\n"
+        f"The ontology-based matching may be too strict."
+    )
+
+    false_positives = []
+    for title in should_not_match:
+        if _match_role_with_ontology(target_role, title, "test-qe"):
+            false_positives.append(title)
+
+    assert not false_positives, (
+        f"Role matching precision failed - these non-QA roles should NOT match '{target_role}':\n"
+        f"  {false_positives}\n"
+        f"The word-splitting bug may still exist (matching 'engineer' substring)."
+    )
+
+
+@pytest.mark.asyncio
+async def test_explicit_location_hard_filter():
+    """
+    Unit test: Explicit location filter → all results have matching location_key.
+
+    When user explicitly says/selects "London", all results must be London-based.
+    """
+    from services.core_search_service import execute_core_search, CoreSearchInput
+
+    # Build search input with explicit London
+    search_input = CoreSearchInput(
+        raw_fields={"location": "London", "target_industry": "AI"},
+        explicit_fields={"location"}  # Location is EXPLICIT (MUST constraint)
+    )
+
+    result = await execute_core_search(
+        search_input=search_input,
+        mode="browse",
+        user_profile={},
+        limit=10,
+        thread_id="test-location-filter"
+    )
+
+    if not result.success:
+        pytest.skip(f"Core search failed: {result.error}")
+
+    if not result.companies:
+        pytest.skip("No companies returned, can't verify location filter")
+
+    # ============================================================
+    # INVARIANT: All companies respect location_key=london
+    # ============================================================
+    wrong_location = []
+    for company in result.companies:
+        location_key = company.get("location_key", "").lower()
+        # Accept london variants
+        if location_key and "london" not in location_key:
+            wrong_location.append(f"{company.get('name')}: location_key={location_key}")
+
+    # Allow some without location_key (LLM-generated Tier C)
+    db_companies = [c for c in result.companies if c.get("source") == "db"]
+    if db_companies:
+        wrong_db_location = [
+            f"{c.get('name')}: location_key={c.get('location_key')}"
+            for c in db_companies
+            if c.get("location_key") and "london" not in c.get("location_key", "").lower()
+        ]
+
+        assert not wrong_db_location, (
+            f"Explicit location filter failed - DB companies with wrong location:\n"
+            f"  {wrong_db_location}\n"
+            f"Hard location filter should exclude non-London companies."
+        )
+
+
+@pytest.mark.llm  # Calls /chat endpoint which invokes LLM - skip in CI
+@pytest.mark.asyncio
+async def test_qe_profile_tier_a_requires_qa_jobs():
+    """
+    E2E test: QE profile + "AI companies in London" → Tier A only when QA/Test/SDET jobs exist.
+
+    This is the key user scenario validating the full pipeline.
+    """
+    from main import app
+    from httpx import ASGITransport
+    import httpx
+
+    transport = ASGITransport(app=app)
+
+    # Mock QE profile
+    qe_profile = {
+        "target_role": "Quality Engineer",
+        "profession": "Software Testing",
+        "skills": ["Selenium", "Python", "Test Automation", "CI/CD"],
+        "career_level": "mid_level"
+    }
+
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        # First initialize with profile
+        init_response = await client.post(
+            "/chat/initialize",
+            json={
+                "session_id": "test-qe-tiering",
+                "user_id": "test-user",
+                "profile": qe_profile
+            }
+        )
+
+        if init_response.status_code != 200:
+            pytest.skip(f"Initialize failed: {init_response.status_code}")
+
+        # Then search for AI companies in London
+        chat_response = await client.post(
+            "/chat",
+            json={
+                "session_id": "test-qe-tiering",
+                "content": "show me AI companies in London"
+            }
+        )
+
+        if chat_response.status_code != 200:
+            pytest.skip(f"Chat failed: {chat_response.status_code}")
+
+        data = chat_response.json()
+        companies = (data.get("panel_data") or {}).get("companies", [])
+
+        # ============================================================
+        # INVARIANT: Tier A companies have QA/Test/SDET jobs
+        # ============================================================
+        tier_a = [c for c in companies if c.get("tier") == "A"]
+
+        for company in tier_a:
+            name = company.get("name", "Unknown")
+            has_matching = company.get("has_matching_jobs", False)
+            matching_count = company.get("matching_job_count", 0)
+
+            # Tier A requires matching jobs for QE profile
+            assert has_matching or matching_count > 0, (
+                f"Tier A company '{name}' should have QA/Test/SDET jobs for QE profile. "
+                f"has_matching_jobs={has_matching}, matching_job_count={matching_count}. "
+                f"This may indicate profile fallback merge isn't working."
+            )

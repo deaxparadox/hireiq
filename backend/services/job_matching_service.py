@@ -52,6 +52,100 @@ STOPWORDS: Set[str] = {
 }
 
 
+# ============================================================================
+# ROLE MATCHING WITH ONTOLOGY SYNONYMS
+# Replaces naive word-splitting with semantic role matching.
+# Uses profession ontology + boundary-aware regex for precision.
+# ============================================================================
+
+def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str = "unknown") -> bool:
+    """
+    Match job title against role using profession ontology synonyms.
+
+    Uses boundary-aware matching (\b...\b regex) to prevent false positives.
+
+    Example: "Quality Engineer" matches:
+    - "QA Engineer" ✓ (synonym)
+    - "Test Engineer" ✓ (synonym)
+    - "SDET" ✓ (synonym)
+    - "Quality Assurance Lead" ✓ (contains synonym phrase)
+
+    Does NOT match:
+    - "Backend Engineer" ✗ (no semantic relation)
+    - "Android Engineer" ✗ (no semantic relation)
+
+    Args:
+        target_role: User's target role (e.g., "Quality Engineer")
+        job_title: Job title to match against
+        thread_id: For logging
+
+    Returns:
+        True if job title semantically matches the target role
+    """
+    if not target_role or not job_title:
+        return False
+
+    job_title_lower = job_title.lower()
+    target_role_lower = target_role.lower()
+
+    # Fast path: exact role match
+    if target_role_lower in job_title_lower:
+        return True
+
+    try:
+        # Get ontology synonyms for semantic expansion
+        from core.ontology_cache import get_cache
+
+        cache = get_cache()
+        expanded_terms = cache.get_synonyms_for_term(target_role, "profession")
+        # e.g., ["Quality Engineer", "QA Engineer", "Test Engineer", "quality assurance engineer"]
+
+        if expanded_terms and len(expanded_terms) > 1:
+            # Ontology found synonyms - use them for matching
+            for term in expanded_terms:
+                term_lower = term.lower()
+                # Use boundary-aware regex for phrase matching
+                # This prevents "engineer" from matching all engineer roles
+                pattern = r'\b' + re.escape(term_lower) + r'\b'
+                if re.search(pattern, job_title_lower):
+                    logger.debug(f"[{thread_id}] Role match via ontology: '{term}' in '{job_title}'")
+                    return True
+            return False
+
+    except Exception as e:
+        logger.debug(f"[{thread_id}] Ontology lookup failed for '{target_role}': {e}")
+
+    # Fallback: boundary-aware exact phrase match (no word splitting!)
+    # Use regex \b to ensure we match whole phrases, not substrings
+    pattern = r'\b' + re.escape(target_role_lower) + r'\b'
+    if re.search(pattern, job_title_lower):
+        return True
+
+    # Special handling for QA/Testing roles - these have known synonyms
+    # even if ontology lookup fails
+    qa_terms = {
+        "quality engineer", "qa engineer", "test engineer", "sdet",
+        "quality assurance", "qa", "software test", "automation engineer",
+        "test automation", "qa analyst", "testing engineer", "qe"
+    }
+
+    # Check if target role is QA-related
+    is_qa_role = any(qa_term in target_role_lower for qa_term in qa_terms)
+
+    if is_qa_role:
+        # For QA roles, only match QA-related job titles
+        for qa_term in qa_terms:
+            pattern = r'\b' + re.escape(qa_term) + r'\b'
+            if re.search(pattern, job_title_lower):
+                logger.debug(f"[{thread_id}] QA role match: '{qa_term}' in '{job_title}'")
+                return True
+        return False
+
+    # For non-QA roles, don't do word-splitting fallback
+    # This prevents "engineer" from matching everything
+    return False
+
+
 def extract_keywords(text: str, max_keywords: int = 6) -> List[str]:
     """
     Extract meaningful keywords from text, filtering stopwords.
@@ -781,12 +875,11 @@ def _score_jobs_by_context(
         reasons = []
 
         # 1. Role/profession match (2 points)
+        # Uses ontology synonyms + boundary-aware regex for precision
+        # "Quality Engineer" matches "QA Engineer", "SDET" but NOT "Backend Engineer"
         if target_role:
-            job_title = str(job.get("title", "")).lower()
-            target_role_lower = str(target_role).lower()
-            if target_role_lower in job_title or any(
-                word in job_title for word in target_role_lower.split()
-            ):
+            job_title = str(job.get("title", ""))
+            if _match_role_with_ontology(target_role, job_title, thread_id):
                 score += 2
                 reasons.append("role match")
 

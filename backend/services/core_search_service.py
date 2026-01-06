@@ -158,6 +158,43 @@ async def execute_core_search(
             "_mode": mode,
         }
 
+        # ============================================================
+        # STEP 2.5: PROFILE FALLBACK MERGE (single source of truth)
+        # Extracted/normalized fields OVERRIDE profile fields.
+        # Profile fields fill in missing role/skills/level for tiering.
+        # This prevents "industry-focused => everything Tier A" bug when
+        # user query is broad but profile has role criteria.
+        # ============================================================
+        profile = user_profile or {}
+
+        # target_role: extracted > profile.target_role > profile.current_role
+        if not query_context.get("target_role"):
+            profile_role = profile.get("target_role") or profile.get("current_role")
+            if profile_role:
+                query_context["target_role"] = profile_role
+                logger.info(f"[{thread_id}] 📋 Profile fallback: target_role = {profile_role}")
+
+        # profession: extracted > profile.profession
+        if not query_context.get("profession"):
+            profile_profession = profile.get("profession")
+            if profile_profession:
+                query_context["profession"] = profile_profession
+                logger.info(f"[{thread_id}] 📋 Profile fallback: profession = {profile_profession}")
+
+        # skills: extracted > profile.skills
+        if not query_context.get("skills"):
+            profile_skills = profile.get("skills", [])
+            if profile_skills:
+                query_context["skills"] = profile_skills
+                logger.info(f"[{thread_id}] 📋 Profile fallback: skills = {len(profile_skills)} skills")
+
+        # career_level: extracted > profile.career_level
+        if not query_context.get("career_level"):
+            profile_level = profile.get("career_level")
+            if profile_level:
+                query_context["career_level"] = profile_level
+                logger.info(f"[{thread_id}] 📋 Profile fallback: career_level = {profile_level}")
+
         logger.info(f"[{thread_id}] Query context built: {list(query_context.keys())}")
 
         # ============================================================

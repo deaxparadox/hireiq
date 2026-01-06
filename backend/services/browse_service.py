@@ -2,20 +2,21 @@
 """
 Browse Service - Company Discovery and Retrieval
 
-UPDATED (2025-01-06): Restored proven retrieval logic with unified tiering.
+UPDATED (2025-01-06): Now uses UNIFIED core_search_service.py.
 
 Architecture:
-- Retrieval: Uses browse's proven multi-stage search (key-based + label fallback + text matching)
-- Tiering: Uses job_matching_service.py (SAME as /chat) for consistent Tier A/B/C
+- Retrieval + Scoring + Tiering: core_search_service.py (SAME as /chat)
 - Enrichment: Browse-specific post-processing
+- Input Shaping: UI filters → explicit_fields (MUST constraints)
 
-Design Decision (2025-01-06):
-The original browse retrieval with label fallback correctly finds companies like ElevenLabs
-via text matching in description/name fields. Routing through /chat's complex search pipeline
-(which expects full ConversationState) broke this functionality.
+CRITICAL: Both /chat and /browse now call execute_core_search().
+This is the SINGLE source of truth for search + tiering.
+No forked retrieval/scoring chains.
 
-Solution: Keep browse's proven retrieval, unify ONLY the tiering layer.
-This aligns with "Phase 1" of the unification plan: tier consistency for overlapping companies.
+Differences between modes:
+- /chat: explicit_fields from extraction (user said it in query)
+- /browse: explicit_fields from UI selection (user clicked it)
+- Profile fallback merge happens in core_search_service.py (single place)
 
 Usage:
     service = BrowseService()
@@ -33,6 +34,9 @@ Usage:
 from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional, Tuple, Set
 import logging
+
+# UNIFIED SEARCH: Single source of truth
+from services.core_search_service import execute_core_search, CoreSearchInput
 
 logger = logging.getLogger(__name__)
 
@@ -172,16 +176,19 @@ class BrowseService:
         enrichment_cache: Optional[Any] = None,
     ) -> BrowseResult:
         """
-        Browse companies using browse's proven retrieval + UNIFIED tiering.
+        Browse companies using UNIFIED core_search_service.
 
-        UPDATED (2025-01-06): Restored original retrieval logic that correctly finds
-        companies like ElevenLabs via text matching. Uses job_matching_service for
-        tiering to ensure tier consistency with /chat.
+        UPDATED (2025-01-06): Now uses same retrieval + scoring + tiering as /chat.
+        Single source of truth: execute_core_search().
 
         Architecture:
-        - Retrieval: Browse's multi-stage search (key-based → label fallback → text match)
-        - Scoring: Browse's profile-based match scoring
-        - Tiering: job_matching_service.py (SAME as /chat) for consistent Tier A/B/C
+        - Input Shaping: UI filters → explicit_fields (MUST constraints)
+        - Retrieval + Scoring + Tiering: core_search_service.py (SAME as /chat)
+        - Enrichment: Browse-specific post-processing
+
+        Key difference from /chat:
+        - /chat: explicit_fields from extraction (what user said)
+        - /browse: explicit_fields from UI selection (what user clicked)
 
         Args:
             limit: Max companies to return
@@ -197,80 +204,65 @@ class BrowseService:
             BrowseResult with companies and metadata
         """
         from datetime import datetime
-        from core.ontology_cache import get_ontology_cache
-        from utils.db_auth import db_auth_manager
 
         start_time = datetime.now()
         thread_id = f"browse_{user_id or 'anon'}"
 
-        logger.info(f"🔍 BrowseService.browse_companies called (PROVEN RETRIEVAL + UNIFIED TIERING)")
+        logger.info(f"🔍 BrowseService.browse_companies called (UNIFIED core_search_service)")
         logger.info(f"   - Params: limit={limit}, sort={sort}, industry={industry}, search={search}, enrich={enrich}")
 
         try:
-            # Get dependencies
-            ontology_cache = get_ontology_cache()
-            db_manager = db_auth_manager
-
-            if not db_manager or not db_manager.supabase:
-                logger.error(f"[{thread_id}] Database manager not available")
-                return BrowseResult(success=False, error_id="db_unavailable")
-
             # ============================================================
-            # STEP 1: Normalize search/industry term
+            # STEP 1: Build raw_fields and explicit_fields for /browse
+            # UI-selected filters → EXPLICIT (MUST constraints)
+            # Profile-derived fields → NOT explicit (PREFER, for scoring)
             # ============================================================
-            industry_key, normalized_term, normalization_metadata = self._normalize_search_term(
-                search=search,
-                industry=industry,
-                ontology_cache=ontology_cache
+            ui_filters = {
+                "industry": industry,
+                "search": search,
+                "sort": sort,
+            }
+
+            raw_fields, explicit_fields = _build_browse_explicitness(
+                ui_filters=ui_filters,
+                user_profile=user_profile or {}
             )
 
+            logger.info(f"[{thread_id}] Raw fields: {list(raw_fields.keys())}")
+            logger.info(f"[{thread_id}] Explicit fields (MUST): {explicit_fields}")
+
             # ============================================================
-            # STEP 2: Retrieve companies (browse's proven multi-stage search)
-            # This correctly finds ElevenLabs via text matching!
+            # STEP 2: Call UNIFIED search pipeline
+            # SAME function as /chat - single source of truth
+            # Profile fallback merge happens inside core_search_service
             # ============================================================
-            term_to_normalize = search or industry
-            filtered_companies, retrieval_method = await self._retrieve_companies(
-                industry_key=industry_key,
-                normalized_term=normalized_term,
-                term_to_normalize=term_to_normalize,
-                ontology_cache=ontology_cache,
-                db_manager=db_manager,
-                limit=limit,
-                sort=sort,
-                user_profile=user_profile
+            search_input = CoreSearchInput(
+                raw_fields=raw_fields,
+                explicit_fields=explicit_fields
             )
 
-            logger.info(f"[{thread_id}] Retrieved {len(filtered_companies)} companies via {retrieval_method}")
-
-            # ============================================================
-            # STEP 3: Apply match scoring (profile-based)
-            # ============================================================
-            company_scores = {}
-            score_range = None
-
-            if user_profile and sort == 'best_match' and filtered_companies:
-                filtered_companies, company_scores, score_range = self._apply_match_scoring(
-                    companies=filtered_companies,
-                    user_profile=user_profile
-                )
-
-            # ============================================================
-            # STEP 4: Apply UNIFIED tiering via job_matching_service
-            # This ensures tier consistency with /chat endpoint
-            # ============================================================
-            tiered_companies, tier_distribution = await self._apply_unified_tiering(
-                companies=filtered_companies,
-                search=search,
-                industry=industry,
-                sort=sort,
-                normalized_term=normalized_term,
+            result = await execute_core_search(
+                search_input=search_input,
+                mode="browse",
                 user_profile=user_profile,
                 limit=limit,
                 thread_id=thread_id
             )
 
+            if not result.success:
+                logger.error(f"[{thread_id}] Core search failed: {result.error}")
+                return BrowseResult(success=False, error_id=result.error or "search_failed")
+
+            tiered_companies = result.companies
+            tier_distribution = result.tier_distribution
+
+            logger.info(
+                f"[{thread_id}] Core search returned {len(tiered_companies)} companies "
+                f"(A={tier_distribution['A']}, B={tier_distribution['B']}, C={tier_distribution['C']})"
+            )
+
             # ============================================================
-            # STEP 5: Apply enrichment (optional)
+            # STEP 3: Apply enrichment (browse-specific, optional)
             # ============================================================
             should_enrich = enrich and user_id and user_profile
             if should_enrich and tiered_companies:
@@ -282,15 +274,19 @@ class BrowseService:
                 )
 
             # ============================================================
-            # STEP 6: Transform to frontend format
+            # STEP 4: Transform to frontend format
             # ============================================================
             transformed_companies = self._transform_companies(
                 companies=tiered_companies,
-                company_scores=company_scores,
+                company_scores={},  # Scoring now done in core_search_service
                 sort=sort
             )
 
             processing_time = (datetime.now() - start_time).total_seconds()
+
+            # Extract normalized term from result metadata
+            normalized_term = result.normalized_fields.get("target_industry")
+            industry_key = result.retrieval_metadata.get("industry_key")
 
             return BrowseResult(
                 success=True,
@@ -300,8 +296,8 @@ class BrowseService:
                 enriched=should_enrich,
                 normalized_term=normalized_term,
                 industry_key=industry_key,
-                retrieval_method=retrieval_method,
-                score_range=score_range,
+                retrieval_method="unified_core_search",
+                score_range=None,
                 processing_time=processing_time
             )
 
