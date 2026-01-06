@@ -406,7 +406,8 @@ async def _search_supabase_multi_strategy(
             for company in companies:
                 company["search_strategy"] = strategy
                 company["strategy_weight"] = SEARCH_STRATEGIES.get(strategy, {}).get("weight", 0.5)
-            
+                company["source"] = "db"  # Tag as DB source for validation pipeline
+
             all_companies.extend(companies)
             
             logger.info(f"✅ [{thread_id}] Strategy {strategy}: {len(companies)} results in {strategy_time:.3f}s")
