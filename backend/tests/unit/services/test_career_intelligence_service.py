@@ -5,7 +5,7 @@ Tests skill gap analysis, career path projection, and industry fit scoring
 
 import pytest
 from unittest.mock import Mock, patch
-from services.career_intelligence_service import (
+from services.intelligence.career_intelligence_service import (
     compute_skill_gap,
     compute_career_path,
     compute_industry_fit,

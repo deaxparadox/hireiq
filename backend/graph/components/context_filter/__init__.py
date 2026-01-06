@@ -15,7 +15,7 @@ Service: services/filter_service.py
 from graph.state import ConversationState
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from services.filter_service import get_filter_service, FilterResult
+from services.search.filter_service import get_filter_service, FilterResult
 import logging
 from typing import Dict, List, Any
 

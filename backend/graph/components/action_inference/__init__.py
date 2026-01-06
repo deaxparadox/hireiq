@@ -16,7 +16,7 @@ from graph.state import ConversationState, ActionType, initialize_trajectory, in
 from graph.state import update_trajectory, get_context_summary
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from services.action_inference_service import get_action_inference_service, ActionInferenceResult
+from services.conversation.action_inference_service import get_action_inference_service, ActionInferenceResult
 import logging
 from typing import Dict, Any
 from datetime import datetime

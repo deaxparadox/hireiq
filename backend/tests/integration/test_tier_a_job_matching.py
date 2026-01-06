@@ -26,7 +26,7 @@ class TestTierClassification:
 
     def test_company_with_jobs_is_tier_a(self):
         """Company from DB with matching jobs should be Tier A."""
-        from services.company_tiering_service import assign_tier_label
+        from services.tiering.company_tiering_service import assign_tier_label
 
         company = {
             "id": "123",  # Must have id for DB classification
@@ -41,7 +41,7 @@ class TestTierClassification:
 
     def test_company_without_jobs_is_tier_b(self):
         """Company from DB without matching jobs should be Tier B."""
-        from services.company_tiering_service import assign_tier_label
+        from services.tiering.company_tiering_service import assign_tier_label
 
         company = {
             "id": "456",  # Must have id for DB classification
@@ -56,7 +56,7 @@ class TestTierClassification:
 
     def test_llm_generated_company_is_tier_c(self):
         """LLM-generated company should be Tier C."""
-        from services.company_tiering_service import assign_tier_label
+        from services.tiering.company_tiering_service import assign_tier_label
 
         company = {
             "name": "AICompany",
@@ -70,7 +70,7 @@ class TestTierClassification:
 
     def test_tier_a_requires_matching_jobs(self):
         """Tier A requires has_matching_jobs=True."""
-        from services.company_tiering_service import assign_tier_label
+        from services.tiering.company_tiering_service import assign_tier_label
 
         company = {
             "id": "789",
@@ -154,7 +154,7 @@ class TestJobRelevanceScoring:
 
     def test_compute_job_relevance_reason_basic(self):
         """Job relevance reason should be computed."""
-        from services.job_matching_service import compute_job_relevance_reason
+        from services.search.job_matching_service import compute_job_relevance_reason
 
         job = {
             "title": "Data Scientist",
@@ -179,7 +179,7 @@ class TestJobRelevanceScoring:
 
     def test_compute_job_relevance_reason_with_skills_match(self):
         """Job relevance should mention skill overlap."""
-        from services.job_matching_service import compute_job_relevance_reason
+        from services.search.job_matching_service import compute_job_relevance_reason
 
         job = {
             "title": "Python Developer",
@@ -379,7 +379,7 @@ class TestSourceNormalization:
 
     def test_normalize_database_source(self):
         """Various database source strings normalize to 'db'."""
-        from services.company_tiering_service import _normalize_source
+        from services.tiering.company_tiering_service import _normalize_source
 
         # Known DB variants return 'db'
         assert _normalize_source("database") == "db"
@@ -388,7 +388,7 @@ class TestSourceNormalization:
 
     def test_normalize_llm_source(self):
         """Explicit LLM source strings normalize to 'llm'."""
-        from services.company_tiering_service import _normalize_source
+        from services.tiering.company_tiering_service import _normalize_source
 
         # Only llm and llm_generated are explicit LLM sources
         assert _normalize_source("llm") == "llm"
@@ -396,14 +396,14 @@ class TestSourceNormalization:
 
     def test_grounded_search_is_db(self):
         """grounded_search is treated as DB source (has provenance)."""
-        from services.company_tiering_service import _normalize_source
+        from services.tiering.company_tiering_service import _normalize_source
 
         # grounded_search is in DB variants for backward compatibility
         assert _normalize_source("grounded_search") == "db"
 
     def test_unknown_source_without_id_is_llm(self):
         """Unknown source without company_id defaults to 'llm'."""
-        from services.company_tiering_service import _normalize_source
+        from services.tiering.company_tiering_service import _normalize_source
 
         # Unknown sources (gemini, gpt, etc.) without company_id default to LLM
         assert _normalize_source("unknown") == "llm"
@@ -412,7 +412,7 @@ class TestSourceNormalization:
 
     def test_unknown_source_with_id_is_db(self):
         """Unknown source WITH company_id becomes 'db' (trust the ID)."""
-        from services.company_tiering_service import _normalize_source
+        from services.tiering.company_tiering_service import _normalize_source
 
         # has_company_id=True makes unknown sources trust the ID
         assert _normalize_source("unknown", has_company_id=True) == "db"
@@ -420,7 +420,7 @@ class TestSourceNormalization:
 
     def test_explicit_llm_source_stays_llm(self):
         """Explicit LLM sources stay LLM even with company_id."""
-        from services.company_tiering_service import _normalize_source
+        from services.tiering.company_tiering_service import _normalize_source
 
         # Only 'llm' and 'llm_generated' are explicit - they stay LLM
         assert _normalize_source("llm", has_company_id=True) == "llm"

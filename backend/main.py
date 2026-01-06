@@ -11,8 +11,8 @@ try:
     import graph.components.search.search_engine as search_legacy
     import graph.components.hybrid_routing.hybrid_routing as hybrid_routing_module
     import graph.components.search.post_context as post_context_module
-    import services.job_matching_service as job_matching_module
-    import services.company_tiering_service as tiering_module
+    import services.search.job_matching_service as job_matching_module
+    import services.tiering.company_tiering_service as tiering_module
     import graph.workflow.graph
     print("🔄 FORCING MODULE RELOADS")
     importlib.reload(search_legacy)
@@ -99,7 +99,7 @@ except Exception as e:
 # Initialize enrichment cache for browse endpoint (24-hour TTL)
 from utils.enrichment_cache import EnrichmentCache
 from utils.company_size import employee_count_to_size_category
-from services.company_enrichment_service import CompanyEnrichmentService
+from services.enrichment.company_enrichment_service import CompanyEnrichmentService
 
 enrichment_cache = EnrichmentCache(ttl_hours=24)
 logger.info("🗂️  Enrichment cache initialized for browse endpoint (24h TTL)")
@@ -1406,7 +1406,7 @@ async def get_saved_companies(request: Request, limit: int = 100):
                 company_data['origin'] = 'matches'  # Most saved were from browse
 
                 # Contract assertion: use shared function to ensure consistency
-                from services.company_tiering_service import assert_tier_contract
+                from services.tiering.company_tiering_service import assert_tier_contract
                 assert_tier_contract(company_data)
 
         if legacy_count > 0:
@@ -1468,7 +1468,7 @@ async def browse_companies(
     - search: Search query to filter by company name or description
     - enrich: Enable/disable LLM enrichment (default true)
     """
-    from services.browse_service import get_browse_service
+    from services.user.browse_service import get_browse_service
 
     try:
         logger.info(f"🔍 BROWSE_COMPANIES: Fetching companies from database")
@@ -1737,7 +1737,7 @@ async def get_profile_matches(request: Request, limit: int = 10):
         logger.info(f"   - Search returned {len(companies)} companies")
 
         # 6. APPLY TIERING
-        from services.company_tiering_service import compute_company_tiers
+        from services.tiering.company_tiering_service import compute_company_tiers
 
         matching_context = {
             "origin": "matches",
@@ -1777,7 +1777,7 @@ async def get_profile_matches(request: Request, limit: int = 10):
                 logger.warning(f"   - DB empty for profile filters, using Tier C fallback")
 
         # 7. APPLY ENRICHMENT (always on for authenticated users)
-        from services.company_enrichment_service import CompanyEnrichmentService
+        from services.enrichment.company_enrichment_service import CompanyEnrichmentService
         # enrichment_cache is a global defined at module level (line 94)
 
         enrichment_service = CompanyEnrichmentService()
@@ -3042,7 +3042,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         logger.info(f"   - Relevance matching origin: {origin}")
 
         # Step 5: Format response with personalized relevance_reason
-        from services.job_matching_service import compute_job_relevance_reason
+        from services.search.job_matching_service import compute_job_relevance_reason
 
         formatted_jobs = []
         for job in jobs:

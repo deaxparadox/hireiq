@@ -15,7 +15,7 @@ Service: services/semantic_analysis_service.py
 from graph.state import ConversationState
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from services.semantic_analysis_service import (
+from services.conversation.semantic_analysis_service import (
     get_semantic_analysis_service,
     SemanticAnalysisResult,
     SemanticAnalysisService

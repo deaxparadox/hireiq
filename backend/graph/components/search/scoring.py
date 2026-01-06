@@ -30,7 +30,7 @@ from graph.components.search.utils import (
     SEMANTIC_SIMILARITY_WEIGHT,
 )
 from core.field_coverage import DYNAMIC_FIELDS, get_boost_weight
-from services.explainability_service import get_explainability_engine
+from services.enrichment.explainability_service import get_explainability_engine
 
 logger = logging.getLogger(__name__)
 

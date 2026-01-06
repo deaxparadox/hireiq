@@ -18,7 +18,7 @@ import logging
 from typing import Dict, List, Optional, Any, TypedDict, Literal
 from datetime import datetime, timedelta
 
-from services.job_matching_service import compute_job_relevance_reason
+from services.search.job_matching_service import compute_job_relevance_reason
 from utils.company_size import employee_count_to_size_category
 
 logger = logging.getLogger(__name__)
@@ -229,7 +229,7 @@ async def assign_tier_labels_to_companies(
                     user_profile=user_profile
                 )
                 # A job is "matching" if it has a specific match reason
-                from services.job_matching_service import GENERIC_JOB_FALLBACK
+                from services.search.job_matching_service import GENERIC_JOB_FALLBACK
                 if relevance_reason and relevance_reason != GENERIC_JOB_FALLBACK:
                     has_matching_jobs = True
                     break

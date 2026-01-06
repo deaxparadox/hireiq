@@ -415,7 +415,7 @@ class TestPhase1BProfessionIndustryExpansion:
 
     def test_career_graph_service_returns_industries_for_profession(self):
         """CareerGraphService.get_industries() returns relevant industries"""
-        from services.career_graph_service import CareerGraphService
+        from services.intelligence.career_graph_service import CareerGraphService
 
         service = CareerGraphService()
         # Use a profession that has P→I mappings
@@ -430,7 +430,7 @@ class TestPhase1BProfessionIndustryExpansion:
 
     def test_career_graph_service_returns_empty_for_unknown_profession(self):
         """Unknown profession returns empty list, not error"""
-        from services.career_graph_service import CareerGraphService
+        from services.intelligence.career_graph_service import CareerGraphService
 
         service = CareerGraphService()
         results = service.get_industries("nonexistent_profession_xyz", limit=5)
@@ -439,7 +439,7 @@ class TestPhase1BProfessionIndustryExpansion:
 
     def test_career_graph_service_respects_limit(self):
         """Results are capped at limit parameter"""
-        from services.career_graph_service import CareerGraphService
+        from services.intelligence.career_graph_service import CareerGraphService
 
         service = CareerGraphService()
         results = service.get_industries("software_developers", limit=2)
@@ -448,7 +448,7 @@ class TestPhase1BProfessionIndustryExpansion:
 
     def test_profession_expansion_returns_canonical_names(self):
         """P→I expansion returns canonical industry names for search compatibility"""
-        from services.career_graph_service import CareerGraphService
+        from services.intelligence.career_graph_service import CareerGraphService
 
         service = CareerGraphService()
         results = service.get_industries("software_developers", limit=3)
@@ -463,7 +463,7 @@ class TestPhase1BProfessionIndustryExpansion:
 
     def test_profession_expansion_sorted_by_weight(self):
         """Industries are sorted by employment share weight (descending)"""
-        from services.career_graph_service import CareerGraphService
+        from services.intelligence.career_graph_service import CareerGraphService
 
         service = CareerGraphService()
         results = service.get_industries("software_developers", limit=5)

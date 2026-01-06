@@ -21,10 +21,10 @@ from typing import Dict, Any
 import logging
 
 # Service imports (stateless business logic)
-from services.routing_service import get_routing_service
-from services.semantic_analysis_service import get_semantic_analysis_service
-from services.action_inference_service import get_action_inference_service
-from services.reference_resolution_service import get_reference_resolution_service
+from services.conversation.routing_service import get_routing_service
+from services.conversation.semantic_analysis_service import get_semantic_analysis_service
+from services.conversation.action_inference_service import get_action_inference_service
+from services.conversation.reference_resolution_service import get_reference_resolution_service
 
 # Import error handling
 from middleware.error_handler import global_error_handler

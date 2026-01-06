@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException, Request
 from typing import Optional, Dict, Any
 from models.portfolio_schemas import PortfolioRequest, PortfolioResponse, PortfolioTemplate, FIELD_DISPLAY_MAP
-from services.portfolio_service import portfolio_service
+from services.user.portfolio_service import portfolio_service
 from utils.db_auth import get_user_profile
 
 # FIXED: Import the authentication helper like main.py does

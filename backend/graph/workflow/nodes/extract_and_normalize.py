@@ -20,9 +20,9 @@ from typing import Dict, Any
 import logging
 
 # Service imports (stateless business logic)
-from services.extraction_service import get_extraction_service
-from services.normalization_service import get_normalization_service
-from services.context_memory_service import get_context_memory_service
+from services.extraction.extraction_service import get_extraction_service
+from services.extraction.normalization_service import get_normalization_service
+from services.conversation.context_memory_service import get_context_memory_service
 
 # Import error handling
 from middleware.error_handler import global_error_handler

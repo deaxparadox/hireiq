@@ -14,7 +14,7 @@ from graph.components import turn_utils
 # because classify_turn_with_fallback() calls classify_turn_structural() via
 # local module reference. The turn_utils shim only re-exports; patching it
 # doesn't intercept calls within the actual implementation module.
-from services import turn_classification_service as turn_classification
+from services.conversation import turn_classification_service as turn_classification
 
 
 @pytest.fixture

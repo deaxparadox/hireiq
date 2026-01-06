@@ -165,8 +165,8 @@ class ResponseService:
             EnrichmentResult with enriched companies
         """
         import asyncio
-        from services.positioning_advice_service import generate_positioning_advice_for_company
-        from services.career_intelligence_service import compute_full_intelligence
+        from services.intelligence.positioning_advice_service import generate_positioning_advice_for_company
+        from services.intelligence.career_intelligence_service import compute_full_intelligence
 
         logger.info(f"[{thread_id}] ResponseService.enrich_results called with {len(companies)} companies")
         start_time = datetime.now()

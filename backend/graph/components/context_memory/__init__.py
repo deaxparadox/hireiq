@@ -24,7 +24,7 @@ Service: services/context_memory_service.py
 from graph.state import ConversationState
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from services.context_memory_service import get_context_memory_service, ContextMemoryResult
+from services.conversation.context_memory_service import get_context_memory_service, ContextMemoryResult
 from core.search_context import get_search_context
 import logging
 from typing import Dict, Any

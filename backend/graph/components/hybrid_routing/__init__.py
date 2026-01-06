@@ -24,7 +24,7 @@ from graph.state import ConversationState, ActionType
 from core.metrics import track_node_execution
 from core.search_context import get_search_context
 from middleware.error_handler import get_error_handler
-from services.routing_service import (
+from services.conversation.routing_service import (
     get_routing_service,
     RoutingDecisionResult,
     # Re-export constants for backward compatibility

@@ -15,7 +15,7 @@ from graph.components.enrichment.enrichment import (
     _log_graph_enrich_metrics,
     _graph_enrich_metrics,
 )
-from services.career_graph_service import (
+from services.intelligence.career_graph_service import (
     get_career_graph_service,
     CareerGraphService,
 )

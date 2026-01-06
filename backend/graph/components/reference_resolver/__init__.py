@@ -24,7 +24,7 @@ Service: services/reference_resolution_service.py
 from graph.state import ConversationState
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from services.reference_resolution_service import (
+from services.conversation.reference_resolution_service import (
     get_reference_resolution_service,
     ReferenceResolutionResult
 )

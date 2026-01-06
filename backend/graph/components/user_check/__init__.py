@@ -46,7 +46,7 @@ async def check_user_status(state: ConversationState) -> ConversationState:
 
     try:
         # Import service (avoid circular import at module level)
-        from services.user_service import get_user_service
+        from services.user.user_service import get_user_service
 
         service = get_user_service()
 

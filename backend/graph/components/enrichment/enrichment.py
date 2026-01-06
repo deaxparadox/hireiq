@@ -9,9 +9,9 @@ from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import track_node
 from utils.db_auth import get_user_profile
-from services.positioning_advice_service import generate_positioning_advice_for_company
-from services.career_intelligence_service import compute_full_intelligence
-from services.career_graph_service import get_career_graph_service
+from services.intelligence.positioning_advice_service import generate_positioning_advice_for_company
+from services.intelligence.career_intelligence_service import compute_full_intelligence
+from services.intelligence.career_graph_service import get_career_graph_service
 from config.settings import settings
 from typing import Dict, List, Optional
 import logging

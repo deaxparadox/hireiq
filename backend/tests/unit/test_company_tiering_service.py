@@ -11,7 +11,7 @@ Created: 2024-12-24
 
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
-from services.company_tiering_service import (
+from services.tiering.company_tiering_service import (
     CompanyTieringService,
     compute_company_tiers,
     MatchingContext,
@@ -550,7 +550,7 @@ class TestRegressionNoLegacyPaths:
 
     def test_no_serper_import(self):
         """No imports of serper_service"""
-        import services.company_tiering_service as module
+        import services.tiering.company_tiering_service as module
         import inspect
         source = inspect.getsource(module)
 
@@ -559,7 +559,7 @@ class TestRegressionNoLegacyPaths:
 
     def test_no_llm_job_calls(self):
         """No LLM calls for job data"""
-        import services.company_tiering_service as module
+        import services.tiering.company_tiering_service as module
         import inspect
         source = inspect.getsource(module)
 
@@ -1247,7 +1247,7 @@ class TestNoDriftGuards:
         This ensures the contract enforcement isn't accidentally removed.
         """
         import inspect
-        from services.company_tiering_service import CompanyTieringService
+        from services.tiering.company_tiering_service import CompanyTieringService
 
         source = inspect.getsource(CompanyTieringService._build_tiered_company)
 

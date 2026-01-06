@@ -19,7 +19,7 @@ from typing import Dict, Any
 import logging
 
 # Service imports (stateless business logic)
-from services.response_service import get_response_service
+from services.conversation.response_service import get_response_service
 
 # Import metrics
 from core.metrics import metrics_collector

@@ -987,7 +987,7 @@ def build_search_parameters(context: Dict[str, Any], state: ConversationState, t
     has_industry_filter = params["filters"].get("industry") or params["filters"].get("industries")
     if profession_key and not industry_key and not has_industry_filter:
         try:
-            from services.career_graph_service import CareerGraphService
+            from services.intelligence.career_graph_service import CareerGraphService
             service = CareerGraphService()
             industry_matches = service.get_industries(profession_key, limit=3)
 

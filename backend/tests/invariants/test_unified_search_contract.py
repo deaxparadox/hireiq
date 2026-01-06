@@ -263,7 +263,7 @@ async def test_explicit_fields_hard_filter_unit():
 
     This tests the HARD MUST filtering without E2E overhead.
     """
-    from services.job_matching_service import _score_jobs_by_context
+    from services.search.job_matching_service import _score_jobs_by_context
 
     # Mock jobs - one with visa, one without
     jobs = [
@@ -307,7 +307,7 @@ async def test_role_matching_precision_qe():
     This tests the ontology-based role matching with boundary-aware regex.
     Prevents the "engineer" substring bug where QE matched any engineer role.
     """
-    from services.job_matching_service import _match_role_with_ontology
+    from services.search.job_matching_service import _match_role_with_ontology
 
     # QA-related job titles that SHOULD match "Quality Engineer"
     should_match = [
@@ -369,7 +369,7 @@ async def test_explicit_location_hard_filter():
 
     When user explicitly says/selects "London", all results must be London-based.
     """
-    from services.core_search_service import execute_core_search, CoreSearchInput
+    from services.search.core_search_service import execute_core_search, CoreSearchInput
 
     # Build search input with explicit London
     search_input = CoreSearchInput(
@@ -498,7 +498,7 @@ async def test_tier_abc_distribution_with_fixtures():
 
     Uses fixtures to guarantee deterministic tier assignment.
     """
-    from services.job_matching_service import _score_jobs_by_context
+    from services.search.job_matching_service import _score_jobs_by_context
 
     # ============================================================
     # FIXTURE DATA: Three companies with known job configurations
@@ -642,7 +642,7 @@ async def test_qe_role_matching_with_required_fallback():
     - Which job titles correctly DON'T match (no_match)
     - The boundary-aware regex prevents "Backend Engineer" matching "Engineer"
     """
-    from services.job_matching_service import _match_role_with_ontology
+    from services.search.job_matching_service import _match_role_with_ontology
 
     # Test cases with expected results
     test_cases = [

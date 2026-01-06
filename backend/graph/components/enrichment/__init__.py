@@ -14,7 +14,7 @@ Service: services/response_service.py
 from graph.state import ConversationState, ConversationPhase
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from services.response_service import get_response_service, EnrichmentResult
+from services.conversation.response_service import get_response_service, EnrichmentResult
 import logging
 from typing import Dict, List, Any
 

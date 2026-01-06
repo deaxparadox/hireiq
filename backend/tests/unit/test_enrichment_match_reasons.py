@@ -22,7 +22,7 @@ async def test_generate_match_reasons_handles_none_tech_stack():
 
     Fix: (company.get("tech_stack") or [])[:8]
     """
-    from services.response_service import get_response_service
+    from services.conversation.response_service import get_response_service
 
     service = get_response_service()
 
@@ -61,7 +61,7 @@ async def test_generate_match_reasons_handles_none_tech_stack():
 @pytest.mark.asyncio
 async def test_generate_match_reasons_fallback_only_on_llm_failure():
     """Fallback should only trigger when LLM raises exception, not on None fields."""
-    from services.response_service import get_response_service
+    from services.conversation.response_service import get_response_service
 
     service = get_response_service()
 

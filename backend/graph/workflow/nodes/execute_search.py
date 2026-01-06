@@ -42,7 +42,7 @@ from typing import Dict, Any, Set
 import logging
 
 # UNIFIED SEARCH: Single source of truth for both /chat and /browse
-from services.core_search_service import execute_core_search, CoreSearchInput
+from services.search.core_search_service import execute_core_search, CoreSearchInput
 
 # Context update (post-search)
 from graph.components.search.post_context import update_search_context_after_search

@@ -48,7 +48,7 @@ async def clear_turn_state(state: ConversationState) -> ConversationState:
 
     try:
         # Import service (avoid circular import at module level)
-        from services.user_service import get_user_service
+        from services.user.user_service import get_user_service
 
         service = get_user_service()
 
@@ -89,7 +89,7 @@ def get_turn_scoped_summary(state: ConversationState) -> Dict[str, Any]:
     Returns:
         Dictionary with turn-scoped state summary
     """
-    from services.user_service import get_user_service
+    from services.user.user_service import get_user_service
 
     service = get_user_service()
     return service.get_turn_scoped_summary(

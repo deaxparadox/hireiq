@@ -19,7 +19,7 @@ from typing import Dict, Any
 import logging
 
 # Service layer import
-from services.filter_service import get_filter_service
+from services.search.filter_service import get_filter_service
 
 # Import error handling
 from middleware.error_handler import global_error_handler

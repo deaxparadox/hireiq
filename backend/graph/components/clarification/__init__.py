@@ -18,7 +18,7 @@ from graph.state import ConversationState
 from core.metrics import track_node_execution
 from core.routing_config import CLARIFICATION_CONFIDENCE_MIN
 from middleware.error_handler import get_error_handler
-from services.response_service import get_response_service, ClarificationResult
+from services.conversation.response_service import get_response_service, ClarificationResult
 from typing import Dict
 import logging
 from datetime import datetime

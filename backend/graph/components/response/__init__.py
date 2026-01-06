@@ -16,7 +16,7 @@ from graph.state import ConversationState, ConversationPhase
 from core.metrics import track_node_execution
 from core.search_context import get_search_context
 from middleware.error_handler import get_error_handler
-from services.response_service import get_response_service, ResponseGenerationResult
+from services.conversation.response_service import get_response_service, ResponseGenerationResult
 import logging
 from typing import Dict, Any
 

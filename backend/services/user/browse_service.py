@@ -36,7 +36,7 @@ from typing import Dict, Any, List, Optional, Tuple, Set
 import logging
 
 # UNIFIED SEARCH: Single source of truth
-from services.core_search_service import execute_core_search, CoreSearchInput
+from services.search.core_search_service import execute_core_search, CoreSearchInput
 
 logger = logging.getLogger(__name__)
 
@@ -566,7 +566,7 @@ class BrowseService:
         enrichment_cache: Optional[Any] = None
     ) -> List[Dict[str, Any]]:
         """Apply LLM enrichment to companies."""
-        from services.company_enrichment_service import CompanyEnrichmentService
+        from services.enrichment.company_enrichment_service import CompanyEnrichmentService
 
         logger.info(f"✨ Starting enrichment for {len(companies)} companies")
         enrichment_service = CompanyEnrichmentService()
@@ -619,7 +619,7 @@ class BrowseService:
         Returns:
             Tuple of (tiered_companies, tier_distribution)
         """
-        from services.job_matching_service import (
+        from services.search.job_matching_service import (
             compute_tier_with_job_matching,
             validate_tiered_companies,
             sort_by_tier_then_score
@@ -902,7 +902,7 @@ class BrowseService:
         limit: int
     ) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
         """Apply tier assignment to companies."""
-        from services.company_tiering_service import compute_company_tiers, MatchingContext
+        from services.tiering.company_tiering_service import compute_company_tiers, MatchingContext
 
         matching_context: MatchingContext = {
             "origin": "matches",

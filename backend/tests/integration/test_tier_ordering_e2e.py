@@ -55,7 +55,7 @@ class TestTierOrderingInvariant:
     @pytest.mark.asyncio
     async def test_tiering_produces_correct_order(self, mock_supabase, sample_companies):
         """Test that compute_company_tiers returns companies in correct order."""
-        from services.company_tiering_service import compute_company_tiers, MatchingContext
+        from services.tiering.company_tiering_service import compute_company_tiers, MatchingContext
 
         # Mock jobs: c2 gets matching job (Tier A), c3 gets non-matching job (Tier B with jobs)
         mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
@@ -77,7 +77,7 @@ class TestTierOrderingInvariant:
 
             mock_rel.side_effect = mock_relevance
 
-            from services.company_tiering_service import CompanyTieringService
+            from services.tiering.company_tiering_service import CompanyTieringService
             service = CompanyTieringService(supabase_client=mock_supabase)
             result = await service.compute_company_tiers(
                 companies=sample_companies,
@@ -94,7 +94,7 @@ class TestTierOrderingInvariant:
     @pytest.mark.asyncio
     async def test_tier_b_sorting_by_has_open_jobs(self, mock_supabase):
         """Test that Tier B companies with jobs come before those without."""
-        from services.company_tiering_service import CompanyTieringService, MatchingContext
+        from services.tiering.company_tiering_service import CompanyTieringService, MatchingContext
 
         # All DB companies but with different job situations
         companies = [

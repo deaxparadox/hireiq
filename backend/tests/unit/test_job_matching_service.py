@@ -5,7 +5,7 @@ Run with: pytest tests/unit/test_job_matching_service.py -v
 """
 
 import pytest
-from services.job_matching_service import (
+from services.search.job_matching_service import (
     extract_keywords,
     find_keyword_matches,
     compute_job_relevance_reason,

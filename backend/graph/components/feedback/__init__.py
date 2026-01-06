@@ -20,7 +20,7 @@ Constants (for backward compatibility):
 from graph.state import ConversationState, ConversationPhase
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from services.response_service import get_response_service, FeedbackResult
+from services.conversation.response_service import get_response_service, FeedbackResult
 from langchain_core.messages import AIMessage
 import logging
 from typing import Dict, Any

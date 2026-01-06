@@ -18,7 +18,7 @@ from typing import Dict, Any
 import logging
 
 # Service imports (stateless business logic)
-from services.user_service import get_user_service
+from services.user.user_service import get_user_service
 
 # Import metrics and error handling
 from core.metrics import metrics_collector

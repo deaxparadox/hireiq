@@ -115,7 +115,7 @@ class TestMergeSemanticsContract:
 
         This is tested in test_tiering_source_contract.py but we assert here too.
         """
-        from services.company_tiering_service import CompanyTieringService, MatchingContext
+        from services.tiering.company_tiering_service import CompanyTieringService, MatchingContext
 
         companies = [
             {"id": "abc-123", "name": "Test Corp", "source": "database"},

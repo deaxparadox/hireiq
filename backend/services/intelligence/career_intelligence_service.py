@@ -9,7 +9,7 @@ Provides career intelligence computations using ontology data:
 This service uses pure data lookups (no LLM calls) for fast, deterministic results.
 
 Usage:
-    from services.career_intelligence_service import compute_full_intelligence
+    from services.intelligence.career_intelligence_service import compute_full_intelligence
 
     result = compute_full_intelligence(user_profile, company, target_role)
 """

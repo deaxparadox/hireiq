@@ -44,10 +44,10 @@ from core.embeddings import get_embedding_generator
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
 from core.search_context import get_search_context
-from services.explainability_service import get_explainability_engine
+from services.enrichment.explainability_service import get_explainability_engine
 from utils.state_validation import validate_state
-from services.company_validation_service import validation_service
-from services.job_matching_service import (
+from services.tiering.company_validation_service import validation_service
+from services.search.job_matching_service import (
     compute_tier_with_job_matching,
     validate_tiered_companies,
     sort_by_tier_then_score

@@ -4,7 +4,7 @@ SHIM: This module re-exports from services/turn_classification_service.py
 Implementation moved from: backend/domains/conversation/turn_classification.py
 """
 
-from services.turn_classification_service import (
+from services.conversation.turn_classification_service import (
     # Configuration constants
     USE_TURN_LLM_FALLBACK,
     MAX_LLM_CALLS_PER_TURN,

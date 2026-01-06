@@ -129,7 +129,7 @@ async def execute_core_search(
             logger.info(f"[{thread_id}] Using pre-normalized fields (from workflow): {list(normalized_fields.keys())}")
         else:
             # RAW FIELDS (/browse path) - need to normalize
-            from services.normalization_service import get_normalization_service
+            from services.extraction.normalization_service import get_normalization_service
 
             normalization_service = get_normalization_service()
             result = await normalization_service.normalize(
@@ -217,7 +217,7 @@ async def execute_core_search(
         # Includes hard MUST filtering for explicit fields
         # ============================================================
         from graph.components.search.utils import get_supabase_client
-        from services.job_matching_service import (
+        from services.search.job_matching_service import (
             compute_tier_with_job_matching,
             validate_tiered_companies,
             sort_by_tier_then_score

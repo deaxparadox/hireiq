@@ -25,77 +25,77 @@ class TestSourceNormalization:
 
     def test_database_source_normalizes_to_db(self):
         """source='database' should normalize to 'db'."""
-        from services.company_tiering_service import _normalize_source, DB_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, DB_SOURCE
 
         result = _normalize_source("database", has_company_id=True)
         assert result == DB_SOURCE, f"Expected 'db', got '{result}'"
 
     def test_db_source_stays_db(self):
         """source='db' should stay 'db'."""
-        from services.company_tiering_service import _normalize_source, DB_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, DB_SOURCE
 
         result = _normalize_source("db", has_company_id=True)
         assert result == DB_SOURCE
 
     def test_grounded_search_normalizes_to_db(self):
         """source='grounded_search' should normalize to 'db'."""
-        from services.company_tiering_service import _normalize_source, DB_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, DB_SOURCE
 
         result = _normalize_source("grounded_search", has_company_id=True)
         assert result == DB_SOURCE
 
     def test_supabase_normalizes_to_db(self):
         """source='supabase' should normalize to 'db'."""
-        from services.company_tiering_service import _normalize_source, DB_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, DB_SOURCE
 
         result = _normalize_source("supabase", has_company_id=True)
         assert result == DB_SOURCE
 
     def test_llm_source_stays_llm(self):
         """source='llm' should stay 'llm'."""
-        from services.company_tiering_service import _normalize_source, LLM_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, LLM_SOURCE
 
         result = _normalize_source("llm", has_company_id=False)
         assert result == LLM_SOURCE
 
     def test_llm_generated_normalizes_to_llm(self):
         """source='llm_generated' should normalize to 'llm'."""
-        from services.company_tiering_service import _normalize_source, LLM_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, LLM_SOURCE
 
         result = _normalize_source("llm_generated", has_company_id=False)
         assert result == LLM_SOURCE
 
     def test_none_with_company_id_returns_db(self):
         """source=None + company_id should return 'db'."""
-        from services.company_tiering_service import _normalize_source, DB_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, DB_SOURCE
 
         result = _normalize_source(None, has_company_id=True)
         assert result == DB_SOURCE
 
     def test_none_without_company_id_returns_llm(self):
         """source=None + no company_id should return 'llm'."""
-        from services.company_tiering_service import _normalize_source, LLM_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, LLM_SOURCE
 
         result = _normalize_source(None, has_company_id=False)
         assert result == LLM_SOURCE
 
     def test_unknown_source_with_company_id_returns_db(self):
         """Unknown source + company_id should return 'db' (trust the ID)."""
-        from services.company_tiering_service import _normalize_source, DB_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, DB_SOURCE
 
         result = _normalize_source("some_random_source", has_company_id=True)
         assert result == DB_SOURCE
 
     def test_unknown_source_without_company_id_returns_llm(self):
         """Unknown source + no company_id should return 'llm'."""
-        from services.company_tiering_service import _normalize_source, LLM_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, LLM_SOURCE
 
         result = _normalize_source("some_random_source", has_company_id=False)
         assert result == LLM_SOURCE
 
     def test_explicit_llm_source_wins_over_company_id(self):
         """Explicit LLM sources should return 'llm' even with company_id."""
-        from services.company_tiering_service import _normalize_source, LLM_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, LLM_SOURCE
 
         # This tests the priority: explicit LLM > company_id presence
         result = _normalize_source("llm", has_company_id=True)
@@ -106,7 +106,7 @@ class TestSourceNormalization:
 
     def test_case_insensitive_normalization(self):
         """Source normalization should be case-insensitive."""
-        from services.company_tiering_service import _normalize_source, DB_SOURCE, LLM_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, DB_SOURCE, LLM_SOURCE
 
         assert _normalize_source("DATABASE", has_company_id=True) == DB_SOURCE
         assert _normalize_source("Database", has_company_id=True) == DB_SOURCE
@@ -128,7 +128,7 @@ class TestTieringOutputInvariants:
         This is the exact bug scenario that was broken:
         legacy.py set source='database' but tiering checked source=='db'
         """
-        from services.company_tiering_service import CompanyTieringService, MatchingContext
+        from services.tiering.company_tiering_service import CompanyTieringService, MatchingContext
 
         companies = [
             {"id": "abc-123", "name": "Test Corp", "source": "database"},
@@ -163,7 +163,7 @@ class TestTieringOutputInvariants:
         """
         INVARIANT: company with id + source='grounded_search' must be Tier A or B.
         """
-        from services.company_tiering_service import CompanyTieringService, MatchingContext
+        from services.tiering.company_tiering_service import CompanyTieringService, MatchingContext
 
         companies = [
             {"id": "def-456", "name": "Grounded Inc", "source": "grounded_search"},
@@ -194,7 +194,7 @@ class TestTieringOutputInvariants:
         """
         INVARIANT: company without id + source='llm' must be Tier C.
         """
-        from services.company_tiering_service import CompanyTieringService, MatchingContext
+        from services.tiering.company_tiering_service import CompanyTieringService, MatchingContext
 
         companies = [
             {"name": "LLM Company", "source": "llm_generated"},
@@ -229,7 +229,7 @@ class TestTieringOutputInvariants:
         """
         INVARIANT: Mixed batch should correctly classify each company.
         """
-        from services.company_tiering_service import CompanyTieringService, MatchingContext
+        from services.tiering.company_tiering_service import CompanyTieringService, MatchingContext
 
         companies = [
             {"id": "abc-123", "name": "DB Corp", "source": "database"},
@@ -284,7 +284,7 @@ class TestTieringRegressionScenarios:
         - _normalize_source("database") returns "db"
         - DB companies are correctly routed to verified_companies
         """
-        from services.company_tiering_service import _normalize_source, DB_SOURCE
+        from services.tiering.company_tiering_service import _normalize_source, DB_SOURCE
 
         # This is what legacy.py was setting
         raw_source = "database"
