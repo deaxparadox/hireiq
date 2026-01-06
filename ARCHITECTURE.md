@@ -4,7 +4,7 @@
 **Last Updated:** 2025-01-06
 **Status:** Production-Ready ✅ Fully Audited
 
-> **Architecture Update (2025-01-06):** Added unified search pipeline (`core_search_service.py`). Both `/chat` and `/browse` now use identical retrieval chain with three-tier classification (A/B/C).
+> **Architecture Update (2025-01-06):** Added unified search pipeline (`core_search_service.py`). Both `/chat` and `/browse` now use identical retrieval chain with three-tier classification (A/B/C). Industry filtering now uses two-path strategy: hard filter when `industry_key` has data, synonym expansion fallback otherwise.
 >
 > **Previous (2025-01-05):** Migrated from domain-separated to services-first architecture. All business logic consolidated in `services/` (~15,000 LOC). The `domains/` directory was eliminated.
 
@@ -847,7 +847,13 @@ For text-based matches (companies found via description search rather than exact
 | `exact_match` | Active | Key-based retrieval using normalized `industry_key` |
 | `fuzzy_match` | Active | LLM-generated industry variations for broader matching |
 
-**Key Files:** `backend/graph/nodes/search/scoring.py`, `config.py`, `legacy.py`
+**Two-Path Industry Filtering (v6.1):** When `target_industry` is explicit:
+- **Path 1:** If `industry_key` has data in DB → apply hard filter (like `location_key`)
+- **Path 2:** If `industry_key` returns 0 → fallback to synonym expansion + log DATA QUALITY warning
+
+This ensures precision when data exists while maintaining recall for sparse industry mappings.
+
+**Key Files:** `backend/graph/nodes/search/strategies/text_search.py`, `scoring.py`, `config.py`
 
 *Note: `semantic_search` and `broad_search` strategies were removed in v5.0 cleanup (redundant with `text_search`).*
 
