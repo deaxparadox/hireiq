@@ -241,8 +241,17 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             handle_empty_message(state, extraction_results)
             return state
 
-        # Prepare extraction context (PRESERVED)
-        extraction_context = build_extraction_context(messages, profile, context)
+        # Prepare extraction context
+        # Pass state fields that contain previous search criteria for context building
+        enriched_context = {
+            **context,
+            "normalized_fields": state.get("normalized_fields", {}),
+            "sticky_context": state.get("sticky_context", {}),
+            "search_context": state.get("search_context", {}),
+            "current_search": state.get("current_search", {}),
+            "turn_count": state.get("turn_count", 0),
+        }
+        extraction_context = build_extraction_context(messages, profile, enriched_context)
         logger.info(f"[{thread_id}] Built extraction context: {len(extraction_context)} chars")
 
         # DEPRECATED: Old pattern-based continuation detection (kept for backwards compatibility)
@@ -345,6 +354,16 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
             if turn_classification.get('preserve_context', False):
                 # Get fields to preserve based on turn type (refinement vs continuation)
                 preserve_fields = get_preserve_fields(turn_classification)
+
+                # PR1 FIX: Exclude switched_field from preservation
+                # When query rewriting detects a field switch (e.g., "What about fintech?"),
+                # we should NOT preserve that field from SearchContext - the new value should win
+                query_rewrite_meta = state.get("query_rewrite_metadata", {})
+                switched_field = query_rewrite_meta.get("switched_field")
+                if switched_field and switched_field in preserve_fields:
+                    preserve_fields = [f for f in preserve_fields if f != switched_field]
+                    logger.info(f"🔄 [{thread_id}] FIELD SWITCH: Excluded '{switched_field}' from preservation (new value: {query_rewrite_meta.get('switched_value')})")
+
                 logger.info(f"🔄 [{thread_id}] Preserving fields from SearchContext: {preserve_fields}")
 
                 # Read values from SearchContext (single source of truth)
@@ -676,12 +695,54 @@ async def _perform_primary_extraction(message: str, context: str, thread_id: str
         logger.info(f"[{thread_id}] Injecting career transition hint: {current} → {target}")
 
     # Build the extraction prompt
-    prompt = f"""Extract career information from the user message. Be fast and accurate.
+    prompt = f"""You are extracting search criteria from a multi-turn career search conversation.
 
-CONTEXT: {context[:500]}
-MESSAGE: "{message}"{acronym_hint}{transition_hint}
+CONTEXT:
+{context[:800]}
 
-IMPORTANT EXTRACTION RULES:
+CURRENT MESSAGE: "{message}"{acronym_hint}{transition_hint}
+
+================================================================================
+🚨 CRITICAL: MULTI-TURN QUERY RESOLUTION (READ THIS FIRST) 🚨
+================================================================================
+
+This is a CONVERSATIONAL search. The user's message may be INCOMPLETE because they
+expect you to understand it in context. You MUST mentally REWRITE the message into
+a complete, standalone query before extracting.
+
+STEP 1: Check if PREVIOUS SEARCH CRITERIA exists in the context above.
+STEP 2: If the current message is SHORT or ELLIPTICAL, mentally expand it:
+
+ELLIPTICAL QUERY PATTERNS (user omits words understood from context):
+- "What about X?" → User wants to SWITCH to X (replace the relevant field with X)
+- "How about Y?" → User wants to SWITCH to Y
+- "Or Z?" → User wants to SWITCH to Z
+- "Only startups" → User wants to ADD/FILTER by startups
+- "In Berlin" → User wants to SWITCH location to Berlin
+- "Show me more" → User wants MORE of same search (no new extraction needed)
+
+EXAMPLE RESOLUTIONS:
+• Previous: industry=AI, location=London
+  Message: "What about fintech?"
+  Mental rewrite: "Show me fintech companies in London"
+  Extract: target_industry="fintech" (location inherited, don't re-extract)
+
+• Previous: industry=healthcare, location=Berlin
+  Message: "How about Amsterdam?"
+  Mental rewrite: "Show me healthcare companies in Amsterdam"
+  Extract: location="Amsterdam" (industry inherited, don't re-extract)
+
+• Previous: industry=fintech, location=London
+  Message: "Only remote ones"
+  Mental rewrite: "Show me remote fintech companies in London"
+  Extract: work_env_type="remote" (other fields inherited)
+
+CRITICAL RULE: When user changes ONE field, ONLY extract that ONE field.
+Do NOT re-extract unchanged fields - they will be inherited from context.
+
+================================================================================
+
+EXTRACTION RULES:
 - "Show me companies in X" → extract X as target_industry
 - "companies in Y" (where Y is a location) → extract Y as location
 - "AI" or "artificial intelligence" → target_industry: "AI"
@@ -777,6 +838,21 @@ When users refine their previous search with phrases like:
 • "just in Z location" → MUST classify as search_companies + extract Z as location
 • "only startups" → MUST classify as search_companies + extract startup preference
 CRITICAL: "data scientists" in "ones hiring data scientists" is target_role, NOT target_industry.
+
+🚨 INDUSTRY SWITCHING PATTERNS (CRITICAL - MUST EXTRACT):
+When users switch industries with short phrases, ALWAYS extract the new industry:
+• "what about fintech?" → MUST classify as search_companies + extract target_industry: "fintech"
+• "how about AI?" → MUST classify as search_companies + extract target_industry: "AI"
+• "what about healthcare?" → MUST classify as search_companies + extract target_industry: "Healthcare"
+• "how about biotech companies?" → MUST classify as search_companies + extract target_industry: "biotech"
+• "any in robotics?" → MUST classify as search_companies + extract target_industry: "robotics"
+• "what about Amsterdam?" → MUST classify as search_companies + extract location: "Amsterdam"
+• "how about Berlin?" → MUST classify as search_companies + extract location: "Berlin"
+
+⚠️ CRITICAL: "what about X?" and "how about X?" patterns indicate the user wants to SWITCH to X.
+⚠️ If X is an industry keyword (fintech, AI, healthcare, etc.) → extract as target_industry
+⚠️ If X is a location (Amsterdam, Berlin, London, etc.) → extract as location
+⚠️ NEVER classify these as "unclear" - they are ALWAYS search_companies with a new criterion!
 
 EXTRACT ALL IDENTIFIABLE FIELDS:
 • target_industry (AI, ML, fintech, biotech, technology, etc.)
@@ -964,6 +1040,40 @@ Search refinement patterns (when user has existing search results):
     "confidence": 0.95,
     "entities": {{ "location": "London" }}
 }}
+
+🚨 CRITICAL: "WHAT ABOUT X?" INDUSTRY SWITCHING EXAMPLES (HIGHEST PRIORITY):
+"What about fintech?" → {{
+    "intent": "search_companies",
+    "confidence": 0.95,
+    "entities": {{ "target_industry": "fintech" }}
+}}
+"How about healthcare?" → {{
+    "intent": "search_companies",
+    "confidence": 0.95,
+    "entities": {{ "target_industry": "healthcare" }}
+}}
+"What about biotech companies?" → {{
+    "intent": "search_companies",
+    "confidence": 0.95,
+    "entities": {{ "target_industry": "biotech" }}
+}}
+"How about AI?" → {{
+    "intent": "search_companies",
+    "confidence": 0.95,
+    "entities": {{ "target_industry": "AI" }}
+}}
+"What about Amsterdam?" → {{
+    "intent": "search_companies",
+    "confidence": 0.95,
+    "entities": {{ "location": "Amsterdam" }}
+}}
+"How about Berlin instead?" → {{
+    "intent": "search_companies",
+    "confidence": 0.95,
+    "entities": {{ "location": "Berlin" }}
+}}
+⚠️ RULE: "What about X?" / "How about X?" ALWAYS means user wants to SWITCH to X. Extract X as target_industry (if it's an industry) or location (if it's a city/country).
+
 🆕 NEW PREFERENCE FIELD EXAMPLES (2024-12-04):
 "I need visa sponsorship" → {{
     "intent": "share_info",

@@ -53,6 +53,9 @@ class ExtractionResult:
     # Turn classification (from turn_utils)
     turn_type: str = "new_search"
     preserve_context: bool = False
+    # Full turn classification signals (for anchor_switch support)
+    # Contains switched_fields when turn_type is anchor_switch
+    turn_signals: Dict[str, Any] = field(default_factory=dict)
 
     # Constraint modifiers (must vs prefer)
     constraint_modifiers: Dict[str, str] = field(default_factory=dict)
@@ -94,7 +97,8 @@ class ExtractionService:
         context: Dict[str, Any],
         profile: Dict[str, Any],
         messages: List[Dict[str, Any]],
-        thread_id: str = "unknown"
+        thread_id: str = "unknown",
+        query_rewrite_metadata: Optional[Dict[str, Any]] = None
     ) -> ExtractionResult:
         """
         Extract intent and entities from a user message.
@@ -105,6 +109,7 @@ class ExtractionService:
             profile: User's profile data
             messages: Conversation history
             thread_id: Thread ID for logging
+            query_rewrite_metadata: Metadata from query rewriting (switched_field, etc.)
 
         Returns:
             ExtractionResult with extracted intent, entities, and metadata
@@ -123,6 +128,9 @@ class ExtractionService:
             "messages": messages,
             "thread_id": thread_id,
             "turn_count": context.get("turn_count", 0),
+            # PR1 fix: Pass query_rewrite_metadata so extraction knows which field was switched
+            # This prevents context preservation from overwriting the new value
+            "query_rewrite_metadata": query_rewrite_metadata or {},
         }
 
         try:
@@ -146,6 +154,8 @@ class ExtractionService:
                 agreement=metadata.get("agreement", "unknown"),
                 turn_type=metadata.get("turn_classification", {}).get("turn_type", "new_search"),
                 preserve_context=metadata.get("turn_classification", {}).get("preserve_context", False),
+                # Include full signals dict for anchor_switch support
+                turn_signals=metadata.get("turn_classification", {}).get("signals", {}),
                 constraint_modifiers=metadata.get("constraint_modifiers", {}),
                 explicit_fields=metadata.get("explicit_fields", []),
                 dimensions=dimensions,
