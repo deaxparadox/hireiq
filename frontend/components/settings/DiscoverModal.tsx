@@ -11,6 +11,7 @@ import {
   Languages, GraduationCap, Layers, Trash2, Star, Home, Wifi
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../ui/Toast';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
 import type { Company } from '../../types';
@@ -50,7 +51,132 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
   const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [showIndustryDropdown, setShowIndustryDropdown] = useState(false);
   const [industryFilterActive, setIndustryFilterActive] = useState(false);
+  const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
   const { session } = useAuth();
+  const toast = useToast();
+
+  // Fetch user's saved companies when modal opens
+  useEffect(() => {
+    const fetchSavedCompanies = async () => {
+      if (!session?.access_token || !isOpen) return;
+
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved`, {
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          // Extract company IDs from saved companies
+          const ids = (data.saved_companies || []).map((c: any) =>
+            c.company_id || c.id || c.company_name || c.name
+          );
+          setSavedCompanyIds(ids);
+          console.log('📋 Loaded saved companies:', ids.length);
+        }
+      } catch (error) {
+        console.error('Error fetching saved companies:', error);
+      }
+    };
+
+    fetchSavedCompanies();
+  }, [isOpen, session?.access_token]);
+
+  // Handle save/unsave company
+  const handleSaveCompany = async (company: Company) => {
+    if (!session?.access_token) {
+      console.warn('User not authenticated - cannot save company');
+      toast.warning('Login required', 'Please log in to save companies');
+      return;
+    }
+
+    const companyId = company.company_id || company.id || company.name;
+    const isCurrentlySaved = savedCompanyIds.includes(companyId);
+
+    try {
+      if (isCurrentlySaved) {
+        // Unsave company
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/companies/saved/remove`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify({
+            company_name: company.name,
+            chat_id: 'browse',
+            source: 'db',
+            company_id: company.company_id || company.id
+          })
+        });
+
+        if (response.ok) {
+          setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
+          console.log('❌ Unsaved company:', company.name);
+          toast.info('Company removed', `${company.name} removed from your list`);
+        } else {
+          const errorText = await response.text();
+          console.error('Failed to unsave company:', errorText);
+          // If company not found in DB, remove from local state anyway to fix UI sync
+          if (errorText.includes('not found')) {
+            setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
+            toast.info('Company removed', `${company.name} removed from your list`);
+          } else {
+            toast.error('Remove failed', 'Could not remove company. Please try again.');
+          }
+        }
+      } else {
+        // Save company
+        const saveData = {
+          company_data: {
+            name: company.name,
+            industry: company.industry,
+            location: company.location,
+            company_type: company.company_type,
+            size: company.size,
+            description: company.description,
+            website: company.website,
+            match_reasons: company.match_reasons,
+            positioning_advice: company.positioning_advice,
+          },
+          chat_id: 'browse',
+          search_context: {
+            query: searchQuery || selectedIndustry || 'Browse companies',
+            intent: 'browse_companies',
+            origin: 'browse',
+            filters: { industry: selectedIndustry, sort: sortMode }
+          },
+          status: 'interested',
+          source: 'db',
+          company_id: company.company_id || company.id
+        };
+
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/companies/save`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify(saveData)
+        });
+
+        if (response.ok) {
+          setSavedCompanyIds(prev => [...prev, companyId]);
+          console.log('✅ Saved company:', company.name);
+          toast.success('Company saved', `${company.name} added to your list`);
+        } else {
+          const errorText = await response.text();
+          console.error('Failed to save company:', errorText);
+          toast.error('Save failed', 'Could not save company. Please try again.');
+        }
+      }
+    } catch (error) {
+      console.error('Error saving/unsaving company:', error);
+      toast.error('Error', 'An unexpected error occurred. Please try again.');
+    }
+  };
 
   // Fetch companies from Supabase with enrichment
   const fetchCompanies = async () => {
@@ -401,30 +527,35 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
                 {/* Companies Grid with OpportunityCard */}
                 {!loading && companies.length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {companies.map((company, index) => (
-                      <OpportunityCard
-                        key={company.id || company.company_id || `${company.name}-${index}`}
-                        opportunity={{
-                          ...company,
-                          type: 'company',
-                          industry: company.industry || 'Unknown',
-                          // Map enrichment fields
-                          whyYouFit: company.match_reasons?.[0],
-                          positioningAdvice: company.positioning_advice,
-                        } as Company}
-                        onCardClick={() => {
-                          if (company.website) {
-                            window.open(
-                              company.website.startsWith('http')
-                                ? company.website
-                                : `https://${company.website}`,
-                              '_blank',
-                              'noopener,noreferrer'
-                            );
-                          }
-                        }}
-                      />
-                    ))}
+                    {companies.map((company, index) => {
+                      const companyId = company.company_id || company.id || company.name;
+                      return (
+                        <OpportunityCard
+                          key={company.id || company.company_id || `${company.name}-${index}`}
+                          opportunity={{
+                            ...company,
+                            type: 'company',
+                            industry: company.industry || 'Unknown',
+                            // Map enrichment fields
+                            whyYouFit: company.match_reasons?.[0],
+                            positioningAdvice: company.positioning_advice,
+                          } as Company}
+                          onSave={session?.access_token ? handleSaveCompany : undefined}
+                          isSaved={savedCompanyIds.includes(companyId)}
+                          onCardClick={() => {
+                            if (company.website) {
+                              window.open(
+                                company.website.startsWith('http')
+                                  ? company.website
+                                  : `https://${company.website}`,
+                                '_blank',
+                                'noopener,noreferrer'
+                              );
+                            }
+                          }}
+                        />
+                      );
+                    })}
                   </div>
                 )}
 

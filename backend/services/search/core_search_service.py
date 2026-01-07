@@ -261,6 +261,9 @@ async def execute_core_search(
             # Ensure source is set for UI
             if not c.get("source"):
                 c["source"] = "db" if c.get("id") or c.get("company_id") else "llm"
+            # Ensure company_id is set for frontend save button (checks company_id specifically)
+            if not c.get("company_id") and c.get("id"):
+                c["company_id"] = c["id"]
 
         # Apply limit
         final_companies = tiered_companies[:limit]

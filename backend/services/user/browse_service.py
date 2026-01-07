@@ -826,7 +826,8 @@ class BrowseService:
 
         transformed = []
         for idx, c in enumerate(companies):
-            company_id = c.get("id")
+            # Preserve company_id from core_search_service, fallback to id
+            company_id = c.get("company_id") or c.get("id")
             match_score = company_scores.get(company_id, 0) if company_scores else None
 
             # Extract funding info
@@ -848,6 +849,7 @@ class BrowseService:
 
             transformed.append({
                 "id": company_id,
+                "company_id": company_id,  # Required for frontend save button
                 "name": c.get("name"),
                 "industry": c.get("industries", [None])[0] if c.get("industries") else None,
                 "location": c.get("location") or (c.get("locations", [None])[0] if c.get("locations") else None),
