@@ -180,11 +180,17 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                 logger.info(f"   - Last interaction: {last_interaction}")
 
                 # Generate returning user greeting through workflow
+                # Extract search_context from checkpoint for returning user detection
+                search_context = existing_state.values.get("search_context")
+                if search_context:
+                    logger.info(f"🎬 SEARCH_CONTEXT LOADED: industry={search_context.get('industry')}, location={search_context.get('location')}")
+
                 input_state = {
                     "thread_id": request.session_id,
                     "profile": raw_profile,
                     "messages": messages,
                     "conversation_context": context,
+                    "search_context": search_context,  # Pass canonical search_context for returning user detection
                     "is_returning_user": True,
                     "current_message": "",  # Empty for initialization
                     "user_id": user_id,
@@ -346,6 +352,8 @@ async def chat(message: ChatMessage, request: Request):
             # Continue existing conversation
             messages = existing_state.values.get('messages', [])
             profile = existing_state.values.get('profile', {})
+            # Load search_context from checkpoint for multi-turn continuity
+            search_context = existing_state.values.get('search_context')
 
             # Update context with current user info
             context["user_id"] = user_id
@@ -355,6 +363,7 @@ async def chat(message: ChatMessage, request: Request):
             logger.info(f"   - Previous messages: {len(messages)}")
             logger.info(f"   - Profile fields: {list(profile.keys())}")
             logger.info(f"   - Turn count: {context.get('turn_count', 0)}")
+            logger.info(f"   - Search context: {bool(search_context)}")
 
             # Prepare input state
             input_state = {
@@ -362,6 +371,7 @@ async def chat(message: ChatMessage, request: Request):
                 "messages": messages,
                 "profile": profile,
                 "conversation_context": context,
+                "search_context": search_context,  # Pass canonical search_context for multi-turn continuity
                 "thread_id": thread_id,
                 "turn_count": context.get("turn_count", 0),
                 "user_id": user_id,
@@ -414,8 +424,8 @@ async def chat(message: ChatMessage, request: Request):
         # Get updated conversation state - THIS IS WHERE PANEL_DATA SHOULD BE
         saved_state = await workflow.aget_state(config)
 
-        # DEBUG: See EVERYTHING in saved_state
-        logger.info(f"🔍 DEBUG - Saved state keys: {list(saved_state.values.keys()) if saved_state and saved_state.values else 'No state'}")
+        # Get updated conversation state
+        logger.debug(f"🔍 DEBUG - Saved state keys: {list(saved_state.values.keys()) if saved_state and saved_state.values else 'No state'}")
 
         # DEBUG: Check specifically for panel_data and company-related keys
         if saved_state and saved_state.values:

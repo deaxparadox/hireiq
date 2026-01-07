@@ -57,6 +57,10 @@ class ContextMemoryResult:
     profile: Dict[str, Any] = field(default_factory=dict)
     dimensions: Dict[str, Any] = field(default_factory=dict)
 
+    # Search context - canonical location for search parameters (v6.0)
+    # CRITICAL: This must be persisted to state for returning user detection
+    search_context: Optional[Dict[str, Any]] = None
+
     # Memory metadata
     processing_time: float = 0.0
     context_size: int = 0
@@ -151,9 +155,13 @@ class ContextMemoryService:
             "thread_id": thread_id,
         }
 
-        # Add search_context if provided
+        # Add search_context if provided (convert SearchContext object to dict if needed)
         if search_context is not None:
-            temp_state["search_context"] = search_context
+            # Ensure we store a dict, not a SearchContext object
+            if hasattr(search_context, 'to_json_safe_dict'):
+                temp_state["search_context"] = search_context.to_json_safe_dict()
+            else:
+                temp_state["search_context"] = search_context
 
         try:
             # Call existing context memory update (mutates temp_state)
@@ -164,6 +172,14 @@ class ContextMemoryService:
             updated_profile = result_state.get("profile", {})
             updated_dimensions = result_state.get("dimensions", {})
             memory_metadata = result_state.get("memory_metadata", {})
+            # CRITICAL: Extract search_context - this must be persisted for returning user detection
+            raw_search_context = result_state.get("search_context")
+            # Ensure we return a dict, not a SearchContext object
+            if raw_search_context is not None and hasattr(raw_search_context, 'to_json_safe_dict'):
+                updated_search_context = raw_search_context.to_json_safe_dict()
+                logger.debug(f"[{thread_id}] Converted SearchContext object to dict")
+            else:
+                updated_search_context = raw_search_context
 
             return ContextMemoryResult(
                 success=True,
@@ -172,6 +188,9 @@ class ContextMemoryService:
                 conversation_context=updated_context,
                 profile=updated_profile,
                 dimensions=updated_dimensions,
+
+                # Search context - canonical location (CRITICAL for returning user detection)
+                search_context=updated_search_context,
 
                 # Memory metadata
                 processing_time=memory_metadata.get("processing_time", 0.0),

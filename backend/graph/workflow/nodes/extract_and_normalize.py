@@ -162,6 +162,11 @@ async def extract_and_normalize_node(
         state["conversation_context"] = context_result.conversation_context
         state["profile"] = context_result.profile
         state["dimensions"] = context_result.dimensions
+        # CRITICAL: Persist search_context to state for returning user detection
+        # This ensures search parameters survive browser close/reopen
+        if context_result.search_context:
+            state["search_context"] = context_result.search_context
+            logger.debug(f"[{thread_id}] search_context written to state")
         state["memory_metadata"] = {
             "success": context_result.success,
             "processing_time": context_result.processing_time,

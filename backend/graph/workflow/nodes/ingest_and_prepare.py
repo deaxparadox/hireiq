@@ -70,7 +70,9 @@ async def ingest_and_prepare_node(
             profile=state.get("profile", {}),
             messages=state.get("messages", []),
             conversation_context=state.get("conversation_context", {}),
-            thread_id=thread_id
+            thread_id=thread_id,
+            # Pass canonical search_context (v6.0) for returning user detection
+            search_context=state.get("search_context")
         )
 
         # Update state with user status results

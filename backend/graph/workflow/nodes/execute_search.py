@@ -175,7 +175,30 @@ async def execute_search_node(
             logger.error(f"[{thread_id}]   Search failed: {result.error}")
 
         # ======================================================================
-        # STEP 4: Update context with search results
+        # STEP 4: PERSIST search_context for returning user detection
+        # CRITICAL: This ensures search parameters survive browser close/reopen
+        # Must happen AFTER search completes, using actual search parameters
+        # ======================================================================
+        from core.search_context import SearchContext, set_search_context
+
+        # Build SearchContext from the normalized fields that were used for search
+        search_ctx = SearchContext(
+            industry=normalized_fields.get("target_industry"),
+            location=normalized_fields.get("location"),
+            role=normalized_fields.get("current_role"),
+            company_type=normalized_fields.get("target_company_type"),
+            skills=normalized_fields.get("target_skills", []),
+            turn_number=state.get("turn_count", 0),
+            source="execute_search"
+        )
+
+        # Only persist if we have meaningful search parameters
+        if search_ctx.industry or search_ctx.location or search_ctx.role:
+            set_search_context(state, search_ctx)
+            logger.info(f"[{thread_id}]   ✅ search_context PERSISTED: industry={search_ctx.industry}, location={search_ctx.location}")
+
+        # ======================================================================
+        # STEP 5: Update context with shown companies
         # ======================================================================
         state = await update_search_context_after_search(state)
 

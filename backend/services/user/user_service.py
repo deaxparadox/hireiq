@@ -83,7 +83,8 @@ class UserService:
         profile: Dict[str, Any],
         messages: List[Any],
         conversation_context: Dict[str, Any],
-        thread_id: str = "unknown"
+        thread_id: str = "unknown",
+        search_context: Optional[Dict[str, Any]] = None
     ) -> UserStatusResult:
         """
         Check user status and generate appropriate greeting.
@@ -94,6 +95,7 @@ class UserService:
             messages: Conversation history
             conversation_context: Conversation context with search history
             thread_id: Thread ID for logging
+            search_context: Canonical search context (v6.0) - used for returning user detection
 
         Returns:
             UserStatusResult with user status and greeting
@@ -107,9 +109,9 @@ class UserService:
 
             # Check if this is initialization (no current message)
             if not current_message:
-                # Analyze user status
+                # Analyze user status - pass search_context for canonical detection
                 user_analysis = self._analyze_user_status(
-                    profile, messages, thread_id, conversation_context
+                    profile, messages, thread_id, conversation_context, search_context
                 )
 
                 if user_analysis["is_returning"] and (
@@ -161,9 +163,15 @@ class UserService:
         profile: Dict[str, Any],
         messages: List[Any],
         thread_id: str,
-        conversation_context: Dict[str, Any]
+        conversation_context: Dict[str, Any],
+        search_context_param: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
-        """Analyze user status and conversation history with search context."""
+        """Analyze user status and conversation history with search context.
+
+        Args:
+            search_context_param: Canonical search context (v6.0) - takes priority over
+                                  conversation_context.current_search for returning user detection
+        """
         profile_completeness = len([v for v in profile.values() if v])
         has_meaningful_profile = profile_completeness >= 3
 
@@ -171,13 +179,21 @@ class UserService:
         conversation_depth = len(messages)
         has_conversation_history = conversation_depth > 2
 
-        # Analyze search context
-        current_search = conversation_context.get("current_search", {}) if conversation_context else {}
+        # Analyze search context - PRIORITY: search_context_param > conversation_context.current_search
+        # search_context_param is the canonical location (v6.0) and is persisted to checkpoint
+        if search_context_param:
+            # Use canonical search_context (v6.0) - this is persisted and reliable
+            current_search = search_context_param
+            logger.info(f"[{thread_id}] Using canonical search_context for returning user detection: industry={search_context_param.get('industry')}, location={search_context_param.get('location')}")
+        else:
+            # Fallback to legacy conversation_context.current_search
+            current_search = conversation_context.get("current_search", {}) if conversation_context else {}
+
         search_history = conversation_context.get("search_history", []) if conversation_context else []
         shown_companies = conversation_context.get("shown_companies", []) if conversation_context else []
 
         search_context = {
-            "has_current_search": bool(current_search),
+            "has_current_search": bool(current_search) and bool(current_search.get("industry") or current_search.get("location")),
             "current_search": current_search,
             "search_count": len(search_history),
             "companies_shown": len(shown_companies),
@@ -185,8 +201,12 @@ class UserService:
             "last_location": current_search.get("location") if current_search else None
         }
 
+        # CRITICAL FIX: Include search_context in returning user detection
+        # A user is returning if they have: meaningful profile, conversation history, OR search activity
+        has_search_activity = search_context["has_current_search"] or len(shown_companies) > 0
+
         return {
-            "is_returning": has_meaningful_profile or has_conversation_history,
+            "is_returning": has_meaningful_profile or has_conversation_history or has_search_activity,
             "has_meaningful_profile": has_meaningful_profile,
             "profile_completeness": profile_completeness,
             "conversation_depth": conversation_depth,

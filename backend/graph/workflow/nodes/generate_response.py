@@ -108,6 +108,7 @@ async def generate_response_node(
             logger.info(f"[{thread_id}]   Enriched: {len(enriched)} companies")
 
         # Step 2: Generate response via ResponseService (LLM call)
+        # Pass user_greeting if set by ingest_and_prepare (for initialization)
         response_result = await response_service.generate_response(
             enriched_results=state.get("enriched_results", []),
             extraction_metadata=state.get("extraction_metadata", {}),
@@ -117,6 +118,7 @@ async def generate_response_node(
             current_message=state.get("current_message", ""),
             messages=state.get("messages", []),
             query_results=state.get("query_results", {}),
+            user_greeting=state.get("user_greeting"),  # Pre-set greeting for initialization
             thread_id=thread_id
         )
         state["response"] = response_result.response
