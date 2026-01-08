@@ -137,8 +137,11 @@ class ContextMemoryService:
         """
         logger.info(f"[{thread_id}] ContextMemoryService.update_context called")
 
-        # Import here to avoid circular dependency
-        from graph.components.context_memory import update_context_memory
+        # Import the ACTUAL implementation, not the wrapper in __init__.py
+        # The __init__.py wrapper calls THIS service, so importing from there
+        # would create infinite recursion
+        # PR1 FIX: This import path is critical - do NOT change to graph.components.context_memory
+        from graph.components.context_memory.context_memory import update_context_memory
 
         # Build temporary state dict for existing context_memory function
         # This is a bridge until update_context_memory is refactored to be stateless

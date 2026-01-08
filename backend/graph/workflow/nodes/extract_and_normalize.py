@@ -161,7 +161,9 @@ async def extract_and_normalize_node(
             profile=state.get("profile", {}),
             normalized_keys=state.get("normalized_keys", {}),
             turn_count=state.get("turn_count", 0),
-            thread_id=thread_id
+            thread_id=thread_id,
+            # PR1: Pass query_rewrite_metadata for field switch detection in normalization
+            query_rewrite_metadata=state.get("query_rewrite_metadata")
         )
 
         # Update state with normalization results

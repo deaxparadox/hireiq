@@ -116,7 +116,8 @@ class NormalizationService:
         profile: Dict[str, Any] = None,
         normalized_keys: Dict[str, Optional[str]] = None,
         turn_count: int = 0,
-        thread_id: str = "unknown"
+        thread_id: str = "unknown",
+        query_rewrite_metadata: Optional[Dict[str, Any]] = None  # PR1: For field switch detection
     ) -> NormalizationResult:
         """
         Normalize extracted fields using ontology cache.
@@ -152,6 +153,7 @@ class NormalizationService:
             "normalized_keys": normalized_keys or {},
             "turn_count": turn_count,
             "thread_id": thread_id,
+            "query_rewrite_metadata": query_rewrite_metadata or {},  # PR1: For field switch detection
         }
 
         try:

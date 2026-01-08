@@ -444,17 +444,64 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
     normalization_start_time = datetime.now()
 
     try:
-        # CRITICAL FIX: Don't return early if we have Phase 0 results from raw_extractions
+        # ============================================================================
+        # CONTINUATION FIX: For continuation turns (like "Show me more"), inherit from
+        # sticky_context even when there are no new extractions. Don't return early.
+        # ============================================================================
+        extraction_metadata = state.get("extraction_metadata", {})
+        turn_classification = extraction_metadata.get("turn_classification", {})
+        turn_type = turn_classification.get("turn_type", "")
+        intent = extraction_metadata.get("intent", "")
+
+        # Check if this is a continuation turn that should inherit context
+        is_continuation = turn_type == "continuation" or intent == "get_more_results"
+        active_context = state.get("active_context", {}) or {}
+        sticky_context = active_context.get("sticky_context", {}) or {}
+        has_sticky_context = bool(sticky_context.get("industry") or sticky_context.get("location"))
+
         if not extracted and not raw_normalized:
-            logger.info(f"[{thread_id}] No fields to normalize")
-            state["normalized_fields"] = {}
-            state["normalization_metadata"] = {
-                "success": True,
-                "fields_processed": 0,
-                "strategies_used": [],
-                "processing_time": 0.0
-            }
-            return state
+            if is_continuation and has_sticky_context:
+                # For continuation turns, inherit from sticky_context
+                logger.info(f"[{thread_id}] 🔄 CONTINUATION: No new extractions, inheriting from sticky_context")
+
+                inherited_fields = {}
+                inherited_keys = {}
+
+                # Inherit industry from sticky_context
+                if sticky_context.get("industry"):
+                    inherited_fields["target_industry"] = sticky_context["industry"]
+                    if sticky_context.get("normalized_keys", {}).get("target_industry"):
+                        inherited_keys["target_industry"] = sticky_context["normalized_keys"]["target_industry"]
+                    logger.info(f"[{thread_id}]   Inherited industry: {sticky_context['industry']}")
+
+                # Inherit location from sticky_context
+                if sticky_context.get("location"):
+                    inherited_fields["location"] = sticky_context["location"]
+                    if sticky_context.get("normalized_keys", {}).get("location"):
+                        inherited_keys["location"] = sticky_context["normalized_keys"]["location"]
+                    logger.info(f"[{thread_id}]   Inherited location: {sticky_context['location']}")
+
+                state["normalized_fields"] = inherited_fields
+                state["normalized_keys"] = inherited_keys
+                state["normalization_metadata"] = {
+                    "success": True,
+                    "fields_processed": len(inherited_fields),
+                    "strategies_used": ["sticky_context_inheritance"],
+                    "processing_time": 0.0,
+                    "continuation_inheritance": True,
+                }
+                return state
+            else:
+                # No context to inherit - return empty
+                logger.info(f"[{thread_id}] No fields to normalize")
+                state["normalized_fields"] = {}
+                state["normalization_metadata"] = {
+                    "success": True,
+                    "fields_processed": 0,
+                    "strategies_used": [],
+                    "processing_time": 0.0
+                }
+                return state
 
         # Get cached ontologies for high-performance access
         ontology_cache = _get_cached_ontologies()
@@ -494,12 +541,41 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # PHASE 1 HARDENING: Initialize AnchorManager (single decision point)
         # All anchor decisions now flow through AnchorManager.should_update_anchor()
         # ============================================================================
-        explicit_fields = state.get("extraction_metadata", {}).get("explicit_fields", {})
+        extraction_metadata = state.get("extraction_metadata", {})
+        explicit_fields = extraction_metadata.get("explicit_fields", {})
+        # Get turn classification for anchor_switch support
+        # This allows AnchorManager to respect upstream turn classification decisions
+        turn_classification = extraction_metadata.get("turn_classification", {})
+
+        # ============================================================================
+        # PR1 FIX: Inject query_rewrite switched_field into turn_classification
+        # AnchorManager already respects switched_fields - we just need to provide it
+        # When query rewriting detects a field switch (e.g., "What about fintech?"),
+        # we inject that signal so AnchorManager treats it as an explicit switch.
+        # ============================================================================
+        query_rewrite_meta = state.get("query_rewrite_metadata", {})
+        switched_field = query_rewrite_meta.get("switched_field")
+
+        if switched_field and query_rewrite_meta.get("is_elliptical"):
+            # Merge into turn_classification signals so AnchorManager respects it
+            if "signals" not in turn_classification:
+                turn_classification["signals"] = {}
+            existing_switched = set(turn_classification["signals"].get("switched_fields", []))
+            existing_switched.add(switched_field)
+            turn_classification["signals"]["switched_fields"] = list(existing_switched)
+            # Set turn_type to anchor_switch so AnchorManager checks switched_fields
+            turn_classification["turn_type"] = "anchor_switch"
+            logger.info(
+                f"[{thread_id}] 🔄 PR1: Injected switched_field='{switched_field}' into turn_classification "
+                f"(signals.switched_fields={turn_classification['signals']['switched_fields']})"
+            )
+
         anchor_manager = AnchorManager(
             previous_anchors=sticky_context_snapshot,
             previous_keys=state.get("normalized_keys", {}),
             explicit_fields=explicit_fields,
-            thread_id=thread_id
+            thread_id=thread_id,
+            turn_classification=turn_classification
         )
         # Store for use in later phases
         normalization_context["anchor_manager"] = anchor_manager
@@ -535,6 +611,21 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             extracted_location=extracted_location
         )
 
+        # ============================================================================
+        # PR1 FIX: Override anchor_locks when query rewrite detected a field switch
+        # compute_anchor_locks() uses pattern detection on the original message,
+        # but query_rewrite already detected the switch pattern. We need to propagate
+        # that signal to anchor_locks for the legacy fallback code path.
+        # ============================================================================
+        if switched_field and query_rewrite_meta.get("is_elliptical"):
+            if switched_field == "industry":
+                anchor_locks["industry_locked"] = False
+                anchor_locks["intent"] = "switch_anchor"
+                logger.info(f"[{thread_id}] 🔄 PR1: Overriding anchor_locks.industry_locked=False (query rewrite switch)")
+            if switched_field == "location":
+                anchor_locks["location_locked"] = False
+                anchor_locks["intent"] = "switch_anchor"
+                logger.info(f"[{thread_id}] 🔄 PR1: Overriding anchor_locks.location_locked=False (query rewrite switch)")
 
         # NOTE: We do NOT block extracted values here.
         # Let normalization produce ontology-validated keys first.

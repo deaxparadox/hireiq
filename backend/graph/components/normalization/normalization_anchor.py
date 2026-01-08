@@ -103,6 +103,10 @@ LOCATION_SWITCH_PATTERNS = [
 # Confidence threshold for ontology matches
 ONTOLOGY_CONFIDENCE_THRESHOLD = 0.7
 
+# PR1: Lower threshold for explicit user-initiated switches (e.g., "What about fintech?")
+# When user explicitly signals a switch, we accept any valid ontology hit
+EXPLICIT_SWITCH_CONFIDENCE_THRESHOLD = 0.3
+
 
 class AnchorManager:
     """
@@ -123,7 +127,8 @@ class AnchorManager:
         previous_anchors: Dict[str, Any],
         previous_keys: Dict[str, Any],
         explicit_fields: Dict[str, bool],
-        thread_id: str = "unknown"
+        thread_id: str = "unknown",
+        turn_classification: Optional[Dict[str, Any]] = None
     ):
         """
         Initialize AnchorManager with previous state.
@@ -133,6 +138,8 @@ class AnchorManager:
             previous_keys: normalized_keys from previous turn
             explicit_fields: extraction_metadata.explicit_fields
             thread_id: For logging
+            turn_classification: Turn classification from extraction (turn_type, switched_fields)
+                                 Used to respect upstream anchor_switch decisions.
         """
         self.thread_id = thread_id
 
@@ -148,13 +155,22 @@ class AnchorManager:
         # Explicit field tracking from extraction
         self.explicit_fields = explicit_fields or {}
 
+        # Turn classification from upstream (extraction/turn_utils)
+        # This allows us to respect anchor_switch decisions from turn classification
+        self.turn_classification = turn_classification or {}
+        self.turn_type = self.turn_classification.get("turn_type")
+        # Extract switched_fields from turn_classification signals
+        signals = self.turn_classification.get("signals", {})
+        self.switched_fields = set(signals.get("switched_fields", []))
+
         # Decision log for audit
         self.decisions: List[AnchorDecision] = []
 
         logger.info(
             f"[{thread_id}] AnchorManager initialized: "
             f"industry='{self.previous_industry}' (key={self.previous_industry_key}), "
-            f"location='{self.previous_location}' (key={self.previous_location_key})"
+            f"location='{self.previous_location}' (key={self.previous_location_key}), "
+            f"turn_type='{self.turn_type}', switched_fields={self.switched_fields}"
         )
 
     def _detect_switch_intent(self, field: str, message: str) -> bool:
@@ -183,6 +199,13 @@ class AnchorManager:
     def _get_anchor_state(self, field: str, has_switch_intent: bool) -> AnchorState:
         """
         Determine current anchor state based on previous value and switch intent.
+
+        Priority order for SWITCHING state:
+        1. Explicit switch patterns in message (has_switch_intent)
+        2. Turn classification says anchor_switch AND field is in switched_fields
+
+        This respects upstream turn classification decisions while still allowing
+        explicit switch patterns to override.
         """
         previous_key = (
             self.previous_industry_key if field == "target_industry"
@@ -192,8 +215,22 @@ class AnchorManager:
         if not previous_key:
             return AnchorState.UNSET
 
+        # Check explicit switch intent from message patterns (highest priority)
         if has_switch_intent:
             return AnchorState.SWITCHING
+
+        # Check turn classification for anchor_switch (structural fix)
+        # This respects upstream turn classification decisions
+        if self.turn_type == "anchor_switch":
+            # Map field name to turn classification field name
+            # Turn classification uses "industry"/"location", we use "target_industry"/"location"
+            tc_field = "industry" if field == "target_industry" else field
+            if tc_field in self.switched_fields:
+                logger.info(
+                    f"[{self.thread_id}] ANCHOR_SWITCH from turn classification: "
+                    f"field={field} is in switched_fields={self.switched_fields}"
+                )
+                return AnchorState.SWITCHING
 
         return AnchorState.LOCKED
 
@@ -287,7 +324,10 @@ class AnchorManager:
 
         # Case 2: User explicitly wants to switch
         elif state == AnchorState.SWITCHING:
-            if new_key and is_ontology_hit and confidence >= ONTOLOGY_CONFIDENCE_THRESHOLD:
+            # PR1: Use lower confidence threshold for explicit switches
+            # When user says "What about fintech?", we know they want to switch,
+            # so we accept any valid ontology hit (not just high-confidence ones)
+            if new_key and is_ontology_hit and confidence >= EXPLICIT_SWITCH_CONFIDENCE_THRESHOLD:
                 decision = AnchorDecision(
                     should_update=True,
                     final_value=new_value,

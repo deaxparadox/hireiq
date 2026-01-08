@@ -199,31 +199,81 @@ def parse_conversation_context(context: Dict) -> Dict[str, Any]:
 
 
 def build_extraction_context(messages: List, profile: Dict, context: Dict) -> str:
-    """Build comprehensive context for extraction"""
+    """
+    Build comprehensive context for extraction.
+
+    CRITICAL FOR MULTI-TURN: This context enables the LLM to understand
+    elliptical queries like "What about fintech?" by providing:
+    1. Previous search criteria (what user was searching for)
+    2. Recent conversation history
+    3. User profile
+
+    The extraction prompt uses this to mentally rewrite incomplete queries.
+    """
 
     context_parts = []
 
-    # Recent conversation history
+    # ==========================================================================
+    # PREVIOUS SEARCH CRITERIA (CRITICAL FOR MULTI-TURN)
+    # This enables understanding of elliptical queries like "What about X?"
+    # ==========================================================================
+    current_search = context.get("current_search", {})
+    search_context = context.get("search_context", {})
+    normalized_fields = context.get("normalized_fields", {})
+    sticky_context = context.get("sticky_context", {})
+
+    # Build a clear summary of what the user was previously searching for
+    previous_criteria = {}
+
+    # Priority: search_context > current_search > normalized_fields > sticky_context
+    for source in [sticky_context, normalized_fields, current_search, search_context]:
+        if isinstance(source, dict):
+            if source.get("target_industry") or source.get("industry"):
+                previous_criteria["industry"] = source.get("target_industry") or source.get("industry")
+            if source.get("location"):
+                previous_criteria["location"] = source.get("location")
+            if source.get("target_role") or source.get("role"):
+                previous_criteria["role"] = source.get("target_role") or source.get("role")
+            if source.get("target_company_type") or source.get("company_type"):
+                previous_criteria["company_type"] = source.get("target_company_type") or source.get("company_type")
+
+    if previous_criteria:
+        context_parts.append("PREVIOUS SEARCH CRITERIA (user's established context):")
+        for key, value in previous_criteria.items():
+            if value:
+                context_parts.append(f"  - {key}: {value}")
+        context_parts.append("")  # blank line
+        logger.info(f"🔍 EXTRACTION_CONTEXT: Previous criteria: {previous_criteria}")
+
+    # ==========================================================================
+    # RECENT CONVERSATION HISTORY
+    # ==========================================================================
     if messages:
         context_parts.append("RECENT CONVERSATION:")
         recent_messages = messages[-6:]  # Last 3 exchanges
         for i, msg in enumerate(recent_messages):
             role = "User" if hasattr(msg, '__class__') and 'Human' in msg.__class__.__name__ else "Assistant"
             content = getattr(msg, 'content', str(msg))[:150]
-            context_parts.append(f"{role}: {content}")
+            context_parts.append(f"  {role}: {content}")
+        context_parts.append("")  # blank line
 
-    # User profile
+    # ==========================================================================
+    # USER PROFILE (for personalization)
+    # ==========================================================================
     if profile:
-        context_parts.append(f"\nUSER PROFILE: {json.dumps(profile, indent=2)}")
-
-    # Previous search context
-    current_search = context.get("current_search")
-    if current_search:
-        context_parts.append(f"\nCURRENT SEARCH: {json.dumps(current_search, indent=2)}")
+        # Extract relevant profile fields only
+        relevant_profile = {}
+        for key in ['current_role', 'target_role', 'skills', 'location', 'years_experience']:
+            if profile.get(key):
+                relevant_profile[key] = profile[key]
+        if relevant_profile:
+            context_parts.append(f"USER PROFILE: {json.dumps(relevant_profile)}")
+            context_parts.append("")
 
     # Conversation phase
     phase = context.get("conversation_phase", "unknown")
-    context_parts.append(f"\nCONVERSATION PHASE: {phase}")
+    turn_count = context.get("turn_count", 0)
+    context_parts.append(f"CONVERSATION STATE: phase={phase}, turn={turn_count}")
 
     return "\n".join(context_parts)
 
