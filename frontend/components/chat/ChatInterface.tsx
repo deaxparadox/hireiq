@@ -203,7 +203,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             description: company.description,
             website: company.website,
             employee_count: company.employee_count,
-            founded: company.founded,
             match_reasons: company.match_reasons,
             positioning_advice: company.positioning_advice,
             relevance_score: company.relevance_score

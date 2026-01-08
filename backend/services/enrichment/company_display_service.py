@@ -203,10 +203,7 @@ class CompanyDisplayService:
         
         if company.get("size"):
             info_items.append(f"**Size:** {company['size']}")
-        
-        if company.get("founded"):
-            info_items.append(f"**Founded:** {company['founded']}")
-        
+
         if info_items:
             company_text += "\n".join(info_items) + "\n"
         
@@ -327,9 +324,6 @@ class CompanyDisplayService:
             details += f"**Company Size:** {company['size']}\n"
         elif company.get("employee_count"):
             details += f"**Employees:** {company['employee_count']:,}\n"
-
-        if company.get("founded"):
-            details += f"**Founded:** {company['founded']}\n"
 
         if company.get("website"):
             details += f"**Website:** {company['website']}\n"

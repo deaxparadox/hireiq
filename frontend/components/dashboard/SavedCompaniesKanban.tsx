@@ -22,7 +22,6 @@ interface SavedCompany {
     description?: string;
     website?: string;
     employee_count?: string;
-    founded?: number;
     match_reasons?: string[];
     positioning_advice?: string[];
     relevance_score?: number;

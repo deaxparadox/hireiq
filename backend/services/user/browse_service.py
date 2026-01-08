@@ -752,7 +752,6 @@ class BrowseService:
                 "website": c.get("website"),
                 "size": employee_count_to_size_category(c.get("employee_count")),
                 "company_type": c.get("company_type"),
-                "founded": c.get("founded"),
 
                 # Tech & perks
                 "tech_stack": (c.get("tech_stack") or [])[:5],
@@ -857,7 +856,6 @@ class BrowseService:
                 "website": c.get("website"),
                 "size": employee_count_to_size_category(c.get("employee_count")),
                 "company_type": c.get("company_type"),
-                "founded": c.get("founded"),
                 "tech_stack": (c.get("tech_stack") or [])[:5],
                 "perks": (c.get("perks") or [])[:4],
                 "funding_type": funding_type,

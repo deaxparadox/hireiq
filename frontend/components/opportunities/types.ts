@@ -9,7 +9,6 @@ export interface BaseOpportunity {
   description?: string;
   website?: string;
   location?: string;
-  founded?: number;
   // Card-specific fields
   whyYouFit?: string;          // Primary value prop (1-2 sentences)
   positioningAdvice?: string[]; // 2-3 bullet points

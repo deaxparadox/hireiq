@@ -22,7 +22,7 @@ export default function OpportunityDetailsSection({
 
   // Check if there's any content to show
   const hasContent = isCompany
-    ? (company?.description || company?.featured_job || company?.founded)
+    ? (company?.description || company?.featured_job || company?.funding_stage)
     : false;
 
   if (!hasContent) {
@@ -145,25 +145,17 @@ export default function OpportunityDetailsSection({
               )}
 
               {/* Company info */}
-              {(company.funding_stage || company.founded) && (
+              {company.funding_stage && (
                 <div className="p-4 rounded-xl bg-purple-50/40 border border-purple-100/60">
                   <h4 className="text-sm font-semibold text-purple-900 mb-3 flex items-center gap-2">
                     <span className="text-purple-600">✨</span>
                     Company info
                   </h4>
                   <div className="space-y-2">
-                    {company.founded && (
-                      <div className="flex items-center gap-2 text-sm text-purple-800/90">
-                        <span>🚀</span>
-                        <span>Founded in {company.founded}</span>
-                      </div>
-                    )}
-                    {company.funding_stage && (
-                      <div className="flex items-center gap-2 text-sm text-purple-800/90">
-                        <span>💰</span>
-                        <span>{company.funding_stage}</span>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-2 text-sm text-purple-800/90">
+                      <span>💰</span>
+                      <span>{company.funding_stage}</span>
+                    </div>
                   </div>
                 </div>
               )}
