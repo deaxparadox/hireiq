@@ -20,9 +20,11 @@ export default function OpportunityDetailsSection({
   const isCompany = 'industry' in opportunity;
   const company = isCompany ? (opportunity as Company) : null;
 
-  // Check if there's any content to show
+  // Check if there's any content to show in expanded section
+  // Note: description is now shown in OpportunityValueSection, not here
   const hasContent = isCompany
-    ? (company?.description || company?.featured_job || company?.funding_stage)
+    ? (company?.featured_job || company?.funding_stage ||
+       (shouldShowGraphEnrich && company?.career_intelligence?.career_paths?.length))
     : false;
 
   if (!hasContent) {
@@ -129,18 +131,6 @@ export default function OpportunityDetailsSection({
                       <ArrowRight className="w-4 h-4" />
                     </a>
                   )}
-                </div>
-              )}
-
-              {/* Company description */}
-              {company.description && (
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-900 mb-2">
-                    About the company
-                  </h4>
-                  <p className="text-sm text-gray-700 leading-relaxed">
-                    {company.description}
-                  </p>
                 </div>
               )}
 

@@ -964,8 +964,9 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         cutoff_date = (datetime.utcnow() - timedelta(days=60)).isoformat()
 
         try:
+            # Include required_skills and seniority for job matching (compute_job_relevance_reason expects these)
             jobs_result = db_auth_manager.supabase.table('jobs').select(
-                'id, title, description, location, application_url, posted_at, last_seen_at, source, requirements, salary_range'
+                'id, company_id, title, description, required_skills, seniority, location, application_url, posted_at, last_seen_at, source, requirements, salary_range'
             ).eq('company_id', company_id).eq('status', 'open').gte('last_seen_at', cutoff_date).order('last_seen_at', desc=True).limit(20).execute()
 
             jobs = jobs_result.data if jobs_result.data else []

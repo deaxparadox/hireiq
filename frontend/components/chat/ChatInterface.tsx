@@ -205,7 +205,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             employee_count: company.employee_count,
             match_reasons: company.match_reasons,
             positioning_advice: company.positioning_advice,
-            relevance_score: company.relevance_score
+            relevance_score: company.relevance_score,
+            // Tier fields - CRITICAL for consistent badge display
+            tier: company.tier,
+            is_verified: company.is_verified,
+            has_matching_jobs: company.has_matching_jobs,
+            matching_job_count: company.matching_job_count,
+            has_open_jobs: company.has_open_jobs,
           },
           chat_id: sessionId || 'unknown',
           search_context: {

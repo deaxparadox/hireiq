@@ -117,12 +117,31 @@ export function formatIndustryFit(fit: IndustryFit | undefined): string {
 
 export type Opportunity = Company;
 
+// Import InlineJob type for jobs section
+import type { InlineJob } from '../dashboard/InlineJobCard';
+
 export interface OpportunityCardProps {
   opportunity: Opportunity;
   onSave?: (opportunity: Opportunity) => void;
   isSaved?: boolean;
   onCardClick?: () => void;
   showGraphEnrich?: boolean;  // Server-driven feature flag (overrides env var)
+
+  // Kanban-specific features (for saved companies view)
+  showJobsSection?: boolean;      // Show expandable jobs section at bottom
+  showSavedDate?: boolean;        // Show "Saved X date" + Website row
+  savedDate?: string;             // The saved date string (ISO format)
+  jobs?: InlineJob[];             // Jobs to display in jobs section
+  jobsLoading?: boolean;          // Loading state for jobs fetch
+  appliedJobs?: Set<string>;      // Set of job IDs user has applied to
+  onFetchJobs?: () => void;       // Callback to fetch jobs for this company
+  onToggleJobs?: () => void;      // Callback to toggle jobs expansion
+  isJobsExpanded?: boolean;       // Whether jobs section is expanded
+  onConnectFirst?: (job: InlineJob) => void;  // Connect First CTA callback
+  onApplyTrack?: (job: InlineJob) => void;    // Apply & Track CTA callback
+  onConnectAnyway?: () => void;   // Connect Anyway for Tier B/C
+  onSaveForAlerts?: () => void;   // Save for Job Alerts for Tier B/C
+  onDelete?: () => void;          // Delete/remove callback for kanban
 }
 
 export interface OpportunityCardHeaderProps {
@@ -135,9 +154,11 @@ export interface OpportunityCardHeaderProps {
 }
 
 export interface OpportunityValueSectionProps {
+  description?: string;         // Company description (shown first)
   whyYouFit?: string;
   positioningAdvice?: string[];
   accentColor: 'indigo' | 'emerald';
+  isExpanded?: boolean;         // Controls visibility of "How to position" section
   // Graph enrich: industry fit explanation (e.g., "35% of Software Developers work in Information")
   industryFitExplanation?: string;
   industryFitShare?: number;

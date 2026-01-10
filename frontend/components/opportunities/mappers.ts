@@ -1,0 +1,99 @@
+// frontend/components/opportunities/mappers.ts
+// Utility functions for mapping between different company data formats
+
+import type { Company, Opportunity } from './types';
+
+/**
+ * SavedCompany interface matching the backend response for saved companies.
+ * This is the format returned by the /api/companies/saved endpoint.
+ */
+export interface SavedCompany {
+  id: string;
+  company_id?: string;
+  company_data: {
+    id?: string;
+    name: string;
+    industry: string;
+    location?: string;
+    company_type?: string;
+    size?: string;
+    description?: string;
+    website?: string;
+    employee_count?: string;
+    match_reasons?: string[];
+    positioning_advice?: string[];
+    relevance_score?: number;
+    source?: string;
+    // Tier fields (from company_tiering_service)
+    tier?: 'A' | 'B' | 'C';
+    is_verified?: boolean;
+    has_matching_jobs?: boolean;
+    matching_job_count?: number;
+    has_open_jobs?: boolean;
+    origin?: 'chat' | 'matches';
+  };
+  chat_id: string;
+  search_context: {
+    query: string;
+    intent: string;
+    filters?: any;
+  };
+  status: 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected';
+  source: 'db' | 'llm';
+  saved_at: string;
+  status_updated_at: string;
+}
+
+/**
+ * Maps a SavedCompany object to an Opportunity (Company) object.
+ * This allows KanbanCompanyList to use the shared OpportunityCard component.
+ *
+ * @param savedCompany - The saved company from the backend
+ * @returns An Opportunity object compatible with OpportunityCard
+ */
+export function mapSavedCompanyToOpportunity(savedCompany: SavedCompany): Company {
+  const data = savedCompany.company_data;
+
+  return {
+    // Required fields
+    id: savedCompany.company_id || data.id || savedCompany.id,
+    name: data.name,
+    type: 'company',
+    industry: data.industry,
+
+    // Optional fields mapped from company_data
+    description: data.description,
+    website: data.website,
+    location: data.location,
+    company_type: data.company_type,
+    size: data.size,
+    employee_count: data.employee_count,
+    relevance_score: data.relevance_score,
+
+    // Legacy fields (match_reasons → whyYouFit is handled by OpportunityCard)
+    match_reasons: data.match_reasons,
+    positioning_advice: data.positioning_advice,
+
+    // Tier fields - critical for consistent badge display
+    tier: data.tier,
+    is_verified: data.is_verified,
+    has_matching_jobs: data.has_matching_jobs,
+    matching_job_count: data.matching_job_count,
+    has_open_jobs: data.has_open_jobs,
+
+    // Source tracking
+    source: savedCompany.source,
+    origin: data.origin,
+    company_id: savedCompany.company_id,
+  };
+}
+
+/**
+ * Batch maps multiple SavedCompany objects to Opportunities.
+ *
+ * @param savedCompanies - Array of saved companies
+ * @returns Array of Opportunity objects
+ */
+export function mapSavedCompaniesToOpportunities(savedCompanies: SavedCompany[]): Company[] {
+  return savedCompanies.map(mapSavedCompanyToOpportunity);
+}

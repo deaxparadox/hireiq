@@ -3,16 +3,18 @@
 'use client';
 
 import React from 'react';
-import { Lightbulb, Target } from 'lucide-react';
+import { FileText, Lightbulb, Target } from 'lucide-react';
 import type { OpportunityValueSectionProps } from './types';
 
 // Environment variable fallback for graph enrich UI elements
 const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
 
 export default function OpportunityValueSection({
+  description,
   whyYouFit,
   positioningAdvice,
   accentColor,
+  isExpanded = false,
   industryFitExplanation,
   industryFitShare,
   showGraphEnrich,
@@ -20,8 +22,8 @@ export default function OpportunityValueSection({
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
 
-  // Don't render if no content
-  if (!whyYouFit && (!positioningAdvice || positioningAdvice.length === 0)) {
+  // Don't render if no content at all
+  if (!description && !whyYouFit && (!positioningAdvice || positioningAdvice.length === 0)) {
     return null;
   }
 
@@ -52,8 +54,21 @@ export default function OpportunityValueSection({
 
   return (
     <div className="space-y-3">
-      {/* Why you'd fit - single paragraph with subtle background + left accent border */}
-      {whyYouFit && (
+      {/* Description - truncated to 2 lines when collapsed */}
+      {description && (
+        <div className="p-3 pl-4 rounded-lg bg-gray-50/60 border-l-2 border-l-gray-300">
+          <h4 className="text-xs font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
+            <FileText className="w-3.5 h-3.5 text-gray-500" />
+            Description
+          </h4>
+          <p className={`text-sm text-gray-600 leading-relaxed max-w-3xl ${!isExpanded ? 'line-clamp-2' : ''}`}>
+            {description}
+          </p>
+        </div>
+      )}
+
+      {/* Why you'd fit - only shown when expanded */}
+      {isExpanded && whyYouFit && (
         <div className={`p-3 pl-4 rounded-lg ${bgColor} border-l-2 ${leftBorderColor}`}>
           <h4 className={`text-xs font-semibold ${textColor} mb-1.5 flex items-center gap-1.5`}>
             <Lightbulb className={`w-3.5 h-3.5 ${iconColor}`} />
@@ -71,8 +86,8 @@ export default function OpportunityValueSection({
         </div>
       )}
 
-      {/* How to position yourself - numbered bullets with stronger visual contrast */}
-      {positioningAdvice && positioningAdvice.length > 0 && (
+      {/* How to position yourself - only shown when expanded */}
+      {isExpanded && positioningAdvice && positioningAdvice.length > 0 && (
         <div className="p-3 rounded-lg bg-amber-50/60 border border-amber-200/60">
           {/* Heading row */}
           <h4 className="text-xs font-semibold text-amber-900 mb-2.5 flex items-center gap-1.5">

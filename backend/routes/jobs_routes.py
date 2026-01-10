@@ -1096,3 +1096,89 @@ You will follow the logic demonstrated in the example below to map the user's ta
         logger.error(f"❌ CONNECT_ENGAGE_ERROR: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to generate networking guidance: {str(e)}")
 
+
+# ============================================
+# JOB INTENT TRACKING (GTM Pipeline)
+# ============================================
+
+class TrackIntentRequest(BaseModel):
+    job_id: str = Field(..., description="Job identifier")
+    job_title: str = Field(..., description="Job title")
+    company_name: str = Field(..., description="Company name")
+    company_id: Optional[str] = Field(None, description="Database company ID if available")
+    intent_type: str = Field(..., description="Type of intent: 'apply', 'connect', 'save_alert'")
+    job_url: Optional[str] = Field(None, description="External job URL if available")
+
+
+@router.post("/api/jobs/track-intent")
+async def track_job_intent(intent_request: TrackIntentRequest, request: Request):
+    """
+    Track user intent for a job (apply, connect, save for alerts).
+    This is part of the GTM Pipeline redesign - capturing user actions for the MY PIPELINE view.
+    """
+    try:
+        # Extract user information
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to track job intent")
+
+        user_id = current_user.id
+
+        from utils.db_auth import db_auth_manager
+
+        if not db_auth_manager.is_available():
+            # Log intent locally even if database is unavailable
+            logger.info(f"📝 INTENT_TRACK (offline): user={user_id}, job={intent_request.job_id}, type={intent_request.intent_type}")
+            return {
+                "message": "Intent logged (offline mode)",
+                "job_id": intent_request.job_id,
+                "intent_type": intent_request.intent_type
+            }
+
+        # Check if job_pipeline table exists, create intent record
+        try:
+            intent_data = {
+                'user_id': user_id,
+                'job_id': intent_request.job_id,
+                'job_title': intent_request.job_title,
+                'company_name': intent_request.company_name,
+                'company_id': intent_request.company_id,
+                'intent_type': intent_request.intent_type,
+                'job_url': intent_request.job_url,
+                'status': 'active' if intent_request.intent_type == 'apply' else 'pending'
+            }
+
+            # Try to insert into job_pipeline table
+            result = db_auth_manager.supabase.table('job_pipeline').insert(intent_data).execute()
+
+            if result.data:
+                logger.info(f"✅ INTENT_TRACK: {intent_request.intent_type} for {intent_request.job_title} at {intent_request.company_name}")
+                return {
+                    "message": f"Intent tracked successfully",
+                    "job_id": intent_request.job_id,
+                    "intent_type": intent_request.intent_type,
+                    "pipeline_id": result.data[0].get('id')
+                }
+
+        except Exception as db_error:
+            # Table might not exist yet - log and continue
+            logger.warning(f"⚠️ job_pipeline table may not exist: {db_error}")
+            logger.info(f"📝 INTENT_TRACK (fallback): user={user_id}, job={intent_request.job_id}, type={intent_request.intent_type}")
+
+        return {
+            "message": "Intent logged",
+            "job_id": intent_request.job_id,
+            "intent_type": intent_request.intent_type
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ INTENT_TRACK_ERROR: {str(e)}")
+        # Don't fail the request - intent tracking is not critical
+        return {
+            "message": "Intent logging failed but request succeeded",
+            "job_id": intent_request.job_id,
+            "error": str(e)
+        }
+

@@ -3,9 +3,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ExternalLink, Calendar } from 'lucide-react';
 import OpportunityCardHeader from './OpportunityCardHeader';
 import OpportunityValueSection from './OpportunityValueSection';
 import OpportunityDetailsSection from './OpportunityDetailsSection';
+import OpportunityJobsSection from './OpportunityJobsSection';
 import type { OpportunityCardProps, Company } from './types';
 
 export default function OpportunityCard({
@@ -14,16 +16,43 @@ export default function OpportunityCard({
   isSaved = false,
   onCardClick,
   showGraphEnrich,
+  // Kanban-specific props
+  showJobsSection = false,
+  showSavedDate = false,
+  savedDate,
+  jobs,
+  jobsLoading,
+  appliedJobs,
+  onFetchJobs,
+  onToggleJobs,
+  isJobsExpanded,
+  onConnectFirst,
+  onApplyTrack,
+  onConnectAnyway,
+  onSaveForAlerts,
+  onDelete,
 }: OpportunityCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Determine card type and accent color
+  // Determine card type and tier-based accent color
   const isCompany = 'industry' in opportunity;
-  const accentColor = isCompany ? 'indigo' : 'emerald';
+  const tier = isCompany ? (opportunity as Company).tier : undefined;
+
+  // Color based on tier: A=green (go), B=amber (caution), C=gray (unverified)
+  const getTierAccentColor = () => {
+    switch (tier) {
+      case 'A': return 'green';
+      case 'B': return 'amber';
+      case 'C': return 'slate';
+      default: return 'indigo'; // Fallback for no tier info
+    }
+  };
+  const accentColor = getTierAccentColor();
 
   // Extract "why you'd fit" from various sources
+  // NOTE: No longer falls back to description since description is now shown separately
   const getWhyYouFit = (): string | undefined => {
     if (opportunity.whyYouFit) {
       return opportunity.whyYouFit;
@@ -37,12 +66,7 @@ export default function OpportunityCard({
       }
     }
 
-    // Fallback to truncated description
-    if (opportunity.description && opportunity.description.length > 100) {
-      return opportunity.description.slice(0, 150) + '...';
-    }
-
-    return opportunity.description;
+    return undefined;
   };
 
   // Extract positioning advice
@@ -103,14 +127,28 @@ export default function OpportunityCard({
     }
   };
 
-  // Dynamic border and shadow colors based on type
-  const borderClass = isHovered
-    ? accentColor === 'indigo'
-      ? 'border-indigo-100 shadow-lg shadow-indigo-50'
-      : 'border-emerald-100 shadow-lg shadow-emerald-50'
-    : 'border-gray-100/60 shadow-sm';
+  // Dynamic border and shadow colors based on tier
+  const getBorderClass = () => {
+    if (!isHovered) return 'border-gray-100/60 shadow-sm';
+    switch (accentColor) {
+      case 'green': return 'border-green-100 shadow-lg shadow-green-50';
+      case 'amber': return 'border-amber-100 shadow-lg shadow-amber-50';
+      case 'slate': return 'border-slate-200 shadow-lg shadow-slate-50';
+      default: return 'border-indigo-100 shadow-lg shadow-indigo-50';
+    }
+  };
+  const borderClass = getBorderClass();
 
-  const accentBarClass = accentColor === 'indigo' ? 'bg-indigo-500' : 'bg-emerald-500';
+  // Accent bar color based on tier
+  const getAccentBarClass = () => {
+    switch (accentColor) {
+      case 'green': return 'bg-green-500';   // Tier A
+      case 'amber': return 'bg-amber-500';   // Tier B
+      case 'slate': return 'bg-slate-400';   // Tier C
+      default: return 'bg-indigo-500';       // Fallback
+    }
+  };
+  const accentBarClass = getAccentBarClass();
 
   return (
     <div
@@ -124,7 +162,7 @@ export default function OpportunityCard({
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="button"
-      aria-label={`View ${opportunity.name} - ${isCompany ? 'Company' : 'Recruiter'}`}
+      aria-label={`View ${opportunity.name} - Company`}
     >
       {/* Left accent bar */}
       <div className={`absolute left-0 top-0 bottom-0 w-0.5 ${accentBarClass}`} />
@@ -141,9 +179,11 @@ export default function OpportunityCard({
 
       {/* Value Section */}
       <OpportunityValueSection
+        description={opportunity.description}
         whyYouFit={whyYouFit}
         positioningAdvice={positioningAdvice}
         accentColor={accentColor}
+        isExpanded={isExpanded}
         industryFitExplanation={industryFitExplanation}
         industryFitShare={industryFitShare}
         showGraphEnrich={showGraphEnrich}
@@ -156,6 +196,47 @@ export default function OpportunityCard({
         onToggle={() => setIsExpanded(!isExpanded)}
         showGraphEnrich={showGraphEnrich}
       />
+
+      {/* Saved Date + Website Row (Kanban only) */}
+      {showSavedDate && (
+        <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
+          <div className="flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5" />
+            <span>
+              Saved {savedDate ? new Date(savedDate).toLocaleDateString() : 'recently'}
+            </span>
+          </div>
+          {opportunity.website && (
+            <a
+              href={opportunity.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1 text-blue-600 hover:text-blue-700 hover:underline"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Website
+            </a>
+          )}
+        </div>
+      )}
+
+      {/* Jobs Section (Kanban only) */}
+      {showJobsSection && (
+        <OpportunityJobsSection
+          companyName={opportunity.name}
+          jobs={jobs}
+          jobsLoading={jobsLoading}
+          appliedJobs={appliedJobs}
+          isExpanded={isJobsExpanded}
+          onToggle={onToggleJobs}
+          onFetchJobs={onFetchJobs}
+          onConnectFirst={onConnectFirst}
+          onApplyTrack={onApplyTrack}
+          onConnectAnyway={onConnectAnyway}
+          onSaveForAlerts={onSaveForAlerts}
+        />
+      )}
     </div>
   );
 }

@@ -1,81 +1,84 @@
 // frontend/components/dashboard/KanbanCompanyList.tsx
-// Child component for the Interested column in SavedCompaniesKanban
+// MY COMPANIES panel - uses shared OpportunityCard for unified design across contexts
 
 import React from 'react';
-import { MapPin, ExternalLink, Heart } from 'lucide-react';
-import TierBadge, { isViewJobsDisabled, type TierBadgeInput } from '../opportunities/TierBadge';
-
-interface SavedCompany {
-  id: string;
-  company_id?: string;
-  company_data: {
-    id?: string;
-    name: string;
-    industry: string;
-    location?: string;
-    company_type?: string;
-    size?: string;
-    description?: string;
-    website?: string;
-    employee_count?: string;
-    match_reasons?: string[];
-    positioning_advice?: string[];
-    relevance_score?: number;
-    source?: string;
-    // Tier fields (from company_tiering_service)
-    tier?: 'A' | 'B' | 'C';
-    is_verified?: boolean;
-    has_matching_jobs?: boolean;
-    matching_job_count?: number;
-    has_open_jobs?: boolean;
-    origin?: 'chat' | 'matches';
-  };
-  chat_id: string;
-  search_context: {
-    query: string;
-    intent: string;
-    filters?: any;
-  };
-  status: 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected';
-  source: 'db' | 'llm';
-  saved_at: string;
-  status_updated_at: string;
-}
+import { Heart, Users, Bell } from 'lucide-react';
+import OpportunityCard from '../opportunities/OpportunityCard';
+import { mapSavedCompanyToOpportunity, type SavedCompany } from '../opportunities/mappers';
+import { isViewJobsDisabled } from '../opportunities/TierBadge';
+import type { InlineJob } from './InlineJobCard';
 
 interface KanbanCompanyListProps {
   companies: SavedCompany[];
-  expandedCompanyDescriptions: Set<string>;
   jobsLoading: string | null;
+  // Jobs data per company
+  companyJobs: Record<string, InlineJob[]>;
+  expandedJobsCompanies: Set<string>;
+  appliedJobs: Set<string>; // Track which jobs user has applied to
   onDeleteCompany: (companyId: string) => void;
-  onViewJobs: (company: SavedCompany) => void;
-  onToggleDescription: (companyId: string) => void;
+  onFetchJobs: (company: SavedCompany) => void;
+  onToggleJobs: (companyName: string) => void;
   onClearAll: () => void;
+  // GTM Pipeline callbacks
+  onConnectFirst: (company: SavedCompany, job: InlineJob) => void;
+  onApplyTrack: (company: SavedCompany, job: InlineJob) => void;
+  onConnectAnyway: (company: SavedCompany) => void;
+  onSaveForAlerts: (company: SavedCompany) => void;
 }
 
 export default function KanbanCompanyList({
   companies,
-  expandedCompanyDescriptions,
   jobsLoading,
+  companyJobs,
+  expandedJobsCompanies,
+  appliedJobs,
   onDeleteCompany,
-  onViewJobs,
-  onToggleDescription,
+  onFetchJobs,
+  onToggleJobs,
   onClearAll,
+  onConnectFirst,
+  onApplyTrack,
+  onConnectAnyway,
+  onSaveForAlerts,
 }: KanbanCompanyListProps) {
+  // Determine if a company can show jobs (Tier A or has jobs)
+  const canShowJobs = (company: SavedCompany): boolean => {
+    const tier = company.company_data.tier;
+    const hasMatchingJobs = company.company_data.has_matching_jobs;
+    const matchingJobCount = company.company_data.matching_job_count || 0;
+
+    // Tier A always can show jobs
+    if (tier === 'A') return true;
+
+    // Tier B with matching jobs can show them
+    if (tier === 'B' && (hasMatchingJobs || matchingJobCount > 0)) return true;
+
+    // Check if jobs are disabled via the shared helper
+    const disabled = isViewJobsDisabled({
+      tier: company.company_data.tier,
+      is_verified: company.company_data.is_verified,
+      source: company.source,
+      company_id: company.company_id,
+    });
+
+    return !disabled;
+  };
+
   return (
-    <div className="flex-shrink-0 w-80">
+    <div className="flex-1 min-w-[400px] max-w-[500px] flex flex-col">
       {/* Column Header */}
       <div className="rounded-t-lg border-t border-l border-r p-3 min-h-[56px] bg-blue-50 border-blue-200">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Heart className="w-4 h-4 text-blue-600" />
-            <h3 className="font-semibold text-gray-800">Interested</h3>
+            <h3 className="font-semibold text-gray-800">My Companies</h3>
           </div>
           <div className="flex items-center gap-2">
             {companies.length > 0 && (
               <button
                 onClick={onClearAll}
                 className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
-                title="Clear all interested companies"
+                title="Clear all companies"
               >
                 Clear All
               </button>
@@ -88,149 +91,94 @@ export default function KanbanCompanyList({
       </div>
 
       {/* Column Content */}
-      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 h-[calc(100%-56px)] overflow-y-auto p-2">
-        <div className="space-y-3">
-          {companies.map(company => (
-            <div
-              key={company.id}
-              className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
-            >
-              <div className="flex items-start justify-between mb-2">
-                <h4 className="font-semibold text-gray-900 text-sm">
-                  {company.company_data.name}
-                </h4>
-                <div className="flex items-center gap-2">
-                  {/* Tier-based hiring badge - uses shared TierBadge helper */}
-                  <TierBadge
-                    input={{
-                      tier: company.company_data.tier,
-                      is_verified: company.company_data.is_verified,
-                      has_matching_jobs: company.company_data.has_matching_jobs,
-                      matching_job_count: company.company_data.matching_job_count,
-                      has_open_jobs: company.company_data.has_open_jobs,
-                      // Use SavedCompany-level provenance fields (source at top level)
-                      source: company.source,
-                      company_id: company.company_id,
-                    }}
-                    size="xs"
-                  />
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDeleteCompany(company.id);
-                    }}
-                    className="text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 flex-shrink-0"
-                    title="Remove from interested"
-                  >
-                    ✕ Remove
-                  </button>
-                </div>
+      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 flex-1 overflow-y-auto p-3">
+        <div className="space-y-4">
+          {companies.map(company => {
+            const companyName = company.company_data.name;
+            const showJobs = canShowJobs(company);
+            const jobs = companyJobs[companyName] || [];
+            const isJobsExpanded = expandedJobsCompanies.has(companyName);
+            const isLoadingJobs = jobsLoading === companyName;
+
+            // Map SavedCompany to Opportunity format
+            const opportunity = mapSavedCompanyToOpportunity(company);
+
+            return (
+              <div key={company.id} className="relative">
+                {/* Delete button positioned in top-right corner */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDeleteCompany(company.id);
+                  }}
+                  className="absolute top-3 right-3 z-10 text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 bg-white/80"
+                  title="Remove from list"
+                >
+                  ✕
+                </button>
+
+                {/* Use shared OpportunityCard with kanban-specific props */}
+                <OpportunityCard
+                  opportunity={opportunity}
+                  isSaved={true}
+                  onCardClick={() => {
+                    // Clicking card in kanban doesn't navigate away
+                  }}
+                  // Kanban-specific features
+                  showJobsSection={showJobs}
+                  showSavedDate={true}
+                  savedDate={company.saved_at}
+                  jobs={jobs}
+                  jobsLoading={isLoadingJobs}
+                  appliedJobs={appliedJobs}
+                  isJobsExpanded={isJobsExpanded}
+                  onFetchJobs={() => onFetchJobs(company)}
+                  onToggleJobs={() => onToggleJobs(companyName)}
+                  onConnectFirst={(job) => onConnectFirst(company, job)}
+                  onApplyTrack={(job) => onApplyTrack(company, job)}
+                  onConnectAnyway={() => onConnectAnyway(company)}
+                  onSaveForAlerts={() => onSaveForAlerts(company)}
+                  onDelete={() => onDeleteCompany(company.id)}
+                />
+
+                {/* Tier B/C fallback - shown when jobs section is disabled */}
+                {!showJobs && (
+                  <div className="mt-2 p-3 bg-amber-50 rounded-lg border border-amber-200">
+                    <div className="flex items-center gap-2 text-xs text-amber-700 mb-3">
+                      <span className="text-amber-600">⚠</span>
+                      <span>
+                        {company.company_data.tier === 'C'
+                          ? 'Unverified company - jobs unavailable'
+                          : 'No matching jobs right now'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => onConnectAnyway(company)}
+                        className="flex-1 text-xs bg-purple-100 text-purple-700 px-3 py-2 rounded-md hover:bg-purple-200 transition-colors font-medium flex items-center justify-center gap-1"
+                      >
+                        <Users className="w-3.5 h-3.5" />
+                        Connect Anyway
+                      </button>
+                      <button
+                        onClick={() => onSaveForAlerts(company)}
+                        className="flex-1 text-xs bg-white text-gray-700 px-3 py-2 rounded-md hover:bg-gray-100 transition-colors font-medium flex items-center justify-center gap-1 border border-gray-300"
+                      >
+                        <Bell className="w-3.5 h-3.5" />
+                        Save for Job Alerts
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-
-              <p className="text-xs text-gray-600 mb-2">
-                {company.company_data.industry}
-              </p>
-
-              {company.company_data.location && (
-                <div className="flex items-center gap-1 text-xs text-gray-500 mb-2">
-                  <MapPin className="w-3 h-3" />
-                  {company.company_data.location}
-                </div>
-              )}
-
-              {company.company_data.description && (
-                <div className="mb-3">
-                  <p className={`text-xs text-gray-600 ${
-                    expandedCompanyDescriptions.has(company.id) ? '' : 'line-clamp-2'
-                  }`}>
-                    {company.company_data.description}
-                  </p>
-                  {company.company_data.description.length > 150 && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleDescription(company.id);
-                      }}
-                      className="text-xs text-blue-600 hover:text-blue-700 mt-1"
-                    >
-                      {expandedCompanyDescriptions.has(company.id) ? 'Show less' : 'Show more'}
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* Why You Fit - match_reasons from enrichment */}
-              {company.company_data.match_reasons && company.company_data.match_reasons.length > 0 && (
-                <div className="mb-2 bg-blue-50 border border-blue-100 rounded p-2">
-                  <div className="text-xs font-medium text-blue-700 mb-1">Why you fit:</div>
-                  {company.company_data.match_reasons.slice(0, 2).map((reason, idx) => (
-                    <div key={idx} className="text-xs text-blue-600 leading-relaxed">• {reason}</div>
-                  ))}
-                </div>
-              )}
-
-              {/* How to Position - positioning_advice from enrichment */}
-              {company.company_data.positioning_advice && company.company_data.positioning_advice.length > 0 && (
-                <div className="mb-2 bg-green-50 border border-green-100 rounded p-2">
-                  <div className="text-xs font-medium text-green-700 mb-1">How to position:</div>
-                  {company.company_data.positioning_advice.slice(0, 2).map((advice, idx) => (
-                    <div key={idx} className="text-xs text-green-600 leading-relaxed">• {advice}</div>
-                  ))}
-                </div>
-              )}
-
-              <div className="flex items-center justify-between">
-                <div className="text-xs text-gray-500">
-                  Saved {new Date(company.saved_at).toLocaleDateString()}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {/* View Jobs disabled for Tier C (unverified) - uses shared helper */}
-                  {isViewJobsDisabled({
-                    tier: company.company_data.tier,
-                    is_verified: company.company_data.is_verified,
-                    // Use SavedCompany-level provenance fields
-                    source: company.source,
-                    company_id: company.company_id,
-                  }) ? (
-                    <span
-                      className="text-xs bg-gray-100 text-gray-400 px-2 py-1 rounded cursor-not-allowed"
-                      title="Jobs unavailable for unverified companies"
-                    >
-                      No Jobs
-                    </span>
-                  ) : (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onViewJobs(company);
-                      }}
-                      disabled={jobsLoading === company.company_data.name}
-                      className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 disabled:opacity-50"
-                    >
-                      {jobsLoading === company.company_data.name ? 'Loading...' : 'View Jobs'}
-                    </button>
-                  )}
-
-                  {company.company_data.website && (
-                    <a
-                      href={company.company_data.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:text-blue-700"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
 
           {companies.length === 0 && (
-            <div className="text-center py-8 text-gray-500">
-              <p className="text-sm">No companies in this stage</p>
+            <div className="text-center py-12 text-gray-500">
+              <Heart className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+              <p className="text-sm font-medium">No companies saved yet</p>
+              <p className="text-xs mt-1">Save companies from chat to track them here</p>
             </div>
           )}
         </div>
@@ -238,3 +186,6 @@ export default function KanbanCompanyList({
     </div>
   );
 }
+
+// Re-export SavedCompany type for consumers
+export type { SavedCompany };
