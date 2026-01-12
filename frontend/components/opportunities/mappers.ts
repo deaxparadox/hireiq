@@ -29,6 +29,7 @@ export interface SavedCompany {
     is_verified?: boolean;
     has_matching_jobs?: boolean;
     matching_job_count?: number;
+    matching_jobs?: any[];  // Actual matching job objects
     has_open_jobs?: boolean;
     origin?: 'chat' | 'matches';
   };
@@ -79,6 +80,7 @@ export function mapSavedCompanyToOpportunity(savedCompany: SavedCompany): Compan
     is_verified: data.is_verified,
     has_matching_jobs: data.has_matching_jobs,
     matching_job_count: data.matching_job_count,
+    matching_jobs: data.matching_jobs,  // Actual job objects for kanban display
     has_open_jobs: data.has_open_jobs,
 
     // Source tracking

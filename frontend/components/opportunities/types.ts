@@ -1,6 +1,22 @@
 // frontend/components/opportunities/types.ts
 
+import type { Tier } from './tierTheme';
+
 export type OpportunityType = 'company';
+
+// Matching job saved with company (from tiering service)
+export interface MatchingJob {
+  id: string;
+  company_id?: string;
+  title: string;
+  required_skills?: string[];
+  seniority?: string;
+  location?: string;
+  status?: string;
+  posted_at?: string;      // When job was originally posted
+  last_seen_at?: string;   // When PredictLeads last verified job is open
+  relevance_reason?: string;  // Why this job matches the user
+}
 
 export interface BaseOpportunity {
   id?: string;
@@ -28,10 +44,11 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   source?: 'db' | 'llm' | string;
   relevance_score?: number;
   // Tier fields (from company_tiering_service)
-  tier?: 'A' | 'B' | 'C';
+  tier?: Tier;
   is_verified?: boolean;
   has_matching_jobs?: boolean;
   matching_job_count?: number;
+  matching_jobs?: MatchingJob[];  // Actual matching job objects saved with company
   has_open_jobs?: boolean;  // Has open jobs but none match intent
   origin?: 'chat' | 'matches';
   company_id?: string;
@@ -146,7 +163,6 @@ export interface OpportunityCardProps {
 
 export interface OpportunityCardHeaderProps {
   opportunity: Opportunity;
-  accentColor: 'indigo' | 'emerald';
   onSave?: (opportunity: Opportunity) => void;
   isSaved?: boolean;
   isSaving?: boolean;
@@ -157,7 +173,7 @@ export interface OpportunityValueSectionProps {
   description?: string;         // Company description (shown first)
   whyYouFit?: string;
   positioningAdvice?: string[];
-  accentColor: 'indigo' | 'emerald';
+  tier?: Tier;                  // Tier for color scheme (from tierTheme.ts)
   isExpanded?: boolean;         // Controls visibility of "How to position" section
   // Graph enrich: industry fit explanation (e.g., "35% of Software Developers work in Information")
   industryFitExplanation?: string;

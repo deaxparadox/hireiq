@@ -15,7 +15,7 @@ Created: 2024-12-24
 """
 
 import logging
-from typing import Dict, List, Optional, Any, TypedDict, Literal
+from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple
 from datetime import datetime, timedelta
 
 from services.search.job_matching_service import compute_job_relevance_reason
@@ -267,6 +267,7 @@ class TieredCompany(TypedDict, total=False):
     is_verified: bool
     has_matching_jobs: bool
     matching_job_count: int
+    matching_jobs: Optional[List[Dict[str, Any]]]  # Actual matching job objects for saving
     has_open_jobs: bool  # Whether company has any open jobs (not just matching)
 
     # Source/origin tracking
@@ -394,8 +395,9 @@ class CompanyTieringService:
             company_jobs = jobs_by_company.get(company_id, [])
             total_job_count = len(company_jobs)
 
-            # Count matching jobs using the SAME logic as View Jobs
-            matching_count = self._count_matching_jobs(
+            # Get matching jobs using the SAME logic as View Jobs
+            # Returns both count AND actual job objects for saving
+            matching_count, matching_jobs = self._get_matching_jobs(
                 jobs=company_jobs,
                 origin=origin,
                 search_context=search_context,
@@ -407,13 +409,14 @@ class CompanyTieringService:
             # Tier B: verified but no matching jobs (may or may not have any jobs)
             has_matching = matching_count > 0
 
-            # Build tiered company object
+            # Build tiered company object with matching jobs included
             tiered = self._build_tiered_company(
                 company=company,
                 tier="A" if has_matching else "B",
                 is_verified=True,
                 has_matching_jobs=has_matching,
                 matching_job_count=matching_count,
+                matching_jobs=matching_jobs if has_matching else None,
                 has_open_jobs=total_job_count > 0,
                 source="db",
                 origin=origin
@@ -433,7 +436,8 @@ class CompanyTieringService:
                 is_verified=False,
                 has_matching_jobs=False,
                 matching_job_count=0,
-                has_open_jobs=False,  # Tier C companies have no verified job data
+                matching_jobs=None,  # Tier C companies have no verified job data
+                has_open_jobs=False,
                 source="llm",
                 origin=origin
             )
@@ -510,7 +514,7 @@ class CompanyTieringService:
             # Batch query: all open jobs for all company_ids within 60 days
             # P3 FIX: Use actual columns from jobs table (no description/requirements)
             result = self.supabase.table('jobs').select(
-                'id, company_id, title, required_skills, seniority, location, status, last_seen_at'
+                'id, company_id, title, required_skills, seniority, location, status, posted_at, last_seen_at'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
             ).gte(
@@ -534,15 +538,15 @@ class CompanyTieringService:
             self.logger.error(f"Failed to batch-fetch jobs: {e}")
             return {}
 
-    def _count_matching_jobs(
+    def _get_matching_jobs(
         self,
         jobs: List[Dict[str, Any]],
         origin: str,
         search_context: Dict[str, Any],
         user_profile: Optional[Dict[str, Any]]
-    ) -> int:
+    ) -> Tuple[int, List[Dict[str, Any]]]:
         """
-        Count how many jobs match the user intent.
+        Get matching jobs with their relevance reasons.
 
         Uses the SAME logic as compute_job_relevance_reason.
         A job is considered "matching" if the relevance_reason is NOT
@@ -555,12 +559,12 @@ class CompanyTieringService:
             user_profile: User's profile dict
 
         Returns:
-            Number of matching jobs
+            Tuple of (matching_count, list of matching job dicts with relevance_reason added)
         """
         if not jobs:
-            return 0
+            return 0, []
 
-        matching_count = 0
+        matching_jobs = []
 
         for job in jobs:
             relevance_reason = compute_job_relevance_reason(
@@ -573,9 +577,11 @@ class CompanyTieringService:
             # A job is "matching" if it has a specific match reason
             # (not the generic fallback)
             if relevance_reason and relevance_reason != GENERIC_JOB_FALLBACK:
-                matching_count += 1
+                # Add relevance_reason to job object for frontend display
+                job_with_reason = {**job, "relevance_reason": relevance_reason}
+                matching_jobs.append(job_with_reason)
 
-        return matching_count
+        return len(matching_jobs), matching_jobs
 
     def _build_tiered_company(
         self,
@@ -584,6 +590,7 @@ class CompanyTieringService:
         is_verified: bool,
         has_matching_jobs: bool,
         matching_job_count: int,
+        matching_jobs: Optional[List[Dict[str, Any]]],
         source: Literal["db", "llm"],
         origin: Optional[str],
         has_open_jobs: bool = False
@@ -620,6 +627,7 @@ class CompanyTieringService:
             "is_verified": is_verified,
             "has_matching_jobs": has_matching_jobs,
             "matching_job_count": matching_job_count,
+            "matching_jobs": matching_jobs,  # Actual job objects for saving with company
             "has_open_jobs": has_open_jobs,
 
             # Source/origin tracking

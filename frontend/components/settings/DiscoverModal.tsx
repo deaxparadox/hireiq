@@ -140,12 +140,19 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
             website: company.website,
             match_reasons: company.match_reasons,
             positioning_advice: company.positioning_advice,
+            // Tier fields - CRITICAL for consistent badge display
+            tier: company.tier,
+            is_verified: company.is_verified,
+            has_matching_jobs: company.has_matching_jobs,
+            matching_job_count: company.matching_job_count,
+            matching_jobs: company.matching_jobs || [],  // Actual job objects for kanban display
+            has_open_jobs: company.has_open_jobs,
           },
           chat_id: 'browse',
           search_context: {
             query: searchQuery || selectedIndustry || 'Browse companies',
             intent: 'browse_companies',
-            origin: 'browse',
+            origin: 'matches',
             filters: { industry: selectedIndustry, sort: sortMode }
           },
           status: 'interested',

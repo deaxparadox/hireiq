@@ -8,6 +8,7 @@ import OpportunityCardHeader from './OpportunityCardHeader';
 import OpportunityValueSection from './OpportunityValueSection';
 import OpportunityDetailsSection from './OpportunityDetailsSection';
 import OpportunityJobsSection from './OpportunityJobsSection';
+import { getTierColorScheme } from './tierTheme';
 import type { OpportunityCardProps, Company } from './types';
 
 export default function OpportunityCard({
@@ -36,20 +37,10 @@ export default function OpportunityCard({
   const [isHovered, setIsHovered] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Determine card type and tier-based accent color
+  // Determine card type and get tier-based color scheme
   const isCompany = 'industry' in opportunity;
   const tier = isCompany ? (opportunity as Company).tier : undefined;
-
-  // Color based on tier: A=green (go), B=amber (caution), C=gray (unverified)
-  const getTierAccentColor = () => {
-    switch (tier) {
-      case 'A': return 'green';
-      case 'B': return 'amber';
-      case 'C': return 'slate';
-      default: return 'indigo'; // Fallback for no tier info
-    }
-  };
-  const accentColor = getTierAccentColor();
+  const colorScheme = getTierColorScheme(tier);
 
   // Extract "why you'd fit" from various sources
   // NOTE: No longer falls back to description since description is now shown separately
@@ -127,28 +118,10 @@ export default function OpportunityCard({
     }
   };
 
-  // Dynamic border and shadow colors based on tier
-  const getBorderClass = () => {
-    if (!isHovered) return 'border-gray-100/60 shadow-sm';
-    switch (accentColor) {
-      case 'green': return 'border-green-100 shadow-lg shadow-green-50';
-      case 'amber': return 'border-amber-100 shadow-lg shadow-amber-50';
-      case 'slate': return 'border-slate-200 shadow-lg shadow-slate-50';
-      default: return 'border-indigo-100 shadow-lg shadow-indigo-50';
-    }
-  };
-  const borderClass = getBorderClass();
-
-  // Accent bar color based on tier
-  const getAccentBarClass = () => {
-    switch (accentColor) {
-      case 'green': return 'bg-green-500';   // Tier A
-      case 'amber': return 'bg-amber-500';   // Tier B
-      case 'slate': return 'bg-slate-400';   // Tier C
-      default: return 'bg-indigo-500';       // Fallback
-    }
-  };
-  const accentBarClass = getAccentBarClass();
+  // Dynamic border class - uses color scheme on hover
+  const borderClass = isHovered
+    ? `${colorScheme.cardBorder} shadow-lg`
+    : 'border-gray-100/60 shadow-sm';
 
   return (
     <div
@@ -164,13 +137,12 @@ export default function OpportunityCard({
       role="button"
       aria-label={`View ${opportunity.name} - Company`}
     >
-      {/* Left accent bar */}
-      <div className={`absolute left-0 top-0 bottom-0 w-0.5 ${accentBarClass}`} />
+      {/* Left accent bar - color from tier theme */}
+      <div className={`absolute left-0 top-0 bottom-0 w-0.5 ${colorScheme.accentBar}`} />
 
       {/* Header */}
       <OpportunityCardHeader
         opportunity={opportunity}
-        accentColor={accentColor}
         onSave={onSave ? handleSave : undefined}
         isSaved={isSaved}
         isSaving={isSaving}
@@ -182,7 +154,7 @@ export default function OpportunityCard({
         description={opportunity.description}
         whyYouFit={whyYouFit}
         positioningAdvice={positioningAdvice}
-        accentColor={accentColor}
+        tier={tier}
         isExpanded={isExpanded}
         industryFitExplanation={industryFitExplanation}
         industryFitShare={industryFitShare}

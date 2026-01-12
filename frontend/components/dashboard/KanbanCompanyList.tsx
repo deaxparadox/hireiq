@@ -7,6 +7,27 @@ import OpportunityCard from '../opportunities/OpportunityCard';
 import { mapSavedCompanyToOpportunity, type SavedCompany } from '../opportunities/mappers';
 import { isViewJobsDisabled } from '../opportunities/TierBadge';
 import type { InlineJob } from './InlineJobCard';
+import type { MatchingJob } from '../opportunities/types';
+
+/**
+ * Maps a saved MatchingJob (from tiering service) to InlineJob format (for display).
+ * This avoids re-fetching jobs that were already matched during save.
+ */
+function mapMatchingJobToInlineJob(job: MatchingJob, companyName: string): InlineJob {
+  return {
+    id: job.id,
+    title: job.title,
+    description: '', // Not stored in matching_jobs (fetched separately if needed)
+    company: companyName,
+    requirements: job.required_skills?.join(', '),
+    location: job.location,
+    relevance_reason: job.relevance_reason,
+    posted_at: job.posted_at,         // When job was originally posted
+    last_seen_at: job.last_seen_at,   // When PredictLeads last verified
+    // Fields not available in saved matching_jobs:
+    // stable_job_url, application_url, salary
+  };
+}
 
 interface KanbanCompanyListProps {
   companies: SavedCompany[];
@@ -96,7 +117,17 @@ export default function KanbanCompanyList({
           {companies.map(company => {
             const companyName = company.company_data.name;
             const showJobs = canShowJobs(company);
-            const jobs = companyJobs[companyName] || [];
+
+            // Use saved matching_jobs first, fall back to fetched jobs
+            // Saved jobs are MatchingJob format, need to map to InlineJob
+            const savedMatchingJobs = company.company_data.matching_jobs || [];
+            const mappedSavedJobs = savedMatchingJobs.map(
+              (job: MatchingJob) => mapMatchingJobToInlineJob(job, companyName)
+            );
+            const fetchedJobs = companyJobs[companyName] || [];
+            // Prefer saved jobs (already matched) over fetched jobs (re-queried)
+            const jobs = mappedSavedJobs.length > 0 ? mappedSavedJobs : fetchedJobs;
+
             const isJobsExpanded = expandedJobsCompanies.has(companyName);
             const isLoadingJobs = jobsLoading === companyName;
 

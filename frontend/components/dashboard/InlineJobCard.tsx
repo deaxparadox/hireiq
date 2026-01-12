@@ -15,6 +15,8 @@ export interface InlineJob {
   application_url?: string;
   relevance_reason?: string;
   salary?: string;
+  posted_at?: string;      // ISO date - when job was originally posted
+  last_seen_at?: string;   // ISO date - when PredictLeads last verified job is open
 }
 
 interface InlineJobCardProps {
@@ -39,6 +41,14 @@ export default function InlineJobCard({
   const [isExpanded, setIsExpanded] = useState(false);
 
   const hasDetails = job.description || job.requirements || job.relevance_reason;
+
+  // Calculate job age in days based on when it was originally posted
+  const getJobAgeDays = (): number | null => {
+    if (!job.posted_at) return null;
+    const postedDate = new Date(job.posted_at);
+    return Math.floor((Date.now() - postedDate.getTime()) / (1000 * 60 * 60 * 24));
+  };
+  const jobAgeDays = getJobAgeDays();
 
   return (
     <div className={`border rounded-lg p-3 transition-all ${
@@ -90,6 +100,13 @@ export default function InlineJobCard({
         <div className="mt-2 flex items-center gap-1.5 text-xs text-green-700 bg-green-100 px-2 py-1 rounded-md w-fit">
           <span className="text-green-600">✓</span>
           <span className="font-medium">You're applying</span>
+        </div>
+      )}
+
+      {/* Job age info - neutral, factual */}
+      {jobAgeDays !== null && jobAgeDays > 0 && !isApplied && (
+        <div className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
+          <span>Posted {jobAgeDays} {jobAgeDays === 1 ? 'day' : 'days'} ago</span>
         </div>
       )}
 

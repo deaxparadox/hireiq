@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { FileText, Lightbulb, Target } from 'lucide-react';
+import { getTierColorScheme } from './tierTheme';
 import type { OpportunityValueSectionProps } from './types';
 
 // Environment variable fallback for graph enrich UI elements
@@ -13,7 +14,7 @@ export default function OpportunityValueSection({
   description,
   whyYouFit,
   positioningAdvice,
-  accentColor,
+  tier,
   isExpanded = false,
   industryFitExplanation,
   industryFitShare,
@@ -33,14 +34,8 @@ export default function OpportunityValueSection({
     (industryFitShare ?? 0) > 0 &&
     industryFitExplanation;
 
-  const bgColor = accentColor === 'indigo' ? 'bg-blue-50/40' : 'bg-emerald-50/40';
-  const borderColor = accentColor === 'indigo' ? 'border-blue-100/60' : 'border-emerald-100/60';
-  const textColor = accentColor === 'indigo' ? 'text-blue-900' : 'text-emerald-900';
-  const iconColor = accentColor === 'indigo' ? 'text-blue-600' : 'text-emerald-600';
-  const bulletBg = accentColor === 'indigo' ? 'bg-blue-100' : 'bg-emerald-100';
-  const bulletBorder = accentColor === 'indigo' ? 'border-blue-200' : 'border-emerald-200';
-  const bulletText = accentColor === 'indigo' ? 'text-blue-700' : 'text-emerald-700';
-  const adviceText = accentColor === 'indigo' ? 'text-blue-800/90' : 'text-emerald-800/90';
+  // Get colors from centralized tier theme
+  const colors = getTierColorScheme(tier);
 
   // Clean positioning advice (remove emoji and bullet points)
   const cleanAdvice = (text: string) => {
@@ -49,8 +44,6 @@ export default function OpportunityValueSection({
       .replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]/gu, '') // Remove emoji
       .trim();
   };
-
-  const leftBorderColor = accentColor === 'indigo' ? 'border-l-blue-400' : 'border-l-emerald-400';
 
   return (
     <div className="space-y-3">
@@ -69,12 +62,12 @@ export default function OpportunityValueSection({
 
       {/* Why you'd fit - only shown when expanded */}
       {isExpanded && whyYouFit && (
-        <div className={`p-3 pl-4 rounded-lg ${bgColor} border-l-2 ${leftBorderColor}`}>
-          <h4 className={`text-xs font-semibold ${textColor} mb-1.5 flex items-center gap-1.5`}>
-            <Lightbulb className={`w-3.5 h-3.5 ${iconColor}`} />
+        <div className={`p-3 pl-4 rounded-lg ${colors.sectionBg} border-l-2 ${colors.leftBorder}`}>
+          <h4 className={`text-xs font-semibold ${colors.sectionText} mb-1.5 flex items-center gap-1.5`}>
+            <Lightbulb className={`w-3.5 h-3.5 ${colors.iconColor}`} />
             Why you'd fit
           </h4>
-          <p className={`text-sm ${adviceText} leading-relaxed max-w-3xl`}>
+          <p className={`text-sm ${colors.adviceText} leading-relaxed max-w-3xl`}>
             {whyYouFit}
           </p>
           {/* Industry fit explanation (graph enrich) - muted italic line */}

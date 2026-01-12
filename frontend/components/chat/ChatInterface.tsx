@@ -211,6 +211,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             is_verified: company.is_verified,
             has_matching_jobs: company.has_matching_jobs,
             matching_job_count: company.matching_job_count,
+            matching_jobs: company.matching_jobs || [],  // Actual job objects for kanban display
             has_open_jobs: company.has_open_jobs,
           },
           chat_id: sessionId || 'unknown',

@@ -12,7 +12,6 @@ const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'tru
 
 export default function OpportunityCardHeader({
   opportunity,
-  accentColor,
   onSave,
   isSaved = false,
   isSaving = false,
