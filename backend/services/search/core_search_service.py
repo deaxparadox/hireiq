@@ -27,6 +27,8 @@ from typing import Dict, List, Any, Optional, Literal, Set
 import logging
 import time
 
+from config.settings import settings
+
 logger = logging.getLogger(__name__)
 
 
@@ -77,6 +79,77 @@ def _compute_tier_distribution(companies: List[Dict]) -> Dict[str, int]:
         if tier in distribution:
             distribution[tier] += 1
     return distribution
+
+
+def _compare_tiering_results(
+    path_a_result: List[Dict],
+    path_b_result: List[Dict],
+    thread_id: str
+) -> List[str]:
+    """
+    Compare tiering results between Path A (authority) and Path B (shadow).
+
+    Guardrail 3 - Deterministic Comparison Contract:
+    - Compare normalized outputs only
+    - Ignore ordering noise
+    - Ignore metadata timestamps
+    - Compare: company_id, tier, matching_job_ids
+
+    Returns list of material differences found.
+    One diff = one log entry (no noise, no summaries).
+    """
+    diffs = []
+
+    # Build lookup by company_id (ignore ordering - G3)
+    path_a_by_id = {
+        c.get("company_id") or c.get("id"): c
+        for c in path_a_result
+    }
+    path_b_by_id = {
+        c.get("company_id") or c.get("id"): c
+        for c in path_b_result
+    }
+
+    # Compare companies present in both paths
+    for company_id, a_company in path_a_by_id.items():
+        b_company = path_b_by_id.get(company_id)
+        if not b_company:
+            # Company in A but not in B (material diff)
+            name = a_company.get("name", company_id)
+            diffs.append(f"MISSING_IN_B: {name} (id={company_id})")
+            continue
+
+        name = a_company.get("name", company_id)
+
+        # Compare tier (material diff)
+        tier_a = a_company.get("tier", "C")
+        tier_b = b_company.get("tier", "C")
+        if tier_a != tier_b:
+            diffs.append(f"TIER_MISMATCH: {name} A={tier_a} B={tier_b}")
+
+        # Compare matching_job_ids (G3: compare IDs, not counts)
+        def extract_job_ids(company: Dict) -> set:
+            jobs = company.get("matching_jobs", [])
+            if isinstance(jobs, list):
+                return {j.get("id") or j.get("job_id") for j in jobs if isinstance(j, dict)}
+            return set()
+
+        jobs_a = extract_job_ids(a_company)
+        jobs_b = extract_job_ids(b_company)
+
+        if jobs_a != jobs_b:
+            only_in_a = jobs_a - jobs_b
+            only_in_b = jobs_b - jobs_a
+            if only_in_a or only_in_b:
+                diffs.append(f"JOB_MISMATCH: {name} only_in_A={len(only_in_a)} only_in_B={len(only_in_b)}")
+
+    # Check for companies in B but not in A (material diff)
+    for company_id in path_b_by_id:
+        if company_id not in path_a_by_id:
+            name = path_b_by_id[company_id].get("name", company_id)
+            diffs.append(f"MISSING_IN_A: {name} (id={company_id})")
+
+    return diffs
 
 
 async def execute_core_search(
@@ -218,8 +291,15 @@ async def execute_core_search(
         logger.info(f"[{thread_id}] Retrieved {len(companies)} companies")
 
         # ============================================================
-        # STEP 4: Tier using SAME logic for both modes
-        # Includes hard MUST filtering for explicit fields
+        # STEP 4: Tier using Path A (ALWAYS authoritative)
+        # Shadow mode: Path B observes and logs diffs only
+        #
+        # GUARDRAILS (Step 4 of Tiering Consolidation):
+        # - G1: Path A = authority, Path B = observer (no user impact)
+        # - G2: Flag at service boundary only (not in workflow nodes)
+        # - G3: Deterministic comparison (company_id, tier, job_ids)
+        # - G4: Shadow receives deep copy (zero mutation)
+        # - G5: Shadow errors = telemetry only (fail-closed)
         # ============================================================
         from graph.components.search.utils import get_supabase_client
         from services.search.job_matching_service import (
@@ -227,17 +307,70 @@ async def execute_core_search(
             validate_tiered_companies,
             sort_by_tier_then_score
         )
+        import copy
 
         supabase_client, client_error = get_supabase_client()
 
         if supabase_client and companies:
-            # Pass explicit_fields to tiering for hard MUST filtering
+            # ============================================================
+            # PATH A: AUTHORITATIVE (always runs, users see this result)
+            # ============================================================
             tiered_companies = await compute_tier_with_job_matching(
                 companies=companies,
                 query_context=query_context,  # Includes _explicit_fields
                 client=supabase_client,
                 thread_id=thread_id
             )
+
+            # ============================================================
+            # PATH B: SHADOW MODE (observes and logs only, never affects users)
+            # ============================================================
+            if settings.enable_tiering_shadow:
+                try:
+                    from services.tiering.company_tiering_service import CompanyTieringService
+
+                    # G4: Deep copy inputs to prevent any mutation
+                    shadow_companies = copy.deepcopy(companies)
+
+                    # Build MatchingContext from query_context
+                    matching_context = {
+                        "origin": mode,
+                        "query": query_context.get("search_query") or query_context.get("target_industry"),
+                        "intent": "search",
+                        "filters": {
+                            "target_role": query_context.get("target_role"),
+                            "target_industry": query_context.get("target_industry"),
+                            "location": query_context.get("location"),
+                            "skills": query_context.get("skills"),
+                            "career_level": query_context.get("career_level"),
+                            "visa_sponsorship": query_context.get("visa_sponsorship"),
+                            "work_env_type": query_context.get("work_env_type"),
+                            "languages": query_context.get("languages"),
+                        },
+                        "user_profile": copy.deepcopy(user_profile) if user_profile else None,
+                    }
+
+                    tiering_service = CompanyTieringService()
+                    shadow_result = await tiering_service.compute_company_tiers(
+                        companies=shadow_companies,
+                        matching_context=matching_context,
+                        explicit_fields=set(explicit_fields) if explicit_fields else None,
+                        max_companies=len(shadow_companies)
+                    )
+
+                    # G3: Compare and log material differences
+                    diffs = _compare_tiering_results(tiered_companies, shadow_result, thread_id)
+                    if diffs:
+                        logger.warning(f"[{thread_id}] ⚠️ TIERING_SHADOW_DIFF: {len(diffs)} differences")
+                        for diff in diffs:  # Log all diffs (one diff = one log)
+                            logger.warning(f"[{thread_id}]   {diff}")
+                    else:
+                        logger.info(f"[{thread_id}] ✅ TIERING_SHADOW_PARITY: Path A and B identical")
+
+                except Exception as shadow_error:
+                    # G5: Fail-closed - shadow errors are telemetry only
+                    # Never affect Path A result, never retry, never switch authority
+                    logger.error(f"[{thread_id}] ❌ TIERING_SHADOW_ERROR (non-fatal): {shadow_error}")
 
             # Validate all companies have tier + reason (AC4 guardrail)
             validate_tiered_companies(tiered_companies)

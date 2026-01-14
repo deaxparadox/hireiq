@@ -269,6 +269,30 @@ if settings.use_unified_tiering and settings.tiering_diff_logging:
 - Diff logging captures any discrepancies
 - No discrepancies found after 1 week of staging traffic
 
+**Completion Note (2026-01-14) - GUARDRAIL-COMPLIANT IMPLEMENTATION:**
+
+**Guardrails Enforced:**
+- **G1: Single Authority** - Path A ALWAYS produces user-visible results, Path B only observes
+- **G2: Flag Scope** - Flag checked only in `core_search_service.py`, NOT in workflow nodes
+- **G3: Deterministic Comparison** - Compare `company_id`, `tier`, `matching_job_ids` (ignore ordering)
+- **G4: Zero Mutation** - Shadow receives `copy.deepcopy()` of inputs
+- **G5: Fail-Closed** - Shadow errors are telemetry only, never affect Path A
+
+**Implementation:**
+- **`settings.py`**: Single flag `enable_tiering_shadow: bool = False`
+  - When True, run Path B as shadow alongside Path A
+  - Path A results ALWAYS returned to users
+- **`core_search_service.py`**:
+  - Path A runs first (authoritative)
+  - If `enable_tiering_shadow=True`, Path B runs on deep-copied inputs
+  - `_compare_tiering_results()` logs material differences only
+  - Try/catch around shadow (fail-closed)
+- **`search_engine.py`**: No flag branching (G2 compliance)
+  - Uses Path A directly, shadow mode only at service boundary
+
+**Status:** ✅ CODE COMPLETE - Guardrail-compliant shadow mode implemented
+**Next Step:** Deploy to staging with `ENABLE_TIERING_SHADOW=True` to verify parity
+
 ---
 
 ## Step 5: Canonicalize
@@ -279,11 +303,20 @@ if settings.use_unified_tiering and settings.tiering_diff_logging:
 - [x] Step 1 complete (no dual tiering in browse_service) ✅ 2026-01-14
 - [x] Step 2 complete (Path B has parity with Path A) ✅ 2026-01-14
 - [x] Step 3 complete (invariant tests all pass) ✅ 2026-01-14
-- [ ] Step 4 complete (feature flag tested in staging, no diffs)
+- [x] Step 4 code complete (guardrail-compliant shadow mode) ✅ 2026-01-14
+- [ ] Step 4 staging validation (≥1-2 days real traffic, zero diffs)
+
+**Required Metrics Before Step 5:**
+- Shadow enabled in staging
+- ≥ 1-2 days of real traffic
+- Zero diffs OR fully explained diffs
+- No performance regression
+- No increase in error rate
 
 **Migration:**
-1. Enable `use_unified_tiering=True` in production
-2. Monitor for 1 week
+1. Flip authority to Path B (remove shadow flag, make Path B authoritative)
+2. Keep Path A behind a kill switch
+3. Monitor for 1 week
 3. If stable, remove feature flag and old code
 
 **Files to deprecate/remove:**
@@ -336,10 +369,14 @@ if settings.use_unified_tiering and settings.tiering_diff_logging:
   - `CompanyTieringService.compute_company_tiers()` (line 333)
   - `_get_matching_jobs()` (line 541)
 
-**Callers to migrate:**
-- `backend/services/search/core_search_service.py:235`
+**Shadow Mode Location (G2 Compliance):**
+- `backend/services/search/core_search_service.py:318` ✅ Shadow mode implemented (Step 4)
+  - Path A authoritative, Path B shadow only
+  - Single location for flag check (service boundary)
+
+**Other Callers (no flag - uses Path A directly):**
 - ~~`backend/services/user/browse_service.py:656`~~ (REMOVED - Step 1 complete)
-- `backend/graph/components/search/search_engine.py:1378`
+- `backend/graph/components/search/search_engine.py:1380` - Uses Path A directly (G2: no flag in workflow nodes)
 
 ---
 

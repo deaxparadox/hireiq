@@ -1375,6 +1375,8 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
 
                 if supabase_client:
                     # Compute tiers with actual job matching
+                    # NOTE (G2): Shadow mode flag is checked only in core_search_service.py
+                    # This workflow node uses Path A directly (no branching here)
                     tiered_companies = await compute_tier_with_job_matching(
                         companies=companies_for_tiering,
                         query_context=query_context,
