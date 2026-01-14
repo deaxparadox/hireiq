@@ -128,6 +128,15 @@ if target_industry and not has_role_criteria:
 - `explicit_fields` parameter works identically
 - MUST constraints are enforced
 
+**Completion Note (2026-01-14):**
+- **Added `explicit_fields` parameter** to `compute_company_tiers()` and `_get_matching_jobs()`
+- **Implemented two-stage process** (same as Path A):
+  1. HARD FILTER: Explicit fields treated as MUST constraints (location, visa, career_level, work_env, target_role)
+  2. POINT SCORING: Score >= 2 threshold for matching (role=2pts, level=1pt, skills=1-2pts, etc.)
+- **Added `_is_level_compatible()` function** for career level matching
+- **Added industry-focused special case**: When target_industry set without role criteria, all jobs are relevant
+- **Status:** ✅ COMPLETE - Path B now has full parity with Path A
+
 ---
 
 ## Step 3: Invariant Tests
@@ -252,7 +261,7 @@ if settings.use_unified_tiering and settings.tiering_diff_logging:
 
 **Only proceed when:**
 - [x] Step 1 complete (no dual tiering in browse_service) ✅ 2026-01-14
-- [ ] Step 2 complete (Path B has parity with Path A)
+- [x] Step 2 complete (Path B has parity with Path A) ✅ 2026-01-14
 - [ ] Step 3 complete (invariant tests all pass)
 - [ ] Step 4 complete (feature flag tested in staging, no diffs)
 

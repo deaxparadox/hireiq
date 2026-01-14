@@ -15,13 +15,53 @@ Created: 2024-12-24
 """
 
 import logging
-from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple
+from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple, Set
 from datetime import datetime, timedelta
 
 from services.search.job_matching_service import compute_job_relevance_reason
 from utils.company_size import employee_count_to_size_category
 
 logger = logging.getLogger(__name__)
+
+
+# =============================================================================
+# CAREER LEVEL COMPATIBILITY (parity with job_matching_service)
+# =============================================================================
+LEVEL_ORDER = ["junior", "intern", "entry", "mid", "senior", "staff", "principal", "lead", "director", "vp", "c-level", "executive"]
+
+
+def _is_level_compatible(user_level: str, job_level: str) -> bool:
+    """
+    Check if user's career level is compatible with job level.
+
+    Compatible means: same level OR within one level (user can apply to slightly higher).
+
+    Args:
+        user_level: User's career level
+        job_level: Job's required level
+
+    Returns:
+        True if compatible
+    """
+    if not user_level or not job_level:
+        return False
+
+    # Normalize levels
+    user_norm = str(user_level).lower().replace("_", " ")
+    job_norm = str(job_level).lower().replace("_", " ")
+
+    # Direct match
+    if user_norm in job_norm or job_norm in user_norm:
+        return True
+
+    # Level hierarchy compatibility (user can apply to same or one level up/down)
+    user_idx = next((i for i, l in enumerate(LEVEL_ORDER) if l in user_norm), -1)
+    job_idx = next((i for i, l in enumerate(LEVEL_ORDER) if l in job_norm), -1)
+
+    if user_idx >= 0 and job_idx >= 0:
+        return abs(user_idx - job_idx) <= 1  # Within one level
+
+    return False
 
 
 # =============================================================================
@@ -334,14 +374,21 @@ class CompanyTieringService:
         self,
         companies: List[Dict[str, Any]],
         matching_context: MatchingContext,
+        explicit_fields: Optional[Set[str]] = None,
         max_companies: int = 10
     ) -> List[TieredCompany]:
         """
         Compute tiers for a list of candidate companies.
 
+        UPDATED (2025-01-14): Added explicit_fields parameter for parity with job_matching_service.
+        When explicit_fields is provided, jobs that don't match MUST constraints are excluded
+        before relevance scoring.
+
         Args:
             companies: List of company dicts (mix of DB companies + LLM fallback)
             matching_context: Context for job matching (origin, query, profile)
+            explicit_fields: Set of field names that are MUST constraints (e.g., {"location", "visa_sponsorship"}).
+                           If None, no hard filtering is applied - all constraints are soft.
             max_companies: Maximum number of companies to return
 
         Returns:
@@ -397,11 +444,13 @@ class CompanyTieringService:
 
             # Get matching jobs using the SAME logic as View Jobs
             # Returns both count AND actual job objects for saving
+            # UPDATED: Now passes explicit_fields for MUST constraint filtering
             matching_count, matching_jobs = self._get_matching_jobs(
                 jobs=company_jobs,
                 origin=origin,
                 search_context=search_context,
-                user_profile=user_profile
+                user_profile=user_profile,
+                explicit_fields=explicit_fields
             )
 
             # Determine tier based on matching jobs
@@ -543,42 +592,197 @@ class CompanyTieringService:
         jobs: List[Dict[str, Any]],
         origin: str,
         search_context: Dict[str, Any],
-        user_profile: Optional[Dict[str, Any]]
+        user_profile: Optional[Dict[str, Any]],
+        explicit_fields: Optional[Set[str]] = None
     ) -> Tuple[int, List[Dict[str, Any]]]:
         """
-        Get matching jobs with their relevance reasons.
+        Get matching jobs with their relevance reasons using point-based scoring.
 
-        Uses the SAME logic as compute_job_relevance_reason.
-        A job is considered "matching" if the relevance_reason is NOT
-        the generic fallback message.
+        UPDATED (2025-01-14): Full parity with job_matching_service._score_jobs_by_context().
 
-        CRITICAL FIX (2025-01): Now includes location filtering.
-        Jobs in wrong locations are excluded before relevance scoring.
+        TWO-STAGE PROCESS:
+        1. HARD FILTER: If a field is EXPLICIT (in explicit_fields set), jobs that
+           don't match are EXCLUDED entirely. This ensures explicit constraints
+           are treated as MUST requirements, not soft preferences.
+        2. POINT SCORING: After filtering, remaining jobs are scored for ranking.
+           Jobs with score >= 2 are considered "matching".
+
+        HARD FILTER RULES (explicit fields only):
+        - location EXPLICIT → jobs in wrong locations EXCLUDED
+        - visa_sponsorship EXPLICIT + user wants visa → jobs without visa EXCLUDED
+        - career_level EXPLICIT → incompatible level jobs EXCLUDED
+        - work_env_type EXPLICIT → non-matching arrangement EXCLUDED
+        - target_role EXPLICIT → jobs with no role match EXCLUDED
+
+        POINT SCORING:
+        - Role match: 2 points
+        - Career level compatible: 1 point
+        - Skills overlap: 1-2 points
+        - Language match: 1-2 points
+        - Visa match: 1-2 points
+        - Work arrangement match: 2 points
+
+        Threshold: score >= 2 = matching job
 
         Args:
             jobs: List of job dicts
             origin: "chat" or "matches"
-            search_context: Search context with query, intent, filters
+            search_context: Search context with query, intent, filters, target_industry
             user_profile: User's profile dict
+            explicit_fields: Set of field names that are MUST constraints.
+                           If None, no hard filtering is applied.
 
         Returns:
-            Tuple of (matching_count, list of matching job dicts with relevance_reason added)
+            Tuple of (matching_count, list of matching job dicts with _match_score and _match_reasons)
         """
         if not jobs:
             return 0, []
 
-        # === LOCATION FILTER (CRITICAL FIX) ===
-        # Get user's target location from search context or profile
-        user_location = None
+        explicit_fields = explicit_fields or set()
+
+        # === EXTRACT ALL QUERY CRITERIA ===
+        # Role-level criteria
+        target_role = None
+        career_level = None
+        user_skills = []
+
         if search_context:
+            target_role = search_context.get("target_role") or search_context.get("profession")
+            career_level = search_context.get("career_level")
+            user_skills = search_context.get("skills") or search_context.get("skill_ids") or []
+
+        if user_profile:
+            target_role = target_role or user_profile.get("target_role")
+            career_level = career_level or user_profile.get("career_level")
+            user_skills = user_skills or user_profile.get("skills") or []
+
+        # Company-level criteria
+        target_industry = search_context.get("target_industry") if search_context else None
+        user_languages = []
+        visa_required = None
+        work_env = None
+        user_location = None
+
+        if search_context:
+            user_languages = search_context.get("languages") or search_context.get("working_language") or []
+            visa_required = search_context.get("visa_sponsorship") or search_context.get("visa")
+            work_env = search_context.get("work_env_type") or search_context.get("work_arrangement")
             user_location = search_context.get("location")
             if not user_location and search_context.get("filters"):
                 user_location = search_context["filters"].get("location")
-        if not user_location and user_profile:
-            user_location = user_profile.get("location")
 
-        # Filter jobs by location if user specified one
-        if user_location:
+        if user_profile:
+            user_languages = user_languages or user_profile.get("working_languages") or []
+            visa_required = visa_required or user_profile.get("visa_required")
+            work_env = work_env or user_profile.get("work_env_type")
+            user_location = user_location or user_profile.get("location")
+
+        # Normalize to sets
+        if isinstance(user_skills, str):
+            user_skills = [user_skills]
+        if isinstance(user_languages, str):
+            user_languages = [user_languages]
+
+        user_skills_set = set(str(s).lower() for s in user_skills if s)
+        user_languages_set = set(str(l).lower() for l in user_languages if l)
+
+        # === DETERMINE QUERY TYPE ===
+        has_role_criteria = bool(target_role or career_level or user_skills_set)
+        is_industry_focused = bool(target_industry) and not has_role_criteria
+        is_visa_focused = bool(visa_required)
+        is_language_focused = bool(user_languages_set)
+
+        self.logger.info(
+            f"Job matching criteria: industry={bool(target_industry)}, role={has_role_criteria}, "
+            f"visa={is_visa_focused}, language={is_language_focused}, location={user_location}"
+        )
+        if explicit_fields:
+            self.logger.info(f"Explicit fields for MUST filtering: {explicit_fields}")
+
+        # ============================================================
+        # STAGE 1: HARD FILTER - Explicit fields are MUST constraints
+        # Jobs that fail explicit constraints are EXCLUDED entirely
+        # ============================================================
+        if explicit_fields:
+            filtered_jobs = []
+            excluded_count = {"visa": 0, "career_level": 0, "work_arrangement": 0, "target_role": 0, "location": 0}
+
+            for job in jobs:
+                exclude = False
+                exclude_reason = None
+
+                # Location: MUST if explicit
+                if not exclude and "location" in explicit_fields and user_location:
+                    job_location = str(job.get("location", "")).lower()
+                    user_location_lower = str(user_location).lower()
+                    user_city = user_location_lower.split(",")[0].strip()
+                    job_city = job_location.split(",")[0].strip() if job_location else ""
+
+                    location_match = (
+                        user_location_lower in job_location or
+                        job_location in user_location_lower or
+                        (user_city and job_city and (user_city in job_city or job_city in user_city))
+                    )
+                    if not location_match:
+                        exclude = True
+                        exclude_reason = f"location mismatch ({job_location} vs {user_location})"
+                        excluded_count["location"] += 1
+
+                # Visa: MUST if explicit
+                if not exclude and ("visa_sponsorship" in explicit_fields or "visa" in explicit_fields) and visa_required:
+                    if not job.get("visa_sponsorship"):
+                        exclude = True
+                        exclude_reason = "no visa sponsorship"
+                        excluded_count["visa"] += 1
+
+                # Career level: MUST if explicit
+                if not exclude and "career_level" in explicit_fields and career_level:
+                    job_level = job.get("seniority_level") or job.get("seniority") or job.get("career_level")
+                    if not _is_level_compatible(career_level, job_level):
+                        exclude = True
+                        exclude_reason = f"level incompatible ({job_level} vs {career_level})"
+                        excluded_count["career_level"] += 1
+
+                # Work arrangement: MUST if explicit
+                if not exclude and ("work_env_type" in explicit_fields or "work_arrangement" in explicit_fields) and work_env:
+                    job_arrangement = str(job.get("work_arrangement", "")).lower()
+                    work_env_lower = str(work_env).lower()
+                    if work_env_lower not in job_arrangement and job_arrangement not in work_env_lower:
+                        exclude = True
+                        exclude_reason = f"work arrangement mismatch ({job_arrangement} vs {work_env})"
+                        excluded_count["work_arrangement"] += 1
+
+                # Target role: MUST if explicit
+                if not exclude and "target_role" in explicit_fields and target_role:
+                    job_title = str(job.get("title", "")).lower()
+                    target_role_lower = str(target_role).lower()
+                    role_match = (
+                        target_role_lower in job_title or
+                        any(word in job_title for word in target_role_lower.split() if len(word) > 3)
+                    )
+                    if not role_match:
+                        exclude = True
+                        exclude_reason = f"role mismatch ({job_title})"
+                        excluded_count["target_role"] += 1
+
+                if not exclude:
+                    filtered_jobs.append(job)
+
+            # Log hard filter results
+            total_excluded = sum(excluded_count.values())
+            if total_excluded > 0:
+                self.logger.info(
+                    f"HARD FILTER: {len(filtered_jobs)}/{len(jobs)} jobs pass MUST constraints "
+                    f"(excluded: location={excluded_count['location']}, visa={excluded_count['visa']}, "
+                    f"level={excluded_count['career_level']}, work_arr={excluded_count['work_arrangement']}, "
+                    f"role={excluded_count['target_role']})"
+                )
+
+            jobs = filtered_jobs
+
+        # === SOFT LOCATION FILTER (when not explicit) ===
+        # Filter by location even if not in explicit_fields
+        if user_location and jobs and "location" not in explicit_fields:
             user_location_lower = str(user_location).lower()
             user_city = user_location_lower.split(",")[0].strip()
 
@@ -587,7 +791,6 @@ class CompanyTieringService:
                 job_location = str(job.get("location", "")).lower()
                 job_city = job_location.split(",")[0].strip() if job_location else ""
 
-                # Flexible location matching
                 if (user_location_lower in job_location or
                     job_location in user_location_lower or
                     (user_city and job_city and (user_city in job_city or job_city in user_city))):
@@ -595,27 +798,98 @@ class CompanyTieringService:
 
             if len(location_filtered_jobs) < len(jobs):
                 self.logger.info(
-                    f"Location filter: {len(location_filtered_jobs)}/{len(jobs)} jobs in '{user_location}'"
+                    f"SOFT location filter: {len(location_filtered_jobs)}/{len(jobs)} jobs in '{user_location}'"
                 )
             jobs = location_filtered_jobs
 
+        # === INDUSTRY-FOCUSED QUERY (no role criteria) ===
+        # User asked for companies in an industry → all jobs there are relevant
+        if is_industry_focused and jobs:
+            self.logger.info(f"Industry-focused query - all {len(jobs)} jobs are relevant")
+            matching_jobs = []
+            for job in jobs:
+                job_with_score = {
+                    **job,
+                    "_match_score": 2,
+                    "_match_reasons": [f"role at {target_industry} company"],
+                    "relevance_reason": f"Role at {target_industry} company"
+                }
+                matching_jobs.append(job_with_score)
+            return len(matching_jobs), matching_jobs
+
+        # ============================================================
+        # STAGE 2: POINT-BASED SCORING
+        # Score remaining jobs and return those with score >= 2
+        # ============================================================
         matching_jobs = []
 
         for job in jobs:
-            relevance_reason = compute_job_relevance_reason(
-                job=job,
-                origin=origin,
-                search_context=search_context,
-                user_profile=user_profile
-            )
+            score = 0
+            reasons = []
 
-            # A job is "matching" if it has a specific match reason
-            # (not the generic fallback)
-            if relevance_reason and relevance_reason != GENERIC_JOB_FALLBACK:
-                # Add relevance_reason to job object for frontend display
-                job_with_reason = {**job, "relevance_reason": relevance_reason}
-                matching_jobs.append(job_with_reason)
+            # 1. Role/profession match (2 points)
+            if target_role:
+                job_title = str(job.get("title", "")).lower()
+                target_role_lower = str(target_role).lower()
+                if target_role_lower in job_title or any(
+                    word in job_title for word in target_role_lower.split() if len(word) > 3
+                ):
+                    score += 2
+                    reasons.append("role match")
 
+            # 2. Career level compatibility (1 point)
+            if career_level:
+                job_level = job.get("seniority_level") or job.get("seniority") or job.get("career_level")
+                if _is_level_compatible(career_level, job_level):
+                    score += 1
+                    reasons.append("level match")
+
+            # 3. Skills overlap (2 points for 2+, 1 for 1)
+            job_skills = job.get("tech_stack", []) or job.get("required_skills", []) or []
+            job_skills_set = set(str(s).lower() for s in job_skills if s)
+
+            if user_skills_set and job_skills_set:
+                overlap = len(user_skills_set & job_skills_set)
+                if overlap >= 2:
+                    score += 2
+                    reasons.append(f"{overlap} skills match")
+                elif overlap >= 1:
+                    score += 1
+                    reasons.append("1 skill match")
+
+            # 4. Language match (2 points if explicit, 1 otherwise)
+            job_languages = job.get("working_languages", []) or []
+            job_languages_set = set(str(l).lower() for l in job_languages if l)
+
+            if user_languages_set and job_languages_set:
+                if user_languages_set & job_languages_set:
+                    score += 2 if is_language_focused else 1
+                    reasons.append("language match")
+
+            # 5. Visa sponsorship (2 points if explicit, 1 otherwise)
+            if visa_required and job.get("visa_sponsorship"):
+                score += 2 if is_visa_focused else 1
+                reasons.append("visa sponsorship")
+
+            # 6. Work environment match (2 points)
+            if work_env:
+                job_arrangement = str(job.get("work_arrangement", "")).lower()
+                work_env_lower = str(work_env).lower()
+                if work_env_lower in job_arrangement or job_arrangement in work_env_lower:
+                    score += 2
+                    reasons.append("work arrangement match")
+
+            # Job matches if score >= 2
+            if score >= 2:
+                job_with_score = {
+                    **job,
+                    "_match_score": score,
+                    "_match_reasons": reasons,
+                    "relevance_reason": ", ".join(reasons) if reasons else "Matching job"
+                }
+                matching_jobs.append(job_with_score)
+
+        self.logger.info(f"Point-based scoring: {len(matching_jobs)}/{len(jobs)} jobs match (score >= 2)")
         return len(matching_jobs), matching_jobs
 
     def _build_tiered_company(
@@ -786,14 +1060,19 @@ def assert_tier_contract(company: Dict[str, Any]) -> None:
 async def compute_company_tiers(
     companies: List[Dict[str, Any]],
     matching_context: MatchingContext,
+    explicit_fields: Optional[Set[str]] = None,
     max_companies: int = 10
 ) -> List[TieredCompany]:
     """
     Convenience function to compute company tiers.
 
+    UPDATED (2025-01-14): Added explicit_fields parameter for parity with job_matching_service.
+
     Args:
         companies: List of candidate companies
         matching_context: Context for matching (origin, query, profile)
+        explicit_fields: Set of field names that are MUST constraints (e.g., {"location"}).
+                        If None, no hard filtering is applied - all constraints are soft.
         max_companies: Maximum companies to return
 
     Returns:
@@ -802,5 +1081,6 @@ async def compute_company_tiers(
     return await company_tiering_service.compute_company_tiers(
         companies=companies,
         matching_context=matching_context,
+        explicit_fields=explicit_fields,
         max_companies=max_companies
     )
