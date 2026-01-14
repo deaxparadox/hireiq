@@ -504,7 +504,19 @@ async def compute_tier_with_job_matching(
 
     Returns:
         Same companies list with tier, tier_reason, and matching_jobs added
+
+    .. deprecated:: 2026-01-14
+        Use :class:`services.tiering.company_tiering_service.CompanyTieringService` instead.
+        This function is kept for safety rollback only.
     """
+    import warnings
+    warnings.warn(
+        "compute_tier_with_job_matching is deprecated. "
+        "Use CompanyTieringService.compute_company_tiers() instead.",
+        DeprecationWarning,
+        stacklevel=2
+    )
+
     if not companies:
         return []
 

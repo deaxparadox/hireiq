@@ -59,19 +59,11 @@ class Settings(BaseSettings):
     enable_graph_enrich: bool = os.getenv("ENABLE_GRAPH_ENRICH", "True").lower() == "true"
 
     # ==========================================================================
-    # TIERING CONSOLIDATION FEATURE FLAGS (Step 4)
+    # TIERING CONSOLIDATION (Completed 2026-01-14)
     # ==========================================================================
-    # SHADOW MODE: Path A (job_matching_service) is ALWAYS authoritative.
-    # Path B (CompanyTieringService) runs as shadow observer only.
-    #
-    # Guardrails:
-    # - G1: Path A = authority, Path B = observer (no user impact)
-    # - G4: Shadow receives deep copy (zero mutation)
-    # - G5: Shadow errors = telemetry only (fail-closed)
-    #
-    # When True, run Path B in shadow mode alongside Path A and log any differences.
-    # Path A results are ALWAYS returned to users. Path B only observes.
-    enable_tiering_shadow: bool = os.getenv("ENABLE_TIERING_SHADOW", "False").lower() == "true"
+    # Step 5 Complete: CompanyTieringService is now the canonical tiering engine.
+    # Shadow mode removed - parity validated via test_tiering_parity.py.
+    # job_matching_service.compute_tier_with_job_matching() is deprecated.
 
     # NOTE (2024-12-24): Job verification settings removed.
     # Web-based job verification (Serper/Gemini grounded search) has been deprecated.
