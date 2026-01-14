@@ -1,17 +1,19 @@
 """
-Company Tiering Service - Unified backend contract for company tiers.
+Company Tiering Service - CANONICAL tiering engine for all surfaces.
 
-Implements Tier A/B/C logic that is used consistently by:
-1) Matches (browse)
-2) Chat Explore (company panel)
-3) Saved Kanban
+This is the SINGLE SOURCE OF TRUTH for company tier assignments.
+Used by /chat, /browse, and saved companies.
 
 Tier Definitions:
-- Tier A: Verified company with >=1 matching job (intent-aligned)
-- Tier B: Verified company with jobs, but none match intent
+- Tier A: Verified company with >=1 matching job (score >= 2)
+- Tier B: Verified company with jobs, but none match intent (score < 2)
 - Tier C: Unverified prospect OR verified company with 0 jobs
 
+Scoring: Point-based job matching (role +1, skills +1, level +1, location +1)
+Threshold: Score >= 2 required for "matching" job
+
 Created: 2024-12-24
+Consolidated: 2026-01-14 (became single tiering engine, replacing dual-path system)
 """
 
 import logging
@@ -20,7 +22,7 @@ from datetime import datetime  # timedelta removed: 60-day filter disabled for p
 
 from services.search.job_matching_service import (
     compute_job_relevance_reason,
-    _match_role_with_ontology,  # PARITY: Use same role matching as Path A
+    _match_role_with_ontology,  # Shared role matching logic (ontology-based)
 )
 from utils.company_size import employee_count_to_size_category
 
@@ -28,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 
 # =============================================================================
-# CAREER LEVEL COMPATIBILITY (parity with job_matching_service)
+# CAREER LEVEL COMPATIBILITY
 # =============================================================================
 LEVEL_ORDER = ["junior", "intern", "entry", "mid", "senior", "staff", "principal", "lead", "director", "vp", "c-level", "executive"]
 
@@ -397,8 +399,8 @@ class CompanyTieringService:
         origin = matching_context.get("origin", "matches")
         user_profile = matching_context.get("user_profile")
 
-        # BUG FIX (2026-01-14): Extract criteria from BOTH root level AND filters dict
-        # This ensures parity with Path A (job_matching_service) which uses flat query_context
+        # Extract criteria from BOTH root level AND filters dict
+        # Supports both flat query_context and nested filters.filters format
         filters = matching_context.get("filters") or {}
         search_context = {
             "query": matching_context.get("query"),
@@ -440,21 +442,21 @@ class CompanyTieringService:
         jobs_by_company = await self._batch_fetch_jobs(verified_companies)
 
         # Compute tier for each verified company
-        # BUG FIX (2026-01-14): Align with Path A (job_matching_service) tier logic:
-        # - Tier A: verified + ≥1 matching job
+        # Tier logic:
+        # - Tier A: verified + ≥1 matching job (score >= 2)
         # - Tier B: verified + has jobs, but none match intent
-        # - Tier C: verified but NO jobs at all (was incorrectly Tier B before)
+        # - Tier C: verified but NO jobs at all
         tier_a_companies = []
         tier_b_companies = []
-        tier_c_no_jobs = []  # Verified companies with 0 jobs -> Tier C (parity with Path A)
+        tier_c_no_jobs = []  # Verified companies with 0 jobs -> Tier C
 
         for company in verified_companies:
             company_id = str(company.get("id") or company.get("company_id"))
             company_jobs = jobs_by_company.get(company_id, [])
             total_job_count = len(company_jobs)
 
-            # BUG FIX: If company has NO jobs, assign Tier C (matches Path A behavior)
-            # Path A assigns Tier C with reason "No active job listings found"
+            # If company has NO jobs, assign Tier C
+            # Reason: "No active job listings found"
             if total_job_count == 0:
                 tiered = self._build_tiered_company(
                     company=company,
@@ -587,12 +589,12 @@ class CompanyTieringService:
             return {}
 
         try:
-            # PARITY FIX (2026-01-14): Match Path A job query exactly
-            # - No 60-day last_seen_at filter (Path A doesn't have it)
-            # - Same total job limit (500) as Path A
-            # - Same per-company job limit (100) as Path A
-            MAX_TOTAL_JOBS = 500  # Same as job_matching_service
-            MAX_JOBS_PER_COMPANY = 100  # Same as job_matching_service
+            # Job query configuration:
+            # - No 60-day last_seen_at filter (include all open jobs)
+            # - Total job limit: 500 (prevents memory issues)
+            # - Per-company limit: 100 (ensures fair distribution)
+            MAX_TOTAL_JOBS = 500
+            MAX_JOBS_PER_COMPANY = 100
 
             result = self.supabase.table('jobs').select(
                 'id, company_id, title, required_skills, seniority, location, status, posted_at, last_seen_at'
@@ -603,7 +605,7 @@ class CompanyTieringService:
             jobs = result.data if result.data else []
             self.logger.info(f"Fetched {len(jobs)} jobs for {len(company_ids)} companies (limit={MAX_TOTAL_JOBS})")
 
-            # Group by company_id (with per-company cap matching Path A)
+            # Group by company_id with per-company cap
             jobs_by_company: Dict[str, List[Dict]] = {}
             for job in jobs:
                 cid = str(job.get("company_id", ""))
@@ -859,7 +861,7 @@ class CompanyTieringService:
             reasons = []
 
             # 1. Role/profession match (2 points)
-            # PARITY FIX: Use same ontology-based matching as Path A
+            # Uses ontology-based matching for semantic role equivalence
             if target_role:
                 job_title = str(job.get("title", ""))
                 if _match_role_with_ontology(target_role, job_title):
@@ -1044,10 +1046,9 @@ class CompanyTieringService:
             if company.get("has_matching_jobs") is not False:
                 errors.append("Tier B must not have matching jobs")
         elif tier == "C":
-            # UPDATED (2026-01-14): Tier C now includes:
+            # Tier C includes:
             # 1. Unverified (LLM) companies (is_verified=False)
             # 2. Verified companies with 0 jobs (is_verified=True, has_open_jobs=False)
-            # This aligns with Path A behavior where companies with no jobs get Tier C
             is_verified = company.get("is_verified", False)
             has_open_jobs = company.get("has_open_jobs", False)
 

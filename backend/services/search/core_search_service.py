@@ -220,12 +220,15 @@ async def execute_core_search(
         logger.info(f"[{thread_id}] Retrieved {len(companies)} companies")
 
         # ============================================================
-        # STEP 4: Tier using Path A (ALWAYS authoritative)
-        # CANONICAL TIERING: CompanyTieringService (Step 5 - 2026-01-14)
+        # STEP 4: Company Tiering
         #
-        # Previously: job_matching_service.compute_tier_with_job_matching()
-        # Now: CompanyTieringService.compute_company_tiers() is canonical
-        # Parity validated via test_tiering_parity.py (non-regression contract)
+        # SINGLE TIERING ENGINE: CompanyTieringService (2026-01-14)
+        # - Assigns Tier A/B/C based on job matching scores
+        # - Handles explicit_fields as HARD filters
+        # - Parity validated via test_tiering_parity.py (32 invariant tests)
+        #
+        # Historical note: Previously had dual paths (job_matching_service
+        # and company_tiering_service). Consolidated in Jan 2026.
         # ============================================================
         from graph.components.search.utils import get_supabase_client
         from services.tiering.company_tiering_service import CompanyTieringService
