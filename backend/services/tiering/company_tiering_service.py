@@ -18,7 +18,10 @@ import logging
 from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple, Set
 from datetime import datetime  # timedelta removed: 60-day filter disabled for parity
 
-from services.search.job_matching_service import compute_job_relevance_reason
+from services.search.job_matching_service import (
+    compute_job_relevance_reason,
+    _match_role_with_ontology,  # PARITY: Use same role matching as Path A
+)
 from utils.company_size import employee_count_to_size_category
 
 logger = logging.getLogger(__name__)
@@ -584,26 +587,30 @@ class CompanyTieringService:
             return {}
 
         try:
-            # PARITY FIX (2026-01-14): Remove 60-day last_seen_at filter
-            # Path A (job_matching_service) only filters by status='open'
-            # Must match candidate universe for parity validation
-            # Can re-introduce as deliberate behavior change after Step 5
+            # PARITY FIX (2026-01-14): Match Path A job query exactly
+            # - No 60-day last_seen_at filter (Path A doesn't have it)
+            # - Same total job limit (500) as Path A
+            # - Same per-company job limit (100) as Path A
+            MAX_TOTAL_JOBS = 500  # Same as job_matching_service
+            MAX_JOBS_PER_COMPANY = 100  # Same as job_matching_service
+
             result = self.supabase.table('jobs').select(
                 'id, company_id, title, required_skills, seniority, location, status, posted_at, last_seen_at'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
-            ).execute()
+            ).limit(MAX_TOTAL_JOBS).execute()
 
             jobs = result.data if result.data else []
-            self.logger.info(f"Fetched {len(jobs)} jobs for {len(company_ids)} companies")
+            self.logger.info(f"Fetched {len(jobs)} jobs for {len(company_ids)} companies (limit={MAX_TOTAL_JOBS})")
 
-            # Group by company_id
+            # Group by company_id (with per-company cap matching Path A)
             jobs_by_company: Dict[str, List[Dict]] = {}
             for job in jobs:
                 cid = str(job.get("company_id", ""))
                 if cid not in jobs_by_company:
                     jobs_by_company[cid] = []
-                jobs_by_company[cid].append(job)
+                if len(jobs_by_company[cid]) < MAX_JOBS_PER_COMPANY:
+                    jobs_by_company[cid].append(job)
 
             return jobs_by_company
 
@@ -852,12 +859,10 @@ class CompanyTieringService:
             reasons = []
 
             # 1. Role/profession match (2 points)
+            # PARITY FIX: Use same ontology-based matching as Path A
             if target_role:
-                job_title = str(job.get("title", "")).lower()
-                target_role_lower = str(target_role).lower()
-                if target_role_lower in job_title or any(
-                    word in job_title for word in target_role_lower.split() if len(word) > 3
-                ):
+                job_title = str(job.get("title", ""))
+                if _match_role_with_ontology(target_role, job_title):
                     score += 2
                     reasons.append("role match")
 

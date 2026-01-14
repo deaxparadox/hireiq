@@ -1,0 +1,1029 @@
+{
+  "generated_at": "2026-01-14T14:54:59.134566",
+  "seed": 42,
+  "total_inputs": 473,
+  "passed": false,
+  "pass_rate": 0.0,
+  "total_diffs": 946,
+  "inputs_with_diffs": 473,
+  "inputs_with_tier_mismatch": 0,
+  "inputs_with_job_mismatch": 0,
+  "inputs_with_mutations": 473,
+  "inputs_with_errors": 473,
+  "by_input_type": {
+    "chat_single": {
+      "total": 150,
+      "passed": 0,
+      "failed": 150
+    },
+    "browse_single": {
+      "total": 125,
+      "passed": 0,
+      "failed": 125
+    },
+    "browse_with_filters": {
+      "total": 100,
+      "passed": 0,
+      "failed": 100
+    },
+    "chat_multi_turn": {
+      "total": 98,
+      "passed": 0,
+      "failed": 98
+    }
+  },
+  "diff_categories": [
+    {
+      "category": "PATH_B_ERROR",
+      "count": 473,
+      "description": "Path B execution failed",
+      "examples": [
+        "syn_42_00046: PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "syn_42_00182: PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "syn_42_00117: PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "syn_42_00034: PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "syn_42_00349: PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'"
+      ],
+      "is_critical": true
+    },
+    {
+      "category": "MUTATION_A",
+      "count": 473,
+      "description": "Path A mutated input (G4 violation)",
+      "examples": [
+        "syn_42_00046: MUTATION_A: Path A mutated input",
+        "syn_42_00182: MUTATION_A: Path A mutated input",
+        "syn_42_00117: MUTATION_A: Path A mutated input",
+        "syn_42_00034: MUTATION_A: Path A mutated input",
+        "syn_42_00349: MUTATION_A: Path A mutated input"
+      ],
+      "is_critical": true
+    }
+  ],
+  "performance": {
+    "path_a_avg_ms": 66.96958073865756,
+    "path_a_p50_ms": 61.31854187697172,
+    "path_a_p95_ms": 91.5851672179997,
+    "path_a_p99_ms": 273.82804173976183,
+    "path_b_avg_ms": 0.0,
+    "path_b_p50_ms": 0.0,
+    "path_b_p95_ms": 0.0,
+    "path_b_p99_ms": 0.0,
+    "avg_diff_ms": 0.0,
+    "avg_ratio": 1.0,
+    "regression_detected": false,
+    "regression_threshold": 1.2
+  },
+  "failed_inputs": [
+    {
+      "input_id": "syn_42_00046",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 644.5601247251034,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00182",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 494.46087470278144,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00117",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 148.79512507468462,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 11,
+        "C": 9
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00034",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 117.40100011229515,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00349",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 91.5851672179997,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00232",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 69.92445839568973,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00029",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 128.84941697120667,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 2,
+        "B": 2,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00185",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 52.72700032219291,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 1,
+        "B": 12,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00330",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 52.02670814469457,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 11,
+        "C": 9
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00398",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 63.448417000472546,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 1,
+        "B": 10,
+        "C": 9
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00420",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 60.398250352591276,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00247",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 61.874791979789734,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 5,
+        "C": 15
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00305",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 49.773208796978,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 1,
+        "B": 12,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00093",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 273.82804173976183,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00296",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 65.78862480819225,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00161",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 59.48374979197979,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 1,
+        "B": 12,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00411",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 51.64712481200695,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00453",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 61.768708284944296,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00019",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 52.16683400794864,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00121",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 48.37016714736819,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00066",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 57.03395884484053,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00312",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 56.05604127049446,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00102",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 67.6317079924047,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 5,
+        "B": 0,
+        "C": 15
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00502",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 51.710416097193956,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00288",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 55.441416800022125,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00132",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 64.17904188856483,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00290",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 51.857125014066696,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00313",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 61.150208581238985,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00152",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 62.083957716822624,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 2,
+        "B": 9,
+        "C": 9
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00257",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 56.12391605973244,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 12,
+        "B": 0,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00430",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 56.15516612306237,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00381",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 48.943832982331514,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 12,
+        "B": 0,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00486",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 57.00170807540417,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00137",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 52.98708379268646,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00031",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 75.77395904809237,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00144",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 69.87395789474249,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00186",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 90.58566717430949,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 5,
+        "C": 15
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00374",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 56.199457962065935,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00155",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 62.30125017464161,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00223",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 51.245042122900486,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00075",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 58.13741683959961,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00041",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 65.84087526425719,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 5,
+        "C": 15
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00458",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 91.71808417886496,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 2,
+        "B": 3,
+        "C": 15
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00339",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 99.29654188454151,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 5,
+        "C": 15
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00277",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 48.346417024731636,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 11,
+        "C": 9
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00147",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 53.845041897147894,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 13,
+        "C": 7
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00028",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 53.54033410549164,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 11,
+        "C": 9
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00013",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 69.26199980080128,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00395",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 60.70449994876981,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 5,
+        "C": 15
+      },
+      "path_b_tier_dist": {}
+    },
+    {
+      "input_id": "syn_42_00455",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "PATH_B_ERROR: CompanyTieringService._build_tiered_company() got an unexpected keyword argument 'tier_reason'",
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 59.76329231634736,
+      "path_b_latency_ms": 0.0,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 4,
+        "C": 16
+      },
+      "path_b_tier_dist": {}
+    }
+  ]
+}

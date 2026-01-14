@@ -1,0 +1,1244 @@
+{
+  "generated_at": "2026-01-14T15:29:23.413958",
+  "seed": 42,
+  "total_inputs": 48,
+  "passed": false,
+  "pass_rate": 0.0,
+  "total_diffs": 157,
+  "inputs_with_diffs": 48,
+  "inputs_with_tier_mismatch": 0,
+  "inputs_with_job_mismatch": 11,
+  "inputs_with_mutations": 48,
+  "inputs_with_errors": 0,
+  "by_input_type": {
+    "chat_multi_turn": {
+      "total": 11,
+      "passed": 0,
+      "failed": 11
+    },
+    "browse_with_filters": {
+      "total": 10,
+      "passed": 0,
+      "failed": 10
+    },
+    "browse_single": {
+      "total": 12,
+      "passed": 0,
+      "failed": 12
+    },
+    "chat_single": {
+      "total": 15,
+      "passed": 0,
+      "failed": 15
+    }
+  },
+  "diff_categories": [
+    {
+      "category": "JOB_MISMATCH",
+      "count": 109,
+      "description": "Matching jobs differ between paths",
+      "examples": [
+        "syn_42_00024: JOB_MISMATCH: 7ac6b382-5e9d-4deb-9462-a80ba9ed413b only_in_A=0 only_in_B=1",
+        "syn_42_00023: JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=0 only_in_B=3",
+        "syn_42_00023: JOB_MISMATCH: 83693708-cc69-4f49-9565-70fd0f10f0f7 only_in_A=0 only_in_B=12",
+        "syn_42_00023: JOB_MISMATCH: 14485c56-c2be-44c6-87fc-f3c240d504fa only_in_A=0 only_in_B=46",
+        "syn_42_00023: JOB_MISMATCH: c762119d-1fea-4994-9cbf-02e042b01efe only_in_A=0 only_in_B=18"
+      ],
+      "is_critical": true
+    },
+    {
+      "category": "MUTATION_A",
+      "count": 48,
+      "description": "Path A mutated input (G4 violation)",
+      "examples": [
+        "syn_42_00050: MUTATION_A: Path A mutated input",
+        "syn_42_00029: MUTATION_A: Path A mutated input",
+        "syn_42_00048: MUTATION_A: Path A mutated input",
+        "syn_42_00024: MUTATION_A: Path A mutated input",
+        "syn_42_00041: MUTATION_A: Path A mutated input"
+      ],
+      "is_critical": true
+    }
+  ],
+  "performance": {
+    "path_a_avg_ms": 70.69292969147985,
+    "path_a_p50_ms": 65.79254101961851,
+    "path_a_p95_ms": 120.57495769113302,
+    "path_a_p99_ms": 129.07408410683274,
+    "path_b_avg_ms": 61.97591831247943,
+    "path_b_p50_ms": 58.15533269196749,
+    "path_b_p95_ms": 87.52812491729856,
+    "path_b_p99_ms": 110.40587490424514,
+    "avg_diff_ms": -8.71701137900042,
+    "avg_ratio": 0.8988029785916654,
+    "regression_detected": false,
+    "regression_threshold": 1.2
+  },
+  "failed_inputs": [
+    {
+      "input_id": "syn_42_00050",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 125.10179122909904,
+      "path_b_latency_ms": 110.40587490424514,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00029",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 61.815999913960695,
+      "path_b_latency_ms": 58.963832911103964,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00048",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 129.07408410683274,
+      "path_b_latency_ms": 57.00829112902284,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00024",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 7ac6b382-5e9d-4deb-9462-a80ba9ed413b only_in_A=0 only_in_B=1"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 60.994208324700594,
+      "path_b_latency_ms": 56.495750322937965,
+      "path_a_tier_dist": {
+        "A": 2,
+        "B": 7,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 2,
+        "B": 7,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00041",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 96.63470834493637,
+      "path_b_latency_ms": 54.64920913800597,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00010",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 71.91387470811605,
+      "path_b_latency_ms": 65.57670794427395,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00039",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 71.78250001743436,
+      "path_b_latency_ms": 66.72137510031462,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 10,
+        "C": 10
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 10,
+        "C": 10
+      }
+    },
+    {
+      "input_id": "syn_42_00004",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 65.79254101961851,
+      "path_b_latency_ms": 64.97208308428526,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00046",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 120.57495769113302,
+      "path_b_latency_ms": 67.22958292812109,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00045",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 57.22266575321555,
+      "path_b_latency_ms": 58.782416861504316,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00013",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 59.53183304518461,
+      "path_b_latency_ms": 54.12174994125962,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00023",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 83693708-cc69-4f49-9565-70fd0f10f0f7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 14485c56-c2be-44c6-87fc-f3c240d504fa only_in_A=0 only_in_B=46",
+        "JOB_MISMATCH: c762119d-1fea-4994-9cbf-02e042b01efe only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 5603a4e2-5720-4cd0-bc93-90dd4fa01dae only_in_A=0 only_in_B=26",
+        "JOB_MISMATCH: 07727c10-3901-4533-afed-78aee5446a87 only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 93e5b309-6c36-4243-9e31-16b543df5a06 only_in_A=0 only_in_B=6",
+        "JOB_MISMATCH: 140223cd-cafa-4c34-8175-9ab4d69e361a only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 42664280-5cb6-447e-bc1e-b110e72fe6c2 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: 41382b66-0e3d-455f-a3d4-92bef9d2bee7 only_in_A=0 only_in_B=27",
+        "JOB_MISMATCH: 4bd0a320-26a6-4993-a119-138da939b966 only_in_A=0 only_in_B=16",
+        "JOB_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 only_in_A=0 only_in_B=8",
+        "JOB_MISMATCH: f5d474e5-3086-45cd-b6bb-327451ee95c7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: f61798fe-45d2-4aaf-a70b-59e399a3da42 only_in_A=0 only_in_B=64"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 61.433165799826384,
+      "path_b_latency_ms": 63.43291699886322,
+      "path_a_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00034",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 66.65474968031049,
+      "path_b_latency_ms": 87.97104191035032,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00035",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 14729a9f-1616-4556-b1aa-d20bb004bd6e only_in_A=0 only_in_B=14"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 65.36158313974738,
+      "path_b_latency_ms": 64.82370803132653,
+      "path_a_tier_dist": {
+        "A": 3,
+        "B": 6,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 3,
+        "B": 6,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00031",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 64.41925000399351,
+      "path_b_latency_ms": 57.5224170461297,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00005",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 68.44862503930926,
+      "path_b_latency_ms": 51.725666038692,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00009",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 83693708-cc69-4f49-9565-70fd0f10f0f7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 14485c56-c2be-44c6-87fc-f3c240d504fa only_in_A=0 only_in_B=46",
+        "JOB_MISMATCH: c762119d-1fea-4994-9cbf-02e042b01efe only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 5603a4e2-5720-4cd0-bc93-90dd4fa01dae only_in_A=0 only_in_B=26",
+        "JOB_MISMATCH: 07727c10-3901-4533-afed-78aee5446a87 only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 93e5b309-6c36-4243-9e31-16b543df5a06 only_in_A=0 only_in_B=6",
+        "JOB_MISMATCH: 140223cd-cafa-4c34-8175-9ab4d69e361a only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 42664280-5cb6-447e-bc1e-b110e72fe6c2 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: 41382b66-0e3d-455f-a3d4-92bef9d2bee7 only_in_A=0 only_in_B=27",
+        "JOB_MISMATCH: 4bd0a320-26a6-4993-a119-138da939b966 only_in_A=0 only_in_B=16",
+        "JOB_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 only_in_A=0 only_in_B=8",
+        "JOB_MISMATCH: f5d474e5-3086-45cd-b6bb-327451ee95c7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: f61798fe-45d2-4aaf-a70b-59e399a3da42 only_in_A=0 only_in_B=64"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 64.76354133337736,
+      "path_b_latency_ms": 64.10620827227831,
+      "path_a_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00025",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 83693708-cc69-4f49-9565-70fd0f10f0f7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 14485c56-c2be-44c6-87fc-f3c240d504fa only_in_A=0 only_in_B=46",
+        "JOB_MISMATCH: 5603a4e2-5720-4cd0-bc93-90dd4fa01dae only_in_A=0 only_in_B=26",
+        "JOB_MISMATCH: 07727c10-3901-4533-afed-78aee5446a87 only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 93e5b309-6c36-4243-9e31-16b543df5a06 only_in_A=0 only_in_B=6",
+        "JOB_MISMATCH: 140223cd-cafa-4c34-8175-9ab4d69e361a only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 42664280-5cb6-447e-bc1e-b110e72fe6c2 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 only_in_A=0 only_in_B=81",
+        "JOB_MISMATCH: 4bd0a320-26a6-4993-a119-138da939b966 only_in_A=0 only_in_B=16",
+        "JOB_MISMATCH: 41382b66-0e3d-455f-a3d4-92bef9d2bee7 only_in_A=0 only_in_B=27",
+        "JOB_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 only_in_A=0 only_in_B=8",
+        "JOB_MISMATCH: f5d474e5-3086-45cd-b6bb-327451ee95c7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: f61798fe-45d2-4aaf-a70b-59e399a3da42 only_in_A=0 only_in_B=64"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 85.17145831137896,
+      "path_b_latency_ms": 56.704750284552574,
+      "path_a_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00033",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 58.51970799267292,
+      "path_b_latency_ms": 50.64441682770848,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00040",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 67.47799972072244,
+      "path_b_latency_ms": 59.070332907140255,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 8,
+        "C": 12
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 8,
+        "C": 12
+      }
+    },
+    {
+      "input_id": "syn_42_00016",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 69.16841678321362,
+      "path_b_latency_ms": 83.79166619852185,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00020",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 66.03087531402707,
+      "path_b_latency_ms": 56.23904103413224,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00012",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 62.91400035843253,
+      "path_b_latency_ms": 57.0767498575151,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00043",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 14485c56-c2be-44c6-87fc-f3c240d504fa only_in_A=0 only_in_B=11",
+        "JOB_MISMATCH: c762119d-1fea-4994-9cbf-02e042b01efe only_in_A=0 only_in_B=4",
+        "JOB_MISMATCH: 5603a4e2-5720-4cd0-bc93-90dd4fa01dae only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 07727c10-3901-4533-afed-78aee5446a87 only_in_A=0 only_in_B=2",
+        "JOB_MISMATCH: 41382b66-0e3d-455f-a3d4-92bef9d2bee7 only_in_A=0 only_in_B=8",
+        "JOB_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: f61798fe-45d2-4aaf-a70b-59e399a3da42 only_in_A=0 only_in_B=27"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 62.866125255823135,
+      "path_b_latency_ms": 61.12700002267957,
+      "path_a_tier_dist": {
+        "A": 15,
+        "B": 2,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 15,
+        "B": 2,
+        "C": 3
+      }
+    },
+    {
+      "input_id": "syn_42_00051",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 61.75254238769412,
+      "path_b_latency_ms": 59.331124648451805,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00002",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 61.395208816975355,
+      "path_b_latency_ms": 50.67933304235339,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00014",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 8bfdc0db-b543-42cb-9634-85eaf25492a1 only_in_A=0 only_in_B=2"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 68.19862499833107,
+      "path_b_latency_ms": 56.81795859709382,
+      "path_a_tier_dist": {
+        "A": 2,
+        "B": 7,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 2,
+        "B": 7,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00015",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 70.48287522047758,
+      "path_b_latency_ms": 50.46066688373685,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 8,
+        "C": 12
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 8,
+        "C": 12
+      }
+    },
+    {
+      "input_id": "syn_42_00018",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 64.02712501585484,
+      "path_b_latency_ms": 57.61487502604723,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      }
+    },
+    {
+      "input_id": "syn_42_00028",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 67.21695885062218,
+      "path_b_latency_ms": 68.25758283957839,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00049",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 69.42650023847818,
+      "path_b_latency_ms": 53.78583399578929,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00001",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 79.77920863777399,
+      "path_b_latency_ms": 57.92445782572031,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00044",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 69.06824978068471,
+      "path_b_latency_ms": 59.76941576227546,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 7,
+        "C": 13
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 7,
+        "C": 13
+      }
+    },
+    {
+      "input_id": "syn_42_00008",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 63.211750239133835,
+      "path_b_latency_ms": 62.525125220417976,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 8,
+        "C": 12
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 8,
+        "C": 12
+      }
+    },
+    {
+      "input_id": "syn_42_00037",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 73.66241700947285,
+      "path_b_latency_ms": 52.36149998381734,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00017",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 83693708-cc69-4f49-9565-70fd0f10f0f7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 14485c56-c2be-44c6-87fc-f3c240d504fa only_in_A=0 only_in_B=46",
+        "JOB_MISMATCH: c762119d-1fea-4994-9cbf-02e042b01efe only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 5603a4e2-5720-4cd0-bc93-90dd4fa01dae only_in_A=0 only_in_B=26",
+        "JOB_MISMATCH: 07727c10-3901-4533-afed-78aee5446a87 only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 93e5b309-6c36-4243-9e31-16b543df5a06 only_in_A=0 only_in_B=6",
+        "JOB_MISMATCH: 140223cd-cafa-4c34-8175-9ab4d69e361a only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 42664280-5cb6-447e-bc1e-b110e72fe6c2 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: 41382b66-0e3d-455f-a3d4-92bef9d2bee7 only_in_A=0 only_in_B=27",
+        "JOB_MISMATCH: 4bd0a320-26a6-4993-a119-138da939b966 only_in_A=0 only_in_B=16",
+        "JOB_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 only_in_A=0 only_in_B=81",
+        "JOB_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 only_in_A=0 only_in_B=8",
+        "JOB_MISMATCH: f5d474e5-3086-45cd-b6bb-327451ee95c7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: f61798fe-45d2-4aaf-a70b-59e399a3da42 only_in_A=0 only_in_B=64"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 60.90829195454717,
+      "path_b_latency_ms": 62.840625178068876,
+      "path_a_tier_dist": {
+        "A": 17,
+        "B": 0,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 17,
+        "B": 0,
+        "C": 3
+      }
+    },
+    {
+      "input_id": "syn_42_00021",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 83693708-cc69-4f49-9565-70fd0f10f0f7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 14485c56-c2be-44c6-87fc-f3c240d504fa only_in_A=0 only_in_B=46",
+        "JOB_MISMATCH: 5603a4e2-5720-4cd0-bc93-90dd4fa01dae only_in_A=0 only_in_B=26",
+        "JOB_MISMATCH: 07727c10-3901-4533-afed-78aee5446a87 only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 93e5b309-6c36-4243-9e31-16b543df5a06 only_in_A=0 only_in_B=6",
+        "JOB_MISMATCH: 140223cd-cafa-4c34-8175-9ab4d69e361a only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 42664280-5cb6-447e-bc1e-b110e72fe6c2 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 only_in_A=0 only_in_B=81",
+        "JOB_MISMATCH: 4bd0a320-26a6-4993-a119-138da939b966 only_in_A=0 only_in_B=16",
+        "JOB_MISMATCH: 41382b66-0e3d-455f-a3d4-92bef9d2bee7 only_in_A=0 only_in_B=27",
+        "JOB_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 only_in_A=0 only_in_B=8",
+        "JOB_MISMATCH: f5d474e5-3086-45cd-b6bb-327451ee95c7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: f61798fe-45d2-4aaf-a70b-59e399a3da42 only_in_A=0 only_in_B=64"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 88.020334020257,
+      "path_b_latency_ms": 74.04574984684587,
+      "path_a_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00006",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 63.52695915848017,
+      "path_b_latency_ms": 56.710291653871536,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00030",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 58.35433304309845,
+      "path_b_latency_ms": 53.19216614589095,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00003",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 61.28812488168478,
+      "path_b_latency_ms": 78.93449999392033,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00036",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 74.65454190969467,
+      "path_b_latency_ms": 72.81566690653563,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      }
+    },
+    {
+      "input_id": "syn_42_00026",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 67.87383323535323,
+      "path_b_latency_ms": 58.15533269196749,
+      "path_a_tier_dist": {
+        "A": 1,
+        "B": 16,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 1,
+        "B": 16,
+        "C": 3
+      }
+    },
+    {
+      "input_id": "syn_42_00019",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 83693708-cc69-4f49-9565-70fd0f10f0f7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 14485c56-c2be-44c6-87fc-f3c240d504fa only_in_A=0 only_in_B=46",
+        "JOB_MISMATCH: c762119d-1fea-4994-9cbf-02e042b01efe only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 5603a4e2-5720-4cd0-bc93-90dd4fa01dae only_in_A=0 only_in_B=26",
+        "JOB_MISMATCH: 07727c10-3901-4533-afed-78aee5446a87 only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 93e5b309-6c36-4243-9e31-16b543df5a06 only_in_A=0 only_in_B=6",
+        "JOB_MISMATCH: 140223cd-cafa-4c34-8175-9ab4d69e361a only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 42664280-5cb6-447e-bc1e-b110e72fe6c2 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: 41382b66-0e3d-455f-a3d4-92bef9d2bee7 only_in_A=0 only_in_B=27",
+        "JOB_MISMATCH: 4bd0a320-26a6-4993-a119-138da939b966 only_in_A=0 only_in_B=16",
+        "JOB_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 only_in_A=0 only_in_B=81",
+        "JOB_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 only_in_A=0 only_in_B=8",
+        "JOB_MISMATCH: f5d474e5-3086-45cd-b6bb-327451ee95c7 only_in_A=0 only_in_B=12"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 58.84791584685445,
+      "path_b_latency_ms": 53.302000276744366,
+      "path_a_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00032",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 63.35574993863702,
+      "path_b_latency_ms": 87.52812491729856,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00027",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 64.89629205316305,
+      "path_b_latency_ms": 55.67104183137417,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      }
+    },
+    {
+      "input_id": "syn_42_00022",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 62.622916884720325,
+      "path_b_latency_ms": 53.83637500926852,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 9,
+        "C": 11
+      }
+    },
+    {
+      "input_id": "syn_42_00011",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input"
+      ],
+      "tiers_match": true,
+      "jobs_match": true,
+      "path_a_latency_ms": 62.72887531667948,
+      "path_b_latency_ms": 52.50870808959007,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      }
+    },
+    {
+      "input_id": "syn_42_00007",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 83693708-cc69-4f49-9565-70fd0f10f0f7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 14485c56-c2be-44c6-87fc-f3c240d504fa only_in_A=0 only_in_B=46",
+        "JOB_MISMATCH: c762119d-1fea-4994-9cbf-02e042b01efe only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 5603a4e2-5720-4cd0-bc93-90dd4fa01dae only_in_A=0 only_in_B=26",
+        "JOB_MISMATCH: 93e5b309-6c36-4243-9e31-16b543df5a06 only_in_A=0 only_in_B=6",
+        "JOB_MISMATCH: 140223cd-cafa-4c34-8175-9ab4d69e361a only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 42664280-5cb6-447e-bc1e-b110e72fe6c2 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 only_in_A=0 only_in_B=81",
+        "JOB_MISMATCH: 4bd0a320-26a6-4993-a119-138da939b966 only_in_A=0 only_in_B=16",
+        "JOB_MISMATCH: 41382b66-0e3d-455f-a3d4-92bef9d2bee7 only_in_A=0 only_in_B=27",
+        "JOB_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 only_in_A=0 only_in_B=8",
+        "JOB_MISMATCH: f5d474e5-3086-45cd-b6bb-327451ee95c7 only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: f61798fe-45d2-4aaf-a70b-59e399a3da42 only_in_A=0 only_in_B=64"
+      ],
+      "tiers_match": true,
+      "jobs_match": false,
+      "path_a_latency_ms": 74.2923328652978,
+      "path_b_latency_ms": 56.61283293738961,
+      "path_a_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 16,
+        "B": 0,
+        "C": 4
+      }
+    }
+  ]
+}

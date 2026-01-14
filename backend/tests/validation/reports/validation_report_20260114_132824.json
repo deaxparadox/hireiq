@@ -1,0 +1,643 @@
+{
+  "generated_at": "2026-01-14T12:28:34.977221",
+  "seed": 42,
+  "total_inputs": 18,
+  "passed": false,
+  "pass_rate": 0.0,
+  "total_diffs": 173,
+  "inputs_with_diffs": 18,
+  "inputs_with_tier_mismatch": 18,
+  "inputs_with_job_mismatch": 4,
+  "inputs_with_mutations": 18,
+  "inputs_with_errors": 0,
+  "by_input_type": {
+    "chat_multi_turn": {
+      "total": 3,
+      "passed": 0,
+      "failed": 3
+    },
+    "browse_with_filters": {
+      "total": 4,
+      "passed": 0,
+      "failed": 4
+    },
+    "chat_single": {
+      "total": 6,
+      "passed": 0,
+      "failed": 6
+    },
+    "browse_single": {
+      "total": 5,
+      "passed": 0,
+      "failed": 5
+    }
+  },
+  "diff_categories": [
+    {
+      "category": "TIER_MISMATCH",
+      "count": 111,
+      "description": "Tier assignment differs between paths",
+      "examples": [
+        "syn_42_00018: TIER_MISMATCH: e0266b05-4ef3-404f-bc8d-0188e3b781b0 A=C B=B",
+        "syn_42_00018: TIER_MISMATCH: f163390c-05fb-44ac-a296-665e653cc1a3 A=C B=B",
+        "syn_42_00018: TIER_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 A=C B=B",
+        "syn_42_00018: TIER_MISMATCH: 98d4e83f-2cf7-4109-a606-bf770b31ed45 A=C B=B",
+        "syn_42_00018: TIER_MISMATCH: efc0e50b-22b5-4789-9990-9dbe1bd0f620 A=C B=B"
+      ],
+      "is_critical": true
+    },
+    {
+      "category": "JOB_MISMATCH",
+      "count": 44,
+      "description": "Matching jobs differ between paths",
+      "examples": [
+        "syn_42_00005: JOB_MISMATCH: f163390c-05fb-44ac-a296-665e653cc1a3 only_in_A=0 only_in_B=2",
+        "syn_42_00005: JOB_MISMATCH: 1b54b296-5248-41af-af8c-8f713aa7d652 only_in_A=0 only_in_B=5",
+        "syn_42_00005: JOB_MISMATCH: 3af73369-7f72-49a2-bbb7-6787193b018a only_in_A=0 only_in_B=1",
+        "syn_42_00005: JOB_MISMATCH: 3ff543ac-031e-44c9-880c-2e99e3b02e10 only_in_A=0 only_in_B=1",
+        "syn_42_00005: JOB_MISMATCH: 14729a9f-1616-4556-b1aa-d20bb004bd6e only_in_A=0 only_in_B=2"
+      ],
+      "is_critical": true
+    },
+    {
+      "category": "MUTATION_A",
+      "count": 18,
+      "description": "Path A mutated input (G4 violation)",
+      "examples": [
+        "syn_42_00018: MUTATION_A: Path A mutated input",
+        "syn_42_00015: MUTATION_A: Path A mutated input",
+        "syn_42_00005: MUTATION_A: Path A mutated input",
+        "syn_42_00001: MUTATION_A: Path A mutated input",
+        "syn_42_00014: MUTATION_A: Path A mutated input"
+      ],
+      "is_critical": true
+    }
+  ],
+  "performance": {
+    "path_a_avg_ms": 152.4879349809554,
+    "path_a_p50_ms": 86.69366594403982,
+    "path_a_p95_ms": 488.52083273231983,
+    "path_a_p99_ms": 488.52083273231983,
+    "path_b_avg_ms": 90.56592810278137,
+    "path_b_p50_ms": 69.13216598331928,
+    "path_b_p95_ms": 446.44108414649963,
+    "path_b_p99_ms": 446.44108414649963,
+    "avg_diff_ms": -61.92200687817402,
+    "avg_ratio": 0.7054478519474816,
+    "regression_detected": false,
+    "regression_threshold": 1.2
+  },
+  "failed_inputs": [
+    {
+      "input_id": "syn_42_00018",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: e0266b05-4ef3-404f-bc8d-0188e3b781b0 A=C B=B",
+        "TIER_MISMATCH: f163390c-05fb-44ac-a296-665e653cc1a3 A=C B=B",
+        "TIER_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 A=C B=B",
+        "TIER_MISMATCH: 98d4e83f-2cf7-4109-a606-bf770b31ed45 A=C B=B",
+        "TIER_MISMATCH: efc0e50b-22b5-4789-9990-9dbe1bd0f620 A=C B=B",
+        "TIER_MISMATCH: e20032ac-869a-4774-81df-cf6abceb8535 A=C B=B",
+        "TIER_MISMATCH: b2ab6425-b958-487d-a49f-1ea4708b3b00 A=C B=B",
+        "TIER_MISMATCH: 0e39fee6-d8bc-47af-b51a-120ba01600b2 A=C B=B",
+        "TIER_MISMATCH: 0a55421f-d8a5-4c89-b1c4-072160a9c641 A=C B=B",
+        "TIER_MISMATCH: 9d393666-c2a7-4dde-80c1-c9b21428f47c A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 488.52083273231983,
+      "path_b_latency_ms": 446.44108414649963,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 10,
+        "C": 10
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00015",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: 93cf25d3-ac41-4539-9d5a-63f04d312aed A=C B=B",
+        "TIER_MISMATCH: b504f542-8a00-401b-bc99-d7e3b19fca24 A=C B=B",
+        "TIER_MISMATCH: a7c2584b-0695-4f23-8f0a-d172904038ec A=C B=B",
+        "TIER_MISMATCH: f03b28a9-08cc-45e7-969f-fe5c5798b56e A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 484.58433290943503,
+      "path_b_latency_ms": 74.23312496393919,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00005",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: f163390c-05fb-44ac-a296-665e653cc1a3 A=B B=A",
+        "TIER_MISMATCH: 1b54b296-5248-41af-af8c-8f713aa7d652 A=B B=A",
+        "TIER_MISMATCH: 3af73369-7f72-49a2-bbb7-6787193b018a A=B B=A",
+        "TIER_MISMATCH: 3ff543ac-031e-44c9-880c-2e99e3b02e10 A=B B=A",
+        "TIER_MISMATCH: 14729a9f-1616-4556-b1aa-d20bb004bd6e A=B B=A",
+        "TIER_MISMATCH: b2ab6425-b958-487d-a49f-1ea4708b3b00 A=C B=B",
+        "TIER_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 A=B B=A",
+        "TIER_MISMATCH: 04ffd2a5-bcaa-45f5-b25c-173eae7888e8 A=B B=A",
+        "TIER_MISMATCH: 0e39fee6-d8bc-47af-b51a-120ba01600b2 A=C B=B",
+        "TIER_MISMATCH: 0a55421f-d8a5-4c89-b1c4-072160a9c641 A=C B=B",
+        "JOB_MISMATCH: f163390c-05fb-44ac-a296-665e653cc1a3 only_in_A=0 only_in_B=2",
+        "JOB_MISMATCH: 1b54b296-5248-41af-af8c-8f713aa7d652 only_in_A=0 only_in_B=5",
+        "JOB_MISMATCH: 3af73369-7f72-49a2-bbb7-6787193b018a only_in_A=0 only_in_B=1",
+        "JOB_MISMATCH: 3ff543ac-031e-44c9-880c-2e99e3b02e10 only_in_A=0 only_in_B=1",
+        "JOB_MISMATCH: 14729a9f-1616-4556-b1aa-d20bb004bd6e only_in_A=0 only_in_B=2",
+        "JOB_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 only_in_A=0 only_in_B=2",
+        "JOB_MISMATCH: 04ffd2a5-bcaa-45f5-b25c-173eae7888e8 only_in_A=0 only_in_B=2"
+      ],
+      "tiers_match": false,
+      "jobs_match": false,
+      "path_a_latency_ms": 348.49833277985454,
+      "path_b_latency_ms": 106.81624989956617,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 7,
+        "B": 13,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00001",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: fd40ae0f-2135-4341-a6d8-a207749baa24 A=C B=B",
+        "TIER_MISMATCH: a7c2584b-0695-4f23-8f0a-d172904038ec A=C B=B",
+        "TIER_MISMATCH: f03b28a9-08cc-45e7-969f-fe5c5798b56e A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 207.57954102009535,
+      "path_b_latency_ms": 65.56195812299848,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00014",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: 93cf25d3-ac41-4539-9d5a-63f04d312aed A=C B=B",
+        "TIER_MISMATCH: b504f542-8a00-401b-bc99-d7e3b19fca24 A=C B=B",
+        "TIER_MISMATCH: a7c2584b-0695-4f23-8f0a-d172904038ec A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 72.85095890983939,
+      "path_b_latency_ms": 54.75345766171813,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00002",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: b2ab6425-b958-487d-a49f-1ea4708b3b00 A=C B=B",
+        "TIER_MISMATCH: 0e39fee6-d8bc-47af-b51a-120ba01600b2 A=C B=B",
+        "TIER_MISMATCH: 0a55421f-d8a5-4c89-b1c4-072160a9c641 A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 89.48200009763241,
+      "path_b_latency_ms": 68.00574995577335,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00012",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: e0266b05-4ef3-404f-bc8d-0188e3b781b0 A=C B=B",
+        "TIER_MISMATCH: ba474f61-dc27-42f8-86f3-6d824babc2de A=C B=B",
+        "TIER_MISMATCH: c68478bf-c65f-4986-a33d-906f70f2e2ae A=C B=B",
+        "TIER_MISMATCH: ba0c79c2-ebba-4a9f-9bc5-ce8f32ee1eb7 A=C B=B",
+        "TIER_MISMATCH: 98d4e83f-2cf7-4109-a606-bf770b31ed45 A=C B=B",
+        "TIER_MISMATCH: efc0e50b-22b5-4789-9990-9dbe1bd0f620 A=C B=B",
+        "TIER_MISMATCH: e20032ac-869a-4774-81df-cf6abceb8535 A=C B=B",
+        "TIER_MISMATCH: 416430ab-1399-415f-b6fc-da2418f5d871 A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 154.0480419062078,
+      "path_b_latency_ms": 74.8524577356875,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00011",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: e0266b05-4ef3-404f-bc8d-0188e3b781b0 A=C B=B",
+        "TIER_MISMATCH: ba474f61-dc27-42f8-86f3-6d824babc2de A=C B=B",
+        "TIER_MISMATCH: c68478bf-c65f-4986-a33d-906f70f2e2ae A=C B=B",
+        "TIER_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 A=C B=B",
+        "TIER_MISMATCH: ba0c79c2-ebba-4a9f-9bc5-ce8f32ee1eb7 A=C B=B",
+        "TIER_MISMATCH: efc0e50b-22b5-4789-9990-9dbe1bd0f620 A=C B=B",
+        "TIER_MISMATCH: e20032ac-869a-4774-81df-cf6abceb8535 A=C B=B",
+        "TIER_MISMATCH: 416430ab-1399-415f-b6fc-da2418f5d871 A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 82.25683309137821,
+      "path_b_latency_ms": 74.45220788940787,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00017",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: e0266b05-4ef3-404f-bc8d-0188e3b781b0 A=C B=A",
+        "TIER_MISMATCH: f163390c-05fb-44ac-a296-665e653cc1a3 A=C B=A",
+        "TIER_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 A=C B=B",
+        "TIER_MISMATCH: 98d4e83f-2cf7-4109-a606-bf770b31ed45 A=C B=A",
+        "TIER_MISMATCH: efc0e50b-22b5-4789-9990-9dbe1bd0f620 A=C B=B",
+        "TIER_MISMATCH: e20032ac-869a-4774-81df-cf6abceb8535 A=C B=B",
+        "TIER_MISMATCH: b2ab6425-b958-487d-a49f-1ea4708b3b00 A=C B=B",
+        "TIER_MISMATCH: 0e39fee6-d8bc-47af-b51a-120ba01600b2 A=C B=B",
+        "TIER_MISMATCH: 0a55421f-d8a5-4c89-b1c4-072160a9c641 A=C B=B",
+        "TIER_MISMATCH: 9d393666-c2a7-4dde-80c1-c9b21428f47c A=C B=A",
+        "JOB_MISMATCH: e0266b05-4ef3-404f-bc8d-0188e3b781b0 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: f163390c-05fb-44ac-a296-665e653cc1a3 only_in_A=0 only_in_B=15",
+        "JOB_MISMATCH: 72df6543-064d-4ab1-a26f-a9be47b6a71e only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 1ce345f4-9a78-4cb5-9012-74ac39265451 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: 1b54b296-5248-41af-af8c-8f713aa7d652 only_in_A=0 only_in_B=88",
+        "JOB_MISMATCH: 3af73369-7f72-49a2-bbb7-6787193b018a only_in_A=0 only_in_B=27",
+        "JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=3 only_in_B=1",
+        "JOB_MISMATCH: 8bfdc0db-b543-42cb-9634-85eaf25492a1 only_in_A=0 only_in_B=701",
+        "JOB_MISMATCH: 843cfd7d-e791-473f-bbd6-24916a5a8dab only_in_A=0 only_in_B=5",
+        "JOB_MISMATCH: 98d4e83f-2cf7-4109-a606-bf770b31ed45 only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 14729a9f-1616-4556-b1aa-d20bb004bd6e only_in_A=0 only_in_B=18",
+        "JOB_MISMATCH: 342c906b-049a-44d5-9966-f4f258de362a only_in_A=0 only_in_B=12",
+        "JOB_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 only_in_A=0 only_in_B=81",
+        "JOB_MISMATCH: 9d393666-c2a7-4dde-80c1-c9b21428f47c only_in_A=0 only_in_B=1"
+      ],
+      "tiers_match": false,
+      "jobs_match": false,
+      "path_a_latency_ms": 89.12920812144876,
+      "path_b_latency_ms": 81.4825831912458,
+      "path_a_tier_dist": {
+        "A": 10,
+        "B": 0,
+        "C": 10
+      },
+      "path_b_tier_dist": {
+        "A": 14,
+        "B": 6,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00003",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: ba0c79c2-ebba-4a9f-9bc5-ce8f32ee1eb7 A=C B=B",
+        "TIER_MISMATCH: b2ab6425-b958-487d-a49f-1ea4708b3b00 A=C B=B",
+        "TIER_MISMATCH: 416430ab-1399-415f-b6fc-da2418f5d871 A=C B=B",
+        "TIER_MISMATCH: 0e39fee6-d8bc-47af-b51a-120ba01600b2 A=C B=B",
+        "TIER_MISMATCH: 0a55421f-d8a5-4c89-b1c4-072160a9c641 A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 77.93566677719355,
+      "path_b_latency_ms": 69.13216598331928,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 15,
+        "C": 5
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00010",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: fd40ae0f-2135-4341-a6d8-a207749baa24 A=C B=B",
+        "TIER_MISMATCH: a7c2584b-0695-4f23-8f0a-d172904038ec A=C B=B",
+        "TIER_MISMATCH: f03b28a9-08cc-45e7-969f-fe5c5798b56e A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 78.06466706097126,
+      "path_b_latency_ms": 56.97066709399223,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00019",
+      "input_type": "chat_multi_turn",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: b2ab6425-b958-487d-a49f-1ea4708b3b00 A=C B=B",
+        "TIER_MISMATCH: 0e39fee6-d8bc-47af-b51a-120ba01600b2 A=C B=B",
+        "TIER_MISMATCH: 0a55421f-d8a5-4c89-b1c4-072160a9c641 A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 85.46545775607228,
+      "path_b_latency_ms": 96.95041598752141,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00009",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: 1ce345f4-9a78-4cb5-9012-74ac39265451 A=A B=B",
+        "TIER_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec A=A B=B",
+        "TIER_MISMATCH: ba0c79c2-ebba-4a9f-9bc5-ce8f32ee1eb7 A=C B=B",
+        "TIER_MISMATCH: 6f8f955e-33fe-445a-9034-33baa8e03c63 A=A B=B",
+        "TIER_MISMATCH: b2ab6425-b958-487d-a49f-1ea4708b3b00 A=C B=B",
+        "TIER_MISMATCH: 416430ab-1399-415f-b6fc-da2418f5d871 A=C B=B",
+        "TIER_MISMATCH: 3f823f4d-a735-4712-8aaa-0a06fba1f764 A=A B=B",
+        "TIER_MISMATCH: 0e39fee6-d8bc-47af-b51a-120ba01600b2 A=C B=B",
+        "TIER_MISMATCH: 0a55421f-d8a5-4c89-b1c4-072160a9c641 A=C B=B",
+        "TIER_MISMATCH: 9d393666-c2a7-4dde-80c1-c9b21428f47c A=A B=B",
+        "JOB_MISMATCH: 4bd0a320-26a6-4993-a119-138da939b966 only_in_A=2 only_in_B=4",
+        "JOB_MISMATCH: f163390c-05fb-44ac-a296-665e653cc1a3 only_in_A=3 only_in_B=16",
+        "JOB_MISMATCH: 72df6543-064d-4ab1-a26f-a9be47b6a71e only_in_A=2 only_in_B=2",
+        "JOB_MISMATCH: 1ce345f4-9a78-4cb5-9012-74ac39265451 only_in_A=3 only_in_B=0",
+        "JOB_MISMATCH: 1b54b296-5248-41af-af8c-8f713aa7d652 only_in_A=1 only_in_B=18",
+        "JOB_MISMATCH: 3af73369-7f72-49a2-bbb7-6787193b018a only_in_A=3 only_in_B=7",
+        "JOB_MISMATCH: 174cbd67-e4f3-4438-9d5a-b37ceae315ec only_in_A=3 only_in_B=0",
+        "JOB_MISMATCH: f68fa8c9-eb64-4de2-b3b8-97b099651143 only_in_A=1 only_in_B=0",
+        "JOB_MISMATCH: 98d4e83f-2cf7-4109-a606-bf770b31ed45 only_in_A=1 only_in_B=0",
+        "JOB_MISMATCH: 14729a9f-1616-4556-b1aa-d20bb004bd6e only_in_A=3 only_in_B=6",
+        "JOB_MISMATCH: 6f8f955e-33fe-445a-9034-33baa8e03c63 only_in_A=1 only_in_B=0",
+        "JOB_MISMATCH: 342c906b-049a-44d5-9966-f4f258de362a only_in_A=3 only_in_B=2",
+        "JOB_MISMATCH: 3f823f4d-a735-4712-8aaa-0a06fba1f764 only_in_A=1 only_in_B=0",
+        "JOB_MISMATCH: 363263ba-de4f-44d7-8974-541a48f3b4c5 only_in_A=1 only_in_B=39",
+        "JOB_MISMATCH: 9d393666-c2a7-4dde-80c1-c9b21428f47c only_in_A=1 only_in_B=0"
+      ],
+      "tiers_match": false,
+      "jobs_match": false,
+      "path_a_latency_ms": 77.25695800036192,
+      "path_b_latency_ms": 65.22816698998213,
+      "path_a_tier_dist": {
+        "A": 15,
+        "B": 0,
+        "C": 5
+      },
+      "path_b_tier_dist": {
+        "A": 10,
+        "B": 10,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00013",
+      "input_type": "browse_with_filters",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: b2ab6425-b958-487d-a49f-1ea4708b3b00 A=C B=B",
+        "TIER_MISMATCH: 0e39fee6-d8bc-47af-b51a-120ba01600b2 A=C B=B",
+        "TIER_MISMATCH: 0a55421f-d8a5-4c89-b1c4-072160a9c641 A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 86.69366594403982,
+      "path_b_latency_ms": 67.78979115188122,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00006",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: fd40ae0f-2135-4341-a6d8-a207749baa24 A=C B=B",
+        "TIER_MISMATCH: a7c2584b-0695-4f23-8f0a-d172904038ec A=C B=B",
+        "TIER_MISMATCH: f03b28a9-08cc-45e7-969f-fe5c5798b56e A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 80.4467499256134,
+      "path_b_latency_ms": 49.726249650120735,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 17,
+        "C": 3
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00004",
+      "input_type": "chat_single",
+      "mode": "chat",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: 93cf25d3-ac41-4539-9d5a-63f04d312aed A=C B=B",
+        "TIER_MISMATCH: b504f542-8a00-401b-bc99-d7e3b19fca24 A=C B=B",
+        "TIER_MISMATCH: fb002aee-0c86-4b66-a451-836d2d6490f9 A=B B=A",
+        "TIER_MISMATCH: fd40ae0f-2135-4341-a6d8-a207749baa24 A=C B=B",
+        "TIER_MISMATCH: c68505ac-42d9-4631-ae5b-ccea9c8f3d29 A=B B=A",
+        "TIER_MISMATCH: a7c2584b-0695-4f23-8f0a-d172904038ec A=C B=B",
+        "TIER_MISMATCH: f03b28a9-08cc-45e7-969f-fe5c5798b56e A=C B=B",
+        "TIER_MISMATCH: c762119d-1fea-4994-9cbf-02e042b01efe A=B B=A",
+        "TIER_MISMATCH: 0460df80-f160-4bd2-a057-6563122a3553 A=B B=A",
+        "TIER_MISMATCH: 09ea9230-6d2f-4d28-9164-672a59e77566 A=B B=A",
+        "TIER_MISMATCH: 6692bf69-d80b-4258-8e25-ffbccc414731 A=B B=A",
+        "TIER_MISMATCH: 140223cd-cafa-4c34-8175-9ab4d69e361a A=B B=A",
+        "TIER_MISMATCH: 93e5b309-6c36-4243-9e31-16b543df5a06 A=B B=A",
+        "JOB_MISMATCH: fb002aee-0c86-4b66-a451-836d2d6490f9 only_in_A=0 only_in_B=6",
+        "JOB_MISMATCH: c68505ac-42d9-4631-ae5b-ccea9c8f3d29 only_in_A=0 only_in_B=1",
+        "JOB_MISMATCH: c762119d-1fea-4994-9cbf-02e042b01efe only_in_A=0 only_in_B=3",
+        "JOB_MISMATCH: 0460df80-f160-4bd2-a057-6563122a3553 only_in_A=0 only_in_B=5",
+        "JOB_MISMATCH: 09ea9230-6d2f-4d28-9164-672a59e77566 only_in_A=0 only_in_B=9",
+        "JOB_MISMATCH: 6692bf69-d80b-4258-8e25-ffbccc414731 only_in_A=0 only_in_B=14",
+        "JOB_MISMATCH: 140223cd-cafa-4c34-8175-9ab4d69e361a only_in_A=0 only_in_B=1",
+        "JOB_MISMATCH: 93e5b309-6c36-4243-9e31-16b543df5a06 only_in_A=0 only_in_B=3"
+      ],
+      "tiers_match": false,
+      "jobs_match": false,
+      "path_a_latency_ms": 72.23274977877736,
+      "path_b_latency_ms": 53.2687921077013,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 15,
+        "C": 5
+      },
+      "path_b_tier_dist": {
+        "A": 8,
+        "B": 12,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00008",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: 93cf25d3-ac41-4539-9d5a-63f04d312aed A=C B=B",
+        "TIER_MISMATCH: b504f542-8a00-401b-bc99-d7e3b19fca24 A=C B=B",
+        "TIER_MISMATCH: a7c2584b-0695-4f23-8f0a-d172904038ec A=C B=B",
+        "TIER_MISMATCH: f03b28a9-08cc-45e7-969f-fe5c5798b56e A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 80.15708299353719,
+      "path_b_latency_ms": 52.390458062291145,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 16,
+        "C": 4
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    },
+    {
+      "input_id": "syn_42_00007",
+      "input_type": "browse_single",
+      "mode": "browse",
+      "diffs": [
+        "MUTATION_A: Path A mutated input",
+        "TIER_MISMATCH: e0266b05-4ef3-404f-bc8d-0188e3b781b0 A=C B=B",
+        "TIER_MISMATCH: ba474f61-dc27-42f8-86f3-6d824babc2de A=C B=B",
+        "TIER_MISMATCH: c68478bf-c65f-4986-a33d-906f70f2e2ae A=C B=B",
+        "TIER_MISMATCH: ba0c79c2-ebba-4a9f-9bc5-ce8f32ee1eb7 A=C B=B",
+        "TIER_MISMATCH: efc0e50b-22b5-4789-9990-9dbe1bd0f620 A=C B=B",
+        "TIER_MISMATCH: e20032ac-869a-4774-81df-cf6abceb8535 A=C B=B",
+        "TIER_MISMATCH: b2ab6425-b958-487d-a49f-1ea4708b3b00 A=C B=B",
+        "TIER_MISMATCH: 416430ab-1399-415f-b6fc-da2418f5d871 A=C B=B"
+      ],
+      "tiers_match": false,
+      "jobs_match": true,
+      "path_a_latency_ms": 89.5797498524189,
+      "path_b_latency_ms": 72.13112525641918,
+      "path_a_tier_dist": {
+        "A": 0,
+        "B": 12,
+        "C": 8
+      },
+      "path_b_tier_dist": {
+        "A": 0,
+        "B": 20,
+        "C": 0
+      }
+    }
+  ]
+}
