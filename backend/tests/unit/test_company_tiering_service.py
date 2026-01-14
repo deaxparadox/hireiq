@@ -610,19 +610,42 @@ class TestContractAssertion:
 
     @pytest.mark.asyncio
     async def test_tier_c_semantic_invariants(self):
-        """Tier C must be unverified"""
+        """Tier C: unverified OR (verified AND no jobs)"""
         service = CompanyTieringService(supabase_client=None)
 
-        # Tier C marked as verified should fail
-        with pytest.raises(AssertionError, match="Tier C must be unverified"):
+        # UPDATED (2026-01-14): Tier C now allows verified companies with 0 jobs
+        # This test verifies that verified Tier C WITH jobs is invalid
+        with pytest.raises(AssertionError, match="Tier C verified company must have has_open_jobs=False"):
             service._assert_tier_contract({
                 "tier": "C",
-                "is_verified": True,  # Violates invariant
+                "is_verified": True,
                 "has_matching_jobs": False,
                 "matching_job_count": 0,
-                "has_open_jobs": False,
-                "source": "llm"
+                "has_open_jobs": True,  # Violates: verified Tier C must have no jobs
+                "source": "db"
             })
+
+        # Valid: Verified Tier C with no jobs (parity with Path A)
+        # Should NOT raise
+        service._assert_tier_contract({
+            "tier": "C",
+            "is_verified": True,
+            "has_matching_jobs": False,
+            "matching_job_count": 0,
+            "has_open_jobs": False,  # Valid: no jobs
+            "source": "db"
+        })
+
+        # Valid: Unverified Tier C (classic case)
+        # Should NOT raise
+        service._assert_tier_contract({
+            "tier": "C",
+            "is_verified": False,
+            "has_matching_jobs": False,
+            "matching_job_count": 0,
+            "has_open_jobs": False,
+            "source": "llm"
+        })
 
 
 class TestPerformanceInvariants:
