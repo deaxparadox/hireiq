@@ -206,6 +206,22 @@ async def test_tiering_parity(fixture):
 - 100% coverage of explicit_fields combinations
 - Edge cases documented and tested
 
+**Completion Note (2026-01-14):**
+- Created `backend/tests/invariants/test_tiering_parity.py` with **32 tests**
+- **Test coverage**:
+  - Path A individual tests (7 fixtures)
+  - Path B individual tests (7 fixtures)
+  - Parity tests (7 fixtures + 4 specific invariant tests)
+  - Scoring parity tests (2 tests)
+  - Edge case tests (3 tests)
+- **Critical invariants tested**:
+  1. Hard filter parity (location, visa, career_level, work_env, target_role)
+  2. explicit=MUST contract preserved
+  3. Industry-focused queries handled identically
+  4. Level compatibility logic identical (±1 level tolerance)
+  5. Point-based scoring produces same results
+- **Status:** ✅ COMPLETE - All 32 tests pass
+
 ---
 
 ## Step 4: Feature Flag Migration
@@ -262,7 +278,7 @@ if settings.use_unified_tiering and settings.tiering_diff_logging:
 **Only proceed when:**
 - [x] Step 1 complete (no dual tiering in browse_service) ✅ 2026-01-14
 - [x] Step 2 complete (Path B has parity with Path A) ✅ 2026-01-14
-- [ ] Step 3 complete (invariant tests all pass)
+- [x] Step 3 complete (invariant tests all pass) ✅ 2026-01-14
 - [ ] Step 4 complete (feature flag tested in staging, no diffs)
 
 **Migration:**
