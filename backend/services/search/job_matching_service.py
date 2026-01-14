@@ -767,6 +767,9 @@ def _score_jobs_by_context(
     visa_required = query_context.get("visa_sponsorship") or query_context.get("visa")
     work_env = query_context.get("work_env_type") or query_context.get("work_arrangement")
 
+    # Location constraint (CRITICAL FIX: was being ignored entirely)
+    user_location = query_context.get("location")
+
     # Normalize to lists/sets
     if isinstance(user_skills, str):
         user_skills = [user_skills]
@@ -784,11 +787,13 @@ def _score_jobs_by_context(
     is_visa_focused = bool(visa_required)
     is_language_focused = bool(user_languages_set)
     is_work_env_focused = bool(work_env)
+    is_location_focused = bool(user_location)  # CRITICAL: Location constraint
 
     logger.info(
         f"[{thread_id}] Query criteria: industry={bool(target_industry)}, "
         f"role={has_role_criteria}, visa={is_visa_focused}, "
-        f"language={is_language_focused}, work_env={is_work_env_focused}"
+        f"language={is_language_focused}, work_env={is_work_env_focused}, "
+        f"location={user_location}"
     )
     logger.info(f"[{thread_id}] Explicit fields for MUST filtering: {explicit_fields}")
 
@@ -841,6 +846,25 @@ def _score_jobs_by_context(
                     exclude_reason = f"role mismatch ({job_title})"
                     excluded_count["target_role"] += 1
 
+            # Location: MUST if explicit (CRITICAL FIX - was completely missing)
+            # Exclude jobs in wrong locations (e.g., Nigeria job when user wants London)
+            if not exclude and "location" in explicit_fields and user_location:
+                job_location = str(job.get("location", "")).lower()
+                user_location_lower = str(user_location).lower()
+                # Flexible match: "London" matches "London, UK", "London, England", etc.
+                if user_location_lower not in job_location and job_location not in user_location_lower:
+                    # Also check for common variations
+                    location_match = False
+                    # Extract city name (first part before comma)
+                    user_city = user_location_lower.split(",")[0].strip()
+                    job_city = job_location.split(",")[0].strip() if job_location else ""
+                    if user_city and job_city and (user_city in job_city or job_city in user_city):
+                        location_match = True
+                    if not location_match:
+                        exclude = True
+                        exclude_reason = f"location mismatch ({job_location} vs {user_location})"
+                        excluded_count["location"] = excluded_count.get("location", 0) + 1
+
             if exclude:
                 logger.debug(f"[{thread_id}] HARD FILTER: Excluding job '{job.get('title')}' - {exclude_reason}")
             else:
@@ -852,11 +876,36 @@ def _score_jobs_by_context(
             logger.info(
                 f"[{thread_id}] HARD FILTER: {len(filtered_jobs)}/{len(jobs)} jobs pass MUST constraints "
                 f"(excluded: visa={excluded_count['visa']}, level={excluded_count['career_level']}, "
-                f"work_arr={excluded_count['work_arrangement']}, role={excluded_count['target_role']})"
+                f"work_arr={excluded_count['work_arrangement']}, role={excluded_count['target_role']}, "
+                f"location={excluded_count.get('location', 0)})"
             )
 
         # Use filtered jobs for the rest of processing
         jobs = filtered_jobs
+
+    # === LOCATION FILTER (even if not in explicit_fields) ===
+    # If user specified a location, filter jobs by location regardless of explicit_fields
+    # This handles the case where location comes from profile or is implicit in query
+    if user_location and jobs:
+        user_location_lower = str(user_location).lower()
+        user_city = user_location_lower.split(",")[0].strip()
+
+        location_filtered_jobs = []
+        for job in jobs:
+            job_location = str(job.get("location", "")).lower()
+            job_city = job_location.split(",")[0].strip() if job_location else ""
+
+            # Match if locations overlap
+            if (user_location_lower in job_location or
+                job_location in user_location_lower or
+                (user_city and job_city and (user_city in job_city or job_city in user_city))):
+                location_filtered_jobs.append(job)
+
+        if len(location_filtered_jobs) < len(jobs):
+            logger.info(
+                f"[{thread_id}] LOCATION FILTER: {len(location_filtered_jobs)}/{len(jobs)} jobs in {user_location}"
+            )
+            jobs = location_filtered_jobs
 
     # === INDUSTRY-FOCUSED QUERY (no role criteria) ===
     # User asked for companies in an industry → all jobs there are relevant

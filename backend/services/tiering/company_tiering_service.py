@@ -552,6 +552,9 @@ class CompanyTieringService:
         A job is considered "matching" if the relevance_reason is NOT
         the generic fallback message.
 
+        CRITICAL FIX (2025-01): Now includes location filtering.
+        Jobs in wrong locations are excluded before relevance scoring.
+
         Args:
             jobs: List of job dicts
             origin: "chat" or "matches"
@@ -563,6 +566,38 @@ class CompanyTieringService:
         """
         if not jobs:
             return 0, []
+
+        # === LOCATION FILTER (CRITICAL FIX) ===
+        # Get user's target location from search context or profile
+        user_location = None
+        if search_context:
+            user_location = search_context.get("location")
+            if not user_location and search_context.get("filters"):
+                user_location = search_context["filters"].get("location")
+        if not user_location and user_profile:
+            user_location = user_profile.get("location")
+
+        # Filter jobs by location if user specified one
+        if user_location:
+            user_location_lower = str(user_location).lower()
+            user_city = user_location_lower.split(",")[0].strip()
+
+            location_filtered_jobs = []
+            for job in jobs:
+                job_location = str(job.get("location", "")).lower()
+                job_city = job_location.split(",")[0].strip() if job_location else ""
+
+                # Flexible location matching
+                if (user_location_lower in job_location or
+                    job_location in user_location_lower or
+                    (user_city and job_city and (user_city in job_city or job_city in user_city))):
+                    location_filtered_jobs.append(job)
+
+            if len(location_filtered_jobs) < len(jobs):
+                self.logger.info(
+                    f"Location filter: {len(location_filtered_jobs)}/{len(jobs)} jobs in '{user_location}'"
+                )
+            jobs = location_filtered_jobs
 
         matching_jobs = []
 
