@@ -155,17 +155,23 @@ async def execute_search_node(
         # ======================================================================
         if result.success:
             # Store tiered companies in query_results
+            # TRANSPARENCY (GPT 5.2): Include profile_fallback metadata
             state["query_results"] = {
                 "companies": result.companies,
                 "success": True,
                 "tier_distribution": result.tier_distribution,
-                "retrieval_metadata": result.retrieval_metadata
+                "retrieval_metadata": result.retrieval_metadata,
+                # Profile fallback transparency (GPT 5.2)
+                "profile_fallback_used": result.profile_fallback_used,
+                "profile_fallback_fields": result.profile_fallback_fields
             }
             logger.info(
                 f"[{thread_id}]   Search complete: {len(result.companies)} companies "
                 f"(A={result.tier_distribution['A']}, B={result.tier_distribution['B']}, "
                 f"C={result.tier_distribution['C']})"
             )
+            if result.profile_fallback_used:
+                logger.info(f"[{thread_id}]   Profile fallback used for: {result.profile_fallback_fields}")
         else:
             state["query_results"] = {
                 "companies": [],

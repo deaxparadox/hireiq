@@ -10,11 +10,15 @@ export interface TierBadgeInput {
   tier?: 'A' | 'B' | 'C';
   is_verified?: boolean;
   has_matching_jobs?: boolean;
-  matching_job_count?: number;
+  matching_job_count?: number;  // DEPRECATED: Use role_match_job_count + skills_match_job_count
   has_open_jobs?: boolean;
   // Provenance fields for verified status computation
   source?: 'db' | 'llm' | string;
   company_id?: string;
+  // Eligibility class job counts (GPT 5.2 - Career Intelligence Matching)
+  role_match_job_count?: number;  // Jobs matching user's target ROLE (Tier A)
+  skills_match_job_count?: number;  // Jobs using user's SKILLS (Tier B)
+  tier_reason?: string;  // Human-readable tier reason from backend
 }
 
 export interface TierBadgeOutput {
@@ -73,38 +77,63 @@ export function computeVerifiedStatus(input: TierBadgeInput): boolean {
  * Canonical tier badge logic - DO NOT DUPLICATE this logic elsewhere.
  * All surfaces (Chat, Matches, Kanban) must use this function.
  *
+ * CAREER INTELLIGENCE MATCHING (GPT 5.2):
+ * - Tier A: "Jobs For You" - shows role_match_job_count with honest label
+ * - Tier B: "Jobs Using Your Skills" - shows skills_match_job_count
+ * - Tier C: "Companies to Explore" - career intelligence/unverified
+ *
  * KEY INVARIANT: DB companies (source='db' OR company_id present) should
  * NEVER display "Unverified". They should show job-related status instead.
  */
 export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
-  const { tier, has_matching_jobs, matching_job_count, has_open_jobs } = input;
+  const {
+    tier,
+    has_matching_jobs,
+    matching_job_count,
+    has_open_jobs,
+    role_match_job_count,
+    skills_match_job_count,
+    tier_reason
+  } = input;
 
   // Compute verified status from provenance fields
   const isVerified = computeVerifiedStatus(input);
 
-  // Tier A: Verified + has matching jobs
+  // Tier A: "Jobs For You" - Role matches (HONEST LABEL per GPT 5.2)
   if (tier === 'A' && has_matching_jobs) {
-    const count = matching_job_count || 0;
+    // Prefer new role_match_job_count, fallback to matching_job_count
+    const count = role_match_job_count ?? matching_job_count ?? 0;
+
+    // Use tier_reason from backend if available, otherwise construct label
+    // tier_reason is more honest: "3 jobs for QA Engineers" vs "3 matching"
+    const label = tier_reason || `${count} role match${count !== 1 ? 'es' : ''}`;
+
     return {
-      label: `Hiring · ${count} matching`,
+      label: label,
       bgClass: 'bg-emerald-50',
       textClass: 'text-emerald-700',
       borderClass: 'border-emerald-100',
-      tooltip: `${count} open position${count !== 1 ? 's' : ''} matching your profile`,
+      tooltip: `${count} open position${count !== 1 ? 's' : ''} matching your target role`,
       showPulse: true,
     };
   }
 
-  // Tier B: Verified, check if has open jobs
+  // Tier B: "Jobs Using Your Skills" - Skills matches (HONEST LABEL per GPT 5.2)
   if (tier === 'B') {
-    if (has_open_jobs) {
-      // Has jobs but none match user intent
+    // Check if we have skills matches
+    const skillsCount = skills_match_job_count ?? 0;
+
+    if (has_open_jobs || skillsCount > 0) {
+      // Use tier_reason from backend if available (e.g., "5 jobs using Python, React")
+      const label = tier_reason ||
+        (skillsCount > 0 ? `${skillsCount} using your skills` : 'Hiring, different roles');
+
       return {
-        label: 'Hiring, no roles match',
+        label: label,
         bgClass: 'bg-amber-50',
         textClass: 'text-amber-700',
         borderClass: 'border-amber-100',
-        tooltip: 'Company is hiring, but current openings don\'t match your criteria',
+        tooltip: tier_reason || 'Company has jobs using your skills, but not your target role',
       };
     } else {
       // No open jobs
@@ -150,9 +179,23 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
     };
   }
 
-  // Tier C OR truly unverified: show "Unverified"
-  // Only show this for companies NOT in our database (source !== 'db', no company_id)
-  if (tier === 'C' || !isVerified) {
+  // Tier C: "Companies to Explore" - Career intelligence (GPT 5.2)
+  // Shows why this company is worth exploring even without direct job matches
+  if (tier === 'C') {
+    // Use tier_reason from backend if available (e.g., "Adjacent to EV Charging")
+    const label = tier_reason || 'Company to explore';
+
+    return {
+      label: label,
+      bgClass: 'bg-blue-50',
+      textClass: 'text-blue-600',
+      borderClass: 'border-blue-100',
+      tooltip: tier_reason || 'Interesting company in your space - worth watching',
+    };
+  }
+
+  // Truly unverified (no tier, not in database): show "Unverified"
+  if (!isVerified) {
     return {
       label: 'Unverified',
       bgClass: 'bg-gray-50',

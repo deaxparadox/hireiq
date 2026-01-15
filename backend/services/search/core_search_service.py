@@ -62,6 +62,9 @@ class CoreSearchResult:
     Result contract for core search.
 
     Contains companies with tier A/B/C, tier distribution, and metadata.
+
+    TRANSPARENCY (GPT 5.2): Includes profile_fallback_used and profile_fallback_fields
+    so the UI can inform users when their profile is used for tier classification.
     """
     success: bool
     companies: List[Dict]
@@ -69,6 +72,9 @@ class CoreSearchResult:
     normalized_fields: Dict[str, Any]
     retrieval_metadata: Dict[str, Any]
     error: Optional[str] = None
+    # Transparency metadata (GPT 5.2)
+    profile_fallback_used: bool = False
+    profile_fallback_fields: List[str] = field(default_factory=list)
 
 
 def _compute_tier_distribution(companies: List[Dict]) -> Dict[str, int]:
@@ -166,14 +172,19 @@ async def execute_core_search(
         # Profile fields fill in missing role/skills/level for tiering.
         # This prevents "industry-focused => everything Tier A" bug when
         # user query is broad but profile has role criteria.
+        #
+        # TRANSPARENCY (GPT 5.2): Track which fields came from profile fallback
+        # so the UI can inform users "Filtering by your profile (QA Engineer)"
         # ============================================================
         profile = user_profile or {}
+        profile_fallback_fields = []  # Track fields that came from profile
 
         # target_role: extracted > profile.target_role > profile.current_role
         if not query_context.get("target_role"):
             profile_role = profile.get("target_role") or profile.get("current_role")
             if profile_role:
                 query_context["target_role"] = profile_role
+                profile_fallback_fields.append("target_role")
                 logger.info(f"[{thread_id}] 📋 Profile fallback: target_role = {profile_role}")
 
         # profession: extracted > profile.profession
@@ -181,6 +192,7 @@ async def execute_core_search(
             profile_profession = profile.get("profession")
             if profile_profession:
                 query_context["profession"] = profile_profession
+                profile_fallback_fields.append("profession")
                 logger.info(f"[{thread_id}] 📋 Profile fallback: profession = {profile_profession}")
 
         # skills: extracted > profile.skills
@@ -188,6 +200,7 @@ async def execute_core_search(
             profile_skills = profile.get("skills", [])
             if profile_skills:
                 query_context["skills"] = profile_skills
+                profile_fallback_fields.append("skills")
                 logger.info(f"[{thread_id}] 📋 Profile fallback: skills = {len(profile_skills)} skills")
 
         # career_level: extracted > profile.career_level
@@ -195,9 +208,12 @@ async def execute_core_search(
             profile_level = profile.get("career_level")
             if profile_level:
                 query_context["career_level"] = profile_level
+                profile_fallback_fields.append("career_level")
                 logger.info(f"[{thread_id}] 📋 Profile fallback: career_level = {profile_level}")
 
         logger.info(f"[{thread_id}] Query context built: {list(query_context.keys())}")
+        if profile_fallback_fields:
+            logger.info(f"[{thread_id}] Profile fallback fields: {profile_fallback_fields}")
 
         # ============================================================
         # STEP 3: Retrieve companies (shared logic)
@@ -304,7 +320,10 @@ async def execute_core_search(
                 "soft_preferences": soft_preferences,
                 "total_before_limit": len(tiered_companies),
                 "processing_time": elapsed_time
-            }
+            },
+            # Transparency metadata (GPT 5.2)
+            profile_fallback_used=len(profile_fallback_fields) > 0,
+            profile_fallback_fields=profile_fallback_fields
         )
 
     except Exception as e:

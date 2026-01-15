@@ -371,8 +371,13 @@ class BrowseService:
                 "tier": tier,
                 "tier_reason": tier_reason,
                 "has_matching_jobs": c.get("has_matching_jobs", tier == "A"),
-                "matching_job_count": c.get("matching_job_count", 0),
+                "matching_job_count": c.get("matching_job_count", 0),  # DEPRECATED
                 "matching_jobs": c.get("matching_jobs", []),
+                "has_open_jobs": c.get("has_open_jobs", c.get("active_job_count", 0) > 0),  # Required for TierBadge
+                # Eligibility class job counts (GPT 5.2 - PREFERRED over matching_job_count)
+                "role_match_job_count": c.get("role_match_job_count", 0),
+                "skills_match_job_count": c.get("skills_match_job_count", 0),
+                "jobs_by_class": c.get("jobs_by_class", {"A": [], "B": []}),
                 # Enrichment fields
                 "match_reasons": c.get("match_reasons"),
                 "positioning_advice": c.get("positioning_advice"),

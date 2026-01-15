@@ -4,21 +4,33 @@ Company Tiering Service - CANONICAL tiering engine for all surfaces.
 This is the SINGLE SOURCE OF TRUTH for company tier assignments.
 Used by /chat, /browse, and saved companies.
 
-Tier Definitions:
-- Tier A: Verified company with >=1 matching job (score >= 2)
-- Tier B: Verified company with jobs, but none match intent (score < 2)
-- Tier C: Unverified prospect OR verified company with 0 jobs
+CAREER INTELLIGENCE MATCHING SYSTEM (2026-01-15)
+================================================
 
-Scoring: Point-based job matching (role +1, skills +1, level +1, location +1)
-Threshold: Score >= 2 required for "matching" job
+Philosophical Shift:
+- Old question: "Can this person apply to this job?"
+- New question: "Where is this person advantaged?"
+
+Tier Definitions (Eligibility Class-Based):
+- Tier A: "Jobs For You" - Company has jobs matching TARGET ROLE via ontology
+- Tier B: "Jobs Using Your Skills" - Company has jobs using skills, different role
+- Tier C: "Companies to Explore" - Career intelligence (industry adjacency)
+
+CRITICAL INVARIANTS:
+1. MatchClass is CATEGORICAL: A job is ROLE or SKILLS or INDUSTRY - never multiple
+2. Tier = Highest Present Class: company.tier = max(job.match_class for job in jobs)
+3. No Score Can Fix a Semantic Lie: Skills-only matches NEVER become Tier A
+4. Tier Labels Are Honest: "3 jobs for QA Engineers" not "3 matching jobs"
 
 Created: 2024-12-24
-Consolidated: 2026-01-14 (became single tiering engine, replacing dual-path system)
+Consolidated: 2026-01-14 (became single tiering engine)
+Career Intelligence Refactor: 2026-01-15 (eligibility classes replace point scoring)
 """
 
 import logging
 from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple, Set
 from datetime import datetime  # timedelta removed: 60-day filter disabled for parity
+from enum import Enum
 
 from services.search.job_matching_service import (
     compute_job_relevance_reason,
@@ -27,6 +39,148 @@ from services.search.job_matching_service import (
 from utils.company_size import employee_count_to_size_category
 
 logger = logging.getLogger(__name__)
+
+
+# =============================================================================
+# ELIGIBILITY CLASS SYSTEM (Career Intelligence Matching)
+# =============================================================================
+# A job is classified into ONE eligibility class based on categorical matching.
+# This replaces the point-based scoring system that allowed semantic inflation.
+# =============================================================================
+
+class MatchClass(Enum):
+    """
+    Categorical JOB-LEVEL match classification.
+
+    GPT 5.2 INVARIANT: job.match_class is categorical truth: ROLE | SKILLS | NONE
+    Industry relevance is COMPANY-LEVEL, not job-level.
+
+    INVARIANT: A job is ONE class. Period. Never multiple.
+    This prevents semantic lies like "kind of a role match".
+
+    Priority order: ROLE > SKILLS > NONE
+    - ROLE match = Tier A
+    - SKILLS match (no role) = Tier B
+    - NONE = not counted for tiering
+    """
+    ROLE = "role"           # Job title matches user's target_role via ontology
+    SKILLS = "skills"       # Job requires 2+ of user's skills, different role
+    NONE = "none"           # No match - job doesn't contribute to tier
+
+
+def is_role_match(job_title: str, target_role: str, thread_id: str = "unknown") -> bool:
+    """
+    Determine if job title matches user's target role via ontology.
+
+    This is the CATEGORICAL gate for Tier A. A job either IS or ISN'T a role match.
+    No partial matches, no "close enough" - binary truth.
+
+    Uses ontology synonyms for semantic matching:
+    - "Quality Engineer" matches "QA Engineer", "Test Engineer", "SDET"
+    - Does NOT match "Backend Engineer", "Android Engineer"
+
+    Args:
+        job_title: The job's title
+        target_role: User's target role from profile
+        thread_id: For logging
+
+    Returns:
+        True if job title semantically matches target role
+    """
+    if not job_title or not target_role:
+        return False
+
+    # Use existing ontology-based matching (already does semantic synonyms)
+    return _match_role_with_ontology(target_role, job_title, thread_id)
+
+
+def is_skills_match(
+    job: Dict[str, Any],
+    user_skills: List[str],
+    min_overlap: int = 2
+) -> bool:
+    """
+    Determine if job requires user's skills (but isn't a role match).
+
+    IMPORTANT: This should only be called for jobs that FAILED is_role_match().
+    Skills-only matches are explicitly Tier B, never Tier A.
+
+    Args:
+        job: Job dict with required_skills or tech_stack
+        user_skills: User's skills list
+        min_overlap: Minimum skill overlap required (default: 2)
+
+    Returns:
+        True if job requires at least min_overlap of user's skills
+    """
+    if not user_skills:
+        return False
+
+    # Get job's required skills
+    job_skills = job.get("required_skills") or job.get("tech_stack") or []
+    if not job_skills:
+        return False
+
+    # Normalize to lowercase sets for comparison
+    user_skills_set = set(str(s).lower() for s in user_skills if s)
+    job_skills_set = set(str(s).lower() for s in job_skills if s)
+
+    # Count overlap
+    overlap = len(user_skills_set & job_skills_set)
+    return overlap >= min_overlap
+
+
+def classify_job(
+    job: Dict[str, Any],
+    target_role: Optional[str],
+    user_skills: List[str],
+    thread_id: str = "unknown"
+) -> Tuple[MatchClass, str]:
+    """
+    Classify a single job into exactly ONE eligibility class.
+
+    INVARIANT: Returns ONE class. The order of checks enforces priority:
+    1. Role match → CLASS A (Tier A)
+    2. Skills match → CLASS B (Tier B)
+    3. Otherwise → CLASS NONE (not shown)
+
+    Args:
+        job: Job dict with title, required_skills, etc.
+        target_role: User's target role (can be None)
+        user_skills: User's skills list
+        thread_id: For logging
+
+    Returns:
+        Tuple of (MatchClass, human-readable match reason)
+    """
+    job_title = job.get("title", "")
+
+    # Priority 1: Role match → Tier A
+    if target_role and is_role_match(job_title, target_role, thread_id):
+        return MatchClass.ROLE, f"Matches your target role: {target_role}"
+
+    # Priority 2: Skills match (no role) → Tier B
+    if is_skills_match(job, user_skills):
+        matched_skills = _get_matched_skills(job, user_skills)
+        skills_str = ", ".join(matched_skills[:3])
+        return MatchClass.SKILLS, f"Uses your skills: {skills_str}"
+
+    # Priority 3: No match
+    return MatchClass.NONE, ""
+
+
+def _get_matched_skills(job: Dict[str, Any], user_skills: List[str]) -> List[str]:
+    """Get the list of skills that overlap between job and user."""
+    job_skills = job.get("required_skills") or job.get("tech_stack") or []
+    user_skills_set = set(str(s).lower() for s in user_skills if s)
+    job_skills_set = set(str(s).lower() for s in job_skills if s)
+
+    # Return original case versions of matched skills
+    matched = []
+    for skill in user_skills:
+        if str(skill).lower() in job_skills_set:
+            matched.append(skill)
+    return matched
 
 
 # =============================================================================
@@ -292,7 +446,18 @@ class MatchingContext(TypedDict, total=False):
 
 
 class TieredCompany(TypedDict, total=False):
-    """Backend contract for company cards with tier information."""
+    """
+    Backend contract for company cards with tier information.
+
+    CAREER INTELLIGENCE MATCHING (2026-01-15):
+    - tier_reason: Human-readable, honest tier explanation
+    - jobs_by_class: Jobs grouped by eligibility class (A=role, B=skills)
+
+    Tier Definitions (Eligibility Class-Based):
+    - Tier A: "Jobs For You" - has role-matching jobs
+    - Tier B: "Jobs Using Your Skills" - has skills-matching jobs (no role match)
+    - Tier C: "Companies to Explore" - career intelligence only
+    """
     # Core company fields
     company_id: Optional[str]
     name: str
@@ -303,11 +468,21 @@ class TieredCompany(TypedDict, total=False):
 
     # Tier fields (REQUIRED)
     tier: Literal["A", "B", "C"]
+    tier_reason: Optional[str]  # Human-readable reason (e.g., "3 jobs for QA Engineers")
     is_verified: bool
     has_matching_jobs: bool
-    matching_job_count: int
+    matching_job_count: int  # DEPRECATED: Use role_match_job_count + skills_match_job_count
     matching_jobs: Optional[List[Dict[str, Any]]]  # Actual matching job objects for saving
     has_open_jobs: bool  # Whether company has any open jobs (not just matching)
+
+    # Eligibility class job counts (NEW - GPT 5.2 recommendation)
+    # These replace the vague "matching_job_count" with honest, categorical counts
+    role_match_job_count: int  # Jobs matching user's target ROLE (Tier A qualifier)
+    skills_match_job_count: int  # Jobs using user's SKILLS, different role (Tier B qualifier)
+
+    # Jobs by eligibility class (NEW - Career Intelligence Matching)
+    # A = role-matching jobs, B = skills-matching jobs
+    jobs_by_class: Optional[Dict[str, List[Dict[str, Any]]]]
 
     # Source/origin tracking
     source: Literal["db", "llm"]
@@ -379,15 +554,21 @@ class CompanyTieringService:
         """
         Compute tiers for a list of candidate companies.
 
-        UPDATED (2025-01-14): Added explicit_fields parameter for parity with job_matching_service.
-        When explicit_fields is provided, jobs that don't match MUST constraints are excluded
-        before relevance scoring.
+        CAREER INTELLIGENCE MATCHING (2026-01-15): Now uses ELIGIBILITY CLASSES
+        instead of point-based scoring.
+
+        TIER ASSIGNMENT (Eligibility Class-Based):
+        - Tier A: "Jobs For You" - Company has ≥1 job matching user's TARGET ROLE
+        - Tier B: "Jobs Using Your Skills" - Company has jobs using skills (no role match)
+        - Tier C: "Companies to Explore" - No jobs OR career intelligence only
+
+        CRITICAL INVARIANT: Skills-only matches = Tier B, NEVER Tier A.
+        This prevents the semantic lie of "73 matching jobs" when none match the role.
 
         Args:
             companies: List of company dicts (mix of DB companies + LLM fallback)
             matching_context: Context for job matching (origin, query, profile)
-            explicit_fields: Set of field names that are MUST constraints (e.g., {"location", "visa_sponsorship"}).
-                           If None, no hard filtering is applied - all constraints are soft.
+            explicit_fields: Deprecated - kept for API compatibility
             max_companies: Maximum number of companies to return
 
         Returns:
@@ -400,13 +581,11 @@ class CompanyTieringService:
         user_profile = matching_context.get("user_profile")
 
         # Extract criteria from BOTH root level AND filters dict
-        # Supports both flat query_context and nested filters.filters format
         filters = matching_context.get("filters") or {}
         search_context = {
             "query": matching_context.get("query"),
             "intent": matching_context.get("intent"),
             "filters": filters,
-            # Extract from root level first, fallback to filters dict
             "target_industry": matching_context.get("target_industry") or filters.get("target_industry"),
             "target_role": matching_context.get("target_role") or filters.get("target_role"),
             "career_level": matching_context.get("career_level") or filters.get("career_level"),
@@ -418,7 +597,12 @@ class CompanyTieringService:
             "origin": origin
         }
 
-        self.logger.info(f"Computing tiers for {len(companies)} companies (origin={origin})")
+        # Get target_role for tier labels
+        target_role = search_context.get("target_role")
+        if not target_role and user_profile:
+            target_role = user_profile.get("target_role")
+
+        self.logger.info(f"Computing tiers for {len(companies)} companies (origin={origin}, target_role='{target_role}')")
 
         # Separate verified (DB) companies from unverified (LLM) companies
         verified_companies = []
@@ -427,7 +611,6 @@ class CompanyTieringService:
         for c in companies:
             company_id = c.get("id") or c.get("company_id")
             raw_source = c.get("source")
-            # Use normalization to handle "database" vs "db" mismatch
             normalized_source = _normalize_source(raw_source, has_company_id=bool(company_id))
 
             if company_id and normalized_source == DB_SOURCE:
@@ -438,17 +621,20 @@ class CompanyTieringService:
         self.logger.info(f"  - Verified (DB): {len(verified_companies)}")
         self.logger.info(f"  - Unverified (LLM): {len(unverified_companies)}")
 
-        # Batch fetch jobs for all verified companies (from jobs table only)
+        # Batch fetch jobs for all verified companies
         jobs_by_company = await self._batch_fetch_jobs(verified_companies)
 
-        # Compute tier for each verified company
-        # Tier logic:
-        # - Tier A: verified + ≥1 matching job (score >= 2)
-        # - Tier B: verified + has jobs, but none match intent
-        # - Tier C: verified but NO jobs at all
+        # =================================================================
+        # ELIGIBILITY CLASS-BASED TIER ASSIGNMENT
+        # =================================================================
+        # Tier A: Has ≥1 ROLE MATCH job (job title matches target_role)
+        # Tier B: Has ≥1 SKILLS MATCH job (uses skills, different role)
+        #         OR has jobs but none match (has_open_jobs=True)
+        # Tier C: No jobs at all
+        # =================================================================
         tier_a_companies = []
         tier_b_companies = []
-        tier_c_no_jobs = []  # Verified companies with 0 jobs -> Tier C
+        tier_c_no_jobs = []
 
         for company in verified_companies:
             company_id = str(company.get("id") or company.get("company_id"))
@@ -456,7 +642,6 @@ class CompanyTieringService:
             total_job_count = len(company_jobs)
 
             # If company has NO jobs, assign Tier C
-            # Reason: "No active job listings found"
             if total_job_count == 0:
                 tiered = self._build_tiered_company(
                     company=company,
@@ -467,15 +652,14 @@ class CompanyTieringService:
                     matching_jobs=None,
                     has_open_jobs=False,
                     source="db",
-                    origin=origin
+                    origin=origin,
+                    tier_reason="No active job listings found"
                 )
                 tier_c_no_jobs.append(tiered)
                 continue
 
-            # Get matching jobs using the SAME logic as View Jobs
-            # Returns both count AND actual job objects for saving
-            # UPDATED: Now passes explicit_fields for MUST constraint filtering
-            matching_count, matching_jobs = self._get_matching_jobs(
+            # Classify jobs by eligibility class (ROLE vs SKILLS)
+            total_count, all_matching, jobs_by_class = self._get_matching_jobs(
                 jobs=company_jobs,
                 origin=origin,
                 search_context=search_context,
@@ -483,30 +667,70 @@ class CompanyTieringService:
                 explicit_fields=explicit_fields
             )
 
-            # Determine tier based on matching jobs
-            # Tier A: has ≥1 matching job
-            # Tier B: has jobs but none match intent
-            has_matching = matching_count > 0
+            role_match_jobs = jobs_by_class.get("A", [])
+            skills_match_jobs = jobs_by_class.get("B", [])
 
-            # Build tiered company object with matching jobs included
-            tiered = self._build_tiered_company(
-                company=company,
-                tier="A" if has_matching else "B",
-                is_verified=True,
-                has_matching_jobs=has_matching,
-                matching_job_count=matching_count,
-                matching_jobs=matching_jobs if has_matching else None,
-                has_open_jobs=True,  # We know total_job_count > 0 here
-                source="db",
-                origin=origin
-            )
+            # TIER ASSIGNMENT LOGIC (Eligibility Class-Based)
+            # ------------------------------------------------
+            # Priority 1: Has role matches → Tier A
+            # Priority 2: Has skills matches (no role) → Tier B
+            # Priority 3: Has jobs but no matches → Tier B (with jobs, none match)
 
-            if has_matching:
+            if role_match_jobs:
+                # TIER A: "Jobs For You" - has role-matching jobs
+                tier_reason = self._format_tier_a_reason(len(role_match_jobs), target_role)
+                tiered = self._build_tiered_company(
+                    company=company,
+                    tier="A",
+                    is_verified=True,
+                    has_matching_jobs=True,
+                    matching_job_count=len(role_match_jobs),
+                    matching_jobs=role_match_jobs,
+                    has_open_jobs=True,
+                    source="db",
+                    origin=origin,
+                    tier_reason=tier_reason,
+                    jobs_by_class=jobs_by_class
+                )
                 tier_a_companies.append(tiered)
-            else:
+
+            elif skills_match_jobs:
+                # TIER B: "Jobs Using Your Skills" - has skills matches, no role match
+                tier_reason = self._format_tier_b_reason(len(skills_match_jobs), skills_match_jobs)
+                tiered = self._build_tiered_company(
+                    company=company,
+                    tier="B",
+                    is_verified=True,
+                    has_matching_jobs=True,  # Has skills-matching jobs
+                    matching_job_count=len(skills_match_jobs),
+                    matching_jobs=skills_match_jobs,
+                    has_open_jobs=True,
+                    source="db",
+                    origin=origin,
+                    tier_reason=tier_reason,
+                    jobs_by_class=jobs_by_class
+                )
                 tier_b_companies.append(tiered)
 
-        # Build Tier C for unverified companies
+            else:
+                # TIER B: Has jobs but none match user's criteria
+                tier_reason = f"{total_job_count} jobs available (none match your profile)"
+                tiered = self._build_tiered_company(
+                    company=company,
+                    tier="B",
+                    is_verified=True,
+                    has_matching_jobs=False,
+                    matching_job_count=0,
+                    matching_jobs=None,
+                    has_open_jobs=True,
+                    source="db",
+                    origin=origin,
+                    tier_reason=tier_reason,
+                    jobs_by_class={"A": [], "B": []}
+                )
+                tier_b_companies.append(tiered)
+
+        # Build Tier C for unverified (LLM) companies
         tier_c_companies = []
         for company in unverified_companies:
             tiered = self._build_tiered_company(
@@ -515,14 +739,20 @@ class CompanyTieringService:
                 is_verified=False,
                 has_matching_jobs=False,
                 matching_job_count=0,
-                matching_jobs=None,  # Tier C companies have no verified job data
+                matching_jobs=None,
                 has_open_jobs=False,
                 source="llm",
-                origin=origin
+                origin=origin,
+                tier_reason="Unverified company (career intelligence)"
             )
             tier_c_companies.append(tiered)
 
-        self.logger.info(f"Tier results: A={len(tier_a_companies)}, B={len(tier_b_companies)}, C={len(tier_c_companies)}")
+        self.logger.info(
+            f"Tier results (eligibility-based): "
+            f"A={len(tier_a_companies)} (role match), "
+            f"B={len(tier_b_companies)} (skills/other), "
+            f"C={len(tier_c_no_jobs) + len(tier_c_companies)} (no jobs/unverified)"
+        )
 
         # Sort within each tier by overall_score DESC (best fit rises to top)
         # This ensures best-matching companies appear first within their tier
@@ -620,6 +850,101 @@ class CompanyTieringService:
             self.logger.error(f"Failed to batch-fetch jobs: {e}")
             return {}
 
+    def _classify_jobs_by_eligibility(
+        self,
+        jobs: List[Dict[str, Any]],
+        target_role: Optional[str],
+        user_skills: List[str],
+        user_location: Optional[str] = None,
+        thread_id: str = "unknown"
+    ) -> Dict[MatchClass, List[Dict[str, Any]]]:
+        """
+        Classify jobs into eligibility classes using CATEGORICAL matching.
+
+        CAREER INTELLIGENCE MATCHING SYSTEM (2026-01-15)
+        ================================================
+
+        This replaces the old point-based scoring system that allowed semantic inflation.
+        A job is classified into EXACTLY ONE class based on categorical truth:
+
+        1. Role Match (CLASS A) → job title matches target_role via ontology
+        2. Skills Match (CLASS B) → job requires 2+ user skills, NOT a role match
+        3. None → job doesn't qualify for either class
+
+        CRITICAL INVARIANT: Skills-only matches NEVER become Tier A.
+
+        Args:
+            jobs: List of job dicts
+            target_role: User's target role (from profile)
+            user_skills: User's skills list (from profile)
+            user_location: Optional location filter
+            thread_id: For logging
+
+        Returns:
+            Dict mapping MatchClass to list of jobs in that class
+        """
+        if not jobs:
+            return {MatchClass.ROLE: [], MatchClass.SKILLS: [], MatchClass.NONE: []}
+
+        # Apply location filter first if specified
+        if user_location:
+            user_location_lower = str(user_location).lower()
+            user_city = user_location_lower.split(",")[0].strip()
+
+            filtered_jobs = []
+            for job in jobs:
+                job_location = str(job.get("location", "")).lower()
+                job_city = job_location.split(",")[0].strip() if job_location else ""
+
+                location_match = (
+                    user_location_lower in job_location or
+                    job_location in user_location_lower or
+                    (user_city and job_city and (user_city in job_city or job_city in user_city))
+                )
+                if location_match:
+                    filtered_jobs.append(job)
+
+            if len(filtered_jobs) < len(jobs):
+                self.logger.info(
+                    f"[{thread_id}] Location filter: {len(filtered_jobs)}/{len(jobs)} jobs in '{user_location}'"
+                )
+            jobs = filtered_jobs
+
+        # Classify each job into exactly one eligibility class
+        classified: Dict[MatchClass, List[Dict[str, Any]]] = {
+            MatchClass.ROLE: [],
+            MatchClass.SKILLS: [],
+            MatchClass.NONE: []
+        }
+
+        for job in jobs:
+            match_class, match_reason = classify_job(
+                job=job,
+                target_role=target_role,
+                user_skills=user_skills,
+                thread_id=thread_id
+            )
+
+            # Add match metadata to job
+            job_with_class = {
+                **job,
+                "_match_class": match_class.value,
+                "_match_reason": match_reason,
+                "relevance_reason": match_reason if match_reason else "Active role at this company"
+            }
+
+            classified[match_class].append(job_with_class)
+
+        # Log classification results
+        self.logger.info(
+            f"[{thread_id}] Job classification: "
+            f"ROLE={len(classified[MatchClass.ROLE])}, "
+            f"SKILLS={len(classified[MatchClass.SKILLS])}, "
+            f"NONE={len(classified[MatchClass.NONE])}"
+        )
+
+        return classified
+
     def _get_matching_jobs(
         self,
         jobs: List[Dict[str, Any]],
@@ -627,301 +952,138 @@ class CompanyTieringService:
         search_context: Dict[str, Any],
         user_profile: Optional[Dict[str, Any]],
         explicit_fields: Optional[Set[str]] = None
-    ) -> Tuple[int, List[Dict[str, Any]]]:
+    ) -> Tuple[int, List[Dict[str, Any]], Dict[str, List[Dict[str, Any]]]]:
         """
-        Get matching jobs with their relevance reasons using point-based scoring.
+        Get matching jobs classified by eligibility class.
 
-        UPDATED (2025-01-14): Full parity with job_matching_service._score_jobs_by_context().
+        CAREER INTELLIGENCE MATCHING (2026-01-15): Now uses categorical eligibility
+        classes instead of point-based scoring.
 
-        TWO-STAGE PROCESS:
-        1. HARD FILTER: If a field is EXPLICIT (in explicit_fields set), jobs that
-           don't match are EXCLUDED entirely. This ensures explicit constraints
-           are treated as MUST requirements, not soft preferences.
-        2. POINT SCORING: After filtering, remaining jobs are scored for ranking.
-           Jobs with score >= 2 are considered "matching".
+        TIER ASSIGNMENT LOGIC:
+        - If ANY job is CLASS A (role match) → Company is Tier A
+        - Else if ANY job is CLASS B (skills match) → Company is Tier B
+        - Else → Company is Tier B (has jobs, none match) or Tier C (no jobs)
 
-        HARD FILTER RULES (explicit fields only):
-        - location EXPLICIT → jobs in wrong locations EXCLUDED
-        - visa_sponsorship EXPLICIT + user wants visa → jobs without visa EXCLUDED
-        - career_level EXPLICIT → incompatible level jobs EXCLUDED
-        - work_env_type EXPLICIT → non-matching arrangement EXCLUDED
-        - target_role EXPLICIT → jobs with no role match EXCLUDED
-
-        POINT SCORING:
-        - Role match: 2 points
-        - Career level compatible: 1 point
-        - Skills overlap: 1-2 points
-        - Language match: 1-2 points
-        - Visa match: 1-2 points
-        - Work arrangement match: 2 points
-
-        Threshold: score >= 2 = matching job
+        CRITICAL INVARIANT: Skills-only matches result in Tier B, NEVER Tier A.
+        This prevents the semantic lie of "73 matching jobs" when none match the role.
 
         Args:
             jobs: List of job dicts
             origin: "chat" or "matches"
-            search_context: Search context with query, intent, filters, target_industry
+            search_context: Search context with query, intent, filters
             user_profile: User's profile dict
-            explicit_fields: Set of field names that are MUST constraints.
-                           If None, no hard filtering is applied.
+            explicit_fields: Set of field names for MUST filtering (deprecated)
 
         Returns:
-            Tuple of (matching_count, list of matching job dicts with _match_score and _match_reasons)
+            Tuple of:
+            - total_matching_count: Count of role + skills matches
+            - matching_jobs: List of ALL matching jobs (role + skills)
+            - jobs_by_class: Dict with "A" and "B" keys mapping to job lists
         """
         if not jobs:
-            return 0, []
+            return 0, [], {"A": [], "B": []}
 
-        explicit_fields = explicit_fields or set()
-
-        # === EXTRACT ALL QUERY CRITERIA ===
-        # Role-level criteria
+        # === EXTRACT USER CRITERIA ===
         target_role = None
-        career_level = None
         user_skills = []
-
-        if search_context:
-            target_role = search_context.get("target_role") or search_context.get("profession")
-            career_level = search_context.get("career_level")
-            user_skills = search_context.get("skills") or search_context.get("skill_ids") or []
-
-        if user_profile:
-            target_role = target_role or user_profile.get("target_role")
-            career_level = career_level or user_profile.get("career_level")
-            user_skills = user_skills or user_profile.get("skills") or []
-
-        # Company-level criteria
-        target_industry = search_context.get("target_industry") if search_context else None
-        user_languages = []
-        visa_required = None
-        work_env = None
         user_location = None
 
         if search_context:
-            user_languages = search_context.get("languages") or search_context.get("working_language") or []
-            visa_required = search_context.get("visa_sponsorship") or search_context.get("visa")
-            work_env = search_context.get("work_env_type") or search_context.get("work_arrangement")
+            target_role = search_context.get("target_role") or search_context.get("profession")
+            user_skills = search_context.get("skills") or search_context.get("skill_ids") or []
             user_location = search_context.get("location")
             if not user_location and search_context.get("filters"):
                 user_location = search_context["filters"].get("location")
 
         if user_profile:
-            user_languages = user_languages or user_profile.get("working_languages") or []
-            visa_required = visa_required or user_profile.get("visa_required")
-            work_env = work_env or user_profile.get("work_env_type")
+            target_role = target_role or user_profile.get("target_role")
+            user_skills = user_skills or user_profile.get("skills") or []
             user_location = user_location or user_profile.get("location")
 
-        # Normalize to sets
+        # Normalize skills to list
         if isinstance(user_skills, str):
             user_skills = [user_skills]
-        if isinstance(user_languages, str):
-            user_languages = [user_languages]
-
-        user_skills_set = set(str(s).lower() for s in user_skills if s)
-        user_languages_set = set(str(l).lower() for l in user_languages if l)
-
-        # === DETERMINE QUERY TYPE ===
-        has_role_criteria = bool(target_role or career_level or user_skills_set)
-        is_industry_focused = bool(target_industry) and not has_role_criteria
-        is_visa_focused = bool(visa_required)
-        is_language_focused = bool(user_languages_set)
 
         self.logger.info(
-            f"Job matching criteria: industry={bool(target_industry)}, role={has_role_criteria}, "
-            f"visa={is_visa_focused}, language={is_language_focused}, location={user_location}"
+            f"Eligibility classification: target_role='{target_role}', "
+            f"skills={len(user_skills)}, location='{user_location}'"
         )
-        if explicit_fields:
-            self.logger.info(f"Explicit fields for MUST filtering: {explicit_fields}")
 
-        # ============================================================
-        # STAGE 1: HARD FILTER - Explicit fields are MUST constraints
-        # Jobs that fail explicit constraints are EXCLUDED entirely
-        # ============================================================
-        if explicit_fields:
-            filtered_jobs = []
-            excluded_count = {"visa": 0, "career_level": 0, "work_arrangement": 0, "target_role": 0, "location": 0}
+        # Classify jobs by eligibility class
+        classified = self._classify_jobs_by_eligibility(
+            jobs=jobs,
+            target_role=target_role,
+            user_skills=user_skills,
+            user_location=user_location,
+            thread_id="tiering"
+        )
 
-            for job in jobs:
-                exclude = False
-                exclude_reason = None
+        # Extract role matches (Tier A jobs) and skills matches (Tier B jobs)
+        role_matches = classified[MatchClass.ROLE]
+        skills_matches = classified[MatchClass.SKILLS]
 
-                # Location: MUST if explicit
-                if not exclude and "location" in explicit_fields and user_location:
-                    job_location = str(job.get("location", "")).lower()
-                    user_location_lower = str(user_location).lower()
-                    user_city = user_location_lower.split(",")[0].strip()
-                    job_city = job_location.split(",")[0].strip() if job_location else ""
+        # Build jobs_by_class for the new data model
+        jobs_by_class = {
+            "A": role_matches,   # Jobs matching target role
+            "B": skills_matches  # Jobs using skills (different role)
+        }
 
-                    location_match = (
-                        user_location_lower in job_location or
-                        job_location in user_location_lower or
-                        (user_city and job_city and (user_city in job_city or job_city in user_city))
-                    )
-                    if not location_match:
-                        exclude = True
-                        exclude_reason = f"location mismatch ({job_location} vs {user_location})"
-                        excluded_count["location"] += 1
+        # Total matching = role + skills (for backward compatibility)
+        all_matching = role_matches + skills_matches
+        total_count = len(all_matching)
 
-                # Visa: MUST if explicit
-                if not exclude and ("visa_sponsorship" in explicit_fields or "visa" in explicit_fields) and visa_required:
-                    if not job.get("visa_sponsorship"):
-                        exclude = True
-                        exclude_reason = "no visa sponsorship"
-                        excluded_count["visa"] += 1
+        self.logger.info(
+            f"Eligibility results: {len(role_matches)} role matches (Tier A jobs), "
+            f"{len(skills_matches)} skills matches (Tier B jobs)"
+        )
 
-                # Career level: MUST if explicit
-                if not exclude and "career_level" in explicit_fields and career_level:
-                    job_level = job.get("seniority_level") or job.get("seniority") or job.get("career_level")
-                    if not _is_level_compatible(career_level, job_level):
-                        exclude = True
-                        exclude_reason = f"level incompatible ({job_level} vs {career_level})"
-                        excluded_count["career_level"] += 1
+        return total_count, all_matching, jobs_by_class
 
-                # Work arrangement: MUST if explicit
-                if not exclude and ("work_env_type" in explicit_fields or "work_arrangement" in explicit_fields) and work_env:
-                    job_arrangement = str(job.get("work_arrangement", "")).lower()
-                    work_env_lower = str(work_env).lower()
-                    if work_env_lower not in job_arrangement and job_arrangement not in work_env_lower:
-                        exclude = True
-                        exclude_reason = f"work arrangement mismatch ({job_arrangement} vs {work_env})"
-                        excluded_count["work_arrangement"] += 1
+    def _format_tier_a_reason(self, count: int, target_role: Optional[str]) -> str:
+        """
+        Format tier A reason with honest, role-specific label.
 
-                # Target role: MUST if explicit
-                if not exclude and "target_role" in explicit_fields and target_role:
-                    job_title = str(job.get("title", "")).lower()
-                    target_role_lower = str(target_role).lower()
-                    role_match = (
-                        target_role_lower in job_title or
-                        any(word in job_title for word in target_role_lower.split() if len(word) > 3)
-                    )
-                    if not role_match:
-                        exclude = True
-                        exclude_reason = f"role mismatch ({job_title})"
-                        excluded_count["target_role"] += 1
+        INVARIANT: Tier A label MUST mention the role.
+        Good: "3 jobs for Quality Engineers"
+        Bad: "3 matching jobs" (vague, hides what actually matched)
+        """
+        if target_role:
+            # Pluralize role if needed
+            role_display = target_role
+            if not role_display.endswith("s") and count > 1:
+                role_display = f"{role_display}s"
+            return f"{count} job{'s' if count > 1 else ''} for {role_display}"
+        else:
+            return f"{count} role-matching job{'s' if count > 1 else ''}"
 
-                if not exclude:
-                    filtered_jobs.append(job)
+    def _format_tier_b_reason(
+        self,
+        count: int,
+        skills_jobs: List[Dict[str, Any]]
+    ) -> str:
+        """
+        Format tier B reason with honest, skills-specific label.
 
-            # Log hard filter results
-            total_excluded = sum(excluded_count.values())
-            if total_excluded > 0:
-                self.logger.info(
-                    f"HARD FILTER: {len(filtered_jobs)}/{len(jobs)} jobs pass MUST constraints "
-                    f"(excluded: location={excluded_count['location']}, visa={excluded_count['visa']}, "
-                    f"level={excluded_count['career_level']}, work_arr={excluded_count['work_arrangement']}, "
-                    f"role={excluded_count['target_role']})"
-                )
+        INVARIANT: Tier B label MUST mention skills.
+        Good: "5 jobs using Python, Selenium"
+        Bad: "5 related jobs" (misleading, sounds like role match)
+        """
+        # Extract skills from job match reasons
+        skills_mentioned = set()
+        for job in skills_jobs[:5]:  # Sample first 5 jobs
+            reason = job.get("_match_reason", "")
+            if "Uses your skills:" in reason:
+                skills_part = reason.replace("Uses your skills:", "").strip()
+                for skill in skills_part.split(","):
+                    skill = skill.strip()
+                    if skill:
+                        skills_mentioned.add(skill)
 
-            jobs = filtered_jobs
-
-        # === SOFT LOCATION FILTER (when not explicit) ===
-        # Filter by location even if not in explicit_fields
-        if user_location and jobs and "location" not in explicit_fields:
-            user_location_lower = str(user_location).lower()
-            user_city = user_location_lower.split(",")[0].strip()
-
-            location_filtered_jobs = []
-            for job in jobs:
-                job_location = str(job.get("location", "")).lower()
-                job_city = job_location.split(",")[0].strip() if job_location else ""
-
-                if (user_location_lower in job_location or
-                    job_location in user_location_lower or
-                    (user_city and job_city and (user_city in job_city or job_city in user_city))):
-                    location_filtered_jobs.append(job)
-
-            if len(location_filtered_jobs) < len(jobs):
-                self.logger.info(
-                    f"SOFT location filter: {len(location_filtered_jobs)}/{len(jobs)} jobs in '{user_location}'"
-                )
-            jobs = location_filtered_jobs
-
-        # === INDUSTRY-FOCUSED QUERY (no role criteria) ===
-        # User asked for companies in an industry → all jobs there are relevant
-        if is_industry_focused and jobs:
-            self.logger.info(f"Industry-focused query - all {len(jobs)} jobs are relevant")
-            matching_jobs = []
-            for job in jobs:
-                job_with_score = {
-                    **job,
-                    "_match_score": 2,
-                    "_match_reasons": [f"role at {target_industry} company"],
-                    "relevance_reason": f"Role at {target_industry} company"
-                }
-                matching_jobs.append(job_with_score)
-            return len(matching_jobs), matching_jobs
-
-        # ============================================================
-        # STAGE 2: POINT-BASED SCORING
-        # Score remaining jobs and return those with score >= 2
-        # ============================================================
-        matching_jobs = []
-
-        for job in jobs:
-            score = 0
-            reasons = []
-
-            # 1. Role/profession match (2 points)
-            # Uses ontology-based matching for semantic role equivalence
-            if target_role:
-                job_title = str(job.get("title", ""))
-                if _match_role_with_ontology(target_role, job_title):
-                    score += 2
-                    reasons.append("role match")
-
-            # 2. Career level compatibility (1 point)
-            if career_level:
-                job_level = job.get("seniority_level") or job.get("seniority") or job.get("career_level")
-                if _is_level_compatible(career_level, job_level):
-                    score += 1
-                    reasons.append("level match")
-
-            # 3. Skills overlap (2 points for 2+, 1 for 1)
-            job_skills = job.get("tech_stack", []) or job.get("required_skills", []) or []
-            job_skills_set = set(str(s).lower() for s in job_skills if s)
-
-            if user_skills_set and job_skills_set:
-                overlap = len(user_skills_set & job_skills_set)
-                if overlap >= 2:
-                    score += 2
-                    reasons.append(f"{overlap} skills match")
-                elif overlap >= 1:
-                    score += 1
-                    reasons.append("1 skill match")
-
-            # 4. Language match (2 points if explicit, 1 otherwise)
-            job_languages = job.get("working_languages", []) or []
-            job_languages_set = set(str(l).lower() for l in job_languages if l)
-
-            if user_languages_set and job_languages_set:
-                if user_languages_set & job_languages_set:
-                    score += 2 if is_language_focused else 1
-                    reasons.append("language match")
-
-            # 5. Visa sponsorship (2 points if explicit, 1 otherwise)
-            if visa_required and job.get("visa_sponsorship"):
-                score += 2 if is_visa_focused else 1
-                reasons.append("visa sponsorship")
-
-            # 6. Work environment match (2 points)
-            if work_env:
-                job_arrangement = str(job.get("work_arrangement", "")).lower()
-                work_env_lower = str(work_env).lower()
-                if work_env_lower in job_arrangement or job_arrangement in work_env_lower:
-                    score += 2
-                    reasons.append("work arrangement match")
-
-            # Job matches if score >= 2
-            if score >= 2:
-                job_with_score = {
-                    **job,
-                    "_match_score": score,
-                    "_match_reasons": reasons,
-                    "relevance_reason": ", ".join(reasons) if reasons else "Matching job"
-                }
-                matching_jobs.append(job_with_score)
-
-        self.logger.info(f"Point-based scoring: {len(matching_jobs)}/{len(jobs)} jobs match (score >= 2)")
-        return len(matching_jobs), matching_jobs
+        if skills_mentioned:
+            skills_str = ", ".join(list(skills_mentioned)[:3])
+            return f"{count} job{'s' if count > 1 else ''} using {skills_str}"
+        else:
+            return f"{count} job{'s' if count > 1 else ''} using your skills"
 
     def _build_tiered_company(
         self,
@@ -933,10 +1095,15 @@ class CompanyTieringService:
         matching_jobs: Optional[List[Dict[str, Any]]],
         source: Literal["db", "llm"],
         origin: Optional[str],
-        has_open_jobs: bool = False
+        has_open_jobs: bool = False,
+        tier_reason: Optional[str] = None,
+        jobs_by_class: Optional[Dict[str, List[Dict[str, Any]]]] = None
     ) -> TieredCompany:
         """
         Build a TieredCompany dict with all required fields.
+
+        CAREER INTELLIGENCE MATCHING (2026-01-15): Added tier_reason and jobs_by_class
+        for honest, categorical tier labeling.
 
         Preserves pass-through fields from input company.
         """
@@ -952,6 +1119,10 @@ class CompanyTieringService:
         if not industries and company.get("industry"):
             industries = [company["industry"]]
 
+        # Extract job counts by eligibility class
+        role_match_count = len(jobs_by_class.get("A", [])) if jobs_by_class else 0
+        skills_match_count = len(jobs_by_class.get("B", [])) if jobs_by_class else 0
+
         # Build the tiered company
         tiered: TieredCompany = {
             # Core fields
@@ -964,11 +1135,19 @@ class CompanyTieringService:
 
             # Tier fields (REQUIRED by contract)
             "tier": tier,
+            "tier_reason": tier_reason or "",  # Human-readable reason (NEW)
             "is_verified": is_verified,
             "has_matching_jobs": has_matching_jobs,
-            "matching_job_count": matching_job_count,
+            "matching_job_count": matching_job_count,  # DEPRECATED: kept for backward compatibility
             "matching_jobs": matching_jobs,  # Actual job objects for saving with company
             "has_open_jobs": has_open_jobs,
+
+            # Eligibility class job counts (GPT 5.2 recommendation - PREFERRED)
+            "role_match_job_count": role_match_count,
+            "skills_match_job_count": skills_match_count,
+
+            # Jobs by eligibility class (NEW - Career Intelligence Matching)
+            "jobs_by_class": jobs_by_class or {"A": [], "B": []},
 
             # Source/origin tracking
             "source": source,

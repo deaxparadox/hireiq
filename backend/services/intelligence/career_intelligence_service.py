@@ -15,7 +15,7 @@ Usage:
 """
 
 import logging
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -1413,3 +1413,314 @@ def _generate_transition_explanation(
         return f"Achievable transition with some upskilling. {skill_overlap*100:.0f}% of your skills transfer."
     else:
         return f"Career pivot opportunity. Significant skill development needed but could be rewarding."
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TIER C CAREER INTELLIGENCE (Career Intelligence Matching - 2026-01-15)
+# ═══════════════════════════════════════════════════════════════════════════════
+# Generates career intelligence reasons for companies in Tier C
+# (no direct job match, but relevant via industry/adjacency)
+#
+# Industry adjacency is determined using the ONTOLOGY's lookup_term API:
+# 1. Same parent industry (siblings) = adjacent
+# 2. Parent-child relationship = adjacent
+# 3. Shared NAICS/NACE codes = adjacent
+# 4. Semantic embedding fallback for novel terms
+#
+# Architecture (2026-01-15): Uses ontology.lookup_term() which:
+# - Returns canonical, key, parent_key, synonyms, method, confidence
+# - Falls back to semantic embedding search if exact match fails
+# - NO HARDCODED MAPPINGS - all relationships from ontology data
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+def get_career_intelligence_reason(
+    company_industry: Optional[str],
+    target_industry: Optional[str],
+    target_role: Optional[str] = None,
+    company_data: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """
+    Generate career intelligence reason for Tier C companies.
+
+    CAREER INTELLIGENCE MATCHING (2026-01-15): This function explains WHY a company
+    is worth exploring even without direct job matches. It feeds Tier C, not Tier A.
+
+    Relevance reasons (priority order):
+    1. Adjacent industry to user's target
+    2. Has transferable roles (related to target_role)
+    3. Growth signals (if available)
+    4. Generic industry match
+
+    Args:
+        company_industry: Company's primary industry
+        target_industry: User's target industry (from profile)
+        target_role: User's target role (optional, for transferable role analysis)
+        company_data: Optional full company data for growth signals
+
+    Returns:
+        Dict with:
+        - reason: str - Human-readable reason for relevance
+        - relevance_type: str - "adjacent_industry", "transferable_roles", "growth", "industry"
+        - confidence: float - 0.0 to 1.0
+        - details: Dict - Additional details based on relevance type
+
+    Example:
+        >>> get_career_intelligence_reason("Battery Technology", "EV Charging", "QA Engineer")
+        {
+            "reason": "Adjacent industry to EV Charging",
+            "relevance_type": "adjacent_industry",
+            "confidence": 0.8,
+            "details": {"adjacent_to": "EV Charging", "relationship": "supplier/partner"}
+        }
+    """
+    # Default response
+    result = {
+        "reason": "Interesting company in your space",
+        "relevance_type": "general",
+        "confidence": 0.3,
+        "details": {}
+    }
+
+    if not company_industry:
+        return result
+
+    # Priority 1: Adjacent industry to user's target (using ontology)
+    if target_industry:
+        if is_industry_adjacent(target_industry, company_industry):
+            relationship = _get_industry_relationship(target_industry, company_industry)
+            result = {
+                "reason": f"Adjacent to {target_industry}",
+                "relevance_type": "adjacent_industry",
+                "confidence": 0.8,
+                "details": {
+                    "adjacent_to": target_industry,
+                    "company_industry": company_industry,
+                    "relationship": relationship
+                }
+            }
+            return result
+
+    # Priority 2: Transferable roles (if target_role provided)
+    if target_role:
+        try:
+            transitions = compute_career_transitions(target_role, company_industry)
+            if transitions.get("top_transitions"):
+                top = transitions["top_transitions"][0]
+                if top.get("transition_score", 0) >= 0.5:
+                    result = {
+                        "reason": f"Has {top['role']} roles (related to {target_role})",
+                        "relevance_type": "transferable_roles",
+                        "confidence": top["transition_score"],
+                        "details": {
+                            "related_role": top["role"],
+                            "skill_overlap": top.get("skill_overlap", 0),
+                            "transition_difficulty": top.get("transition_difficulty", "unknown")
+                        }
+                    }
+                    return result
+        except Exception as e:
+            logger.debug(f"Career transitions lookup failed: {e}")
+
+    # Priority 3: Growth signals (if company data provided)
+    if company_data:
+        # Check for growth indicators
+        is_growing = (
+            company_data.get("is_growing") or
+            company_data.get("funding_round") in ["Series B", "Series C", "Series D"] or
+            company_data.get("growth_rate", 0) > 20
+        )
+        if is_growing:
+            funding = company_data.get("funding_round", "")
+            growth_text = f" (recently raised {funding})" if funding else ""
+            result = {
+                "reason": f"Fast-growing, may open relevant roles soon{growth_text}",
+                "relevance_type": "growth",
+                "confidence": 0.6,
+                "details": {
+                    "growth_indicator": funding or "high growth rate",
+                    "company_industry": company_industry
+                }
+            }
+            return result
+
+    # Priority 4: Direct industry match (partial string match)
+    if target_industry:
+        target_lower = target_industry.lower().strip()
+        company_lower = company_industry.lower().strip()
+        if target_lower in company_lower or company_lower in target_lower:
+            result = {
+                "reason": f"Company in {company_industry}",
+                "relevance_type": "industry",
+                "confidence": 0.5,
+                "details": {"industry": company_industry}
+            }
+            return result
+
+    # Fallback: Generic relevance
+    if company_industry:
+        result = {
+            "reason": f"Interesting company in {company_industry}",
+            "relevance_type": "general",
+            "confidence": 0.3,
+            "details": {"industry": company_industry}
+        }
+
+    return result
+
+
+def _get_industry_relationship(target: str, company: str) -> str:
+    """
+    Get the relationship type between two industries using the ontology's lookup_term API.
+
+    Uses ontology.lookup_term() which returns entry with parent_key for hierarchy.
+    This is the PROPER way to query ontology - no custom parsing of taxonomy.
+
+    Determines relationship based on:
+    1. Parent-child relationship (subcategory)
+    2. Sibling relationship (same parent)
+    3. Shared NAICS sector (related sector)
+    """
+    try:
+        ontology = _get_ontology()
+
+        # Use ontology's lookup_term API - the proper way to query
+        entry1 = ontology.lookup_term(target, ontology_type='industry')
+        entry2 = ontology.lookup_term(company, ontology_type='industry')
+
+        if not entry1 or not entry2:
+            return "related sector"
+
+        key1 = entry1.get('key')
+        key2 = entry2.get('key')
+        parent1 = entry1.get('parent_key')
+        parent2 = entry2.get('parent_key')
+
+        # Check parent-child relationship
+        if parent2 == key1:
+            return "subcategory"
+        if parent1 == key2:
+            return "parent sector"
+
+        # Check sibling relationship (same parent)
+        if parent1 and parent1 == parent2:
+            # Get parent canonical name for display
+            parent_entry = ontology.lookup_term(parent1, ontology_type='industry')
+            parent_name = parent_entry.get('canonical', 'same sector') if parent_entry else 'same sector'
+            return f"both in {parent_name}"
+
+        # Check NAICS relationship via full taxonomy lookup (for NAICS codes)
+        industry_taxonomy = ontology.get_industry_taxonomy()
+        if industry_taxonomy:
+            industries = industry_taxonomy.get('industries', {})
+            full_entry1 = industries.get(key1, {})
+            full_entry2 = industries.get(key2, {})
+
+            naics1 = full_entry1.get('naics_codes', [])
+            naics2 = full_entry2.get('naics_codes', [])
+
+            if naics1 and naics2:
+                # Same 2-digit NAICS = same sector
+                prefix1 = str(naics1[0])[:2] if naics1 else ''
+                prefix2 = str(naics2[0])[:2] if naics2 else ''
+                if prefix1 == prefix2:
+                    return "same NAICS sector"
+
+        return "related sector"
+
+    except Exception as e:
+        logger.debug(f"Error getting industry relationship: {e}")
+        return "related sector"
+
+
+def is_industry_adjacent(industry1: str, industry2: str) -> bool:
+    """
+    Check if two industries are adjacent (related) using the ONTOLOGY.
+
+    Uses ontology.lookup_term() API which is the SINGLE SOURCE OF TRUTH
+    for industry lookups. Returns entry with parent_key for hierarchy.
+
+    Adjacency is determined by:
+    1. Direct match (same industry, case-insensitive)
+    2. Parent-child relationship in taxonomy (via parent_key)
+    3. Sibling relationship (same parent_key)
+    4. Shared NAICS/NACE codes (first 2 digits = same sector)
+    5. Semantic embedding fallback (for novel terms not in ontology)
+
+    Args:
+        industry1: First industry
+        industry2: Second industry
+
+    Returns:
+        True if industries are adjacent
+    """
+    if not industry1 or not industry2:
+        return False
+
+    ind1_lower = industry1.lower().strip()
+    ind2_lower = industry2.lower().strip()
+
+    # 1. Direct match
+    if ind1_lower == ind2_lower:
+        return True
+
+    # Partial match (one contains the other)
+    if ind1_lower in ind2_lower or ind2_lower in ind1_lower:
+        return True
+
+    try:
+        ontology = _get_ontology()
+
+        # Use ontology's lookup_term API - the PROPER way to query
+        # This handles: exact matches, synonyms, keywords, and semantic fallback
+        entry1 = ontology.lookup_term(industry1, ontology_type='industry')
+        entry2 = ontology.lookup_term(industry2, ontology_type='industry')
+
+        if not entry1 or not entry2:
+            # One or both industries not found even with semantic fallback
+            logger.debug(f"Industry lookup failed: {industry1}={entry1 is not None}, {industry2}={entry2 is not None}")
+            return False
+
+        key1 = entry1.get('key')
+        key2 = entry2.get('key')
+        parent1 = entry1.get('parent_key')
+        parent2 = entry2.get('parent_key')
+
+        # 2. Same industry (resolved to same canonical)
+        if key1 == key2:
+            return True
+
+        # 3. Parent-child relationship
+        if parent2 == key1:  # entry2's parent is entry1
+            return True
+        if parent1 == key2:  # entry1's parent is entry2
+            return True
+
+        # 4. Sibling relationship (same parent)
+        if parent1 and parent1 == parent2:
+            return True
+
+        # 5. Shared NAICS/NACE codes (first 2 digits = same sector)
+        # Need to get full entry from taxonomy for NAICS codes
+        industry_taxonomy = ontology.get_industry_taxonomy()
+        if industry_taxonomy:
+            industries = industry_taxonomy.get('industries', {})
+            full_entry1 = industries.get(key1, {})
+            full_entry2 = industries.get(key2, {})
+
+            naics1 = set(full_entry1.get('naics_codes', []))
+            naics2 = set(full_entry2.get('naics_codes', []))
+
+            # Check if any NAICS codes share the same 2-digit prefix (same sector)
+            for code1 in naics1:
+                prefix1 = str(code1)[:2]
+                for code2 in naics2:
+                    prefix2 = str(code2)[:2]
+                    if prefix1 == prefix2:
+                        return True
+
+        return False
+
+    except Exception as e:
+        logger.debug(f"Error checking industry adjacency: {e}")
+        return False
