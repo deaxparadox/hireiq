@@ -462,167 +462,6 @@ def assign_tier_label(
     return "A" if has_matching_jobs else "B"
 
 
-async def assign_tier_labels_to_companies(
-    companies: List[Dict[str, Any]],
-    matching_context: Optional[Dict[str, Any]] = None,
-    supabase_client: Optional[Any] = None,
-    thread_id: Optional[str] = None,
-    trace_id: Optional[str] = None,
-    turn: Optional[int] = None
-) -> List[Dict[str, Any]]:
-    """
-    Assign tier labels to a list of companies using the same logic as compute_company_tiers.
-
-    This function adds a 'tier' field to each company WITHOUT transforming the company
-    structure. Use this in /chat to surface tier semantics while preserving sort order.
-
-    Args:
-        companies: List of company dicts from search results
-        matching_context: Optional context for job matching (origin, query, profile)
-        supabase_client: Optional Supabase client for job fetching
-        thread_id: Optional thread ID for flight recorder logging
-        trace_id: Optional trace ID for flight recorder logging
-        turn: Optional turn number for flight recorder logging
-
-    Returns:
-        Same companies with 'tier' field added to each
-
-    .. deprecated::
-        Use compute_company_tiers() instead for full tiering with job matching.
-        This function is kept for backwards compatibility only.
-    """
-    import warnings
-    warnings.warn(
-        "assign_tier_labels_to_companies is deprecated. Use compute_company_tiers() instead.",
-        DeprecationWarning,
-        stacklevel=2
-    )
-
-    if not companies:
-        return companies
-
-    # Get Supabase client if not provided
-    if supabase_client is None:
-        from utils.db_auth import db_auth_manager
-        if db_auth_manager.is_available():
-            supabase_client = db_auth_manager.supabase
-
-    # Separate verified (DB) companies from unverified (LLM) companies
-    verified_ids = []
-    for c in companies:
-        company_id = c.get("id") or c.get("company_id")
-        raw_source = c.get("source")
-        normalized_source = _normalize_source(raw_source, has_company_id=bool(company_id))
-
-        if company_id and normalized_source == DB_SOURCE:
-            verified_ids.append(str(company_id))
-
-    # Batch fetch jobs for verified companies (if we have a client and context)
-    jobs_by_company: Dict[str, List[Dict]] = {}
-    if supabase_client and verified_ids and matching_context:
-        try:
-            # PARITY FIX (2026-01-14): Remove 60-day filter (same as _batch_fetch_jobs)
-            result = supabase_client.table('jobs').select(
-                'id, company_id, title, required_skills, seniority, location, status, last_seen_at'
-            ).in_('company_id', verified_ids).eq(
-                'status', 'open'
-            ).execute()
-
-            jobs = result.data if result.data else []
-
-            # Group by company_id
-            for job in jobs:
-                cid = str(job.get("company_id", ""))
-                if cid not in jobs_by_company:
-                    jobs_by_company[cid] = []
-                jobs_by_company[cid].append(job)
-
-            logger.info(f"assign_tier_labels: Fetched {len(jobs)} jobs for {len(verified_ids)} companies")
-
-        except Exception as e:
-            logger.warning(f"assign_tier_labels: Failed to fetch jobs: {e}")
-
-    # ============================================================
-    # STEP 3.5: Hard Constraint Filtering (before classification)
-    # Remove impossible jobs based on language, level, location.
-    # Filtering runs unconditionally - it handles missing data safely.
-    # ============================================================
-    from services.filtering import FactFilterService
-    from services.filtering.models import UserProfile as FilteringUserProfile
-
-    filter_service = FactFilterService()
-
-    # Build typed user profile for filtering (not a dict)
-    user_profile_data = matching_context.get("user_profile") if matching_context else None
-    user_for_filtering = FilteringUserProfile(
-        id=user_profile_data.get("id", "") if user_profile_data else "",
-        language=user_profile_data.get("working_language_pref") if user_profile_data else None,
-        level=user_profile_data.get("career_level_key") if user_profile_data else None,
-        location=user_profile_data.get("target_location") if user_profile_data else None,
-        country=user_profile_data.get("target_country") if user_profile_data else None,
-    )
-
-    # Filter each company's jobs (runs even if empty - deterministic pipeline)
-    for company_id in list(jobs_by_company.keys()):
-        company_jobs = jobs_by_company[company_id]
-        filter_result = filter_service.filter(company_jobs, user_for_filtering)
-        jobs_by_company[company_id] = filter_result["kept_jobs"]
-
-        if filter_result["stats"]["removed"] > 0:
-            logger.debug(
-                f"[filtering] Removed {filter_result['stats']['removed']} impossible jobs "
-                f"for company {company_id}"
-            )
-
-    # Assign tier labels
-    origin = matching_context.get("origin", "chat") if matching_context else "chat"
-    search_context = {
-        "query": matching_context.get("query") if matching_context else None,
-        "intent": matching_context.get("intent") if matching_context else None,
-        "filters": matching_context.get("filters") if matching_context else None,
-        "target_industry": matching_context.get("target_industry") if matching_context else None,  # P3: For industry-based job matching
-    }
-    user_profile = matching_context.get("user_profile") if matching_context else None
-
-    for company in companies:
-        company_id = company.get("id") or company.get("company_id")
-        raw_source = company.get("source")
-        normalized_source = _normalize_source(raw_source, has_company_id=bool(company_id))
-
-        # Tier C: LLM companies
-        if not company_id or normalized_source != DB_SOURCE:
-            company["tier"] = "C"
-            company["is_verified"] = False
-            company["has_matching_jobs"] = False
-            continue
-
-        # For DB companies, check job matching
-        company_jobs = jobs_by_company.get(str(company_id), [])
-        has_matching_jobs = False
-
-        if company_jobs and matching_context:
-            # Count matching jobs using the same logic as tiering service
-            for job in company_jobs:
-                relevance_reason = compute_job_relevance_reason(
-                    job=job,
-                    origin=origin,
-                    search_context=search_context,
-                    user_profile=user_profile
-                )
-                # A job is "matching" if it has a specific match reason
-                from services.search.job_matching_service import GENERIC_JOB_FALLBACK
-                if relevance_reason and relevance_reason != GENERIC_JOB_FALLBACK:
-                    has_matching_jobs = True
-                    break
-
-        # Assign tier
-        company["tier"] = "A" if has_matching_jobs else "B"
-        company["is_verified"] = True
-        company["has_matching_jobs"] = has_matching_jobs
-
-    return companies
-
-
 # Type definitions for the backend contract
 class MatchingContext(TypedDict, total=False):
     """Context used for matching jobs to user intent."""
@@ -811,6 +650,34 @@ class CompanyTieringService:
 
         # Batch fetch jobs for all verified companies
         jobs_by_company = await self._batch_fetch_jobs(verified_companies)
+
+        # =================================================================
+        # HARD CONSTRAINT FILTERING (before classification)
+        # Remove impossible jobs based on language and location.
+        # Note: Level/country filtering removed - fields don't exist in user_profiles.
+        # =================================================================
+        from services.filtering import FactFilterService
+
+        filter_service = FactFilterService()
+
+        # Build user profile dict for filtering
+        # Only use fields that actually exist in the user_profiles database table
+        user_for_filtering = {
+            "id": user_profile.get("id", "") if user_profile else "",
+            "language": user_profile.get("working_language_pref") if user_profile else None,
+            "location": user_profile.get("target_location") if user_profile else None,
+        }
+
+        # Filter each company's jobs
+        total_removed = 0
+        for company_id in list(jobs_by_company.keys()):
+            company_jobs = jobs_by_company[company_id]
+            filter_result = filter_service.filter(company_jobs, user_for_filtering)
+            jobs_by_company[company_id] = filter_result["kept_jobs"]
+            total_removed += filter_result["stats"]["removed"]
+
+        if total_removed > 0:
+            self.logger.info(f"[filtering] Removed {total_removed} impossible jobs across all companies")
 
         # =================================================================
         # ELIGIBILITY CLASS-BASED TIER ASSIGNMENT

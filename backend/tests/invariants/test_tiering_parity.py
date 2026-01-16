@@ -306,7 +306,7 @@ class TestPathBCompanyTieringService:
         service = CompanyTieringService()
 
         # Run Path B
-        matching_count, result = service._get_matching_jobs(
+        matching_count, result, _ = service._get_matching_jobs(
             jobs=fixture["jobs"].copy(),
             origin=fixture["search_context"].get("origin", "chat"),
             search_context=fixture["search_context"],
@@ -365,7 +365,7 @@ class TestTieringParity:
 
         # Run Path B
         service = CompanyTieringService()
-        _, result_b = service._get_matching_jobs(
+        _, result_b, _ = service._get_matching_jobs(
             jobs=[j.copy() for j in fixture["jobs"]],
             origin=fixture["search_context"].get("origin", "chat"),
             search_context=fixture["search_context"],
@@ -421,7 +421,7 @@ class TestTieringParity:
 
         # Path B
         service = CompanyTieringService()
-        _, result_b = service._get_matching_jobs(
+        _, result_b, _ = service._get_matching_jobs(
             jobs=[j.copy() for j in jobs],
             origin="chat",
             search_context=search_context,
@@ -473,7 +473,7 @@ class TestTieringParity:
 
         # Path B
         service = CompanyTieringService()
-        _, result_b = service._get_matching_jobs(
+        _, result_b, _ = service._get_matching_jobs(
             jobs=[j.copy() for j in jobs],
             origin="chat",
             search_context=search_context,
@@ -523,7 +523,7 @@ class TestTieringParity:
 
         # Path B
         service = CompanyTieringService()
-        _, result_b = service._get_matching_jobs(
+        _, result_b, _ = service._get_matching_jobs(
             jobs=[j.copy() for j in jobs],
             origin="chat",
             search_context=search_context,
@@ -600,7 +600,7 @@ class TestScoringParity:
 
         # Path B
         service = CompanyTieringService()
-        _, result_b = service._get_matching_jobs(
+        _, result_b, _ = service._get_matching_jobs(
             jobs=[j.copy() for j in jobs],
             origin="chat",
             search_context=search_context,
@@ -640,7 +640,7 @@ class TestScoringParity:
 
         # Path B
         service = CompanyTieringService()
-        _, result_b = service._get_matching_jobs(
+        _, result_b, _ = service._get_matching_jobs(
             jobs=[j.copy() for j in jobs],
             origin="chat",
             search_context=search_context,
@@ -676,7 +676,7 @@ class TestEdgeCases:
         )
 
         service = CompanyTieringService()
-        count_b, result_b = service._get_matching_jobs(
+        count_b, result_b, _ = service._get_matching_jobs(
             jobs=[],
             origin="chat",
             search_context={"target_role": "Engineer"},
@@ -706,7 +706,7 @@ class TestEdgeCases:
         )
 
         service = CompanyTieringService()
-        _, result_b = service._get_matching_jobs(
+        _, result_b, _ = service._get_matching_jobs(
             jobs=[j.copy() for j in jobs],
             origin="chat",
             search_context={"target_role": "Engineer"},
@@ -742,7 +742,7 @@ class TestEdgeCases:
 
         # Path B
         service = CompanyTieringService()
-        _, result_b = service._get_matching_jobs(
+        _, result_b, _ = service._get_matching_jobs(
             jobs=[j.copy() for j in jobs],
             origin="chat",
             search_context=search_context,
