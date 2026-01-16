@@ -94,6 +94,138 @@ def is_role_match(job_title: str, target_role: str, thread_id: str = "unknown") 
     return _match_role_with_ontology(target_role, job_title, thread_id)
 
 
+def get_adjacent_skills(skill: str) -> Dict[str, Any]:
+    """
+    Get adjacent/related skills from the ontology.
+
+    Uses ontology.lookup_term() which returns:
+    - related_skills: directly adjacent skills (Python → Django, Flask)
+    - synonyms: same skill, different names (Python → Python3, Py)
+    - category/subcategory: for category-based adjacency
+
+    Args:
+        skill: The skill to look up
+
+    Returns:
+        Dict with:
+        - exact: normalized skill name
+        - related: List of related skills (adjacency weight: 0.5)
+        - synonyms: List of synonyms (adjacency weight: 1.0, same as exact)
+        - category: skill category for fallback matching
+    """
+    try:
+        from core.ontology_cache import get_ontology_cache
+        ontology = get_ontology_cache()
+
+        result = ontology.lookup_term(skill, ontology_type='skill')
+        if not result:
+            return {
+                "exact": skill.lower(),
+                "related": [],
+                "synonyms": [],
+                "category": None
+            }
+
+        return {
+            "exact": result.get("canonical", skill).lower(),
+            "related": [s.lower() for s in result.get("related_skills", [])],
+            "synonyms": [s.lower() for s in result.get("synonyms", [])],
+            "category": result.get("category")
+        }
+    except Exception as e:
+        logger.debug(f"Skill adjacency lookup failed for {skill}: {e}")
+        return {
+            "exact": skill.lower(),
+            "related": [],
+            "synonyms": [],
+            "category": None
+        }
+
+
+def compute_skill_match_score(
+    user_skills: List[str],
+    job_skills: List[str]
+) -> Dict[str, Any]:
+    """
+    Compute skill match score using ontology adjacency.
+
+    Scoring:
+    - Exact match: 1.0 (user has Python, job needs Python)
+    - Synonym match: 1.0 (user has Python, job needs Python3)
+    - Adjacent match: 0.5 (user has Python, job needs Django)
+
+    Args:
+        user_skills: User's skills list
+        job_skills: Job's required skills
+
+    Returns:
+        Dict with:
+        - score: float - total weighted score
+        - exact_matches: List[str] - exact skill matches
+        - adjacent_matches: List[Tuple[str, str]] - (user_skill, job_skill) pairs
+        - match_count: int - equivalent match count (for threshold)
+    """
+    if not user_skills or not job_skills:
+        return {
+            "score": 0.0,
+            "exact_matches": [],
+            "adjacent_matches": [],
+            "match_count": 0
+        }
+
+    # Normalize job skills
+    job_skills_set = set(str(s).lower() for s in job_skills if s)
+
+    exact_matches = []
+    adjacent_matches = []
+    total_score = 0.0
+
+    # Track which job skills we've already matched (avoid double counting)
+    matched_job_skills = set()
+
+    for user_skill in user_skills:
+        if not user_skill:
+            continue
+
+        # Get adjacency info from ontology
+        adjacency = get_adjacent_skills(user_skill)
+        user_skill_lower = adjacency["exact"]
+
+        # 1. Check exact match (score: 1.0)
+        if user_skill_lower in job_skills_set and user_skill_lower not in matched_job_skills:
+            exact_matches.append(user_skill)
+            matched_job_skills.add(user_skill_lower)
+            total_score += 1.0
+            continue
+
+        # 2. Check synonym match (score: 1.0)
+        for synonym in adjacency["synonyms"]:
+            if synonym in job_skills_set and synonym not in matched_job_skills:
+                exact_matches.append(user_skill)  # Count as exact (same skill)
+                matched_job_skills.add(synonym)
+                total_score += 1.0
+                break
+        else:
+            # 3. Check adjacent/related match (score: 0.5)
+            for related in adjacency["related"]:
+                if related in job_skills_set and related not in matched_job_skills:
+                    adjacent_matches.append((user_skill, related))
+                    matched_job_skills.add(related)
+                    total_score += 0.5
+                    break
+
+    # Calculate equivalent match count (for threshold comparison)
+    # 2 adjacent matches = 1 exact match
+    match_count = len(exact_matches) + (len(adjacent_matches) // 2)
+
+    return {
+        "score": total_score,
+        "exact_matches": exact_matches,
+        "adjacent_matches": adjacent_matches,
+        "match_count": match_count
+    }
+
+
 def is_skills_match(
     job: Dict[str, Any],
     user_skills: List[str],
@@ -105,13 +237,22 @@ def is_skills_match(
     IMPORTANT: This should only be called for jobs that FAILED is_role_match().
     Skills-only matches are explicitly Tier B, never Tier A.
 
+    SKILL ADJACENCY (2026-01-15):
+    Uses ontology to find related skills. A user with "Python" gets credit
+    for jobs requiring "Django" or "Flask" (adjacent skills).
+
+    Scoring:
+    - Exact match: 1.0 points
+    - Adjacent match: 0.5 points
+    - Threshold: score >= min_overlap (default: 2.0)
+
     Args:
         job: Job dict with required_skills or tech_stack
         user_skills: User's skills list
-        min_overlap: Minimum skill overlap required (default: 2)
+        min_overlap: Minimum skill score required (default: 2)
 
     Returns:
-        True if job requires at least min_overlap of user's skills
+        True if job skill score >= min_overlap
     """
     if not user_skills:
         return False
@@ -121,13 +262,11 @@ def is_skills_match(
     if not job_skills:
         return False
 
-    # Normalize to lowercase sets for comparison
-    user_skills_set = set(str(s).lower() for s in user_skills if s)
-    job_skills_set = set(str(s).lower() for s in job_skills if s)
+    # Compute skill match score using ontology adjacency
+    match_result = compute_skill_match_score(user_skills, job_skills)
 
-    # Count overlap
-    overlap = len(user_skills_set & job_skills_set)
-    return overlap >= min_overlap
+    # Use score for threshold (allows adjacent matches to contribute)
+    return match_result["score"] >= min_overlap
 
 
 def classify_job(
@@ -160,26 +299,43 @@ def classify_job(
         return MatchClass.ROLE, f"Matches your target role: {target_role}"
 
     # Priority 2: Skills match (no role) → Tier B
-    if is_skills_match(job, user_skills):
-        matched_skills = _get_matched_skills(job, user_skills)
-        skills_str = ", ".join(matched_skills[:3])
-        return MatchClass.SKILLS, f"Uses your skills: {skills_str}"
+    # Use adjacency-aware matching
+    job_skills = job.get("required_skills") or job.get("tech_stack") or []
+    if job_skills and user_skills:
+        match_result = compute_skill_match_score(user_skills, job_skills)
+        if match_result["score"] >= 2:
+            # Build reason string with exact and adjacent matches
+            skills_parts = []
+            if match_result["exact_matches"]:
+                skills_parts.extend(match_result["exact_matches"][:2])
+            if match_result["adjacent_matches"]:
+                # Show adjacent as "Python→Django"
+                for user_skill, job_skill in match_result["adjacent_matches"][:2]:
+                    if len(skills_parts) < 3:
+                        skills_parts.append(f"{user_skill}→{job_skill}")
+            skills_str = ", ".join(skills_parts[:3])
+            return MatchClass.SKILLS, f"Uses your skills: {skills_str}"
 
     # Priority 3: No match
     return MatchClass.NONE, ""
 
 
 def _get_matched_skills(job: Dict[str, Any], user_skills: List[str]) -> List[str]:
-    """Get the list of skills that overlap between job and user."""
-    job_skills = job.get("required_skills") or job.get("tech_stack") or []
-    user_skills_set = set(str(s).lower() for s in user_skills if s)
-    job_skills_set = set(str(s).lower() for s in job_skills if s)
+    """
+    Get the list of skills that overlap between job and user.
 
-    # Return original case versions of matched skills
-    matched = []
-    for skill in user_skills:
-        if str(skill).lower() in job_skills_set:
-            matched.append(skill)
+    SKILL ADJACENCY (2026-01-15): Now includes adjacent matches.
+    """
+    job_skills = job.get("required_skills") or job.get("tech_stack") or []
+    if not job_skills or not user_skills:
+        return []
+
+    match_result = compute_skill_match_score(user_skills, job_skills)
+
+    # Return exact matches first, then adjacent
+    matched = list(match_result["exact_matches"])
+    for user_skill, job_skill in match_result["adjacent_matches"]:
+        matched.append(f"{user_skill}→{job_skill}")
     return matched
 
 
@@ -385,6 +541,38 @@ async def assign_tier_labels_to_companies(
 
         except Exception as e:
             logger.warning(f"assign_tier_labels: Failed to fetch jobs: {e}")
+
+    # ============================================================
+    # STEP 3.5: Hard Constraint Filtering (before classification)
+    # Remove impossible jobs based on language, level, location.
+    # Filtering runs unconditionally - it handles missing data safely.
+    # ============================================================
+    from services.filtering import FactFilterService
+    from services.filtering.models import UserProfile as FilteringUserProfile
+
+    filter_service = FactFilterService()
+
+    # Build typed user profile for filtering (not a dict)
+    user_profile_data = matching_context.get("user_profile") if matching_context else None
+    user_for_filtering = FilteringUserProfile(
+        id=user_profile_data.get("id", "") if user_profile_data else "",
+        language=user_profile_data.get("working_language_pref") if user_profile_data else None,
+        level=user_profile_data.get("career_level_key") if user_profile_data else None,
+        location=user_profile_data.get("target_location") if user_profile_data else None,
+        country=user_profile_data.get("target_country") if user_profile_data else None,
+    )
+
+    # Filter each company's jobs (runs even if empty - deterministic pipeline)
+    for company_id in list(jobs_by_company.keys()):
+        company_jobs = jobs_by_company[company_id]
+        filter_result = filter_service.filter(company_jobs, user_for_filtering)
+        jobs_by_company[company_id] = filter_result["kept_jobs"]
+
+        if filter_result["stats"]["removed"] > 0:
+            logger.debug(
+                f"[filtering] Removed {filter_result['stats']['removed']} impossible jobs "
+                f"for company {company_id}"
+            )
 
     # Assign tier labels
     origin = matching_context.get("origin", "chat") if matching_context else "chat"
