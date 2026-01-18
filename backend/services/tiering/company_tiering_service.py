@@ -285,6 +285,8 @@ def classify_job(
 
     Args:
         job: Job dict with title, required_skills, etc.
+              WARNING: required_skills contains PredictLeads Keywords (tags),
+              not ontology-mapped skills. Treat as approximate matching only.
         target_role: User's target role (can be None)
         user_skills: User's skills list
         thread_id: For logging
@@ -662,6 +664,9 @@ class CompanyTieringService:
 
         # Build user profile dict for filtering
         # Only use fields that actually exist in the user_profiles database table
+        # INVARIANT: If job.language is missing, company.working_language is the only
+        # supported source. Do not assume partial job-level language support.
+        # Language filtering currently uses company-first semantics.
         user_for_filtering = {
             "id": user_profile.get("id", "") if user_profile else "",
             "language": user_profile.get("working_language_pref") if user_profile else None,

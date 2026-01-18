@@ -209,7 +209,12 @@ class FactFilterService:
         )
 
     def _convert_user(self, user: Dict[str, Any]) -> UserProfile:
-        """Convert user dict to UserProfile object."""
+        """
+        Convert user dict to UserProfile object.
+
+        Language filtering uses user.working_language_pref matched against
+        company.working_language (job-level language not used yet).
+        """
         return UserProfile(
             id=str(user.get("id", "")),
             language=user.get("language") or user.get("working_language_pref"),
