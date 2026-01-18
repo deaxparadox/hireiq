@@ -156,7 +156,53 @@ resume_skills               → jobs.required_skills        → companies.skill_
 
 ---
 
-## 8. Tier Definitions (Reference)
+## 8. Signal Quality (Data Limitations)
+
+Understanding data limitations is critical for setting expectations.
+
+### Skills Matching - APPROXIMATE
+
+| Field | Source | Reality |
+|-------|--------|---------|
+| `jobs.required_skills` | PredictLeads "Keywords" | Tags like "Internship", "Remote", NOT real skills |
+| `companies.skill_ids` | Backfill from ontology | ~40% populated, used for scoring bonus only |
+
+**Implication**: Skill matching is approximate. A job tagged "Python" in Keywords is a weak signal compared to parsing "3+ years Python experience" from a job description.
+
+### Language Filtering - TWO LEVELS
+
+| Level | Field | Used For | Population |
+|-------|-------|----------|------------|
+| **Job-level** | `jobs.language` | Hard filtering | ~99% after re-ingestion |
+| **Company-level** | `companies.working_language` | Scoring bonus | ~95% populated |
+
+**Current behavior**:
+- If `job.language` is NULL → job is FLAGGED, not removed
+- `company.working_language` is used in `job_matching_service` for scoring, NOT filtering
+- No automatic fallback from job to company level
+
+### Future Enrichment Columns - 100% NULL
+
+These columns exist but have NO data source yet:
+
+```
+tech_stack, visa_sponsorship, work_env_type, culture_keywords,
+perks, diversity_inclusion, review_scores, salary_ranges,
+recent_layoffs, career_page_urls
+```
+
+**Source**: Planned for crawl4ai enrichment (not implemented).
+
+### Deprecated Columns - WILL NEVER BE POPULATED
+
+| Column | Reason |
+|--------|--------|
+| `career_level_key` | No data source exists |
+| `profession_keys` | No data source exists |
+
+---
+
+## 9. Tier Definitions (Reference)
 
 | Tier | Criteria | Example Label |
 |------|----------|---------------|
@@ -169,4 +215,4 @@ resume_skills               → jobs.required_skills        → companies.skill_
 ---
 
 *Document created: 2026-01-17*
-*Last updated: 2026-01-18 (v2 - added ingestion alignment findings)*
+*Last updated: 2026-01-18 (v3 - added Signal Quality section, fixed jobs query)*

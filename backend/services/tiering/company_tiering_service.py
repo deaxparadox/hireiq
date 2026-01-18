@@ -664,9 +664,17 @@ class CompanyTieringService:
 
         # Build user profile dict for filtering
         # Only use fields that actually exist in the user_profiles database table
-        # INVARIANT: If job.language is missing, company.working_language is the only
-        # supported source. Do not assume partial job-level language support.
-        # Language filtering currently uses company-first semantics.
+        #
+        # SIGNAL QUALITY - LANGUAGE FILTERING:
+        # - Primary: job.language (from PredictLeads "Job Language" column)
+        # - If job.language is NULL: job is FLAGGED as LANGUAGE_UNKNOWN, NOT removed
+        # - company.working_language is used for SCORING (job_matching_service), not filtering
+        # - After re-ingestion, expect ~99% job.language population
+        #
+        # SIGNAL QUALITY - SKILLS MATCHING:
+        # - required_skills contains PredictLeads Keywords (tags like "Internship")
+        # - NOT real skills extracted from job descriptions
+        # - Treat skill matching as approximate, not precise
         user_for_filtering = {
             "id": user_profile.get("id", "") if user_profile else "",
             "language": user_profile.get("working_language_pref") if user_profile else None,
@@ -886,8 +894,12 @@ class CompanyTieringService:
             MAX_TOTAL_JOBS = 500
             MAX_JOBS_PER_COMPANY = 100
 
+            # SIGNAL QUALITY NOTE:
+            # - required_skills: Contains PredictLeads Keywords (tags), NOT parsed job skills
+            # - language: Job-specific language requirement (may be NULL, fallback to company.working_language)
+            # - salary_min/max: Available for future salary filtering
             result = self.supabase.table('jobs').select(
-                'id, company_id, title, required_skills, seniority, location, status, posted_at, last_seen_at'
+                'id, company_id, title, required_skills, seniority, location, status, posted_at, last_seen_at, language, salary_min, salary_max'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
             ).limit(MAX_TOTAL_JOBS).execute()
