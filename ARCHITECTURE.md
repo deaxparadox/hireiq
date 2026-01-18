@@ -1,6 +1,6 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 6.5 | **Last Updated:** 2026-01-14 | **Status:** Production-Ready
+**Version:** 6.6 | **Last Updated:** 2026-01-18 | **Status:** Production-Ready
 
 ---
 
@@ -67,7 +67,10 @@
 9. [User Profile & GTM Workflow](#9-user-profile--gtm-workflow)
 10. [Services Architecture](#10-services-architecture)
 11. [Frontend Architecture](#11-frontend-architecture)
-12. [Architecture Evolution](#12-architecture-evolution)
+12. [Data Pipeline](#12-data-pipeline)
+13. [Directory Structure](#13-directory-structure)
+14. [Hard Constraints & Invariants](#14-hard-constraints--invariants)
+15. [Architecture Evolution](#15-architecture-evolution)
 
 ---
 
@@ -168,40 +171,41 @@ This contract applies across all user-facing surfaces.
 ### 4.1 Tiered Company Classification
 
 ```
-Tier computation:
-  Companies + Jobs (DB)
-          │
-          ▼
-  Tiering Orchestration Layer
-          │
-          ▼
-  TieredCompany { tier, has_open_jobs }
-
-Tiers:
-  A = verified company with matching jobs (score >= 2)
-  B = verified company with jobs but none match criteria
-  C = unverified company OR verified company with 0 jobs
-
-Ordering invariant (backend-authoritative):
-  A → B(open) → B(closed) → C
-
-Consumption:
-  - Matches / Browse: ordering + filtering
-  - Chat (Explore): ordering + labeling
-  - Saved / Kanban: labeling + grouping
-  - View Jobs: verified-only gate (404 otherwise)
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      TIER A / B / C CLASSIFICATION                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  TIER A  │  DB company + has OPEN jobs + job MATCHES user criteria          │
+│  ────────│───────────────────────────────────────────────────────────────── │
+│          │  • Role/title matches user's target_role (ontology synonym)      │
+│          │  • OR skills overlap (2+ skills = +2 pts, 1 skill = +1 pt)       │
+│          │  • OR career level compatible (same or ±1 level)                 │
+│          │  • Job score >= 2 points                                         │
+│          │  Badge: "Hiring · 3 matching"  (green)                           │
+│                                                                              │
+│  TIER B  │  DB company + has OPEN jobs + but NO job matches criteria        │
+│  ────────│───────────────────────────────────────────────────────────────── │
+│          │  • Company exists in database (verified)                         │
+│          │  • Has open job listings                                         │
+│          │  • But none of the jobs match user's role/skills/level           │
+│          │  Badge: "Hiring, no roles match"  (amber)                        │
+│          │                                                                   │
+│          │  OR: DB company + NO open jobs currently                         │
+│          │  Badge: "Not currently hiring"  (gray)                           │
+│                                                                              │
+│  TIER C  │  LLM-generated company (not in database)                         │
+│  ────────│───────────────────────────────────────────────────────────────── │
+│          │  • Suggested by Gemini grounded search                           │
+│          │  • No company_id (cannot fetch real jobs)                        │
+│          │  • Cannot be saved to database                                   │
+│          │  Badge: "Unverified"  (gray)                                     │
+│                                                                              │
+│  DISPLAY ORDER:  Tier A → Tier B (open) → Tier B (closed) → Tier C          │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Tier Badge UI Display:**
-
-| Tier | Condition | Badge Label | Color |
-|------|-----------|-------------|-------|
-| A | Verified + matching jobs | "Hiring · X matching" | 🟢 Emerald (green pulse) |
-| B | Verified + has open jobs | "Hiring, no roles match" | 🟡 Amber |
-| B | Verified + no open jobs | "Not currently hiring" | ⚪ Gray |
-| C | Unverified (LLM source) | "Unverified" | ⚪ Gray |
-
-**View Jobs Button**: Disabled for Tier C companies (no `company_id`), shows "No Jobs" placeholder.
+**View Jobs Button**: Disabled for Tier C (no `company_id`), shows "No Jobs" placeholder.
 
 ### 4.2 Company Identity Contract
 
@@ -233,28 +237,12 @@ Consumption:
 
 **Enrichment Merge Rules:**
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      ENRICHMENT MERGE RULES                                  │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  1. JOIN KEY PRIORITY:                                                       │
-│     • Primary: company_id or id (for DB companies)                          │
-│     • Fallback: normalized name (for LLM-only companies)                    │
-│                                                                              │
-│  2. MERGE DIRECTION:                                                         │
-│     Start with DB company dict → Overlay enrichment fields only             │
-│     NEVER replace DB dict with enriched dict                                │
-│                                                                              │
-│  3. FIELD CATEGORIES:                                                        │
-│     IDENTITY (never overwrite):                                              │
-│       id, company_id, source, name, website, location, industries           │
-│                                                                              │
-│     ENRICHMENT (can overlay):                                                │
-│       match_reasons, positioning_advice, career_intelligence                │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+| Rule | Description |
+|------|-------------|
+| **Join Key** | Primary: `company_id`. Fallback: normalized name |
+| **Direction** | DB dict → overlay enrichment. Never replace DB dict |
+| **Identity (never overwrite)** | id, company_id, source, name, website, location, industries |
+| **Enrichment (can overlay)** | match_reasons, positioning_advice, career_intelligence |
 
 ### 4.3 Search & Tiering Policy
 
@@ -500,67 +488,19 @@ When a user searches (e.g., "show me AI companies in London"), the system uses a
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Example: "Show me AI companies in London"**
-```
-User: "Show me AI companies in London"
-                    │
-                    ▼
-PHASE 1: industry_key = 'artificial_intelligence'
-         → 0 results (no companies have this exact key)
-                    │
-                    ▼
-PHASE 1.5: Ontology expands to ['AI', 'machine learning', ...]
-           → Searches industries array AND description field
-           → Finds "Eleven Labs" via description ("develops AI models...")
-           → Even though industries = ['Research Services'] (wrong!)
-                    │
-                    ▼
-         Returns companies found
-```
-
-**Key Insight:** Companies can be found via `description` even if `industries` is miscategorized. This is a fallback, not a fix for bad data.
+**Note:** Companies can be found via `description` even if `industries` is miscategorized.
 
 ### 5.8 Intent Precedence Layer
 
 **Core Invariant:** Industry changes require explicit user intent.
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                     INTENT PRECEDENCE DECISION FLOW                          │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│   User Message + Previous Anchor                                             │
-│              │                                                               │
-│              ▼                                                               │
-│   ┌─────────────────────────────────────────────────────────┐               │
-│   │           compute_intent_precedence()                    │               │
-│   │                                                          │               │
-│   │   IF no previous anchor:                                 │               │
-│   │       intent = "new_search"                              │               │
-│   │       anchor_locked = False                              │               │
-│   │                                                          │               │
-│   │   ELIF explicit switch signal detected:                  │               │
-│   │       intent = "switch_industry"                         │               │
-│   │       anchor_locked = False                              │               │
-│   │                                                          │               │
-│   │   ELSE:                                                  │               │
-│   │       intent = "refine_search"                           │               │
-│   │       anchor_locked = True  ←── BLOCKS industry change   │               │
-│   │                                                          │               │
-│   └─────────────────────────────────────────────────────────┘               │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
+No previous anchor     → new_search (anchor_locked = False)
+Explicit switch signal → switch_industry (anchor_locked = False)
+Otherwise              → refine_search (anchor_locked = True) ← BLOCKS industry change
 ```
 
-**Strict Switch Detection Patterns (5 patterns only):**
-
-| Pattern | Example |
-|---------|---------|
-| `switch to` | "switch to healthcare" |
-| `change to` | "change to biotech" |
-| `change industry to` | "change industry to fintech" |
-| `instead` | "show me SaaS instead" |
-| `different industry` | "try a different industry" |
+**Switch Detection Patterns:** `switch to`, `change to`, `change industry to`, `instead`, `different industry`
 
 ---
 
@@ -667,23 +607,7 @@ Per-user namespace structure:
 | **P→I→P** | Profession → Industry → Profession | "What other roles work alongside mine?" |
 | **P→I→Company** | Profession → Industry → Company | "Rank companies by industry fit" |
 
-### 7.6 Ontology Statistics
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        ONTOLOGY COVERAGE STATISTICS                          │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  INDUSTRIES:       377 entries (35 top-level + 253 nested + 89 themes)      │
-│  PROFESSIONS:      177 entries (19 top-level + 158 nested)                  │
-│  SKILLS:           1,015 skills across 66 categories                        │
-│  LOCATIONS:        74 regions                                                │
-│  CAREER LEVELS:    12 (IC: 6 + Management: 6)                               │
-│  LANGUAGES:        69                                                        │
-│  TOTAL SYNONYMS:   9,204 lookup entries                                      │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+**Total Coverage:** 377 industries, 177 professions, 1,015 skills, 74 locations, 12 career levels, 69 languages, 9,204 synonyms
 
 ---
 
@@ -809,73 +733,7 @@ Per-user namespace structure:
 
 **Company Status Flow:** `interested → applied → interviewing → offer/rejected`
 
-#### saved_companies Schema Detail
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│                     saved_companies                           │
-├──────────────────────────────────────────────────────────────┤
-│ id                 UUID (PK)                                 │
-│ user_id            UUID (FK → auth.users)                    │
-│ company_id         TEXT (nullable - DB id if source='db')    │
-│ company_data       JSONB ← Complete company card data        │
-│   ├── name         String                                    │
-│   ├── industry     String                                    │
-│   ├── tier         'A' | 'B' | 'C'                           │
-│   ├── match_reasons      Array[String]                       │
-│   ├── positioning_advice Array[String]                       │
-│   ├── source       'db' | 'llm'                              │
-│   ├── is_verified  Boolean                                   │
-│   └── ...other fields                                        │
-│ chat_id            TEXT ('browse' or session_id)             │
-│ search_context     JSONB {query, intent, filters, origin}    │
-│ status             ENUM ('interested', 'applied', etc.)      │
-│ source             'db' | 'llm'                              │
-│ saved_at           TIMESTAMP                                 │
-└──────────────────────────────────────────────────────────────┘
-```
-
-#### Save Data Flow
-
-```
-┌─────────────────┐         ┌─────────────────┐
-│  /chat endpoint │         │ /browse endpoint│
-│  (OpportunityCard)        │ (DiscoverModal) │
-└────────┬────────┘         └────────┬────────┘
-         │                           │
-         │ Save button click         │ Save button click
-         ▼                           ▼
-┌─────────────────────────────────────────────────┐
-│           POST /api/companies/save              │
-│  company_data: { tier, match_reasons, ... }     │
-│  chat_id: sessionId | 'browse'                  │
-│  status: 'interested'                           │
-└─────────────────────────────────────────────────┘
-                      │
-                      ▼
-           ┌─────────────────────┐
-           │  saved_companies    │
-           │  (Supabase Table)   │
-           └─────────────────────┘
-                      │
-                      ▼
-┌─────────────────────────────────────────────────┐
-│        GET /api/companies/saved                 │
-│  Returns: companies[], tier_counts, status_counts│
-└─────────────────────────────────────────────────┘
-                      │
-                      ▼
-┌─────────────────────────────────────────────────┐
-│        SavedCompaniesKanban                     │
-│  ┌──────────────┐ ┌───────────┐ ┌────────────┐ │
-│  │  Interested  │ │   Jobs    │ │ Shortlist  │ │
-│  │  (companies) │ │  (panel)  │ │  (panel)   │ │
-│  │  • Tier badge│ │           │ │            │ │
-│  │  • Why fit   │ │           │ │            │ │
-│  │  • Position  │ │           │ │            │ │
-│  └──────────────┘ └───────────┘ └────────────┘ │
-└─────────────────────────────────────────────────┘
-```
+**Save Flow:** `/chat` or `/browse` → `POST /api/companies/save` → `saved_companies` table → `GET /api/companies/saved` → Kanban UI
 
 ### 9.5 Key Architectural Decisions
 
@@ -1106,9 +964,360 @@ The frontend is a **Next.js 15** application with **React 19**, **TypeScript**, 
 
 ---
 
-## 12. Architecture Evolution
+## 12. Data Pipeline
 
-### 12.1 Major Refactors
+### 12.1 Pipeline Overview
+
+The system uses a two-repository data pipeline:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         DATA PIPELINE OVERVIEW                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  EXTERNAL DATA                 INGESTION                    RUNTIME          │
+│  ────────────                  ─────────                    ───────          │
+│                                                                              │
+│  PredictLeads     ─────►   company-enrichment-tool   ─────►   Supabase      │
+│  (Excel Export)            (Python scripts)                 (PostgreSQL)    │
+│                                                                              │
+│       │                            │                              │          │
+│       │                            ▼                              ▼          │
+│       │                    ┌───────────────┐              ┌─────────────┐   │
+│       └────────────────►   │ run_full_     │  ──────────► │ companies   │   │
+│         Companies +        │ ingestion.py  │              │ jobs        │   │
+│         Jobs data          └───────────────┘              └─────────────┘   │
+│                                                                  │          │
+│                                                                  ▼          │
+│                                    career-advisor-bot                        │
+│                                    (Runtime application)                     │
+│                                                                              │
+│                            ┌───────────────────┐                             │
+│                            │ backfill_         │                             │
+│                            │ ontology_keys.py  │                             │
+│                            └───────────────────┘                             │
+│                                     │                                        │
+│                                     ▼                                        │
+│                            ┌───────────────────┐                             │
+│                            │ industry_key      │                             │
+│                            │ location_key      │                             │
+│                            │ skill_ids         │                             │
+│                            └───────────────────┘                             │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 12.2 Ingestion Flow (company-enrichment-tool)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         INGESTION FLOW                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  INPUT: PredictLeads_Report.xlsx                                            │
+│         ├── Companies Sheet (618 companies)                                 │
+│         └── Job Openings Sheet (407K jobs)                                  │
+│                                                                              │
+│                             │                                                │
+│                             ▼                                                │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  PHASE 1: Company Ingestion                                          │   │
+│  │  ───────────────────────────────                                     │   │
+│  │  • Read Companies sheet                                              │   │
+│  │  • Map to CanonicalCompany model                                     │   │
+│  │  • UPSERT on (website) key                                           │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                             │                                                │
+│                             ▼                                                │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  PHASE 2: Job Ingestion                                              │   │
+│  │  ─────────────────────────                                           │   │
+│  │  • Read Job Openings sheet                                           │   │
+│  │  • Resolve company_id via website domain                             │   │
+│  │  • Map to CanonicalJob model                                         │   │
+│  │  • UPSERT on (company_id, source_url) key                            │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                             │                                                │
+│                             ▼                                                │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  PHASE 3: Derived Fields                                             │   │
+│  │  ────────────────────────                                            │   │
+│  │  • Compute active_job_count per company                              │   │
+│  │  • Extract required_skills from Keywords column                      │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                              │
+│  OUTPUT: Supabase tables populated                                          │
+│          • companies: 618 rows                                               │
+│          • jobs: ~407K rows                                                  │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 12.3 Ontology Backfill (career-advisor-bot)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      ONTOLOGY BACKFILL FLOW                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  RUN: python scripts/backfill_ontology_keys.py                              │
+│                                                                              │
+│  ┌───────────────────────────────────────────────────────────────────────┐  │
+│  │  For each company in Supabase:                                        │  │
+│  │                                                                        │  │
+│  │  1. INDUSTRY KEY                                                      │  │
+│  │     industries[] → ontology lookup → industry_key                     │  │
+│  │     "Artificial Intelligence" → "artificial_intelligence"             │  │
+│  │     Coverage: 82% (507/618)                                           │  │
+│  │                                                                        │  │
+│  │  2. LOCATION KEY                                                      │  │
+│  │     location string → ontology lookup → location_key                  │  │
+│  │     "Amsterdam, Netherlands" → "netherlands"                          │  │
+│  │     Coverage: 92% (570/618)                                           │  │
+│  │                                                                        │  │
+│  │  3. SKILL IDS                                                         │  │
+│  │     required_skills[] → ontology lookup → skill_ids[]                 │  │
+│  │     ["Python", "React"] → ["python", "react"]                         │  │
+│  │     Coverage: ~40% (partial matches)                                  │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 12.4 Data Source Boundaries
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      DATA SOURCE BOUNDARIES                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  SOURCE              │ PROVIDES                  │ DOES NOT PROVIDE          │
+│  ────────────────────│───────────────────────────│──────────────────────────│
+│                      │                           │                           │
+│  PredictLeads        │ • Company identity        │ • Visa sponsorship        │
+│  (Excel export)      │ • Job listings            │ • Tech stack details      │
+│                      │ • Employee count          │ • Culture keywords        │
+│                      │ • Funding status          │ • Real skills parsing     │
+│                      │ • Working language        │ • Review scores           │
+│                      │                           │                           │
+│  ────────────────────│───────────────────────────│──────────────────────────│
+│                      │                           │                           │
+│  Ontology Backfill   │ • industry_key            │ • career_level_key        │
+│  (derived)           │ • location_key            │ • profession_keys         │
+│                      │ • skill_ids (partial)     │                           │
+│                      │                           │                           │
+│  ────────────────────│───────────────────────────│──────────────────────────│
+│                      │                           │                           │
+│  crawl4ai            │ (FUTURE)                  │                           │
+│  (not implemented)   │ • tech_stack              │                           │
+│                      │ • visa_sponsorship        │                           │
+│                      │ • culture_keywords        │                           │
+│                      │                           │                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 12.5 Scheduling Recommendation
+
+| Data Type | Frequency | Script | Notes |
+|-----------|-----------|--------|-------|
+| Companies | Monthly | `run_full_ingestion.py` | UPSERT is safe |
+| Jobs | Every 2-3 days | `run_full_ingestion.py` | UPSERT is safe |
+| Ontology keys | After each ingestion | `backfill_ontology_keys.py` | Idempotent |
+
+---
+
+## 13. Directory Structure
+
+```
+career-advisor-bot/
+│
+├── backend/                           # Python FastAPI application
+│   ├── main.py                        # Entry point
+│   ├── config/                        # Settings
+│   ├── core/                          # LLM, ontology_cache
+│   ├── graph/                         # LangGraph workflow
+│   │   ├── workflow/                  # Node definitions
+│   │   ├── components/                # Node implementations
+│   │   └── state.py                   # ConversationState
+│   ├── middleware/                    # Auth, errors
+│   ├── models/                        # Pydantic schemas
+│   ├── ontologies/                    # JSON taxonomies
+│   ├── routes/                        # API endpoints
+│   ├── services/                      # Business logic (~15K LOC)
+│   │   ├── conversation/              # routing, response, context, turn_classification
+│   │   ├── enrichment/                # company_enrichment, display, positioning
+│   │   ├── extraction/                # extraction, normalization, query_rewrite
+│   │   ├── filtering/                 # hard_constraint, fact_filter
+│   │   ├── intelligence/              # career_intelligence, career_graph
+│   │   ├── search/                    # core_search, job_matching
+│   │   ├── tiering/                   # company_tiering_service
+│   │   └── user/                      # browse, portfolio
+│   └── utils/                         # db_auth, cache, diagnostics
+│
+├── frontend/                          # Next.js 15 application
+│   ├── app/                           # App Router
+│   │   ├── page.tsx                   # Home
+│   │   ├── layout.tsx                 # Root layout
+│   │   └── auth/                      # Login/signup
+│   ├── components/
+│   │   ├── chat/                      # ChatInterface, ChatInput, MessageBubble
+│   │   ├── opportunities/             # OpportunityCard, TierBadge, JobsPanel
+│   │   ├── profile/                   # ProfileModal (5 tabs)
+│   │   ├── dashboard/                 # SavedCompaniesKanban, JobShortlist
+│   │   └── sidebar/                   # Sidebar navigation
+│   ├── hooks/                         # useAuth, useChat
+│   ├── contexts/                      # SettingsContext
+│   └── lib/                           # API client, utils
+│
+├── database/                          # Migrations, schema
+└── docs/                              # Documentation
+```
+
+---
+
+## 14. Hard Constraints & Invariants
+
+### 14.1 Architecture Layers (Separation of Concerns)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      ARCHITECTURE LAYER BOUNDARIES                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  LAYER          │ RESPONSIBILITY              │ MUST NOT DO                 │
+│  ───────────────│─────────────────────────────│────────────────────────────│
+│                 │                             │                             │
+│  INGESTION      │ Persist facts to database   │ Extract skills              │
+│                 │ PredictLeads → Supabase     │ Compute tier labels         │
+│                 │                             │                             │
+│  ───────────────│─────────────────────────────│────────────────────────────│
+│                 │                             │                             │
+│  ENRICHMENT     │ Add derived intelligence    │ Query database directly     │
+│                 │ Skill extraction (future)   │ Assign tiers                │
+│                 │                             │                             │
+│  ───────────────│─────────────────────────────│────────────────────────────│
+│                 │                             │                             │
+│  TIERING        │ A/B/C tier classification   │ Write to database           │
+│                 │ Role match, skills match    │ Fetch data (receives it)    │
+│                 │                             │                             │
+│  ───────────────│─────────────────────────────│────────────────────────────│
+│                 │                             │                             │
+│  SEARCH/CHAT    │ Orchestrate presentation    │ Bypass tiering              │
+│                 │ Format response             │ Directly classify           │
+│                 │                             │                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 14.2 Table Responsibilities
+
+**INVARIANT**: Database stores FACTS only, never VIEW-level concepts.
+
+| Table | STORES | MUST NOT STORE |
+|-------|--------|----------------|
+| `companies` | Identity, location, industry | Tier, fit, relevance scores |
+| `jobs` | Title, skills, company FK | User-specific evaluation |
+| `user_profiles` | Who user is, preferences | Inferred intelligence |
+
+### 14.3 Tier Assignment Location
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      WHERE TIER A/B/C EXISTS                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  Database (facts only)                                                       │
+│      │                                                                       │
+│      ▼                                                                       │
+│  Search (retrieval)                                                          │
+│      │                                                                       │
+│      ▼                                                                       │
+│  Filtering (remove impossible)                                               │
+│      │                                                                       │
+│      ▼                                                                       │
+│  Classification (role match, skills match, neither)                          │
+│      │                                                                       │
+│      ▼                                                                       │
+│  ╔═══════════════════════════════════════════════════════╗                  │
+│  ║  TIERING (A/B/C assignment) ← HERE AND ONLY HERE      ║                  │
+│  ╚═══════════════════════════════════════════════════════╝                  │
+│      │                                                                       │
+│      ▼                                                                       │
+│  Response (UI cards or conversational)                                       │
+│                                                                              │
+│  INVARIANT: If tier logic is in database/ingestion/search → BUG             │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 14.4 /browse vs /chat Parity
+
+**INVARIANT**: Backend flow MUST be identical after search input.
+
+| Aspect | /browse | /chat |
+|--------|---------|-------|
+| How search starts | Profile-driven + UI filters | Query-driven (NLU extraction) |
+| Filtering | **SAME** | **SAME** |
+| Classification | **SAME** | **SAME** |
+| Tiering | **SAME** | **SAME** |
+| Response format | UI cards | Conversational |
+
+If tiering produces different results for the same constraints → **BUG**
+
+### 14.5 Explicit Anti-Patterns
+
+**NEVER DO THESE:**
+
+| Anti-Pattern | Why It's Wrong |
+|--------------|----------------|
+| Store tier/fit in database | Tier is VIEW-level, not storage |
+| Filter jobs inside tiering | Filtering happens BEFORE tiering |
+| Score jobs inside filtering | Filtering is binary (include/exclude) |
+| Infer facts from missing data | Missing = unknown, not false |
+| Let Discovery remove results | Discovery ADDS, never subtracts |
+| Use ontology keys to imply fit | Keys are for lookup speed only |
+
+### 14.6 Field Classification
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      ONTOLOGY KEY STATUS                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  KEY                │ STATUS          │ USAGE                               │
+│  ───────────────────│─────────────────│────────────────────────────────────│
+│  industry_key       │ ✅ CORE          │ Indexed, actively queried           │
+│  location_key       │ ✅ CORE          │ Indexed, actively queried           │
+│  career_level_key   │ ❌ DEPRECATED    │ 100% NULL, no population source     │
+│  profession_keys    │ ❌ DEPRECATED    │ 100% NULL, no population source     │
+│  language_keys      │ ⚠️ SECONDARY    │ Scoring bonus only (+0.06)          │
+│  skill_ids          │ ⚠️ SECONDARY    │ Scoring bonus only (+0.06)          │
+│                                                                              │
+│  INVARIANT: Primary matching MUST work even if secondary keys are NULL      │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 14.7 Signal Quality Warnings
+
+**Skills Matching**: APPROXIMATE (Keywords tags, not real skills)
+- `jobs.required_skills` = PredictLeads "Keywords" column
+- Contains tags like "Internship", "Remote" - NOT real skills
+
+**Language Filtering**: TWO LEVELS
+- Job-level: `jobs.language` (~99% populated after re-ingestion)
+- Company-level: `companies.working_language` (scoring bonus only)
+
+**Future Enrichment Columns**: 100% NULL
+```
+tech_stack, visa_sponsorship, work_env_type, culture_keywords,
+perks, diversity_inclusion, review_scores, salary_ranges
+```
+
+---
+
+## 15. Architecture Evolution
+
+### 15.1 Major Refactors
 
 | Refactor | Date | Impact |
 |----------|------|--------|
@@ -1125,8 +1334,10 @@ The frontend is a **Next.js 15** application with **React 19**, **TypeScript**, 
 | **Explicit vs Profile (v6.3)** | 2025-01-07 | Profile fields as soft preferences |
 | **Query Rewriting (v6.4)** | 2026-01-08 | Elliptical query expansion for multi-turn |
 | **Tiering Consolidation (v6.5)** | 2026-01-14 | Unified Path A/B with 100% parity validation |
+| **Career Intelligence Matching (v6.6)** | 2026-01-16 | Implemented hard constraint filtering |
+| **Data Pipeline Alignment (v6.6)** | 2026-01-18 | Added language field to jobs, signal quality docs |
 
-### 12.2 Key Bug Fixes
+### 15.2 Key Bug Fixes
 
 | Issue | Solution |
 |-------|----------|
@@ -1135,21 +1346,8 @@ The frontend is a **Next.js 15** application with **React 19**, **TypeScript**, 
 | DB companies misclassified as Tier C | Source normalization in tiering |
 | Profile collapsing results to zero | Explicit vs Profile filter contract |
 | Follow-up messages lost entity context | Query rewriting for elliptical queries |
-| Intent filter over-removal | LLM-as-a-Judge for validated results |
 
-### 12.3 Feature Additions
-
-| Feature | Description |
-|---------|-------------|
-| **Career Intelligence** | Skill gaps, career paths, industry fit (pure ontology, <10ms) |
-| **Preference Filtering** | Visa, salary, language across all search systems |
-| **Quality Filtering** | 8-10 best matches, not 20 |
-| **Profile Alignment** | 27-field profile with priorities |
-| **Graph Enrich UI** | Industry fit badge, explanation line, similar roles |
-| **Three-Tier Classification** | A/B/C tiers with job-level matching |
-| **Explicit vs Profile Filters** | Query fields = hard, profile fields = soft |
-
-### 12.4 Performance Targets
+### 15.3 Performance Targets
 
 | Metric | Target |
 |--------|--------|
@@ -1173,4 +1371,4 @@ The frontend is a **Next.js 15** application with **React 19**, **TypeScript**, 
 
 ---
 
-*Last updated: January 14, 2026 (v6.5)*
+*Last updated: January 18, 2026 (v6.6)*

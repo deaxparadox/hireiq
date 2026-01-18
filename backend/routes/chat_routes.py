@@ -24,6 +24,7 @@ from utils.db_auth import (
     create_user_session,
     update_conversation_session,
     log_user_interaction,
+    get_user_profile,
 )
 from utils.workflow_monitor import get_workflow_monitor
 
@@ -216,10 +217,23 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
         thread_id = str(uuid.uuid4())
         logger.info(f"   - Generated Thread ID: {thread_id}")
 
+        # Load profile from database for authenticated users
+        initial_profile = {}
+        if current_user:
+            logger.info(f"🔄 INIT: Loading profile from database for authenticated user")
+            db_profile = await get_user_profile(user_id)
+            if db_profile:
+                # Remove metadata fields that shouldn't be in workflow profile
+                metadata_fields = ['id', 'created_at', 'updated_at']
+                initial_profile = {k: v for k, v in db_profile.items() if k not in metadata_fields and v is not None}
+                logger.info(f"   - Database profile loaded: {list(initial_profile.keys())}")
+            else:
+                logger.info(f"   - No database profile found for user")
+
         # Generate new user greeting through workflow
         input_state = {
             "thread_id": thread_id,
-            "profile": {},
+            "profile": initial_profile,
             "messages": [],
             "conversation_context": {
                 "user_id": user_id,
@@ -258,10 +272,16 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
 
         logger.info(f"✅ INIT: New user conversation initialized")
 
+        # Sanitize profile for frontend
+        if PROFILE_SANITIZER_AVAILABLE:
+            sanitized_profile = prepare_profile_for_frontend(initial_profile)
+        else:
+            sanitized_profile = initial_profile
+
         return {
             "message": result.get("response", "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"),
             "session_id": thread_id,
-            "profile": {},
+            "profile": sanitized_profile,
             "is_returning": False,
             "authenticated": is_auth,
             "user_email": current_user.email if current_user else None
