@@ -4,6 +4,7 @@
 import React from 'react';
 import { Users, MessageSquare, Linkedin, Mail, Copy, CheckCircle } from 'lucide-react';
 import type { InlineJob } from './InlineJobCard';
+import { SuggestedContacts } from '../contacts';
 
 interface SavedCompany {
   id: string;
@@ -12,6 +13,7 @@ interface SavedCompany {
     name: string;
     industry: string;
     location?: string;
+    tier?: 'A' | 'B' | 'C';
     [key: string]: any;
   };
   [key: string]: any;
@@ -125,12 +127,33 @@ Best regards`;
       {/* Column Content */}
       <div className="border-l border-r border-b rounded-b-lg bg-gray-50 flex-1 overflow-y-auto p-3">
         <div className="space-y-3">
+          {/* ALWAYS show context header and contacts when a company is selected */}
+          {currentContext?.company && (
+            <>
+              {/* Context Header */}
+              <div className="bg-purple-100 border border-purple-200 rounded-lg p-3">
+                <div className="text-xs font-medium text-purple-800 mb-1">
+                  {currentContext.isSpeculative ? 'Speculative Networking' : 'For Role'}
+                </div>
+                <div className="text-sm font-semibold text-purple-900">
+                  {currentContext.job?.title || 'General Networking'} @ {currentContext.company.company_data.name}
+                </div>
+              </div>
+
+              {/* Suggested Contacts - shown immediately when company selected */}
+              <SuggestedContacts
+                companyName={currentContext.company.company_data.name}
+                companyId={currentContext.company.company_id}
+                tier={currentContext.company.company_data.tier || 'B'}
+              />
+            </>
+          )}
+
           {connectEngageLoading ? (
-            <div className="flex items-center justify-center py-12">
+            <div className="flex items-center justify-center py-8">
               <div className="text-center">
-                <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-                <p className="text-sm text-gray-600 font-medium">Generating networking guidance...</p>
-                <p className="text-xs text-gray-500 mt-1">Finding the best people to connect with</p>
+                <div className="w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <p className="text-xs text-gray-500">Loading networking tips...</p>
               </div>
             </div>
           ) : connectEngageError ? (
@@ -145,18 +168,7 @@ Best regards`;
             </div>
           ) : networkingGuidance.length > 0 ? (
             <>
-              {/* Context Header */}
-              {currentContext && (
-                <div className="bg-purple-100 border border-purple-200 rounded-lg p-3 mb-3">
-                  <div className="text-xs font-medium text-purple-800 mb-1">
-                    {currentContext.isSpeculative ? 'Speculative Networking' : 'For Role'}
-                  </div>
-                  <div className="text-sm font-semibold text-purple-900">
-                    {currentContext.job?.title || 'General Networking'} @ {currentContext.company?.company_data.name}
-                  </div>
-                </div>
-              )}
-
+              {/* Networking Guidance Cards */}
               {networkingGuidance.map(guidance => (
                 <div
                   key={guidance.job_id}
@@ -307,8 +319,13 @@ Best regards`;
                 </div>
               ))}
             </>
+          ) : currentContext?.company ? (
+            /* Company selected but no guidance yet - just show a prompt */
+            <div className="text-center py-4 text-gray-500">
+              <p className="text-xs">Full networking strategies will appear here</p>
+            </div>
           ) : (
-            /* Empty State */
+            /* Empty State - no company selected */
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
                 <Users className="w-8 h-8 text-purple-400" />

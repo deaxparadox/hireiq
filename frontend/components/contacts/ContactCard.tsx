@@ -1,0 +1,176 @@
+// frontend/components/contacts/ContactCard.tsx
+// Individual contact card for Connect & Engage panel
+
+'use client';
+
+import React, { useState } from 'react';
+import { Linkedin, Copy, CheckCircle, User, ExternalLink } from 'lucide-react';
+
+// Contact types from the API
+export interface Contact {
+  id: string;
+  full_name: string;
+  current_title?: string;
+  headline?: string;
+  linkedin_url?: string;
+  contact_type: string;
+  contact_type_label: string;
+  relevance_reason?: string;
+}
+
+interface ContactCardProps {
+  contact: Contact;
+  className?: string;
+}
+
+// Get badge color based on contact type
+function getContactTypeBadgeColor(contactType: string): string {
+  switch (contactType) {
+    case 'internal_recruiter':
+      return 'bg-blue-100 text-blue-800 border-blue-200';
+    case 'hiring_manager':
+      return 'bg-purple-100 text-purple-800 border-purple-200';
+    case 'peer':
+      return 'bg-green-100 text-green-800 border-green-200';
+    case 'dept_head':
+      return 'bg-orange-100 text-orange-800 border-orange-200';
+    case 'founder':
+      return 'bg-red-100 text-red-800 border-red-200';
+    case 'external_recruiter':
+      return 'bg-gray-100 text-gray-800 border-gray-200';
+    default:
+      return 'bg-gray-100 text-gray-700 border-gray-200';
+  }
+}
+
+// Generate initials from full name
+function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(' ');
+  if (parts.length === 1) {
+    return parts[0].substring(0, 2).toUpperCase();
+  }
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export default function ContactCard({ contact, className = '' }: ContactCardProps) {
+  const [copied, setCopied] = useState(false);
+
+  // Copy LinkedIn URL to clipboard
+  const handleCopyLinkedIn = async () => {
+    if (contact.linkedin_url) {
+      try {
+        await navigator.clipboard.writeText(contact.linkedin_url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch (err) {
+        console.error('Failed to copy:', err);
+      }
+    }
+  };
+
+  // Open LinkedIn profile in new tab
+  const handleOpenLinkedIn = () => {
+    if (contact.linkedin_url) {
+      window.open(contact.linkedin_url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  return (
+    <div
+      className={`
+        bg-white border border-gray-200 rounded-lg p-4
+        hover:border-blue-300 hover:shadow-sm transition-all duration-200
+        ${className}
+      `}
+    >
+      <div className="flex items-start gap-3">
+        {/* Avatar with initials */}
+        <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+          <span className="text-white font-medium text-sm">
+            {getInitials(contact.full_name)}
+          </span>
+        </div>
+
+        {/* Contact info */}
+        <div className="flex-1 min-w-0">
+          {/* Name */}
+          <h4 className="text-sm font-semibold text-gray-900 truncate">
+            {contact.full_name}
+          </h4>
+
+          {/* Title */}
+          {contact.current_title && (
+            <p className="text-xs text-gray-600 truncate mt-0.5">
+              {contact.current_title}
+            </p>
+          )}
+
+          {/* Headline (if different from title) */}
+          {contact.headline && contact.headline !== contact.current_title && (
+            <p className="text-xs text-gray-500 truncate mt-0.5 italic">
+              {contact.headline}
+            </p>
+          )}
+
+          {/* Contact type badge + relevance reason */}
+          <div className="flex items-center gap-2 mt-2 flex-wrap">
+            <span
+              className={`
+                inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border
+                ${getContactTypeBadgeColor(contact.contact_type)}
+              `}
+            >
+              {contact.contact_type_label}
+            </span>
+
+            {contact.relevance_reason && (
+              <span className="text-xs text-gray-500">
+                {contact.relevance_reason}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex-shrink-0 flex items-center gap-1">
+          {contact.linkedin_url ? (
+            <>
+              {/* Open LinkedIn */}
+              <button
+                onClick={handleOpenLinkedIn}
+                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                title="Open LinkedIn profile"
+              >
+                <Linkedin className="w-4 h-4" />
+              </button>
+
+              {/* Copy LinkedIn URL */}
+              <button
+                onClick={handleCopyLinkedIn}
+                className={`
+                  p-1.5 rounded-md transition-colors
+                  ${copied
+                    ? 'text-green-600 bg-green-50'
+                    : 'text-gray-500 hover:bg-gray-100'
+                  }
+                `}
+                title={copied ? 'Copied!' : 'Copy LinkedIn URL'}
+              >
+                {copied ? (
+                  <CheckCircle className="w-4 h-4" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+              </button>
+            </>
+          ) : (
+            <span className="text-xs text-gray-400 flex items-center gap-1">
+              <User className="w-3 h-3" />
+              No profile
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
