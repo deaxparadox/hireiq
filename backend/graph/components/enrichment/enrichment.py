@@ -519,9 +519,17 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
             return value
 
         # Tier 2: profile (saved user profile from DB)
-        value = profile.get(field_name if field_name != "location" else "location_preference")
+        # SCHEMA MAPPING: DB field names differ from internal field names
+        # - "skills" → "resume_skills" (user_profiles table)
+        # - "location" → "target_location" (user_profiles table)
+        profile_field_map = {
+            "skills": "resume_skills",
+            "location": "target_location",
+        }
+        profile_field = profile_field_map.get(field_name, field_name)
+        value = profile.get(profile_field)
         if value:
-            logger.info(f"   📊 ENRICHMENT FALLBACK: {field_name} from Tier 2 (profile DB): {value}")
+            logger.info(f"   📊 ENRICHMENT FALLBACK: {field_name} from Tier 2 (profile.{profile_field}): {value}")
             return value
 
         # Tier 3: normalized_fields (from normalization node)

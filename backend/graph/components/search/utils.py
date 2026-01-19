@@ -154,9 +154,10 @@ def build_semantic_query(context: Dict, params: Dict) -> str:
         parts.append(f"Role: {params['current_role']}")
 
     # User profile info
+    # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
     profile = context.get("user_profile", {})
-    if profile.get("skills"):
-        skills = profile["skills"]
+    if profile.get("resume_skills"):
+        skills = profile["resume_skills"]
         if isinstance(skills, list):
             skills = ", ".join(skills[:5])
         parts.append(f"Skills: {skills}")

@@ -852,10 +852,11 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             industry = search_context.get('filters', {}).get('industry', 'Technology')
 
             # Enhanced location extraction with fallback hierarchy
+            # SCHEMA: user_profiles.target_location contains user's target location (NOT "location")
             location = (
                 search_context.get('filters', {}).get('location') or
                 search_context.get('location') or
-                user_profile.get('location') or
+                user_profile.get('target_location') or
                 'Netherlands'
             )
 
@@ -863,7 +864,8 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             user_current_role = user_profile.get('current_role', 'Professional')
             user_current_industry = user_profile.get('current_industry', 'Technology')
             user_target_role = user_profile.get('target_role', job_title)
-            user_skills = user_profile.get('skills', [])
+            # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
+            user_skills = user_profile.get('resume_skills', [])
             user_education = user_profile.get('education', [])
             user_technical_background = user_profile.get('technical_background', '')
 

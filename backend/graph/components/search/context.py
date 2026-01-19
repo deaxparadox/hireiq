@@ -297,7 +297,8 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "location": search_ctx.location,
             "company_type": search_ctx.company_type,
             "company": search_ctx.company_name,
-            "skills": search_ctx.skills or (user_profile.get("skills") if user_profile else None),
+            # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
+            "skills": search_ctx.skills or (user_profile.get("resume_skills") if user_profile else None),
             "education": current_search.get("education") if current_search else None,  # Keep legacy - not in SearchContext
             "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
             "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),
@@ -375,7 +376,8 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "location": search_ctx.location or normalized.get("location") or extracted.get("location"),
                 "company_type": search_ctx.company_type or final_company_type,
                 "company": search_ctx.company_name or normalized.get("company") or extracted.get("company"),
-                "skills": search_ctx.skills or normalized.get("skills") or extracted.get("skills") or (user_profile.get("skills") if user_profile else None),
+                # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
+                "skills": search_ctx.skills or normalized.get("skills") or extracted.get("skills") or (user_profile.get("resume_skills") if user_profile else None),
                 "education": (current_search.get("education") if current_search else None) or normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
                 "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),  # FIX (2024-12-05): Fallback to current_role if no target_role
@@ -423,7 +425,8 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "location": normalized.get("location") or extracted.get("location"),
                 "company_type": final_company_type,
                 "company": normalized.get("company") or extracted.get("company"),
-                "skills": normalized.get("skills") or extracted.get("skills") or (user_profile.get("skills") if user_profile else None),
+                # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
+                "skills": normalized.get("skills") or extracted.get("skills") or (user_profile.get("resume_skills") if user_profile else None),
                 "education": normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
                 "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),  # FIX (2024-12-05): Fallback to current_role if no target_role
@@ -501,7 +504,8 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "location": normalized.get("location") or extracted.get("location"),
                 "company_type": final_company_type,
                 "company": normalized.get("company") or extracted.get("company"),
-                "skills": normalized.get("skills") or extracted.get("skills") or (user_profile.get("skills") if user_profile else None),
+                # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
+                "skills": normalized.get("skills") or extracted.get("skills") or (user_profile.get("resume_skills") if user_profile else None),
                 "education": normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
                 "target_role": normalized.get("target_role") or extracted.get("target_role") or (user_profile.get("current_role") if user_profile else None),  # FIX (2024-12-05): Fallback to current_role if no target_role

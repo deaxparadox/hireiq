@@ -489,7 +489,8 @@ async def get_profile_matches(request: Request, limit: int = 10):
         # Additional profile fields for full key-based scoring
         career_level = profile.get("career_level") or profile.get("experience_level")
         working_languages = profile.get("working_languages") or profile.get("languages") or []
-        profile_skills = profile.get("skills") or profile.get("resume_skills") or []
+        # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
+        profile_skills = profile.get("resume_skills") or []
 
         logger.info(f"   - Profile filters: industry='{target_industry}', location='{target_location}', company_type='{target_company_type}'")
         logger.info(f"   - Additional: career_level='{career_level}', languages={len(working_languages) if working_languages else 0}, skills={len(profile_skills) if profile_skills else 0}")
@@ -983,7 +984,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             from utils.db_auth import get_user_profile
             user_profile = await get_user_profile(current_user.id)
             if user_profile:
-                logger.info(f"   - User profile loaded: target_role={user_profile.get('target_role', 'N/A')}, skills={len(user_profile.get('skills', []))} skills")
+                # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
+                logger.info(f"   - User profile loaded: target_role={user_profile.get('target_role', 'N/A')}, skills={len(user_profile.get('resume_skills', []))} skills")
         except Exception as e:
             logger.debug(f"   - Could not load user profile: {e}")
 
@@ -993,7 +995,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             origin = search_context.get("origin")
             if not origin and search_context.get("query"):
                 origin = "chat"  # Has query, assume chat origin
-        if not origin and user_profile and (user_profile.get("target_role") or user_profile.get("skills")):
+        # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
+        if not origin and user_profile and (user_profile.get("target_role") or user_profile.get("resume_skills")):
             origin = "matches"  # No query but has profile, assume matches origin
 
         logger.info(f"   - Relevance matching origin: {origin}")

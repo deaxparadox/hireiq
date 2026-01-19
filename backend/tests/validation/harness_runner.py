@@ -289,11 +289,14 @@ class HarnessRunner:
             # Merge profile fields as fallback (same as Path B behavior)
             "target_role": synthetic_input.raw_fields.get("target_role") or user_profile.get("target_role"),
             "career_level": synthetic_input.raw_fields.get("career_level") or user_profile.get("career_level"),
-            "skills": synthetic_input.raw_fields.get("skills") or user_profile.get("skills"),
-            "languages": synthetic_input.raw_fields.get("languages") or user_profile.get("working_languages"),
-            "visa_sponsorship": synthetic_input.raw_fields.get("visa_sponsorship") or user_profile.get("visa_required"),
+            # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
+            "skills": synthetic_input.raw_fields.get("skills") or user_profile.get("resume_skills"),
+            # SCHEMA: user_profiles.working_language_pref (NOT "working_languages")
+            "languages": synthetic_input.raw_fields.get("languages") or user_profile.get("working_language_pref"),
+            "visa_sponsorship": synthetic_input.raw_fields.get("visa_sponsorship") or user_profile.get("visa_sponsorship_required"),
             "work_env_type": synthetic_input.raw_fields.get("work_env_type") or user_profile.get("work_env_type"),
-            "location": synthetic_input.raw_fields.get("location") or user_profile.get("location"),
+            # SCHEMA: user_profiles.target_location (NOT "location")
+            "location": synthetic_input.raw_fields.get("location") or user_profile.get("target_location"),
         }
 
         # =====================================================================
