@@ -240,19 +240,28 @@ def _check_level(
     - If job level is None: FLAG as unknown
     - If level distance > max_distance: REMOVE
     - Otherwise: KEEP
+
+    NOTE: Level filtering is DISABLED because career_level doesn't exist
+    in user_profiles table. This function always returns early.
     """
+    # SCHEMA: user_profiles.career_level doesn't exist - level filtering disabled
+    # UserProfile dataclass no longer has 'level' attribute
+    user_level = getattr(user, 'level', None)
+    if user_level is None:
+        return _CheckResult()  # Keep all jobs, no level filtering
+
     # Case: Job level unknown
     if job.level is None:
         return _CheckResult(flag=FilterFlag.LEVEL_UNKNOWN)
 
     # Case: User level unknown (can't filter)
-    if user.level is None:
+    if user_level is None:
         return _CheckResult()  # Keep, no flag needed
 
     # Compute distance
     distance = compute_level_distance(
         job_level=job.level,
-        user_level=user.level,
+        user_level=user_level,
         level_order=level_order,
         level_aliases=level_aliases,
     )
@@ -265,7 +274,7 @@ def _check_level(
     if distance > max_distance:
         return _CheckResult(
             should_remove=True,
-            detail=f"Job: {job.level}, User: {user.level}, Distance: {distance}",
+            detail=f"Job: {job.level}, User: {user_level}, Distance: {distance}",
         )
 
     return _CheckResult()
@@ -292,7 +301,8 @@ def _check_location(
         job_work_arrangement=job.work_arrangement,
         job_remote_region=job.remote_region,
         user_location=user.location,
-        user_country=user.country,
+        # SCHEMA: user_profiles.target_country doesn't exist - pass None
+        user_country=None,
         region_countries=region_countries,
         onsite_keywords=onsite_keywords,
         remote_keywords=remote_keywords,
@@ -310,7 +320,8 @@ def _check_location(
             return _CheckResult(
                 should_remove=True,
                 removal_reason=RemovalReason.REMOTE_REGION_MISMATCH,
-                detail=f"Remote restricted to {job.remote_region}, User in {user.country}",
+                # SCHEMA: user_profiles.target_country doesn't exist - use location
+                detail=f"Remote restricted to {job.remote_region}, User in {user.location}",
             )
 
     # Handle flags for uncertainty
