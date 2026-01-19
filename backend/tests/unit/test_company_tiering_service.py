@@ -416,38 +416,51 @@ class TestCompanyTieringService:
         assert no_jobs["has_matching_jobs"] is False
 
     @pytest.mark.asyncio
-    async def test_tier_b_sorting_open_jobs_first(self, tiering_service, mock_supabase):
-        """Tier B ordering: B(has_open_jobs=true) before B(has_open_jobs=false)"""
+    async def test_tier_b_and_c_correct_classification(self, tiering_service, mock_supabase):
+        """Test correct tier assignment: B = skills-matching jobs, C = no matches.
+
+        TIER INVARIANT:
+        - Tier B: Has skills-matching jobs (always has jobs by definition)
+        - Tier C: No matching jobs (neither role nor skills)
+
+        Companies without matching jobs should be Tier C, not Tier B.
+        """
         tiering_service._supabase = mock_supabase
 
-        # Insert in wrong order to test sorting
+        # Three DB companies
         companies = [
             {"id": "no-jobs-1", "name": "NoJobs1", "source": "db"},
-            {"id": "with-jobs", "name": "WithJobs", "source": "db"},
+            {"id": "with-skills-match", "name": "SkillsMatch", "source": "db"},
             {"id": "no-jobs-2", "name": "NoJobs2", "source": "db"},
         ]
 
-        # Only middle company has jobs
+        # Only middle company has jobs that match skills
         mock_supabase.table.return_value.select.return_value.in_.return_value.eq.return_value.gte.return_value.execute.return_value.data = [
-            {"id": "job-1", "company_id": "with-jobs", "title": "Accountant", "requirements": "CPA", "description": ""},
+            {"id": "job-1", "company_id": "with-skills-match", "title": "Python Developer", "requirements": "Python", "description": ""},
         ]
 
-        with patch('services.company_tiering_service.compute_job_relevance_reason', return_value=GENERIC_JOB_FALLBACK):
+        with patch('services.company_tiering_service.compute_job_relevance_reason') as mock_rel:
+            def mock_relevance(job, origin, search_context, user_profile):
+                if "Python" in job.get("title", ""):
+                    return "Skills match: Python"
+                return None  # No match
+
+            mock_rel.side_effect = mock_relevance
+
             result = await tiering_service.compute_company_tiers(
                 companies=companies,
-                matching_context={"origin": "chat", "query": "engineer"}
+                matching_context={"origin": "chat", "query": "engineer", "user_profile": {"skills": ["Python"]}}
             )
 
-        # All Tier B
-        assert all(c["tier"] == "B" for c in result)
+        # Company with skills-matching job should be Tier B
+        skills_match = next(c for c in result if c["name"] == "SkillsMatch")
+        assert skills_match["tier"] == "B", "Company with skills-matching job should be Tier B"
+        assert skills_match["has_matching_jobs"] is True
 
-        # First should be the one WITH jobs
-        assert result[0]["name"] == "WithJobs"
-        assert result[0]["has_open_jobs"] is True
-
-        # Rest should be without jobs
-        assert result[1]["has_open_jobs"] is False
-        assert result[2]["has_open_jobs"] is False
+        # Companies without matching jobs should be Tier C
+        no_jobs = [c for c in result if c["name"] in ("NoJobs1", "NoJobs2")]
+        for c in no_jobs:
+            assert c["tier"] == "C", f"Company {c['name']} without matching jobs should be Tier C"
 
 
 class TestComputeCompanyTiersFunction:
@@ -780,17 +793,16 @@ class TestContractEnforcementAtBoundaries:
 
         # Apply the same backfill logic as /api/companies/saved
         # (This duplicates the logic to test it independently)
+        # TIER INVARIANT: Without job matching data, we can't assign Tier A or B.
+        # Conservative: assign Tier C. DB companies are still "verified" but
+        # have unknown job status until re-tiered.
         source = "db"
         has_company_id = True
 
-        if source == "db" or has_company_id:
-            legacy_company_data['tier'] = 'B'
-            legacy_company_data['is_verified'] = True
-            legacy_company_data['source'] = 'db'
-        else:
-            legacy_company_data['tier'] = 'C'
-            legacy_company_data['is_verified'] = False
-            legacy_company_data['source'] = 'llm'
+        # Both DB and LLM legacy companies get Tier C (no job data available)
+        legacy_company_data['tier'] = 'C'
+        legacy_company_data['is_verified'] = (source == "db" or has_company_id)
+        legacy_company_data['source'] = 'db' if (source == "db" or has_company_id) else 'llm'
 
         legacy_company_data['has_matching_jobs'] = False
         legacy_company_data['matching_job_count'] = 0
@@ -871,14 +883,11 @@ class TestSavedCompaniesPerformance:
                 source = company.get('source', 'db')
                 has_company_id = bool(company.get('company_id'))
 
-                if source == 'db' or has_company_id:
-                    company_data['tier'] = 'B'
-                    company_data['is_verified'] = True
-                    company_data['source'] = 'db'
-                else:
-                    company_data['tier'] = 'C'
-                    company_data['is_verified'] = False
-                    company_data['source'] = 'llm'
+                # TIER INVARIANT: Without job data, assign Tier C.
+                # DB companies are still verified but have unknown job status.
+                company_data['tier'] = 'C'
+                company_data['is_verified'] = (source == 'db' or has_company_id)
+                company_data['source'] = 'db' if (source == 'db' or has_company_id) else 'llm'
 
                 company_data['has_matching_jobs'] = False
                 company_data['matching_job_count'] = 0
@@ -888,9 +897,9 @@ class TestSavedCompaniesPerformance:
         # Verify no external calls were made
         assert len(external_calls) == 0, "Backfill should not make any external calls"
 
-        # Verify all companies were backfilled
+        # Verify all companies were backfilled to Tier C (no job data)
         for company in legacy_companies:
-            assert company['company_data'].get('tier') == 'B'
+            assert company['company_data'].get('tier') == 'C'
             assert company['company_data'].get('is_verified') is True
 
     def test_saved_backfill_is_read_only(self):
@@ -1089,19 +1098,16 @@ class TestGoldenPayloadSnapshots:
         }
 
         # Apply the SAME backfill logic as main.py
+        # TIER INVARIANT: Without job data, assign Tier C.
         company_data = legacy_company['company_data']
         if 'tier' not in company_data:
             source = legacy_company.get('source', 'db')
             has_company_id = bool(legacy_company.get('company_id'))
 
-            if source == 'db' or has_company_id:
-                company_data['tier'] = 'B'
-                company_data['is_verified'] = True
-                company_data['source'] = 'db'
-            else:
-                company_data['tier'] = 'C'
-                company_data['is_verified'] = False
-                company_data['source'] = 'llm'
+            # All legacy companies get Tier C (no job data available)
+            company_data['tier'] = 'C'
+            company_data['is_verified'] = (source == 'db' or has_company_id)
+            company_data['source'] = 'db' if (source == 'db' or has_company_id) else 'llm'
 
             company_data['has_matching_jobs'] = False
             company_data['matching_job_count'] = 0
@@ -1112,8 +1118,8 @@ class TestGoldenPayloadSnapshots:
         for field in self.REQUIRED_TIER_FIELDS:
             assert field in company_data, f"Missing required field '{field}' after backfill"
 
-        # Verify values
-        assert company_data['tier'] == 'B'  # DB company → Tier B
+        # Verify values - Tier C because no job data, but still verified (has company_id)
+        assert company_data['tier'] == 'C'  # DB company without job data → Tier C
         assert company_data['is_verified'] is True
         assert company_data['has_matching_jobs'] is False
         assert company_data['matching_job_count'] == 0

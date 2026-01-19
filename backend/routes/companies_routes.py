@@ -281,10 +281,14 @@ async def get_saved_companies(request: Request, limit: int = 100):
                 has_company_id = bool(company.get('company_id') or company_data.get('id') or company_data.get('company_id'))
 
                 # Apply tier defaults for legacy saved companies
+                # TIER INVARIANT: Without job matching data, we can't assign Tier A or B.
+                # Conservative: assign Tier C. DB companies are still "verified" but
+                # have unknown job status until re-tiered.
                 if source == 'db' or has_company_id:
                     # Was a verified company when saved, but we don't know matching status
-                    company_data['tier'] = 'B'
-                    company_data['is_verified'] = True
+                    # Tier C because we can't claim skills-matching jobs without data
+                    company_data['tier'] = 'C'
+                    company_data['is_verified'] = True  # Still verified (in our DB)
                     company_data['source'] = 'db'
                 else:
                     # Was an LLM-sourced company

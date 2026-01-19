@@ -55,39 +55,40 @@ describe('getTierBadgeConfig', () => {
     });
   });
 
-  describe('Tier B - Verified, hiring but no matching jobs', () => {
-    it('shows "Hiring, no roles match" when has_open_jobs is true', () => {
+  describe('Tier B - Skills-matching jobs (different role)', () => {
+    /**
+     * TIER INVARIANT: Tier B = has skills-matching jobs by definition.
+     * If a company has no jobs, backend assigns Tier C, not B.
+     * Tier B always shows amber color.
+     */
+    it('shows skills-matching label with amber styling', () => {
       const input: TierBadgeInput = {
         tier: 'B',
         is_verified: true,
-        has_matching_jobs: false,
-        matching_job_count: 0,
+        has_matching_jobs: true,  // Tier B always has jobs
+        skills_match_job_count: 5,
         has_open_jobs: true,
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Hiring, no roles match');
+      expect(config.label).toBe('5 using your skills');
       expect(config.showPulse).toBeUndefined();
       expect(config.bgClass).toBe('bg-amber-50');
       expect(config.textClass).toBe('text-amber-700');
-      expect(config.tooltip).toContain("don't match your criteria");
     });
 
-    it('shows "Not currently hiring" when has_open_jobs is false', () => {
+    it('uses tier_reason from backend when available', () => {
       const input: TierBadgeInput = {
         tier: 'B',
         is_verified: true,
-        has_matching_jobs: false,
-        matching_job_count: 0,
-        has_open_jobs: false,
+        has_matching_jobs: true,
+        skills_match_job_count: 3,
+        tier_reason: '3 jobs using Python, React',
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Not currently hiring');
-      expect(config.showPulse).toBeUndefined();
-      expect(config.bgClass).toBe('bg-gray-50');
-      expect(config.textClass).toBe('text-gray-500');
-      expect(config.tooltip).toContain('No open positions');
+      expect(config.label).toBe('3 jobs using Python, React');
+      expect(config.bgClass).toBe('bg-amber-50');
     });
   });
 
@@ -188,12 +189,16 @@ describe('isViewJobsDisabled', () => {
     expect(isViewJobsDisabled(input)).toBe(false);
   });
 
-  it('returns false for Tier B companies (even without jobs)', () => {
+  it('returns false for Tier B companies (skills-matching jobs)', () => {
+    /**
+     * TIER INVARIANT: Tier B = has skills-matching jobs.
+     * Jobs section is enabled for Tier B.
+     */
     const input: TierBadgeInput = {
       tier: 'B',
       is_verified: true,
-      has_matching_jobs: false,
-      has_open_jobs: false,
+      has_matching_jobs: true,  // Tier B always has jobs
+      skills_match_job_count: 3,
     };
     expect(isViewJobsDisabled(input)).toBe(false);
   });
@@ -223,26 +228,31 @@ describe('Tier badge label consistency', () => {
     expect(config.label).toMatch(/^Hiring · \d+ matching$/);
   });
 
-  it('Tier B (with jobs) label matches spec exactly', () => {
+  it('Tier B label shows skills-matching jobs', () => {
+    /**
+     * TIER INVARIANT: Tier B = has skills-matching jobs.
+     * If no skills_match_job_count, shows fallback "Jobs using your skills".
+     */
     const input: TierBadgeInput = {
       tier: 'B',
-      has_open_jobs: true,
+      skills_match_job_count: 3,
     };
     const config = getTierBadgeConfig(input);
 
-    // Exact text - NOT "Hiring, no match" or "Hiring but no roles match"
-    expect(config.label).toBe('Hiring, no roles match');
+    expect(config.label).toBe('3 using your skills');
+    expect(config.bgClass).toBe('bg-amber-50');
   });
 
-  it('Tier B (no jobs) label matches spec exactly', () => {
+  it('Tier B without count shows fallback label', () => {
     const input: TierBadgeInput = {
       tier: 'B',
-      has_open_jobs: false,
+      // No skills_match_job_count provided
     };
     const config = getTierBadgeConfig(input);
 
-    // Exact text - NOT "Not hiring" or "No open positions"
-    expect(config.label).toBe('Not currently hiring');
+    // Fallback when count is 0 or not provided
+    expect(config.label).toBe('Jobs using your skills');
+    expect(config.bgClass).toBe('bg-amber-50');
   });
 
   it('Tier C label matches spec exactly', () => {
@@ -397,17 +407,22 @@ describe('Verification Contract - DB companies never show Unverified', () => {
       expect(config.label).toBe('No matching jobs');
     });
 
-    it('DB company with both source and company_id shows job status', () => {
+    it('DB company with both source and company_id shows skills-matching status', () => {
+      /**
+       * TIER INVARIANT: Tier B = has skills-matching jobs.
+       * DB company with Tier B shows amber badge with job count.
+       */
       const input: TierBadgeInput = {
         source: 'db',
         company_id: 'uuid-from-database',
         tier: 'B',
-        has_open_jobs: false,
+        skills_match_job_count: 3,
       };
       const config = getTierBadgeConfig(input);
 
       expect(config.label).not.toBe('Unverified');
-      expect(config.label).toBe('Not currently hiring');
+      expect(config.label).toBe('3 using your skills');
+      expect(config.bgClass).toBe('bg-amber-50');
     });
 
     it('LLM company without company_id correctly shows "Unverified"', () => {

@@ -421,12 +421,16 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     # ==========================================================================
     for company in companies_to_display:
         if "tier" not in company or not company.get("tier"):
+            # TIER INVARIANT: Without job matching data, we can't assign Tier A or B.
+            # Conservative: always assign Tier C when tier is missing.
+            # Tier A/B require confirmed job matches.
             has_id = bool(company.get("id") or company.get("company_id"))
-            company["tier"] = "B" if has_id else "C"
+            company["tier"] = "C"  # Always C when unknown - can't claim A/B without job data
+            company["is_verified"] = has_id  # Mark verified if has company_id
             company["tier_reason"] = "Tier not computed - fallback applied"
             logger.warning(
                 f"[{thread_id}] ⚠️ TIER GUARDRAIL: {company.get('name', 'Unknown')} "
-                f"missing tier, set to {company['tier']}"
+                f"missing tier, set to C (verified={has_id})"
             )
         if "tier_reason" not in company or not company.get("tier_reason"):
             company["tier_reason"] = f"Tier {company.get('tier', 'C')} company"

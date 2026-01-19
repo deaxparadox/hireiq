@@ -62,7 +62,8 @@ export default function KanbanCompanyList({
   onSaveForAlerts,
 }: KanbanCompanyListProps) {
   // Determine if a company can show jobs
-  // GTM PIPELINE: Only Tier A shows jobs - Tier B/C use "Connect Anyway" workflow
+  // TIER INVARIANT: Tier A (role matches) and Tier B (skills matches) show jobs.
+  // Only Tier C (no matches / unverified) uses "Connect Anyway" workflow.
   const canShowJobs = (company: SavedCompany): boolean => {
     // Use the shared isViewJobsDisabled helper as single source of truth
     const disabled = isViewJobsDisabled({
@@ -162,15 +163,15 @@ export default function KanbanCompanyList({
                   onDelete={() => onDeleteCompany(company.id)}
                 />
 
-                {/* Tier B/C fallback - shown when jobs section is disabled */}
+                {/* Tier C fallback - shown when jobs section is disabled (no matches / unverified) */}
                 {!showJobs && (
-                  <div className="mt-2 p-3 bg-amber-50 rounded-lg border border-amber-200">
-                    <div className="flex items-center gap-2 text-xs text-amber-700 mb-3">
-                      <span className="text-amber-600">⚠</span>
+                  <div className="mt-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                    <div className="flex items-center gap-2 text-xs text-blue-700 mb-3">
+                      <span className="text-blue-600">ℹ</span>
                       <span>
                         {company.company_data.tier === 'C'
-                          ? 'Unverified company - jobs unavailable'
-                          : 'No matching jobs right now'}
+                          ? 'No matching jobs for your profile'
+                          : 'Jobs unavailable'}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">

@@ -742,7 +742,7 @@ class CompanyTieringService:
             # ------------------------------------------------
             # Priority 1: Has role matches → Tier A
             # Priority 2: Has skills matches (no role) → Tier B
-            # Priority 3: Has jobs but no matches → Tier B (with jobs, none match)
+            # Priority 3: Has jobs but no matches → Tier C (no actionable jobs)
 
             if role_match_jobs:
                 # TIER A: "Jobs For You" - has role-matching jobs

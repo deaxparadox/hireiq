@@ -39,20 +39,26 @@ class TestTierClassification:
 
         assert tier == "A", f"DB company with matching jobs should be Tier A, got: {tier}"
 
-    def test_company_without_jobs_is_tier_b(self):
-        """Company from DB without matching jobs should be Tier B."""
+    def test_company_without_jobs_is_tier_c(self):
+        """Company from DB without matching jobs should be Tier C.
+
+        TIER INVARIANT:
+        - Tier A: Role-matching jobs (has_matching_jobs=True with role match)
+        - Tier B: Skills-matching jobs (has_matching_jobs=True with skills match)
+        - Tier C: No matching jobs OR unverified
+        """
         from services.tiering.company_tiering_service import assign_tier_label
 
         company = {
-            "id": "456",  # Must have id for DB classification
+            "id": "456",  # Has ID but no matching jobs
             "name": "TechCorp",
             "source": "database",
         }
 
-        # has_matching_jobs=False for Tier B
+        # has_matching_jobs=False → Tier C (no matches)
         tier = assign_tier_label(company, has_matching_jobs=False)
 
-        assert tier == "B", f"DB company without matching jobs should be Tier B, got: {tier}"
+        assert tier == "C", f"DB company without matching jobs should be Tier C, got: {tier}"
 
     def test_llm_generated_company_is_tier_c(self):
         """LLM-generated company should be Tier C."""
@@ -69,7 +75,10 @@ class TestTierClassification:
         assert tier == "C", f"LLM company should be Tier C, got: {tier}"
 
     def test_tier_a_requires_matching_jobs(self):
-        """Tier A requires has_matching_jobs=True."""
+        """Tier A requires has_matching_jobs=True.
+
+        Without matching jobs, even a DB company goes to Tier C.
+        """
         from services.tiering.company_tiering_service import assign_tier_label
 
         company = {
@@ -78,10 +87,10 @@ class TestTierClassification:
             "source": "database",
         }
 
-        # Even with id, has_matching_jobs=False means Tier B
+        # Even with id, has_matching_jobs=False means Tier C (no matches)
         tier = assign_tier_label(company, has_matching_jobs=False)
 
-        assert tier == "B", f"DB company without matching jobs should be Tier B, got: {tier}"
+        assert tier == "C", f"DB company without matching jobs should be Tier C, got: {tier}"
 
 
 # ============================================
@@ -228,19 +237,25 @@ class TestSearchJobIntegration:
         assert len(company_with_jobs["matching_jobs"]) > 0
         assert company_with_jobs["tier"] == "A"
 
-    def test_tier_b_has_no_matching_jobs(self):
-        """Tier B companies should have empty matching_jobs."""
+    def test_tier_c_has_no_matching_jobs(self):
+        """Tier C companies have no matching jobs (neither role nor skills).
+
+        TIER INVARIANT:
+        - Tier A: Has role-matching jobs
+        - Tier B: Has skills-matching jobs
+        - Tier C: No matching jobs OR unverified
+        """
         company_without_jobs = {
             "name": "StartupCo",
             "source": "database",
             "industry": "Technology",
-            "total_jobs": 0,
+            "total_jobs": 5,  # Has jobs, but none match
             "matching_jobs": [],
-            "tier": "B"
+            "tier": "C"  # No matches → Tier C
         }
 
         assert company_without_jobs["matching_jobs"] == []
-        assert company_without_jobs["tier"] == "B"
+        assert company_without_jobs["tier"] == "C"
 
 
 # ============================================
