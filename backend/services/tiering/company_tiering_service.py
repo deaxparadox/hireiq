@@ -781,11 +781,12 @@ class CompanyTieringService:
                 tier_b_companies.append(tiered)
 
             else:
-                # TIER B: Has jobs but none match user's criteria
+                # TIER C: Has jobs but none match user's criteria (neither role nor skills)
+                # These companies are "interesting" but have no actionable jobs for the user
                 tier_reason = f"{total_job_count} jobs available (none match your profile)"
                 tiered = self._build_tiered_company(
                     company=company,
-                    tier="B",
+                    tier="C",
                     is_verified=True,
                     has_matching_jobs=False,
                     matching_job_count=0,
@@ -796,7 +797,7 @@ class CompanyTieringService:
                     tier_reason=tier_reason,
                     jobs_by_class={"A": [], "B": []}
                 )
-                tier_b_companies.append(tiered)
+                tier_c_no_jobs.append(tiered)
 
         # Build Tier C for unverified (LLM) companies
         tier_c_companies = []
@@ -818,8 +819,8 @@ class CompanyTieringService:
         self.logger.info(
             f"Tier results (eligibility-based): "
             f"A={len(tier_a_companies)} (role match), "
-            f"B={len(tier_b_companies)} (skills/other), "
-            f"C={len(tier_c_no_jobs) + len(tier_c_companies)} (no jobs/unverified)"
+            f"B={len(tier_b_companies)} (skills match), "
+            f"C={len(tier_c_no_jobs) + len(tier_c_companies)} (no match/no jobs/unverified)"
         )
 
         # Sort within each tier by overall_score DESC (best fit rises to top)
@@ -1287,6 +1288,7 @@ class CompanyTieringService:
         # Tier semantic invariants
         tier = company.get("tier")
         if tier == "A":
+            # Tier A: Role-matching jobs (job title matches user's target_role)
             if company.get("is_verified") is not True:
                 errors.append("Tier A must be verified")
             if company.get("has_matching_jobs") is not True:
@@ -1294,20 +1296,18 @@ class CompanyTieringService:
             if not company.get("matching_job_count", 0) > 0:
                 errors.append("Tier A must have matching_job_count > 0")
         elif tier == "B":
+            # Tier B: Skills-matching jobs (job uses user's skills but different role)
             if company.get("is_verified") is not True:
                 errors.append("Tier B must be verified")
-            if company.get("has_matching_jobs") is not False:
-                errors.append("Tier B must not have matching jobs")
+            if company.get("has_matching_jobs") is not True:
+                errors.append("Tier B must have skills-matching jobs")
+            if not company.get("matching_job_count", 0) > 0:
+                errors.append("Tier B must have matching_job_count > 0")
         elif tier == "C":
             # Tier C includes:
             # 1. Unverified (LLM) companies (is_verified=False)
             # 2. Verified companies with 0 jobs (is_verified=True, has_open_jobs=False)
-            is_verified = company.get("is_verified", False)
-            has_open_jobs = company.get("has_open_jobs", False)
-
-            if is_verified and has_open_jobs:
-                # Verified company WITH jobs should not be Tier C
-                errors.append("Tier C verified company must have has_open_jobs=False")
+            # 3. Verified companies with jobs but NO matches (has_open_jobs=True, has_matching_jobs=False)
             if company.get("has_matching_jobs") is not False:
                 errors.append("Tier C must have has_matching_jobs=False")
 
