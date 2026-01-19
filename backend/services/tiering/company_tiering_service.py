@@ -889,9 +889,9 @@ class CompanyTieringService:
         try:
             # Job query configuration:
             # - No 60-day last_seen_at filter (include all open jobs)
-            # - Total job limit: 500 (prevents memory issues)
+            # - Total job limit: 1000 (increased from 500 to handle larger result sets)
             # - Per-company limit: 100 (ensures fair distribution)
-            MAX_TOTAL_JOBS = 500
+            MAX_TOTAL_JOBS = 1000
             MAX_JOBS_PER_COMPANY = 100
 
             # SIGNAL QUALITY NOTE:

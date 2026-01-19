@@ -225,21 +225,22 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
   };
 
   // Fetch companies when switching to companies view or filters change
+  // NOTE: session is included to ensure auth token is available before fetching
   useEffect(() => {
-    if (viewMode === 'companies' && isOpen) {
+    if (viewMode === 'companies' && isOpen && session?.access_token) {
       fetchCompanies();
     }
-  }, [viewMode, isOpen, sortMode, selectedIndustry]);
+  }, [viewMode, isOpen, sortMode, selectedIndustry, session?.access_token]);
 
   // Debounced search
   useEffect(() => {
-    if (viewMode === 'companies' && isOpen && searchQuery !== undefined) {
+    if (viewMode === 'companies' && isOpen && searchQuery !== undefined && session?.access_token) {
       const timer = setTimeout(() => {
         fetchCompanies();
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, [searchQuery]);
+  }, [searchQuery, session?.access_token]);
 
   // Reset view when modal closes
   useEffect(() => {
