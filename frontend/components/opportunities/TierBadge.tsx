@@ -217,12 +217,24 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
 /**
  * Check if View Jobs should be disabled for this company.
  *
- * View Jobs is disabled for truly unverified companies (not in our DB).
- * Uses computeVerifiedStatus to determine verified state from provenance.
+ * TIER DEFINITIONS:
+ * - Tier A: Role-matching jobs → SHOW jobs (Apply Now)
+ * - Tier B: Skills-matching jobs → SHOW jobs (different role, but uses your skills)
+ * - Tier C: No matching jobs OR unverified → HIDE jobs (Connect Anyway)
+ *
+ * Jobs are also disabled for unverified companies (not in our DB).
  */
 export function isViewJobsDisabled(input: TierBadgeInput): boolean {
   const isVerified = computeVerifiedStatus(input);
-  return input.tier === 'C' || !isVerified;
+
+  // Tier C: No matching jobs - hide jobs section
+  // These companies have jobs but none match user's role OR skills
+  if (input.tier === 'C') {
+    return true;
+  }
+
+  // Unverified companies also don't show jobs
+  return !isVerified;
 }
 
 /**

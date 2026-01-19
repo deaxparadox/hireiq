@@ -61,19 +61,10 @@ export default function KanbanCompanyList({
   onConnectAnyway,
   onSaveForAlerts,
 }: KanbanCompanyListProps) {
-  // Determine if a company can show jobs (Tier A or has jobs)
+  // Determine if a company can show jobs
+  // GTM PIPELINE: Only Tier A shows jobs - Tier B/C use "Connect Anyway" workflow
   const canShowJobs = (company: SavedCompany): boolean => {
-    const tier = company.company_data.tier;
-    const hasMatchingJobs = company.company_data.has_matching_jobs;
-    const matchingJobCount = company.company_data.matching_job_count || 0;
-
-    // Tier A always can show jobs
-    if (tier === 'A') return true;
-
-    // Tier B with matching jobs can show them
-    if (tier === 'B' && (hasMatchingJobs || matchingJobCount > 0)) return true;
-
-    // Check if jobs are disabled via the shared helper
+    // Use the shared isViewJobsDisabled helper as single source of truth
     const disabled = isViewJobsDisabled({
       tier: company.company_data.tier,
       is_verified: company.company_data.is_verified,
