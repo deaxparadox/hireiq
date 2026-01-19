@@ -165,9 +165,22 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                     context["authenticated"] = is_auth
 
                 # Extract conversation data
-                raw_profile = existing_state.values.get("profile", {})
+                checkpoint_profile = existing_state.values.get("profile", {})
                 messages = existing_state.values.get("messages", [])
                 last_interaction = existing_state.values.get("last_interaction")
+
+                # FIX: Always load fresh profile from database for authenticated returning users
+                raw_profile = checkpoint_profile
+                if current_user:
+                    logger.info(f"🔄 INIT: Loading fresh profile from database for returning user")
+                    db_profile = await get_user_profile(user_id)
+                    if db_profile:
+                        # Remove metadata fields and use database profile (most current)
+                        metadata_fields = ['id', 'created_at', 'updated_at', 'user_id']
+                        raw_profile = {k: v for k, v in db_profile.items() if k not in metadata_fields and v is not None}
+                        logger.info(f"   - Database profile loaded: {list(raw_profile.keys())}")
+                    else:
+                        logger.info(f"   - No database profile, using checkpoint profile")
 
                 # Sanitize profile for frontend
                 if PROFILE_SANITIZER_AVAILABLE:
@@ -371,9 +384,23 @@ async def chat(message: ChatMessage, request: Request):
 
             # Continue existing conversation
             messages = existing_state.values.get('messages', [])
-            profile = existing_state.values.get('profile', {})
+            checkpoint_profile = existing_state.values.get('profile', {})
             # Load search_context from checkpoint for multi-turn continuity
             search_context = existing_state.values.get('search_context')
+
+            # FIX: Always load fresh profile from database for authenticated users
+            # This ensures profile updates (e.g., target_role changes) are reflected
+            # in the tiering logic, just like /browse does
+            profile = checkpoint_profile
+            if current_user:
+                db_profile = await get_user_profile(user_id)
+                if db_profile:
+                    # Remove metadata fields and use database profile (most current)
+                    metadata_fields = ['id', 'created_at', 'updated_at', 'user_id']
+                    profile = {k: v for k, v in db_profile.items() if k not in metadata_fields and v is not None}
+                    logger.info(f"💬 FRESH PROFILE: Loaded from database for tiering")
+                    logger.info(f"   - target_role: {profile.get('target_role')}")
+                    logger.info(f"   - target_location: {profile.get('target_location')}")
 
             # Update context with current user info
             context["user_id"] = user_id
