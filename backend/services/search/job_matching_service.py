@@ -296,7 +296,7 @@ def compute_job_relevance_reason(
 
     # Fallback: derive from profile presence
     if not effective_origin and user_profile and isinstance(user_profile, dict):
-        if user_profile.get("target_role") or user_profile.get("skills"):
+        if user_profile.get("target_role") or user_profile.get("resume_skills"):
             effective_origin = "matches"
 
     logger.debug(f"Computing relevance for job '{job_title}' with origin='{effective_origin}'")

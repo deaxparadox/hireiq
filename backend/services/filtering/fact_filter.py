@@ -34,21 +34,24 @@ def remove_impossible_jobs(
     jobs: Tuple[Job, ...],
     user: UserProfile,
     language_aliases: Dict[str, str],
-    level_order: Tuple[str, ...],
-    level_aliases: Dict[str, str],
-    max_level_distance: int,
     region_countries: Dict[str, Set[str]],
     onsite_keywords: Set[str],
     remote_keywords: Set[str],
     hybrid_keywords: Set[str],
+    # DEPRECATED - kept for backward compatibility, not used
+    level_order: Tuple[str, ...] = (),
+    level_aliases: Dict[str, str] = None,
+    max_level_distance: int = 0,
 ) -> FilterResult:
     """
     Remove jobs that are impossible for the user based on hard facts.
 
     Hard facts are things that make a job truly impossible:
     - Language: Job explicitly requires a language user doesn't speak
-    - Level: Job is too far above/below user's level
-    - Location: Onsite job in wrong location, or remote job in wrong region
+    - Location: Onsite job in wrong location
+
+    REMOVED (not needed):
+    - Level filtering: career_level field doesn't exist in user_profiles
 
     Jobs with missing data are FLAGGED, not filtered.
 
@@ -60,11 +63,8 @@ def remove_impossible_jobs(
 
     Args:
         jobs: Tuple of jobs to filter
-        user: User profile with language, level, location
+        user: User profile with language, location
         language_aliases: Language alias mappings
-        level_order: Ordered tuple of career levels
-        level_aliases: Level alias mappings
-        max_level_distance: Maximum allowed level distance
         region_countries: Region to countries mapping
         onsite_keywords: Keywords indicating onsite work
         remote_keywords: Keywords indicating remote work
@@ -104,27 +104,10 @@ def remove_impossible_jobs(
         elif language_result.flag:
             job_flags.add(language_result.flag)
 
-        # ─────────────────────────────────────────────────────────────
-        # FACT 2: Level (only check if not already removed)
-        # ─────────────────────────────────────────────────────────────
-        if not should_remove:
-            level_result = _check_level(
-                job=job,
-                user=user,
-                level_order=level_order,
-                level_aliases=level_aliases,
-                max_distance=max_level_distance,
-            )
-
-            if level_result.should_remove:
-                should_remove = True
-                removal_reason = RemovalReason.LEVEL_MISMATCH
-                removal_detail = level_result.detail
-            elif level_result.flag:
-                job_flags.add(level_result.flag)
+        # FACT 2: Level - REMOVED (career_level doesn't exist in user_profiles)
 
         # ─────────────────────────────────────────────────────────────
-        # FACT 3: Location (only check if not already removed)
+        # FACT 2: Location (only check if not already removed)
         # ─────────────────────────────────────────────────────────────
         if not should_remove:
             location_result = _check_location(

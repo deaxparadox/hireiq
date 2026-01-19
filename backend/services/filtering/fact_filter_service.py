@@ -213,14 +213,16 @@ class FactFilterService:
         Convert user dict to UserProfile object.
 
         Language filtering uses user.working_language_pref matched against
-        company.working_language (job-level language not used yet).
+        job.language (with company.working_language as fallback).
+
+        REMOVED (not needed):
+        - level: career_level field doesn't exist in user_profiles
+        - country: target_country field doesn't exist in user_profiles
         """
         return UserProfile(
             id=str(user.get("id", "")),
             language=user.get("language") or user.get("working_language_pref"),
-            level=user.get("level") or user.get("career_level_key"),
             location=user.get("location") or user.get("target_location"),
-            country=user.get("country") or user.get("target_country"),
         )
 
     def _convert_result(self, result: FilterResult) -> Dict[str, Any]:

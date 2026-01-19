@@ -406,13 +406,15 @@ class ResponseService:
         }
 
         # Check if we have enough profile data
+        # SCHEMA: user_profiles.resume_skills contains user's skills
         has_profile = bool(
-            user_profile.get("skills") or
+            user_profile.get("resume_skills") or
             (user_profile.get("current_role") and user_profile["current_role"] != "Not specified") or
             (user_profile.get("target_role") and user_profile["target_role"] != "Not specified")
         )
 
-        candidate_skills = ', '.join(user_profile['skills'][:8]) if user_profile['skills'] else 'Not specified'
+        resume_skills = user_profile.get('resume_skills') or []
+        candidate_skills = ', '.join(resume_skills[:8]) if resume_skills else 'Not specified'
         candidate_role = user_profile['current_role'] or 'Not specified'
         candidate_target = user_profile['target_role'] or user_profile['target_industry'] or 'career opportunities'
 

@@ -84,13 +84,15 @@ class UserProfile:
 
     Only includes fields that affect fact-based filtering.
     Preferences (salary expectations, culture fit) are NOT here.
+
+    REMOVED (not needed - fields don't exist in DB):
+    - level: career_level doesn't exist in user_profiles
+    - country: target_country doesn't exist in user_profiles
     """
 
     id: str
     language: str | None = None
-    level: str | None = None
     location: str | None = None
-    country: str | None = None  # For remote region checking
 
 
 @dataclass(frozen=True)

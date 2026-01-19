@@ -195,9 +195,10 @@ async def execute_core_search(
                 profile_fallback_fields.append("profession")
                 logger.info(f"[{thread_id}] 📋 Profile fallback: profession = {profile_profession}")
 
-        # skills: extracted > profile.skills
+        # skills: extracted > profile.resume_skills
+        # SCHEMA: user_profiles.resume_skills contains user's skills
         if not query_context.get("skills"):
-            profile_skills = profile.get("skills", [])
+            profile_skills = profile.get("resume_skills") or []
             if profile_skills:
                 query_context["skills"] = profile_skills
                 profile_fallback_fields.append("skills")

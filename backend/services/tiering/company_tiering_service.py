@@ -1069,8 +1069,10 @@ class CompanyTieringService:
 
         if user_profile:
             target_role = target_role or user_profile.get("target_role")
-            user_skills = user_skills or user_profile.get("skills") or []
-            user_location = user_location or user_profile.get("location")
+            # SCHEMA: user_profiles.resume_skills contains user's skills
+            user_skills = user_skills or user_profile.get("resume_skills") or []
+            # SCHEMA: user_profiles.target_location contains user's target location
+            user_location = user_location or user_profile.get("target_location")
 
         # Normalize skills to list
         if isinstance(user_skills, str):
