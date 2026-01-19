@@ -119,32 +119,20 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
   }
 
   // Tier B: "Jobs Using Your Skills" - Skills matches (HONEST LABEL per GPT 5.2)
+  // INVARIANT: Tier B = has skills-matching jobs (by definition). If no jobs → Tier C.
   if (tier === 'B') {
-    // Check if we have skills matches
     const skillsCount = skills_match_job_count ?? 0;
+    // Use tier_reason from backend if available (e.g., "5 jobs using Python, React")
+    const label = tier_reason ||
+      (skillsCount > 0 ? `${skillsCount} using your skills` : 'Jobs using your skills');
 
-    if (has_open_jobs || skillsCount > 0) {
-      // Use tier_reason from backend if available (e.g., "5 jobs using Python, React")
-      const label = tier_reason ||
-        (skillsCount > 0 ? `${skillsCount} using your skills` : 'Hiring, different roles');
-
-      return {
-        label: label,
-        bgClass: 'bg-amber-50',
-        textClass: 'text-amber-700',
-        borderClass: 'border-amber-100',
-        tooltip: tier_reason || 'Company has jobs using your skills, but not your target role',
-      };
-    } else {
-      // No open jobs
-      return {
-        label: 'Not currently hiring',
-        bgClass: 'bg-gray-50',
-        textClass: 'text-gray-500',
-        borderClass: 'border-gray-200',
-        tooltip: 'No open positions in the last 60 days',
-      };
-    }
+    return {
+      label: label,
+      bgClass: 'bg-amber-50',
+      textClass: 'text-amber-700',
+      borderClass: 'border-amber-100',
+      tooltip: tier_reason || 'Company has jobs using your skills, but not your target role',
+    };
   }
 
   // Verified company without tier data: check if job matching actually ran
