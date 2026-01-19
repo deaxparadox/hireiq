@@ -972,8 +972,10 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
 
         try:
             # Include required_skills and seniority for job matching (compute_job_relevance_reason expects these)
+            # source_url: LinkedIn/external URL for "Apply & Track" button
+            # NOTE: Only select columns that exist in jobs table
             jobs_result = db_auth_manager.supabase.table('jobs').select(
-                'id, company_id, title, description, required_skills, seniority, location, application_url, posted_at, last_seen_at, source, requirements, salary_range'
+                'id, company_id, title, description, required_skills, seniority, location, source_url, posted_at, last_seen_at, source, salary_min, salary_max'
             ).eq('company_id', company_id).eq('status', 'open').gte('last_seen_at', cutoff_date).order('last_seen_at', desc=True).limit(20).execute()
 
             jobs = jobs_result.data if jobs_result.data else []
@@ -1023,12 +1025,13 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             formatted_jobs.append({
                 "title": job.get("title", ""),
                 "description": job.get("description", ""),
-                "requirements": job.get("requirements", ""),
+                "requirements": ", ".join(job.get("required_skills", []) or []),  # Use required_skills as requirements
                 "location": job.get("location", ""),
-                "application_url": job.get("application_url", ""),
+                "source_url": job.get("source_url", ""),  # LinkedIn/external URL for Apply & Track
                 "posting_date": job.get("posted_at", job.get("last_seen_at", "")),
                 "source": job.get("source", "database"),
-                "salary_range": job.get("salary_range", ""),
+                "salary_min": job.get("salary_min"),
+                "salary_max": job.get("salary_max"),
                 "relevance_reason": relevance_reason
             })
 

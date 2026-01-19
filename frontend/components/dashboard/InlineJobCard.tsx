@@ -11,7 +11,7 @@ export interface InlineJob {
   company: string;
   requirements?: string;
   location?: string;
-  stable_job_url?: string;
+  source_url?: string;
   application_url?: string;
   relevance_reason?: string;
   salary?: string;
@@ -81,9 +81,9 @@ export default function InlineJobCard({
         </div>
 
         {/* External Link */}
-        {job.stable_job_url && (
+        {job.source_url && (
           <a
-            href={job.stable_job_url}
+            href={job.source_url}
             target="_blank"
             rel="noopener noreferrer"
             className="text-gray-400 hover:text-blue-600 p-1"

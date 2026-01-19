@@ -204,6 +204,11 @@ class FactFilterService:
                 remote_region=job.get("remote_region"),
                 salary_min=job.get("salary_min"),
                 salary_max=job.get("salary_max"),
+                # Pass-through fields for job display (Apply & Track functionality)
+                source_url=job.get("source_url"),
+                posted_at=job.get("posted_at"),
+                last_seen_at=job.get("last_seen_at"),
+                required_skills=job.get("required_skills"),
             )
             for job in jobs
         )
@@ -245,6 +250,11 @@ class FactFilterService:
                 "level": job.level,
                 "location": job.location,
                 "work_arrangement": job.work_arrangement,
+                # Essential fields for job display and Apply & Track functionality
+                "source_url": getattr(job, "source_url", None),
+                "posted_at": getattr(job, "posted_at", None),
+                "last_seen_at": getattr(job, "last_seen_at", None),
+                "required_skills": getattr(job, "required_skills", None),
             }
 
             # Add flag warnings if present

@@ -11,7 +11,7 @@ interface ShortlistedJob {
   company: string;
   requirements?: string;
   location?: string;
-  stable_job_url?: string;
+  source_url?: string;
   application_url?: string;
   relevance_reason?: string;
   shortlist_id?: string;
@@ -116,7 +116,7 @@ export default function KanbanShortlistPanel({
                   </div>
 
                   {/* Job Details */}
-                  {(job.description || job.requirements || job.location || job.relevance_reason || job.stable_job_url) && (
+                  {(job.description || job.requirements || job.location || job.relevance_reason || job.source_url) && (
                     <div className="border-t border-gray-100 pt-3 space-y-2">
                       {/* Location */}
                       {job.location && (
@@ -174,9 +174,9 @@ export default function KanbanShortlistPanel({
                             <ExternalLink className="w-3 h-3" />
                             View {job.company} Careers
                           </a>
-                        ) : (job.stable_job_url || job.application_url) ? (
+                        ) : (job.source_url || job.application_url) ? (
                           <a
-                            href={job.stable_job_url || job.application_url}
+                            href={job.source_url || job.application_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-xs text-green-500 hover:text-green-600 font-medium"

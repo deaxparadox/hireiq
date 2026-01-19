@@ -214,7 +214,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
             company: companyName,
             requirements: job.requirements === null ? '' : (job.requirements || ''),
             location: job.location === null ? '' : (job.location || ''),
-            stable_job_url: job.stable_job_url === null ? '' : (job.stable_job_url || job.application_url || ''),
+            source_url: job.source_url === null ? '' : (job.source_url || job.application_url || ''),
             relevance_reason: job.relevance_reason || '',
             salary: job.salary || ''
           }));
@@ -370,7 +370,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           company_name: company.company_data.name,
           company_id: company.company_id,
           intent_type: 'apply',
-          job_url: job.stable_job_url
+          job_url: job.source_url
         })
       });
       console.log('✅ Logged apply intent');
@@ -379,8 +379,8 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     }
 
     // Open external job URL
-    if (job.stable_job_url) {
-      window.open(job.stable_job_url, '_blank', 'noopener,noreferrer');
+    if (job.source_url) {
+      window.open(job.source_url, '_blank', 'noopener,noreferrer');
     }
 
     // Show toast or modal for follow-up (simplified for now)

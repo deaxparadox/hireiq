@@ -899,7 +899,7 @@ class CompanyTieringService:
             # - language: Job-specific language requirement (may be NULL, fallback to company.working_language)
             # - salary_min/max: Available for future salary filtering
             result = self.supabase.table('jobs').select(
-                'id, company_id, title, required_skills, seniority, location, status, posted_at, last_seen_at, language, salary_min, salary_max'
+                'id, company_id, title, required_skills, seniority, location, status, posted_at, last_seen_at, language, salary_min, salary_max, source_url'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
             ).limit(MAX_TOTAL_JOBS).execute()

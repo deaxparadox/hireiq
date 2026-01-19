@@ -24,8 +24,7 @@ function mapMatchingJobToInlineJob(job: MatchingJob, companyName: string): Inlin
     relevance_reason: job.relevance_reason,
     posted_at: job.posted_at,         // When job was originally posted
     last_seen_at: job.last_seen_at,   // When PredictLeads last verified
-    // Fields not available in saved matching_jobs:
-    // stable_job_url, application_url, salary
+    source_url: job.source_url,       // LinkedIn/external URL from DB
   };
 }
 
@@ -118,14 +117,14 @@ export default function KanbanCompanyList({
             const companyName = company.company_data.name;
             const showJobs = canShowJobs(company);
 
-            // Use saved matching_jobs first, fall back to fetched jobs
+            // Use saved matching_jobs (source of truth for saved companies)
             // Saved jobs are MatchingJob format, need to map to InlineJob
             const savedMatchingJobs = company.company_data.matching_jobs || [];
             const mappedSavedJobs = savedMatchingJobs.map(
               (job: MatchingJob) => mapMatchingJobToInlineJob(job, companyName)
             );
             const fetchedJobs = companyJobs[companyName] || [];
-            // Prefer saved jobs (already matched) over fetched jobs (re-queried)
+            // Use saved jobs (already matched at save time), fallback to fetched if none saved
             const jobs = mappedSavedJobs.length > 0 ? mappedSavedJobs : fetchedJobs;
 
             const isJobsExpanded = expandedJobsCompanies.has(companyName);

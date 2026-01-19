@@ -50,6 +50,11 @@ class Job:
     remote_region: str | None = None  # "EMEA" | "US" | etc.
     salary_min: int | None = None
     salary_max: int | None = None
+    # Pass-through fields for job display (not used in filtering logic)
+    source_url: str | None = None  # LinkedIn/external URL for Apply & Track
+    posted_at: str | None = None  # When job was originally posted
+    last_seen_at: str | None = None  # When PredictLeads last verified job is open
+    required_skills: List[str] | None = None  # PredictLeads Keywords (tags)
 
     def with_flag(self, flag: FilterFlag) -> "FlaggedJob":
         """Create a flagged version of this job."""

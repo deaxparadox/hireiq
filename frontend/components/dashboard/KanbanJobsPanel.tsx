@@ -11,7 +11,7 @@ interface ParsedJob {
   company: string;
   requirements?: string;
   location?: string;
-  stable_job_url?: string;
+  source_url?: string;
   application_url?: string;
   relevance_reason?: string;
 }
@@ -182,9 +182,9 @@ export default function KanbanJobsPanel({
                               <ExternalLink className="w-3 h-3" />
                               View {job.company} Careers
                             </a>
-                          ) : (job.stable_job_url || job.application_url) ? (
+                          ) : (job.source_url || job.application_url) ? (
                             <a
-                              href={job.stable_job_url || job.application_url}
+                              href={job.source_url || job.application_url}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-xs text-blue-500 hover:text-blue-600 font-medium"

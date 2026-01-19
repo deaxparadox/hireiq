@@ -16,6 +16,7 @@ export interface MatchingJob {
   posted_at?: string;      // When job was originally posted
   last_seen_at?: string;   // When PredictLeads last verified job is open
   relevance_reason?: string;  // Why this job matches the user
+  source_url?: string;     // LinkedIn/external URL to apply
 }
 
 export interface BaseOpportunity {
