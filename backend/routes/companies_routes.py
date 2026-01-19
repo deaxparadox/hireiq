@@ -322,6 +322,12 @@ async def get_saved_companies(request: Request, limit: int = 100):
         logger.info(f"   - Status breakdown: {status_counts}")
         logger.info(f"   - Tier breakdown: {tier_counts}")
 
+        # Sort by tier (A first, then B, then C)
+        # Python's sort is stable, so saved_at DESC order from DB is preserved within each tier
+        tier_priority = {"A": 0, "B": 1, "C": 2}
+        companies.sort(key=lambda c: tier_priority.get(c.get('company_data', {}).get('tier', 'C'), 2))
+        logger.info(f"   - Sorted by tier: A first, then B, then C")
+
         return {
             "success": True,
             "companies": companies,
