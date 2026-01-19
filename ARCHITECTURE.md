@@ -175,37 +175,35 @@ This contract applies across all user-facing surfaces.
 │                      TIER A / B / C CLASSIFICATION                           │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│  TIER A  │  DB company + has OPEN jobs + job MATCHES user criteria          │
+│  TIER A  │  DB company + ROLE-MATCHING jobs                                 │
 │  ────────│───────────────────────────────────────────────────────────────── │
 │          │  • Role/title matches user's target_role (ontology synonym)      │
-│          │  • OR skills overlap (2+ skills = +2 pts, 1 skill = +1 pt)       │
-│          │  • OR career level compatible (same or ±1 level)                 │
-│          │  • Job score >= 2 points                                         │
-│          │  Badge: "Hiring · 3 matching"  (green)                           │
+│          │  • "QA Engineer" matches "Test Engineer", "SDET", etc.           │
+│          │  Badge: "3 jobs for QA Engineers" (green, pulse)                 │
+│          │  Action: Apply Now                                               │
 │                                                                              │
-│  TIER B  │  DB company + has OPEN jobs + but NO job matches criteria        │
+│  TIER B  │  DB company + SKILLS-MATCHING jobs (different role)              │
 │  ────────│───────────────────────────────────────────────────────────────── │
-│          │  • Company exists in database (verified)                         │
-│          │  • Has open job listings                                         │
-│          │  • But none of the jobs match user's role/skills/level           │
-│          │  Badge: "Hiring, no roles match"  (amber)                        │
-│          │                                                                   │
-│          │  OR: DB company + NO open jobs currently                         │
-│          │  Badge: "Not currently hiring"  (gray)                           │
+│          │  • Jobs use user's skills but role doesn't match                 │
+│          │  • e.g., Python Developer job when targeting QA Engineer         │
+│          │  • Requires 2+ user skills in job's requirements                 │
+│          │  Badge: "5 jobs using Python, React" (amber)                     │
+│          │  Action: Consider pivoting OR Connect First                      │
 │                                                                              │
-│  TIER C  │  LLM-generated company (not in database)                         │
+│  TIER C  │  NO matching jobs OR unverified (LLM-generated)                  │
 │  ────────│───────────────────────────────────────────────────────────────── │
-│          │  • Suggested by Gemini grounded search                           │
-│          │  • No company_id (cannot fetch real jobs)                        │
-│          │  • Cannot be saved to database                                   │
-│          │  Badge: "Unverified"  (gray)                                     │
+│          │  • DB company with jobs but NONE match role OR skills            │
+│          │  • DB company with 0 active jobs                                 │
+│          │  • LLM-generated company (no company_id)                         │
+│          │  Badge: "20 jobs (none match)" or "Unverified" (gray/blue)       │
+│          │  Action: Connect Anyway (speculative networking)                 │
 │                                                                              │
-│  DISPLAY ORDER:  Tier A → Tier B (open) → Tier B (closed) → Tier C          │
+│  DISPLAY ORDER:  Tier A → Tier B → Tier C                                   │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**View Jobs Button**: Disabled for Tier C (no `company_id`), shows "No Jobs" placeholder.
+**View Jobs Button**: Enabled for Tier A and B (shows matching jobs). Disabled for Tier C (no matching jobs).
 
 ### 4.2 Company Identity Contract
 
@@ -437,9 +435,9 @@ UNIFIED SEARCH PIPELINE
 ```
 
 **Three-Tier Classification:**
-- **Tier A**: Explicit filters + matching jobs for role criteria
-- **Tier B**: Explicit filters + jobs but NO role match
-- **Tier C**: Explicit filters + NO active jobs
+- **Tier A**: Role-matching jobs (job title matches user's target_role)
+- **Tier B**: Skills-matching jobs (jobs use user's skills, different role)
+- **Tier C**: No matching jobs (neither role nor skills match) OR unverified
 
 ### 5.7 Company Search Cascade
 
