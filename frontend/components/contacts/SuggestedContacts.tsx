@@ -1,40 +1,70 @@
 // frontend/components/contacts/SuggestedContacts.tsx
 // Container component that fetches and displays suggested contacts for a company
+// Updated for FIX #3, #4, #5, #6
 
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Users, ExternalLink, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
+import { Users, ExternalLink, Loader2, RefreshCw, AlertCircle, Search } from 'lucide-react';
 import ContactCard, { Contact } from './ContactCard';
 
+// LinkedIn Boolean search from the API
+interface LinkedInSearch {
+  contact_type: string;
+  label: string;
+  query: string;
+  url: string;
+}
+
+// Updated API response to match backend changes
 interface ContactsApiResponse {
   company_name: string;
+  company_id?: string;  // FIX #3
   contacts: Contact[];
-  source: 'cache' | 'fresh';
+  source: 'cache' | 'apollo' | 'linkedin_fallback';
   cached_at?: string;
   expires_at?: string;
-  linkedin_search_url?: string;
+  linkedin_searches?: LinkedInSearch[];  // FIX #6: Multiple targeted searches
   fallback_reason?: string;
 }
 
 interface SuggestedContactsProps {
   companyName: string;
-  companyId?: string;
+  companyId?: string;  // FIX #3: Primary lookup key
+  companyDomain?: string;  // More reliable for Apollo search
   tier: 'A' | 'B' | 'C';
+  // FIX #4: Job context for Tier A precision
+  jobId?: string;
+  targetRole?: string;
+  targetFunction?: string;
+  // FIX #5: User location for external recruiter locality
+  userLocation?: string;
+  industry?: string;
+  // Tier C startup detection - determines founder vs dept_head contacts
+  employeeCount?: number;
+  isStartup?: boolean;  // Explicit override
   className?: string;
 }
 
 export default function SuggestedContacts({
   companyName,
   companyId,
+  companyDomain,
   tier,
+  jobId,
+  targetRole,
+  targetFunction,
+  userLocation,
+  industry,
+  employeeCount,
+  isStartup,
   className = '',
 }: SuggestedContactsProps) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [linkedInSearchUrl, setLinkedInSearchUrl] = useState<string | null>(null);
-  const [source, setSource] = useState<'cache' | 'fresh' | null>(null);
+  const [linkedInSearches, setLinkedInSearches] = useState<LinkedInSearch[]>([]);
+  const [source, setSource] = useState<'cache' | 'apollo' | 'linkedin_fallback' | null>(null);
 
   // Fetch contacts from API
   const fetchContacts = async () => {
@@ -42,21 +72,45 @@ export default function SuggestedContacts({
     setError(null);
 
     try {
-      const params = new URLSearchParams({
-        tier,
-        ...(companyId && { company_id: companyId }),
-      });
+      // Build query parameters
+      const params = new URLSearchParams({ tier });
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/${encodeURIComponent(companyName)}/contacts?${params}`,
-        {
-          method: 'GET',
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+      // FIX #4: Add job context
+      if (jobId) params.append('job_id', jobId);
+      if (targetRole) params.append('target_role', targetRole);
+      if (targetFunction) params.append('target_function', targetFunction);
+
+      // FIX #5: Add user location
+      if (userLocation) params.append('user_location', userLocation);
+      if (industry) params.append('industry', industry);
+
+      // Add company info
+      if (companyName) params.append('company_name', companyName);
+      if (companyDomain) params.append('company_domain', companyDomain);
+
+      // Tier C startup detection - determines founder vs dept_head contacts
+      if (tier === 'C') {
+        if (isStartup !== undefined) {
+          params.append('is_startup', String(isStartup));
         }
-      );
+        if (employeeCount !== undefined) {
+          params.append('employee_count', String(employeeCount));
+        }
+      }
+
+      // FIX #3: Use company_id as primary lookup, fallback to by-name endpoint
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const endpoint = companyId
+        ? `${apiBase}/api/companies/${companyId}/contacts?${params}`
+        : `${apiBase}/api/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;
+
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
 
       if (!response.ok) {
         throw new Error(`Failed to fetch contacts: ${response.statusText}`);
@@ -66,7 +120,7 @@ export default function SuggestedContacts({
 
       setContacts(data.contacts);
       setSource(data.source);
-      setLinkedInSearchUrl(data.linkedin_search_url || null);
+      setLinkedInSearches(data.linkedin_searches || []);
 
       if (data.contacts.length === 0 && data.fallback_reason) {
         setError(data.fallback_reason);
@@ -79,18 +133,17 @@ export default function SuggestedContacts({
     }
   };
 
-  // Fetch contacts on mount
+  // Fetch contacts on mount and when key props change
   useEffect(() => {
-    if (companyName) {
+    if (companyName || companyId) {
       fetchContacts();
     }
-  }, [companyName, tier]);
+    // Re-fetch if tier or startup status changes (affects contact types returned)
+  }, [companyName, companyId, tier, isStartup, employeeCount]);
 
-  // Open LinkedIn search in new tab
-  const handleLinkedInSearch = () => {
-    if (linkedInSearchUrl) {
-      window.open(linkedInSearchUrl, '_blank', 'noopener,noreferrer');
-    }
+  // Open a LinkedIn search in new tab
+  const handleLinkedInSearch = (url: string) => {
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   // Get tier-specific description
@@ -107,6 +160,21 @@ export default function SuggestedContacts({
     }
   };
 
+  // Get source badge
+  const getSourceBadge = () => {
+    if (!source) return null;
+    switch (source) {
+      case 'cache':
+        return <span className="text-xs text-gray-400">(cached)</span>;
+      case 'apollo':
+        return <span className="text-xs text-green-500">(fresh)</span>;
+      case 'linkedin_fallback':
+        return <span className="text-xs text-blue-400">(LinkedIn search)</span>;
+      default:
+        return null;
+    }
+  };
+
   return (
     <div className={`bg-white rounded-lg border border-gray-200 ${className}`}>
       {/* Header */}
@@ -117,9 +185,7 @@ export default function SuggestedContacts({
             <h3 className="text-sm font-semibold text-gray-900">
               Suggested Contacts
             </h3>
-            {source === 'cache' && (
-              <span className="text-xs text-gray-400">(cached)</span>
-            )}
+            {getSourceBadge()}
           </div>
 
           {/* Refresh button */}
@@ -147,7 +213,7 @@ export default function SuggestedContacts({
           </div>
         )}
 
-        {/* Error state with fallback */}
+        {/* Error state with LinkedIn fallback searches */}
         {!loading && error && contacts.length === 0 && (
           <div className="text-center py-6">
             <AlertCircle className="w-8 h-8 text-gray-300 mx-auto mb-2" />
@@ -155,14 +221,23 @@ export default function SuggestedContacts({
               No cached contacts available
             </p>
 
-            {linkedInSearchUrl && (
-              <button
-                onClick={handleLinkedInSearch}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                <ExternalLink className="w-4 h-4" />
-                Search on LinkedIn
-              </button>
+            {/* FIX #6: Show multiple targeted LinkedIn searches */}
+            {linkedInSearches.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs text-gray-400 mb-3">
+                  Search on LinkedIn instead:
+                </p>
+                {linkedInSearches.map((search, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleLinkedInSearch(search.url)}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    <Search className="w-4 h-4" />
+                    {search.label}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
         )}
@@ -176,16 +251,25 @@ export default function SuggestedContacts({
           </div>
         )}
 
-        {/* LinkedIn search fallback (always show if available, even with contacts) */}
-        {!loading && linkedInSearchUrl && contacts.length > 0 && (
+        {/* LinkedIn search options (show even with contacts for additional searching) */}
+        {!loading && linkedInSearches.length > 0 && contacts.length > 0 && (
           <div className="mt-4 pt-3 border-t border-gray-100">
-            <button
-              onClick={handleLinkedInSearch}
-              className="w-full flex items-center justify-center gap-2 py-2 text-sm text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-md transition-colors"
-            >
-              <ExternalLink className="w-4 h-4" />
-              Find more contacts on LinkedIn
-            </button>
+            <p className="text-xs text-gray-400 mb-2 text-center">
+              Find more contacts:
+            </p>
+            <div className="flex flex-wrap gap-2 justify-center">
+              {linkedInSearches.map((search, index) => (
+                <button
+                  key={index}
+                  onClick={() => handleLinkedInSearch(search.url)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-md border border-blue-200 transition-colors"
+                  title={search.query}
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  {search.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>

@@ -4,25 +4,49 @@ Contacts routes - Company contact suggestions for Connect & Engage.
 Provides cached, intent-aware contact suggestions for saved companies.
 Contacts are fetched on-demand based on company tier and stage.
 
+Fixes Applied:
+- FIX #3: Primary endpoint uses company_id (not company_name)
+- FIX #4: Accepts job_id, target_role, target_function for precision
+- FIX #5: Accepts user_location for external recruiter locality
+- FIX #6: Returns linkedin_searches (multiple) as fallback
+
 Endpoints:
-- GET /api/companies/{company_name}/contacts - Get contacts for a company
+- GET /api/companies/{company_id}/contacts - Get contacts by company UUID
+- GET /api/companies/by-name/{company_name}/contacts - Fallback for LLM companies
+- GET /api/contacts/linkedin-search - Generate LinkedIn Boolean search URLs
 - POST /api/contacts/seed - Seed test contacts (dev only)
 """
 
 import logging
+import re
 from typing import Any, Dict, List, Optional, Literal
 
-from fastapi import APIRouter, HTTPException, Request, Query
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from config.settings import settings
-from middleware.auth import get_current_user
-from services.contacts import ContactService, get_contact_service
+from services.contacts import ContactService, ContactsResponse, get_contact_service
 
 logger = logging.getLogger(__name__)
 
 # Initialize router
 router = APIRouter(tags=["contacts"])
+
+# UUID validation pattern
+UUID_PATTERN = re.compile(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+    re.IGNORECASE
+)
+
+
+def validate_uuid(value: str, field_name: str = "company_id") -> str:
+    """Validate that a string is a valid UUID format."""
+    if not UUID_PATTERN.match(value):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid {field_name}: must be a valid UUID"
+        )
+    return value
 
 
 # ============================================
@@ -33,22 +57,35 @@ class ContactResponse(BaseModel):
     """Single contact in API response."""
     id: str
     full_name: str
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
     current_title: Optional[str] = None
     headline: Optional[str] = None
     linkedin_url: Optional[str] = None
     contact_type: str
     contact_type_label: str = Field(..., description="Human-readable contact type")
     relevance_reason: Optional[str] = None
+    why_them: Optional[str] = Field(None, description="UX label explaining relevance")
+    seniority: Optional[str] = None
+
+
+class LinkedInSearchResponse(BaseModel):
+    """LinkedIn Boolean search for fallback."""
+    contact_type: str
+    label: str
+    query: str
+    url: str
 
 
 class ContactsListResponse(BaseModel):
     """Response for GET /contacts endpoint."""
     company_name: str
+    company_id: Optional[str] = None  # FIX #3
     contacts: List[ContactResponse]
-    source: Literal["cache", "fresh"]
+    source: Literal["cache", "apollo", "linkedin_fallback"]
     cached_at: Optional[str] = None
     expires_at: Optional[str] = None
-    linkedin_search_url: Optional[str] = None
+    linkedin_searches: Optional[List[LinkedInSearchResponse]] = None  # FIX #6: Multiple searches
     fallback_reason: Optional[str] = None
 
 
@@ -61,78 +98,210 @@ class SeedContactRequest(BaseModel):
 
 
 # ============================================
-# ENDPOINTS
+# HELPER FUNCTIONS
 # ============================================
 
-@router.get("/api/companies/{company_name}/contacts", response_model=ContactsListResponse)
+def _convert_to_api_response(
+    response: ContactsResponse,
+    service: ContactService,
+) -> ContactsListResponse:
+    """
+    Convert internal ContactsResponse to API ContactsListResponse.
+
+    Extracts the repeated conversion logic from endpoints to reduce duplication.
+
+    Args:
+        response: Internal service response
+        service: ContactService for label lookup
+
+    Returns:
+        ContactsListResponse suitable for API return
+    """
+    # Convert contacts to API response format
+    contacts_response = [
+        ContactResponse(
+            id=contact.id,
+            full_name=contact.full_name,
+            first_name=contact.first_name,
+            last_name=contact.last_name,
+            current_title=contact.current_title,
+            headline=contact.headline,
+            linkedin_url=contact.linkedin_url,
+            contact_type=contact.contact_type,
+            contact_type_label=service.get_contact_type_label(contact.contact_type),
+            relevance_reason=contact.relevance_reason,
+            why_them=contact.why_them,
+            seniority=contact.seniority,
+        )
+        for contact in response.contacts
+    ]
+
+    # Convert LinkedIn searches to response model
+    linkedin_searches = None
+    if response.linkedin_searches:
+        linkedin_searches = [
+            LinkedInSearchResponse(**s) for s in response.linkedin_searches
+        ]
+
+    return ContactsListResponse(
+        company_name=response.company_name,
+        company_id=response.company_id,
+        contacts=contacts_response,
+        source=response.source,
+        cached_at=response.cached_at,
+        expires_at=response.expires_at,
+        linkedin_searches=linkedin_searches,
+        fallback_reason=response.fallback_reason,
+    )
+
+
+# ============================================
+# ENDPOINTS - FIX #3: company_id as primary lookup
+# ============================================
+
+@router.get("/api/companies/{company_id}/contacts", response_model=ContactsListResponse)
 async def get_company_contacts(
-    company_name: str,
-    request: Request,
+    company_id: str,
     tier: Literal["A", "B", "C"] = Query(..., description="Company tier"),
-    company_id: Optional[str] = Query(None, description="Company UUID if verified"),
-    job_id: Optional[str] = Query(None, description="Related job ID"),
+    job_id: Optional[str] = Query(None, description="Related job ID for Tier A precision (FIX #4)"),
+    target_role: Optional[str] = Query(None, description="User's target role (FIX #4)"),
+    target_function: Optional[str] = Query(None, description="Target department: Engineering, Product, Data (FIX #4)"),
+    user_location: Optional[str] = Query(None, description="User's location for external recruiter locality (FIX #5)"),
+    company_name: Optional[str] = Query(None, description="Company name for display"),
+    company_domain: Optional[str] = Query(None, description="Company domain for Apollo search"),
+    industry: Optional[str] = Query(None, description="Industry for external recruiter search"),
+    # Tier C startup detection - at least one should be provided for Tier C
+    employee_count: Optional[int] = Query(None, description="Employee count for startup detection (Tier C)"),
+    is_startup: Optional[bool] = Query(None, description="Override: explicitly mark as startup (Tier C)"),
 ):
     """
-    Get contact suggestions for a company.
+    Get contact suggestions for a company by UUID.
 
-    Returns cached contacts if available, otherwise returns LinkedIn search fallback.
+    FIX #3: Uses company_id as primary lookup key.
+    FIX #4: Accepts job context for Tier A hiring manager precision.
+    FIX #5: Accepts user_location for external recruiter locality.
 
     Contact types returned depend on tier:
     - Tier A: 2 recruiters + 1 hiring manager
     - Tier B: 1 recruiter + 1 peer
-    - Tier C (startup): 1 founder + 1 external recruiter
-    - Tier C (established): 1 dept head + 1 external recruiter
+    - Tier C (startup <200 employees): 1 founder + 1 external recruiter
+    - Tier C (established 200+ employees): 1 dept head + 1 external recruiter
 
-    Args:
-        company_name: Name of the company
-        tier: Company tier (A, B, C)
-        company_id: Optional company UUID for verified companies
-        job_id: Optional job ID for job-specific contacts
-
-    Returns:
-        ContactsListResponse with contacts or fallback URL
+    For Tier C companies, pass employee_count or is_startup to get correct contact types.
+    Without these, defaults to established company contacts (dept_head + external_recruiter).
     """
-    try:
-        logger.info(
-            f"CONTACTS_REQUEST company={company_name} tier={tier} job_id={job_id}"
+    # Validate company_id is a valid UUID
+    validate_uuid(company_id, "company_id")
+
+    # Validate job_id if provided
+    if job_id:
+        validate_uuid(job_id, "job_id")
+
+    logger.info(
+        f"CONTACTS_REQUEST company_id={company_id} tier={tier} "
+        f"job_id={job_id} target_role={target_role}"
+    )
+
+    # Validate Tier A has job context (warning, not error)
+    if tier == "A" and not job_id and not target_role:
+        logger.warning(
+            "Tier A request without job context - hiring manager precision may be reduced"
         )
 
-        # Get contact service
+    try:
         service = get_contact_service()
 
-        # Fetch contacts
+        # Build company_data for startup detection (Tier C)
+        # This allows the service to determine founder vs dept_head contacts
+        company_data = None
+        if tier == "C":
+            company_data = {}
+            if is_startup is not None:
+                # Explicit override takes precedence
+                company_data["company_type"] = "startup" if is_startup else "established"
+            if employee_count is not None:
+                company_data["employee_count"] = employee_count
+            # Warn if Tier C but no startup info provided
+            if not company_data:
+                logger.warning(
+                    f"Tier C request without startup info - defaulting to established. "
+                    f"company_id={company_id}. Pass employee_count or is_startup for accuracy."
+                )
+                company_data = None
+
+        response = await service.get_contacts_for_company(
+            company_name=company_name or "Unknown Company",
+            tier=tier,
+            company_id=company_id,
+            company_domain=company_domain,
+            company_data=company_data,  # Pass startup detection data
+            target_role=target_role,
+            target_function=target_function,
+            user_location=user_location,
+            industry=industry,
+        )
+
+        return _convert_to_api_response(response, service)
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching contacts for company_id={company_id}: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to fetch contacts: {str(e)}",
+        )
+
+
+@router.get("/api/companies/by-name/{company_name}/contacts", response_model=ContactsListResponse)
+async def get_llm_company_contacts(
+    company_name: str,
+    tier: Literal["A", "B", "C"] = Query("C", description="Company tier (default C for LLM companies)"),
+    user_location: Optional[str] = Query(None, description="User's location for external recruiter locality (FIX #5)"),
+    target_role: Optional[str] = Query(None, description="User's target role"),
+    target_function: Optional[str] = Query(None, description="Target department"),
+    industry: Optional[str] = Query(None, description="Industry for external recruiter search"),
+    # Tier C startup detection
+    is_startup: Optional[bool] = Query(None, description="Is the company a startup (Tier C)"),
+):
+    """
+    Get contact suggestions for an LLM-generated company (no company_id).
+
+    FIX #3: Fallback endpoint for companies without UUID.
+    These are typically Tier C companies generated by LLM from job listings.
+
+    For Tier C, pass is_startup=true for startups (<200 employees) to get
+    founder contacts instead of dept_head contacts.
+
+    Returns cached contacts if available, or LinkedIn Boolean search fallback.
+    """
+    logger.info(f"CONTACTS_REQUEST_LLM_COMPANY company_name={company_name} tier={tier} is_startup={is_startup}")
+
+    try:
+        service = get_contact_service()
+
+        # Build company_data for Tier C startup detection
+        company_data = None
+        if tier == "C" and is_startup is not None:
+            company_data = {"company_type": "startup" if is_startup else "established"}
+
         response = await service.get_contacts_for_company(
             company_name=company_name,
             tier=tier,
-            company_id=company_id,
+            company_id=None,  # No company_id for LLM companies
+            company_data=company_data,
+            target_role=target_role,
+            target_function=target_function,
+            user_location=user_location,
+            industry=industry,
         )
 
-        # Convert to API response format
-        contacts_response = []
-        for contact in response.contacts:
-            contacts_response.append(ContactResponse(
-                id=contact.id,
-                full_name=contact.full_name,
-                current_title=contact.current_title,
-                headline=contact.headline,
-                linkedin_url=contact.linkedin_url,
-                contact_type=contact.contact_type,
-                contact_type_label=service.get_contact_type_label(contact.contact_type),
-                relevance_reason=contact.relevance_reason,
-            ))
+        return _convert_to_api_response(response, service)
 
-        return ContactsListResponse(
-            company_name=response.company_name,
-            contacts=contacts_response,
-            source=response.source,
-            cached_at=response.cached_at,
-            expires_at=response.expires_at,
-            linkedin_search_url=response.linkedin_search_url,
-            fallback_reason=response.fallback_reason,
-        )
-
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Error fetching contacts for {company_name}: {e}")
+        logger.error(f"Error fetching contacts for LLM company {company_name}: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
             detail=f"Failed to fetch contacts: {str(e)}",
@@ -142,7 +311,6 @@ async def get_company_contacts(
 @router.post("/api/contacts/seed")
 async def seed_contacts(
     seed_request: SeedContactRequest,
-    request: Request,
 ):
     """
     Seed test contacts for a company (development only).
@@ -189,38 +357,56 @@ async def seed_contacts(
 
 
 @router.get("/api/contacts/linkedin-search")
-async def get_linkedin_search_url(
+async def get_linkedin_search_urls(
     company_name: str = Query(..., description="Company name"),
     tier: Literal["A", "B", "C"] = Query(..., description="Company tier"),
-    contact_type: Optional[str] = Query(None, description="Specific contact type"),
+    is_startup: bool = Query(False, description="Is the company a startup"),
+    target_role: Optional[str] = Query(None, description="User's target role (FIX #4)"),
+    target_function: Optional[str] = Query(None, description="Target department (FIX #4)"),
+    user_location: Optional[str] = Query(None, description="User's location (FIX #5)"),
+    industry: Optional[str] = Query(None, description="Industry for external recruiter"),
 ):
     """
-    Generate LinkedIn search URL for a company.
+    Generate LinkedIn Boolean search URLs for a company.
 
-    Used as fallback when no cached contacts are available.
+    Returns multiple targeted search URLs based on tier and contact types.
 
     Args:
         company_name: Company name
         tier: Company tier
-        contact_type: Optional specific contact type
+        is_startup: Whether company is a startup (for Tier C)
+        target_role: User's target role (FIX #4)
+        target_function: Target department (FIX #4)
+        user_location: User's location (FIX #5)
+        industry: Industry for external recruiter search
 
     Returns:
-        LinkedIn search URL
+        List of LinkedIn Boolean search URLs
     """
-    from services.contacts import ContactInferenceService, ContactType
+    from services.contacts import get_linkedin_fallback
 
-    inference = ContactInferenceService()
+    fallback = get_linkedin_fallback()
 
-    if contact_type:
-        try:
-            ct = ContactType(contact_type)
-            url = inference.get_linkedin_search_url(company_name, ct)
-        except ValueError:
-            url = inference.get_fallback_search_url(company_name, tier)
-    else:
-        url = inference.get_fallback_search_url(company_name, tier)
+    searches = fallback.get_searches_for_tier(
+        tier=tier,
+        company_name=company_name,
+        is_startup=is_startup,
+        target_role=target_role,
+        target_function=target_function,
+        user_location=user_location,
+        industry=industry,
+    )
 
     return {
         "company_name": company_name,
-        "linkedin_search_url": url,
+        "tier": tier,
+        "linkedin_searches": [
+            {
+                "contact_type": s.contact_type,
+                "label": s.label,
+                "query": s.query,
+                "url": s.url,
+            }
+            for s in searches
+        ],
     }

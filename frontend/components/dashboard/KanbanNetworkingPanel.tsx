@@ -45,6 +45,10 @@ interface KanbanNetworkingPanelProps {
   expandedTips: Set<string>;
   shortlistedJobsCount: number;
   currentContext?: NetworkingContext | null;
+  // FIX #5: User location for external recruiter locality
+  userLocation?: string;
+  // FIX #4: Additional job context
+  targetFunction?: string;
   onToggleTips: (jobId: string) => void;
   onRemove: (jobId: string) => void;
   onClearAll: () => void;
@@ -59,6 +63,8 @@ export default function KanbanNetworkingPanel({
   expandedTips,
   shortlistedJobsCount,
   currentContext,
+  userLocation,
+  targetFunction,
   onToggleTips,
   onRemove,
   onClearAll,
@@ -144,7 +150,18 @@ Best regards`;
               <SuggestedContacts
                 companyName={currentContext.company.company_data.name}
                 companyId={currentContext.company.company_id}
+                companyDomain={currentContext.company.company_data.domain}
                 tier={currentContext.company.company_data.tier || 'B'}
+                // FIX #4: Job context for Tier A precision
+                jobId={currentContext.job?.id}
+                targetRole={currentContext.job?.title}
+                targetFunction={targetFunction || currentContext.company.company_data.industry}
+                // FIX #5: User location for external recruiter locality
+                userLocation={userLocation}
+                industry={currentContext.company.company_data.industry}
+                // Tier C startup detection - pass employee count if available
+                employeeCount={currentContext.company.company_data.employee_count}
+                isStartup={currentContext.company.company_data.is_startup}
               />
             </>
           )}

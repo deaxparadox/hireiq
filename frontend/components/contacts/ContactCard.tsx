@@ -10,12 +10,16 @@ import { Linkedin, Copy, CheckCircle, User, ExternalLink } from 'lucide-react';
 export interface Contact {
   id: string;
   full_name: string;
+  first_name?: string;
+  last_name?: string;
   current_title?: string;
   headline?: string;
   linkedin_url?: string;
   contact_type: string;
   contact_type_label: string;
   relevance_reason?: string;
+  why_them?: string;  // UX label from Perplexity feedback
+  seniority?: string;
 }
 
 interface ContactCardProps {
@@ -112,7 +116,7 @@ export default function ContactCard({ contact, className = '' }: ContactCardProp
             </p>
           )}
 
-          {/* Contact type badge + relevance reason */}
+          {/* Contact type badge + why_them UX label */}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             <span
               className={`
@@ -123,9 +127,10 @@ export default function ContactCard({ contact, className = '' }: ContactCardProp
               {contact.contact_type_label}
             </span>
 
-            {contact.relevance_reason && (
+            {/* Show why_them (preferred) or relevance_reason as fallback */}
+            {(contact.why_them || contact.relevance_reason) && (
               <span className="text-xs text-gray-500">
-                {contact.relevance_reason}
+                {contact.why_them || contact.relevance_reason}
               </span>
             )}
           </div>

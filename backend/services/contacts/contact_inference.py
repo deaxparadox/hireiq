@@ -9,6 +9,10 @@ Contact Type Mapping:
 - Tier B (skills match): 1 recruiter + 1 peer
 - Tier C startup: 1 founder + 1 external recruiter
 - Tier C established: 1 dept head + 1 external recruiter
+
+Fixes Applied:
+- FIX #4: Job context (job_id, target_role, target_function) for Tier A precision
+- FIX #5: User location for external recruiter locality
 """
 
 from dataclasses import dataclass
@@ -33,6 +37,7 @@ class ContactTypeSpec:
     count: int
     search_titles: tuple[str, ...]  # Titles to search for in Apollo/LinkedIn
     seniority_filter: Optional[str] = None  # Optional seniority constraint
+    why_them_template: str = ""  # UX label template (Perplexity feedback)
 
     def __post_init__(self):
         if self.count < 1:
@@ -90,16 +95,21 @@ def is_startup(company: Dict[str, Any]) -> bool:
     """
     Determine if company is a startup (founder-reachable).
 
-    Heuristics:
+    This affects Tier C contact suggestions:
+    - Startups: Returns founder/CEO contacts (founders are accessible)
+    - Established: Returns dept_head contacts (founders too senior to contact)
+
+    Heuristics (checked in order):
     1. Explicit company_type signals (startup, seed, series_a, series_b)
-    2. Employee count < 200
-    3. Size field indicates small company
+    2. Funding type signals (seed, series_a, angel, pre_seed)
+    3. Employee count < 200
+    4. Size field indicates small company
 
     Args:
-        company: Company data dict
+        company: Company data dict (may contain company_type, employee_count, size)
 
     Returns:
-        True if company appears to be a startup
+        True if company appears to be a startup, False otherwise (conservative default)
     """
     # Check explicit company type
     company_type = (company.get("company_type") or "").lower()
@@ -165,9 +175,12 @@ class ContactInferenceService:
         """
         Determine which contact types to fetch based on tier + company stage.
 
+        This method computes is_startup from company data. If you already have
+        the is_startup value pre-computed, use get_contact_types_direct() instead.
+
         Args:
             tier: Company tier (A, B, or C)
-            company: Company data dict
+            company: Company data dict (must have employee_count, company_type, etc.)
             user_target_role: User's target role (for peer matching)
 
         Returns:
@@ -179,12 +192,35 @@ class ContactInferenceService:
             Tier C (startup): 1 founder + 1 external recruiter
             Tier C (established): 1 dept head + 1 external recruiter
         """
+        startup_flag = is_startup(company) if tier == "C" else False
+        return self.get_contact_types_direct(tier, startup_flag, user_target_role)
+
+    def get_contact_types_direct(
+        self,
+        tier: Literal["A", "B", "C"],
+        is_startup: bool,
+        user_target_role: Optional[str] = None,
+    ) -> List[ContactTypeSpec]:
+        """
+        Determine which contact types to fetch using pre-computed is_startup flag.
+
+        Use this method when the is_startup value has already been computed
+        (e.g., from company_data passed through the service layer).
+
+        Args:
+            tier: Company tier (A, B, or C)
+            is_startup: Pre-computed flag indicating if company is a startup
+            user_target_role: User's target role (for peer matching)
+
+        Returns:
+            List of ContactTypeSpec with types and counts to fetch
+        """
         if tier == "A":
             return self._tier_a_contacts()
         elif tier == "B":
             return self._tier_b_contacts(user_target_role)
         else:  # Tier C
-            if is_startup(company):
+            if is_startup:
                 return self._tier_c_startup_contacts()
             else:
                 return self._tier_c_established_contacts()
@@ -196,12 +232,14 @@ class ContactInferenceService:
                 contact_type=ContactType.INTERNAL_RECRUITER,
                 count=2,
                 search_titles=CONTACT_SEARCH_PATTERNS[ContactType.INTERNAL_RECRUITER],
+                why_them_template="Recruiter for {function} roles",
             ),
             ContactTypeSpec(
                 contact_type=ContactType.HIRING_MANAGER,
                 count=1,
                 search_titles=CONTACT_SEARCH_PATTERNS[ContactType.HIRING_MANAGER],
                 seniority_filter="Manager,Director,VP",
+                why_them_template="Likely hiring for {target_role} role",
             ),
         ]
 
@@ -214,11 +252,13 @@ class ContactInferenceService:
                 contact_type=ContactType.INTERNAL_RECRUITER,
                 count=1,
                 search_titles=CONTACT_SEARCH_PATTERNS[ContactType.INTERNAL_RECRUITER],
+                why_them_template="Recruiter at {company}",
             ),
             ContactTypeSpec(
                 contact_type=ContactType.PEER,
                 count=1,
                 search_titles=peer_titles,
+                why_them_template="Works as {target_role} at {company}",
             ),
         ]
 
@@ -229,11 +269,13 @@ class ContactInferenceService:
                 contact_type=ContactType.FOUNDER,
                 count=1,
                 search_titles=CONTACT_SEARCH_PATTERNS[ContactType.FOUNDER],
+                why_them_template="Founder/CEO at {company}",
             ),
             ContactTypeSpec(
                 contact_type=ContactType.EXTERNAL_RECRUITER,
                 count=1,
                 search_titles=CONTACT_SEARCH_PATTERNS[ContactType.EXTERNAL_RECRUITER],
+                why_them_template="Tech recruiter in {location}",
             ),
         ]
 
@@ -245,13 +287,126 @@ class ContactInferenceService:
                 count=1,
                 search_titles=CONTACT_SEARCH_PATTERNS[ContactType.DEPT_HEAD],
                 seniority_filter="Director,VP,Head",
+                why_them_template="Leads {function} at {company}",
             ),
             ContactTypeSpec(
                 contact_type=ContactType.EXTERNAL_RECRUITER,
                 count=1,
                 search_titles=CONTACT_SEARCH_PATTERNS[ContactType.EXTERNAL_RECRUITER],
+                why_them_template="Tech recruiter in {location}",
             ),
         ]
+
+    def get_apollo_filters(
+        self,
+        contact_type: ContactType,
+        company_name: str,
+        company_domain: Optional[str] = None,
+        target_role: Optional[str] = None,       # FIX #4
+        target_function: Optional[str] = None,   # FIX #4: "Engineering", "Product", "Data"
+        user_location: Optional[str] = None,     # FIX #5
+        industry: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Convert contact type to Apollo API filters.
+
+        FIX #4: Uses target_role and target_function for hiring manager precision.
+        FIX #5: Uses user_location for external recruiter locality.
+
+        Args:
+            contact_type: Type of contact to search for
+            company_name: Company name
+            company_domain: Company domain (more reliable than name)
+            target_role: User's target job role
+            target_function: Target department (Engineering, Product, etc.)
+            user_location: User's location for external recruiter locality
+            industry: Industry for external recruiter search
+
+        Returns:
+            Dict of Apollo API filter parameters
+        """
+        # Base filter - prefer domain for accuracy
+        base: Dict[str, Any] = {}
+        if company_domain:
+            base["organization_domain"] = company_domain
+        elif company_name:
+            base["organization_name"] = company_name
+
+        if contact_type == ContactType.INTERNAL_RECRUITER:
+            return {
+                **base,
+                "person_titles": [
+                    "Recruiter", "Talent Acquisition", "TA",
+                    "HR Business Partner", "People Operations",
+                    "Head of Talent", "Recruiting Manager"
+                ],
+            }
+
+        elif contact_type == ContactType.HIRING_MANAGER:
+            # FIX #4: Use target_role and target_function for precision
+            titles = []
+            if target_function:
+                titles.extend([
+                    f"Head of {target_function}",
+                    f"Director of {target_function}",
+                    f"{target_function} Manager",
+                    f"VP {target_function}",
+                ])
+            if target_role:
+                titles.extend([
+                    f"{target_role} Manager",
+                    f"Senior {target_role}",
+                    f"Lead {target_role}",
+                ])
+            if not titles:
+                titles = ["Engineering Manager", "Director", "Team Lead"]
+            return {
+                **base,
+                "person_titles": titles,
+                "person_seniorities": ["manager", "director", "vp"],
+            }
+
+        elif contact_type == ContactType.PEER:
+            titles = [target_role] if target_role else ["Engineer", "Developer"]
+            return {
+                **base,
+                "person_titles": titles,
+                "person_seniorities": ["entry", "senior"],
+            }
+
+        elif contact_type == ContactType.FOUNDER:
+            return {
+                **base,
+                "person_titles": ["CEO", "CTO", "Founder", "Co-Founder", "Chief"],
+                "person_seniorities": ["c_suite", "founder", "owner"],
+            }
+
+        elif contact_type == ContactType.DEPT_HEAD:
+            titles = []
+            if target_function:
+                titles = [f"Head of {target_function}", f"VP {target_function}"]
+            else:
+                titles = ["Head of", "VP", "Director"]
+            return {
+                **base,
+                "person_titles": titles,
+                "person_seniorities": ["vp", "director", "c_suite"],
+            }
+
+        elif contact_type == ContactType.EXTERNAL_RECRUITER:
+            # FIX #5: Add user_location for locality
+            filters: Dict[str, Any] = {
+                "person_titles": [
+                    "Recruiter", "Executive Search", "Headhunter",
+                    "Talent Partner", "Staffing"
+                ],
+                "keywords": industry or "technology",
+            }
+            if user_location:
+                filters["person_locations"] = [user_location]
+            return filters
+
+        return base
 
     def get_linkedin_search_url(
         self,
