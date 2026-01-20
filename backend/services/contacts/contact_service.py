@@ -3,18 +3,22 @@ Contact Service - CRUD operations for company_contacts table.
 
 Handles:
 - Fetching cached contacts for a company
-- Storing new contacts (from Apollo or manual entry)
+- Storing new contacts (from Apollo, Prospeo, or manual entry)
 - Cache expiration (30-day TTL)
 - LinkedIn search URL generation as fallback
 
-Phase 1 (MVP): Apollo-first with LinkedIn fallback
-Phase 2: Email reveal, interaction tracking
+Waterfall Enrichment Strategy:
+1. Check cache first
+2. Try Apollo (primary source)
+3. Try Prospeo (secondary source / fallback)
+4. LinkedIn Boolean search (fallback when APIs fail)
 
 Fixes Applied:
 - FIX #2: Layered deduplication (apollo_person_id primary, dedupe_key fallback)
 - FIX #3: Cache lookup by company_id, not company_name
 - FIX #4: Job context for Tier A precision
 - FIX #5: User location for external recruiter locality
+- FIX #6: Waterfall enrichment (Apollo → Prospeo → LinkedIn)
 """
 
 import logging
@@ -24,6 +28,7 @@ from typing import List, Dict, Any, Optional, Literal
 
 from .contact_inference import ContactType, ContactInferenceService
 from .apollo_client import ApolloClient, ApolloContact, get_apollo_client
+from .prospeo_client import ProspeoClient, ProspeoContact, get_prospeo_client
 from .linkedin_fallback import LinkedInFallback, LinkedInSearch, get_linkedin_fallback
 
 logger = logging.getLogger(__name__)
@@ -45,6 +50,8 @@ class Contact:
     seniority: Optional[str] = None
     current_department: Optional[str] = None
     apollo_person_id: Optional[str] = None  # FIX #2: For deduplication
+    prospeo_person_id: Optional[str] = None  # FIX #6: Prospeo waterfall support
+    source_provider: Optional[str] = None  # "apollo", "prospeo", "manual"
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dict for API response (excluding None values)."""
@@ -57,11 +64,12 @@ class ContactsResponse:
     company_name: str
     company_id: Optional[str]  # FIX #3: Include company_id in response
     contacts: List[Contact]
-    source: Literal["cache", "apollo", "linkedin_fallback"]
+    source: Literal["cache", "apollo", "prospeo", "linkedin_fallback"]  # FIX #6: Added prospeo
     cached_at: Optional[str]
     expires_at: Optional[str]
     linkedin_searches: Optional[List[Dict[str, str]]] = None  # Multiple targeted searches
     fallback_reason: Optional[str] = None
+    waterfall_tried: Optional[List[str]] = None  # FIX #6: Track which sources were tried
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dict for API response."""
@@ -80,6 +88,8 @@ class ContactsResponse:
             result["linkedin_searches"] = self.linkedin_searches
         if self.fallback_reason:
             result["fallback_reason"] = self.fallback_reason
+        if self.waterfall_tried:
+            result["waterfall_tried"] = self.waterfall_tried
         return result
 
 
@@ -108,6 +118,7 @@ class ContactService:
     def __init__(self):
         self._inference = ContactInferenceService()
         self._apollo = get_apollo_client()
+        self._prospeo = get_prospeo_client()  # FIX #6: Waterfall secondary source
         self._linkedin = get_linkedin_fallback()
 
     async def get_contacts_for_company(
@@ -194,13 +205,18 @@ class ContactService:
                     exc_info=True
                 )
 
-        # Cache miss - try Apollo
+        # Cache miss - try waterfall: Apollo → Prospeo → LinkedIn
         logger.info(f"CONTACTS_CACHE_MISS company_id={company_id} name={company_name} tier={tier}")
 
-        # Track reason for potential fallback (helps debugging)
+        # Track which sources were tried for debugging
+        waterfall_tried = []
         fallback_reason = None
 
+        # ========================================
+        # WATERFALL STEP 1: Try Apollo (primary)
+        # ========================================
         if self._apollo.is_available():
+            waterfall_tried.append("apollo")
             try:
                 apollo_contacts = await self._fetch_from_apollo(
                     company_name=company_name,
@@ -216,12 +232,13 @@ class ContactService:
                 if apollo_contacts:
                     # Store in cache (non-blocking - don't fail if cache write fails)
                     if db_auth_manager.is_available():
-                        await self._store_apollo_contacts(
+                        await self._store_contacts_to_cache(
                             db_auth_manager.supabase,
                             company_id=company_id,
                             company_name=company_name,
                             contacts=apollo_contacts,
                             tier=tier,
+                            source_provider="apollo",
                         )
 
                     return ContactsResponse(
@@ -231,30 +248,83 @@ class ContactService:
                         source="apollo",
                         cached_at=datetime.now(timezone.utc).isoformat(),
                         expires_at=None,
+                        waterfall_tried=waterfall_tried,
                     )
                 else:
-                    # Apollo returned empty results - log for debugging
                     fallback_reason = f"Apollo returned no contacts for {company_name}"
                     logger.warning(
                         f"APOLLO_EMPTY_RESULTS company={company_name} tier={tier} "
-                        f"domain={company_domain} target_role={target_role}"
+                        f"domain={company_domain} - trying Prospeo"
                     )
 
             except Exception as e:
-                # Include stack trace for debugging production issues
                 fallback_reason = f"Apollo API error: {str(e)}"
                 logger.error(
-                    f"APOLLO_FETCH_ERROR company={company_name} tier={tier} error={e}",
-                    exc_info=True  # Includes stack trace
+                    f"APOLLO_FETCH_ERROR company={company_name} tier={tier} error={e} - trying Prospeo",
+                    exc_info=True
                 )
         else:
-            # Apollo client not configured (no API key)
             fallback_reason = "Apollo API key not configured"
-            logger.warning(
-                f"APOLLO_UNAVAILABLE company={company_name} - API key not set, using LinkedIn fallback"
-            )
+            logger.info(f"APOLLO_UNAVAILABLE company={company_name} - trying Prospeo")
 
-        # Apollo failed or unavailable - return LinkedIn fallback
+        # ========================================
+        # WATERFALL STEP 2: Try Prospeo (secondary)
+        # ========================================
+        if self._prospeo.is_available():
+            waterfall_tried.append("prospeo")
+            try:
+                prospeo_contacts = await self._fetch_from_prospeo(
+                    company_name=company_name,
+                    company_domain=company_domain,
+                    tier=tier,
+                    is_startup=is_startup,
+                    target_role=target_role,
+                    target_function=target_function,
+                    user_location=user_location,
+                    industry=industry,
+                )
+
+                if prospeo_contacts:
+                    # Store in cache
+                    if db_auth_manager.is_available():
+                        await self._store_contacts_to_cache(
+                            db_auth_manager.supabase,
+                            company_id=company_id,
+                            company_name=company_name,
+                            contacts=prospeo_contacts,
+                            tier=tier,
+                            source_provider="prospeo",
+                        )
+
+                    return ContactsResponse(
+                        company_name=company_name,
+                        company_id=company_id,
+                        contacts=prospeo_contacts,
+                        source="prospeo",
+                        cached_at=datetime.now(timezone.utc).isoformat(),
+                        expires_at=None,
+                        waterfall_tried=waterfall_tried,
+                    )
+                else:
+                    fallback_reason = f"Prospeo also returned no contacts for {company_name}"
+                    logger.warning(
+                        f"PROSPEO_EMPTY_RESULTS company={company_name} tier={tier} "
+                        f"domain={company_domain} - falling back to LinkedIn"
+                    )
+
+            except Exception as e:
+                fallback_reason = f"Prospeo API error: {str(e)}"
+                logger.error(
+                    f"PROSPEO_FETCH_ERROR company={company_name} tier={tier} error={e} - falling back to LinkedIn",
+                    exc_info=True
+                )
+        else:
+            logger.info(f"PROSPEO_UNAVAILABLE company={company_name} - falling back to LinkedIn")
+
+        # ========================================
+        # WATERFALL STEP 3: LinkedIn fallback
+        # ========================================
+        waterfall_tried.append("linkedin_fallback")
         return self._create_fallback_response(
             company_name=company_name,
             company_id=company_id,
@@ -264,7 +334,8 @@ class ContactService:
             target_function=target_function,
             user_location=user_location,
             industry=industry,
-            reason=fallback_reason or "Unknown error",
+            reason=fallback_reason or "All API sources failed",
+            waterfall_tried=waterfall_tried,
         )
 
     async def _fetch_from_apollo(
@@ -351,10 +422,152 @@ class ContactService:
                     seniority=apollo_contact.seniority,
                     current_department=apollo_contact.departments[0] if apollo_contact.departments else None,
                     apollo_person_id=apollo_contact.apollo_person_id,
+                    source_provider="apollo",
                 )
                 all_contacts.append(contact)
 
         return all_contacts
+
+    async def _fetch_from_prospeo(
+        self,
+        company_name: str,
+        company_domain: Optional[str],
+        tier: str,
+        is_startup: bool,
+        target_role: Optional[str],
+        target_function: Optional[str],
+        user_location: Optional[str],
+        industry: Optional[str],
+    ) -> List[Contact]:
+        """
+        Fetch contacts from Prospeo based on tier and company stage.
+
+        FIX #6: Waterfall secondary source - called when Apollo fails/empty.
+
+        Args:
+            company_name: Company name for Prospeo search
+            company_domain: Company domain (more reliable for Prospeo matching)
+            tier: Company tier (A, B, C) determines contact types
+            is_startup: Pre-computed startup flag for Tier C routing
+            target_role: User's target role for hiring manager precision
+            target_function: Target department (Engineering, Product, etc.)
+            user_location: User's location for external recruiter locality
+            industry: Industry for external recruiter search
+
+        Returns:
+            List of Contact objects from Prospeo, empty list if no results
+        """
+        # Get contact type specifications based on tier
+        contact_specs = self._inference.get_contact_types_direct(
+            tier=tier,
+            is_startup=is_startup,
+            user_target_role=target_role,
+        )
+
+        all_contacts = []
+
+        for spec in contact_specs:
+            # Map contact type to Prospeo department filter
+            departments = self._get_prospeo_departments(spec.contact_type, target_function)
+            seniorities = self._get_prospeo_seniorities(spec.contact_type)
+
+            # Prospeo search - prefer domain over name
+            prospeo_results = await self._prospeo.search_people(
+                company_domains=[company_domain] if company_domain else None,
+                company_names=[company_name] if not company_domain else None,
+                person_departments=departments,
+                person_seniorities=seniorities,
+                person_locations=[user_location] if user_location else None,
+                page=1,
+            )
+
+            # Convert Prospeo results to Contact objects
+            for prospeo_contact in prospeo_results[:spec.count]:
+                # Generate "why them" label
+                why_them = spec.why_them_template.format(
+                    function=target_function or "Engineering",
+                    target_role=target_role or "this",
+                    company=company_name or "Unknown",
+                    location=user_location or "your area",
+                )
+
+                contact = Contact(
+                    id="",  # Will be set by DB
+                    full_name=prospeo_contact.full_name,
+                    first_name=prospeo_contact.first_name,
+                    last_name=prospeo_contact.last_name,
+                    current_title=prospeo_contact.title,
+                    headline=None,  # Prospeo doesn't return headline in search
+                    linkedin_url=prospeo_contact.linkedin_url,
+                    contact_type=spec.contact_type.value,
+                    relevance_reason=why_them,
+                    why_them=why_them,
+                    seniority=prospeo_contact.seniority,
+                    current_department=None,  # Would need enrichment
+                    prospeo_person_id=prospeo_contact.prospeo_person_id,
+                    source_provider="prospeo",
+                )
+                all_contacts.append(contact)
+
+        return all_contacts
+
+    def _get_prospeo_departments(
+        self,
+        contact_type: ContactType,
+        target_function: Optional[str] = None,
+    ) -> List[str]:
+        """Map contact type to Prospeo department values."""
+        # Map contact types to Prospeo departments
+        department_map = {
+            ContactType.INTERNAL_RECRUITER: ["Recruiting & Talent Acquisition"],
+            ContactType.HIRING_MANAGER: self._function_to_departments(target_function),
+            ContactType.PEER: self._function_to_departments(target_function),
+            ContactType.DEPT_HEAD: self._function_to_departments(target_function),
+            ContactType.FOUNDER: ["C-Suite"],
+            ContactType.EXTERNAL_RECRUITER: ["Recruiting & Talent Acquisition"],
+        }
+        return department_map.get(contact_type, ["Human Resources"])
+
+    def _function_to_departments(self, target_function: Optional[str]) -> List[str]:
+        """Convert target function to Prospeo department values."""
+        if not target_function:
+            return ["Engineering & Technical"]
+
+        function_lower = target_function.lower()
+        if "engineer" in function_lower or "technical" in function_lower or "software" in function_lower:
+            return ["Engineering & Technical", "Software Development"]
+        elif "product" in function_lower:
+            return ["Product Management", "Product Development"]
+        elif "design" in function_lower:
+            return ["All Design", "Graphic / Visual / Brand Design"]
+        elif "data" in function_lower:
+            return ["Data Science & Analysis", "Business Intelligence"]
+        elif "sales" in function_lower:
+            return ["Sales", "Business Development"]
+        elif "marketing" in function_lower:
+            return ["Marketing"]
+        elif "finance" in function_lower:
+            return ["Finance & Banking", "Accounting"]
+        elif "hr" in function_lower or "people" in function_lower:
+            return ["Human Resources"]
+        else:
+            return ["Engineering & Technical"]
+
+    def _get_prospeo_seniorities(self, contact_type: ContactType) -> Optional[List[str]]:
+        """Map contact type to Prospeo seniority filter.
+
+        Valid Prospeo seniority values:
+        - Founder/Owner, C-Suite, Partner, Vice President, Head, Director, Manager, Senior, Entry, Intern
+        """
+        seniority_map = {
+            ContactType.INTERNAL_RECRUITER: ["Manager", "Senior"],
+            ContactType.HIRING_MANAGER: ["Manager", "Director"],
+            ContactType.PEER: ["Senior", "Entry"],
+            ContactType.DEPT_HEAD: ["Director", "Vice President", "Head"],
+            ContactType.FOUNDER: ["Founder/Owner", "C-Suite"],
+            ContactType.EXTERNAL_RECRUITER: None,  # Don't filter - external recruiters vary
+        }
+        return seniority_map.get(contact_type)
 
     async def _get_cached_contacts(
         self,
@@ -472,16 +685,19 @@ class ContactService:
             logger.warning(f"Error storing contact: {e}")
             return False
 
-    async def _store_apollo_contacts(
+    async def _store_contacts_to_cache(
         self,
         supabase,
         company_id: Optional[str],
         company_name: str,
         contacts: List[Contact],
         tier: str,
+        source_provider: str = "apollo",
     ) -> int:
         """
-        Store Apollo contacts in cache with FIX #2 deduplication.
+        Store contacts in cache with FIX #2 deduplication.
+
+        FIX #6: Unified storage for both Apollo and Prospeo contacts.
 
         Args:
             supabase: Supabase client
@@ -489,6 +705,7 @@ class ContactService:
             company_name: Company name
             contacts: List of Contact objects
             tier: Tier these contacts are for
+            source_provider: "apollo" or "prospeo"
 
         Returns:
             Number of contacts stored
@@ -509,17 +726,25 @@ class ContactService:
                 "relevance_tier": tier,
                 "relevance_reason": contact.relevance_reason,
                 "why_them": contact.why_them,
-                "source_provider": "apollo",
+                "source_provider": source_provider,
                 "apollo_person_id": contact.apollo_person_id,
-                "apollo_fetched_at": datetime.now(timezone.utc).isoformat(),
+                "prospeo_person_id": contact.prospeo_person_id,
             }
 
+            # Add timestamp based on source
+            if source_provider == "apollo":
+                insert_data["apollo_fetched_at"] = datetime.now(timezone.utc).isoformat()
+            elif source_provider == "prospeo":
+                insert_data["prospeo_fetched_at"] = datetime.now(timezone.utc).isoformat()
+
+            # Use appropriate person_id for deduplication
+            person_id = contact.apollo_person_id or contact.prospeo_person_id
             if await self._store_contact_to_db(
-                supabase, insert_data, company_id, contact.apollo_person_id
+                supabase, insert_data, company_id, person_id
             ):
                 stored += 1
 
-        logger.info(f"CONTACTS_STORED company={company_name} source=apollo count={stored}")
+        logger.info(f"CONTACTS_STORED company={company_name} source={source_provider} count={stored}")
         return stored
 
     async def store_contacts(
@@ -593,9 +818,12 @@ class ContactService:
         user_location: Optional[str],
         industry: Optional[str],
         reason: str,
+        waterfall_tried: Optional[List[str]] = None,
     ) -> ContactsResponse:
         """
         Create a response with LinkedIn Boolean search fallback.
+
+        FIX #6: Called after waterfall exhausts Apollo and Prospeo.
 
         Uses LinkedInFallback to generate multiple targeted search URLs
         based on tier and contact types.
@@ -631,6 +859,7 @@ class ContactService:
             expires_at=None,
             linkedin_searches=linkedin_searches,
             fallback_reason=reason,
+            waterfall_tried=waterfall_tried,
         )
 
     def get_contact_type_label(self, contact_type: str) -> str:

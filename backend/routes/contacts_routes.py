@@ -82,11 +82,12 @@ class ContactsListResponse(BaseModel):
     company_name: str
     company_id: Optional[str] = None  # FIX #3
     contacts: List[ContactResponse]
-    source: Literal["cache", "apollo", "linkedin_fallback"]
+    source: Literal["cache", "apollo", "prospeo", "linkedin_fallback"]  # FIX #6: Added prospeo
     cached_at: Optional[str] = None
     expires_at: Optional[str] = None
     linkedin_searches: Optional[List[LinkedInSearchResponse]] = None  # FIX #6: Multiple searches
     fallback_reason: Optional[str] = None
+    waterfall_tried: Optional[List[str]] = None  # FIX #6: Track which sources were tried
 
 
 class SeedContactRequest(BaseModel):
@@ -152,6 +153,7 @@ def _convert_to_api_response(
         expires_at=response.expires_at,
         linkedin_searches=linkedin_searches,
         fallback_reason=response.fallback_reason,
+        waterfall_tried=response.waterfall_tried,  # FIX #6
     )
 
 
