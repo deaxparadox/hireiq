@@ -133,14 +133,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     setProfileData(initialData);
   }, [currentProfile]);
 
-  // Handle field change
-  const handleFieldChange = (fieldKey: string, value: string) => {
+  // Handle field change - accepts strings, numbers, and arrays (for resume fields)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleFieldChange = (fieldKey: string, value: any) => {
     // Convert rating fields to integers
-    if (fieldKey.endsWith('_priority')) {
+    if (fieldKey.endsWith('_priority') && typeof value === 'string') {
       const finalValue = parseInt(value, 10);
       setProfileData(prev => ({ ...prev, [fieldKey]: finalValue }));
     }
-    // Default string handling
+    // Default handling for strings and arrays
     else {
       setProfileData(prev => ({ ...prev, [fieldKey]: value }));
     }

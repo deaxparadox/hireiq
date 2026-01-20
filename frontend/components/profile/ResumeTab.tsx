@@ -57,7 +57,9 @@ interface PublishedWork {
 }
 
 interface ResumeTabProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   profileData: Record<string, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onFieldChange: (key: string, value: any) => void;
 }
 
@@ -69,30 +71,49 @@ const currentYear = new Date().getFullYear();
 const yearOptions = ['Select year', ...Array.from({ length: 50 }, (_, i) => (currentYear - i).toString()), 'Present'];
 
 const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => {
-  // Helper to get array data with defaults - filter out incomplete entries and ensure IDs
+  // Local state for skills input to allow free typing with spaces
+  const [skillsInput, setSkillsInput] = React.useState<string>('');
+  const [skillsInitialized, setSkillsInitialized] = React.useState(false);
+
+  // Initialize skills input from profile data
+  React.useEffect(() => {
+    if (!skillsInitialized && profileData.resume_skills) {
+      const skills = profileData.resume_skills as string[];
+      setSkillsInput(skills.join(', '));
+      setSkillsInitialized(true);
+    }
+  }, [profileData.resume_skills, skillsInitialized]);
+
+  // Helper to get array data with defaults - ensure IDs exist
   const getEducation = (): Education[] => {
     const education = profileData.resume_education || [];
-    // Only show education entries that have BOTH degree AND school filled
-    // This prevents auto-showing incomplete database entries
-    return education
-      .filter((edu: any) => {
-        const hasSchool = edu.school && edu.school.trim();
-        const hasDegree = edu.degree && edu.degree.trim();
-        // Require both school and degree to display the entry
-        return hasSchool && hasDegree;
-      })
-      .map((edu: any) => ({
-        ...edu,
-        id: edu.id || generateId() // Ensure every entry has an ID
-      }));
+    // Map entries and ensure IDs exist - don't filter here so new empty entries show
+    return education.map((edu: any) => ({
+      ...edu,
+      id: edu.id || generateId()
+    }));
   };
-  const getWorkExperience = (): WorkExperience[] => profileData.resume_work_experience || [];
-  const getCertifications = (): Certification[] => profileData.resume_certifications || [];
-  const getSkills = (): string[] => profileData.resume_skills || [];
-  const getProjects = (): Project[] => profileData.resume_projects || [];
+  const getWorkExperience = (): WorkExperience[] => {
+    const work = profileData.resume_work_experience || [];
+    return work.map((w: any) => ({ ...w, id: w.id || generateId() }));
+  };
+  const getCertifications = (): Certification[] => {
+    const certs = profileData.resume_certifications || [];
+    return certs.map((c: any) => ({ ...c, id: c.id || generateId() }));
+  };
+  const getProjects = (): Project[] => {
+    const projects = profileData.resume_projects || [];
+    return projects.map((p: any) => ({ ...p, id: p.id || generateId() }));
+  };
   const getLanguages = (): string[] => profileData.resume_languages || [];
-  const getAchievements = (): Achievement[] => profileData.resume_achievements || [];
-  const getPublishedWorks = (): PublishedWork[] => profileData.resume_published_works || [];
+  const getAchievements = (): Achievement[] => {
+    const achievements = profileData.resume_achievements || [];
+    return achievements.map((a: any) => ({ ...a, id: a.id || generateId() }));
+  };
+  const getPublishedWorks = (): PublishedWork[] => {
+    const works = profileData.resume_published_works || [];
+    return works.map((w: any) => ({ ...w, id: w.id || generateId() }));
+  };
   const getInterests = (): string[] => profileData.resume_interests || [];
 
   // Education handlers
@@ -163,10 +184,20 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
     onFieldChange('resume_certifications', getCertifications().filter(cert => cert.id !== id));
   };
 
-  // Skills handlers
-  const handleSkillsChange = (value: string) => {
-    const skills = value.split(',').map(s => s.trim()).filter(s => s);
+  // Skills handlers - use local state to allow free typing with spaces
+  const handleSkillsInputChange = (value: string) => {
+    setSkillsInput(value);
+  };
+
+  // Convert to array only on blur (when user leaves the field)
+  const handleSkillsBlur = () => {
+    const skills = skillsInput.split(',').map(s => s.trim()).filter(s => s);
     onFieldChange('resume_skills', skills);
+  };
+
+  // Get skills for display (tags below input)
+  const getSkillsArray = (): string[] => {
+    return skillsInput.split(',').map(s => s.trim()).filter(s => s);
   };
 
   // Project handlers
@@ -610,13 +641,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
           <input
             type="text"
             className={inputClass}
-            value={getSkills().join(', ')}
-            onChange={(e) => handleSkillsChange(e.target.value)}
+            value={skillsInput}
+            onChange={(e) => handleSkillsInputChange(e.target.value)}
+            onBlur={handleSkillsBlur}
             placeholder="Project Management, Data Analysis, Leadership, Python..."
           />
-          {getSkills().length > 0 && (
+          {getSkillsArray().length > 0 && (
             <div className="flex flex-wrap gap-2 mt-3">
-              {getSkills().map((skill, index) => (
+              {getSkillsArray().map((skill, index) => (
                 <span
                   key={index}
                   className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium"

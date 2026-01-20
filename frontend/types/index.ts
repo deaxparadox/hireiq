@@ -105,14 +105,51 @@ export interface ProfileData {
   current_role?: string;
   resume_full_name?: string;
   resume_email?: string;
-  resume_education?: string;
-  resume_work_experience?: string;
-  resume_skills?: string;
-  resume_certifications?: string;
+  resume_education?: Array<{
+    id: string;
+    school: string;
+    degree: string;
+    major?: string;
+    startYear?: string;
+    endYear?: string;
+    gpa?: string;
+  }>;
+  resume_work_experience?: Array<{
+    id: string;
+    company: string;
+    role: string;
+    startYear?: string;
+    endYear?: string;
+    city?: string;
+    country?: string;
+    description?: string;
+  }>;
+  resume_skills?: string[];
+  resume_certifications?: Array<{ id: string; name: string }>;
+  resume_projects?: Array<{
+    id: string;
+    name: string;
+    description?: string;
+    technologies?: string;
+    url?: string;
+  }>;
+  resume_languages?: string[];
+  resume_achievements?: Array<{
+    id: string;
+    title: string;
+    description?: string;
+  }>;
+  resume_published_works?: Array<{
+    id: string;
+    title: string;
+    url?: string;
+  }>;
+  resume_interests?: string[];
 
   // Allow additional fields for backwards compatibility
-  // This can be removed once all profile fields are known and typed
-  [key: string]: string | number | undefined;
+  // Updated to support arrays for resume fields
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
 }
 
 /**
