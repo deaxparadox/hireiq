@@ -322,7 +322,7 @@ export default function EmailDraftPanel({ contact, company, job, onClose }: Emai
                 onClick={() => handleToneChange('direct')}
                 className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                   tone === 'direct'
-                    ? 'bg-gray-900 text-white border-gray-900'
+                    ? 'bg-blue-600 text-white border-blue-600'
                     : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
                 }`}
               >
@@ -332,7 +332,7 @@ export default function EmailDraftPanel({ contact, company, job, onClose }: Emai
                 onClick={() => handleToneChange('warm')}
                 className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                   tone === 'warm'
-                    ? 'bg-gray-900 text-white border-gray-900'
+                    ? 'bg-blue-600 text-white border-blue-600'
                     : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
                 }`}
               >

@@ -273,29 +273,33 @@ class EmailDraftService:
         """
         logger.warning(f"EMAIL_DRAFT_FALLBACK for {context.company.name}")
 
-        first_name = context.get_contact_first_name()
+        contact_first_name = context.get_contact_first_name()
         user_name = context.user.name or "[Your name]"
+        # Extract first name only for sign-off
+        sender_first_name = user_name.split()[0] if user_name and user_name != "[Your name]" else user_name
         current_role = context.user.current_role or "in a similar field"
 
         if context.job:
             subject = f"Question about {context.job.job_title} at {context.company.name}"
-            body = f"""Hi {first_name},
+            body = f"""Hi {contact_first_name},
 
 Saw {context.anchor_detail} - looks like a good fit for my background. I'm currently {current_role}.
 
 Got 15 minutes for a quick call? Would be great to hear your perspective.
 
-{user_name}"""
+Best regards,
+{sender_first_name}"""
         else:
             subject = f"Quick question about {context.company.name}"
             target_role = context.user.target_role or "similar"
-            body = f"""Hi {first_name},
+            body = f"""Hi {contact_first_name},
 
 I'm looking at {target_role} roles and {context.company.name} stood out - specifically {context.anchor_detail}.
 
 Open to a brief chat? Would love to hear about your experience there.
 
-{user_name}"""
+Best regards,
+{sender_first_name}"""
 
         return {
             "subject": subject[:60],

@@ -706,7 +706,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
             {/* Email Draft Panel - shown when a contact is selected */}
             {selectedContactForEmail && currentNetworkingContext?.company && (
-              <div className="min-w-[350px] max-w-[400px]">
+              <div className="flex-1 min-w-[380px]">
                 <EmailDraftPanel
                   contact={{
                     id: selectedContactForEmail.id,

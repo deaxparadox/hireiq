@@ -61,6 +61,11 @@ BANNED_PHRASES = [
     "piqued my interest",
     "resonates with",
     "compelling",
+    # Placeholder markers - never include these
+    "[Your Company Name]",
+    "[Your Name]",
+    "[your company]",
+    "[company name]",
 ]
 
 
@@ -103,10 +108,20 @@ TONE: {tone_instruction}
 
 IMPORTANT: Write like a real person would - casual but professional. The email should feel like it was written quickly by someone who knows what they want, not carefully crafted by AI.
 
+FORMAT REQUIREMENTS:
+1. Start with "Hi [First name]," followed by a BLANK LINE before the body
+2. Never mention "[Your Company Name]" or any placeholder - just describe the role/experience without naming the company if unknown
+3. End with "Best regards," or "Best," followed by a new line and then ONLY the sender's first name (not full name)
+
 OUTPUT FORMAT (exactly this format):
 SUBJECT: [max 60 chars, specific to this role]
 ---
-[70-120 word email body ending with sender's first name only]
+Hi [Contact first name],
+
+[Body paragraph - 70-120 words total]
+
+Best regards,
+[Sender first name]
 """
 
 
@@ -129,10 +144,20 @@ APPROACH: Be genuinely curious about their work or team. Don't pretend you found
 
 IMPORTANT: Write like a real person would - casual but professional. The email should feel like it was written quickly by someone who knows what they want, not carefully crafted by AI.
 
+FORMAT REQUIREMENTS:
+1. Start with "Hi [First name]," followed by a BLANK LINE before the body
+2. Never mention "[Your Company Name]" or any placeholder - just describe the role/experience without naming the company if unknown
+3. End with "Best regards," or "Best," followed by a new line and then ONLY the sender's first name (not full name)
+
 OUTPUT FORMAT (exactly this format):
 SUBJECT: [max 60 chars]
 ---
-[70-120 word email body ending with sender's first name only]
+Hi [Contact first name],
+
+[Body paragraph - 70-120 words total]
+
+Best regards,
+[Sender first name]
 """
 
 
