@@ -7,6 +7,8 @@ import { useAuth } from '../../hooks/useAuth';
 import KanbanCompanyList from './KanbanCompanyList';
 import KanbanNetworkingPanel from './KanbanNetworkingPanel';
 import type { InlineJob } from './InlineJobCard';
+import { EmailDraftPanel } from '../engage';
+import type { Contact } from '../contacts';
 
 interface SavedCompany {
   id: string;
@@ -20,6 +22,7 @@ interface SavedCompany {
     size?: string;
     description?: string;
     website?: string;
+    domain?: string;
     employee_count?: string;
     match_reasons?: string[];
     positioning_advice?: string[];
@@ -32,6 +35,7 @@ interface SavedCompany {
     matching_job_count?: number;
     has_open_jobs?: boolean;
     origin?: 'chat' | 'matches';
+    is_startup?: boolean;
   };
   chat_id: string;
   search_context: {
@@ -88,6 +92,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     job: InlineJob | null;
     isSpeculative: boolean; // true for [Connect Anyway] without a job
   } | null>(null);
+
+  // Email draft state
+  const [selectedContactForEmail, setSelectedContactForEmail] = useState<Contact | null>(null);
 
   const { session } = useAuth();
 
@@ -509,6 +516,18 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     setNetworkingGuidance([]);
     setConnectEngageError(null);
     setCurrentNetworkingContext(null);
+    setSelectedContactForEmail(null); // Also clear email draft
+  };
+
+  // Handle draft email request from contact card
+  const handleDraftEmail = (contact: Contact) => {
+    console.log('📧 Draft Email clicked:', contact.full_name);
+    setSelectedContactForEmail(contact);
+  };
+
+  // Close email draft panel
+  const handleCloseEmailDraft = () => {
+    setSelectedContactForEmail(null);
   };
 
   // Remove individual networking guidance item
@@ -682,7 +701,41 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
                   }
                 }
               }}
+              onDraftEmail={handleDraftEmail}
             />
+
+            {/* Email Draft Panel - shown when a contact is selected */}
+            {selectedContactForEmail && currentNetworkingContext?.company && (
+              <div className="min-w-[350px] max-w-[400px]">
+                <EmailDraftPanel
+                  contact={{
+                    id: selectedContactForEmail.id,
+                    full_name: selectedContactForEmail.full_name,
+                    current_title: selectedContactForEmail.current_title,
+                    contact_type: selectedContactForEmail.contact_type,
+                    email: selectedContactForEmail.email,
+                    linkedin_url: selectedContactForEmail.linkedin_url,
+                  }}
+                  company={{
+                    company_id: currentNetworkingContext.company.company_id,
+                    name: currentNetworkingContext.company.company_data.name,
+                    domain: currentNetworkingContext.company.company_data.domain,
+                    industry: currentNetworkingContext.company.company_data.industry,
+                    location: currentNetworkingContext.company.company_data.location,
+                    tier: currentNetworkingContext.company.company_data.tier || 'B',
+                    // Note: match_reasons are user-centric (why matched), signals should be company-centric
+                    // TODO: Add dedicated company signals field (e.g., funding, growth, news) for better personalization
+                    signals: currentNetworkingContext.company.company_data.match_reasons || [],
+                  }}
+                  job={currentNetworkingContext.job ? {
+                    job_id: currentNetworkingContext.job.id,
+                    title: currentNetworkingContext.job.title,
+                    description: currentNetworkingContext.job.description,
+                  } : undefined}
+                  onClose={handleCloseEmailDraft}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>

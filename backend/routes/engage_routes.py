@@ -1,0 +1,170 @@
+"""
+Engage routes - Email draft generation for Connect & Engage.
+
+Provides endpoints for generating personalized outreach emails.
+HTTP layer only - business logic lives in services.
+
+Endpoints:
+- POST /api/engage/email-draft - Generate email draft for a contact
+"""
+
+import logging
+from typing import Optional, List, Literal
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, Field
+
+from services.engage.email_draft_service import EmailDraftService
+from middleware.auth import get_current_user
+
+logger = logging.getLogger(__name__)
+
+# Initialize router
+router = APIRouter(prefix="/api/engage", tags=["engage"])
+
+
+# ============================================
+# REQUEST/RESPONSE MODELS
+# ============================================
+
+class ContactInput(BaseModel):
+    """Contact information for email draft."""
+    name: str = Field(..., description="Contact's full name")
+    title: Optional[str] = Field(None, description="Contact's job title")
+    contact_type: str = Field(..., description="Type: hiring_manager, recruiter, peer, founder, etc.")
+    email: Optional[str] = Field(None, description="Contact's email address")
+    linkedin_url: Optional[str] = Field(None, description="Contact's LinkedIn URL")
+
+
+class JobInput(BaseModel):
+    """Job context for Tier A/B emails."""
+    job_id: str = Field(..., description="Job identifier")
+    job_title: str = Field(..., description="Job title")
+    description: Optional[str] = Field(None, description="Job description")
+    role_domain: Optional[str] = Field(None, description="Role domain: Engineering, Product, Data")
+    team_name: Optional[str] = Field(None, description="Team or department name")
+    reports_to: Optional[str] = Field(None, description="Hiring manager name if known")
+
+
+class CompanyInput(BaseModel):
+    """Company information for email draft."""
+    company_id: Optional[str] = Field(None, description="Company UUID")
+    name: str = Field(..., description="Company name")
+    domain: Optional[str] = Field(None, description="Company domain (e.g., stripe.com)")
+    industry: Optional[str] = Field(None, description="Company industry")
+    location: Optional[str] = Field(None, description="Company HQ location")
+    signals: List[str] = Field(default_factory=list, description="Company signals for personalization")
+
+
+class EmailDraftRequest(BaseModel):
+    """Request body for email draft generation."""
+    tier: Literal["A", "B", "C"] = Field(..., description="Company tier")
+    contact: ContactInput = Field(..., description="Contact to email")
+    company: CompanyInput = Field(..., description="Target company")
+    job: Optional[JobInput] = Field(None, description="Job context (for Tier A/B)")
+    tone: Literal["direct", "warm"] = Field(default="warm", description="Email tone")
+
+
+class EmailDraftMetadata(BaseModel):
+    """Metadata about the generated draft."""
+    tier: str
+    tone: str
+    word_count: int
+    used_signals: List[str]
+    fallback: bool = False
+
+
+class EmailDraftResponse(BaseModel):
+    """Response from email draft generation."""
+    subject: str = Field(..., description="Email subject line (max 60 chars)")
+    body: str = Field(..., description="Email body (70-120 words)")
+    metadata: EmailDraftMetadata = Field(..., description="Generation metadata")
+
+
+# ============================================
+# ENDPOINTS
+# ============================================
+
+@router.post("/email-draft", response_model=EmailDraftResponse)
+async def generate_email_draft(
+    request: EmailDraftRequest,
+    http_request: Request,
+):
+    """
+    Generate personalized email draft for outreach.
+
+    Creates a concise, personalized email based on:
+    - Contact type and role
+    - Company tier and signals
+    - Job context (if available)
+    - User's background
+
+    Tiers affect email content:
+    - Tier A/B: Job-specific outreach
+    - Tier C: Exploratory/networking email
+
+    Returns subject line (max 60 chars) and body (70-120 words).
+    """
+    # Get current user for personalization
+    current_user = get_current_user(http_request)
+
+    # Build user context from authenticated user or fallback
+    if current_user:
+        user_context = {
+            "name": getattr(current_user, 'full_name', None),
+            "current_role": getattr(current_user, 'current_role', None),
+            "target_role": getattr(current_user, 'target_role', None),
+            "skills": getattr(current_user, 'skills', []) or [],
+        }
+        user_email = getattr(current_user, 'email', 'unknown')
+        logger.info(f"EMAIL_DRAFT_REQUEST user={user_email} tier={request.tier}")
+    else:
+        user_context = {
+            "name": None,
+            "current_role": None,
+            "target_role": None,
+            "skills": [],
+        }
+        logger.info(f"EMAIL_DRAFT_REQUEST user=anonymous tier={request.tier}")
+
+    try:
+        service = EmailDraftService()
+
+        result = await service.generate_draft(
+            tier=request.tier,
+            contact=request.contact.model_dump(),
+            company=request.company.model_dump(),
+            user=user_context,
+            job=request.job.model_dump() if request.job else None,
+            tone=request.tone,
+        )
+
+        return EmailDraftResponse(
+            subject=result["subject"],
+            body=result["body"],
+            metadata=EmailDraftMetadata(**result["metadata"]),
+        )
+
+    except ValueError as e:
+        # Input validation errors
+        logger.warning(f"EMAIL_DRAFT_VALIDATION_ERROR: {e}")
+        raise HTTPException(
+            status_code=400,
+            detail=str(e),
+        )
+    except Exception as e:
+        logger.error(f"EMAIL_DRAFT_FAILED: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to generate email draft. Please try again.",
+        )
+
+
+@router.get("/health")
+async def engage_health():
+    """Health check for engage service."""
+    return {
+        "status": "healthy",
+        "service": "engage",
+        "features": ["email-draft"],
+    }

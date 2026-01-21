@@ -1,0 +1,400 @@
+'use client';
+
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail } from 'lucide-react';
+
+interface EmailDraftPanelProps {
+  contact: {
+    id: string;
+    full_name: string;
+    current_title?: string;
+    contact_type: string;
+    email?: string;
+    linkedin_url?: string;
+  };
+  company: {
+    company_id?: string;
+    name: string;
+    domain?: string;
+    industry?: string;
+    location?: string;
+    tier: 'A' | 'B' | 'C';
+    signals?: string[];
+  };
+  job?: {
+    job_id: string;
+    title: string;
+    description?: string;
+    role_domain?: string;
+    team_name?: string;
+    reports_to?: string;
+  };
+  onClose?: () => void;
+}
+
+type DraftState = 'idle' | 'loading' | 'ready' | 'error';
+type Tone = 'direct' | 'warm';
+
+interface CachedDraft {
+  subject: string;
+  body: string;
+  usedSignals: string[];
+}
+
+// Helper to generate cache key
+function getCacheKey(
+  companyId: string | undefined,
+  companyName: string,
+  contactId: string,
+  jobId: string | undefined,
+  tone: Tone
+): string {
+  return `draft_${companyId || companyName}_${contactId}_${jobId || 'no-job'}_${tone}`;
+}
+
+// Helper to load from cache
+function loadFromCache(cacheKey: string): CachedDraft | null {
+  try {
+    const cached = sessionStorage.getItem(cacheKey);
+    if (cached) {
+      return JSON.parse(cached) as CachedDraft;
+    }
+  } catch {
+    // Ignore cache errors
+  }
+  return null;
+}
+
+// Helper to save to cache
+function saveToCache(cacheKey: string, data: CachedDraft): void {
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify(data));
+  } catch {
+    // Ignore cache errors (quota exceeded, etc.)
+  }
+}
+
+export default function EmailDraftPanel({ contact, company, job, onClose }: EmailDraftPanelProps) {
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [draftState, setDraftState] = useState<DraftState>('idle');
+  const [tone, setTone] = useState<Tone>('warm');
+  const [usedSignals, setUsedSignals] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
+  const [wordCount, setWordCount] = useState(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Stable identifiers for dependencies
+  const contactId = contact.id;
+  const companyId = company.company_id;
+  const companyName = company.name;
+  const jobId = job?.job_id;
+
+  // Current cache key (memoized)
+  const cacheKey = useMemo(
+    () => getCacheKey(companyId, companyName, contactId, jobId, tone),
+    [companyId, companyName, contactId, jobId, tone]
+  );
+
+  // Apply cached data to state
+  const applyCachedData = useCallback((data: CachedDraft) => {
+    setSubject(data.subject);
+    setBody(data.body);
+    setUsedSignals(data.usedSignals || []);
+    setWordCount(data.body.split(/\s+/).filter(Boolean).length);
+    setDraftState('ready');
+  }, []);
+
+  // Generate draft from API
+  const generateDraft = useCallback(async (toneOverride?: Tone) => {
+    const effectiveTone = toneOverride ?? tone;
+    setDraftState('loading');
+    setErrorMessage(null);
+
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
+    try {
+      const response = await fetch(`${apiBase}/api/engage/email-draft`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          tier: company.tier,
+          contact: {
+            name: contact.full_name,
+            title: contact.current_title,
+            contact_type: contact.contact_type,
+            email: contact.email,
+            linkedin_url: contact.linkedin_url,
+          },
+          company: {
+            company_id: company.company_id,
+            name: company.name,
+            domain: company.domain,
+            industry: company.industry,
+            location: company.location,
+            signals: company.signals || [],
+          },
+          job: job ? {
+            job_id: job.job_id,
+            job_title: job.title,
+            description: job.description,
+            role_domain: job.role_domain,
+            team_name: job.team_name,
+            reports_to: job.reports_to,
+          } : null,
+          tone: effectiveTone,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || 'Failed to generate draft');
+      }
+
+      const data = await response.json();
+      const cachedData: CachedDraft = {
+        subject: data.subject,
+        body: data.body,
+        usedSignals: data.metadata.used_signals || [],
+      };
+
+      // Update state
+      applyCachedData(cachedData);
+
+      // Cache the result
+      const newCacheKey = getCacheKey(companyId, companyName, contactId, jobId, effectiveTone);
+      saveToCache(newCacheKey, cachedData);
+
+    } catch (err) {
+      console.error('Email draft error:', err);
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to generate draft');
+      setDraftState('error');
+    }
+  }, [contact, company, job, tone, applyCachedData, companyId, companyName, contactId, jobId]);
+
+  // Load from cache or generate on mount
+  useEffect(() => {
+    const cached = loadFromCache(cacheKey);
+    if (cached) {
+      applyCachedData(cached);
+    } else {
+      generateDraft();
+    }
+    // Only run on mount or when cache key changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cacheKey]);
+
+  const handleToneChange = useCallback((newTone: Tone) => {
+    if (newTone === tone) return;
+
+    setTone(newTone);
+
+    // Check cache for this tone
+    const newCacheKey = getCacheKey(companyId, companyName, contactId, jobId, newTone);
+    const cached = loadFromCache(newCacheKey);
+
+    if (cached) {
+      applyCachedData(cached);
+    } else {
+      generateDraft(newTone);
+    }
+  }, [tone, companyId, companyName, contactId, jobId, applyCachedData, generateDraft]);
+
+  const handleSend = () => {
+    const encodedSubject = encodeURIComponent(subject);
+    const encodedBody = encodeURIComponent(body);
+    const mailto = `mailto:${contact.email || ''}?subject=${encodedSubject}&body=${encodedBody}`;
+    window.location.href = mailto;
+  };
+
+  const handleCopy = async () => {
+    const emailText = `Subject: ${subject}\n\n${body}`;
+    try {
+      await navigator.clipboard.writeText(emailText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
+  const handleOpenLinkedIn = () => {
+    if (contact.linkedin_url) {
+      window.open(contact.linkedin_url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const handleBodyChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newBody = e.target.value;
+    setBody(newBody);
+    setWordCount(newBody.split(/\s+/).filter(Boolean).length);
+  };
+
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+      {/* Header */}
+      <div className="flex justify-between items-start px-4 py-3 border-b border-gray-100">
+        <div>
+          <div className="flex items-center gap-2">
+            <Mail className="w-4 h-4 text-blue-500" />
+            <h3 className="font-semibold text-gray-900 text-sm">Email Draft</h3>
+          </div>
+          <p className="text-xs text-gray-500 mt-0.5">
+            To: {contact.full_name} at {company.name}
+          </p>
+        </div>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
+      <div className="p-4 space-y-4">
+        {draftState === 'loading' ? (
+          <div className="flex items-center justify-center py-8">
+            <RefreshCw className="w-5 h-5 animate-spin text-blue-500" />
+            <span className="ml-2 text-sm text-gray-600">Generating draft...</span>
+          </div>
+        ) : draftState === 'error' ? (
+          <div className="text-center py-6">
+            <p className="text-red-500 text-sm mb-2">{errorMessage || 'Failed to generate'}</p>
+            <button
+              onClick={() => generateDraft()}
+              className="text-blue-500 hover:text-blue-600 text-sm underline"
+            >
+              Try again
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Subject */}
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Subject</label>
+              <input
+                type="text"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                maxLength={60}
+                placeholder="Email subject..."
+              />
+              <div className="text-right text-xs text-gray-400 mt-0.5">{subject.length}/60</div>
+            </div>
+
+            {/* Body */}
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Message</label>
+              <textarea
+                value={body}
+                onChange={handleBodyChange}
+                rows={8}
+                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
+                placeholder="Email body..."
+              />
+              <div className="text-right text-xs text-gray-400">{wordCount} words</div>
+            </div>
+
+            {/* Personalization signals */}
+            {usedSignals.length > 0 && (
+              <div className="bg-blue-50 rounded-md p-3 border border-blue-100">
+                <p className="text-xs font-medium text-blue-700 mb-2">Why this works:</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {usedSignals.map((signal, i) => (
+                    <span
+                      key={i}
+                      className="text-xs bg-white text-blue-700 px-2 py-0.5 rounded border border-blue-200"
+                    >
+                      {signal}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tone toggles and regenerate */}
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => handleToneChange('direct')}
+                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                  tone === 'direct'
+                    ? 'bg-gray-900 text-white border-gray-900'
+                    : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
+                }`}
+              >
+                More direct
+              </button>
+              <button
+                onClick={() => handleToneChange('warm')}
+                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                  tone === 'warm'
+                    ? 'bg-gray-900 text-white border-gray-900'
+                    : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
+                }`}
+              >
+                More warm
+              </button>
+              <button
+                onClick={() => generateDraft()}
+                className="text-xs px-3 py-1.5 rounded-full border bg-white text-gray-600 border-gray-300 hover:bg-gray-50 flex items-center gap-1.5 transition-colors"
+              >
+                <RefreshCw className="w-3 h-3" />
+                Regenerate
+              </button>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-2 pt-2 border-t border-gray-100">
+              <button
+                onClick={handleCopy}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-4 h-4 text-green-500" />
+                    <span className="text-green-600">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 text-gray-500" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+
+              {contact.email ? (
+                <button
+                  onClick={handleSend}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 text-white rounded-md text-sm font-medium hover:bg-blue-600 transition-colors"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Send
+                </button>
+              ) : (
+                <button
+                  onClick={handleOpenLinkedIn}
+                  disabled={!contact.linkedin_url}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-700 text-white rounded-md text-sm font-medium hover:bg-blue-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Linkedin className="w-4 h-4" />
+                  Open LinkedIn
+                </button>
+              )}
+            </div>
+
+            {/* No email note */}
+            {!contact.email && (
+              <p className="text-xs text-gray-400 text-center">
+                No email available. Copy the text and send via LinkedIn.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

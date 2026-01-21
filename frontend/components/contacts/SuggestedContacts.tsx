@@ -44,6 +44,8 @@ interface SuggestedContactsProps {
   employeeCount?: number;
   isStartup?: boolean;  // Explicit override
   className?: string;
+  // Email draft callback
+  onDraftEmail?: (contact: Contact) => void;
 }
 
 export default function SuggestedContacts({
@@ -59,6 +61,7 @@ export default function SuggestedContacts({
   employeeCount,
   isStartup,
   className = '',
+  onDraftEmail,
 }: SuggestedContactsProps) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(false);
@@ -246,7 +249,11 @@ export default function SuggestedContacts({
         {!loading && contacts.length > 0 && (
           <div className="space-y-3">
             {contacts.map((contact) => (
-              <ContactCard key={contact.id} contact={contact} />
+              <ContactCard
+                key={contact.id}
+                contact={contact}
+                onDraftEmail={onDraftEmail}
+              />
             ))}
           </div>
         )}

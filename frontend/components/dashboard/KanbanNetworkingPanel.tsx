@@ -4,7 +4,7 @@
 import React from 'react';
 import { Users, MessageSquare, Linkedin, Mail, Copy, CheckCircle } from 'lucide-react';
 import type { InlineJob } from './InlineJobCard';
-import { SuggestedContacts } from '../contacts';
+import { SuggestedContacts, Contact } from '../contacts';
 
 interface SavedCompany {
   id: string;
@@ -54,6 +54,8 @@ interface KanbanNetworkingPanelProps {
   onClearAll: () => void;
   onGenerate: () => void;
   onRetry: () => void;
+  // Email draft callback
+  onDraftEmail?: (contact: Contact) => void;
 }
 
 export default function KanbanNetworkingPanel({
@@ -70,6 +72,7 @@ export default function KanbanNetworkingPanel({
   onClearAll,
   onGenerate,
   onRetry,
+  onDraftEmail,
 }: KanbanNetworkingPanelProps) {
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
 
@@ -162,6 +165,8 @@ Best regards`;
                 // Tier C startup detection - pass employee count if available
                 employeeCount={currentContext.company.company_data.employee_count}
                 isStartup={currentContext.company.company_data.is_startup}
+                // Email draft callback
+                onDraftEmail={onDraftEmail}
               />
             </>
           )}

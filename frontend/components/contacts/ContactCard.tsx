@@ -4,7 +4,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Linkedin, Copy, CheckCircle, User, ExternalLink } from 'lucide-react';
+import { Linkedin, Copy, CheckCircle, User, ExternalLink, Mail } from 'lucide-react';
 
 // Contact types from the API
 export interface Contact {
@@ -15,6 +15,7 @@ export interface Contact {
   current_title?: string;
   headline?: string;
   linkedin_url?: string;
+  email?: string;  // Contact's email if available from enrichment
   contact_type: string;
   contact_type_label: string;
   relevance_reason?: string;
@@ -25,6 +26,7 @@ export interface Contact {
 interface ContactCardProps {
   contact: Contact;
   className?: string;
+  onDraftEmail?: (contact: Contact) => void;
 }
 
 // Get badge color based on contact type
@@ -56,7 +58,7 @@ function getInitials(fullName: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export default function ContactCard({ contact, className = '' }: ContactCardProps) {
+export default function ContactCard({ contact, className = '', onDraftEmail }: ContactCardProps) {
   const [copied, setCopied] = useState(false);
 
   // Copy LinkedIn URL to clipboard
@@ -138,6 +140,17 @@ export default function ContactCard({ contact, className = '' }: ContactCardProp
 
         {/* Actions */}
         <div className="flex-shrink-0 flex items-center gap-1">
+          {/* Draft Email button */}
+          {onDraftEmail && (
+            <button
+              onClick={() => onDraftEmail(contact)}
+              className="p-1.5 text-purple-600 hover:bg-purple-50 rounded-md transition-colors"
+              title="Draft email"
+            >
+              <Mail className="w-4 h-4" />
+            </button>
+          )}
+
           {contact.linkedin_url ? (
             <>
               {/* Open LinkedIn */}
