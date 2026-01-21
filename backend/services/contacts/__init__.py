@@ -109,8 +109,11 @@ from .linkedin_fallback import (
 from .job_signals import (
     JobSignals,
     JobSignalExtractor,
+    JobSignalTelemetry,
     get_job_signal_extractor,
     reset_job_signal_extractor,
+    get_job_signal_telemetry,
+    reset_job_signal_telemetry,
     VALID_ROLE_DOMAINS,
 )
 
@@ -192,8 +195,11 @@ __all__ = [
     # Job signals (Phase 1)
     "JobSignals",
     "JobSignalExtractor",
+    "JobSignalTelemetry",
     "get_job_signal_extractor",
     "reset_job_signal_extractor",
+    "get_job_signal_telemetry",
+    "reset_job_signal_telemetry",
     "VALID_ROLE_DOMAINS",
     # Legacy aliases (deprecated)
     "get_apollo_client",
