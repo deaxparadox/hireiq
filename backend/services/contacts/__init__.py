@@ -2,33 +2,36 @@
 Contact suggestion service for Connect & Engage.
 
 This module provides cached, intent-aware contact suggestions for saved companies.
-Contacts are fetched on-demand based on company tier and stage.
+Contacts are fetched on-demand based on company tier and user context.
 
-Architecture (Apollo-first with LinkedIn fallback):
+Architecture (Waterfall with unified ContactProvider interface):
 1. Check cache by company_id (30-day TTL)
-2. If cache miss, fetch from Apollo API
-3. If Apollo fails/empty, return LinkedIn Boolean search URLs
+2. Try providers in waterfall order (Apollo -> Prospeo)
+3. LinkedIn Boolean search (fallback when APIs fail)
 
-Fixes Applied:
-- FIX #1: Apollo endpoint isolated in ApolloClient
-- FIX #2: Layered deduplication (apollo_person_id primary, dedupe_key fallback)
-- FIX #3: Cache lookup by company_id (not company_name)
-- FIX #4: Job context for Tier A precision
-- FIX #5: User location for external recruiter locality
-- FIX #6: Apollo-first with LinkedIn fallback
+Design Principles:
+- ContactService uses unified ContactProvider interface - no provider-specific code
+- Providers extend BaseContactProvider for all cross-cutting concerns
+- ProviderResult returned instead of exceptions for expected control flow
+- One SearchRequest per contact spec (preserves intent)
 
 Public API:
-- ContactService: Main service for fetching/caching contacts
-- ContactInferenceService: Determines which contacts to fetch based on tier + stage
-- ApolloClient: Apollo.io People Search API client
-- LinkedInFallback: LinkedIn Boolean search URL builder
+- ContactService: Main service (provider-agnostic)
+- get_contact_service(): Get ContactService singleton
+- ApolloProvider, ProspeoProvider: Concrete providers
+- get_apollo_provider(), get_prospeo_provider(): Provider factories
+
+Protocol Types:
+- ContactProvider: Protocol for implementing new providers
+- SearchRequest: Unified search request
+- ProviderContact: Unified contact from providers
+- ProviderResult: Result with status (no exceptions for control flow)
 
 Models:
-- Contact: Contact data structure
+- Contact: Business-level contact model
+- ContactsResponse: Response structure with metadata
 - ContactType: Enum for contact types
 - ContactTypeSpec: Specification for contact fetching
-- ApolloContact: Contact from Apollo API
-- LinkedInSearch: LinkedIn search configuration
 
 Usage:
     from services.contacts import get_contact_service
@@ -40,48 +43,148 @@ Usage:
         company_id="uuid",
         target_role="Software Engineer",
     )
+
+    if response.contacts:
+        for contact in response.contacts:
+            print(f"{contact.full_name} - {contact.why_them}")
+    else:
+        # Use LinkedIn fallback
+        for search in response.linkedin_searches:
+            print(f"Search: {search['label']} - {search['url']}")
 """
 
+import warnings
+
+# Protocol types (new architecture)
+from .provider_protocol import (
+    ContactProvider,
+    ProviderConfig,
+    ProviderContact,
+    ProviderResult,
+    ProviderStatus,
+    SearchRequest,
+    get_provider_config,
+)
+
+# Base class for implementing providers
+from .base_provider import BaseContactProvider
+
+# Provider implementations (new thin providers)
+from .apollo_provider import (
+    ApolloProvider,
+    get_apollo_provider,
+    reset_apollo_provider,
+)
+from .prospeo_provider import (
+    ProspeoProvider,
+    get_prospeo_provider,
+    reset_prospeo_provider,
+)
+
+# Main service
+from .contact_service import (
+    Contact,
+    ContactService,
+    ContactsResponse,
+    get_contact_service,
+    reset_contact_service,
+)
+
+# Contact inference
 from .contact_inference import (
     ContactInferenceService,
     ContactType,
     ContactTypeSpec,
     is_startup,
 )
-from .contact_service import (
-    ContactService,
-    Contact,
-    ContactsResponse,
-    get_contact_service,
-)
-from .apollo_client import (
-    ApolloClient,
-    ApolloContact,
-    get_apollo_client,
-)
+
+# LinkedIn fallback
 from .linkedin_fallback import (
     LinkedInFallback,
     LinkedInSearch,
     get_linkedin_fallback,
 )
 
+
+# =============================================================================
+# BACKWARDS COMPATIBILITY - Deprecated aliases
+# =============================================================================
+# These are kept for backwards compatibility during migration.
+# Use the new names in new code.
+
+def get_apollo_client() -> ApolloProvider:
+    """
+    Deprecated: Use get_apollo_provider() instead.
+
+    Returns an ApolloProvider instance for backwards compatibility.
+    """
+    warnings.warn(
+        "get_apollo_client() is deprecated, use get_apollo_provider()",
+        DeprecationWarning,
+        stacklevel=2
+    )
+    return get_apollo_provider()
+
+
+def get_prospeo_client() -> ProspeoProvider:
+    """
+    Deprecated: Use get_prospeo_provider() instead.
+
+    Returns a ProspeoProvider instance for backwards compatibility.
+    """
+    warnings.warn(
+        "get_prospeo_client() is deprecated, use get_prospeo_provider()",
+        DeprecationWarning,
+        stacklevel=2
+    )
+    return get_prospeo_provider()
+
+
+# Type aliases for gradual migration
+ApolloClient = ApolloProvider
+ProspeoClient = ProspeoProvider
+ApolloContact = ProviderContact
+ProspeoContact = ProviderContact
+
+
 __all__ = [
-    # Main Service
-    "ContactService",
+    # Protocol types
+    "ContactProvider",
+    "ProviderConfig",
+    "ProviderContact",
+    "ProviderResult",
+    "ProviderStatus",
+    "SearchRequest",
+    "get_provider_config",
+    # Base class
+    "BaseContactProvider",
+    # Providers (new names - preferred)
+    "ApolloProvider",
+    "get_apollo_provider",
+    "reset_apollo_provider",
+    "ProspeoProvider",
+    "get_prospeo_provider",
+    "reset_prospeo_provider",
+    # Service
     "Contact",
+    "ContactService",
     "ContactsResponse",
     "get_contact_service",
+    "reset_contact_service",
     # Inference
     "ContactInferenceService",
     "ContactType",
     "ContactTypeSpec",
     "is_startup",
-    # Apollo
-    "ApolloClient",
-    "ApolloContact",
-    "get_apollo_client",
-    # LinkedIn Fallback
+    # Fallback
     "LinkedInFallback",
     "LinkedInSearch",
     "get_linkedin_fallback",
+    # Legacy aliases (deprecated)
+    "get_apollo_client",
+    "get_prospeo_client",
+    "ApolloClient",
+    "ProspeoClient",
+    "ApolloContact",
+    "ProspeoContact",
 ]
