@@ -107,6 +107,8 @@ export default function SuggestedContacts({
         ? `${apiBase}/api/companies/${companyId}/contacts?${params}`
         : `${apiBase}/api/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;
 
+      console.log('🌐 Fetching from endpoint:', endpoint);
+
       const response = await fetch(endpoint, {
         method: 'GET',
         credentials: 'include',
@@ -120,6 +122,8 @@ export default function SuggestedContacts({
       }
 
       const data: ContactsApiResponse = await response.json();
+
+      console.log('📥 Received contacts:', data.company_name, data.contacts.length, data.contacts.map(c => c.full_name));
 
       setContacts(data.contacts);
       setSource(data.source);
@@ -138,11 +142,21 @@ export default function SuggestedContacts({
 
   // Fetch contacts on mount and when key props change
   useEffect(() => {
+    console.log('🔄 SuggestedContacts useEffect triggered:', { companyId, companyName, companyDomain, tier });
+
+    // CRITICAL: Clear previous contacts immediately when company changes
+    // This prevents showing stale contacts from a different company
+    setContacts([]);
+    setError(null);
+    setSource(null);
+    setLinkedInSearches([]);
+
     if (companyName || companyId) {
+      console.log('📞 Fetching contacts for:', companyName, 'domain:', companyDomain);
       fetchContacts();
     }
     // Re-fetch if tier or startup status changes (affects contact types returned)
-  }, [companyName, companyId, tier, isStartup, employeeCount]);
+  }, [companyName, companyId, companyDomain, tier, isStartup, employeeCount]);
 
   // Open a LinkedIn search in new tab
   const handleLinkedInSearch = (url: string) => {

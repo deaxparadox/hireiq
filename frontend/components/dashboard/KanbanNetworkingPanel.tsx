@@ -6,6 +6,18 @@ import { Users, MessageSquare, Linkedin, Mail, Copy, CheckCircle } from 'lucide-
 import type { InlineJob } from './InlineJobCard';
 import { SuggestedContacts, Contact } from '../contacts';
 
+// Extract domain from website URL (e.g., "https://synthesia.io" -> "synthesia.io")
+function extractDomain(websiteUrl?: string): string | undefined {
+  if (!websiteUrl) return undefined;
+  try {
+    const url = new URL(websiteUrl);
+    return url.hostname.replace(/^www\./, '');
+  } catch {
+    // If URL parsing fails, try simple extraction
+    return websiteUrl.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+  }
+}
+
 interface SavedCompany {
   id: string;
   company_id?: string;
@@ -153,7 +165,7 @@ Best regards`;
               <SuggestedContacts
                 companyName={currentContext.company.company_data.name}
                 companyId={currentContext.company.company_id}
-                companyDomain={currentContext.company.company_data.domain}
+                companyDomain={extractDomain(currentContext.company.company_data.website)}
                 tier={currentContext.company.company_data.tier || 'B'}
                 // FIX #4: Job context for Tier A precision
                 jobId={currentContext.job?.id}

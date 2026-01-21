@@ -346,6 +346,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const handleConnectFirst = async (company: SavedCompany, job: InlineJob) => {
     console.log('🤝 Connect First clicked:', company.company_data.name, job.title);
 
+    // Clear previous email draft when switching companies/jobs
+    setSelectedContactForEmail(null);
+
     setCurrentNetworkingContext({
       company,
       job,
@@ -397,6 +400,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   // Handle [Connect Anyway] click - networking without a specific job (Tier B/C)
   const handleConnectAnyway = async (company: SavedCompany) => {
     console.log('🤝 Connect Anyway clicked:', company.company_data.name);
+
+    // Clear previous email draft when switching companies
+    setSelectedContactForEmail(null);
 
     setCurrentNetworkingContext({
       company,
