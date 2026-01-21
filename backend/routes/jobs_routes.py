@@ -847,6 +847,30 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             company_name = job_info.get('company', 'Unknown Company')
             job_title = job_info.get('title', 'Unknown Position')
 
+            # Phase 1: Extract signals from job description (logging only)
+            job_description = job_info.get('description', '')
+            if job_description:
+                try:
+                    from services.contacts.job_signals import get_job_signal_extractor
+
+                    extractor = get_job_signal_extractor()
+                    signals = await extractor.extract_signals(
+                        job_id=job_data['job_id'],
+                        job_description=job_description,
+                        job_title=job_title,
+                    )
+                    logger.info(
+                        f"JOB_SIGNALS_EXTRACTED job_id={job_data['job_id']} "
+                        f"team={signals.team_name} function={signals.function} "
+                        f"reports_to={signals.reports_to_role} "
+                        f"hiring_manager={signals.hiring_manager_name} "
+                        f"role_domain={signals.role_domain} "
+                        f"has_any_signal={signals.has_any_signal}"
+                    )
+                except Exception as e:
+                    # Signal extraction failures never block the flow
+                    logger.warning(f"JOB_SIGNALS_EXTRACTION_ERROR job_id={job_data['job_id']}: {e}")
+
             # Extract industry context from search context or infer from company
             search_context = job_data.get('search_context', {})
             industry = search_context.get('filters', {}).get('industry', 'Technology')

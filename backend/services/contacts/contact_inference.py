@@ -15,9 +15,13 @@ Fixes Applied:
 - FIX #5: User location for external recruiter locality
 """
 
+import dataclasses
 from dataclasses import dataclass
 from enum import Enum
-from typing import List, Dict, Any, Optional, Literal
+from typing import List, Dict, Any, Optional, Literal, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .job_signals import JobSignals
 
 
 class ContactType(str, Enum):
@@ -38,6 +42,12 @@ class ContactTypeSpec:
     search_titles: tuple[str, ...]  # Titles to search for in Apollo/LinkedIn
     seniority_filter: Optional[str] = None  # Optional seniority constraint
     why_them_template: str = ""  # UX label template (Perplexity feedback)
+
+    # Signal-derived fields (Phase 2: Soft Influence)
+    signal_source: Optional[str] = None       # "job_description", "tier_default"
+    target_title_override: Optional[str] = None  # From reports_to_role
+    target_name: Optional[str] = None         # From hiring_manager_name
+    team_filter: Optional[str] = None         # From team_name
 
     def __post_init__(self):
         if self.count < 1:
@@ -224,6 +234,92 @@ class ContactInferenceService:
                 return self._tier_c_startup_contacts()
             else:
                 return self._tier_c_established_contacts()
+
+    def get_contact_types_for_job(
+        self,
+        tier: Literal["A", "B", "C"],
+        is_startup: bool,
+        user_target_role: Optional[str] = None,
+        job_signals: Optional["JobSignals"] = None,
+    ) -> List[ContactTypeSpec]:
+        """
+        Get contact types, optionally augmented by job signals.
+
+        Signal influence rules:
+        1. hiring_manager_name -> OVERRIDE (not add) existing HIRING_MANAGER spec
+        2. reports_to_role -> Override HIRING_MANAGER title
+        3. team_name -> Add team filter to relevant specs
+
+        CRITICAL: Named manager REPLACES generic hiring manager, never adds.
+
+        Args:
+            tier: Company tier (A, B, C)
+            is_startup: Pre-computed flag indicating if company is a startup
+            user_target_role: User's target role (for peer matching)
+            job_signals: Optional extracted signals from job description
+
+        Returns:
+            List of ContactTypeSpec, optionally augmented with signal data
+        """
+        # Get base specs from tier
+        base_specs = self.get_contact_types_direct(
+            tier=tier,
+            is_startup=is_startup,
+            user_target_role=user_target_role,
+        )
+
+        # If no signals or extraction failed, return base specs unchanged
+        if not job_signals or job_signals.is_empty:
+            return base_specs
+
+        # Augment specs with signals
+        augmented_specs = []
+
+        for spec in base_specs:
+            # CRITICAL: Override existing hiring manager spec, don't add duplicate
+            if spec.contact_type == ContactType.HIRING_MANAGER:
+                if job_signals.has_hiring_manager:
+                    # Replace with named hiring manager
+                    augmented_specs.append(ContactTypeSpec(
+                        contact_type=ContactType.HIRING_MANAGER,
+                        count=1,
+                        search_titles=spec.search_titles,
+                        seniority_filter=spec.seniority_filter,
+                        why_them_template="Named as hiring manager in job posting",
+                        signal_source="job_description",
+                        target_name=job_signals.hiring_manager_name,
+                    ))
+                elif job_signals.has_reporting_signal:
+                    # Override title with reports_to_role
+                    augmented_specs.append(dataclasses.replace(
+                        spec,
+                        target_title_override=job_signals.reports_to_role,
+                        signal_source="job_description",
+                        why_them_template=f"Listed as reporting line ({job_signals.reports_to_role})",
+                    ))
+                else:
+                    # Keep original spec
+                    augmented_specs.append(spec)
+            else:
+                # Apply team filter if present
+                augmented = self._augment_spec_with_signals(spec, job_signals)
+                augmented_specs.append(augmented)
+
+        return augmented_specs
+
+    def _augment_spec_with_signals(
+        self,
+        spec: ContactTypeSpec,
+        signals: "JobSignals",
+    ) -> ContactTypeSpec:
+        """Augment a single spec with job signals (team filter only)."""
+        if signals.has_team_signal:
+            return dataclasses.replace(
+                spec,
+                team_filter=signals.team_name or signals.function,
+                signal_source="job_description" if spec.signal_source is None else spec.signal_source,
+            )
+        return spec
 
     def _tier_a_contacts(self) -> List[ContactTypeSpec]:
         """Tier A: Active application - recruiters + hiring manager."""

@@ -105,6 +105,15 @@ from .linkedin_fallback import (
     get_linkedin_fallback,
 )
 
+# Job signals extraction (Phase 1)
+from .job_signals import (
+    JobSignals,
+    JobSignalExtractor,
+    get_job_signal_extractor,
+    reset_job_signal_extractor,
+    VALID_ROLE_DOMAINS,
+)
+
 
 # =============================================================================
 # BACKWARDS COMPATIBILITY - Deprecated aliases
@@ -180,6 +189,12 @@ __all__ = [
     "LinkedInFallback",
     "LinkedInSearch",
     "get_linkedin_fallback",
+    # Job signals (Phase 1)
+    "JobSignals",
+    "JobSignalExtractor",
+    "get_job_signal_extractor",
+    "reset_job_signal_extractor",
+    "VALID_ROLE_DOMAINS",
     # Legacy aliases (deprecated)
     "get_apollo_client",
     "get_prospeo_client",
