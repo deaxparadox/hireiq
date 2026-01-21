@@ -67,6 +67,7 @@ class ContactResponse(BaseModel):
     relevance_reason: Optional[str] = None
     why_them: Optional[str] = Field(None, description="UX label explaining relevance")
     seniority: Optional[str] = None
+    signal_badge: Optional[str] = Field(None, description="Phase 2: Badge from job signal extraction")
 
 
 class LinkedInSearchResponse(BaseModel):
@@ -133,6 +134,7 @@ def _convert_to_api_response(
             relevance_reason=contact.relevance_reason,
             why_them=contact.why_them,
             seniority=contact.seniority,
+            signal_badge=contact.signal_badge,  # Phase 2
         )
         for contact in response.contacts
     ]
@@ -175,6 +177,9 @@ async def get_company_contacts(
     # Tier C startup detection - at least one should be provided for Tier C
     employee_count: Optional[int] = Query(None, description="Employee count for startup detection (Tier C)"),
     is_startup: Optional[bool] = Query(None, description="Override: explicitly mark as startup (Tier C)"),
+    # Phase 2: Job signal extraction
+    job_title: Optional[str] = Query(None, description="Job title for signal extraction (Phase 2)"),
+    job_description: Optional[str] = Query(None, description="Job description for signal extraction (Phase 2)"),
 ):
     """
     Get contact suggestions for a company by UUID.
@@ -231,6 +236,28 @@ async def get_company_contacts(
                 )
                 company_data = None
 
+        # Phase 2: Extract job signals if job description is provided
+        job_signals = None
+        if job_description and job_id:
+            try:
+                from services.contacts import get_job_signal_extractor
+
+                extractor = get_job_signal_extractor()
+                job_signals = await extractor.extract_signals(
+                    job_id=job_id,
+                    job_description=job_description,
+                    job_title=job_title,
+                )
+                logger.info(
+                    f"CONTACTS_SIGNALS_EXTRACTED company_id={company_id} job_id={job_id} "
+                    f"has_any={job_signals.has_any_signal} "
+                    f"has_manager={job_signals.has_hiring_manager} "
+                    f"team={job_signals.team_name}"
+                )
+            except Exception as e:
+                # Signal extraction failures never block contact fetching
+                logger.warning(f"CONTACTS_SIGNAL_EXTRACTION_ERROR job_id={job_id}: {e}")
+
         response = await service.get_contacts_for_company(
             company_name=company_name or "Unknown Company",
             tier=tier,
@@ -241,6 +268,7 @@ async def get_company_contacts(
             target_function=target_function,
             user_location=user_location,
             industry=industry,
+            job_signals=job_signals,  # Phase 2: Pass extracted signals
         )
 
         return _convert_to_api_response(response, service)
@@ -265,6 +293,10 @@ async def get_llm_company_contacts(
     industry: Optional[str] = Query(None, description="Industry for external recruiter search"),
     # Tier C startup detection
     is_startup: Optional[bool] = Query(None, description="Is the company a startup (Tier C)"),
+    # Phase 2: Job signal extraction
+    job_id: Optional[str] = Query(None, description="Job ID for signal extraction (Phase 2)"),
+    job_title: Optional[str] = Query(None, description="Job title for signal extraction (Phase 2)"),
+    job_description: Optional[str] = Query(None, description="Job description for signal extraction (Phase 2)"),
 ):
     """
     Get contact suggestions for an LLM-generated company (no company_id).
@@ -287,6 +319,25 @@ async def get_llm_company_contacts(
         if tier == "C" and is_startup is not None:
             company_data = {"company_type": "startup" if is_startup else "established"}
 
+        # Phase 2: Extract job signals if job description is provided
+        job_signals = None
+        if job_description and job_id:
+            try:
+                from services.contacts import get_job_signal_extractor
+
+                extractor = get_job_signal_extractor()
+                job_signals = await extractor.extract_signals(
+                    job_id=job_id,
+                    job_description=job_description,
+                    job_title=job_title,
+                )
+                logger.info(
+                    f"CONTACTS_SIGNALS_EXTRACTED_LLM company={company_name} job_id={job_id} "
+                    f"has_any={job_signals.has_any_signal}"
+                )
+            except Exception as e:
+                logger.warning(f"CONTACTS_SIGNAL_EXTRACTION_ERROR job_id={job_id}: {e}")
+
         response = await service.get_contacts_for_company(
             company_name=company_name,
             tier=tier,
@@ -296,6 +347,7 @@ async def get_llm_company_contacts(
             target_function=target_function,
             user_location=user_location,
             industry=industry,
+            job_signals=job_signals,  # Phase 2
         )
 
         return _convert_to_api_response(response, service)

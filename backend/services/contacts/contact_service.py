@@ -42,6 +42,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from .contact_inference import ContactInferenceService, ContactType, ContactTypeSpec
+from .job_signals import JobSignals
 from .provider_protocol import (
     ContactProvider,
     ProviderContact,
@@ -96,6 +97,7 @@ class Contact:
     apollo_person_id: Optional[str] = None
     prospeo_person_id: Optional[str] = None
     source_provider: Optional[str] = None
+    signal_badge: Optional[str] = None  # Phase 2: Badge from job signal extraction
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dict for API response (excluding None values)."""
@@ -203,6 +205,7 @@ class ContactService:
         target_function: Optional[str] = None,
         user_location: Optional[str] = None,
         industry: Optional[str] = None,
+        job_signals: Optional[JobSignals] = None,  # Phase 2: Job description signals
     ) -> ContactsResponse:
         """
         Get contacts for a company using cache, providers, or LinkedIn fallback.
@@ -221,6 +224,11 @@ class ContactService:
         - Tier B: 1 recruiter + 1 peer (speculative application)
         - Tier C: 1 founder/dept_head + 1 external recruiter (speculative outreach)
 
+        Phase 2: When job_signals is provided, contact specs are augmented:
+        - Named hiring manager -> direct name search
+        - reports_to_role -> title override prepended to search
+        - team_name -> team filter applied
+
         Args:
             company_name: Name of the company
             tier: Company tier (A, B, C)
@@ -231,6 +239,7 @@ class ContactService:
             target_function: Target department
             user_location: User's location
             industry: Industry for external recruiter search
+            job_signals: Optional extracted signals from job description (Phase 2)
 
         Returns:
             ContactsResponse with contacts or LinkedIn search fallback
@@ -304,6 +313,7 @@ class ContactService:
                 target_function=target_function,
                 user_location=user_location,
                 industry=industry,
+                job_signals=job_signals,  # Phase 2: Pass signals for augmented specs
             )
 
             # Check result status - NO exception catching!
@@ -372,12 +382,16 @@ class ContactService:
         target_function: Optional[str],
         user_location: Optional[str],
         industry: Optional[str],
+        job_signals: Optional[JobSignals] = None,  # Phase 2
     ) -> Tuple[List[Contact], ProviderResult]:
         """
         Fetch contacts from provider, iterating contact specs.
 
         ONE request per spec to preserve intent (e.g., "2 recruiters + 1 HM").
         Returns (contacts, last_result) for status checking.
+
+        Phase 2: When job_signals is provided, uses get_contact_types_for_job()
+        to augment specs with signal-derived fields.
 
         Args:
             provider: ContactProvider to fetch from
@@ -389,16 +403,32 @@ class ContactService:
             target_function: Target department
             user_location: User's location
             industry: Industry for filtering
+            job_signals: Optional job signals for augmented specs (Phase 2)
 
         Returns:
             Tuple of (contacts list, last ProviderResult)
         """
-        # Get contact type specifications based on tier
-        contact_specs = self._inference.get_contact_types_direct(
-            tier=tier,
-            is_startup=is_startup,
-            user_target_role=target_role,
-        )
+        # Phase 2: Use signal-augmented specs when signals are available
+        if job_signals and job_signals.has_any_signal:
+            contact_specs = self._inference.get_contact_types_for_job(
+                tier=tier,
+                is_startup=is_startup,
+                user_target_role=target_role,
+                job_signals=job_signals,
+            )
+            logger.info(
+                f"CONTACT_SPECS_AUGMENTED company={company_name} "
+                f"has_manager={job_signals.has_hiring_manager} "
+                f"has_team={job_signals.has_team_signal} "
+                f"has_reporting={job_signals.has_reporting_signal}"
+            )
+        else:
+            # Fallback to tier-based specs (no signals)
+            contact_specs = self._inference.get_contact_types_direct(
+                tier=tier,
+                is_startup=is_startup,
+                user_target_role=target_role,
+            )
 
         all_contacts: List[Contact] = []
         last_result = ProviderResult(
@@ -456,6 +486,11 @@ class ContactService:
         Maps contact type to appropriate titles and departments.
         Includes both for provider flexibility.
 
+        Phase 2: Uses signal-derived fields from spec:
+        - target_title_override: PREPENDED to titles (not replaced)
+        - target_name: Used as keyword search for named person
+        - team_filter: Added to keywords for team filtering
+
         Args:
             spec: Contact type specification
             company_name: Company name
@@ -466,10 +501,35 @@ class ContactService:
         Returns:
             SearchRequest configured for this spec
         """
-        # Get titles and departments for this contact type
+        # Get base titles and departments for this contact type
         titles = self._get_titles_for_spec(spec.contact_type, target_function)
         departments = self._get_departments_for_spec(spec.contact_type, target_function)
         seniorities = self._get_seniorities_for_spec(spec.contact_type)
+
+        # Phase 2: PREPEND title override (preserves recall while increasing precision)
+        if spec.target_title_override:
+            titles = [spec.target_title_override] + titles
+            logger.debug(
+                f"SEARCH_TITLE_OVERRIDE spec={spec.contact_type.value} "
+                f"override={spec.target_title_override}"
+            )
+
+        # Phase 2: Build keywords from signal-derived fields
+        keywords: Optional[str] = None
+        if spec.target_name:
+            # Named person search (e.g., hiring manager name from job posting)
+            keywords = spec.target_name
+            logger.debug(
+                f"SEARCH_NAME_KEYWORD spec={spec.contact_type.value} "
+                f"name={spec.target_name}"
+            )
+        elif spec.team_filter:
+            # Team filter (e.g., "Platform Engineering" team)
+            keywords = spec.team_filter
+            logger.debug(
+                f"SEARCH_TEAM_FILTER spec={spec.contact_type.value} "
+                f"team={spec.team_filter}"
+            )
 
         return SearchRequest(
             company_name=company_name,
@@ -478,6 +538,7 @@ class ContactService:
             departments=tuple(departments) if departments else None,
             seniorities=tuple(seniorities) if seniorities else None,
             locations=tuple([user_location]) if user_location else None,
+            keywords=keywords,  # Phase 2: name or team filter
             limit=spec.count,
         )
 
@@ -612,6 +673,8 @@ class ContactService:
         """
         Convert unified ProviderContact to business Contact.
 
+        Phase 2: Sets signal_badge based on spec's signal-derived fields.
+
         Args:
             provider_contact: Unified contact from provider
             spec: Contact type specification
@@ -630,6 +693,9 @@ class ContactService:
             company=company_name or "this company",
             location=user_location or "your area",
         )
+
+        # Phase 2: Derive signal badge from spec fields
+        signal_badge = self._derive_signal_badge(spec)
 
         return Contact(
             id=str(uuid.uuid4()),
@@ -656,7 +722,26 @@ class ContactService:
                 if provider_contact.provider_name == "prospeo" else None
             ),
             source_provider=provider_contact.provider_name,
+            signal_badge=signal_badge,  # Phase 2
         )
+
+    def _derive_signal_badge(self, spec: ContactTypeSpec) -> Optional[str]:
+        """
+        Derive signal badge from spec's signal-derived fields.
+
+        Badge Taxonomy (Phase 2):
+        - target_name -> "Named in job posting"
+        - target_title_override -> "Reports to this role"
+        - team_filter -> "Same team: {team_name}"
+        - (none) -> None (tier-based default)
+        """
+        if spec.target_name:
+            return "Named in job posting"
+        elif spec.target_title_override:
+            return "Reports to this role"
+        elif spec.team_filter:
+            return f"Same team: {spec.team_filter}"
+        return None
 
     async def _get_cached_contacts(
         self,
