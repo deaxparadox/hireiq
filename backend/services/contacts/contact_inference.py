@@ -100,6 +100,95 @@ CONTACT_SEARCH_PATTERNS: Dict[ContactType, tuple[str, ...]] = {
     ),
 }
 
+# Role/function to manager title mapping (domain-agnostic, not tech-biased)
+# Used to derive hiring manager titles from job metadata instead of hardcoding
+ROLE_TO_MANAGER_TITLES: Dict[str, List[str]] = {
+    "engineering": [
+        "Engineering Manager",
+        "Director of Engineering",
+        "VP Engineering",
+        "Head of Engineering",
+    ],
+    "software": [
+        "Engineering Manager",
+        "Director of Engineering",
+        "VP Engineering",
+        "Head of Engineering",
+    ],
+    "data": [
+        "Data Manager",
+        "Director of Data",
+        "Head of Data",
+        "VP Data",
+    ],
+    "product": [
+        "Product Manager",
+        "Director of Product",
+        "Head of Product",
+        "VP Product",
+    ],
+    "design": [
+        "Design Manager",
+        "Director of Design",
+        "Head of Design",
+        "VP Design",
+    ],
+    "marketing": [
+        "Marketing Manager",
+        "Director of Marketing",
+        "Head of Marketing",
+        "VP Marketing",
+    ],
+    "sales": [
+        "Sales Manager",
+        "Director of Sales",
+        "Head of Sales",
+        "VP Sales",
+    ],
+    "operations": [
+        "Operations Manager",
+        "Director of Operations",
+        "Head of Operations",
+        "VP Operations",
+    ],
+    "finance": [
+        "Finance Manager",
+        "Director of Finance",
+        "Head of Finance",
+        "VP Finance",
+    ],
+    "hr": [
+        "HR Manager",
+        "Director of HR",
+        "Head of HR",
+        "VP Human Resources",
+    ],
+    "human resources": [
+        "HR Manager",
+        "Director of HR",
+        "Head of HR",
+        "VP Human Resources",
+    ],
+    "legal": [
+        "Legal Manager",
+        "Director of Legal",
+        "Head of Legal",
+        "General Counsel",
+    ],
+    "customer success": [
+        "Customer Success Manager",
+        "Director of Customer Success",
+        "Head of Customer Success",
+        "VP Customer Success",
+    ],
+    "support": [
+        "Support Manager",
+        "Director of Support",
+        "Head of Support",
+        "VP Support",
+    ],
+}
+
 
 def is_startup(company: Dict[str, Any]) -> bool:
     """
@@ -565,3 +654,55 @@ class ContactInferenceService:
 
         encoded_query = urllib.parse.quote(query)
         return f"https://www.linkedin.com/search/results/people/?keywords={encoded_query}&origin=GLOBAL_SEARCH_HEADER"
+
+    def get_default_hiring_manager_titles(
+        self,
+        *,
+        job_function: Optional[str] = None,
+        role_domain: Optional[str] = None,
+    ) -> List[str]:
+        """
+        Derive hiring manager titles from job metadata.
+
+        Uses job function and role domain to determine appropriate manager titles.
+        This is metadata-driven, not hardcoded to any specific domain (e.g., not
+        engineering-biased).
+
+        Args:
+            job_function: Explicit function from job/company (e.g., "Engineering", "Sales")
+            role_domain: Role domain from job signals (e.g., "data", "product", "Platform Engineering")
+
+        Returns:
+            List of hiring manager titles appropriate for the role domain
+        """
+        # Helper: find matching key in ROLE_TO_MANAGER_TITLES (exact or substring)
+        def find_matching_key(value: str) -> Optional[str]:
+            value_lower = value.lower()
+            # Exact match first
+            if value_lower in ROLE_TO_MANAGER_TITLES:
+                return value_lower
+            # Substring match (e.g., "Platform Engineering" matches "engineering")
+            for key in ROLE_TO_MANAGER_TITLES:
+                if key in value_lower:
+                    return key
+            return None
+
+        # Prefer explicit function (from job / company card)
+        if job_function:
+            key = find_matching_key(job_function)
+            if key:
+                return ROLE_TO_MANAGER_TITLES[key]
+
+        # Fallback to role domain (platform, data, team name, etc.)
+        if role_domain:
+            key = find_matching_key(role_domain)
+            if key:
+                return ROLE_TO_MANAGER_TITLES[key]
+
+        # Absolute last-resort fallback (generic, non-tech-biased)
+        return [
+            "Manager",
+            "Director",
+            "Head",
+            "VP",
+        ]

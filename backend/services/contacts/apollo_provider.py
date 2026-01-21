@@ -3,7 +3,7 @@ Apollo.io People Search Provider - THIN implementation.
 
 This provider implements ONLY Apollo-specific logic:
 - Provider metadata (name, base_url, endpoint)
-- Auth configuration (api_key in payload via _augment_payload_with_auth)
+- Auth configuration (X-Api-Key header, API change 2025)
 - Request building (_build_search_payload)
 - Response parsing (_parse_search_response)
 
@@ -49,7 +49,7 @@ class ApolloProvider(BaseContactProvider):
     Apollo.io People Search - thin provider extending BaseContactProvider.
 
     Apollo API Specifics:
-    - Auth: api_key in request payload (not headers)
+    - Auth: X-Api-Key header (API change 2025, was payload-based)
     - Endpoint: POST /v1/mixed_people/search
     - Titles: Uses person_titles field
     - Seniority: Uses person_seniorities field
@@ -84,36 +84,37 @@ class ApolloProvider(BaseContactProvider):
         """
         Get HTTP headers for Apollo API.
 
-        Apollo uses api_key in payload, not headers, so we only need
-        Content-Type here.
+        Apollo requires X-Api-Key header for authentication (API change 2025).
         """
-        return {"Content-Type": "application/json"}
+        return {
+            "Content-Type": "application/json",
+            "X-Api-Key": self._api_key,
+        }
 
     def _get_search_endpoint(self) -> str:
-        """Get Apollo people search endpoint."""
-        return "/v1/mixed_people/search"
+        """Get Apollo people search endpoint (updated 2025)."""
+        return "/api/v1/mixed_people/api_search"
 
     def _augment_payload_with_auth(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Add Apollo API key to payload.
+        Apollo auth is now via X-Api-Key header (API change 2025).
 
-        Apollo requires api_key in the request body, not headers.
-        This is called by BaseContactProvider.search_people() after
-        _build_search_payload().
+        This method is kept for interface compatibility but does not
+        modify the payload. Auth is handled in _get_headers().
         """
-        payload["api_key"] = self._api_key
+        # API key is in header, not payload
         return payload
 
     def _build_search_payload(self, request: SearchRequest) -> Dict[str, Any]:
         """
         Convert unified SearchRequest to Apollo-specific payload.
 
-        Apollo Field Mappings:
-        - company_domain -> q_organization_domains (list)
+        Apollo Field Mappings (updated 2025):
+        - company_domain -> q_organization_domains_list (array)
         - company_name -> q_organization_name (string)
-        - titles -> person_titles (list)
-        - seniorities -> person_seniorities (list)
-        - locations -> person_locations (list)
+        - titles -> person_titles (array)
+        - seniorities -> person_seniorities (array)
+        - locations -> person_locations (array)
         - keywords -> q_keywords (string)
         - limit -> per_page (max 100)
 
@@ -128,9 +129,9 @@ class ApolloProvider(BaseContactProvider):
         }
 
         # Company filter - prefer domain over name for accuracy
-        # Apollo expects q_organization_domains as a list
+        # Apollo uses q_organization_domains_list (updated 2025)
         if request.company_domain:
-            payload["q_organization_domains"] = [request.company_domain]
+            payload["q_organization_domains_list"] = [request.company_domain]
         elif request.company_name:
             payload["q_organization_name"] = request.company_name
 
@@ -159,26 +160,22 @@ class ApolloProvider(BaseContactProvider):
         """
         Parse Apollo response into unified ProviderContact objects.
 
-        Apollo Response Structure:
+        Apollo Search Response Structure (2025):
         {
             "people": [
                 {
                     "id": "...",
                     "first_name": "...",
-                    "last_name": "...",
-                    "name": "...",
+                    "last_name_obfuscated": "Sm***h",  # Search returns obfuscated
                     "title": "...",
-                    "headline": "...",
-                    "linkedin_url": "...",
-                    "email": "...",
-                    "seniority": "...",
-                    "departments": [...],
+                    "has_email": true,
                     "organization": {"name": "..."},
-                    "city": "...",
-                    "country": "..."
+                    ...
                 }
             ]
         }
+
+        Note: Search returns partial data. Use enrich_person() for full details.
 
         Args:
             response_data: Raw JSON response from Apollo API
@@ -199,7 +196,8 @@ class ApolloProvider(BaseContactProvider):
                 continue
 
             first_name = person.get("first_name", "")
-            last_name = person.get("last_name", "")
+            # Search returns last_name_obfuscated (e.g., "Sm***h"), not full last_name
+            last_name = person.get("last_name") or ""
 
             # Extract organization name from nested structure
             organization = person.get("organization") or {}
@@ -209,12 +207,12 @@ class ApolloProvider(BaseContactProvider):
                 provider_id=person_id,
                 provider_name="apollo",
                 first_name=first_name,
-                last_name=last_name,
-                full_name=person.get("name") or f"{first_name} {last_name}".strip(),
+                last_name=last_name,  # Will be empty from search, populated by enrichment
+                full_name=person.get("name") or first_name,  # Search only gives first name
                 title=person.get("title"),
                 headline=person.get("headline"),
-                linkedin_url=person.get("linkedin_url"),
-                email=person.get("email"),
+                linkedin_url=person.get("linkedin_url"),  # Not in search results
+                email=person.get("email"),  # Not in search results
                 organization_name=organization_name,
                 city=person.get("city"),
                 country=person.get("country"),
@@ -223,6 +221,96 @@ class ApolloProvider(BaseContactProvider):
             ))
 
         return contacts
+
+    async def enrich_person(
+        self,
+        apollo_id: Optional[str] = None,
+        linkedin_url: Optional[str] = None,
+        first_name: Optional[str] = None,
+        last_name: Optional[str] = None,
+        company_domain: Optional[str] = None,
+        company_name: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Enrich a person to get full details (name, email, LinkedIn URL).
+
+        Uses Apollo's People Match endpoint (/api/v1/people/match).
+        Costs credits per match.
+
+        Args:
+            apollo_id: Apollo person ID (most reliable)
+            linkedin_url: Person's LinkedIn URL
+            first_name: Person's first name
+            last_name: Person's last name (if known)
+            company_domain: Company website domain
+            company_name: Company name
+
+        Returns:
+            Dict with enriched fields (first_name, last_name, email, linkedin_url)
+            or None if enrichment failed
+        """
+        # Need at least one identifier
+        if not apollo_id and not linkedin_url and not (first_name and (company_domain or company_name)):
+            logger.warning("APOLLO_ENRICH: Insufficient data for enrichment")
+            return None
+
+        # Build request payload
+        data: Dict[str, Any] = {
+            "reveal_personal_emails": True,
+        }
+
+        if apollo_id:
+            data["id"] = apollo_id
+        if linkedin_url:
+            data["linkedin_url"] = linkedin_url
+        if first_name:
+            data["first_name"] = first_name
+        if last_name:
+            data["last_name"] = last_name
+        if company_domain:
+            data["domain"] = company_domain
+        elif company_name:
+            data["organization_name"] = company_name
+
+        try:
+            client = await self._get_client()
+            response = await client.post(
+                f"{self.base_url}/api/v1/people/match",
+                headers=self._get_headers(),
+                json=data,
+                timeout=15.0,
+            )
+
+            if response.status_code == 200:
+                result = response.json()
+                person = result.get("person", {})
+
+                if person and person.get("id"):
+                    enriched = {
+                        "first_name": person.get("first_name"),
+                        "last_name": person.get("last_name"),
+                        "full_name": person.get("name"),
+                        "email": person.get("email"),
+                        "linkedin_url": person.get("linkedin_url"),
+                        "headline": person.get("headline"),
+                        "city": person.get("city"),
+                        "country": person.get("country"),
+                    }
+                    logger.info(
+                        f"APOLLO_ENRICH_SUCCESS id={apollo_id or 'N/A'} "
+                        f"name={enriched.get('full_name', 'unknown')}"
+                    )
+                    return enriched
+                else:
+                    logger.debug("APOLLO_ENRICH: No match found")
+                    return None
+            else:
+                logger.warning(f"APOLLO_ENRICH_ERROR status={response.status_code}")
+                return None
+
+        except Exception as e:
+            logger.warning(f"APOLLO_ENRICH_EXCEPTION: {e}")
+            return None
 
 
 # Module-level singleton for performance (connection pooling)

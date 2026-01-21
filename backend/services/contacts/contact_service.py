@@ -73,6 +73,7 @@ class Contact:
         current_title: Current job title
         headline: LinkedIn headline
         linkedin_url: LinkedIn profile URL
+        email: Contact's email address (enriched)
         contact_type: Type of contact (internal_recruiter, hiring_manager, etc.)
         relevance_reason: Why this contact is relevant
         why_them: UX label from Perplexity feedback
@@ -89,8 +90,9 @@ class Contact:
     current_title: Optional[str]
     headline: Optional[str]
     linkedin_url: Optional[str]
-    contact_type: str
-    relevance_reason: Optional[str]
+    email: Optional[str] = None  # Enriched email address
+    contact_type: str = ""
+    relevance_reason: Optional[str] = None
     why_them: Optional[str] = None
     seniority: Optional[str] = None
     current_department: Optional[str] = None
@@ -446,6 +448,17 @@ class ContactService:
                 user_location=user_location,
             )
 
+            # FIX 3: Hard guardrail - never send empty search
+            # Reject specs that have no role constraints (titles, seniorities, departments)
+            # This prevents title-less searches that return 0 results from Apollo/Prospeo
+            if not request.titles and not request.seniorities and not request.departments:
+                logger.error(
+                    f"INVALID_CONTACT_SPEC spec={spec.contact_type.value} "
+                    f"target_name={getattr(spec, 'target_name', None)} "
+                    f"- missing all role constraints, skipping"
+                )
+                continue
+
             # Call unified interface
             result = await provider.search_people(request)
             last_result = result
@@ -459,7 +472,90 @@ class ContactService:
                 break
 
             # Convert ProviderContact → Contact, slice to spec.count
-            for provider_contact in result.contacts[:spec.count]:
+            # Post-filter by title relevance (Prospeo doesn't filter by title)
+            titles_for_spec = self._get_titles_for_spec(spec.contact_type, target_function)
+            matched_count = 0
+            for provider_contact in result.contacts:
+                if matched_count >= spec.count:
+                    break
+                # Post-filter: check if title is relevant for this contact type
+                if not self._is_title_relevant(provider_contact.title, spec.contact_type, titles_for_spec):
+                    logger.debug(
+                        f"CONTACT_FILTERED title='{provider_contact.title}' "
+                        f"not relevant for {spec.contact_type.value}"
+                    )
+                    continue
+
+                # Enrich to get full details if provider supports it
+                # Apollo search returns partial data (no email, no linkedin_url, no last_name)
+                # Prospeo search returns masked emails
+                needs_enrichment = (
+                    provider_contact.email is None or
+                    provider_contact.linkedin_url is None or
+                    not provider_contact.last_name  # Apollo search doesn't return last name
+                )
+
+                if needs_enrichment and hasattr(provider, 'enrich_person'):
+                    # Try enrichment based on what we have
+                    enriched_data = None
+
+                    if provider.provider_name == "apollo":
+                        # Apollo: use person ID for most reliable match
+                        enriched_data = await provider.enrich_person(
+                            apollo_id=provider_contact.provider_id,
+                            first_name=provider_contact.first_name,
+                            company_domain=company_domain,
+                            company_name=company_name,
+                        )
+                    elif provider_contact.linkedin_url:
+                        # Prospeo/others: use LinkedIn URL
+                        enriched_data = await provider.enrich_person(
+                            linkedin_url=provider_contact.linkedin_url,
+                            first_name=provider_contact.first_name,
+                            last_name=provider_contact.last_name,
+                            company_domain=company_domain,
+                        )
+
+                    if enriched_data:
+                        # Handle different return types (string for Prospeo, dict for Apollo)
+                        if isinstance(enriched_data, str):
+                            # Prospeo returns just email string
+                            enriched_email = enriched_data
+                            provider_contact = ProviderContact(
+                                provider_id=provider_contact.provider_id,
+                                provider_name=provider_contact.provider_name,
+                                first_name=provider_contact.first_name,
+                                last_name=provider_contact.last_name,
+                                full_name=provider_contact.full_name,
+                                title=provider_contact.title,
+                                headline=provider_contact.headline,
+                                linkedin_url=provider_contact.linkedin_url,
+                                email=enriched_email,
+                                organization_name=provider_contact.organization_name,
+                                city=provider_contact.city,
+                                country=provider_contact.country,
+                                seniority=provider_contact.seniority,
+                                departments=provider_contact.departments,
+                            )
+                        else:
+                            # Apollo returns dict with multiple fields
+                            provider_contact = ProviderContact(
+                                provider_id=provider_contact.provider_id,
+                                provider_name=provider_contact.provider_name,
+                                first_name=enriched_data.get("first_name") or provider_contact.first_name,
+                                last_name=enriched_data.get("last_name") or provider_contact.last_name,
+                                full_name=enriched_data.get("full_name") or provider_contact.full_name,
+                                title=provider_contact.title,
+                                headline=enriched_data.get("headline") or provider_contact.headline,
+                                linkedin_url=enriched_data.get("linkedin_url") or provider_contact.linkedin_url,
+                                email=enriched_data.get("email") or provider_contact.email,
+                                organization_name=provider_contact.organization_name,
+                                city=enriched_data.get("city") or provider_contact.city,
+                                country=enriched_data.get("country") or provider_contact.country,
+                                seniority=provider_contact.seniority,
+                                departments=provider_contact.departments,
+                            )
+
                 contact = self._convert_provider_contact(
                     provider_contact=provider_contact,
                     spec=spec,
@@ -469,6 +565,7 @@ class ContactService:
                     user_location=user_location,
                 )
                 all_contacts.append(contact)
+                matched_count += 1
 
         return all_contacts, last_result
 
@@ -506,6 +603,23 @@ class ContactService:
         departments = self._get_departments_for_spec(spec.contact_type, target_function)
         seniorities = self._get_seniorities_for_spec(spec.contact_type)
 
+        # FIX 1: Hiring manager must ALWAYS have title constraint
+        # When target_name is set (from job signals), titles may be empty,
+        # leading to title-less searches that return 0 results from Apollo/Prospeo
+        # Uses metadata-driven approach: derives titles from job_function/role_domain
+        if not titles and spec.contact_type == ContactType.HIRING_MANAGER:
+            # NOTE: team_filter is a search keyword, not a semantic role_domain.
+            # We use it here because team names often encode domain (e.g., "Platform Engineering").
+            # Future: pass job_signals.role_domain directly when available for stricter semantics.
+            titles = self._inference.get_default_hiring_manager_titles(
+                job_function=target_function,
+                role_domain=spec.team_filter,
+            )
+            logger.debug(
+                f"SEARCH_FALLBACK_TITLES spec=HIRING_MANAGER "
+                f"function={target_function} domain={spec.team_filter}"
+            )
+
         # Phase 2: PREPEND title override (preserves recall while increasing precision)
         if spec.target_title_override:
             titles = [spec.target_title_override] + titles
@@ -517,11 +631,14 @@ class ContactService:
         # Phase 2: Build keywords from signal-derived fields
         keywords: Optional[str] = None
         if spec.target_name:
-            # Named person search (e.g., hiring manager name from job posting)
-            keywords = spec.target_name
+            # FIX 2: Named manager must ADD role constraint, not replace
+            # Apollo works better with "Sarah Chen Engineering Manager" than just "Sarah Chen"
+            # This ensures the search has both name specificity and role filtering
+            role_hint = titles[0] if titles else "Manager"
+            keywords = f"{spec.target_name} {role_hint}"
             logger.debug(
-                f"SEARCH_NAME_KEYWORD spec={spec.contact_type.value} "
-                f"name={spec.target_name}"
+                f"SEARCH_NAME_WITH_ROLE spec={spec.contact_type.value} "
+                f"name={spec.target_name} role={role_hint}"
             )
         elif spec.team_filter:
             # Team filter (e.g., "Platform Engineering" team)
@@ -547,7 +664,7 @@ class ContactService:
         contact_type: ContactType,
         target_function: Optional[str],
     ) -> List[str]:
-        """Get job titles for a contact type (used by Apollo)."""
+        """Get job titles for a contact type (used by Apollo/Prospeo)."""
         title_map = {
             ContactType.INTERNAL_RECRUITER: [
                 "Recruiter",
@@ -555,8 +672,12 @@ class ContactService:
                 "Technical Recruiter",
                 "Recruiting Manager",
             ],
-            ContactType.HIRING_MANAGER: self._function_to_titles(target_function),
-            ContactType.PEER: self._function_to_titles(target_function),
+            # HIRING_MANAGER gets manager-only titles (not IC titles)
+            ContactType.HIRING_MANAGER: self._inference.get_default_hiring_manager_titles(
+                job_function=target_function,
+            ),
+            # PEER gets IC titles
+            ContactType.PEER: self._function_to_ic_titles(target_function),
             ContactType.DEPT_HEAD: [
                 f"VP {target_function or 'Engineering'}",
                 f"Head of {target_function or 'Engineering'}",
@@ -571,18 +692,18 @@ class ContactService:
         }
         return title_map.get(contact_type, [])
 
-    def _function_to_titles(self, target_function: Optional[str]) -> List[str]:
-        """Convert target function to job titles."""
+    def _function_to_ic_titles(self, target_function: Optional[str]) -> List[str]:
+        """Convert target function to IC (individual contributor) job titles for PEER search."""
         if not target_function:
-            return ["Engineering Manager", "Software Engineer", "Senior Engineer"]
+            return ["Software Engineer", "Senior Engineer", "Staff Engineer"]
 
         function_lower = target_function.lower()
         if "engineer" in function_lower or "software" in function_lower:
             return [
-                "Engineering Manager",
                 "Software Engineer",
                 "Senior Software Engineer",
                 "Staff Engineer",
+                "Principal Engineer",
             ]
         elif "product" in function_lower:
             return [
@@ -661,6 +782,67 @@ class ContactService:
         }
         return seniority_map.get(contact_type)
 
+    def _is_title_relevant(
+        self,
+        title: Optional[str],
+        contact_type: ContactType,
+        expected_titles: List[str],
+    ) -> bool:
+        """
+        Check if a contact's title is relevant for the contact type.
+
+        Prospeo returns contacts by department + seniority, not by title.
+        This post-filter ensures we only return contacts with relevant titles.
+        E.g., for HIRING_MANAGER + Engineering, we want "Engineering Manager"
+        not "Project Manager" or "Account Manager".
+
+        Args:
+            title: Contact's job title
+            contact_type: Expected contact type
+            expected_titles: List of expected title patterns
+
+        Returns:
+            True if title is relevant, False otherwise
+        """
+        if not title:
+            return True  # Allow if no title (can't filter)
+
+        title_lower = title.lower()
+
+        # For recruiters, any recruiter title is fine
+        if contact_type == ContactType.INTERNAL_RECRUITER:
+            recruiter_keywords = ["recruit", "talent", "ta ", "hr ", "people"]
+            return any(kw in title_lower for kw in recruiter_keywords)
+
+        # For hiring manager, check if title matches function-specific manager patterns
+        if contact_type == ContactType.HIRING_MANAGER:
+            # Must contain manager/director/head/vp/lead keywords
+            manager_keywords = ["manager", "director", "head of", "vp ", "vice president", "lead"]
+            has_manager_keyword = any(kw in title_lower for kw in manager_keywords)
+            if not has_manager_keyword:
+                return False
+            # Exclude generic managers that aren't function-specific
+            # E.g., "Project Manager", "Account Manager" should be excluded for Engineering
+            exclude_patterns = ["project manager", "account manager", "office manager", "operations manager"]
+            # But only exclude if we have specific expected titles
+            if expected_titles and any(t.lower() not in ["manager", "director", "head", "vp"] for t in expected_titles):
+                for pattern in exclude_patterns:
+                    if pattern in title_lower:
+                        return False
+            return True
+
+        # For peer, check if title matches expected IC patterns
+        if contact_type == ContactType.PEER:
+            # Check if any expected title word appears in the title
+            for expected in expected_titles:
+                if expected.lower() in title_lower:
+                    return True
+            # Fallback: allow if has "engineer" or "developer" for engineering peers
+            return "engineer" in title_lower or "developer" in title_lower
+
+        # For other types, allow all
+        return True
+
     def _convert_provider_contact(
         self,
         provider_contact: ProviderContact,
@@ -705,6 +887,7 @@ class ContactService:
             current_title=provider_contact.title,
             headline=provider_contact.headline,
             linkedin_url=provider_contact.linkedin_url,
+            email=provider_contact.email,  # Enriched email
             contact_type=spec.contact_type.value,
             relevance_reason=why_them,
             why_them=why_them,

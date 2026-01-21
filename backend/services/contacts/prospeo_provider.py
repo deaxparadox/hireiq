@@ -293,6 +293,73 @@ class ProspeoProvider(BaseContactProvider):
 
         return contacts
 
+    async def enrich_person(
+        self,
+        linkedin_url: Optional[str] = None,
+        first_name: Optional[str] = None,
+        last_name: Optional[str] = None,
+        company_domain: Optional[str] = None,
+    ) -> Optional[str]:
+        """
+        Enrich a person to get their full email address.
+
+        Uses Prospeo's enrich-person endpoint. Costs 1 credit per match.
+        LinkedIn URL is the most reliable identifier.
+
+        Args:
+            linkedin_url: Person's LinkedIn URL (preferred)
+            first_name: Person's first name
+            last_name: Person's last name
+            company_domain: Company website domain
+
+        Returns:
+            Full email address if found, None otherwise
+        """
+        if not linkedin_url and not (first_name and last_name and company_domain):
+            logger.warning("PROSPEO_ENRICH: Insufficient data for enrichment")
+            return None
+
+        # Build request data
+        data: Dict[str, Any] = {"only_verified_email": True}
+
+        if linkedin_url:
+            data["data"] = {"linkedin_url": linkedin_url}
+        else:
+            data["data"] = {
+                "first_name": first_name,
+                "last_name": last_name,
+                "company_website": company_domain,
+            }
+
+        try:
+            client = await self._get_client()
+            response = await client.post(
+                f"{self.base_url}/enrich-person",
+                headers=self._get_headers(),
+                json=data,
+                timeout=10.0,
+            )
+
+            if response.status_code == 200:
+                result = response.json()
+                if not result.get("error"):
+                    person = result.get("person", {})
+                    email_data = person.get("email", {})
+                    email = email_data.get("email") if isinstance(email_data, dict) else email_data
+                    if email and "@" in str(email) and "*" not in str(email):
+                        logger.info(f"PROSPEO_ENRICH_SUCCESS email={email[:3]}***")
+                        return email
+                    else:
+                        logger.debug(f"PROSPEO_ENRICH: Email still masked or not found")
+                        return None
+            else:
+                logger.warning(f"PROSPEO_ENRICH_ERROR status={response.status_code}")
+                return None
+
+        except Exception as e:
+            logger.warning(f"PROSPEO_ENRICH_EXCEPTION: {e}")
+            return None
+
 
 # Module-level singleton for performance (connection pooling)
 _prospeo_provider: Optional[ProspeoProvider] = None
