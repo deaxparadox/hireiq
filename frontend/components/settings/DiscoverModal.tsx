@@ -128,7 +128,11 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
           }
         }
       } else {
-        // Save company
+        // ============================================================
+        // SAVE COMPANY FROM MATCHES/BROWSE VIEW (2026-01-22)
+        // Same data flow as ChatInterface.tsx - all tier fields required
+        // for consistent badge display in Saved/Kanban view.
+        // ============================================================
         const saveData = {
           company_data: {
             name: company.name,
@@ -140,13 +144,19 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
             website: company.website,
             match_reasons: company.match_reasons,
             positioning_advice: company.positioning_advice,
-            // Tier fields - CRITICAL for consistent badge display
-            tier: company.tier,
+            // Tier fields - badge color and label
+            tier: company.tier,                         // 'A', 'B', or 'C'
+            tier_reason: company.tier_reason,           // Tooltip text
             is_verified: company.is_verified,
             has_matching_jobs: company.has_matching_jobs,
             matching_job_count: company.matching_job_count,
-            matching_jobs: company.matching_jobs || [],  // Actual job objects for kanban display
+            matching_jobs: company.matching_jobs || [],
             has_open_jobs: company.has_open_jobs,
+            // Career Intelligence - badge counts ("X role/skill matches")
+            role_match_job_count: company.role_match_job_count,
+            skills_match_job_count: company.skills_match_job_count,
+            source: company.source,
+            origin: company.origin || 'matches',
           },
           chat_id: 'browse',
           search_context: {

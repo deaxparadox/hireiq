@@ -104,16 +104,15 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
     // Prefer new role_match_job_count, fallback to matching_job_count
     const count = role_match_job_count ?? matching_job_count ?? 0;
 
-    // Use tier_reason from backend if available, otherwise construct label
-    // tier_reason is more honest: "3 jobs for QA Engineers" vs "3 matching"
-    const label = tier_reason || `${count} role match${count !== 1 ? 'es' : ''}`;
+    // Use SHORT label for badge, put tier_reason in tooltip for details
+    const label = `${count} role match${count !== 1 ? 'es' : ''}`;
 
     return {
       label: label,
       bgClass: 'bg-emerald-50',
       textClass: 'text-emerald-700',
       borderClass: 'border-emerald-100',
-      tooltip: `${count} open position${count !== 1 ? 's' : ''} matching your target role`,
+      tooltip: tier_reason || `${count} open position${count !== 1 ? 's' : ''} matching your target role`,
       showPulse: true,
     };
   }
@@ -122,9 +121,8 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
   // INVARIANT: Tier B = has skills-matching jobs (by definition). If no jobs → Tier C.
   if (tier === 'B') {
     const skillsCount = skills_match_job_count ?? 0;
-    // Use tier_reason from backend if available (e.g., "5 jobs using Python, React")
-    const label = tier_reason ||
-      (skillsCount > 0 ? `${skillsCount} using your skills` : 'Jobs using your skills');
+    // Use SHORT label for badge: "1 skill match", "2 skill matches"
+    const label = skillsCount > 0 ? `${skillsCount} skill match${skillsCount !== 1 ? 'es' : ''}` : 'Skill matches';
 
     return {
       label: label,

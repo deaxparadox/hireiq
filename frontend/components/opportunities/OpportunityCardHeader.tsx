@@ -38,8 +38,15 @@ export default function OpportunityCardHeader({
   const getHiringBadge = () => {
     if (!isCompany || !company) return null;
 
-    // Build tier badge input from company data
-    // Include source/company_id for accurate verified status computation
+    // ============================================================
+    // TIER BADGE INPUT (2026-01-22)
+    // ============================================================
+    // All these fields must be passed to TierBadge for correct display:
+    // - tier: Determines badge color (A=green, B=orange, C=blue)
+    // - tier_reason: Detailed reason shown in tooltip
+    // - role_match_job_count: Tier A badge shows "X role matches"
+    // - skills_match_job_count: Tier B badge shows "X skill matches"
+    // ============================================================
     const tierInput: TierBadgeInput = {
       tier: company.tier,
       is_verified: company.is_verified,
@@ -48,6 +55,10 @@ export default function OpportunityCardHeader({
       has_open_jobs: company.has_open_jobs,
       source: company.source,
       company_id: company.company_id,
+      // Career Intelligence Matching - these drive the badge label
+      tier_reason: company.tier_reason,              // Tooltip: "1 job using Python, Node.js"
+      role_match_job_count: company.role_match_job_count,   // Tier A: "15 role matches"
+      skills_match_job_count: company.skills_match_job_count, // Tier B: "1 skill match"
     };
 
     // Check if we have tier data

@@ -26,12 +26,16 @@ export interface SavedCompany {
     source?: string;
     // Tier fields (from company_tiering_service)
     tier?: 'A' | 'B' | 'C';
+    tier_reason?: string;  // Human-readable tier reason
     is_verified?: boolean;
     has_matching_jobs?: boolean;
     matching_job_count?: number;
     matching_jobs?: any[];  // Actual matching job objects
     has_open_jobs?: boolean;
     origin?: 'chat' | 'matches';
+    // Career Intelligence Matching fields (GPT 5.2)
+    role_match_job_count?: number;
+    skills_match_job_count?: number;
   };
   chat_id: string;
   search_context: {
@@ -48,6 +52,15 @@ export interface SavedCompany {
 /**
  * Maps a SavedCompany object to an Opportunity (Company) object.
  * This allows KanbanCompanyList to use the shared OpportunityCard component.
+ *
+ * DATA FLOW (2026-01-22):
+ * 1. Backend returns saved_companies with company_data JSON
+ * 2. This function maps company_data → Company type
+ * 3. Company is passed to OpportunityCard → OpportunityCardHeader
+ * 4. OpportunityCardHeader extracts tier fields → TierBadge
+ * 5. TierBadge displays badge with count ("X role/skill matches")
+ *
+ * CRITICAL: All tier fields must be mapped for consistent badge display.
  *
  * @param savedCompany - The saved company from the backend
  * @returns An Opportunity object compatible with OpportunityCard
@@ -77,11 +90,15 @@ export function mapSavedCompanyToOpportunity(savedCompany: SavedCompany): Compan
 
     // Tier fields - critical for consistent badge display
     tier: data.tier,
+    tier_reason: data.tier_reason,
     is_verified: data.is_verified,
     has_matching_jobs: data.has_matching_jobs,
     matching_job_count: data.matching_job_count,
     matching_jobs: data.matching_jobs,  // Actual job objects for kanban display
     has_open_jobs: data.has_open_jobs,
+    // Career Intelligence Matching fields (GPT 5.2)
+    role_match_job_count: data.role_match_job_count,
+    skills_match_job_count: data.skills_match_job_count,
 
     // Source tracking
     source: savedCompany.source,

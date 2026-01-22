@@ -46,6 +46,7 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   relevance_score?: number;
   // Tier fields (from company_tiering_service)
   tier?: Tier;
+  tier_reason?: string;  // Human-readable tier reason (e.g., "3 jobs for QA Engineers")
   is_verified?: boolean;
   has_matching_jobs?: boolean;
   matching_job_count?: number;
@@ -53,6 +54,9 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   has_open_jobs?: boolean;  // Has open jobs but none match intent
   origin?: 'chat' | 'matches';
   company_id?: string;
+  // Career Intelligence Matching fields (GPT 5.2)
+  role_match_job_count?: number;    // Jobs matching user's target ROLE (Tier A)
+  skills_match_job_count?: number;  // Jobs using user's SKILLS (Tier B)
   // Work environment & culture fields
   work_env_type?: 'hybrid' | 'remote' | 'onsite' | 'flexible';
   culture_keywords?: string[];

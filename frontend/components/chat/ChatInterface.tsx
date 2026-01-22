@@ -193,8 +193,27 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         const lastUserMessage = userMessages[userMessages.length - 1];
         const searchQuery = lastUserMessage?.content || 'Company search';
 
+        // ============================================================
+        // SAVE COMPANY DATA FLOW (2026-01-22)
+        // ============================================================
+        // This data gets stored in Supabase `saved_companies.company_data`
+        // and must include ALL tier fields for consistent badge display
+        // in the Saved/Kanban view.
+        //
+        // DATA FLOW:
+        // 1. /browse or /chat API returns company with tier fields
+        // 2. User clicks Save → this saveData is sent to /api/companies/save
+        // 3. Backend stores company_data as-is in Supabase
+        // 4. When loaded, mappers.ts maps company_data → Company type
+        // 5. OpportunityCardHeader passes tier fields to TierBadge
+        // 6. TierBadge displays: "X role matches" or "X skill matches"
+        //
+        // CRITICAL: If a field is missing here, the Saved view badge
+        // will show fallback text instead of the correct count.
+        // ============================================================
         const saveData = {
           company_data: {
+            // Basic company info
             name: company.name,
             industry: company.industry,
             location: company.location,
@@ -207,12 +226,20 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             positioning_advice: company.positioning_advice,
             relevance_score: company.relevance_score,
             // Tier fields - CRITICAL for consistent badge display
-            tier: company.tier,
+            // These determine the badge color and label in TierBadge.tsx
+            tier: company.tier,                         // 'A', 'B', or 'C'
+            tier_reason: company.tier_reason,           // e.g., "1 job using Python, Node.js" (shown in tooltip)
             is_verified: company.is_verified,
             has_matching_jobs: company.has_matching_jobs,
             matching_job_count: company.matching_job_count,
-            matching_jobs: company.matching_jobs || [],  // Actual job objects for kanban display
+            matching_jobs: company.matching_jobs || [], // Actual job objects for kanban jobs section
             has_open_jobs: company.has_open_jobs,
+            // Career Intelligence Matching fields (GPT 5.2)
+            // These are used by TierBadge to show counts: "X role matches", "X skill matches"
+            role_match_job_count: company.role_match_job_count,   // Tier A: jobs matching target_role
+            skills_match_job_count: company.skills_match_job_count, // Tier B: jobs using resume_skills
+            source: company.source,
+            origin: company.origin || 'chat',
           },
           chat_id: sessionId || 'unknown',
           search_context: {
