@@ -142,6 +142,9 @@ export type Opportunity = Company;
 // Import InlineJob type for jobs section
 import type { InlineJob } from '../dashboard/InlineJobCard';
 
+// Company status type for tracking
+export type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+
 export interface OpportunityCardProps {
   opportunity: Opportunity;
   onSave?: (opportunity: Opportunity) => void;
@@ -164,6 +167,11 @@ export interface OpportunityCardProps {
   onConnectAnyway?: () => void;   // Connect Anyway for Tier B/C
   onSaveForAlerts?: () => void;   // Save for Job Alerts for Tier B/C
   onDelete?: () => void;          // Delete/remove callback for kanban
+
+  // Phase 1 Tracking: Status dropdown and applied date
+  companyStatus?: CompanyStatus;  // Current status of saved company
+  appliedAt?: string;             // ISO date when marked as applied
+  onStatusChange?: (newStatus: CompanyStatus) => void;  // Status change callback
 }
 
 export interface OpportunityCardHeaderProps {

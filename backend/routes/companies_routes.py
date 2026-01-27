@@ -751,26 +751,38 @@ async def update_company_status(company_id: str, request: Request):
         
         if not new_status:
             raise HTTPException(status_code=400, detail="Status is required")
-        
-        # Validate status
-        allowed_statuses = ['interested', 'applied', 'interviewing', 'offer', 'rejected']
+
+        # Validate status (Phase 1 tracking: expanded status set)
+        allowed_statuses = ['interested', 'applied', 'interviewing', 'offer', 'rejected', 'withdrawn', 'accepted']
         if new_status not in allowed_statuses:
             raise HTTPException(status_code=400, detail=f"Status must be one of: {allowed_statuses}")
-        
+
         logger.info(f"🔄 UPDATE_COMPANY_STATUS: {company_id} → {new_status}")
         logger.info(f"   - User: {current_user.email}")
-        
+
         # Import database manager
         from utils.db_auth import db_auth_manager
-        
+
         if not db_auth_manager.is_available():
             raise HTTPException(status_code=500, detail="Database not available")
-        
-        # Verify ownership and update
-        result = db_auth_manager.supabase.table('saved_companies').update({
+
+        # Build update data
+        update_data = {
             'status': new_status,
-            'status_updated_at': datetime.utcnow().isoformat()
-        }).eq('id', company_id).eq('user_id', user_id).execute()
+            'status_updated_at': datetime.utcnow().isoformat(),
+            'last_activity_at': datetime.utcnow().isoformat(),
+        }
+
+        # Auto-set applied_at when status changes to 'applied' (if not already set)
+        if new_status == 'applied':
+            # Check current record to see if applied_at is already set
+            current = db_auth_manager.supabase.table('saved_companies').select('applied_at').eq('id', company_id).eq('user_id', user_id).execute()
+            if current.data and not current.data[0].get('applied_at'):
+                update_data['applied_at'] = datetime.utcnow().isoformat()
+                logger.info(f"   - Auto-setting applied_at timestamp")
+
+        # Verify ownership and update
+        result = db_auth_manager.supabase.table('saved_companies').update(update_data).eq('id', company_id).eq('user_id', user_id).execute()
         
         if result.data:
             logger.info(f"✅ Company status updated successfully")

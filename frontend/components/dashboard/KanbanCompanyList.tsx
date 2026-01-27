@@ -28,6 +28,9 @@ function mapMatchingJobToInlineJob(job: MatchingJob, companyName: string): Inlin
   };
 }
 
+// Company status type
+type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+
 interface KanbanCompanyListProps {
   companies: SavedCompany[];
   jobsLoading: string | null;
@@ -44,6 +47,8 @@ interface KanbanCompanyListProps {
   onApplyTrack: (company: SavedCompany, job: InlineJob) => void;
   onConnectAnyway: (company: SavedCompany) => void;
   onSaveForAlerts: (company: SavedCompany) => void;
+  // Phase 1 Tracking: Status change callback
+  onStatusChange?: (companyId: string, newStatus: CompanyStatus) => void;
 }
 
 export default function KanbanCompanyList({
@@ -60,6 +65,7 @@ export default function KanbanCompanyList({
   onApplyTrack,
   onConnectAnyway,
   onSaveForAlerts,
+  onStatusChange,
 }: KanbanCompanyListProps) {
   // Determine if a company can show jobs
   // TIER INVARIANT: Tier A (role matches) and Tier B (skills matches) show jobs.
@@ -161,6 +167,10 @@ export default function KanbanCompanyList({
                   onConnectAnyway={() => onConnectAnyway(company)}
                   onSaveForAlerts={() => onSaveForAlerts(company)}
                   onDelete={() => onDeleteCompany(company.id)}
+                  // Phase 1 Tracking: Status dropdown
+                  companyStatus={company.status}
+                  appliedAt={company.applied_at}
+                  onStatusChange={onStatusChange ? (newStatus) => onStatusChange(company.id, newStatus) : undefined}
                 />
 
                 {/* Tier C fallback - shown when jobs section is disabled (no matches / unverified) */}

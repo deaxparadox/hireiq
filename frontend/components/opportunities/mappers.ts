@@ -7,6 +7,9 @@ import type { Company, Opportunity } from './types';
  * SavedCompany interface matching the backend response for saved companies.
  * This is the format returned by the /api/companies/saved endpoint.
  */
+// Company status type for Phase 1 tracking
+export type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+
 export interface SavedCompany {
   id: string;
   company_id?: string;
@@ -19,6 +22,7 @@ export interface SavedCompany {
     size?: string;
     description?: string;
     website?: string;
+    domain?: string;
     employee_count?: string;
     match_reasons?: string[];
     positioning_advice?: string[];
@@ -33,6 +37,7 @@ export interface SavedCompany {
     matching_jobs?: any[];  // Actual matching job objects
     has_open_jobs?: boolean;
     origin?: 'chat' | 'matches';
+    is_startup?: boolean;
     // Career Intelligence Matching fields (GPT 5.2)
     role_match_job_count?: number;
     skills_match_job_count?: number;
@@ -41,12 +46,21 @@ export interface SavedCompany {
   search_context: {
     query: string;
     intent: string;
+    origin?: 'chat' | 'matches';
     filters?: any;
   };
-  status: 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected';
+  status: CompanyStatus;
+  previous_status?: CompanyStatus;
   source: 'db' | 'llm';
   saved_at: string;
   status_updated_at: string;
+  // Phase 1 Tracking fields
+  applied_at?: string;
+  application_source?: 'linkedin' | 'company_site' | 'referral' | 'indeed' | 'email' | 'other';
+  external_job_url?: string;
+  application_notes?: string;
+  follow_up_date?: string;
+  last_activity_at?: string;
 }
 
 /**

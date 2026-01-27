@@ -3,7 +3,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ExternalLink, Calendar } from 'lucide-react';
+import { ExternalLink, Calendar, Briefcase } from 'lucide-react';
+import StatusDropdown from './StatusDropdown';
 import OpportunityCardHeader from './OpportunityCardHeader';
 import OpportunityValueSection from './OpportunityValueSection';
 import OpportunityDetailsSection from './OpportunityDetailsSection';
@@ -32,6 +33,10 @@ export default function OpportunityCard({
   onConnectAnyway,
   onSaveForAlerts,
   onDelete,
+  // Phase 1 Tracking props
+  companyStatus,
+  appliedAt,
+  onStatusChange,
 }: OpportunityCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -169,27 +174,48 @@ export default function OpportunityCard({
         showGraphEnrich={showGraphEnrich}
       />
 
-      {/* Saved Date + Website Row (Kanban only) */}
+      {/* Status + Dates Row (Kanban only) */}
       {showSavedDate && (
-        <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
-          <div className="flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5" />
-            <span>
-              Saved {savedDate ? new Date(savedDate).toLocaleDateString() : 'recently'}
-            </span>
-          </div>
-          {opportunity.website && (
-            <a
-              href={opportunity.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-1 text-blue-600 hover:text-blue-700 hover:underline"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              Website
-            </a>
+        <div className="pt-2 border-t border-gray-100 space-y-2">
+          {/* Status Dropdown Row */}
+          {companyStatus && onStatusChange && (
+            <div className="flex items-center justify-between">
+              <StatusDropdown
+                status={companyStatus}
+                onChange={onStatusChange}
+                size="sm"
+              />
+              {/* Applied Date Badge - shown when status is applied or beyond */}
+              {appliedAt && companyStatus !== 'interested' && (
+                <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
+                  <Briefcase className="w-3 h-3" />
+                  <span>Applied {new Date(appliedAt).toLocaleDateString()}</span>
+                </div>
+              )}
+            </div>
           )}
+
+          {/* Saved Date + Website Row */}
+          <div className="flex items-center justify-between text-xs text-gray-500">
+            <div className="flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5" />
+              <span>
+                Saved {savedDate ? new Date(savedDate).toLocaleDateString() : 'recently'}
+              </span>
+            </div>
+            {opportunity.website && (
+              <a
+                href={opportunity.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center gap-1 text-blue-600 hover:text-blue-700 hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Website
+              </a>
+            )}
+          </div>
         </div>
       )}
 

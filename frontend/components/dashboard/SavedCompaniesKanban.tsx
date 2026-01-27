@@ -10,6 +10,9 @@ import type { InlineJob } from './InlineJobCard';
 import { EmailDraftPanel } from '../engage';
 import type { Contact } from '../contacts';
 
+// Company status type for Phase 1 tracking
+type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+
 interface SavedCompany {
   id: string;
   company_id?: string;
@@ -44,10 +47,18 @@ interface SavedCompany {
     origin?: 'chat' | 'matches';
     filters?: any;
   };
-  status: 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected';
+  status: CompanyStatus;
+  previous_status?: CompanyStatus;
   source: 'db' | 'llm';
   saved_at: string;
   status_updated_at: string;
+  // Phase 1 Tracking fields
+  applied_at?: string;
+  application_source?: string;
+  external_job_url?: string;
+  application_notes?: string;
+  follow_up_date?: string;
+  last_activity_at?: string;
 }
 
 interface SavedCompaniesKanbanProps {
@@ -340,6 +351,82 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     }
   };
 
+  // ===== Phase 1 Tracking: Status Change Handler =====
+
+  // Handle status change for a saved company
+  const handleStatusChange = async (companyId: string, newStatus: CompanyStatus) => {
+    if (!session?.access_token) return;
+
+    const company = companies.find(c => c.id === companyId);
+    if (!company) return;
+
+    const oldStatus = company.status;
+    console.log(`📊 Status change: ${company.company_data.name} ${oldStatus} → ${newStatus}`);
+
+    // Optimistic UI update
+    setCompanies(prev => prev.map(c =>
+      c.id === companyId
+        ? {
+            ...c,
+            status: newStatus,
+            previous_status: oldStatus,
+            status_updated_at: new Date().toISOString(),
+            // Auto-set applied_at when changing to 'applied'
+            applied_at: newStatus === 'applied' && !c.applied_at
+              ? new Date().toISOString()
+              : c.applied_at,
+          }
+        : c
+    ));
+
+    try {
+      // Update status via API
+      const response = await fetch(`http://localhost:8000/api/companies/saved/${companyId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      if (!response.ok) {
+        // Revert on failure
+        console.error('Failed to update status');
+        setCompanies(prev => prev.map(c =>
+          c.id === companyId ? { ...c, status: oldStatus } : c
+        ));
+        return;
+      }
+
+      // Log activity for status change
+      await fetch('http://localhost:8000/api/tracking/activities', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          activity_type: 'company_status_changed',
+          company_id: companyId,
+          metadata: {
+            old_status: oldStatus,
+            new_status: newStatus,
+            company_name: company.company_data.name,
+          }
+        })
+      });
+
+      console.log(`✅ Status updated and activity logged`);
+    } catch (err) {
+      console.error('Error updating status:', err);
+      // Revert on error
+      setCompanies(prev => prev.map(c =>
+        c.id === companyId ? { ...c, status: oldStatus } : c
+      ));
+    }
+  };
+
   // ===== GTM Pipeline Handlers =====
 
   // Handle [Connect First] click - show networking guidance for a specific job
@@ -572,8 +659,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   // Get unique industries for filter
   const industries = [...new Set(companies.map(c => c.company_data.industry))];
 
-  // Get interested companies for the company list
-  const interestedCompanies = filteredCompanies.filter(company => company.status === 'interested');
+  // Get all companies for the company list (Phase 1: show all statuses with dropdown)
+  // Previously filtered to only 'interested', now showing all for pipeline tracking
+  const interestedCompanies = filteredCompanies;
 
   useEffect(() => {
     if (isOpen) {
@@ -670,6 +758,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
               onApplyTrack={handleApplyTrack}
               onConnectAnyway={handleConnectAnyway}
               onSaveForAlerts={handleSaveForAlerts}
+              onStatusChange={handleStatusChange}
             />
 
             {/* Right Panel: CONNECT & ENGAGE */}

@@ -1,0 +1,173 @@
+// frontend/components/opportunities/StatusDropdown.tsx
+// Quick status dropdown for company cards - Phase 1 Application Tracking
+
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronDown, Check } from 'lucide-react';
+
+export type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+
+interface StatusConfig {
+  label: string;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+}
+
+const STATUS_CONFIG: Record<CompanyStatus, StatusConfig> = {
+  interested: {
+    label: 'Interested',
+    color: 'text-gray-700',
+    bgColor: 'bg-gray-100',
+    borderColor: 'border-gray-300',
+  },
+  applied: {
+    label: 'Applied',
+    color: 'text-blue-700',
+    bgColor: 'bg-blue-100',
+    borderColor: 'border-blue-300',
+  },
+  interviewing: {
+    label: 'Interviewing',
+    color: 'text-amber-700',
+    bgColor: 'bg-amber-100',
+    borderColor: 'border-amber-300',
+  },
+  offer: {
+    label: 'Offer',
+    color: 'text-green-700',
+    bgColor: 'bg-green-100',
+    borderColor: 'border-green-300',
+  },
+  rejected: {
+    label: 'Rejected',
+    color: 'text-red-700',
+    bgColor: 'bg-red-100',
+    borderColor: 'border-red-300',
+  },
+  withdrawn: {
+    label: 'Withdrawn',
+    color: 'text-gray-600',
+    bgColor: 'bg-gray-200',
+    borderColor: 'border-gray-400',
+  },
+  accepted: {
+    label: 'Accepted',
+    color: 'text-emerald-700',
+    bgColor: 'bg-emerald-100',
+    borderColor: 'border-emerald-300',
+  },
+};
+
+// Status order for dropdown
+const STATUS_ORDER: CompanyStatus[] = [
+  'interested',
+  'applied',
+  'interviewing',
+  'offer',
+  'accepted',
+  'rejected',
+  'withdrawn',
+];
+
+interface StatusDropdownProps {
+  status: CompanyStatus;
+  onChange: (newStatus: CompanyStatus) => void;
+  disabled?: boolean;
+  size?: 'sm' | 'md';
+}
+
+export default function StatusDropdown({
+  status,
+  onChange,
+  disabled = false,
+  size = 'sm',
+}: StatusDropdownProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const config = STATUS_CONFIG[status] || STATUS_CONFIG.interested;
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen]);
+
+  const handleSelect = (newStatus: CompanyStatus) => {
+    if (newStatus !== status) {
+      onChange(newStatus);
+    }
+    setIsOpen(false);
+  };
+
+  const sizeClasses = size === 'sm'
+    ? 'text-xs px-2 py-1'
+    : 'text-sm px-3 py-1.5';
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!disabled) setIsOpen(!isOpen);
+        }}
+        disabled={disabled}
+        className={`
+          flex items-center gap-1 rounded-md border font-medium transition-colors
+          ${sizeClasses}
+          ${config.bgColor} ${config.color} ${config.borderColor}
+          ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80 cursor-pointer'}
+        `}
+      >
+        {config.label}
+        <ChevronDown className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+
+      {isOpen && (
+        <div className="absolute z-50 mt-1 w-36 bg-white rounded-lg shadow-lg border border-gray-200 py-1">
+          {STATUS_ORDER.map((s) => {
+            const statusConfig = STATUS_CONFIG[s];
+            const isSelected = s === status;
+
+            return (
+              <button
+                key={s}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSelect(s);
+                }}
+                className={`
+                  w-full px-3 py-1.5 text-left text-xs flex items-center justify-between
+                  hover:bg-gray-50 transition-colors
+                  ${isSelected ? 'font-medium' : ''}
+                `}
+              >
+                <span className={`flex items-center gap-2`}>
+                  <span className={`w-2 h-2 rounded-full ${statusConfig.bgColor} ${statusConfig.borderColor} border`} />
+                  <span className={statusConfig.color}>{statusConfig.label}</span>
+                </span>
+                {isSelected && <Check className="w-3 h-3 text-blue-600" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Export config for use in other components
+export { STATUS_CONFIG };
