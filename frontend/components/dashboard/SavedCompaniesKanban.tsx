@@ -10,8 +10,8 @@ import type { InlineJob } from './InlineJobCard';
 import { EmailDraftPanel } from '../engage';
 import type { Contact } from '../contacts';
 
-// Company status type for Phase 1 tracking
-type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+// Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
+type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
 
 interface SavedCompany {
   id: string;
@@ -53,6 +53,7 @@ interface SavedCompany {
   saved_at: string;
   status_updated_at: string;
   // Phase 1 Tracking fields
+  contacted_at?: string;  // When user reached out to someone at this company
   applied_at?: string;
   application_source?: string;
   external_job_url?: string;

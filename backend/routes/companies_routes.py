@@ -119,8 +119,8 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         if not request.search_context.get('intent'):
             raise HTTPException(status_code=400, detail="Search context must include 'intent' field")
         
-        # Validate status
-        allowed_statuses = ['interested', 'applied', 'interviewing', 'offer', 'rejected']
+        # Validate status (Phase 1 tracking: expanded status set with 'contacted')
+        allowed_statuses = ['interested', 'contacted', 'applied', 'interviewing', 'offer', 'rejected', 'withdrawn', 'accepted']
         if request.status not in allowed_statuses:
             raise HTTPException(status_code=400, detail=f"Status must be one of: {allowed_statuses}")
         
@@ -752,8 +752,8 @@ async def update_company_status(company_id: str, request: Request):
         if not new_status:
             raise HTTPException(status_code=400, detail="Status is required")
 
-        # Validate status (Phase 1 tracking: expanded status set)
-        allowed_statuses = ['interested', 'applied', 'interviewing', 'offer', 'rejected', 'withdrawn', 'accepted']
+        # Validate status (Phase 1 tracking: expanded status set with 'contacted')
+        allowed_statuses = ['interested', 'contacted', 'applied', 'interviewing', 'offer', 'rejected', 'withdrawn', 'accepted']
         if new_status not in allowed_statuses:
             raise HTTPException(status_code=400, detail=f"Status must be one of: {allowed_statuses}")
 
@@ -772,6 +772,13 @@ async def update_company_status(company_id: str, request: Request):
             'status_updated_at': datetime.utcnow().isoformat(),
             'last_activity_at': datetime.utcnow().isoformat(),
         }
+
+        # Auto-set contacted_at when status changes to 'contacted' (if not already set)
+        if new_status == 'contacted':
+            current = db_auth_manager.supabase.table('saved_companies').select('contacted_at').eq('id', company_id).eq('user_id', user_id).execute()
+            if current.data and not current.data[0].get('contacted_at'):
+                update_data['contacted_at'] = datetime.utcnow().isoformat()
+                logger.info(f"   - Auto-setting contacted_at timestamp")
 
         # Auto-set applied_at when status changes to 'applied' (if not already set)
         if new_status == 'applied':

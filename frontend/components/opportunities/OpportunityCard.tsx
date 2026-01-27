@@ -4,7 +4,6 @@
 
 import React, { useState } from 'react';
 import { ExternalLink, Calendar, Briefcase } from 'lucide-react';
-import StatusDropdown from './StatusDropdown';
 import OpportunityCardHeader from './OpportunityCardHeader';
 import OpportunityValueSection from './OpportunityValueSection';
 import OpportunityDetailsSection from './OpportunityDetailsSection';
@@ -35,6 +34,7 @@ export default function OpportunityCard({
   onDelete,
   // Phase 1 Tracking props
   companyStatus,
+  contactedAt,
   appliedAt,
   onStatusChange,
 }: OpportunityCardProps) {
@@ -145,13 +145,15 @@ export default function OpportunityCard({
       {/* Left accent bar - color from tier theme */}
       <div className={`absolute left-0 top-0 bottom-0 w-0.5 ${colorScheme.accentBar}`} />
 
-      {/* Header */}
+      {/* Header - includes status dropdown for saved companies */}
       <OpportunityCardHeader
         opportunity={opportunity}
         onSave={onSave ? handleSave : undefined}
         isSaved={isSaved}
         isSaving={isSaving}
         showGraphEnrich={showGraphEnrich}
+        companyStatus={companyStatus}
+        onStatusChange={onStatusChange}
       />
 
       {/* Value Section */}
@@ -174,19 +176,21 @@ export default function OpportunityCard({
         showGraphEnrich={showGraphEnrich}
       />
 
-      {/* Status + Dates Row (Kanban only) */}
+      {/* Dates + Website Row (Kanban only) */}
       {showSavedDate && (
         <div className="pt-2 border-t border-gray-100 space-y-2">
-          {/* Status Dropdown Row */}
-          {companyStatus && onStatusChange && (
-            <div className="flex items-center justify-between">
-              <StatusDropdown
-                status={companyStatus}
-                onChange={onStatusChange}
-                size="sm"
-              />
-              {/* Applied Date Badge - shown when status is applied or beyond */}
-              {appliedAt && companyStatus !== 'interested' && (
+          {/* Activity badges row - shows contacted/applied dates */}
+          {(contactedAt || appliedAt) && companyStatus && companyStatus !== 'interested' && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Contacted Date Badge - shown when contacted */}
+              {contactedAt && (
+                <div className="flex items-center gap-1 text-xs text-violet-600 bg-violet-50 px-2 py-0.5 rounded">
+                  <span>📧</span>
+                  <span>Contacted {new Date(contactedAt).toLocaleDateString()}</span>
+                </div>
+              )}
+              {/* Applied Date Badge - shown when applied */}
+              {appliedAt && (
                 <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
                   <Briefcase className="w-3 h-3" />
                   <span>Applied {new Date(appliedAt).toLocaleDateString()}</span>

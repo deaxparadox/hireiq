@@ -28,8 +28,8 @@ function mapMatchingJobToInlineJob(job: MatchingJob, companyName: string): Inlin
   };
 }
 
-// Company status type
-type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+// Company status type (flow: interested → contacted → applied → ...)
+type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
 
 interface KanbanCompanyListProps {
   companies: SavedCompany[];
@@ -167,8 +167,9 @@ export default function KanbanCompanyList({
                   onConnectAnyway={() => onConnectAnyway(company)}
                   onSaveForAlerts={() => onSaveForAlerts(company)}
                   onDelete={() => onDeleteCompany(company.id)}
-                  // Phase 1 Tracking: Status dropdown
+                  // Phase 1 Tracking: Status dropdown + date badges
                   companyStatus={company.status}
+                  contactedAt={company.contacted_at}
                   appliedAt={company.applied_at}
                   onStatusChange={onStatusChange ? (newStatus) => onStatusChange(company.id, newStatus) : undefined}
                 />

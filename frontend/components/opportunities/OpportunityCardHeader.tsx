@@ -6,6 +6,7 @@ import React from 'react';
 import { Building2, Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
 import type { OpportunityCardHeaderProps, Company } from './types';
 import TierBadge, { getTierBadgeConfig, type TierBadgeInput } from './TierBadge';
+import StatusDropdown from './StatusDropdown';
 
 // Environment variable fallback for graph enrich UI elements
 const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
@@ -16,6 +17,8 @@ export default function OpportunityCardHeader({
   isSaved = false,
   isSaving = false,
   showGraphEnrich,
+  companyStatus,
+  onStatusChange,
 }: OpportunityCardHeaderProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -212,6 +215,17 @@ export default function OpportunityCardHeader({
           </div>
         )}
       </div>
+
+      {/* Status dropdown - shown for saved companies in Kanban (always visible in header) */}
+      {companyStatus && onStatusChange && (
+        <div className="flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+          <StatusDropdown
+            status={companyStatus}
+            onChange={onStatusChange}
+            size="sm"
+          />
+        </div>
+      )}
 
       {/* Save button - only enabled for verified companies (has company_id) */}
       {onSave && (() => {

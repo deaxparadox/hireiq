@@ -7,8 +7,8 @@ import type { Company, Opportunity } from './types';
  * SavedCompany interface matching the backend response for saved companies.
  * This is the format returned by the /api/companies/saved endpoint.
  */
-// Company status type for Phase 1 tracking
-export type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+// Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
+export type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
 
 export interface SavedCompany {
   id: string;
@@ -55,6 +55,7 @@ export interface SavedCompany {
   saved_at: string;
   status_updated_at: string;
   // Phase 1 Tracking fields
+  contacted_at?: string;  // When user reached out to someone at this company
   applied_at?: string;
   application_source?: 'linkedin' | 'company_site' | 'referral' | 'indeed' | 'email' | 'other';
   external_job_url?: string;

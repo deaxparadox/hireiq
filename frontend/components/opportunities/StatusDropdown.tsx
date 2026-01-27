@@ -6,7 +6,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
 
-export type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+export type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
 
 interface StatusConfig {
   label: string;
@@ -21,6 +21,12 @@ const STATUS_CONFIG: Record<CompanyStatus, StatusConfig> = {
     color: 'text-gray-700',
     bgColor: 'bg-gray-100',
     borderColor: 'border-gray-300',
+  },
+  contacted: {
+    label: 'Contacted',
+    color: 'text-violet-700',
+    bgColor: 'bg-violet-100',
+    borderColor: 'border-violet-300',
   },
   applied: {
     label: 'Applied',
@@ -60,9 +66,10 @@ const STATUS_CONFIG: Record<CompanyStatus, StatusConfig> = {
   },
 };
 
-// Status order for dropdown
+// Status order for dropdown - flows naturally: interested → contacted → applied → ...
 const STATUS_ORDER: CompanyStatus[] = [
   'interested',
+  'contacted',  // After reaching out / waiting for reply
   'applied',
   'interviewing',
   'offer',

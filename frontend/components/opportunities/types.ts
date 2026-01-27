@@ -142,8 +142,8 @@ export type Opportunity = Company;
 // Import InlineJob type for jobs section
 import type { InlineJob } from '../dashboard/InlineJobCard';
 
-// Company status type for tracking
-export type CompanyStatus = 'interested' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+// Company status type for tracking (flow: interested → contacted → applied → ...)
+export type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
 
 export interface OpportunityCardProps {
   opportunity: Opportunity;
@@ -170,6 +170,7 @@ export interface OpportunityCardProps {
 
   // Phase 1 Tracking: Status dropdown and applied date
   companyStatus?: CompanyStatus;  // Current status of saved company
+  contactedAt?: string;           // ISO date when marked as contacted
   appliedAt?: string;             // ISO date when marked as applied
   onStatusChange?: (newStatus: CompanyStatus) => void;  // Status change callback
 }
@@ -180,6 +181,9 @@ export interface OpportunityCardHeaderProps {
   isSaved?: boolean;
   isSaving?: boolean;
   showGraphEnrich?: boolean;  // Server-driven feature flag
+  // Phase 1 Tracking: Status dropdown in header (always visible)
+  companyStatus?: CompanyStatus;
+  onStatusChange?: (newStatus: CompanyStatus) => void;
 }
 
 export interface OpportunityValueSectionProps {
