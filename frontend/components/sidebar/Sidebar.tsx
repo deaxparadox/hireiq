@@ -17,7 +17,8 @@ import {
   Trash2,
   Compass,
   Sparkles,
-  Building2
+  Building2,
+  ListChecks
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import ProfileModal from '../profile/ProfileModal';
@@ -28,6 +29,7 @@ import HelpModal from '../settings/HelpModal';
 import TasksModal from '../settings/TasksModal';
 import UpgradePlanModal from '../settings/UpgradePlanModal';
 import DiscoverModal from '../settings/DiscoverModal';
+import TrackingModal from '../tracking/TrackingModal';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -54,6 +56,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   const [showTasksModal, setShowTasksModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showDiscoverModal, setShowDiscoverModal] = useState(false);
+  const [showTrackingModal, setShowTrackingModal] = useState(false);
 
   const { user, signOut, session } = useAuth();
 
@@ -317,6 +320,22 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             <span className="text-[11px] font-medium">Saved</span>
           </button>
 
+          {/* Tracking */}
+          <button
+            onClick={() => {
+              setActiveNav('tracking');
+              setShowTrackingModal(true);
+            }}
+            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
+              activeNav === 'tracking'
+                ? 'bg-indigo-50 text-indigo-600'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+            }`}
+          >
+            <ListChecks className="w-6 h-6" strokeWidth={1.5} />
+            <span className="text-[11px] font-medium">Tracking</span>
+          </button>
+
           {/* Profile */}
           <button
             ref={profileButtonRef}
@@ -543,6 +562,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
       <UpgradePlanModal
         isOpen={showUpgradeModal}
         onClose={() => setShowUpgradeModal(false)}
+      />
+
+      <TrackingModal
+        isOpen={showTrackingModal}
+        onClose={() => setShowTrackingModal(false)}
       />
     </>
   );

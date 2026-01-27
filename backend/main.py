@@ -38,7 +38,7 @@ import uuid
 import logging
 import json
 
-from routes import user_interactions_routes, portfolio_routes, admin_routes, chat_routes, companies_routes, jobs_routes, contacts_routes, engage_routes
+from routes import user_interactions_routes, portfolio_routes, admin_routes, chat_routes, companies_routes, jobs_routes, contacts_routes, engage_routes, tracking_routes
 
 # Core imports
 from config.settings import settings
@@ -145,6 +145,7 @@ app.include_router(companies_routes.router)
 app.include_router(jobs_routes.router)
 app.include_router(contacts_routes.router)
 app.include_router(engage_routes.router)
+app.include_router(tracking_routes.router)
 
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
