@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail } from 'lucide-react';
+import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send, AlertCircle } from 'lucide-react';
 
 interface EmailDraftPanelProps {
   contact: {
@@ -30,6 +30,8 @@ interface EmailDraftPanelProps {
     reports_to?: string;
   };
   onClose?: () => void;
+  /** Called when email is successfully sent via platform. Use to refresh activities/status. */
+  onEmailSent?: () => void;
 }
 
 type DraftState = 'idle' | 'loading' | 'ready' | 'error';
@@ -74,7 +76,7 @@ function saveToCache(cacheKey: string, data: CachedDraft): void {
   }
 }
 
-export default function EmailDraftPanel({ contact, company, job, onClose }: EmailDraftPanelProps) {
+export default function EmailDraftPanel({ contact, company, job, onClose, onEmailSent }: EmailDraftPanelProps) {
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [draftState, setDraftState] = useState<DraftState>('idle');
@@ -83,6 +85,12 @@ export default function EmailDraftPanel({ contact, company, job, onClose }: Emai
   const [copied, setCopied] = useState(false);
   const [wordCount, setWordCount] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Phase 2A: Platform email sending state
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [sendSuccess, setSendSuccess] = useState(false);
+  const [emailServiceAvailable, setEmailServiceAvailable] = useState<boolean | null>(null);
 
   // Stable identifiers for dependencies
   const contactId = contact.id;
@@ -231,6 +239,67 @@ export default function EmailDraftPanel({ contact, company, job, onClose }: Emai
     setWordCount(newBody.split(/\s+/).filter(Boolean).length);
   };
 
+  // Check if email service is available on mount
+  useEffect(() => {
+    const checkEmailService = async () => {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      try {
+        const response = await fetch(`${apiBase}/api/emails/status`, {
+          credentials: 'include',
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setEmailServiceAvailable(data.configured);
+        } else {
+          setEmailServiceAvailable(false);
+        }
+      } catch {
+        setEmailServiceAvailable(false);
+      }
+    };
+    checkEmailService();
+  }, []);
+
+  // Phase 2A: Send email via platform (Resend)
+  const handleSendViaApi = async () => {
+    if (!contact.email || !subject || !body) return;
+
+    setSending(true);
+    setSendError(null);
+    setSendSuccess(false);
+
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
+    try {
+      const response = await fetch(`${apiBase}/api/emails/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          to_email: contact.email,
+          subject: subject,
+          body_html: body.replace(/\n/g, '<br>'),
+          contact_id: contact.id,
+          company_id: company.company_id,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.detail || 'Failed to send email');
+      }
+
+      setSendSuccess(true);
+      // Notify parent to refresh activities/status
+      onEmailSent?.();
+
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : 'Failed to send');
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
     <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
       {/* Header */}
@@ -367,13 +436,42 @@ export default function EmailDraftPanel({ contact, company, job, onClose }: Emai
               </button>
 
               {contact.email ? (
-                <button
-                  onClick={handleSend}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 text-white rounded-md text-sm font-medium hover:bg-blue-600 transition-colors"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  Send
-                </button>
+                <>
+                  {/* Phase 2A: Platform send button (primary when available) */}
+                  {emailServiceAvailable && !sendSuccess ? (
+                    <button
+                      onClick={handleSendViaApi}
+                      disabled={sending || !subject || !body}
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {sending ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 animate-spin" />
+                          <span>Sending...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" />
+                          <span>Send Email</span>
+                        </>
+                      )}
+                    </button>
+                  ) : sendSuccess ? (
+                    <div className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-green-100 text-green-700 rounded-md text-sm font-medium">
+                      <Check className="w-4 h-4" />
+                      <span>Sent!</span>
+                    </div>
+                  ) : (
+                    /* Fallback: mailto link when email service unavailable */
+                    <button
+                      onClick={handleSend}
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 text-white rounded-md text-sm font-medium hover:bg-blue-600 transition-colors"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      <span>Open Mail</span>
+                    </button>
+                  )}
+                </>
               ) : (
                 <button
                   onClick={handleOpenLinkedIn}
@@ -386,11 +484,37 @@ export default function EmailDraftPanel({ contact, company, job, onClose }: Emai
               )}
             </div>
 
+            {/* Send error message */}
+            {sendError && (
+              <div className="flex items-center gap-2 text-red-600 text-xs bg-red-50 px-3 py-2 rounded-md">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{sendError}</span>
+              </div>
+            )}
+
+            {/* Success message with tracked info */}
+            {sendSuccess && (
+              <div className="flex items-center gap-2 text-green-700 text-xs bg-green-50 px-3 py-2 rounded-md">
+                <Check className="w-4 h-4 flex-shrink-0" />
+                <span>Email sent and tracked! Activity logged.</span>
+              </div>
+            )}
+
             {/* No email note */}
             {!contact.email && (
               <p className="text-xs text-gray-400 text-center">
                 No email available. Copy the text and send via LinkedIn.
               </p>
+            )}
+
+            {/* Mailto fallback when platform send is available */}
+            {contact.email && emailServiceAvailable && !sendSuccess && (
+              <button
+                onClick={handleSend}
+                className="w-full text-xs text-gray-500 hover:text-gray-700 underline"
+              >
+                Or open in your email client
+              </button>
             )}
           </>
         )}
