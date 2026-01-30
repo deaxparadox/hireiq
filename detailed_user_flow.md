@@ -423,4 +423,103 @@ elif tier_c:
 
 ---
 
-*Audit Date: 2024-12-30*
+## 8. Connect & Engage (Post-Save Flow)
+
+**File:** `backend/services/contacts/contact_service.py`
+
+### When User Clicks "Connect & Engage"
+
+After saving a company and moving it to "Connect & Engage" column:
+
+```python
+# Input from frontend
+{
+    "company_id": "uuid-123",
+    "company_name": "DeepMind",
+    "website": "https://deepmind.com"
+}
+```
+
+### Step 1: Domain Extraction
+
+```python
+# contact_service.py - extract domain from website
+website = "https://deepmind.com/careers"
+domain = "deepmind.com"  # Stripped protocol, path, www
+```
+
+### Step 2: Contact Discovery (Waterfall)
+
+**File:** `backend/services/contacts/providers/`
+
+| Provider | Priority | What It Returns |
+|----------|----------|-----------------|
+| Prospeo | 1st | Email, name, title, LinkedIn |
+| Apollo | 2nd (fallback) | Email, name, title, company info |
+
+```python
+# Waterfall logic
+for provider in [ProspeoProvider(), ApolloProvider()]:
+    contacts = await provider.search_by_domain(domain)
+    if contacts:
+        return contacts  # Stop at first success
+return []
+```
+
+### Step 3: Job Signal Extraction
+
+**File:** `backend/services/contacts/job_signals.py`
+
+Scans company's job descriptions for targeting signals:
+
+```python
+# job_signals.py
+signals = extract_job_signals(company_id)
+# Output:
+{
+    "hiring_teams": ["Engineering", "Research"],
+    "tech_stack": ["Python", "TensorFlow"],
+    "growth_areas": ["AI Safety", "Multimodal"]
+}
+```
+
+### Step 4: Contact Enrichment
+
+```python
+# Final contact output
+{
+    "name": "Jane Smith",
+    "title": "Engineering Manager",
+    "email": "jane@deepmind.com",
+    "linkedin": "linkedin.com/in/janesmith",
+    "relevance": "high",  # Based on job signals
+    "targeting_reason": "Hiring for AI Safety team"
+}
+```
+
+### Step 5: Email Draft Generation
+
+**File:** `backend/services/engage/email_service.py`
+
+```python
+# Input
+user_profile + company_context + contact_info
+
+# LLM generates personalized draft
+{
+    "subject": "Re: AI Safety roles at DeepMind",
+    "body": "Hi Jane, I noticed DeepMind is expanding the AI Safety team..."
+}
+```
+
+### Provider Architecture
+
+| Class | Role | API |
+|-------|------|-----|
+| `BaseContactProvider` | Abstract interface | `search_by_domain()`, `enrich()` |
+| `ProspeoProvider` | Primary | Prospeo API |
+| `ApolloProvider` | Fallback | Apollo API |
+
+---
+
+*Audit Date: 2024-12-30, Updated: 2026-01-24*

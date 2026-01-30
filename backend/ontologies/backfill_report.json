@@ -1,0 +1,226 @@
+{
+  "summary": {
+    "total_companies": 618,
+    "backfill_timestamp": "2026-01-18T19:48:04.828826"
+  },
+  "industry": {
+    "resolved": 507,
+    "resolved_pct": 82.0,
+    "ambiguous": 0,
+    "unresolved": 64
+  },
+  "location": {
+    "resolved": 570,
+    "resolved_pct": 92.2,
+    "ambiguous": 0,
+    "unresolved": 23
+  },
+  "skills": {
+    "fully_resolved": 9,
+    "partial": 373,
+    "unresolved": 10
+  },
+  "top_50_unresolved_labels": [
+    {
+      "label": "skill:Growth",
+      "count": 323
+    },
+    {
+      "label": "skill:iCIMS",
+      "count": 266
+    },
+    {
+      "label": "skill:Google",
+      "count": 153
+    },
+    {
+      "label": "skill:LinkedIn",
+      "count": 75
+    },
+    {
+      "label": "skill:Microsoft",
+      "count": 73
+    },
+    {
+      "label": "skill:Internship",
+      "count": 62
+    },
+    {
+      "label": "skill:Ashby",
+      "count": 52
+    },
+    {
+      "label": "skill:Contractor",
+      "count": 44
+    },
+    {
+      "label": "skill:CIM Technologies",
+      "count": 24
+    },
+    {
+      "label": "skill:Workable",
+      "count": 19
+    },
+    {
+      "label": "skill:Amazon",
+      "count": 19
+    },
+    {
+      "label": "skill:ISO/IEC 27001",
+      "count": 10
+    },
+    {
+      "label": "skill:Twitter",
+      "count": 10
+    },
+    {
+      "label": "skill:GitHub Copilot",
+      "count": 9
+    },
+    {
+      "label": "skill:Gartner",
+      "count": 9
+    },
+    {
+      "label": "skill:gRPC",
+      "count": 9
+    },
+    {
+      "label": "skill:Facebook",
+      "count": 9
+    },
+    {
+      "label": "skill:ZoomInfo",
+      "count": 8
+    },
+    {
+      "label": "skill:Okta",
+      "count": 8
+    },
+    {
+      "label": "skill:SAP Maintenance",
+      "count": 8
+    },
+    {
+      "label": "skill:Repair",
+      "count": 8
+    },
+    {
+      "label": "skill:and Overhaul",
+      "count": 8
+    },
+    {
+      "label": "skill:Zapier",
+      "count": 8
+    },
+    {
+      "label": "skill:Gympass",
+      "count": 8
+    },
+    {
+      "label": "skill:Rippling",
+      "count": 7
+    },
+    {
+      "label": "skill:macOS",
+      "count": 7
+    },
+    {
+      "label": "skill:Atlassian",
+      "count": 7
+    },
+    {
+      "label": "skill:Fivetran",
+      "count": 7
+    },
+    {
+      "label": "skill:JSON",
+      "count": 6
+    },
+    {
+      "label": "skill:SAML",
+      "count": 6
+    },
+    {
+      "label": "skill:Freshworks Freshdesk",
+      "count": 6
+    },
+    {
+      "label": "skill:Webpack",
+      "count": 6
+    },
+    {
+      "label": "industry:Data Infrastructure and Analytics",
+      "count": 6
+    },
+    {
+      "label": "skill:Microsoft SharePoint",
+      "count": 6
+    },
+    {
+      "label": "skill:NVIDIA",
+      "count": 5
+    },
+    {
+      "label": "skill:Cloudflare",
+      "count": 5
+    },
+    {
+      "label": "skill:PayPal",
+      "count": 5
+    },
+    {
+      "label": "skill:Pardot",
+      "count": 5
+    },
+    {
+      "label": "skill:Tencent",
+      "count": 5
+    },
+    {
+      "label": "skill:Clojure",
+      "count": 5
+    },
+    {
+      "label": "skill:Reddit",
+      "count": 5
+    },
+    {
+      "label": "skill:Tailwind CSS",
+      "count": 5
+    },
+    {
+      "label": "skill:Google Docs",
+      "count": 5
+    },
+    {
+      "label": "skill:Carrot Fertility",
+      "count": 4
+    },
+    {
+      "label": "skill:PagerDuty",
+      "count": 4
+    },
+    {
+      "label": "industry:Human Resources Services",
+      "count": 4
+    },
+    {
+      "label": "skill:Veeva Systems",
+      "count": 4
+    },
+    {
+      "label": "skill:Premier",
+      "count": 4
+    },
+    {
+      "label": "skill:Samsung",
+      "count": 4
+    },
+    {
+      "label": "skill:Lattice",
+      "count": 4
+    }
+  ],
+  "errors": []
+}

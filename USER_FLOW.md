@@ -1,6 +1,6 @@
 # Career Advisor Bot - User Flow
 
-> **Version:** 5.0 | **Last Updated:** December 30, 2024
+> **Version:** 5.1 | **Last Updated:** January 24, 2026
 
 ---
 
@@ -211,14 +211,39 @@ View Jobs → Add to Shortlist → Track Status → Apply
 
 **Location:** Networking panel (per company/job)
 
-**Four Components:**
+**Triggered By:** Move company to "Connect & Engage" column
 
-| Component | Description |
-|-----------|-------------|
-| **Target Connections** | Employees at the company (potential referrals) |
-| **Recruiters** | External recruiters for company/industry |
-| **Strategies** | Personalized outreach approaches |
-| **Events** | Relevant networking events, meetups |
+**Flow:**
+```
+Company website → Extract domain → Contact Discovery → Enrich → Email Draft
+                                         │
+                    ┌────────────────────┼────────────────────┐
+                    ▼                    ▼                    ▼
+               Prospeo API         Apollo API           (empty)
+               (primary)           (fallback)
+```
+
+**Contact Discovery (Waterfall):**
+
+| Step | What Happens |
+|------|--------------|
+| 1. Domain extraction | `stripe.com/careers` → `stripe.com` |
+| 2. Prospeo lookup | Search by domain, return contacts |
+| 3. Apollo fallback | If Prospeo empty, try Apollo |
+| 4. Job signal extraction | Scan job descriptions for targeting |
+| 5. Contact enrichment | Add email, LinkedIn, title, seniority |
+| 6. Email draft | LLM generates personalized outreach |
+
+**Output Per Contact:**
+
+| Field | Example |
+|-------|---------|
+| Name | Jane Smith |
+| Title | Engineering Manager |
+| Email | jane@stripe.com |
+| LinkedIn | linkedin.com/in/janesmith |
+| Relevance | High (hiring for user's target role) |
+| Draft email | Personalized based on user profile + job signals |
 
 ---
 
@@ -241,17 +266,26 @@ View Jobs → Add to Shortlist → Track Status → Apply
 │  5. EXPLORE        Chat for more ideas, refine by context           │
 │         │          "Show me fintech in Berlin with visa support"    │
 │         ▼                                                           │
-│  6. SAVE           Add companies to Kanban board                    │
-│         │          Track: Interested → Applied → Interviewing       │
-│         ▼                                                           │
-│  7. JOBS           View real jobs (Tier A/B companies)              │
-│         │          60-day freshness window from DB                  │
-│         ▼                                                           │
-│  8. SHORTLIST      Add jobs to application tracker                  │
+│  6. SAVE           Add companies to Kanban (Interested column)      │
 │         │                                                           │
-│         ▼                                                           │
-│  9. CONNECT        Find people, recruiters, events                  │
-│                    Get personalized outreach strategies             │
+│         ├─────────────────┬─────────────────┬───────────────────────│
+│         ▼                 ▼                 ▼                       │
+│      TIER A            TIER B            TIER C                     │
+│      Role-match        Skills-match      No match / LLM             │
+│         │                 │                 │                       │
+│         ▼                 ▼                 │                       │
+│  7. VIEW JOBS        VIEW JOBS             │ (no jobs to view)     │
+│      Matching jobs    Related jobs         │                       │
+│         │                 │                 │                       │
+│         ▼                 ▼                 │                       │
+│  8. SHORTLIST        SHORTLIST             │                       │
+│         │                 │                 │                       │
+│         └─────────────────┴─────────────────┘                       │
+│                           │                                         │
+│                           ▼                                         │
+│  9. CONNECT          Discover contacts (Prospeo → Apollo)           │
+│                      Generate personalized email drafts             │
+│                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 

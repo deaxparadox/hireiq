@@ -1,6 +1,6 @@
 # Career Advisor Bot - System Architecture
 
-**Version:** 6.6 | **Last Updated:** 2026-01-18 | **Status:** Production-Ready
+**Version:** 6.7 | **Last Updated:** 2026-01-24 | **Status:** Production-Ready
 
 ---
 
@@ -863,6 +863,89 @@ Before scoring, jobs are filtered by MUST constraints if the field was explicitl
 └─────────────────────────────────────────────────────────────┘
 ```
 
+### 10.5 Connect & Engage System
+
+When a user moves a company to "Connect & Engage", the system finds relevant contacts and helps with outreach.
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    CONNECT & ENGAGE PIPELINE                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   User clicks "Connect & Engage" on saved company                            │
+│                              │                                               │
+│                              ▼                                               │
+│   ┌──────────────────────────────────────────────────────────┐              │
+│   │  1. EXTRACT DOMAIN                                        │              │
+│   │     company.website → "stripe.com"                        │              │
+│   └──────────────────────────────────────────────────────────┘              │
+│                              │                                               │
+│                              ▼                                               │
+│   ┌──────────────────────────────────────────────────────────┐              │
+│   │  2. CONTACT DISCOVERY (Waterfall)                         │              │
+│   │                                                           │              │
+│   │     Prospeo API ──► found? ──► return contacts            │              │
+│   │          │                                                │              │
+│   │          ▼ (if empty)                                     │              │
+│   │     Apollo API ──► found? ──► return contacts             │              │
+│   │          │                                                │              │
+│   │          ▼ (if empty)                                     │              │
+│   │     Return empty []                                       │              │
+│   └──────────────────────────────────────────────────────────┘              │
+│                              │                                               │
+│                              ▼                                               │
+│   ┌──────────────────────────────────────────────────────────┐              │
+│   │  3. JOB SIGNAL EXTRACTION                                 │              │
+│   │     Scan company's job descriptions for targeting signals │              │
+│   │     "Looking for React devs" → prioritize engineering     │              │
+│   └──────────────────────────────────────────────────────────┘              │
+│                              │                                               │
+│                              ▼                                               │
+│   ┌──────────────────────────────────────────────────────────┐              │
+│   │  4. CONTACT ENRICHMENT                                    │              │
+│   │     Add: email, LinkedIn, title, seniority                │              │
+│   └──────────────────────────────────────────────────────────┘              │
+│                              │                                               │
+│                              ▼                                               │
+│   ┌──────────────────────────────────────────────────────────┐              │
+│   │  5. EMAIL DRAFT GENERATION (LLM)                          │              │
+│   │     User profile + company context → personalized email   │              │
+│   └──────────────────────────────────────────────────────────┘              │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Provider Architecture:**
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                 CONTACT PROVIDER PATTERN                     │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│   BaseContactProvider (abstract)                             │
+│        │                                                     │
+│        ├──► ProspeoProvider                                  │
+│        │       • Primary provider                            │
+│        │       • Email finder + company search               │
+│        │                                                     │
+│        └──► ApolloProvider                                   │
+│                • Fallback provider                           │
+│                • Broader coverage, less accuracy             │
+│                                                              │
+│   Waterfall logic in ContactService:                         │
+│   for provider in [prospeo, apollo]:                         │
+│       contacts = provider.search(domain)                     │
+│       if contacts: return contacts                           │
+│   return []                                                  │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Key Files:**
+- `backend/services/contacts/` - Contact discovery and enrichment
+- `backend/services/engage/` - Email draft generation
+- `frontend/components/dashboard/ConnectEngagePanel.tsx` - UI
+
 ---
 
 ## 11. Frontend Architecture
@@ -1334,6 +1417,7 @@ perks, diversity_inclusion, review_scores, salary_ranges
 | **Tiering Consolidation (v6.5)** | 2026-01-14 | Unified Path A/B with 100% parity validation |
 | **Career Intelligence Matching (v6.6)** | 2026-01-16 | Implemented hard constraint filtering |
 | **Data Pipeline Alignment (v6.6)** | 2026-01-18 | Added language field to jobs, signal quality docs |
+| **Connect & Engage (v6.7)** | 2026-01-24 | Contact discovery, provider waterfall, email drafts |
 
 ### 15.2 Key Bug Fixes
 
@@ -1369,4 +1453,4 @@ perks, diversity_inclusion, review_scores, salary_ranges
 
 ---
 
-*Last updated: January 18, 2026 (v6.6)*
+*Last updated: January 24, 2026 (v6.7)*
