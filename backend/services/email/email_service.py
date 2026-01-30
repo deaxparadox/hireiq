@@ -22,7 +22,7 @@ import uuid
 import hashlib
 import logging
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional, List, Tuple
 
 from .constants import (
     EmailStatus,
@@ -84,6 +84,55 @@ class EmailService:
         """Check if email service is properly configured."""
         return bool(self.api_key)
 
+    # ============================================
+    # Phase 2B.2: Bounce Prevention
+    # ============================================
+
+    async def _is_contact_email_valid(
+        self,
+        contact_id: Optional[str],
+    ) -> Tuple[bool, Optional[str]]:
+        """
+        Check if contact's email is valid for sending.
+
+        Phase 2B.2: Prevents sending to emails that have previously bounced.
+
+        Args:
+            contact_id: ID of the contact to check
+
+        Returns:
+            Tuple of (is_valid, reason):
+            - (True, None) if email is valid for sending
+            - (False, reason) if email is invalid (previously bounced)
+        """
+        if not contact_id:
+            return True, None  # No contact = can't check, allow send
+
+        db = self._get_db_manager()
+        if not db.is_available():
+            return True, None  # Can't check, allow send
+
+        try:
+            result = db.supabase.table('company_contacts')\
+                .select('email_status, bounce_reason')\
+                .eq('id', contact_id)\
+                .execute()
+
+            if result.data:
+                status = result.data[0].get('email_status')
+                if status == 'invalid':
+                    reason = result.data[0].get('bounce_reason', 'Previously bounced')
+                    return False, reason
+
+            return True, None
+
+        except Exception as e:
+            logger.error(
+                "CHECK_CONTACT_VALID_ERROR",
+                extra={"error": str(e), "contact_id": contact_id}
+            )
+            return True, None  # On error, allow send
+
     async def send_email(
         self,
         user_id: str,
@@ -127,6 +176,23 @@ class EmailService:
                 success=False,
                 error="Resend package not installed"
             )
+
+        # Phase 2B.2: Check if contact's email is valid before sending
+        if contact_id:
+            valid, reason = await self._is_contact_email_valid(contact_id)
+            if not valid:
+                logger.warning(
+                    "SEND_BLOCKED_INVALID_EMAIL",
+                    extra={
+                        "contact_id": contact_id,
+                        "reason": reason,
+                        "to_email": to_email,
+                    }
+                )
+                return EmailResult(
+                    success=False,
+                    error=f"Cannot send: email previously bounced ({reason})"
+                )
 
         # Generate email ID first
         email_id = str(uuid.uuid4())
