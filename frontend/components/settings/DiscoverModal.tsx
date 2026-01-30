@@ -55,34 +55,37 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
   const { session } = useAuth();
   const toast = useToast();
 
-  // Fetch user's saved companies when modal opens
-  useEffect(() => {
-    const fetchSavedCompanies = async () => {
-      if (!session?.access_token || !isOpen) return;
+  // Fetch user's saved companies - extracted to allow re-syncing on errors
+  const fetchSavedCompanies = useCallback(async () => {
+    if (!session?.access_token) return;
 
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved`, {
-          headers: {
-            'Authorization': `Bearer ${session.access_token}`
-          }
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          // Extract company IDs from saved companies
-          const ids = (data.saved_companies || []).map((c: any) =>
-            c.company_id || c.id || c.company_name || c.name
-          );
-          setSavedCompanyIds(ids);
-          console.log('📋 Loaded saved companies:', ids.length);
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved`, {
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`
         }
-      } catch (error) {
-        console.error('Error fetching saved companies:', error);
-      }
-    };
+      });
 
-    fetchSavedCompanies();
-  }, [isOpen, session?.access_token]);
+      if (response.ok) {
+        const data = await response.json();
+        // Extract company IDs from saved companies
+        const ids = (data.saved_companies || []).map((c: any) =>
+          c.company_id || c.id || c.company_name || c.name
+        );
+        setSavedCompanyIds(ids);
+        console.log('📋 Loaded saved companies:', ids.length);
+      }
+    } catch (error) {
+      console.error('Error fetching saved companies:', error);
+    }
+  }, [session?.access_token]);
+
+  // Fetch saved companies when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      fetchSavedCompanies();
+    }
+  }, [isOpen, fetchSavedCompanies]);
 
   // Handle save/unsave company
   const handleSaveCompany = async (company: Company) => {
@@ -119,12 +122,14 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
         } else {
           const errorText = await response.text();
           console.error('Failed to unsave company:', errorText);
-          // If company not found in DB, remove from local state anyway to fix UI sync
+          // If company not found in DB, remove from local state to fix UI sync
           if (errorText.includes('not found')) {
             setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
             toast.info('Company removed', `${company.name} removed from your list`);
           } else {
-            toast.error('Remove failed', 'Could not remove company. Please try again.');
+            // Other error - re-sync state and direct user to Saved section
+            await fetchSavedCompanies();
+            toast.warning('Manage in Saved', `${company.name} needs to be removed from your Saved section directly.`);
           }
         }
       } else {
@@ -180,12 +185,19 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
         });
 
         if (response.ok) {
-          setSavedCompanyIds(prev => [...prev, companyId]);
-          console.log('✅ Saved company:', company.name);
-          toast.success('Company saved', `${company.name} added to your list`);
+          const result = await response.json();
+          if (result.action === 'updated') {
+            // Company was already saved - just sync state
+            await fetchSavedCompanies();
+            toast.info('Already saved', `${company.name} is already in your Saved list.`);
+          } else {
+            // New save
+            setSavedCompanyIds(prev => [...prev, companyId]);
+            toast.success('Company saved', `${company.name} added to your list`);
+          }
         } else {
-          const errorText = await response.text();
-          console.error('Failed to save company:', errorText);
+          // Simple error handling
+          console.error('Failed to save company:', await response.text());
           toast.error('Save failed', 'Could not save company. Please try again.');
         }
       }

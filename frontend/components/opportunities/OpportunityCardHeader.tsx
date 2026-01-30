@@ -139,22 +139,6 @@ export default function OpportunityCardHeader({
         }
       }
 
-      // Industry Fit badge (from graph enrich) - only if employment_share > 0
-      // Shows what percentage of professionals in this role work in this industry
-      if (shouldShowGraphEnrich) {
-        const employmentShare = company.career_intelligence?.industry_fit?.employment_share;
-        if (employmentShare && employmentShare > 0) {
-          badges.push(
-            <span
-              key="industry-fit"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-medium border border-indigo-100"
-            >
-              Industry fit: {Math.round(employmentShare * 100)}%
-            </span>
-          );
-        }
-      }
-
     }
 
     return badges.slice(0, 3); // Max 3 lifestyle badges

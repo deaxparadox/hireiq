@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
@@ -59,6 +59,36 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Fetch user's saved companies - extracted to allow re-syncing on errors
+  const fetchSavedCompanies = useCallback(async () => {
+    if (!session?.access_token) return;
+
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved`, {
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const ids = (data.saved_companies || []).map((c: any) =>
+          c.company_id || c.id || c.company_name || c.name
+        );
+        setSavedCompanyIds(ids);
+      }
+    } catch (error) {
+      console.error('Error fetching saved companies:', error);
+    }
+  }, [session?.access_token]);
+
+  // Fetch saved companies when session becomes available
+  useEffect(() => {
+    if (session?.access_token) {
+      fetchSavedCompanies();
+    }
+  }, [session?.access_token, fetchSavedCompanies]);
 
   // Track if we have messages or typing indicator - ignore initial assistant message
   useEffect(() => {
@@ -183,8 +213,16 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           console.log('❌ Unsaved company:', company.name);
           toast.info('Company removed', `${company.name} removed from your list`);
         } else {
-          console.error('Failed to unsave company:', await response.text());
-          toast.error('Remove failed', 'Could not remove company. Please try again.');
+          const errorText = await response.text();
+          // If company not found in DB, remove from local state to fix UI sync
+          if (errorText.includes('not found')) {
+            setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
+            toast.info('Company removed', `${company.name} removed from your list`);
+          } else {
+            // Other error - re-sync state and direct user to Saved section
+            await fetchSavedCompanies();
+            toast.warning('Manage in Saved', `${company.name} needs to be removed from your Saved section directly.`);
+          }
         }
       } else {
         // Save company
@@ -263,12 +301,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         });
 
         if (response.ok) {
-          setSavedCompanyIds(prev => [...prev, companyId]);
-          console.log('✅ Saved company:', company.name);
-          toast.success('Company saved', `${company.name} added to your list`);
           const result = await response.json();
-          console.log('Save response:', result);
+          if (result.action === 'updated') {
+            // Company was already saved - just sync state
+            await fetchSavedCompanies();
+            toast.info('Already saved', `${company.name} is already in your Saved list.`);
+          } else {
+            // New save
+            setSavedCompanyIds(prev => [...prev, companyId]);
+            toast.success('Company saved', `${company.name} added to your list`);
+          }
         } else {
+          // Simple error handling
           console.error('Failed to save company:', await response.text());
           toast.error('Save failed', 'Could not save company. Please try again.');
         }
