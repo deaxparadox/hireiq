@@ -3,7 +3,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   X, Building2, Users, Calendar, MapPin, Globe, ArrowLeft, Loader2,
   Search, Zap, TrendingUp, Clock, ChevronDown, SlidersHorizontal,
@@ -196,7 +196,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
   };
 
   // Fetch companies from Supabase with enrichment
-  const fetchCompanies = async () => {
+  // Wrapped in useCallback to ensure stable reference for useEffect dependencies
+  const fetchCompanies = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -232,17 +233,18 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [sortMode, selectedIndustry, searchQuery, session?.access_token]);
 
-  // Fetch companies when switching to companies view or filters change
-  // NOTE: session is included to ensure auth token is available before fetching
+  // Fetch companies when switching to companies view or when auth becomes available
+  // fetchCompanies is memoized with useCallback, so it only changes when its deps change
   useEffect(() => {
     if (viewMode === 'companies' && isOpen && session?.access_token) {
       fetchCompanies();
     }
-  }, [viewMode, isOpen, sortMode, selectedIndustry, session?.access_token]);
+  }, [viewMode, isOpen, session?.access_token, fetchCompanies]);
 
-  // Debounced search
+  // Debounced search - separate effect to avoid immediate fetch on every keystroke
+  // All condition variables must be in deps to satisfy React's rules of hooks
   useEffect(() => {
     if (viewMode === 'companies' && isOpen && searchQuery !== undefined && session?.access_token) {
       const timer = setTimeout(() => {
@@ -250,7 +252,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, [searchQuery, session?.access_token]);
+  }, [viewMode, isOpen, searchQuery, session?.access_token, fetchCompanies]);
 
   // Reset view when modal closes
   useEffect(() => {
