@@ -392,8 +392,14 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       });
 
       if (!response.ok) {
+        // Log the actual error details for debugging
+        const errorData = await response.json().catch(() => ({}));
+        console.error('Failed to update status:', {
+          status: response.status,
+          statusText: response.statusText,
+          error: errorData
+        });
         // Revert on failure
-        console.error('Failed to update status');
         setCompanies(prev => prev.map(c =>
           c.id === companyId ? { ...c, status: oldStatus } : c
         ));
