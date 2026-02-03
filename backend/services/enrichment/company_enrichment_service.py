@@ -29,6 +29,72 @@ from utils.enrichment_cache import EnrichmentCache
 logger = logging.getLogger(__name__)
 
 
+def build_enrichment_context(
+    user_profile: Dict,
+    current_message: str = "",
+    extracted_fields: Optional[Dict] = None,
+    search_params: Optional[Dict] = None,
+) -> Dict:
+    """
+    Build consistent enrichment context for both /browse and /chat endpoints.
+
+    This function ensures both endpoints pass the same context structure to
+    _generate_match_reasons(), preventing the browse endpoint from producing
+    generic fallback text due to missing profession_skills.
+
+    Args:
+        user_profile: User profile from database (with resume_skills, current_role, etc.)
+        current_message: Current chat message (empty for browse)
+        extracted_fields: Fields extracted from current message (empty for browse)
+        search_params: Search parameters (empty for browse)
+
+    Returns:
+        Dict with all fields needed by _generate_match_reasons()
+    """
+    extracted_fields = extracted_fields or {}
+    search_params = search_params or {}
+
+    # Derive profession_key from user's role (same logic as chat workflow)
+    # Priority: extracted target_role > profile target_role > profile current_role
+    profession_key = (
+        extracted_fields.get("target_role") or
+        user_profile.get("target_role") or
+        user_profile.get("current_role")
+    )
+
+    # Fetch profession_skills from ontology cache if we have a profession_key
+    # This enables the fallback in _generate_llm_match_reasons when user skills are sparse
+    profession_skills = []
+    if profession_key:
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            profession_skills = cache.get_skills_for_profession(profession_key, limit=8)
+            if profession_skills:
+                logger.debug(f"Derived {len(profession_skills)} profession skills for '{profession_key}'")
+        except Exception as e:
+            logger.debug(f"Could not fetch profession skills for '{profession_key}': {e}")
+            profession_skills = []
+
+    # Build context matching chat workflow's comprehensive_context structure
+    return {
+        "profile": user_profile,
+        "current_message": current_message,
+        "extracted_fields": extracted_fields,
+        "search_params": search_params,
+        # Critical for fallback when user skills are sparse
+        "profession_skills": profession_skills,
+        "profession_key": profession_key,
+        # Empty for browse, populated for chat - included for API consistency
+        "normalized_fields": {},
+        "dimensions": {},
+        "conversation_context": {},
+        "active_context": {},
+        "semantic_analysis": {},
+        "trajectory": {},
+    }
+
+
 class CompanyEnrichmentService:
     """Service for enriching companies with personalized insights"""
 
@@ -152,13 +218,29 @@ class CompanyEnrichmentService:
         self.logger.info(f"🤖 Generating fresh enrichment for {company_name}")
 
         try:
-            # Build user context for enrichment (similar to chat workflow)
-            user_context = {
-                "profile": user_profile,
-                "current_message": "",  # Not applicable for browse
-                "extracted_fields": {},  # Not applicable for browse
-                "search_params": {}  # Not applicable for browse
-            }
+            # Build user context using shared function (same structure as chat workflow)
+            # This ensures browse and chat use identical context, preventing generic fallback
+            user_context = build_enrichment_context(
+                user_profile=user_profile,
+                current_message="",  # Not applicable for browse
+                extracted_fields={},  # Not applicable for browse
+                search_params={},  # Not applicable for browse
+            )
+
+            # Log enrichment context at service boundary (per CODING_STANDARDS.md)
+            self.logger.info(
+                "ENRICHMENT_CONTEXT",
+                extra={
+                    "company_name": company_name,
+                    "profile_keys": list(user_profile.keys()),
+                    "has_resume_skills": bool(user_profile.get("resume_skills")),
+                    "resume_skills_count": len(user_profile.get("resume_skills") or []),
+                    "current_role": user_profile.get("current_role"),
+                    "target_role": user_profile.get("target_role"),
+                    "profession_key": user_context.get("profession_key"),
+                    "profession_skills_count": len(user_context.get("profession_skills") or []),
+                }
+            )
 
             # Generate match_reasons (2 items) - Why user fits this company
             match_reasons = await _generate_match_reasons(
@@ -203,6 +285,19 @@ class CompanyEnrichmentService:
             self.logger.info(f"   - Match reasons: {len(match_reasons)}")
             self.logger.info(f"   - Positioning advice: {len(positioning_advice)}")
             self.logger.info(f"   - Career intelligence: {bool(career_intelligence)}")
+
+            # Structured diagnostic logging for "Why you'd fit" investigation
+            self.logger.info(
+                "ENRICHMENT_COMPLETE",
+                extra={
+                    "company_name": company_name,
+                    "match_reasons_count": len(match_reasons),
+                    "match_reasons_preview": match_reasons[0][:100] if match_reasons else None,
+                    "is_generic_fallback": match_reasons and "based on your search criteria" in match_reasons[0],
+                    "positioning_advice_count": len(positioning_advice),
+                    "has_career_intelligence": bool(career_intelligence),
+                }
+            )
 
             return enriched_company
 

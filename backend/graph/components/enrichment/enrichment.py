@@ -459,8 +459,26 @@ async def _generate_match_reasons(company: Dict, user_context: Dict) -> List[str
         if reasons:
             return reasons[:2]
     except Exception as e:
-        logger.warning(f"LLM-based matching failed for {company_name}: {e}")
+        # Log with full context per CODING_STANDARDS.md "Fail Fast, Fail Loud"
+        # Diagnostic logging for "Why you'd fit" regression investigation
+        logger.error(
+            "LLM_MATCH_REASONS_FAILED",
+            extra={
+                "company_name": company_name,
+                "error_type": type(e).__name__,
+                "error_message": str(e),
+            },
+            exc_info=True  # Include full traceback
+        )
 
+    # Log when falling back to generic text
+    logger.warning(
+        "MATCH_REASONS_FALLBACK_USED",
+        extra={
+            "company_name": company_name,
+            "reason": "LLM returned empty or failed",
+        }
+    )
     # Fallback to generic reason if LLM fails
     reasons = [f"Strong match with {company_name} based on your search criteria"]
     return reasons
@@ -718,6 +736,21 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
             (complete_user_profile.get('target_role') and complete_user_profile['target_role'] != 'Not specified')
         )
 
+        # Log profile substance check for debugging sparse profile issues
+        # Diagnostic logging for "Why you'd fit" regression investigation
+        logger.info(
+            "PROFILE_SUBSTANCE_CHECK",
+            extra={
+                "company_name": company_name,
+                "has_substance": profile_has_substance,
+                "skills_count": len(complete_user_profile.get("skills") or []),
+                "profession_skills_count": len(complete_user_profile.get("profession_skills") or []),
+                "current_role": complete_user_profile.get("current_role"),
+                "target_role": complete_user_profile.get("target_role"),
+                "prompt_type": "personalized" if profile_has_substance else "company-focused",
+            }
+        )
+
         if not profile_has_substance:
             # Sparse profile - focus on company facts instead of fake personalization
             match_prompt = f"""Write ONE compelling sentence (20-30 words) about why {company_info['name']} is worth exploring.
@@ -810,6 +843,16 @@ Return EXACTLY ONE sentence, 20-35 words, NO emojis, NO buzzwords, with at least
 
         response = await llm.ainvoke(match_prompt)
         generated_reasons = response.content.strip()
+
+        # Diagnostic logging for "Why you'd fit" regression investigation
+        logger.info(
+            "LLM_MATCH_REASONS_RESPONSE",
+            extra={
+                "company_name": company_name,
+                "response_length": len(generated_reasons),
+                "response_preview": generated_reasons[:150] if generated_reasons else None,
+            }
+        )
 
         logger.info(f"[{company_name}] ✅ LLM generated: {generated_reasons[:100]}...")
 

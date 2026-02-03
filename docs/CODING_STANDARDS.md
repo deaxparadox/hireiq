@@ -1012,3 +1012,1155 @@ Before any implementation:
 - [ ] Does the PR pass all kill switch checks?
 
 **The goal:** Code that is obviously correct, not cleverly correct.
+
+---
+
+## Part II: Frontend Standards (React/Next.js)
+
+---
+
+## Component Architecture
+
+### Server vs Client Components
+
+**Default to Server Components.** Only use Client Components when you need:
+- Event handlers (onClick, onChange, etc.)
+- useState, useEffect, useReducer
+- Browser-only APIs (localStorage, window)
+- Custom hooks that use state
+
+```tsx
+// ✅ GOOD - Server Component (default)
+// app/companies/page.tsx
+async function CompaniesPage() {
+  const companies = await fetchCompanies(); // Server-side fetch
+  return <CompanyList companies={companies} />;
+}
+
+// ✅ GOOD - Client Component (explicit)
+// components/CompanyCard.tsx
+"use client";
+import { useState } from "react";
+
+export function CompanyCard({ company }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div onClick={() => setExpanded(!expanded)}>
+      {/* ... */}
+    </div>
+  );
+}
+
+// ❌ BAD - Client Component without need
+"use client"; // Why? No hooks, no handlers
+export function StaticHeader() {
+  return <h1>Career Advisor</h1>;
+}
+```
+
+### Component Organization
+
+```
+frontend/components/
+├── ui/                    # Primitive UI components (Button, Input, Modal)
+│   ├── Button.tsx
+│   ├── Input.tsx
+│   └── Modal.tsx
+├── layout/                # Layout components
+│   ├── MainLayout.tsx
+│   ├── Sidebar.tsx
+│   └── Header.tsx
+├── chat/                  # Feature: Chat
+│   ├── ChatInterface.tsx
+│   ├── ChatInput.tsx
+│   ├── MessageBubble.tsx
+│   └── index.ts
+├── companies/             # Feature: Companies
+│   ├── CompanyCard.tsx
+│   ├── CompanyPanel.tsx
+│   └── index.ts
+└── profile/               # Feature: Profile
+    ├── ProfileModal.tsx
+    └── index.ts
+```
+
+### Component Naming
+
+```tsx
+// Files: PascalCase matching component name
+ChatInput.tsx
+CompanyCard.tsx
+
+// Components: PascalCase
+export function ChatInput() { ... }
+export function CompanyCard() { ... }
+
+// Hooks: camelCase with "use" prefix
+export function useChatSession() { ... }
+export function useCompanySearch() { ... }
+
+// Types: PascalCase with descriptive suffix
+interface ChatInputProps { ... }
+interface CompanyCardData { ... }
+type MessageType = "user" | "assistant";
+```
+
+---
+
+## TypeScript Patterns
+
+### Props Definition
+
+```tsx
+// ✅ GOOD - Interface with explicit props
+interface CompanyCardProps {
+  company: Company;
+  onSelect?: (company: Company) => void;
+  isSelected?: boolean;
+  className?: string;
+}
+
+export function CompanyCard({
+  company,
+  onSelect,
+  isSelected = false,
+  className
+}: CompanyCardProps) {
+  // ...
+}
+
+// ❌ BAD - Inline types, missing defaults
+export function CompanyCard(props: {
+  company: any;
+  onSelect: Function;
+}) {
+  // ...
+}
+```
+
+### Event Handlers
+
+```tsx
+// ✅ GOOD - Proper typing
+const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+  e.preventDefault();
+  onSubmit(value);
+};
+
+const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  setValue(e.target.value);
+};
+
+// ❌ BAD - Any or missing types
+const handleClick = (e: any) => { ... };
+const handleChange = (e) => { ... };
+```
+
+### API Response Types
+
+```tsx
+// frontend/types/api.ts
+export interface ChatResponse {
+  response: string;
+  companies?: Company[];
+  thread_id: string;
+  node_outputs?: Record<string, unknown>;
+}
+
+export interface Company {
+  id: string;
+  name: string;
+  industry: string;
+  location: string;
+  website?: string;
+  match_score?: number;
+}
+
+// Usage with fetch
+async function sendMessage(message: string): Promise<ChatResponse> {
+  const response = await fetch('/api/chat', {
+    method: 'POST',
+    body: JSON.stringify({ message }),
+  });
+
+  if (!response.ok) {
+    throw new ApiError(await response.json());
+  }
+
+  return response.json() as Promise<ChatResponse>;
+}
+```
+
+---
+
+## State Management
+
+### State Hierarchy
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ App Global (React Context)                                       │
+│ - Auth state, user profile                                       │
+│ - Theme settings                                                 │
+├─────────────────────────────────────────────────────────────────┤
+│ Server State (React Query / SWR)                                 │
+│ - API responses                                                  │
+│ - Cached data with automatic revalidation                        │
+├─────────────────────────────────────────────────────────────────┤
+│ Feature State (Custom Hooks)                                     │
+│ - Chat session state                                             │
+│ - Company panel state                                            │
+├─────────────────────────────────────────────────────────────────┤
+│ Component State (useState)                                       │
+│ - Form inputs                                                    │
+│ - UI toggles (expanded, loading)                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### When to Use Each
+
+```tsx
+// ✅ Context - App-wide, rarely changes
+const AuthContext = createContext<AuthState | null>(null);
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be within AuthProvider");
+  return context;
+}
+
+// ✅ React Query - Server state with caching
+function useCompanies(filters: CompanyFilters) {
+  return useQuery({
+    queryKey: ['companies', filters],
+    queryFn: () => fetchCompanies(filters),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+}
+
+// ✅ Local state - Ephemeral UI state
+function SearchInput() {
+  const [query, setQuery] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
+  // ...
+}
+
+// ❌ BAD - Derived state stored
+function CompanyList({ companies }) {
+  // Don't store this - compute it!
+  const [filteredCompanies, setFilteredCompanies] = useState(companies);
+
+  // ✅ GOOD - Compute derived values
+  const filteredCompanies = useMemo(
+    () => companies.filter(c => c.match_score > 0.5),
+    [companies]
+  );
+}
+```
+
+---
+
+## Styling with Tailwind CSS
+
+### Class Organization
+
+```tsx
+// ✅ GOOD - Logical grouping
+<div className={cn(
+  // Layout
+  "flex flex-col gap-4",
+  // Sizing
+  "w-full max-w-md",
+  // Spacing
+  "p-4 m-2",
+  // Visual
+  "bg-white rounded-lg shadow-md",
+  // Interactive
+  "hover:shadow-lg transition-shadow",
+  // Conditional
+  isActive && "ring-2 ring-blue-500"
+)}>
+
+// ❌ BAD - Random order, hard to scan
+<div className="hover:shadow-lg flex p-4 bg-white w-full shadow-md m-2 gap-4 flex-col rounded-lg max-w-md">
+```
+
+### Responsive Design
+
+```tsx
+// Mobile-first approach
+<div className={cn(
+  // Mobile (default)
+  "flex flex-col p-2",
+  // Tablet
+  "md:flex-row md:p-4",
+  // Desktop
+  "lg:p-6 lg:gap-8"
+)}>
+```
+
+### Component Variants
+
+```tsx
+// Use cva for variant patterns
+import { cva, type VariantProps } from "class-variance-authority";
+
+const buttonVariants = cva(
+  "inline-flex items-center justify-center rounded-md font-medium transition-colors",
+  {
+    variants: {
+      variant: {
+        primary: "bg-blue-600 text-white hover:bg-blue-700",
+        secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200",
+        ghost: "hover:bg-gray-100",
+      },
+      size: {
+        sm: "h-8 px-3 text-sm",
+        md: "h-10 px-4",
+        lg: "h-12 px-6 text-lg",
+      },
+    },
+    defaultVariants: {
+      variant: "primary",
+      size: "md",
+    },
+  }
+);
+
+interface ButtonProps extends VariantProps<typeof buttonVariants> {
+  children: React.ReactNode;
+}
+
+export function Button({ variant, size, children }: ButtonProps) {
+  return <button className={buttonVariants({ variant, size })}>{children}</button>;
+}
+```
+
+---
+
+## Error Handling
+
+### Error Boundaries
+
+```tsx
+// components/ErrorBoundary.tsx
+"use client";
+
+import { Component, ReactNode } from "react";
+
+interface Props {
+  children: ReactNode;
+  fallback?: ReactNode;
+}
+
+interface State {
+  hasError: boolean;
+  error?: Error;
+}
+
+export class ErrorBoundary extends Component<Props, State> {
+  state: State = { hasError: false };
+
+  static getDerivedStateFromError(error: Error): State {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error("Error caught by boundary:", error, errorInfo);
+    // Log to error tracking service
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback ?? <ErrorFallback error={this.state.error} />;
+    }
+    return this.props.children;
+  }
+}
+```
+
+### API Error Handling
+
+```tsx
+// hooks/useApiError.ts
+export function useApiError() {
+  const [error, setError] = useState<ApiError | null>(null);
+
+  const handleError = useCallback((err: unknown) => {
+    if (err instanceof ApiError) {
+      setError(err);
+      // Show toast for user-facing errors
+      if (err.code.startsWith("VALIDATION_")) {
+        toast.error(err.message);
+      }
+    } else {
+      console.error("Unexpected error:", err);
+      setError(new ApiError("INTERNAL_ERROR", "Something went wrong"));
+    }
+  }, []);
+
+  const clearError = useCallback(() => setError(null), []);
+
+  return { error, handleError, clearError };
+}
+```
+
+---
+
+## Part III: Full-Stack Patterns
+
+---
+
+## API Communication
+
+### Request/Response Shapes
+
+```typescript
+// Shared types (keep in sync with backend Pydantic models)
+
+// Request
+interface ChatRequest {
+  message: string;
+  thread_id?: string;
+  user_id?: string;
+}
+
+// Response - Success
+interface ChatResponse {
+  response: string;
+  companies?: Company[];
+  thread_id: string;
+  metadata?: {
+    processing_time_ms: number;
+    nodes_executed: string[];
+  };
+}
+
+// Response - Error (consistent across all endpoints)
+interface ApiErrorResponse {
+  error: true;
+  code: string;
+  message: string;
+  details?: Record<string, unknown>;
+}
+```
+
+### API Client Pattern
+
+```typescript
+// lib/api.ts
+class ApiClient {
+  private baseUrl: string;
+  private getToken: () => Promise<string | null>;
+
+  constructor(baseUrl: string, getToken: () => Promise<string | null>) {
+    this.baseUrl = baseUrl;
+    this.getToken = getToken;
+  }
+
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    const token = await this.getToken();
+
+    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token && { Authorization: `Bearer ${token}` }),
+        ...options.headers,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new ApiError(errorData.code, errorData.message, errorData.details);
+    }
+
+    return response.json();
+  }
+
+  chat = {
+    send: (message: string, threadId?: string) =>
+      this.request<ChatResponse>("/chat", {
+        method: "POST",
+        body: JSON.stringify({ message, thread_id: threadId }),
+      }),
+
+    initialize: () =>
+      this.request<InitializeResponse>("/chat/initialize", {
+        method: "POST",
+      }),
+  };
+
+  user = {
+    getProfile: () => this.request<UserProfile>("/user/profile"),
+    updateProfile: (data: Partial<UserProfile>) =>
+      this.request<UserProfile>("/user/profile", {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+  };
+}
+```
+
+---
+
+## Type Generation & Sharing
+
+### Backend → Frontend Type Flow
+
+```
+Backend Pydantic Model → OpenAPI Schema → TypeScript Types
+```
+
+**Option 1: Manual Sync (Current)**
+- Define types in `frontend/types/api.ts`
+- Keep in sync with `backend/models/*.py`
+- Verify in integration tests
+
+**Option 2: Automated Generation (Recommended for scale)**
+```bash
+# Generate OpenAPI schema from FastAPI
+python -c "from main import app; import json; print(json.dumps(app.openapi()))" > openapi.json
+
+# Generate TypeScript types
+npx openapi-typescript openapi.json -o frontend/types/generated.ts
+```
+
+### Runtime Validation
+
+```typescript
+// Use zod for runtime validation
+import { z } from "zod";
+
+const CompanySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  industry: z.string(),
+  location: z.string(),
+  website: z.string().url().optional(),
+  match_score: z.number().min(0).max(1).optional(),
+});
+
+type Company = z.infer<typeof CompanySchema>;
+
+// Validate API responses
+function parseCompanies(data: unknown): Company[] {
+  return z.array(CompanySchema).parse(data);
+}
+```
+
+---
+
+## Part IV: AI/LLM Standards
+
+---
+
+## Prompt Management
+
+### Prompt Template Structure
+
+```python
+# backend/prompts/extraction/entity_extraction.py
+
+ENTITY_EXTRACTION_PROMPT = """
+You are an entity extraction system for a career advisor bot.
+
+## Task
+Extract structured information from the user's query about job/company searches.
+
+## Input
+User query: {user_input}
+
+## Output Format
+Return valid JSON with the following structure:
+{{
+  "intent": "search" | "refine" | "clarify" | "other",
+  "entities": {{
+    "industries": ["list of industries mentioned"],
+    "locations": ["list of locations mentioned"],
+    "skills": ["list of skills mentioned"],
+    "company_names": ["specific company names if mentioned"]
+  }},
+  "confidence": 0.0 to 1.0
+}}
+
+## Rules
+- Only extract explicitly mentioned entities
+- Do not infer or assume entities
+- If uncertain, set confidence lower
+- Return empty arrays if no entities found
+"""
+
+# Version tracking
+PROMPT_VERSION = "1.2.0"
+PROMPT_UPDATED = "2025-01-15"
+```
+
+### Prompt Organization
+
+```
+backend/prompts/
+├── __init__.py
+├── base.py                    # Common prompt utilities
+├── extraction/
+│   ├── __init__.py
+│   ├── entity_extraction.py
+│   ├── intent_classification.py
+│   └── reference_resolution.py
+├── response/
+│   ├── __init__.py
+│   ├── company_response.py
+│   ├── clarification.py
+│   └── error_response.py
+└── search/
+    ├── __init__.py
+    └── grounded_search.py
+```
+
+---
+
+## LLM Call Patterns
+
+### Standard LLM Call
+
+```python
+# ✅ GOOD - Proper LLM call pattern
+from core.llm import llm, structured_llm
+from prompts.extraction import ENTITY_EXTRACTION_PROMPT
+from models.extraction import EntityExtractionResult
+
+async def extract_entities(user_input: str) -> EntityExtractionResult:
+    """Extract entities from user input using LLM."""
+
+    # 1. Format prompt
+    prompt = ENTITY_EXTRACTION_PROMPT.format(user_input=user_input)
+
+    # 2. Call LLM with appropriate instance
+    response = await structured_llm.ainvoke(prompt)
+
+    # 3. Parse response
+    try:
+        raw_result = json.loads(response.content)
+    except json.JSONDecodeError as e:
+        logger.warning(f"LLM returned invalid JSON: {e}")
+        return EntityExtractionResult.empty()
+
+    # 4. Validate with Pydantic
+    try:
+        return EntityExtractionResult.model_validate(raw_result)
+    except ValidationError as e:
+        logger.warning(f"LLM response failed validation: {e}")
+        return EntityExtractionResult.empty()
+```
+
+### Cost-Aware Patterns
+
+```python
+# Track token usage
+from core.llm import llm
+
+async def expensive_operation(input_text: str) -> str:
+    # Check input size
+    estimated_tokens = len(input_text) // 4  # Rough estimate
+    if estimated_tokens > 10000:
+        logger.warning(f"Large input: {estimated_tokens} estimated tokens")
+        input_text = truncate_to_limit(input_text, 8000)
+
+    response = await llm.ainvoke(input_text)
+
+    # Log usage for monitoring
+    if hasattr(response, 'usage_metadata'):
+        logger.info(
+            "LLM call completed",
+            extra={
+                "input_tokens": response.usage_metadata.input_tokens,
+                "output_tokens": response.usage_metadata.output_tokens,
+                "operation": "expensive_operation"
+            }
+        )
+
+    return response.content
+```
+
+### Caching LLM Responses
+
+```python
+# Cache identical queries to reduce costs
+from functools import lru_cache
+from hashlib import sha256
+
+# In-memory cache for development
+_response_cache: Dict[str, str] = {}
+
+async def cached_llm_call(prompt: str, cache_key: str | None = None) -> str:
+    """LLM call with response caching."""
+
+    # Generate cache key from prompt if not provided
+    if cache_key is None:
+        cache_key = sha256(prompt.encode()).hexdigest()[:16]
+
+    # Check cache
+    if cache_key in _response_cache:
+        logger.debug(f"Cache hit for {cache_key}")
+        return _response_cache[cache_key]
+
+    # Call LLM
+    response = await llm.ainvoke(prompt)
+
+    # Cache response
+    _response_cache[cache_key] = response.content
+
+    return response.content
+```
+
+---
+
+## Part V: Feature Development Lifecycle
+
+---
+
+## Pre-Implementation Phase
+
+### 1. Context Gathering Checklist
+
+Before writing any code:
+
+```markdown
+## Feature: [Feature Name]
+
+### Documentation Read
+- [ ] Root CLAUDE.md
+- [ ] CHANGELOG.md (last 10 entries)
+- [ ] Relevant module CLAUDE.md files:
+  - [ ] backend/graph/CLAUDE.md (if workflow changes)
+  - [ ] backend/services/CLAUDE.md (if service changes)
+  - [ ] frontend/components/CLAUDE.md (if UI changes)
+
+### Existing Code Analysis
+- [ ] Similar features that already exist: [list]
+- [ ] Files that will be modified: [list]
+- [ ] Files that might be affected: [list]
+
+### Dependencies
+- [ ] External APIs needed: [list]
+- [ ] New packages required: [list]
+- [ ] Database changes needed: [yes/no]
+
+### Acceptance Criteria
+- [ ] Criterion 1: ...
+- [ ] Criterion 2: ...
+```
+
+### 2. Design Questions
+
+Answer before implementing:
+
+1. **Scope**: What is IN scope? What is explicitly OUT of scope?
+2. **Data Flow**: How does data enter, transform, and exit?
+3. **Error Cases**: What can go wrong? How should each be handled?
+4. **Testing**: How will this be tested? What are the key test cases?
+5. **Rollback**: If this fails in production, how do we rollback?
+
+---
+
+## Implementation Phase
+
+### Code Writing Checklist
+
+```markdown
+## While Implementing
+
+### Structure
+- [ ] One responsibility per function
+- [ ] Function under 50 lines
+- [ ] File under 300 lines
+- [ ] Clear naming (verb_noun pattern)
+
+### Quality
+- [ ] Type hints on all functions
+- [ ] Error handling for external calls
+- [ ] Logging at decision points
+- [ ] No magic numbers (use constants)
+
+### Security
+- [ ] User input validated
+- [ ] No SQL injection risks
+- [ ] Sensitive data not logged
+- [ ] Auth checks where needed
+
+### Performance
+- [ ] No N+1 queries
+- [ ] Appropriate caching
+- [ ] Async where beneficial
+```
+
+---
+
+## Post-Implementation Phase
+
+### Testing Checklist
+
+```markdown
+## After Implementing
+
+### Tests Written
+- [ ] Unit tests for new functions
+- [ ] Integration tests for new flows
+- [ ] Edge case tests
+- [ ] Error handling tests
+
+### Regression Check
+- [ ] Full test suite passes
+- [ ] Manual smoke test
+- [ ] No console errors
+- [ ] No new warnings
+
+### Documentation
+- [ ] Code comments for non-obvious logic
+- [ ] Updated CHANGELOG.md
+- [ ] Updated relevant CLAUDE.md if patterns changed
+- [ ] API docs updated if endpoints changed
+```
+
+### PR Readiness Checklist
+
+```markdown
+## PR Ready?
+
+- [ ] Branch is up to date with main
+- [ ] All tests pass
+- [ ] No linting errors
+- [ ] Self-reviewed the diff
+- [ ] PR description explains the change
+- [ ] Breaking changes documented
+- [ ] Screenshots for UI changes
+```
+
+---
+
+## Part VI: Debugging Standards
+
+---
+
+## Log Levels & Usage
+
+### When to Use Each Level
+
+| Level | When to Use | Example |
+|-------|-------------|---------|
+| **DEBUG** | Detailed diagnostic info, dev only | `logger.debug(f"Checking job {job.id}: {job.language}")` |
+| **INFO** | Normal operations, milestones | `logger.info("Search completed", extra={"count": len(results)})` |
+| **WARNING** | Unexpected but handled | `logger.warning(f"No language in profile, using default")` |
+| **ERROR** | Operation failed, needs attention | `logger.error(f"Database connection failed: {e}")` |
+| **CRITICAL** | System unusable | `logger.critical("LLM API key invalid, cannot start")` |
+
+### Logging Best Practices
+
+```python
+# ✅ GOOD - Structured with context
+logger.info(
+    "Company search completed",
+    extra={
+        "user_id": user_id,
+        "query_type": "industry_search",
+        "results_count": len(companies),
+        "duration_ms": elapsed_ms,
+    }
+)
+
+# ❌ BAD - Unstructured, no context
+logger.info(f"Found {len(companies)} companies")
+```
+
+---
+
+## Debugging Decision Tree
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│ STEP 1: REPRODUCE THE ISSUE                                          │
+├─────────────────────────────────────────────────────────────────────┤
+│ Can you reproduce it?                                                │
+│   ├─ Locally? → Go to Step 2                                         │
+│   ├─ Only in production? → Check logs, add more logging             │
+│   └─ Intermittent? → Look for race conditions, timing issues        │
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│ STEP 2: IDENTIFY THE LAYER                                           │
+├─────────────────────────────────────────────────────────────────────┤
+│ Where does the error manifest?                                       │
+│   ├─ Frontend console → Check JS errors, component state            │
+│   ├─ Network tab → Check request/response, status codes             │
+│   ├─ Backend logs → Check exceptions, stack traces                  │
+│   └─ Database → Check queries, constraints, data integrity          │
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│ STEP 3: ISOLATE THE COMPONENT                                        │
+├─────────────────────────────────────────────────────────────────────┤
+│ Backend Issues:                                                      │
+│   ├─ Route layer → Request parsing, validation, auth                │
+│   ├─ Service layer → Business logic, external calls                 │
+│   ├─ LLM layer → Prompts, response parsing, validation              │
+│   └─ Database layer → Queries, connections, transactions            │
+│                                                                      │
+│ Frontend Issues:                                                     │
+│   ├─ Component → State, props, rendering                            │
+│   ├─ API call → Request building, response handling                 │
+│   ├─ State → Context, hooks, derived values                         │
+│   └─ Styling → CSS, Tailwind classes, responsive                    │
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│ STEP 4: FORM AND TEST HYPOTHESIS                                     │
+├─────────────────────────────────────────────────────────────────────┤
+│ 1. Write down your hypothesis                                        │
+│ 2. Design a minimal test to confirm/deny                            │
+│ 3. Add temporary logging if needed                                  │
+│ 4. Test the hypothesis                                              │
+│    ├─ Confirmed? → Write regression test, then fix                  │
+│    └─ Denied? → Return to Step 3 with new information              │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Common Issue Patterns
+
+### Backend Issues
+
+| Symptom | Likely Cause | Diagnostic |
+|---------|--------------|------------|
+| 500 Internal Server Error | Unhandled exception | Check backend logs for stack trace |
+| 401 Unauthorized | Token expired/invalid | Check token in request headers |
+| 422 Validation Error | Request body mismatch | Compare request to Pydantic model |
+| Empty response body | Response not returned | Check route handler return statement |
+| Slow response (>5s) | LLM or DB latency | Add timing logs, check query plans |
+| Wrong search results | Context bleed | Check SearchContext state flow |
+
+### Frontend Issues
+
+| Symptom | Likely Cause | Diagnostic |
+|---------|--------------|------------|
+| Blank page | JS error during render | Check console for errors |
+| Hydration mismatch | Server/client render diff | Check for browser-only code |
+| Infinite re-render | useEffect deps wrong | Check dependency arrays |
+| Stale data | Cache not invalidated | Check React Query invalidation |
+| API error not shown | Error not caught | Check error boundary and handlers |
+
+### LLM Issues
+
+| Symptom | Likely Cause | Diagnostic |
+|---------|--------------|------------|
+| Malformed JSON response | Prompt ambiguity | Review prompt for clarity |
+| Hallucinated entities | Over-confident extraction | Add validation layer |
+| Inconsistent behavior | Temperature too high | Use structured_llm (lower temp) |
+| Token limit exceeded | Input too large | Implement truncation |
+| Context bleed | Multiple genai.configure() | Check for duplicate LLM setup |
+
+---
+
+## Part VII: Performance Standards
+
+---
+
+## Response Time Budgets
+
+### API Endpoints
+
+| Endpoint Type | Target P50 | Target P95 | Max Allowed |
+|---------------|------------|------------|-------------|
+| Health check | <10ms | <50ms | 100ms |
+| Profile fetch | <100ms | <300ms | 500ms |
+| Simple search | <1s | <2s | 3s |
+| LLM-powered (chat) | <2s | <4s | 6s |
+| Batch operations | <5s | <10s | 30s |
+
+### Frontend
+
+| Metric | Target | Max Allowed |
+|--------|--------|-------------|
+| First Contentful Paint | <1s | 2s |
+| Largest Contentful Paint | <2s | 4s |
+| Time to Interactive | <3s | 5s |
+| Cumulative Layout Shift | <0.1 | 0.25 |
+
+---
+
+## Bundle Size Limits
+
+### Frontend Bundle
+
+| Bundle | Target | Max Allowed |
+|--------|--------|-------------|
+| Initial JS | <100KB | 200KB |
+| Initial CSS | <20KB | 50KB |
+| Total initial | <150KB | 300KB |
+| Largest chunk | <50KB | 100KB |
+
+### Optimization Techniques
+
+```tsx
+// Dynamic imports for large components
+const HeavyComponent = dynamic(() => import('./HeavyComponent'), {
+  loading: () => <Skeleton />,
+  ssr: false, // If browser-only
+});
+
+// Tree shaking - import only what you need
+import { Button, Input } from '@/components/ui'; // ✅
+import * as UI from '@/components/ui'; // ❌
+```
+
+---
+
+## Database Query Patterns
+
+### Query Guidelines
+
+```python
+# ✅ GOOD - Specific columns, limit, index usage
+SELECT id, name, industry, location
+FROM companies
+WHERE industry = 'Technology'
+  AND location ILIKE '%Amsterdam%'
+ORDER BY created_at DESC
+LIMIT 20;
+
+# ❌ BAD - Select *, no limit
+SELECT * FROM companies WHERE TRUE;
+```
+
+### N+1 Query Prevention
+
+```python
+# ❌ BAD - N+1 queries
+companies = db.query(Company).all()
+for company in companies:
+    employees = db.query(Employee).filter_by(company_id=company.id).all()
+
+# ✅ GOOD - Eager loading
+companies = db.query(Company).options(joinedload(Company.employees)).all()
+```
+
+### Query Performance Monitoring
+
+```python
+# Add timing to slow queries
+import time
+
+async def search_companies(filters: dict) -> List[Company]:
+    start = time.perf_counter()
+
+    results = await db.execute(query)
+
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    if elapsed_ms > 100:  # Log slow queries
+        logger.warning(
+            "Slow query detected",
+            extra={
+                "query": "search_companies",
+                "elapsed_ms": elapsed_ms,
+                "filters": filters,
+            }
+        )
+
+    return results
+```
+
+---
+
+## Caching Strategies
+
+### Cache Layers
+
+| Layer | Tool | TTL | Use Case |
+|-------|------|-----|----------|
+| Browser | Cache-Control headers | 5min - 1hr | Static assets, API responses |
+| CDN | Vercel/Cloudflare | 5min - 24hr | Static pages, images |
+| Application | Redis/Memory | 1min - 1hr | Computed results, LLM responses |
+| Database | Query cache | Automatic | Identical queries |
+
+### Cache Key Patterns
+
+```python
+# Predictable, unique cache keys
+def get_cache_key(
+    operation: str,
+    user_id: str | None,
+    params: dict
+) -> str:
+    """Generate consistent cache key."""
+    params_hash = hashlib.sha256(
+        json.dumps(params, sort_keys=True).encode()
+    ).hexdigest()[:12]
+
+    if user_id:
+        return f"{operation}:user:{user_id}:{params_hash}"
+    return f"{operation}:{params_hash}"
+
+# Usage
+cache_key = get_cache_key(
+    "company_search",
+    user_id="user_123",
+    params={"industry": "tech", "location": "amsterdam"}
+)
+# Result: "company_search:user:user_123:a1b2c3d4e5f6"
+```
+
+---
+
+## Updated Summary Checklist
+
+Before any implementation:
+
+### Backend
+- [ ] Is there ONE responsibility per file?
+- [ ] Are all functions pure (no hidden state)?
+- [ ] Is IO only at the edges?
+- [ ] Do names encode truth level (remove_, classify_, suggest_)?
+- [ ] Are all inputs typed (no raw dicts)?
+- [ ] Is unknown data handled explicitly (not assumed)?
+
+### Frontend
+- [ ] Are Server/Client Components properly separated?
+- [ ] Is state at the appropriate level?
+- [ ] Are API types shared with backend?
+- [ ] Is error handling comprehensive?
+- [ ] Are components under 200 lines?
+
+### AI/LLM
+- [ ] Is LLM config from `core/llm.py` only?
+- [ ] Are prompts in template files?
+- [ ] Are LLM responses validated?
+- [ ] Is token usage monitored?
+
+### Testing
+- [ ] Is there an invariant test?
+- [ ] Is there a golden path test?
+- [ ] Do tests cover error cases?
+- [ ] Is the test suite passing?
+
+### Performance
+- [ ] Are response times within budget?
+- [ ] Are there no N+1 queries?
+- [ ] Is caching appropriate?
+- [ ] Is bundle size reasonable?
+
+### Documentation
+- [ ] Is CHANGELOG.md updated?
+- [ ] Are logs structured (not narrative)?
+- [ ] Is non-obvious logic commented?
+
+### Process
+- [ ] Did you read relevant CLAUDE.md files?
+- [ ] Does the PR pass all checks?
+- [ ] Have you self-reviewed the diff?
+
+**The goal:** Code that is obviously correct, not cleverly correct.
