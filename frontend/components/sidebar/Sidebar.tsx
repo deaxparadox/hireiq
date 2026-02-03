@@ -534,7 +534,10 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         isOpen={showDiscoverModal}
         onClose={() => setShowDiscoverModal(false)}
         onNewChat={handleNewChat}
-        onOpenCompanies={() => setShowKanban(true)}
+        onNavigateToAuth={() => {
+          setShowDiscoverModal(false);
+          window.location.href = '/auth/signup';
+        }}
       />
 
       <SettingsModal
@@ -567,6 +570,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
       <TrackingModal
         isOpen={showTrackingModal}
         onClose={() => setShowTrackingModal(false)}
+        onNavigateToAuth={() => {
+          setShowTrackingModal(false);
+          window.location.href = '/auth/signup';
+        }}
+        onNewChat={handleNewChat}
       />
     </>
   );

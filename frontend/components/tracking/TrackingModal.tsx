@@ -27,6 +27,8 @@ import ReminderWidget from './ReminderWidget';
 interface TrackingModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onNavigateToAuth?: () => void;
+  onNewChat?: () => void;
 }
 
 interface TrackingSummary {
@@ -83,15 +85,15 @@ const ACTIVITY_ICONS: Record<string, typeof Building2> = {
   reminder_completed: CheckCircle2,
 };
 
-const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose }) => {
+const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNavigateToAuth, onNewChat }) => {
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [summary, setSummary] = useState<TrackingSummary | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const { session } = useAuth();
 
-  // Fetch tracking summary on mount
+  // Fetch tracking summary on mount (only for authenticated users)
   useEffect(() => {
     if (isOpen && session?.access_token) {
       fetchSummary();
@@ -194,7 +196,42 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose }) => {
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto bg-gray-50">
-        {loading ? (
+        {/* Anonymous user empty state */}
+        {!session?.access_token ? (
+          <div className="flex items-center justify-center h-full p-8">
+            <div className="flex flex-col items-center gap-6 text-center max-w-md">
+              <div className="w-16 h-16 rounded-full bg-indigo-100 flex items-center justify-center">
+                <Activity className="w-8 h-8 text-indigo-600" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">Track Your Job Search</h3>
+                <p className="text-gray-500">
+                  Sign up to track your activities, set reminders, and monitor your progress across saved companies.
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    onClose();
+                    onNavigateToAuth?.();
+                  }}
+                  className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+                >
+                  Sign Up - It's Free
+                </button>
+                <button
+                  onClick={() => {
+                    onClose();
+                    onNewChat?.();
+                  }}
+                  className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                >
+                  Explore First
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : loading ? (
           <div className="flex items-center justify-center h-64">
             <div className="flex flex-col items-center gap-3">
               <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>

@@ -1,14 +1,13 @@
 // frontend/components/settings/DiscoverModal.tsx
-// Full-screen discover modal with Mercor-inspired design
+// Full-screen discover modal - shows matching companies directly
 
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  X, Building2, Users, Calendar, MapPin, Globe, ArrowLeft, Loader2,
-  Search, Zap, TrendingUp, Clock, ChevronDown, SlidersHorizontal,
+  X, Building2, Loader2, Search, SlidersHorizontal,
   Code, Briefcase, Landmark, BarChart3, DollarSign, Cpu, Palette,
-  Languages, GraduationCap, Layers, Trash2, Star, Home, Wifi
+  Languages, GraduationCap, Layers, Trash2
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
@@ -20,15 +19,20 @@ import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
 import type { Company } from '../../types';
 
+/**
+ * DiscoverModal - Displays matching companies for the user
+ *
+ * Single Responsibility: Show company matches with search/filter capability
+ * - Authenticated users: See companies with personalized matches
+ * - Anonymous users: See empty state with CTA to sign up or explore
+ */
 interface DiscoverModalProps {
   isOpen: boolean;
   onClose: () => void;
   onNewChat: () => void;
-  onOpenCompanies: () => void;
   onNavigateToAuth?: () => void;
 }
 
-type ViewMode = 'lists' | 'companies';
 type SortMode = 'best_match' | 'trending' | 'newest';
 
 // Industry filter options with icons
@@ -46,7 +50,7 @@ const INDUSTRY_FILTERS = [
 ];
 
 const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewChat, onNavigateToAuth }) => {
-  const [viewMode, setViewMode] = useState<ViewMode>('lists');
+  // State for companies view (no viewMode needed - always show companies directly)
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -266,29 +270,29 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     }
   }, [sortMode, selectedIndustry, searchQuery, session?.access_token]);
 
-  // Fetch companies when switching to companies view or when auth becomes available
-  // fetchCompanies is memoized with useCallback, so it only changes when its deps change
+  // Fetch companies when modal opens (for authenticated users)
+  // No viewMode check needed - go directly to companies
   useEffect(() => {
-    if (viewMode === 'companies' && isOpen && session?.access_token) {
+    if (isOpen && session?.access_token) {
       fetchCompanies();
     }
-  }, [viewMode, isOpen, session?.access_token, fetchCompanies]);
+  }, [isOpen, session?.access_token, fetchCompanies]);
 
   // Debounced search - separate effect to avoid immediate fetch on every keystroke
   // All condition variables must be in deps to satisfy React's rules of hooks
   useEffect(() => {
-    if (viewMode === 'companies' && isOpen && searchQuery !== undefined && session?.access_token) {
+    if (isOpen && searchQuery !== undefined && session?.access_token) {
       const timer = setTimeout(() => {
         fetchCompanies();
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, [viewMode, isOpen, searchQuery, session?.access_token, fetchCompanies]);
+  }, [isOpen, searchQuery, session?.access_token, fetchCompanies]);
 
-  // Reset view when modal closes
+  // Reset state when modal closes
   useEffect(() => {
     if (!isOpen) {
-      setViewMode('lists');
+      // Reset search state when modal closes
       setCompanies([]);
       setError(null);
       setSearchQuery('');
@@ -299,14 +303,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       setIndustryFilterActive(false);
     }
   }, [isOpen]);
-
-  const handleOpenCompanies = () => {
-    setViewMode('companies');
-  };
-
-  const handleBackToLists = () => {
-    setViewMode('lists');
-  };
 
   const clearFilters = () => {
     setSelectedIndustry(null);
@@ -320,22 +316,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
   return (
     <div className="fixed inset-0 bg-white z-[100] flex flex-col">
-      {/* Header */}
+      {/* Header - simplified, no back button */}
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {viewMode === 'companies' && (
-              <button
-                onClick={handleBackToLists}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <ArrowLeft className="w-5 h-5 text-gray-500" />
-              </button>
-            )}
-            <h2 className="text-2xl font-bold text-gray-900">
-              {viewMode === 'lists' ? 'Matches' : 'Best Matches'}
-            </h2>
-          </div>
+          <h2 className="text-2xl font-bold text-gray-900">Matches</h2>
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -345,95 +329,35 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         </div>
       </div>
 
-      {/* Main Content */}
+      {/* Signup Nudge Modal - shown when anonymous user tries gated actions */}
+      <SignupNudgeModal
+        isOpen={showNudgeModal}
+        onClose={() => setShowNudgeModal(false)}
+        onSignUp={() => {
+          setShowNudgeModal(false);
+          onNavigateToAuth?.();
+        }}
+        reason={nudgeReason}
+        companyName={nudgeCompanyName}
+      />
+
+      {/* Main Content - conditional rendering based on auth */}
       <div className="flex-1 overflow-hidden">
-        {/* Lists View */}
-        {viewMode === 'lists' && (
-          <div className="flex h-full">
-            {/* Left Sidebar */}
-            <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-              <p className="text-sm text-gray-500 leading-relaxed">
-                Curated opportunities matched to your profile, skills, and career goals.
-              </p>
-            </div>
-
-            {/* Right Content Area */}
-            <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
-              <div className="max-w-3xl">
-                {/* Empty State for Non-Authenticated Users */}
-                {/* Shows ghost cards and prompts to sign up or explore */}
-                {!session?.access_token && (
-                  <div className="mb-8">
-                    <MatchesEmptyState
-                      onSignUp={() => onNavigateToAuth?.()}
-                      onExplore={onNewChat}
-                    />
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Companies Card */}
-                  <button
-                    onClick={handleOpenCompanies}
-                    className="p-6 rounded-xl border border-gray-200 bg-white hover:border-indigo-300 hover:shadow-md transition-all text-left group"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-indigo-100 flex items-center justify-center mb-4 group-hover:bg-indigo-200 transition-colors">
-                      <Building2 className="w-6 h-6 text-indigo-600" />
-                    </div>
-                    <h4 className="font-semibold text-gray-900 mb-1">Companies</h4>
-                    <p className="text-sm text-gray-500 mb-3">
-                      Browse and discover companies from our database.
-                    </p>
-                    <span className="text-sm font-medium text-indigo-600">Browse Companies →</span>
-                  </button>
-
-                  {/* Recruiters Card */}
-                  <div className="p-6 rounded-xl border border-gray-200 bg-white/50 text-left opacity-60">
-                    <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center mb-4">
-                      <Users className="w-6 h-6 text-gray-400" />
-                    </div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-semibold text-gray-900">Recruiters</h4>
-                      <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">Coming Soon</span>
-                    </div>
-                    <p className="text-sm text-gray-500">
-                      Save and manage recruiter contacts for your job search.
-                    </p>
-                  </div>
-
-                  {/* Events Card */}
-                  <div className="p-6 rounded-xl border border-gray-200 bg-white/50 text-left opacity-60">
-                    <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center mb-4">
-                      <Calendar className="w-6 h-6 text-gray-400" />
-                    </div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-semibold text-gray-900">Events</h4>
-                      <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">Coming Soon</span>
-                    </div>
-                    <p className="text-sm text-gray-500">
-                      Track career fairs, networking events, and interview schedules.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+        {/* Anonymous users: Show empty state ONLY */}
+        {!session?.access_token && (
+          <div className="h-full flex items-center justify-center p-8 bg-gray-50">
+            <MatchesEmptyState
+              onSignUp={() => onNavigateToAuth?.()}
+              onExplore={() => {
+                onClose();
+                onNewChat();
+              }}
+            />
           </div>
         )}
 
-        {/* Signup Nudge Modal - shown when anonymous user tries gated actions */}
-        <SignupNudgeModal
-          isOpen={showNudgeModal}
-          onClose={() => setShowNudgeModal(false)}
-          onSignUp={() => {
-            setShowNudgeModal(false);
-            onNavigateToAuth?.();
-          }}
-          reason={nudgeReason}
-          companyName={nudgeCompanyName}
-        />
-
-        {/* Companies View - Mercor-inspired */}
-        {viewMode === 'companies' && (
+        {/* Authenticated users: Show search + companies directly */}
+        {session?.access_token && (
           <div className="h-full flex flex-col bg-gray-50">
             {/* Search and Filter Bar */}
             <div className="px-8 py-5 bg-white border-b border-gray-200">
@@ -567,12 +491,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {loading && (
                   <div className="space-y-4">
                     {/* Enrichment loading message for authenticated users */}
-                    {session?.access_token && (
-                      <div className="text-center text-sm text-gray-500 mb-4 flex items-center justify-center gap-2">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Personalizing matches based on your profile...
-                      </div>
-                    )}
+                    <div className="text-center text-sm text-gray-500 mb-4 flex items-center justify-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Personalizing matches based on your profile...
+                    </div>
                     {/* Skeleton grid */}
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                       {Array.from({ length: 10 }).map((_, i) => (
@@ -614,7 +536,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                             whyYouFit: company.match_reasons?.[0],
                             positioningAdvice: company.positioning_advice,
                           } as Company}
-                          onSave={session?.access_token ? handleSaveCompany : undefined}
+                          onSave={handleSaveCompany}
                           isSaved={savedCompanyIds.includes(companyId)}
                           onCardClick={() => {
                             if (company.website) {
@@ -637,9 +559,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {!loading && companies.length > 0 && (
                   <div className="mt-6 text-center text-sm text-gray-400">
                     Showing {companies.length} companies
-                    {session?.access_token && (
-                      <span className="ml-1 text-indigo-500">• Personalized for you</span>
-                    )}
+                    <span className="ml-1 text-indigo-500">• Personalized for you</span>
                   </div>
                 )}
               </div>
