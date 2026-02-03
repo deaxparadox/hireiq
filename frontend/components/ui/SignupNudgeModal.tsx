@@ -1,0 +1,181 @@
+// frontend/components/ui/SignupNudgeModal.tsx
+// Modal component to nudge anonymous users to sign up at key moments
+// Triggered when user tries to save, view personalized content, or after exploration
+
+"use client";
+
+import React from 'react';
+import { X, Bookmark, Sparkles, User, Lock, TrendingUp } from 'lucide-react';
+import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
+
+interface SignupNudgeModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSignUp: () => void;
+  reason: NudgeReason;
+  companyName?: string;
+}
+
+/**
+ * Contextual signup nudge modal shown at key conversion moments.
+ *
+ * Trigger points:
+ * - 'save': User tries to save a company without being logged in
+ * - 'personalize': User wants to see personalized "Why you'd fit" content
+ * - 'explore_limit': User has viewed several companies (soft limit)
+ * - 'profile_view': User tries to view detailed match reasons
+ *
+ * Design principles:
+ * - Clear value proposition specific to the action they tried
+ * - Always has a "Maybe Later" option (no dead ends)
+ * - Non-blocking - dismissible
+ */
+const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
+  isOpen,
+  onClose,
+  onSignUp,
+  reason,
+  companyName,
+}) => {
+  if (!isOpen) return null;
+
+  // Content varies based on what triggered the nudge
+  // Using NUDGE_REASONS constants ensures type safety and consistency
+  const content: Record<NudgeReason, {
+    icon: typeof Bookmark;
+    iconBg: string;
+    iconColor: string;
+    title: string;
+    description: string;
+    benefits: string[];
+  }> = {
+    [NUDGE_REASONS.SAVE]: {
+      icon: Bookmark,
+      iconBg: 'bg-amber-100',
+      iconColor: 'text-amber-600',
+      title: 'Save companies to your list',
+      description: companyName
+        ? `Create a free account to save ${companyName} and track your job search progress.`
+        : 'Create a free account to save companies and track your job search progress.',
+      benefits: [
+        'Build your shortlist of target companies',
+        'Track application status and notes',
+        'Get notified about new opportunities',
+      ],
+    },
+    [NUDGE_REASONS.PERSONALIZE]: {
+      icon: Sparkles,
+      iconBg: 'bg-indigo-100',
+      iconColor: 'text-indigo-600',
+      title: 'Get personalized matches',
+      description: 'Sign up to see why YOU specifically fit each company based on your skills and goals.',
+      benefits: [
+        'See tailored "Why you\'d fit" reasons',
+        'Get positioning advice for interviews',
+        'Discover skill gaps and growth areas',
+      ],
+    },
+    [NUDGE_REASONS.EXPLORE_LIMIT]: {
+      icon: TrendingUp,
+      iconBg: 'bg-green-100',
+      iconColor: 'text-green-600',
+      title: 'Enjoying the exploration?',
+      description: 'You\'ve found some great companies! Sign up to unlock personalized recommendations.',
+      benefits: [
+        'Save your favorites for later',
+        'Get matches based on your profile',
+        'Track your progress in one place',
+      ],
+    },
+    [NUDGE_REASONS.PROFILE_VIEW]: {
+      icon: User,
+      iconBg: 'bg-violet-100',
+      iconColor: 'text-violet-600',
+      title: 'Unlock detailed insights',
+      description: 'Create a profile to see exactly how your experience matches each company.',
+      benefits: [
+        'Detailed skill matching analysis',
+        'Interview preparation tips',
+        'Career path recommendations',
+      ],
+    },
+  };
+
+  const { icon: Icon, iconBg, iconColor, title, description, benefits } = content[reason];
+
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        onClick={onClose}
+      />
+
+      {/* Modal */}
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+        {/* Close button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-lg transition-colors z-10"
+        >
+          <X className="w-5 h-5 text-gray-400" />
+        </button>
+
+        {/* Content */}
+        <div className="p-8">
+          {/* Icon */}
+          <div className={`w-14 h-14 rounded-2xl ${iconBg} flex items-center justify-center mb-5`}>
+            <Icon className={`w-7 h-7 ${iconColor}`} />
+          </div>
+
+          {/* Title & Description */}
+          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+            {title}
+          </h3>
+          <p className="text-gray-500 mb-6">
+            {description}
+          </p>
+
+          {/* Benefits */}
+          <ul className="space-y-3 mb-8">
+            {benefits.map((benefit, index) => (
+              <li key={index} className="flex items-start gap-3">
+                <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <svg className="w-3 h-3 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <span className="text-sm text-gray-600">{benefit}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* CTAs */}
+          <div className="space-y-3">
+            <button
+              onClick={onSignUp}
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-colors"
+            >
+              <User className="w-4 h-4" />
+              Sign Up Free
+            </button>
+
+            <button
+              onClick={onClose}
+              className="w-full px-6 py-3 text-gray-500 font-medium rounded-xl hover:bg-gray-50 transition-colors"
+            >
+              Maybe Later
+            </button>
+          </div>
+
+          {/* Footer */}
+          <p className="text-xs text-gray-400 text-center mt-4">
+            No credit card required
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SignupNudgeModal;

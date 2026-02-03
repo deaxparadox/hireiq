@@ -14,6 +14,10 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
+import MatchesEmptyState from '../ui/MatchesEmptyState';
+import SignupNudgeModal from '../ui/SignupNudgeModal';
+import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
+import { requireAuth } from '../../lib/authGuard';
 import type { Company } from '../../types';
 
 interface DiscoverModalProps {
@@ -21,6 +25,7 @@ interface DiscoverModalProps {
   onClose: () => void;
   onNewChat: () => void;
   onOpenCompanies: () => void;
+  onNavigateToAuth?: () => void;
 }
 
 type ViewMode = 'lists' | 'companies';
@@ -40,7 +45,7 @@ const INDUSTRY_FILTERS = [
   { id: 'other', label: 'Other', icon: Layers },
 ];
 
-const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
+const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewChat, onNavigateToAuth }) => {
   const [viewMode, setViewMode] = useState<ViewMode>('lists');
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
@@ -52,6 +57,18 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
   const [showIndustryDropdown, setShowIndustryDropdown] = useState(false);
   const [industryFilterActive, setIndustryFilterActive] = useState(false);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
+  // Nudge modal state for conversion flow
+  // Using centralized NudgeReason type for type safety and consistency
+  const [showNudgeModal, setShowNudgeModal] = useState(false);
+  const [nudgeReason, setNudgeReason] = useState<NudgeReason>(NUDGE_REASONS.SAVE);
+  const [nudgeCompanyName, setNudgeCompanyName] = useState<string | undefined>();
+
+  // Helper to show nudge modal with reason and optional company context
+  const showNudge = useCallback((reason: NudgeReason, companyName?: string) => {
+    setNudgeReason(reason);
+    setNudgeCompanyName(companyName);
+    setShowNudgeModal(true);
+  }, []);
   const { session } = useAuth();
   const toast = useToast();
 
@@ -88,10 +105,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
   }, [isOpen, fetchSavedCompanies]);
 
   // Handle save/unsave company
+  // Uses requireAuth helper for consistent auth gating across the app
   const handleSaveCompany = async (company: Company) => {
-    if (!session?.access_token) {
-      console.warn('User not authenticated - cannot save company');
-      toast.warning('Login required', 'Please log in to save companies');
+    if (!requireAuth(session, () => showNudge(NUDGE_REASONS.SAVE, company.name))) {
       return;
     }
 
@@ -99,13 +115,16 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
     const isCurrentlySaved = savedCompanyIds.includes(companyId);
 
     try {
+      // At this point, requireAuth has validated session.access_token exists
+      const accessToken = session!.access_token;
+
       if (isCurrentlySaved) {
         // Unsave company
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/companies/saved/remove`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session.access_token}`
+            'Authorization': `Bearer ${accessToken}`
           },
           body: JSON.stringify({
             company_name: company.name,
@@ -179,7 +198,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session.access_token}`
+            'Authorization': `Bearer ${accessToken}`
           },
           body: JSON.stringify(saveData)
         });
@@ -341,6 +360,17 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
             {/* Right Content Area */}
             <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
               <div className="max-w-3xl">
+                {/* Empty State for Non-Authenticated Users */}
+                {/* Shows ghost cards and prompts to sign up or explore */}
+                {!session?.access_token && (
+                  <div className="mb-8">
+                    <MatchesEmptyState
+                      onSignUp={() => onNavigateToAuth?.()}
+                      onExplore={onNewChat}
+                    />
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Companies Card */}
                   <button
@@ -389,6 +419,18 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose }) => {
             </div>
           </div>
         )}
+
+        {/* Signup Nudge Modal - shown when anonymous user tries gated actions */}
+        <SignupNudgeModal
+          isOpen={showNudgeModal}
+          onClose={() => setShowNudgeModal(false)}
+          onSignUp={() => {
+            setShowNudgeModal(false);
+            onNavigateToAuth?.();
+          }}
+          reason={nudgeReason}
+          companyName={nudgeCompanyName}
+        />
 
         {/* Companies View - Mercor-inspired */}
         {viewMode === 'companies' && (

@@ -55,7 +55,7 @@ interface SavedCompany {
   // Phase 1 Tracking fields
   contacted_at?: string;  // When user reached out to someone at this company
   applied_at?: string;
-  application_source?: string;
+  application_source?: 'linkedin' | 'company_site' | 'referral' | 'indeed' | 'email' | 'other';
   external_job_url?: string;
   application_notes?: string;
   follow_up_date?: string;
