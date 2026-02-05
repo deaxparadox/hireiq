@@ -89,7 +89,7 @@ export default function KanbanCompanyList({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Heart className="w-4 h-4 text-blue-600" />
-            <h3 className="font-semibold text-gray-800">My Companies</h3>
+            <h3 className="font-semibold text-gray-800">Prospects</h3>
           </div>
           <div className="flex items-center gap-2">
             {companies.length > 0 && (

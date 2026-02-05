@@ -164,24 +164,19 @@ export default function OpportunityCardHeader({
           {opportunity.name}
         </h3>
 
-        {/* Meta row - tighter spacing */}
-        <div className="flex items-center gap-1.5 text-xs text-gray-600 mb-1.5">
+        {/* Meta row - industry and location stacked for better readability */}
+        <div className="flex flex-col gap-0.5 text-xs text-gray-600 mb-1.5">
           {isCompany && company ? (
             <>
-              <span className="inline-flex items-center gap-0.5 font-medium text-indigo-700">
-                <Building2 className="w-3 h-3" />
-                Company
+              <span className="inline-flex items-center gap-1">
+                <Briefcase className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                <span className="truncate">{company.industry}</span>
               </span>
-              <span>·</span>
-              <span className="truncate">{company.industry}</span>
               {company.location && (
-                <>
-                  <span>·</span>
-                  <span className="inline-flex items-center gap-0.5 truncate">
-                    <MapPin className="w-3 h-3" />
-                    {company.location}
-                  </span>
-                </>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                  <span className="truncate">{company.location}</span>
+                </span>
               )}
             </>
           ) : null}

@@ -307,7 +307,7 @@ export default function EmailDraftPanel({ contact, company, job, onClose, onEmai
         <div>
           <div className="flex items-center gap-2">
             <Mail className="w-4 h-4 text-blue-500" />
-            <h3 className="font-semibold text-gray-900 text-sm">Email Draft</h3>
+            <h3 className="font-semibold text-gray-900 text-sm">Engage</h3>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
             To: {contact.full_name} at {company.name}

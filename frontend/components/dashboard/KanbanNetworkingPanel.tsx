@@ -129,7 +129,7 @@ Best regards`;
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-purple-600" />
-            <h3 className="font-semibold text-gray-800">Connect & Engage</h3>
+            <h3 className="font-semibold text-gray-800">Connect</h3>
           </div>
           <div className="flex items-center gap-2">
             {networkingGuidance.length > 0 && (
