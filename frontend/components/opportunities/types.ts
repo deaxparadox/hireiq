@@ -150,7 +150,8 @@ export interface OpportunityCardProps {
   onSave?: (opportunity: Opportunity) => void;
   isSaved?: boolean;
   onCardClick?: () => void;
-  showGraphEnrich?: boolean;  // Server-driven feature flag (overrides env var)
+  showGraphEnrich?: boolean;  // Server-driven feature flag
+  showMatchReasonsProminent?: boolean;  // Show "Why you match" prominently (Matches view) (overrides env var)
 
   // Kanban-specific features (for saved companies view)
   showJobsSection?: boolean;      // Show expandable jobs section at bottom
@@ -196,6 +197,7 @@ export interface OpportunityValueSectionProps {
   industryFitExplanation?: string;
   industryFitShare?: number;
   showGraphEnrich?: boolean;  // Server-driven feature flag
+  showMatchReasonsProminent?: boolean;  // Show "Why you match" first and always visible (Matches view)
 }
 
 export interface OpportunityDetailsSectionProps {

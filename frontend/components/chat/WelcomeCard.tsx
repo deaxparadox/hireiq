@@ -12,7 +12,7 @@ const WelcomeCard = () => {
           InterestInk
         </h1>
         <p className="landing-subtitle">
-          Discover companies personalized for you
+          Search freely • Find any company
         </p>
       </div>
     </div>

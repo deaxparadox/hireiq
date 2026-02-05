@@ -19,6 +19,7 @@ export default function OpportunityValueSection({
   industryFitExplanation,
   industryFitShare,
   showGraphEnrich,
+  showMatchReasonsProminent = false,
 }: OpportunityValueSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -47,6 +48,25 @@ export default function OpportunityValueSection({
 
   return (
     <div className="space-y-3">
+      {/* Why you'd fit - shown FIRST when prominent mode is enabled (Matches view) */}
+      {showMatchReasonsProminent && whyYouFit && (
+        <div className={`p-3 pl-4 rounded-lg ${colors.sectionBg} border-l-2 ${colors.leftBorder}`}>
+          <h4 className={`text-xs font-semibold ${colors.sectionText} mb-1.5 flex items-center gap-1.5`}>
+            <Target className={`w-3.5 h-3.5 ${colors.iconColor}`} />
+            Why you match
+          </h4>
+          <p className={`text-sm ${colors.adviceText} leading-relaxed max-w-3xl`}>
+            {whyYouFit}
+          </p>
+          {/* Industry fit explanation (graph enrich) - muted italic line */}
+          {showIndustryFitExplanation && (
+            <p className="text-xs text-gray-500 italic mt-2">
+              {industryFitExplanation}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Description - truncated to 2 lines when collapsed */}
       {description && (
         <div className="p-3 pl-4 rounded-lg bg-gray-50/60 border-l-2 border-l-gray-300">
@@ -60,8 +80,8 @@ export default function OpportunityValueSection({
         </div>
       )}
 
-      {/* Why you'd fit - only shown when expanded */}
-      {isExpanded && whyYouFit && (
+      {/* Why you'd fit - only shown when expanded (standard mode, not prominent) */}
+      {!showMatchReasonsProminent && isExpanded && whyYouFit && (
         <div className={`p-3 pl-4 rounded-lg ${colors.sectionBg} border-l-2 ${colors.leftBorder}`}>
           <h4 className={`text-xs font-semibold ${colors.sectionText} mb-1.5 flex items-center gap-1.5`}>
             <Lightbulb className={`w-3.5 h-3.5 ${colors.iconColor}`} />

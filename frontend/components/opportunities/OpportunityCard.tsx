@@ -17,6 +17,7 @@ export default function OpportunityCard({
   isSaved = false,
   onCardClick,
   showGraphEnrich,
+  showMatchReasonsProminent = false,
   // Kanban-specific props
   showJobsSection = false,
   showSavedDate = false,
@@ -166,6 +167,7 @@ export default function OpportunityCard({
         industryFitExplanation={industryFitExplanation}
         industryFitShare={industryFitShare}
         showGraphEnrich={showGraphEnrich}
+        showMatchReasonsProminent={showMatchReasonsProminent}
       />
 
       {/* Collapsible Details */}

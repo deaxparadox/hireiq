@@ -4,27 +4,25 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  X, Building2, Loader2, Search, SlidersHorizontal,
-  Code, Briefcase, Landmark, BarChart3, DollarSign, Cpu, Palette,
-  Languages, GraduationCap, Layers, Trash2
-} from 'lucide-react';
+import { X, Building2, Loader2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
 import MatchesEmptyState from '../ui/MatchesEmptyState';
+import MatchesOnboarding from '../ui/MatchesOnboarding';
 import SignupNudgeModal from '../ui/SignupNudgeModal';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
 import type { Company } from '../../types';
 
 /**
- * DiscoverModal - Displays matching companies for the user
+ * DiscoverModal - Curated inbox of top company matches
  *
- * Single Responsibility: Show company matches with search/filter capability
- * - Authenticated users: See companies with personalized matches
+ * Single Responsibility: Show curated company matches (no search/filter)
+ * - Authenticated users: See 8 best-match companies with prominent "Why you match"
  * - Anonymous users: See empty state with CTA to sign up or explore
+ * - First-time users see onboarding banner explaining the experience
  */
 interface DiscoverModalProps {
   isOpen: boolean;
@@ -33,33 +31,11 @@ interface DiscoverModalProps {
   onNavigateToAuth?: () => void;
 }
 
-type SortMode = 'best_match' | 'trending' | 'newest';
-
-// Industry filter options with icons
-const INDUSTRY_FILTERS = [
-  { id: 'technology', label: 'Technology', icon: Code },
-  { id: 'finance', label: 'Finance', icon: DollarSign },
-  { id: 'healthcare', label: 'Healthcare', icon: Briefcase },
-  { id: 'consulting', label: 'Consulting', icon: BarChart3 },
-  { id: 'government', label: 'Government', icon: Landmark },
-  { id: 'manufacturing', label: 'Manufacturing', icon: Cpu },
-  { id: 'design', label: 'Design', icon: Palette },
-  { id: 'education', label: 'Education', icon: GraduationCap },
-  { id: 'media', label: 'Media & Entertainment', icon: Languages },
-  { id: 'other', label: 'Other', icon: Layers },
-];
-
 const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewChat, onNavigateToAuth }) => {
   // State for companies view (no viewMode needed - always show companies directly)
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortMode, setSortMode] = useState<SortMode>('best_match');
-  const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
-  const [showFilterMenu, setShowFilterMenu] = useState(false);
-  const [showIndustryDropdown, setShowIndustryDropdown] = useState(false);
-  const [industryFilterActive, setIndustryFilterActive] = useState(false);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
   // Nudge modal state for conversion flow
   // Using centralized NudgeReason type for type safety and consistency
@@ -188,10 +164,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           },
           chat_id: 'browse',
           search_context: {
-            query: searchQuery || selectedIndustry || 'Browse companies',
+            query: 'Curated matches',
             intent: 'browse_companies',
             origin: 'matches',
-            filters: { industry: selectedIndustry, sort: sortMode }
+            filters: {}
           },
           status: 'interested',
           source: 'db',
@@ -230,17 +206,14 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     }
   };
 
-  // Fetch companies from Supabase with enrichment
-  // Wrapped in useCallback to ensure stable reference for useEffect dependencies
+  // Fetch curated companies from Supabase with enrichment
+  // Uses best_match sort and limit=8 for curated inbox feel
   const fetchCompanies = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     try {
-      let url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/browse?limit=10&enrich=true`;
-      if (sortMode) url += `&sort=${sortMode}`;
-      if (selectedIndustry) url += `&industry=${selectedIndustry}`;
-      if (searchQuery) url += `&search=${encodeURIComponent(searchQuery)}`;
+      const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/browse?limit=8&enrich=true&sort=best_match`;
 
       const response = await fetch(url, {
         method: 'GET',
@@ -268,7 +241,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     } finally {
       setLoading(false);
     }
-  }, [sortMode, selectedIndustry, searchQuery, session?.access_token]);
+  }, [session?.access_token]);
 
   // Fetch companies when modal opens (for authenticated users)
   // No viewMode check needed - go directly to companies
@@ -278,39 +251,13 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     }
   }, [isOpen, session?.access_token, fetchCompanies]);
 
-  // Debounced search - separate effect to avoid immediate fetch on every keystroke
-  // All condition variables must be in deps to satisfy React's rules of hooks
-  useEffect(() => {
-    if (isOpen && searchQuery !== undefined && session?.access_token) {
-      const timer = setTimeout(() => {
-        fetchCompanies();
-      }, 300);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, searchQuery, session?.access_token, fetchCompanies]);
-
   // Reset state when modal closes
   useEffect(() => {
     if (!isOpen) {
-      // Reset search state when modal closes
       setCompanies([]);
       setError(null);
-      setSearchQuery('');
-      setSortMode('best_match');
-      setSelectedIndustry(null);
-      setShowFilterMenu(false);
-      setShowIndustryDropdown(false);
-      setIndustryFilterActive(false);
     }
   }, [isOpen]);
-
-  const clearFilters = () => {
-    setSelectedIndustry(null);
-    setSearchQuery('');
-    setShowFilterMenu(false);
-    setShowIndustryDropdown(false);
-    setIndustryFilterActive(false);
-  };
 
   if (!isOpen) return null;
 
@@ -319,7 +266,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       {/* Header - simplified, no back button */}
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900">Matches</h2>
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">Matches</h2>
+            <p className="text-sm text-gray-500 mt-0.5">Curated for you • Refreshes weekly</p>
+          </div>
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -356,137 +306,20 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           </div>
         )}
 
-        {/* Authenticated users: Show search + companies directly */}
+        {/* Authenticated users: Show curated matches directly */}
         {session?.access_token && (
           <div className="h-full flex flex-col bg-gray-50">
-            {/* Search and Filter Bar */}
-            <div className="px-8 py-5 bg-white border-b border-gray-200">
-              <div className="max-w-5xl mx-auto">
-                {/* Search Row - Mercor style */}
-                <div className="flex items-center gap-3 relative">
-                  {/* Filter Icon */}
-                  <button
-                    onClick={() => {
-                      setShowFilterMenu(!showFilterMenu);
-                      setShowIndustryDropdown(false);
-                    }}
-                    className={`p-2.5 rounded-lg border transition-colors ${
-                      showFilterMenu || industryFilterActive
-                        ? 'bg-violet-50 border-violet-200'
-                        : 'border-gray-200 hover:bg-gray-50'
-                    }`}
-                  >
-                    <SlidersHorizontal className={`w-5 h-5 ${showFilterMenu || industryFilterActive ? 'text-violet-600' : 'text-gray-400'}`} />
-                  </button>
-
-                  {/* Search Input */}
-                  <div className="flex-1 relative">
-                    <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="text"
-                      placeholder="Type to search"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-12 pr-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent text-gray-900 placeholder-gray-400"
-                    />
-                  </div>
-
-                  {/* Filter Menu Dropdown (appears when clicking filter icon) */}
-                  {showFilterMenu && (
-                    <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-xl border border-gray-200 shadow-lg z-50">
-                      <div className="py-2">
-                        <button
-                          onClick={() => {
-                            setShowFilterMenu(false);
-                            setIndustryFilterActive(true);
-                            setShowIndustryDropdown(true);
-                          }}
-                          className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 transition-colors text-gray-700"
-                        >
-                          <Layers className="w-5 h-5 text-gray-400" />
-                          <span className="text-sm">Industry</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Active Filters Row - Only shows when filter is active */}
-                {industryFilterActive && (
-                  <div className="flex items-center gap-2 mt-4 relative">
-                    {/* Industry Filter Chip */}
-                    <button
-                      onClick={() => setShowIndustryDropdown(!showIndustryDropdown)}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm border transition-colors ${
-                        selectedIndustry
-                          ? 'bg-violet-50 border-violet-200 text-violet-700'
-                          : 'border-violet-200 text-violet-600 bg-violet-50'
-                      }`}
-                    >
-                      <Layers className="w-4 h-4" />
-                      {selectedIndustry
-                        ? INDUSTRY_FILTERS.find(f => f.id === selectedIndustry)?.label || 'Industry'
-                        : 'Industry'
-                      }
-                    </button>
-
-                    {/* Clear Button */}
-                    <button
-                      onClick={clearFilters}
-                      className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 hover:text-gray-700 transition-colors"
-                    >
-                      <X className="w-3 h-3" />
-                      Clear
-                    </button>
-
-                    {/* Industry Dropdown */}
-                    {showIndustryDropdown && (
-                      <div className="absolute top-full left-0 mt-2 w-72 bg-white rounded-xl border border-gray-200 shadow-lg z-50">
-                        <div className="p-3 border-b border-gray-100 flex items-center justify-between">
-                          <span className="font-medium text-gray-900">Industry</span>
-                          <button
-                            onClick={() => {
-                              setSelectedIndustry(null);
-                              setShowIndustryDropdown(false);
-                            }}
-                            className="p-1 hover:bg-gray-100 rounded transition-colors"
-                          >
-                            <Trash2 className="w-4 h-4 text-red-400" />
-                          </button>
-                        </div>
-                        <div className="py-2 max-h-80 overflow-y-auto">
-                          {INDUSTRY_FILTERS.map((filter) => {
-                            const Icon = filter.icon;
-                            return (
-                              <button
-                                key={filter.id}
-                                onClick={() => {
-                                  setSelectedIndustry(filter.id);
-                                  setShowIndustryDropdown(false);
-                                }}
-                                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 transition-colors ${
-                                  selectedIndustry === filter.id ? 'bg-violet-50 text-violet-700' : 'text-gray-700'
-                                }`}
-                              >
-                                <Icon className="w-5 h-5 text-gray-400" />
-                                <span className="text-sm">{filter.label}</span>
-                                {selectedIndustry === filter.id && (
-                                  <span className="ml-auto text-violet-600">✓</span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-
             {/* Companies Grid */}
             <div className="flex-1 overflow-y-auto px-8 py-6">
               <div className="max-w-5xl mx-auto">
+                {/* Onboarding Banner - shows for first-time users */}
+                <MatchesOnboarding
+                  onExplore={() => {
+                    onClose();
+                    onNewChat();
+                  }}
+                />
+
                 {/* Loading State with Skeleton */}
                 {loading && (
                   <div className="space-y-4">
@@ -495,9 +328,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                       <Loader2 className="w-4 h-4 animate-spin" />
                       Personalizing matches based on your profile...
                     </div>
-                    {/* Skeleton grid */}
+                    {/* Skeleton grid - 8 skeletons for curated feel */}
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {Array.from({ length: 10 }).map((_, i) => (
+                      {Array.from({ length: 8 }).map((_, i) => (
                         <OpportunityCardSkeleton key={i} />
                       ))}
                     </div>
@@ -520,7 +353,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                   </div>
                 )}
 
-                {/* Companies Grid with OpportunityCard */}
+                {/* Companies Grid with OpportunityCard - prominent match reasons */}
                 {!loading && companies.length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {companies.map((company, index) => {
@@ -538,6 +371,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                           } as Company}
                           onSave={handleSaveCompany}
                           isSaved={savedCompanyIds.includes(companyId)}
+                          showMatchReasonsProminent={true}
                           onCardClick={() => {
                             if (company.website) {
                               window.open(
@@ -558,7 +392,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {/* Results count */}
                 {!loading && companies.length > 0 && (
                   <div className="mt-6 text-center text-sm text-gray-400">
-                    Showing {companies.length} companies
+                    Showing {companies.length} curated matches
                     <span className="ml-1 text-indigo-500">• Personalized for you</span>
                   </div>
                 )}

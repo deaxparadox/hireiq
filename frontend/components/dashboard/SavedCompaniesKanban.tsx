@@ -684,10 +684,13 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       <div className="border-b bg-white">
         {/* Title Row */}
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Building className="w-5 h-5 text-blue-500" />
-            Saved Companies
-          </h2>
+          <div>
+            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              <Building className="w-5 h-5 text-blue-500" />
+              Saved Companies
+            </h2>
+            <p className="text-sm text-gray-500 mt-0.5 ml-7">Your pipeline</p>
+          </div>
           <button
             onClick={onClose}
             className="p-1.5 hover:bg-gray-100 rounded-md transition-colors"
