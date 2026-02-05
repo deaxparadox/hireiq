@@ -26,7 +26,7 @@ export default function HeroSection() {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
-                href="/auth/signup"
+                href="/app"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4
                          bg-accent text-white rounded-lg font-semibold text-lg
                          hover:bg-accent-hover transition-all duration-300

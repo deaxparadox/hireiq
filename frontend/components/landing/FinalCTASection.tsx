@@ -31,7 +31,7 @@ export default function FinalCTASection() {
             Join hundreds of professionals who stopped spraying resumes and started having targeted conversations.
           </p>
           <Link
-            href="/auth/signup"
+            href="/app"
             className="inline-flex items-center gap-2 px-10 py-5 bg-white text-accent rounded-lg font-bold text-lg hover:shadow-2xl transition-all duration-300 hover:scale-105"
           >
             Start Free Now <ArrowRight className="w-5 h-5" />
