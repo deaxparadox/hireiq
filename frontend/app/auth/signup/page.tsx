@@ -46,8 +46,8 @@ export default function SignupPage() {
   return (
     <div className="auth-page-container">
       <div className="auth-card">
-        {/* Back to chat link */}
-        <Link href="/" className="auth-back-link">
+        {/* Back to app link */}
+        <Link href="/app" className="auth-back-link">
           <ArrowLeftIcon className="auth-back-icon" />
           Back to InterestInk
         </Link>

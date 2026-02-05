@@ -17,7 +17,7 @@ export default function LoginPage() {
   // Redirect if already authenticated
   useEffect(() => {
     if (user) {
-      router.push('/');
+      router.push('/app');
     }
   }, [user, router]);
 
@@ -31,7 +31,7 @@ export default function LoginPage() {
       const { error } = await signIn(email, password);
       
       if (!error) {
-        router.push('/');
+        router.push('/app');
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -45,8 +45,8 @@ export default function LoginPage() {
   return (
     <div className="auth-page-container">
       <div className="auth-card">
-        {/* Back to chat link */}
-        <Link href="/" className="auth-back-link">
+        {/* Back to app link */}
+        <Link href="/app" className="auth-back-link">
           <ArrowLeftIcon className="auth-back-icon" />
           Back to InterestInk
         </Link>
