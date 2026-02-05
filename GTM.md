@@ -46,7 +46,21 @@ Customize your CV and cover letter to showcase your value. Highlight your skills
 🔼 𝗜𝗻𝘃𝗲𝘀𝘁 𝗶𝗻 𝗬𝗼𝘂𝗿 𝗚𝗿𝗼𝘄𝘁𝗵
 Consider career coaching to enhance your skills, increase self-awareness, and gain insights into navigating the Dutch job market.
 
-📅 𝗖𝗹𝗶𝗰𝗸 𝗵𝗲𝗿𝗲 𝗮𝗻𝗱 𝗯𝗼𝗼𝗸 𝗮 𝟭-𝗼𝗻-𝟭 𝗰𝗮𝗿𝗲𝗲𝗿 𝘀𝘁𝗿𝗮𝘁𝗲𝗴𝘆 𝘀𝗲𝘀𝘀𝗶𝗼𝗻 𝘁𝗼𝗱𝗮𝘆! 
+📅 𝗖𝗹𝗶𝗰𝗸 𝗵𝗲𝗿𝗲 𝗮𝗻𝗱 𝗯𝗼𝗼𝗸 𝗮 𝟭-𝗼𝗻-𝟭 𝗰𝗮𝗿𝗲𝗲𝗿 𝘀𝘁𝗿𝗮𝘁𝗲𝗴𝘆 𝘀𝗲𝘀𝘀𝗶𝗼𝗻 𝘁𝗼𝗱𝗮𝘆!
 https://lnkd.in/eBz-tWU8
 
-⬇️ Let’s talk about your first step toward landing a job in the Netherlands. Comment below or send me a message.
+⬇️ Let's talk about your first step toward landing a job in the Netherlands. Comment below or send me a message.
+
+┌───────────────┬───────────────────────────────┐
+  │  GTM for B2B  │      GTM for Job Seekers      │
+  ├───────────────┼───────────────────────────────┤
+  │ Define ICP    │ Define ideal company profile  │
+  ├───────────────┼───────────────────────────────┤
+  │ Targeting     │ Discovery intelligence        │
+  ├───────────────┼───────────────────────────────┤
+  │ Positioning   │ How to present yourself       │
+  ├───────────────┼───────────────────────────────┤
+  │ Channels      │ LinkedIn, referrals, direct   │
+  ├───────────────┼───────────────────────────────┤
+  │ Sales tactics │ Outreach, interviews, closing │
+  └───────────────┴───────────────────────────────┘

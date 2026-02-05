@@ -1,6 +1,6 @@
 # Career Advisor Bot - User Flow
 
-> **Version:** 5.1 | **Last Updated:** January 24, 2026
+> **Version:** 6.0 | **Last Updated:** February 5, 2026
 
 ---
 
@@ -21,10 +21,10 @@
 │                   └─ CompaniesPanel.tsx (right panel - results)      │
 │                                                                      │
 │  ┌──────────┐                                                        │
-│  │  SAVED   │ ──→ Kanban board + Jobs + Networking                  │
-│  └──────────┘     ├─ SavedCompaniesKanban.tsx (company tracking)     │
-│                   ├─ KanbanJobsPanel.tsx (view jobs, shortlist)      │
-│                   └─ KanbanNetworkingPanel.tsx (connect & engage)    │
+│  │  SAVED   │ ──→ 3-column layout (My Companies + Connect + Email)  │
+│  └──────────┘     ├─ KanbanCompanyList.tsx (column 1 - companies)    │
+│                   ├─ KanbanNetworkingPanel.tsx (column 2 - contacts) │
+│                   └─ EmailDraftPanel.tsx (column 3 - email draft)    │
 │                                                                      │
 │  ┌──────────┐                                                        │
 │  │ PROFILE  │ ──→ Profile modal (27 fields)                         │
@@ -40,9 +40,9 @@
 
 | Sidebar Section | Contains |
 |-----------------|----------|
-| **Matches** | Browse companies, 6-factor scoring, save to Kanban |
+| **Matches** | Browse companies, 6-factor scoring, save to Saved |
 | **Explore** | Chat search, multi-turn refinement, company results panel |
-| **Saved** | Kanban board → View Jobs → Shortlist → Connect & Engage |
+| **Saved** | My Companies (with inline jobs) → Connect & Engage → Email Draft |
 | **Profile** | 27-field profile, persona generation |
 
 ---
@@ -56,14 +56,22 @@ ONBOARD → PROFILE → PERSONA → MATCHES → EXPLORE CHAT
                                        SAVE COMPANIES
                                               │
                                               ▼
-                                    VIEW JOBS (3 Tiers)
-                                              │
-                                              ▼
-                                      SHORTLIST JOBS
-                                              │
-                                              ▼
-                                     CONNECT & ENGAGE
-                              (People, Recruiters, Events)
+                                  ┌───────────────────────┐
+                                  │  SAVED (3 Columns)    │
+                                  ├───────────────────────┤
+                                  │ 1. MY COMPANIES       │
+                                  │    (inline jobs)      │
+                                  │         │             │
+                                  │    [Connect First]    │
+                                  │         ▼             │
+                                  │ 2. CONNECT & ENGAGE   │
+                                  │    (contacts)         │
+                                  │         │             │
+                                  │    [📧 Draft Email]   │
+                                  │         ▼             │
+                                  │ 3. EMAIL DRAFT        │
+                                  │    (AI-generated)     │
+                                  └───────────────────────┘
 ```
 
 ---
@@ -161,89 +169,200 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 
 ## Stage 6: Save Companies
 
-**Location:** Kanban board (Saved Companies view)
+**Location:** Saved Companies (accessible from sidebar)
 
-**Status Flow:**
-```
-Interested → Applied → Interviewing → Offer
-                                    → Rejected
-```
-
-**Features:**
-- Drag-and-drop status
-- Notes per company
-- Application tracking
+**How to Save:**
+- Click bookmark icon on company card in Matches or Explore
+- Companies saved with search context and tier classification
 
 ---
 
-## Stage 7: View Jobs (Three Tiers)
+## Stage 7: Saved Companies (3-Column Layout)
 
-**Triggered By:** Click "View Jobs" on company card
+**Location:** Full-screen modal when clicking "Saved" in sidebar
 
-**Tier System (company_tiering_service.py):**
+```
+┌─────────────────────────┐  ┌─────────────────────────┐  ┌─────────────────────────┐
+│ ♡ My Companies      [7] │  │ 🤝 Connect & Engage     │  │ ✉ Email Draft        ✕ │
+├─────────────────────────┤  ├─────────────────────────┤  ├─────────────────────────┤
+│                         │  │                         │  │                         │
+│ ┌─────────────────────┐ │  │ For Role:               │  │ To: Liam Ellis at Cleo  │
+│ │ C  Cleo    [Accepted]│ │  │ ML Eng Manager @ Cleo   │  │                         │
+│ │    Financial Services│ │  │                         │  │ Subject:                │
+│ │    London, England   │ │  │ ─────────────────────── │  │ Inquiry: ML Eng Mgr...  │
+│ │    • 1 role match    │ │  │                         │  │                         │
+│ │                      │ │  │ 👥 Suggested Contacts   │  │ Message:                │
+│ │ Description          │ │  │    (fresh) [↻]          │  │ ┌─────────────────────┐ │
+│ │ Cleo is an AI-driven │ │  │                         │  │ │ Hi Liam,            │ │
+│ │ platform designed... │ │  │ ┌─────────────────────┐ │  │ │                     │ │
+│ │                      │ │  │ │ LE  Liam Ellis      │ │  │ │ I saw Cleo's ML     │ │
+│ │ • Contacted 1/27     │ │  │ │     Director        │ │  │ │ Eng Manager opening.│ │
+│ │ • Saved 1/22         │ │  │ │     Data Strategy   │ │  │ │ My experience is... │ │
+│ │                      │ │  │ │     [Hiring Manager]│ │  │ │                     │ │
+│ │ 🏢 1 matching job  ▼ │ │  │ │                     │ │  │ └─────────────────────┘ │
+│ │ ┌─────────────────┐  │ │  │ │ "Likely hiring for  │ │  │                         │
+│ │ │ ML Eng Manager  │  │ │  │ │  ML Eng Mgr role"   │ │  │ Why this works:         │
+│ │ │ London, UK      │  │ │  │ │                     │ │  │ • Role match: ML Eng    │
+│ │ │ Posted 80d ago  │  │ │  │ │  [📧] [🔗] [📋]     │ │  │ • Hiring manager        │
+│ │ │                 │  │ │  │ └─────────────────────┘ │  │ • Strong match w/ Cleo  │
+│ │ │ [Connect First] │  │ │  │                         │  │                         │
+│ │ │ [Apply & Track] │  │ │  │                         │  │ [More direct][More warm]│
+│ │ └─────────────────┘  │ │  │                         │  │ [↻ Regenerate]          │
+│ └─────────────────────┘ │  │                         │  │                         │
+│                         │  │                         │  │ [Copy]    [Open LinkedIn]│
+└─────────────────────────┘  └─────────────────────────┘  └─────────────────────────┘
+```
 
-| Tier | Description | Jobs? | Source |
-|------|-------------|-------|--------|
-| **A (Verified)** | Company in DB with `company_id`, active jobs in `jobs` table | Yes | Database |
-| **B (Known)** | Company in DB, no active jobs but profile exists | Maybe | Database |
-| **C (Discovered)** | LLM-found company, not in database | No | Gemini Search |
+### Column 1: My Companies
 
-**Job Matching (job_matching_service.py):**
-- Tier A companies: Full job matching with constraint-based filtering
-- 60-day freshness window for job postings
-- Profile-based scoring (skills, experience, location preferences)
-- Data-aware filtering respects user constraints (visa, remote, salary)
+**Company Card Contents:**
+- Company name + logo initial
+- Status dropdown (Interested → Contacted → Applied → Interviewing → Offer → Accepted/Rejected/Withdrawn)
+- Industry, location
+- Tier badge (role match / skills match / no match)
+- Description (expandable)
+- Timestamps: Contacted date, Saved date
+- Website link
+- Matching jobs (inline, expandable)
+
+**Inline Job Card (for Tier A/B):**
+- Job title
+- Location
+- Posted date
+- [Connect First] button → Opens Column 2
+- [Apply & Track] button → Opens external job URL + logs intent
+
+**Tier B/C (No matching jobs):**
+- Shows: [Connect Anyway] [Save for Job Alerts]
+
+### Column 2: Connect & Engage
+
+**Triggered By:** Click [Connect First] or [Connect Anyway]
+
+**Contents:**
+- Header: "For Role: {Job Title} @ {Company}"
+- Suggested Contacts section (with refresh)
+- Contact cards showing:
+  - Avatar (initials)
+  - Name, Title, Department
+  - Contact type badge (Hiring Manager, Internal Recruiter, Peer, etc.)
+  - Relevance reason ("Likely hiring for X role")
+  - Action buttons: [📧 Email] [🔗 LinkedIn] [📋 Copy]
+
+### Column 3: Email Draft
+
+**Triggered By:** Click [📧] on a contact card
+
+**Contents:**
+- Header: "Email Draft" with close button
+- To: {Contact Name} at {Company}
+- Subject field (with character count)
+- Message body (AI-generated, with word count)
+- "Why this works:" section with match reasoning tags
+- Tone adjustment: [More direct] [More warm] [Regenerate]
+- Actions: [Copy] [Open LinkedIn]
 
 ---
 
-## Stage 8: Shortlist Jobs
+## Company Tiering System
 
-**Location:** Jobs panel in Kanban
+**Tier Classification (company_tiering_service.py):**
 
-**Flow:**
+| Tier | Badge | Description | Jobs Shown | Contact Strategy |
+|------|-------|-------------|------------|------------------|
+| **A** | "X role match" | Company in DB, has jobs matching user's target role | Yes (matching jobs) | 2x Recruiter + 1x Hiring Manager |
+| **B** | "skills match" | Company in DB, jobs match skills but not role | Yes (related jobs) | 1x Recruiter + 1x Peer |
+| **C** | "no match" | LLM-suggested or no matching jobs | No | Founder/Dept Head + External Recruiter |
+
+**Tier A/B Actions:**
 ```
-View Jobs → Add to Shortlist → Track Status → Apply
+[View Jobs] → Expand inline job cards
+  └─ Per job: [Connect First] [Apply & Track]
+```
+
+**Tier C Actions:**
+```
+[Connect Anyway] → Open Connect & Engage for speculative networking
+[Save for Job Alerts] → Subscribe to alerts (placeholder)
 ```
 
 ---
 
-## Stage 9: Connect & Engage
+## Status Tracking
 
-**Location:** Networking panel (per company/job)
+**Status Dropdown (per company):**
 
-**Triggered By:** Move company to "Connect & Engage" column
-
-**Flow:**
 ```
-Company website → Extract domain → Contact Discovery → Enrich → Email Draft
-                                         │
-                    ┌────────────────────┼────────────────────┐
-                    ▼                    ▼                    ▼
-               Prospeo API         Apollo API           (empty)
-               (primary)           (fallback)
+┌───────────┐   ┌───────────┐   ┌───────────┐   ┌──────────────┐   ┌───────────┐
+│ Interested│──▶│ Contacted │──▶│  Applied  │──▶│ Interviewing │──▶│   Offer   │
+│  (gray)   │   │ (violet)  │   │  (blue)   │   │   (amber)    │   │  (green)  │
+└───────────┘   └───────────┘   └───────────┘   └──────────────┘   └─────┬─────┘
+                                                                         │
+                                                        ┌────────────────┼────────┐
+                                                        ▼                ▼        ▼
+                                                  ┌──────────┐   ┌──────────┐ ┌──────────┐
+                                                  │ Rejected │   │ Accepted │ │Withdrawn │
+                                                  │  (red)   │   │ (emerald)│ │  (gray)  │
+                                                  └──────────┘   └──────────┘ └──────────┘
 ```
 
-**Contact Discovery (Waterfall):**
+**Each status change:**
+- Updates `status_updated_at` timestamp
+- Logs activity to `tracking_activities` table
+- Persists to database via PATCH /api/companies/saved/{id}/status
 
-| Step | What Happens |
-|------|--------------|
-| 1. Domain extraction | `stripe.com/careers` → `stripe.com` |
-| 2. Prospeo lookup | Search by domain, return contacts |
-| 3. Apollo fallback | If Prospeo empty, try Apollo |
-| 4. Job signal extraction | Scan job descriptions for targeting |
-| 5. Contact enrichment | Add email, LinkedIn, title, seniority |
-| 6. Email draft | LLM generates personalized outreach |
+---
 
-**Output Per Contact:**
+## Contact Discovery Flow
+
+**Triggered By:** User clicks [Connect First] or [Connect Anyway]
+
+```
+Company domain → Contact Discovery → Enrich → Display
+                        │
+       ┌────────────────┼────────────────┐
+       ▼                ▼                ▼
+  Prospeo API      Apollo API       LinkedIn
+  (primary)        (fallback)       (fallback URL)
+```
+
+**Contact Inference by Tier:**
+
+| Tier | Company Stage | Contacts Fetched |
+|------|--------------|------------------|
+| A | Any | 2x Internal Recruiter + 1x Hiring Manager |
+| B | Any | 1x Internal Recruiter + 1x Peer |
+| C | Startup (<200 emp) | 1x Founder/C-Suite + 1x External Recruiter |
+| C | Established (200+) | 1x Dept Head + 1x External Recruiter |
+
+**Contact Card Output:**
 
 | Field | Example |
 |-------|---------|
-| Name | Jane Smith |
-| Title | Engineering Manager |
-| Email | jane@stripe.com |
-| LinkedIn | linkedin.com/in/janesmith |
-| Relevance | High (hiring for user's target role) |
-| Draft email | Personalized based on user profile + job signals |
+| Name | Liam Ellis |
+| Title | Director |
+| Department | Data Strategy / AI/ML |
+| Type Badge | Hiring Manager |
+| Relevance | "Likely hiring for ML Eng Manager role" |
+| Actions | [📧 Email] [🔗 LinkedIn] [📋 Copy] |
+
+---
+
+## Email Draft Generation
+
+**Triggered By:** Click [📧] on a contact card
+
+**AI Generation Uses:**
+- User profile (skills, experience, goals)
+- Company context (industry, description)
+- Job context (title, requirements)
+- Contact context (role, department)
+
+**Email Draft Contains:**
+- Personalized subject line
+- Tailored message body
+- "Why this works" reasoning tags
+- Tone adjustment options
 
 ---
 
@@ -266,28 +385,68 @@ Company website → Extract domain → Contact Discovery → Enrich → Email Dr
 │  5. EXPLORE        Chat for more ideas, refine by context           │
 │         │          "Show me fintech in Berlin with visa support"    │
 │         ▼                                                           │
-│  6. SAVE           Add companies to Kanban (Interested column)      │
+│  6. SAVE           Bookmark companies to Saved                      │
+│         │                                                           │
+│         ▼                                                           │
+│  7. SAVED COMPANIES (3-Column Layout)                               │
 │         │                                                           │
 │         ├─────────────────┬─────────────────┬───────────────────────│
 │         ▼                 ▼                 ▼                       │
 │      TIER A            TIER B            TIER C                     │
 │      Role-match        Skills-match      No match / LLM             │
 │         │                 │                 │                       │
-│         ▼                 ▼                 │                       │
-│  7. VIEW JOBS        VIEW JOBS             │ (no jobs to view)     │
-│      Matching jobs    Related jobs         │                       │
-│         │                 │                 │                       │
-│         ▼                 ▼                 │                       │
-│  8. SHORTLIST        SHORTLIST             │                       │
+│         ▼                 ▼                 ▼                       │
+│   [Connect First]   [Connect First]   [Connect Anyway]              │
+│   [Apply & Track]   [Apply & Track]   [Save for Alerts]             │
 │         │                 │                 │                       │
 │         └─────────────────┴─────────────────┘                       │
 │                           │                                         │
 │                           ▼                                         │
-│  9. CONNECT          Discover contacts (Prospeo → Apollo)           │
-│                      Generate personalized email drafts             │
+│  8. CONNECT & ENGAGE  (Column 2)                                    │
+│         │             Suggested contacts by tier                    │
+│         │             [📧] [🔗] [📋] per contact                    │
+│         ▼                                                           │
+│  9. EMAIL DRAFT       (Column 3)                                    │
+│                       AI-generated personalized email               │
+│                       [Copy] [Open LinkedIn]                        │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## Component Architecture
+
+```
+SavedCompaniesKanban.tsx (Parent Container)
+├── KanbanCompanyList.tsx          # Column 1 - My Companies
+│   └── OpportunityCard.tsx        # Individual company card
+│       ├── TierBadge.tsx          # A/B/C tier indicator
+│       ├── StatusDropdown.tsx     # Status tracking dropdown
+│       └── InlineJobCard.tsx      # Jobs within company card
+│
+├── KanbanNetworkingPanel.tsx      # Column 2 - Connect & Engage
+│   └── SuggestedContacts.tsx      # Contact list wrapper
+│       └── ContactCard.tsx        # Individual contact card
+│
+└── EmailDraftPanel.tsx            # Column 3 - Email Draft
+```
+
+---
+
+## Backend Endpoints
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/api/companies/saved` | GET | Fetch all saved companies |
+| `/api/companies/saved/remove` | DELETE | Remove company from saved |
+| `/api/companies/saved/{id}/status` | PATCH | Update company status |
+| `/api/companies/{name}/jobs` | POST | Fetch jobs for company |
+| `/api/companies/{name}/contacts` | GET | Fetch contacts (with tier) |
+| `/api/jobs/track-intent` | POST | Log apply/connect intent |
+| `/api/jobs/connect-engage` | POST | Get networking guidance |
+| `/api/engage/draft-email` | POST | Generate AI email draft |
+| `/api/tracking/activities` | POST | Log status changes |
 
 ---
 
