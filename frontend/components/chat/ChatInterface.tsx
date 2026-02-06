@@ -7,7 +7,6 @@ import { useToast } from '../ui/Toast';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
-import WelcomeCard from './WelcomeCard';
 import LoadingSpinner from '../ui/LoadingSpinner';
 
 interface ChatInterfaceProps {
@@ -378,13 +377,10 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       {!hasMessages && (
         <div className={`landing-page-container ${isTransitioning ? 'landing-transitioning' : ''}`}>
           <div className="landing-content">
-            {/* Prominent heading - fades out during transition */}
+            {/* Subtitle - fades out during transition */}
             <div className={`landing-header-section ${isTransitioning ? 'landing-header-exit' : ''}`}>
-              <h1 className="landing-heading">
-                InterestInk
-              </h1>
-              <p className="landing-subtitle">
-                Discover companies personalized for you
+              <p className="landing-subtitle font-semibold">
+                Explore new leads with natural language
               </p>
             </div>
 

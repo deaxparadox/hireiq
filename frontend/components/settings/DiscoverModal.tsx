@@ -268,7 +268,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Matches</h2>
-            <p className="text-sm text-gray-500 mt-0.5">Curated for you • Refreshes weekly</p>
+            <p className="text-sm text-gray-500 mt-0.5">These companies match your profile and hiring goals right now.</p>
           </div>
           <button
             onClick={onClose}
