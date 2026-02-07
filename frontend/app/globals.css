@@ -20,4 +20,5 @@
   --color-success: var(--color-success);
   --color-error: var(--color-error);
   --font-family-system: var(--font-family);
+  --font-family-serif: var(--font-serif), 'Source Serif 4', 'Georgia', serif;
 }

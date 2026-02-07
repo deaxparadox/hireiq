@@ -38,6 +38,7 @@
 
   /* Typography scale */
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-serif: var(--font-serif), 'Source Serif 4', 'Georgia', serif;
   --font-size-xs: 0.75rem;    /* 12px */
   --font-size-sm: 0.875rem;   /* 14px */
   --font-size-base: 0.875rem; /* 14px - keeping consistent */

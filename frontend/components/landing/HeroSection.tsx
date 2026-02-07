@@ -16,7 +16,7 @@ export default function HeroSection() {
               <span className="text-sm font-medium text-accent">Free while in beta</span>
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-bold text-text-primary leading-tight">
+            <h1 className="text-5xl md:text-7xl font-bold text-text-primary leading-tight" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
               Your personal sales agent for landing jobs
             </h1>
 
